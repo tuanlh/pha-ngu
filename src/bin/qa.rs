@@ -7,7 +7,7 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa status <id> | qa stage <id> <0..5>"
+            "qa run <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa status <id> | qa stage <id> <0..5>"
         );
         return Ok(());
     }
@@ -15,8 +15,12 @@ fn main() -> Result<()> {
     let target = args.next().context("Missing input or job ID")?;
     let id = target.to_str().context("Invalid job ID");
     match mode.to_str() {
-        Some("preview" | "pause-test") => {
-            let job = runtime.create(Path::new(&target))?;
+        Some("run" | "preview" | "pause-test") => {
+            let job = if mode != "run" {
+                runtime.create_preview(Path::new(&target))?
+            } else {
+                runtime.create(Path::new(&target))?
+            };
             follow(&runtime, job, mode == "pause-test")
         }
         Some("resume") => follow(&runtime, runtime.load(id?)?, false),

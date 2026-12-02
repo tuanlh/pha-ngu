@@ -3,6 +3,7 @@ use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use std::{
     fs::{self, File},
+    io::{BufWriter, Write},
     path::{Component, Path, PathBuf},
 };
 
@@ -63,10 +64,21 @@ impl Runtime {
         report: &mut Reporter<'_>,
     ) -> Result<()> {
         let preview = base.join("preview.mp4");
+        let video = if job.full_source {
+            &job.source
+        } else {
+            &preview
+        };
         let original = base.join("original.wav");
         let backing = base.join("backing.wav");
         let vocals = base.join("vocals.wav");
         match stage {
+            Stage::Preview if job.full_source => {
+                let probe = self.read_probe(video, &dir.join("source-probe.json"), report)?;
+                probe.video()?;
+                ensure!(probe.has_audio(), "MP4 không có kênh âm thanh");
+                self.prepare_audio(video, &dir.join("original.wav"), probe.duration()?, report)
+            }
             Stage::Preview => self.make_preview(&job.source, dir, report),
             Stage::Separate => {
                 let backing_out = dir.join("backing.wav");
@@ -78,9 +90,11 @@ impl Runtime {
                     None,
                 )?;
                 for file in [&backing_out, &vocals_out] {
-                    let audio =
-                        hound::WavReader::open(file).with_context(|| file.display().to_string())?;
-                    ensure!(audio.duration() > 0, "Tệp âm thanh bị trống");
+                    let audio = self.read_probe(file, &dir.join("stem-probe.json"), report)?;
+                    ensure!(
+                        audio.has_audio() && audio.duration()? > 0.0,
+                        "Tệp âm thanh bị trống"
+                    );
                 }
                 Ok(())
             }
@@ -92,8 +106,6 @@ impl Runtime {
                         .arg("-i")
                         .arg(vocals)
                         .args([
-                            "-t",
-                            "180",
                             "-vn",
                             "-ac",
                             "1",
@@ -101,13 +113,16 @@ impl Runtime {
                             "16000",
                             "-c:a",
                             "pcm_s16le",
+                            "-rf64",
+                            "auto",
                         ])
                         .arg(&audio),
                     None,
                 )?;
                 let output = dir.join("asr.json");
                 report.run(&mut self.model("asr", &audio, &output), None)?;
-                read_lines(&output, Stage::Asr)?;
+                let end_ms = self.timeline_end(video, dir, report)?;
+                read_lines(&output, Stage::Asr, end_ms)?;
                 Ok(())
             }
             Stage::Translate => {
@@ -116,9 +131,10 @@ impl Runtime {
                     &mut self.model("translate", &base.join("asr.json"), &output),
                     None,
                 )?;
+                let end_ms = self.timeline_end(video, dir, report)?;
                 verify_continuity(
-                    &read_lines(&base.join("asr.json"), Stage::Asr)?,
-                    &read_lines(&output, Stage::Translate)?,
+                    &read_lines(&base.join("asr.json"), Stage::Asr, end_ms)?,
+                    &read_lines(&output, Stage::Translate, end_ms)?,
                 )?;
                 Ok(())
             }
@@ -129,9 +145,10 @@ impl Runtime {
                     &mut self.model("tts", &base.join("translation.json"), &output),
                     None,
                 )?;
+                let end_ms = self.timeline_end(video, dir, report)?;
                 verify_continuity(
-                    &read_lines(&base.join("translation.json"), Stage::Translate)?,
-                    &read_lines(&output.join("manifest.json"), Stage::Voice)?,
+                    &read_lines(&base.join("translation.json"), Stage::Translate, end_ms)?,
+                    &read_lines(&output.join("manifest.json"), Stage::Voice, end_ms)?,
                 )?;
                 Ok(())
             }
@@ -142,7 +159,7 @@ impl Runtime {
                     dir.join("result.mp4")
                 };
                 self.export(
-                    &preview,
+                    video,
                     &original,
                     &backing,
                     &base.join("voice"),
@@ -171,6 +188,43 @@ impl Runtime {
             None,
         )?;
         Ok(serde_json::from_reader(File::open(json)?)?)
+    }
+
+    fn timeline_end(&self, video: &Path, dir: &Path, report: &mut Reporter<'_>) -> Result<u64> {
+        let probe = self.read_probe(video, &dir.join("timeline-probe.json"), report)?;
+        Ok((probe.duration()? * 1000.0).round() as u64)
+    }
+
+    fn prepare_audio(
+        &self,
+        source: &Path,
+        output: &Path,
+        duration: f64,
+        report: &mut Reporter<'_>,
+    ) -> Result<()> {
+        report.say("Trích âm thanh từ toàn bộ video")?;
+        report.run(
+            self.ffmpeg()
+                .args(["-copyts", "-start_at_zero", "-i"])
+                .arg(source)
+                .args([
+                    "-map",
+                    "0:a:0",
+                    "-vn",
+                    "-af",
+                    "aresample=44100:async=1:first_pts=0,apad",
+                    "-t",
+                    &format!("{duration:.6}"),
+                    "-c:a",
+                    "pcm_s16le",
+                    "-ac",
+                    "2",
+                    "-rf64",
+                    "auto",
+                ])
+                .arg(output),
+            Some(duration),
+        )
     }
 
     fn make_preview(&self, source: &Path, dir: &Path, report: &mut Reporter<'_>) -> Result<()> {
@@ -260,7 +314,7 @@ impl Runtime {
     #[allow(clippy::too_many_arguments)]
     fn export(
         &self,
-        preview: &Path,
+        video: &Path,
         original: &Path,
         backing: &Path,
         voice: &Path,
@@ -268,35 +322,30 @@ impl Runtime {
         dir: &Path,
         report: &mut Reporter<'_>,
     ) -> Result<()> {
-        let preview_probe =
-            self.read_probe(preview, &dir.join("export-source-probe.json"), report)?;
-        let duration = preview_probe.duration()?;
-        ensure!(
-            duration <= PREVIEW_SECONDS,
-            "Đoạn mẫu vượt giới hạn 180 giây"
-        );
-        let lines = read_lines(&voice.join("manifest.json"), Stage::Voice)?;
-        let voice_track = dir.join("narration.wav");
-        let mut starts = Vec::with_capacity(lines.len());
+        let source_probe = self.read_probe(video, &dir.join("export-source-probe.json"), report)?;
+        let duration = source_probe.duration()?;
+        let end_ms = (duration * 1000.0).round() as u64;
+        let lines = read_lines(&voice.join("manifest.json"), Stage::Voice, end_ms)?;
+        let voice_track = dir.join("narration.pcm");
+        let frames = (duration * 48_000.0).round() as u64;
+        let mut writer = BufWriter::new(File::create(&voice_track)?);
+        let mut written = 0;
+        let mut last_end = 0;
         for (index, line) in lines.iter().enumerate() {
-            let start = line
-                .start_ms
-                .max(starts.last().map(|(_, end)| *end).unwrap_or(0));
-            if start >= (duration * 1000.0) as u64 {
-                break;
-            }
-            let next = lines
-                .get(index + 1)
-                .map(|line| line.start_ms)
-                .unwrap_or((duration * 1000.0) as u64);
-            let end = (line.end_ms + 650)
+            let start = line.start_ms.max(last_end);
+            let next = lines.get(index + 1).map_or(end_ms, |line| line.start_ms);
+            let end = line
+                .end_ms
+                .saturating_add(650)
                 .min(next)
-                .min((duration * 1000.0) as u64);
-            starts.push((start, end.max(start)));
-        }
-        let frames = (duration * 48_000.0).round() as usize;
-        let mut narration = vec![0.0_f32; frames];
-        for (index, (line, (start, end))) in lines.iter().zip(starts).enumerate() {
+                .min(end_ms)
+                .max(start);
+            last_end = end;
+            let begin = start.saturating_mul(48).min(frames);
+            let limit = end.saturating_mul(48).min(frames);
+            if limit <= begin {
+                continue;
+            }
             report.check(
                 Some(0.70 * index as f32 / lines.len() as f32),
                 "Canh thời gian giọng thuyết minh",
@@ -331,9 +380,7 @@ impl Runtime {
                 None,
             )?;
             let mut samples = hound::WavReader::open(&fit)?;
-            let begin = (start * 48) as usize;
-            let limit = ((end * 48) as usize).min(narration.len());
-            let length = limit.saturating_sub(begin).min(samples.duration() as usize);
+            let length = (limit - begin).min(u64::from(samples.duration())) as usize;
             if length == 0 {
                 continue;
             }
@@ -347,25 +394,17 @@ impl Runtime {
             } else {
                 1.0
             };
+            write_silence(&mut writer, begin - written, report)?;
             for (offset, sample) in saved.drain(..).enumerate() {
                 let fade = ((offset.min(length - offset - 1) as f32) / 240.0).min(1.0);
-                narration[begin + offset] = (sample * gain * fade).clamp(-0.87, 0.87);
+                let sample = ((sample * gain * fade).clamp(-0.87, 0.87) * 32767.0) as i16;
+                writer.write_all(&sample.to_le_bytes())?;
             }
+            written = begin + length as u64;
         }
-        let spec = hound::WavSpec {
-            channels: 1,
-            sample_rate: 48_000,
-            bits_per_sample: 16,
-            sample_format: hound::SampleFormat::Int,
-        };
-        let mut writer = hound::WavWriter::create(&voice_track, spec)?;
-        for (index, sample) in narration.into_iter().enumerate() {
-            if index % 480_000 == 0 {
-                report.say("")?;
-            }
-            writer.write_sample((sample * 32767.0) as i16)?;
-        }
-        writer.finalize()?;
+        write_silence(&mut writer, frames - written, report)?;
+        writer.flush()?;
+        drop(writer);
         let duration_arg = format!("{duration:.6}");
         let draft = dir.join("result.partial.mp4");
         let background = if lines.is_empty() { original } else { backing };
@@ -373,11 +412,11 @@ impl Runtime {
         report.check(Some(0.83), "Trộn nền đã tách với giọng Việt và xuất MP4")?;
         report.run(
             self.ffmpeg()
-                .arg("-i")
-                .arg(preview)
+                .args(["-copyts", "-start_at_zero", "-i"])
+                .arg(video)
                 .arg("-i")
                 .arg(background)
-                .arg("-i")
+                .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
                 .arg(&voice_track)
                 .args([
                     "-filter_complex",
@@ -403,7 +442,7 @@ impl Runtime {
             None,
         )?;
         let final_probe = self.read_probe(&draft, &dir.join("result-probe.json"), report)?;
-        let source_video = preview_probe.video()?;
+        let source_video = source_probe.video()?;
         let result_video = final_probe.video()?;
         ensure!(
             result_video.width == source_video.width
@@ -414,7 +453,7 @@ impl Runtime {
         );
         let output_duration = final_probe.duration()?;
         ensure!(
-            output_duration <= PREVIEW_SECONDS && (output_duration - duration).abs() <= 0.1,
+            (output_duration - duration).abs() <= 0.1,
             "Thời lượng MP4 xuất không khớp"
         );
         report.check(Some(0.94), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
@@ -439,20 +478,35 @@ impl Runtime {
     }
 }
 
-fn read_lines(path: &Path, stage: Stage) -> Result<Vec<Line>> {
+fn write_silence(
+    writer: &mut impl Write,
+    mut frames: u64,
+    report: &mut Reporter<'_>,
+) -> Result<()> {
+    let block = [0_u8; 32_768];
+    while frames > 0 {
+        report.say("")?;
+        let count = frames.min((block.len() / 2) as u64);
+        writer.write_all(&block[..count as usize * 2])?;
+        frames -= count;
+    }
+    Ok(())
+}
+
+fn read_lines(path: &Path, stage: Stage, end_ms: u64) -> Result<Vec<Line>> {
     let lines: Vec<Line> =
         serde_json::from_reader(File::open(path).with_context(|| path.display().to_string())?)?;
-    validate_lines(&lines, path, stage)?;
+    validate_lines(&lines, path, stage, end_ms)?;
     Ok(lines)
 }
 
-fn validate_lines(lines: &[Line], path: &Path, stage: Stage) -> Result<()> {
+fn validate_lines(lines: &[Line], path: &Path, stage: Stage, end_ms: u64) -> Result<()> {
     let mut prior = 0;
     for line in lines {
         ensure!(
             line.start_ms >= prior
                 && line.end_ms > line.start_ms
-                && line.end_ms <= (PREVIEW_SECONDS * 1000.0) as u64
+                && line.end_ms <= end_ms
                 && !line.zh.trim().is_empty(),
             "Dòng thoại có mốc thời gian hoặc văn bản không hợp lệ"
         );
@@ -512,12 +566,13 @@ mod tests {
     }
 
     #[test]
-    fn rejects_timestamp_beyond_preview() {
+    fn validates_timestamp_against_actual_video_duration() {
         let mut line = sample_line();
         let path = Path::new("asr.json");
-        assert!(validate_lines(&[line.clone()], path, Stage::Asr).is_ok());
+        assert!(validate_lines(&[line.clone()], path, Stage::Asr, 180_000).is_ok());
         line.end_ms += 1;
-        assert!(validate_lines(&[line], path, Stage::Asr).is_err());
+        assert!(validate_lines(&[line.clone()], path, Stage::Asr, 180_000).is_err());
+        assert!(validate_lines(&[line], path, Stage::Asr, 360_000).is_ok());
     }
 
     #[test]
@@ -539,8 +594,13 @@ mod tests {
     fn rejects_voice_path_outside_job() {
         let mut line = sample_line();
         line.audio = Some("../line.wav".into());
-        let error =
-            validate_lines(&[line], Path::new("voice/manifest.json"), Stage::Voice).unwrap_err();
+        let error = validate_lines(
+            &[line],
+            Path::new("voice/manifest.json"),
+            Stage::Voice,
+            180_000,
+        )
+        .unwrap_err();
         assert!(error.to_string().contains("Đường dẫn WAV"));
     }
 }

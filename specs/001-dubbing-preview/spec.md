@@ -2,13 +2,13 @@
 
 **Feature Branch**: `001-dubbing-preview`  
 **Created**: 2026-12-02  
-**Status**: Implemented for preview
+**Status**: Implemented for selected files
 
 ## User Scenarios & Testing
 
-### US1 — Tạo và mở mẫu thuyết minh (P1)
+### US1 — Tạo và mở video thuyết minh (P1)
 
-Người dùng chọn MP4 tiếng Trung, chạy mẫu, rồi mở MP4 tiếng Việt bằng trình phát Windows. Cắt đầu phim tối đa 180 giây kể cả khi đầu vào rất dài. Kiểm tra riêng bằng video mẫu và probe đầu ra.
+Người dùng chọn MP4 tiếng Trung, thuyết minh toàn bộ tệp, rồi mở MP4 tiếng Việt bằng trình phát Windows. Tệp thử 180 giây được chuẩn bị riêng. Kiểm tra phần sau phút thứ ba bằng video tổng hợp và probe đầu ra.
 
 ### US2 — Điều khiển và phục hồi (P1)
 
@@ -24,7 +24,7 @@ Người duy trì gọi stage độc lập, đối chiếu bằng chứng GPU, r
 
 ## Requirements
 
-- **FR-001** — Nhận MP4 tiếng Trung, giữ nguồn, xử lý phần đầu tối đa 180 giây và chặn toàn phim tới khi người dùng duyệt.
+- **FR-001** — Nhận MP4 tiếng Trung, giữ nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
 - **FR-002** — Stage cắt/chuẩn bị, tách lời, ASR, dịch, giọng, xuất có biên kiểm thử riêng. GPU dùng cho video và cả ba stage suy luận.
 - **FR-003** — MP4 thành phẩm sử dụng một giọng Việt cố định, giữ khung hình/tốc độ, cân âm nguồn và canh lời theo thời gian.
 - **FR-004** — GUI Windows tiếng Việt với ba màn hình tách biệt, icon, trạng thái từng stage và nút mở kết quả.
@@ -37,7 +37,7 @@ Job, checkpoint, stage, phát ngôn nguồn/dịch/tổng hợp, MP4 thành ph�
 
 ## Success Criteria
 
-- **SC-001** — Xuất MP4 phát và giải mã được, tối đa 180 giây, đúng kích thước và tốc độ khung mẫu.
+- **SC-001** — Xuất MP4 phát và giải mã được, giữ chiều dài, kích thước và tốc độ khung hình của tệp đã chọn.
 - **SC-002** — Telemetry cho thấy CUDA/NVENC và đích CUDA ở toàn bộ stage suy luận, lưu thời gian chạy.
 - **SC-003** — Kiểm tra độc lập đầu, giữa, cuối đánh giá giọng, nghĩa, nhạc nền và đồng bộ, ghi rõ lỗi nghe được.
 - **SC-004** — UI phản hồi khi chạy, pause dừng tiến trình, resume dùng checkpoint, và phép thử quan sát một mốc 120 giây.

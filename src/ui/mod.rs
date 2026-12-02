@@ -165,7 +165,7 @@ impl DubbingApp {
     fn select_page(&mut self, ui: &mut Ui) {
         ui.label(heading("Chọn phim tiếng Trung", 44.0));
         ui.label(copy(
-            "Ứng dụng sẽ thuyết minh ba phút đầu bằng một giọng tiếng Việt.",
+            "Thuyết minh toàn bộ video bằng một giọng tiếng Việt.",
             17.0,
         ));
         ui.add_space(30.0);
@@ -187,7 +187,7 @@ impl DubbingApp {
                         if let Some(path) = &self.source {
                             ui.label(heading(&name(path), 22.0))
                                 .on_hover_text(normal_windows_path(path).display().to_string());
-                            ui.label(copy("Sẵn sàng tạo bản mẫu", 15.0));
+                            ui.label(copy("Sẵn sàng thuyết minh", 15.0));
                         } else {
                             ui.label(heading("Thả video MP4 vào đây", 22.0));
                             ui.label(copy("Hoặc chọn tệp từ máy tính.", 15.0));
@@ -206,7 +206,7 @@ impl DubbingApp {
                         self.browse(ui.ctx());
                     }
                     if let Some(path) = &self.source
-                        && button(ui, Icon::Arrow, "Tạo bản mẫu", true, enabled)
+                        && button(ui, Icon::Arrow, "Thuyết minh video", true, enabled)
                     {
                         let path = path.clone();
                         self.job = None;
@@ -242,7 +242,7 @@ impl DubbingApp {
             (true, false, _) => "Đang thuyết minh",
             (false, false, Some(Status::Paused | Status::Running)) => "Đã tạm dừng",
             (false, false, Some(Status::Failed)) => "Cần xử lý lỗi",
-            _ => "Chuẩn bị bản mẫu",
+            _ => "Chuẩn bị thuyết minh",
         };
         ui.label(heading(title, 43.0));
         if let Some(path) = job.map(|job| &job.source).or(self.source.as_ref()) {
@@ -339,7 +339,7 @@ impl DubbingApp {
     fn result_page(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             badge(ui, Icon::Check, GOOD);
-            ui.label(heading("Bản mẫu đã sẵn sàng", 43.0));
+            ui.label(heading("Video đã sẵn sàng", 43.0));
         });
         ui.label(copy(
             "Mở video để nghe lại bản thuyết minh tiếng Việt.",

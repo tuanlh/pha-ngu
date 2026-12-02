@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+Version 2.0.0 — user accepted the preview and requested removing clipping from GUI. QA previews remain isolated and legacy checkpoints preserve their scope.
 Version: template → 1.0.0 (initial ratification)
 Added: five principles; Windows and privacy constraints; Spec Kit review gates.
 Template alignment: plan, spec and task templates use live constitution; no changes.
@@ -9,9 +10,9 @@ Follow-up TODOs: none.
 
 ## Nguyên tắc cốt lõi
 
-### I. Phạm vi mẫu là cổng bắt buộc
+### I. Xử lý tệp đã chọn và kiểm thử bằng mẫu riêng
 
-MVP nhận MP4 tiếng Trung và chỉ xử lý tối đa 180 giây từ đầu. Nguồn giữ nguyên. Mọi lần thử bằng phim thật phải dùng đoạn đã cắt hoặc lệnh cắt giới hạn ngay tại đầu vào pipeline. Bất kỳ xử lý toàn phim nào đều cần người dùng xác nhận sau khi xem bản mẫu.
+GUI xử lý toàn bộ tệp MP4 người dùng chủ động chọn và bắt đầu. Nguồn giữ nguyên. Kiểm thử với phim thật dùng tệp mẫu đã cắt riêng. Agent chỉ chạy trên toàn bộ phim gốc khi người dùng yêu cầu chạy tệp đó. Phiên preview đã tạo trước đó giữ phạm vi cũ.
 
 ### II. Rust điều phối, stage có hợp đồng độc lập
 
@@ -41,4 +42,4 @@ Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồn
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 2.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02

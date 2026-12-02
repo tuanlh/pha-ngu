@@ -10,7 +10,8 @@ from unittest.mock import patch
 
 from asr import WINDOW, decode_windows, deduplicate, dialogue_lines
 from common import Journal, REPLACE_RETRY_DELAYS, atomic_replace, bounded_env_int, read_json, write_json
-from separate import resample
+from pcm import PcmAudio, wav_format
+from separate import MODEL_RATE, overlap_vocals, vocals_at_source_rate, write_stems
 from translate import dialogue_prompt, mandarin, normalize_dialogue
 from tts import valid_audio
 
@@ -198,13 +199,75 @@ class WorkerTests(unittest.TestCase):
             write_json(source, lines[1:])
             self.assertEqual(Journal(state, source, "test").entries, [])
 
-    def test_stem_rate_conversion_preserves_its_stereo_duration(self):
+    def test_resampled_pcm_windows_match_full_timeline_at_any_chunk_boundary(self):
+        import numpy as np
+        from scipy.signal import resample_poly
+        import soundfile
+
+        input_wave = np.random.default_rng(1).standard_normal((48019, 2), dtype=np.float32)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "audio.wav"
+            soundfile.write(path, input_wave, 48000, subtype="FLOAT")
+            with soundfile.SoundFile(path) as source:
+                for rate, up, down, mono in [(44100, 147, 160, False), (16000, 1, 3, True)]:
+                    audio = PcmAudio(source, rate, mono=mono)
+                    streamed = np.concatenate([audio[start:start + 1199] for start in range(0, len(audio), 1199)])
+                    whole = resample_poly(input_wave.mean(axis=1) if mono else input_wave, up, down, axis=0)
+                    np.testing.assert_array_equal(streamed, whole)
+
+    def test_streaming_overlap_add_matches_existing_full_buffer_at_tail_and_short_input(self):
         import numpy as np
 
-        input_wave = np.zeros((48000, 2), dtype=np.float32)
-        intermediate = resample(input_wave, 48000, 44100)
-        self.assertEqual(intermediate.shape, (44100, 2))
-        self.assertEqual(resample(intermediate, 44100, 48000).shape, input_wave.shape)
+        window = 16
+        for frame_count in (5, 16, 17, 29, 7003):
+            with self.subTest(frames=frame_count), patch("separate.progress"):
+                samples = np.random.default_rng(frame_count).standard_normal((frame_count, 2), dtype=np.float32)
+                padded = np.pad(samples, ((0, max(0, window - frame_count)), (0, 0)))
+                last = len(padded) - window
+                starts = list(range(0, last, window // 2)) + [last]
+                weight = np.hamming(window).astype(np.float32)
+                guide = np.arange(window, dtype=np.float32)[None, None, :] * np.float32(0.025)
+                accum = np.zeros_like(padded)
+                weights = np.zeros(len(padded), dtype=np.float32)
+                for start in starts:
+                    prediction = (padded[start:start + window].T[None, ...] * guide)[0].T
+                    accum[start:start + window] += prediction * weight[:, None]
+                    weights[start:start + window] += weight
+                blocks = list(overlap_vocals(samples, window, 3, lambda inputs: inputs * guide))
+                self.assertEqual([start for start, _ in blocks], starts)
+                np.testing.assert_array_equal(np.concatenate([block for _, block in blocks]),
+                                              (accum / weights[:, None])[:frame_count])
+
+    def test_stem_outputs_are_exact_length_and_read_rf64(self):
+        import numpy as np
+        from scipy.signal import resample_poly
+        import soundfile
+
+        rng = np.random.default_rng(3)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for source_rate in (MODEL_RATE, 48000):
+                with self.subTest(source_rate=source_rate), patch("separate.wav_format", return_value="RF64"):
+                    path = root / "source.wav"
+                    backing = root / "backing.wav"
+                    clean = root / "vocals.wav"
+                    samples = rng.integers(-32000, 32000, (80001, 2), dtype=np.int16)
+                    soundfile.write(path, samples, source_rate, subtype="PCM_16", format="RF64")
+                    with soundfile.SoundFile(path) as source:
+                        model = PcmAudio(source, MODEL_RATE)
+                        model_vocals = model[:] * np.float32(0.75)
+                        blocks = iter([(0, model_vocals[:1024]), (1024, model_vocals[1024:])])
+                        with vocals_at_source_rate(soundfile, blocks, source, len(model), backing) as aligned:
+                            write_stems(soundfile, aligned, source, backing, clean)
+                    expected = model_vocals if source_rate == MODEL_RATE else resample_poly(model_vocals, 160, 147, axis=0)
+                    expected = expected[:len(samples)]
+                    self.assertEqual(soundfile.info(backing).format, "RF64")
+                    self.assertEqual(soundfile.info(clean).frames, len(samples))
+                    np.testing.assert_allclose(soundfile.read(clean, dtype="float32")[0],
+                                               np.clip(expected, -1, 1), atol=1 / 32768, rtol=0)
+                    self.assertFalse((root / "backing.wav.model-vocals.tmp").exists())
+        self.assertEqual(wav_format(44100 * 180, 2, 2), "WAV")
+        self.assertEqual(wav_format(44100 * 60 * 420, 2, 2), "RF64")
 
     def test_tts_checkpoint_audio_header(self):
         import numpy as np

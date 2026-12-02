@@ -1,6 +1,6 @@
 # Phòng Thuyết Minh
 
-Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. Bản hiện tại xử lý tối đa 180 giây đầu. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép một giọng nam Hải Đăng vào khung thời gian thoại. Phim và dữ liệu xử lý nằm trên máy.
+Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. GUI xử lý toàn bộ tệp được chọn và giữ luồng hình của video nguồn. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép một giọng nam Hải Đăng vào khung thời gian thoại. Phim và dữ liệu xử lý nằm trên máy.
 
 ## Mở trên máy đã cài runtime
 
@@ -9,7 +9,7 @@ cargo build --release --bins
 .\target\release\thuyet-minh.exe
 ```
 
-Chọn tệp MP4, bấm **Tạo bản mẫu**, rồi dùng **Mở video** ở màn hình kết quả. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
+Chọn tệp MP4, bấm **Thuyết minh video**, rồi dùng **Mở video** ở màn hình kết quả. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
 
 ## Cài trên Windows
 
@@ -34,9 +34,9 @@ cargo run --release --bin qa -- help
 .\qa\watchdog.ps1 -Build release
 ```
 
-QA CLI chạy mẫu, xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
+QA CLI có chế độ `run` cho toàn bộ tệp đã chọn và `preview` để cắt 180 giây riêng cho kiểm thử. Có thể xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
 
-[Constitution](.specify/memory/constitution.md) · [Đặc tả](specs/001-dubbing-preview/spec.md) · [Nghiên cứu](specs/001-dubbing-preview/research.md) · [Kế hoạch](specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md)
+[Constitution](.specify/memory/constitution.md) · [Đặc tả](specs/001-dubbing-preview/spec.md) · [Nghiên cứu](specs/001-dubbing-preview/research.md) · [Kế hoạch](specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md) · [Luồng toàn bộ tệp](specs/001-dubbing-preview/full-input.md)
 
 ## Đo hiệu năng trên mẫu 3 phút
 

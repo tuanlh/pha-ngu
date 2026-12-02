@@ -3,13 +3,13 @@
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
-from math import gcd
 import os
 from pathlib import Path
 import re
 from threading import Lock
 
 from common import ASR_MODEL, ASR_REVISION, bounded_env_int, progress, snapshot, write_json
+from pcm import PcmAudio
 
 
 SAMPLE_RATE = 16000
@@ -149,25 +149,21 @@ def run(source, output):
         import ctranslate2
         import soundfile
         from faster_whisper import WhisperModel
-        from scipy.signal import resample_poly
 
         if "int8_float16" not in ctranslate2.get_supported_compute_types("cuda"):
             raise RuntimeError("CUDA CTranslate2 không hỗ trợ int8_float16.")
         directory = snapshot(ASR_MODEL, ASR_REVISION, ["*.json", "model.bin"])
         model = WhisperModel(directory, device="cuda", compute_type="int8_float16",
                              num_workers=workers, local_files_only=True)
-        channels, sample_rate = soundfile.read(source, dtype="float32", always_2d=True)
-        duration_ms = round(len(channels) * 1000 / sample_rate)
-        audio = channels.mean(axis=1)
-        if sample_rate != SAMPLE_RATE:
-            divisor = gcd(sample_rate, SAMPLE_RATE)
-            audio = resample_poly(audio, SAMPLE_RATE // divisor, sample_rate // divisor)
         progress(0.03, f"Đang nhận dạng tiếng Trung bằng CUDA int8_float16 ({workers} luồng).")
         result = []
-        for line in decode_windows(model, audio, duration_ms, workers):
-            result.append(line)
-            fraction = min(0.99, max(0.03, line["end_ms"] / duration_ms))
-            progress(fraction, f"Đã nhận dạng {len(result)} đoạn thoại.")
+        with soundfile.SoundFile(source) as pcm:
+            duration_ms = round(pcm.frames * 1000 / pcm.samplerate)
+            audio = PcmAudio(pcm, SAMPLE_RATE, mono=True)
+            for line in decode_windows(model, audio, duration_ms, workers):
+                result.append(line)
+                fraction = min(0.99, max(0.03, line["end_ms"] / duration_ms))
+                progress(fraction, f"Đã nhận dạng {len(result)} đoạn thoại.")
 
     result = deduplicate(result)
     write_json(output, result)

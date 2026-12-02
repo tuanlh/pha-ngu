@@ -10,3 +10,7 @@
 - [x] T008 [US1] Run only the three-minute sample and independently review timing, voices, meaning and mix. FR-001 FR-003 FR-006 / SC-001 SC-002 SC-003.
 
 T001 precedes T002–T006. T007 exercises integrated T003–T006. T008 requires working stages and independent evidence. GPU-heavy tasks are serialized on the physical device.
+
+## Phạm vi GUI hiện tại
+
+Các task T012–T015 và kết quả QA cho luồng toàn bộ tệp được theo dõi trong [full-input.md](full-input.md).

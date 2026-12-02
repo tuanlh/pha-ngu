@@ -42,7 +42,7 @@ impl Stage {
     }
     pub fn label(self) -> &'static str {
         match self {
-            Self::Preview => "Chuẩn bị mẫu",
+            Self::Preview => "Chuẩn bị âm thanh",
             Self::Separate => "Tách lời thoại",
             Self::Asr => "Nhận dạng tiếng Trung",
             Self::Translate => "Dịch sang tiếng Việt",
@@ -73,6 +73,8 @@ pub struct Job {
     pub progress: f32,
     pub message: String,
     pub checkpoint_at: u64,
+    #[serde(default)]
+    pub full_source: bool,
     source_length: u64,
     source_modified: u128,
 }
@@ -157,6 +159,14 @@ impl Runtime {
     }
 
     pub fn create(&self, source: &Path) -> Result<Job> {
+        self.create_job(source, true)
+    }
+
+    pub fn create_preview(&self, source: &Path) -> Result<Job> {
+        self.create_job(source, false)
+    }
+
+    fn create_job(&self, source: &Path, full_source: bool) -> Result<Job> {
         ensure!(
             source
                 .extension()
@@ -173,12 +183,17 @@ impl Runtime {
         let job = Job {
             id,
             source,
-            output: dir.join("Thuyet-minh-tieng-Viet-3-phut.mp4"),
+            output: dir.join(if full_source {
+                "Thuyet-minh-tieng-Viet.mp4"
+            } else {
+                "Thuyet-minh-tieng-Viet-3-phut.mp4"
+            }),
             status: Status::Ready,
             stage: Stage::Preview,
             progress: 0.0,
-            message: "Sẵn sàng xử lý mẫu".into(),
+            message: "Sẵn sàng xử lý video".into(),
             checkpoint_at: clock().as_secs(),
+            full_source,
             source_length,
             source_modified,
         };
@@ -204,18 +219,21 @@ impl Runtime {
     }
 
     pub fn latest(&self) -> Result<Option<Job>> {
-        let mut latest: Option<String> = None;
+        let mut latest: Option<Job> = None;
         for entry in fs::read_dir(&self.work)? {
             let entry = entry?;
             let id = entry.file_name().to_string_lossy().into_owned();
             if self.workspace(&id).is_ok()
                 && entry.path().join("job.json").is_file()
-                && latest.as_ref().is_none_or(|last| &id > last)
+                && latest.as_ref().is_none_or(|last| id > last.id)
             {
-                latest = Some(id);
+                let job = self.load(&id)?;
+                if job.full_source || job.status == Status::Complete {
+                    latest = Some(job);
+                }
             }
         }
-        latest.map(|id| self.load(&id)).transpose()
+        Ok(latest)
     }
 
     fn save(&self, job: &Job) -> Result<()> {
