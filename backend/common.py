@@ -25,7 +25,6 @@ SEPARATOR_SHA256 = {
     Path(SEPARATOR_MODEL).with_suffix(".yaml").name:
         "2bfdd16c656bd9519aba757cc4f8834b7ede675eb1e00ec4772d74ae1c41af7f",
 }
-VOICE = "Hải Đăng"
 ROOT = Path(__file__).resolve().parent.parent
 PROTOCOL = sys.stdout
 REPLACE_RETRY_WINERRORS = {5, 32, 33}

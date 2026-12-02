@@ -6,7 +6,7 @@ Added: five principles; Windows and privacy constraints; Spec Kit review gates.
 Template alignment: plan, spec and task templates use live constitution; no changes.
 Follow-up TODOs: none.
 -->
-# Constitution — Phòng Thuyết Minh
+# Constitution — Phá Ngữ
 
 ## Nguyên tắc cốt lõi
 

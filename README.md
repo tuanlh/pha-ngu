@@ -1,15 +1,17 @@
-# Phòng Thuyết Minh
+# Phá Ngữ
 
-Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. GUI xử lý toàn bộ tệp được chọn và giữ luồng hình của video nguồn. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép một giọng nam Hải Đăng vào khung thời gian thoại. Phim và dữ liệu xử lý nằm trên máy.
+Phá rào ngôn ngữ, trọn vẹn thước phim
+
+Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. GUI xử lý toàn bộ tệp được chọn và giữ luồng hình của video nguồn. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép giọng tiếng Việt bạn chọn vào khung thời gian thoại. Phim và dữ liệu xử lý nằm trên máy.
 
 ## Mở trên máy đã cài runtime
 
 ```powershell
 cargo build --release --bins
-.\target\release\thuyet-minh.exe
+.\target\release\pha-ngu.exe
 ```
 
-Chọn tệp MP4, bấm **Thuyết minh video**, rồi dùng **Mở video** ở màn hình kết quả. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
+Chọn tệp MP4, nghe và chọn giọng trong **Cài đặt nâng cao**, bấm **Thuyết minh video**, rồi dùng **Phát video** ở màn hình kết quả. MP4 kết quả nằm cạnh nguồn, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`. Đổi tên hoặc di chuyển kết quả đã có nếu muốn chạy lại cùng nguồn. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
 
 ## Cài trên Windows
 
@@ -18,10 +20,10 @@ Cần NVIDIA driver, FFmpeg và FFprobe trong PATH, FFmpeg hỗ trợ CUDA và h
 ```powershell
 .\backend\bootstrap.ps1
 cargo build --release --bins
-.\target\release\thuyet-minh.exe
+.\target\release\pha-ngu.exe
 ```
 
-Bootstrap tạo .venv, tải CUDA llama.cpp và checkpoint mô hình công khai. Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON`, `DUB_LLAMA_SERVER` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định dữ liệu ở `work/<job-id>`.
+Bootstrap tạo .venv, tải CUDA llama.cpp và checkpoint mô hình công khai. Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON`, `DUB_LLAMA_SERVER` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định các checkpoint ở `work/<job-id>`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Âm thanh nghe thử có sẵn trong `assets/voices`.
 
 ## Kiểm thử và chẩn đoán
 

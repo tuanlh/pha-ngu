@@ -11,7 +11,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Phòng Thuyết Minh",
+        "Phá Ngữ",
         options,
         Box::new(|context| Ok(Box::new(ui::DubbingApp::new(&context.egui_ctx)))),
     )

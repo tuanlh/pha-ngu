@@ -1,6 +1,7 @@
 """Independent model-worker contract tests. Run with python -m unittest discover -s backend."""
 
 from pathlib import Path
+from importlib.util import find_spec
 import os
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -9,14 +10,50 @@ import unittest
 from unittest.mock import patch
 
 from asr import WINDOW, decode_windows, deduplicate, dialogue_lines
-from common import Journal, REPLACE_RETRY_DELAYS, atomic_replace, bounded_env_int, read_json, write_json
+from common import CODEC_REVISION, TTS_REVISION, Journal, REPLACE_RETRY_DELAYS, atomic_replace, bounded_env_int, read_json, write_json
 from pcm import PcmAudio, wav_format
 from separate import MODEL_RATE, overlap_vocals, vocals_at_source_rate, write_stems
 from translate import dialogue_prompt, mandarin, normalize_dialogue
-from tts import valid_audio
+from tts import DEFAULT_BATCH_SIZE, journal_engine, valid_audio
+from voices import DEFAULT_VOICE_ID, VOICE_ASSETS, selected_voice, voice_catalog
 
 
 class WorkerTests(unittest.TestCase):
+    def test_voice_selection_preserves_legacy_default_and_separates_checkpoints(self):
+        with patch.dict(os.environ, {}, clear=True):
+            default = selected_voice()
+        self.assertEqual(default["id"], DEFAULT_VOICE_ID)
+        self.assertEqual(journal_engine(default, DEFAULT_BATCH_SIZE), f"{TTS_REVISION}:{CODEC_REVISION}:Hải Đăng:v1")
+        self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE * 2).endswith(":batch=16"))
+        with patch.dict(os.environ, {"DUB_VOICE_ID": "mai-anh"}):
+            selected = selected_voice()
+        self.assertEqual(selected["name"], "Mai Anh")
+        self.assertNotEqual(journal_engine(default, DEFAULT_BATCH_SIZE), journal_engine(selected, DEFAULT_BATCH_SIZE))
+
+    def test_invalid_voice_fails_before_model_loading(self):
+        from tts import run
+
+        with patch.dict(os.environ, {"DUB_VOICE_ID": "unlisted-voice"}):
+            with self.assertRaisesRegex(ValueError, "unlisted-voice"):
+                run(None, None)
+
+    def test_voice_catalogue_matches_installed_presets_and_pcm_examples(self):
+        import soundfile
+
+        sdk = Path(find_spec("vieneu").origin).parent
+        presets = read_json(sdk / "assets" / "voices_v3_turbo.json")["presets"]
+        catalogue = voice_catalog()
+        self.assertEqual({voice["name"] for voice in catalogue}, set(presets))
+        self.assertEqual(len({voice["id"] for voice in catalogue}), len(catalogue))
+        self.assertEqual({path.name for path in VOICE_ASSETS.glob("*.wav")}, {voice["sample"] for voice in catalogue})
+        for voice in catalogue:
+            with self.subTest(voice=voice["id"]):
+                self.assertRegex(voice["id"], r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+                self.assertEqual(voice["sample"], f"{voice['id']}.wav")
+                info = soundfile.info(VOICE_ASSETS / voice["sample"])
+                self.assertEqual((info.format, info.subtype, info.samplerate, info.channels), ("WAV", "PCM_16", 48000, 1))
+                self.assertTrue(2 <= info.duration <= 12)
+
     @unittest.skipUnless(os.name == "nt", "Windows file sharing behavior")
     def test_atomic_json_retry_recovers_after_a_real_windows_handle_closes(self):
         with TemporaryDirectory() as folder:

@@ -78,6 +78,9 @@ pub enum Icon {
     Arrow,
     Folder,
     Clock,
+    Settings,
+    Stop,
+    Close,
 }
 
 pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
@@ -152,6 +155,18 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
             ui.painter().circle_stroke(center, size * 0.38, stroke);
             line(&[(0.0, -0.22), (0.0, 0.0), (0.15, 0.0)]);
         }
+        Icon::Settings => {
+            for (y, x) in [(-0.25, -0.15), (0.0, 0.19), (0.25, -0.04)] {
+                line(&[(-0.39, y), (x - 0.10, y)]);
+                line(&[(x + 0.10, y), (0.39, y)]);
+                ui.painter().circle_stroke(at(x, y), size * 0.09, stroke);
+            }
+        }
+        Icon::Stop => rect(-0.26, -0.26, 0.26, 0.26, 1.0),
+        Icon::Close => {
+            line(&[(-0.27, -0.27), (0.27, 0.27)]);
+            line(&[(0.27, -0.27), (-0.27, 0.27)]);
+        }
     }
 }
 
@@ -199,29 +214,8 @@ pub fn button(ui: &mut Ui, icon: Icon, title: &str, primary: bool, enabled: bool
 
 pub fn window_icon() -> egui::IconData {
     const SIZE: u32 = 64;
-    let mut rgba = Vec::with_capacity((SIZE * SIZE * 4) as usize);
-    for y in 0..SIZE {
-        for x in 0..SIZE {
-            let cx = x.clamp(13, 50);
-            let cy = y.clamp(13, 50);
-            let radius_squared = x.abs_diff(cx).pow(2) + y.abs_diff(cy).pow(2);
-            let inside = radius_squared <= 11 * 11;
-            let wave = (0..6).any(|index| {
-                let bar_x = 14 + index * 7;
-                let half_heights = [3, 9, 15, 11, 7, 3];
-                x >= bar_x && x < bar_x + 3 && y.abs_diff(31) <= half_heights[index as usize]
-            });
-            let pixel = if wave { AMBER } else { SURFACE };
-            rgba.extend([
-                pixel.r(),
-                pixel.g(),
-                pixel.b(),
-                if inside { 255 } else { 0 },
-            ]);
-        }
-    }
     egui::IconData {
-        rgba,
+        rgba: super::logo::raster_rgba(SIZE),
         width: SIZE,
         height: SIZE,
     }

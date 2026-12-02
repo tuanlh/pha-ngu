@@ -1,5 +1,7 @@
 mod media;
 mod process;
+mod publish;
+mod store;
 
 use anyhow::{Context, Result, ensure};
 use process::{Reporter, hidden};
@@ -18,6 +20,17 @@ use std::{
 
 pub const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(120);
 pub const PREVIEW_SECONDS: f64 = 180.0;
+
+fn default_voice() -> String {
+    "hai-dang".into()
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Voice {
+    pub id: String,
+    pub name: String,
+    pub sample: PathBuf,
+}
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Stage {
@@ -75,6 +88,8 @@ pub struct Job {
     pub checkpoint_at: u64,
     #[serde(default)]
     pub full_source: bool,
+    #[serde(default = "default_voice")]
+    pub voice: String,
     source_length: u64,
     source_modified: u128,
 }
@@ -84,6 +99,7 @@ pub struct Runtime {
     root: PathBuf,
     work: PathBuf,
     settings: Settings,
+    store: store::Store,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -151,11 +167,72 @@ impl Runtime {
             .unwrap_or_else(|| root.join("work"));
         fs::create_dir_all(&work)?;
         let work = work.canonicalize()?;
-        Ok(Self {
+        let store = store::Store::initialize(&work)?;
+        let runtime = Self {
             root,
             work,
             settings,
-        })
+            store,
+        };
+        runtime.import_checkpoints()?;
+        Ok(runtime)
+    }
+
+    fn import_checkpoints(&self) -> Result<()> {
+        let mut jobs = Vec::new();
+        for entry in fs::read_dir(&self.work)? {
+            let entry = entry?;
+            let id = entry.file_name();
+            if let Some(id) = id.to_str()
+                && entry.path().join("job.json").is_file()
+                && let Ok(job) = self.load_checkpoint(id)
+            {
+                jobs.push(job);
+            }
+        }
+        self.store.import(&jobs)
+    }
+
+    pub fn voices(&self) -> Result<Vec<Voice>> {
+        let folder = self.root.join("assets/voices");
+        let mut entries: Vec<Voice> = serde_json::from_reader(
+            File::open(folder.join("catalog.json"))
+                .context("Không tìm thấy danh mục giọng tiếng Việt")?,
+        )?;
+        for voice in &mut entries {
+            ensure!(
+                voice.sample.file_name() == Some(voice.sample.as_os_str())
+                    && voice
+                        .sample
+                        .extension()
+                        .is_some_and(|extension| extension.eq_ignore_ascii_case("wav")),
+                "Đường dẫn mẫu giọng không hợp lệ"
+            );
+            voice.sample = folder.join(&voice.sample);
+        }
+        Ok(entries)
+    }
+
+    pub fn voice_preference(&self) -> Result<String> {
+        Ok(self.store.voice()?.unwrap_or_else(default_voice))
+    }
+
+    pub fn set_voice_preference(&self, id: &str) -> Result<()> {
+        ensure!(
+            self.voices()?.iter().any(|voice| voice.id == id),
+            "Giọng tiếng Việt không hợp lệ"
+        );
+        self.store.set_voice(id)
+    }
+
+    pub fn history(&self) -> Result<Vec<Job>> {
+        let mut jobs = self.store.history()?;
+        for job in &mut jobs {
+            if let Ok(checkpoint) = self.load_checkpoint(&job.id) {
+                *job = checkpoint;
+            }
+        }
+        Ok(jobs)
     }
 
     pub fn create(&self, source: &Path) -> Result<Job> {
@@ -173,21 +250,35 @@ impl Runtime {
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("mp4")),
             "Hãy chọn tệp MP4"
         );
-        let source = source
+        let filename = source.file_name().context("Thiếu tên video nguồn")?;
+        let parent = source
+            .parent()
+            .filter(|path| !path.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."))
             .canonicalize()
-            .context("Không tìm thấy video nguồn")?;
+            .context("Không tìm thấy thư mục video nguồn")?;
+        let source = parent.join(filename);
         let (source_length, source_modified) = fingerprint(&source)?;
         let id = format!("{:032}-{}", clock().as_nanos(), std::process::id());
         let dir = self.workspace(&id)?;
+        let output = if full_source {
+            let output = publish::output_path(&source)?;
+            publish::ensure_available(&output)?;
+            output
+        } else {
+            dir.join("Thuyet-minh-tieng-Viet-3-phut.mp4")
+        };
+        let voice = if full_source {
+            self.voice_preference()?
+        } else {
+            default_voice()
+        };
         fs::create_dir(&dir)?;
         let job = Job {
             id,
             source,
-            output: dir.join(if full_source {
-                "Thuyet-minh-tieng-Viet.mp4"
-            } else {
-                "Thuyet-minh-tieng-Viet-3-phut.mp4"
-            }),
+            output,
+            voice,
             status: Status::Ready,
             stage: Stage::Preview,
             progress: 0.0,
@@ -210,6 +301,13 @@ impl Runtime {
     }
 
     pub fn load(&self, id: &str) -> Result<Job> {
+        match self.load_checkpoint(id) {
+            Ok(job) => Ok(job),
+            Err(error) => self.store.job(id)?.ok_or(error),
+        }
+    }
+
+    fn load_checkpoint(&self, id: &str) -> Result<Job> {
         let path = self.workspace(id)?.join("job.json");
         let job: Job = serde_json::from_reader(
             File::open(&path).with_context(|| path.display().to_string())?,
@@ -219,21 +317,10 @@ impl Runtime {
     }
 
     pub fn latest(&self) -> Result<Option<Job>> {
-        let mut latest: Option<Job> = None;
-        for entry in fs::read_dir(&self.work)? {
-            let entry = entry?;
-            let id = entry.file_name().to_string_lossy().into_owned();
-            if self.workspace(&id).is_ok()
-                && entry.path().join("job.json").is_file()
-                && latest.as_ref().is_none_or(|last| id > last.id)
-            {
-                let job = self.load(&id)?;
-                if job.full_source || job.status == Status::Complete {
-                    latest = Some(job);
-                }
-            }
-        }
-        Ok(latest)
+        Ok(self
+            .history()?
+            .into_iter()
+            .find(|job| job.full_source || job.status == Status::Complete))
     }
 
     fn save(&self, job: &Job) -> Result<()> {
@@ -244,7 +331,8 @@ impl Runtime {
         file.write_all(b"\n")?;
         file.sync_all()?;
         drop(file);
-        fs::rename(&tmp, dir.join("job.json")).context("Không thể lưu checkpoint")
+        fs::rename(&tmp, dir.join("job.json")).context("Không thể lưu checkpoint")?;
+        self.store.save(job).context("Không thể lưu lịch sử chạy")
     }
 
     pub fn start(&self, job: Job) -> Result<RunningJob> {
@@ -257,6 +345,9 @@ impl Runtime {
         fs2::FileExt::try_lock_exclusive(&lock).context("Đang có một công việc sử dụng GPU")?;
         let job = self.load(&job.id)?;
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
+        if job.stage != Stage::Export {
+            publish::ensure_available(&job.output)?;
+        }
         ensure!(
             fingerprint(&job.source)? == (job.source_length, job.source_modified),
             "Video nguồn đã đổi. Hãy tạo công việc mới"

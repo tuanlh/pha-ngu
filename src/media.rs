@@ -1,4 +1,4 @@
-use crate::{Job, PREVIEW_SECONDS, Runtime, Stage, process::Reporter};
+use crate::{Job, PREVIEW_SECONDS, Runtime, Stage, process::Reporter, publish::Publication};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use std::{
@@ -142,7 +142,8 @@ impl Runtime {
                 let output = dir.join("voice");
                 fs::create_dir_all(&output)?;
                 report.run(
-                    &mut self.model("tts", &base.join("translation.json"), &output),
+                    self.model("tts", &base.join("translation.json"), &output)
+                        .env("DUB_VOICE_ID", &job.voice),
                     None,
                 )?;
                 let end_ms = self.timeline_end(video, dir, report)?;
@@ -158,12 +159,13 @@ impl Runtime {
                 } else {
                     dir.join("result.mp4")
                 };
+                let publication = Publication::new(&output, dir, &job.id);
                 self.export(
                     video,
                     &original,
                     &backing,
                     &base.join("voice"),
-                    &output,
+                    &publication,
                     dir,
                     report,
                 )
@@ -318,10 +320,13 @@ impl Runtime {
         original: &Path,
         backing: &Path,
         voice: &Path,
-        output: &Path,
+        publication: &Publication<'_>,
         dir: &Path,
         report: &mut Reporter<'_>,
     ) -> Result<()> {
+        if publication.recover()? {
+            return Ok(());
+        }
         let source_probe = self.read_probe(video, &dir.join("export-source-probe.json"), report)?;
         let duration = source_probe.duration()?;
         let end_ms = (duration * 1000.0).round() as u64;
@@ -406,7 +411,7 @@ impl Runtime {
         writer.flush()?;
         drop(writer);
         let duration_arg = format!("{duration:.6}");
-        let draft = dir.join("result.partial.mp4");
+        let draft = &publication.draft;
         let background = if lines.is_empty() { original } else { backing };
         let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.64[bg];[2:a]aformat=channel_layouts=stereo,asplit=2[control][voice];[bg][control]sidechaincompress=threshold=0.085:ratio=3.2:attack=18:release=180[ducked];[ducked][voice]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95:level=0,apad[mix]";
         report.check(Some(0.83), "Trộn nền đã tách với giọng Việt và xuất MP4")?;
@@ -438,10 +443,10 @@ impl Runtime {
                     "-movflags",
                     "+faststart",
                 ])
-                .arg(&draft),
+                .arg(draft),
             None,
         )?;
-        let final_probe = self.read_probe(&draft, &dir.join("result-probe.json"), report)?;
+        let final_probe = self.read_probe(draft, &dir.join("result-probe.json"), report)?;
         let source_video = source_probe.video()?;
         let result_video = final_probe.video()?;
         ensure!(
@@ -469,12 +474,11 @@ impl Runtime {
                     "cuda",
                     "-i",
                 ])
-                .arg(&draft)
+                .arg(draft)
                 .args(["-map", "0:v:0", "-map", "0:a:0", "-f", "null", "NUL"]),
             Some(duration),
         )?;
-        fs::rename(draft, output)?;
-        Ok(())
+        publication.publish()
     }
 }
 

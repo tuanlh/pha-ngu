@@ -1,16 +1,28 @@
-use std::path::PathBuf;
+use std::os::windows::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::{Job, RunningJob, Runtime};
+use thuyet_minh::{Job, RunningJob, Runtime, Voice};
+use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 pub enum Request {
     Start(PathBuf),
     Resume(String),
     Pause,
+    LoadVoices,
+    SaveVoice(String),
+    PlayVoice { id: String, sample: PathBuf },
+    StopVoice,
+    History,
+}
+
+pub struct VoiceOptions {
+    pub voices: Vec<Voice>,
+    pub preferred: String,
 }
 
 pub enum Event {
@@ -20,6 +32,10 @@ pub enum Event {
     Error(String),
     BrowseResult(Option<PathBuf>),
     ShellError(String),
+    VoiceOptions(Result<VoiceOptions, String>),
+    VoiceSaved(Result<String, String>),
+    VoicePlayback(String, Result<Duration, String>),
+    History(Result<Vec<Job>, String>),
 }
 
 pub struct Worker {
@@ -58,6 +74,7 @@ impl Worker {
                     notify(Event::Error(error.to_string()));
                 }
             }
+            notify(Event::VoiceOptions(voice_options(&runtime)));
             run(&runtime, &incoming, startup, &observed_frame, notify);
         });
         Self {
@@ -94,16 +111,30 @@ fn run(
 
     loop {
         match incoming.recv_timeout(POLL) {
+            Ok(Request::LoadVoices) => notify(Event::VoiceOptions(voice_options(runtime))),
+            Ok(Request::SaveVoice(voice)) => notify(Event::VoiceSaved(
+                runtime
+                    .set_voice_preference(&voice)
+                    .map(|()| voice)
+                    .map_err(|error| error.to_string()),
+            )),
+            Ok(Request::PlayVoice { id, sample }) => {
+                notify(Event::VoicePlayback(id, play_voice(&sample)));
+            }
+            Ok(Request::StopVoice) => stop_voice(),
+            Ok(Request::History) => notify(Event::History(
+                runtime.history().map_err(|error| error.to_string()),
+            )),
             Ok(Request::Pause) => {
                 if let Some((_, running)) = &active {
                     running.pause();
                 }
             }
-            Ok(request) if active.is_none() => {
+            Ok(request @ (Request::Start(_) | Request::Resume(_))) if active.is_none() => {
                 let job = match request {
                     Request::Start(path) => runtime.create(&path),
                     Request::Resume(id) => runtime.load(&id),
-                    Request::Pause => unreachable!(),
+                    _ => unreachable!(),
                 };
                 match job {
                     Ok(job) => {
@@ -119,6 +150,7 @@ fn run(
             }
             Ok(_) | Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => {
+                stop_voice();
                 if let Some((_, running)) = &active {
                     running.pause();
                 }
@@ -148,4 +180,42 @@ fn run(
             heartbeat = Instant::now();
         }
     }
+}
+
+fn voice_options(runtime: &Runtime) -> Result<VoiceOptions, String> {
+    let load = || -> anyhow::Result<VoiceOptions> {
+        Ok(VoiceOptions {
+            voices: runtime.voices()?,
+            preferred: runtime.voice_preference()?,
+        })
+    };
+    load().map_err(|error| error.to_string())
+}
+
+fn play_voice(path: &Path) -> Result<Duration, String> {
+    stop_voice();
+    let reader = hound::WavReader::open(path)
+        .map_err(|error| format!("Không đọc được tệp nghe thử. {error}"))?;
+    let seconds = f64::from(reader.duration()) / f64::from(reader.spec().sample_rate);
+    let duration = Duration::try_from_secs_f64(seconds)
+        .map_err(|_| "Thời lượng tệp nghe thử không hợp lệ.".to_owned())?;
+    let path = super::normal_windows_path(path);
+    let name: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    // WinMM plays a filename asynchronously and owns the audio data after this call.
+    let played = unsafe {
+        PlaySoundW(
+            name.as_ptr(),
+            std::ptr::null_mut(),
+            SND_ASYNC | SND_FILENAME | SND_NODEFAULT,
+        )
+    };
+    if played == 0 {
+        return Err("Windows không phát được tệp nghe thử.".into());
+    }
+    Ok(duration)
+}
+
+fn stop_voice() {
+    // A null sound stops the one pending asynchronous sound for this process.
+    unsafe { PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0) };
 }

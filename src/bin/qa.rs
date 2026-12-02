@@ -7,11 +7,18 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa run <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa status <id> | qa stage <id> <0..5>"
+            "qa run <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa status <id> | qa voice [id] | qa stage <id> <0..5>"
         );
         return Ok(());
     }
     let runtime = Runtime::discover()?;
+    if mode == "voice" {
+        if let Some(id) = args.next() {
+            runtime.set_voice_preference(id.to_str().context("Invalid voice ID")?)?;
+        }
+        println!("{}", runtime.voice_preference()?);
+        return Ok(());
+    }
     let target = args.next().context("Missing input or job ID")?;
     let id = target.to_str().context("Invalid job ID");
     match mode.to_str() {

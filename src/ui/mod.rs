@@ -1,4 +1,6 @@
+mod logo;
 mod theme;
+mod voices;
 mod worker;
 
 use std::path::{Path, PathBuf};
@@ -8,26 +10,34 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use eframe::egui::{
     self, Align, Color32, Frame, Layout, Margin, Rect, Stroke, StrokeKind, Ui, Vec2,
 };
-use thuyet_minh::{Job, Stage, Status};
+use thuyet_minh::{Job, Stage, Status, Voice};
 
 use theme::{
     ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, MUTED, SURFACE, TEXT, button, configure, draw_icon,
     heading,
 };
+use voices::VoiceDialog;
 use worker::{Event, Request, Worker};
 
 pub use theme::window_icon;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Page {
     Select,
     Process,
     Result,
+    History,
 }
 
 pub struct DubbingApp {
     page: Page,
+    history_return: Page,
+    history: Option<Result<Vec<Job>, String>>,
+    mark: egui::TextureHandle,
     worker: Worker,
+    voices: Vec<Voice>,
+    preferred_voice: String,
+    voice_dialog: Option<VoiceDialog>,
     job: Option<Job>,
     source: Option<PathBuf>,
     error: Option<String>,
@@ -44,7 +54,17 @@ impl DubbingApp {
         configure(ctx);
         Self {
             page: Page::Select,
+            history_return: Page::Select,
+            history: None,
+            mark: ctx.load_texture(
+                "pha_ngu_mark",
+                egui::ColorImage::from_rgba_unmultiplied([96, 96], &logo::raster_rgba(96)),
+                egui::TextureOptions::LINEAR,
+            ),
             worker: Worker::new(ctx),
+            voices: Vec::new(),
+            preferred_voice: String::new(),
+            voice_dialog: None,
             job: None,
             source: None,
             error: None,
@@ -95,10 +115,53 @@ impl DubbingApp {
                     }
                 }
                 Event::ShellError(error) => {
-                    if self.page == Page::Result {
+                    if matches!(self.page, Page::Result | Page::History) {
                         self.error = Some(error);
                     }
                 }
+                Event::VoiceOptions(result) => match result {
+                    Ok(options) => {
+                        self.preferred_voice = options.preferred;
+                        self.voices = options.voices;
+                        if let Some(dialog) =
+                            self.voice_dialog.as_mut().filter(|dialog| dialog.loading)
+                        {
+                            dialog.loading = false;
+                            dialog.selection = self
+                                .voices
+                                .iter()
+                                .find(|voice| voice.id == self.preferred_voice)
+                                .or_else(|| self.voices.first())
+                                .map(|voice| voice.id.clone());
+                        }
+                    }
+                    Err(error) => {
+                        if let Some(dialog) =
+                            self.voice_dialog.as_mut().filter(|dialog| dialog.loading)
+                        {
+                            dialog.loading = false;
+                            dialog.error = Some(error);
+                        }
+                    }
+                },
+                Event::VoiceSaved(result) => match result {
+                    Ok(voice) => {
+                        self.preferred_voice = voice;
+                        self.close_voice_dialog();
+                    }
+                    Err(error) => {
+                        if let Some(dialog) = &mut self.voice_dialog {
+                            dialog.saving = false;
+                            dialog.error = Some(error);
+                        }
+                    }
+                },
+                Event::VoicePlayback(id, result) => {
+                    if let Some(dialog) = &mut self.voice_dialog {
+                        dialog.preview_started(id, result);
+                    }
+                }
+                Event::History(result) => self.history = Some(result),
             }
         }
     }
@@ -128,6 +191,37 @@ impl DubbingApp {
             let _ = callback.send(Event::BrowseResult(path));
             ctx.request_repaint();
         });
+    }
+
+    fn voice_name(&self, id: &str) -> Option<&str> {
+        self.voices
+            .iter()
+            .find(|voice| voice.id == id)
+            .map(|voice| voice.name.as_str())
+    }
+
+    fn open_voice_dialog(&mut self) {
+        let mut dialog = VoiceDialog::new();
+        if !self.worker.send(Request::LoadVoices) {
+            dialog.loading = false;
+            dialog.error = Some("Không tải được danh sách giọng. Hãy mở lại ứng dụng.".into());
+        }
+        self.voice_dialog = Some(dialog);
+    }
+
+    fn close_voice_dialog(&mut self) {
+        let _ = self.worker.send(Request::StopVoice);
+        self.voice_dialog = None;
+    }
+
+    fn open_history(&mut self) {
+        self.history_return = self.page;
+        self.page = Page::History;
+        self.error = None;
+        self.history = None;
+        if !self.worker.send(Request::History) {
+            self.history = Some(Err("Không mở được lịch sử. Hãy mở lại ứng dụng.".into()));
+        }
     }
 
     fn open_result(&mut self, ctx: &egui::Context, path: &Path) {
@@ -222,8 +316,20 @@ impl DubbingApp {
                 ui.label(copy("Đang nạp trạng thái trên máy…", 15.0));
             });
         }
+        ui.add_space(18.0);
+        ui.horizontal_wrapped(|ui| {
+            if button(ui, Icon::Settings, "Cài đặt nâng cao", false, self.ready) {
+                self.open_voice_dialog();
+            }
+            if button(ui, Icon::Clock, "Lịch sử", false, self.ready) {
+                self.open_history();
+            }
+            if let Some(voice) = self.voice_name(&self.preferred_voice) {
+                ui.label(copy(&format!("Giọng thuyết minh · {voice}"), 14.0));
+            }
+        });
         if let Some(job) = &self.job {
-            ui.add_space(22.0);
+            ui.add_space(8.0);
             if job.status == Status::Complete {
                 if button(ui, Icon::Film, "Mở kết quả gần nhất", false, true) {
                     self.page = Page::Result;
@@ -346,9 +452,11 @@ impl DubbingApp {
             17.0,
         ));
         ui.add_space(28.0);
-        let Some(output) = self.job.as_ref().map(|job| job.output.clone()) else {
+        let Some(job) = &self.job else {
             return;
         };
+        let output = job.output.clone();
+        let voice = self.voice_name(&job.voice).map(str::to_owned);
         Frame::new()
             .fill(SURFACE)
             .stroke(Stroke::new(1.0_f32, BORDER))
@@ -361,6 +469,9 @@ impl DubbingApp {
                     ui.add_space(8.0);
                     ui.vertical(|ui| {
                         ui.label(heading(&name(&output), 22.0));
+                        if let Some(voice) = &voice {
+                            ui.label(copy(&format!("Giọng thuyết minh · {voice}"), 14.0));
+                        }
                         if let Some(folder) = output.parent() {
                             ui.label(copy(
                                 &normal_windows_path(folder).display().to_string(),
@@ -382,10 +493,87 @@ impl DubbingApp {
                 });
             });
         ui.add_space(22.0);
-        if button(ui, Icon::Browse, "Chọn video khác", false, true) {
-            self.page = Page::Select;
-            self.source = None;
-            self.error = None;
+        ui.horizontal_wrapped(|ui| {
+            if button(ui, Icon::Browse, "Chọn video khác", false, true) {
+                self.page = Page::Select;
+                self.source = None;
+                self.error = None;
+            }
+            if button(ui, Icon::Clock, "Lịch sử", false, true) {
+                self.open_history();
+            }
+        });
+    }
+
+    fn history_page(&mut self, ui: &mut Ui) {
+        ui.label(heading("Lịch sử thuyết minh", 43.0));
+        ui.label(copy("Mở lại video đã xuất hoặc thư mục chứa video.", 17.0));
+        ui.add_space(18.0);
+
+        let jobs = match &self.history {
+            None => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(copy("Đang tải lịch sử…", 15.0));
+                });
+                return;
+            }
+            Some(Err(error)) => {
+                ui.label(egui::RichText::new(error).size(15.0).color(ALERT));
+                return;
+            }
+            Some(Ok(jobs)) if jobs.is_empty() => {
+                ui.label(copy("Chưa có lần thuyết minh nào.", 16.0));
+                return;
+            }
+            Some(Ok(jobs)) => jobs,
+        };
+        let mut open = None;
+        for job in jobs {
+            ui.push_id(&job.id, |ui| {
+                Frame::new()
+                    .fill(SURFACE)
+                    .stroke(Stroke::new(1.0_f32, BORDER))
+                    .corner_radius(10.0)
+                    .inner_margin(Margin::symmetric(17, 12))
+                    .show(ui, |ui| {
+                        ui.set_min_width(ui.available_width());
+                        ui.label(heading(&name(&job.source), 19.0))
+                            .on_hover_text(normal_windows_path(&job.source).display().to_string());
+                        ui.horizontal_wrapped(|ui| {
+                            let (status, color) = match job.status {
+                                Status::Complete => ("Đã xuất", GOOD),
+                                Status::Paused => ("Tạm dừng", AMBER),
+                                Status::Failed => ("Gặp lỗi", ALERT),
+                                Status::Ready => ("Đang chờ", MUTED),
+                                Status::Running => ("Chưa hoàn tất", MUTED),
+                            };
+                            ui.label(egui::RichText::new(status).size(14.0).color(color));
+                            if let Some(voice) = self.voice_name(&job.voice) {
+                                ui.label(copy(voice, 14.0));
+                            }
+                            if job.checkpoint_at != 0 {
+                                ui.label(copy(&history_age(job.checkpoint_at), 14.0));
+                            }
+                        });
+                        if job.status == Status::Complete {
+                            ui.add_space(4.0);
+                            ui.horizontal_wrapped(|ui| {
+                                if button(ui, Icon::Play, "Phát video", false, true) {
+                                    open = Some(job.output.clone());
+                                }
+                                if let Some(folder) = job.output.parent()
+                                    && button(ui, Icon::Folder, "Mở thư mục", false, true)
+                                {
+                                    open = Some(folder.to_path_buf());
+                                }
+                            });
+                        }
+                    });
+            });
+        }
+        if let Some(path) = open {
+            self.open_result(ui.ctx(), &path);
         }
     }
 }
@@ -402,7 +590,7 @@ impl eframe::App for DubbingApp {
         if self.closing && !self.working {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
-        if self.page == Page::Select && self.ready {
+        if self.page == Page::Select && self.ready && self.voice_dialog.is_none() {
             let dropped = ctx.input(|input| {
                 input
                     .raw
@@ -416,14 +604,19 @@ impl eframe::App for DubbingApp {
         }
         ctx.request_repaint_after(Duration::from_secs(1));
 
-        egui::TopBottomPanel::top("workflow")
+        let go_back = egui::TopBottomPanel::top("workflow")
             .frame(
                 Frame::new()
                     .fill(SURFACE)
                     .inner_margin(Margin::symmetric(28, 13))
                     .stroke(Stroke::new(1.0_f32, BORDER)),
             )
-            .show(ctx, |ui| workflow_header(ui, self.page));
+            .show(ctx, |ui| workflow_header(ui, self.page, &self.mark))
+            .inner;
+        if go_back {
+            self.page = self.history_return;
+            self.error = None;
+        }
 
         egui::CentralPanel::default()
             .frame(
@@ -432,35 +625,50 @@ impl eframe::App for DubbingApp {
                     .inner_margin(Margin::symmetric(28, 24)),
             )
             .show(ctx, |ui| {
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    let width = ui.available_width().clamp(0.0, 832.0);
-                    let inset = ((ui.available_width() - width) / 2.0).max(0.0);
-                    ui.horizontal_top(|ui| {
-                        ui.add_space(inset);
-                        ui.vertical(|ui| {
-                            ui.set_width(width);
-                            ui.add_space(23.0);
-                            match self.page {
-                                Page::Select => self.select_page(ui),
-                                Page::Process => self.process_page(ui),
-                                Page::Result => self.result_page(ui),
-                            }
-                            if let Some(error) = &self.error {
-                                ui.add_space(18.0);
-                                ui.label(egui::RichText::new(error).size(16.0).color(ALERT));
-                            }
+                egui::ScrollArea::vertical()
+                    .id_salt(self.page)
+                    .show(ui, |ui| {
+                        let width = ui.available_width().clamp(0.0, 832.0);
+                        let inset = ((ui.available_width() - width) / 2.0).max(0.0);
+                        ui.horizontal_top(|ui| {
+                            ui.add_space(inset);
+                            ui.vertical(|ui| {
+                                ui.set_width(width);
+                                ui.add_space(23.0);
+                                match self.page {
+                                    Page::Select => self.select_page(ui),
+                                    Page::Process => self.process_page(ui),
+                                    Page::Result => self.result_page(ui),
+                                    Page::History => self.history_page(ui),
+                                }
+                                if let Some(error) = &self.error {
+                                    ui.add_space(18.0);
+                                    ui.label(egui::RichText::new(error).size(16.0).color(ALERT));
+                                }
+                            });
                         });
                     });
-                });
             });
+        if let Some(dialog) = &mut self.voice_dialog
+            && dialog.show(ctx, &self.voices, &self.worker)
+        {
+            self.close_voice_dialog();
+        }
     }
 }
 
-fn workflow_header(ui: &mut Ui, page: Page) {
+fn workflow_header(ui: &mut Ui, page: Page, mark: &egui::TextureHandle) -> bool {
     ui.horizontal(|ui| {
-        badge(ui, Icon::Wave, AMBER);
-        ui.label(heading("Phòng Thuyết Minh", 22.0));
+        ui.add(egui::Image::from_texture((mark.id(), Vec2::splat(53.0))));
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.label(heading("Phá Ngữ", 25.0));
+            ui.label(copy("Phá rào ngôn ngữ, trọn vẹn thước phim", 13.0));
+        });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if page == Page::History {
+                return button(ui, Icon::Close, "Quay lại", false, true);
+            }
             let steps = [
                 (Page::Select, "1  Chọn video"),
                 (Page::Process, "2  Xử lý"),
@@ -482,8 +690,11 @@ fn workflow_header(ui: &mut Ui, page: Page) {
                         .color(if page == step { AMBER } else { MUTED }),
                 );
             }
-        });
-    });
+            false
+        })
+        .inner
+    })
+    .inner
 }
 
 fn stage_line(ui: &mut Ui, stage: Stage) {
@@ -551,6 +762,16 @@ fn checkpoint_text(age: u64) -> String {
         0..=9 => "Vừa lưu tiến trình".into(),
         10..=59 => format!("Đã lưu {age} giây trước"),
         _ => format!("Đã lưu {} phút trước", age / 60),
+    }
+}
+
+fn history_age(timestamp: u64) -> String {
+    let age = checkpoint_age(timestamp).as_secs();
+    match age {
+        0..=59 => "Vừa cập nhật".into(),
+        60..=3599 => format!("{} phút trước", age / 60),
+        3600..=86399 => format!("{} giờ trước", age / 3600),
+        _ => format!("{} ngày trước", age / 86400),
     }
 }
 
