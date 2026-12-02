@@ -1,6 +1,6 @@
 use crate::Job;
 use anyhow::{Context, Result, ensure};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{
     path::{Path, PathBuf},
     time::Duration,
@@ -12,16 +12,17 @@ pub(crate) struct Store(PathBuf);
 impl Store {
     pub fn initialize(work: &Path) -> Result<Self> {
         let store = Self(work.join("pha-ngu.sqlite3"));
-        let db = store.connect()?;
-        let version: u32 = db.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        let mut db = store.connect()?;
+        db.pragma_update(None, "journal_mode", "WAL")?;
+        let migration = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
         ensure!(
-            version <= 1,
+            version <= 2,
             "Cơ sở dữ liệu thuộc phiên bản Phá Ngữ mới hơn"
         );
-        db.pragma_update(None, "journal_mode", "WAL")?;
-        db.execute_batch(
-            "BEGIN;
-             CREATE TABLE IF NOT EXISTS settings (
+        if version == 0 {
+            migration.execute_batch(
+                "CREATE TABLE IF NOT EXISTS settings (
                  name TEXT PRIMARY KEY,
                  value TEXT NOT NULL
              );
@@ -33,10 +34,14 @@ impl Store {
                  status TEXT NOT NULL,
                  checkpoint_at INTEGER NOT NULL,
                  snapshot TEXT NOT NULL
-             );
-             PRAGMA user_version = 1;
-             COMMIT;",
-        )?;
+             );",
+            )?;
+        }
+        if version < 2 {
+            migration.execute_batch("ALTER TABLE jobs ADD COLUMN elapsed_ms INTEGER;")?;
+            migration.pragma_update(None, "user_version", 2)?;
+        }
+        migration.commit()?;
         Ok(store)
     }
 
@@ -106,14 +111,18 @@ impl Store {
 
 fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
     let query = if update {
-        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,snapshot)
-         VALUES (?1,?2,?3,?4,?5,?6,?7)
+        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
          ON CONFLICT(id) DO UPDATE SET source=excluded.source, output=excluded.output,
          voice=excluded.voice, status=excluded.status, checkpoint_at=excluded.checkpoint_at,
-         snapshot=excluded.snapshot"
+         elapsed_ms=excluded.elapsed_ms, snapshot=excluded.snapshot"
     } else {
-        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,snapshot)
-         VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(id) DO NOTHING"
+        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8) ON CONFLICT(id) DO UPDATE
+         SET status=excluded.status, checkpoint_at=excluded.checkpoint_at,
+         elapsed_ms=excluded.elapsed_ms, snapshot=excluded.snapshot
+         WHERE excluded.status='Complete' AND
+            (jobs.status<>'Complete' OR (jobs.elapsed_ms IS NULL AND excluded.elapsed_ms IS NOT NULL))"
     };
     db.execute(
         query,
@@ -124,6 +133,7 @@ fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
             job.voice,
             serde_json::to_value(job.status)?.as_str(),
             i64::try_from(job.checkpoint_at)?,
+            job.elapsed_ms.map(i64::try_from).transpose()?,
             serde_json::to_string(job)?,
         ],
     )?;

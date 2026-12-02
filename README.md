@@ -23,7 +23,7 @@ cargo build --release --bins
 .\target\release\pha-ngu.exe
 ```
 
-Bootstrap tạo .venv, tải CUDA llama.cpp và checkpoint mô hình công khai. Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON`, `DUB_LLAMA_SERVER` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định các checkpoint ở `work/<job-id>`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Âm thanh nghe thử có sẵn trong `assets/voices`.
+Bootstrap tạo .venv, tải CUDA llama.cpp và checkpoint mô hình công khai. Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON`, `DUB_LLAMA_SERVER` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định các checkpoint ở `work/<job-id>`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian sau khi đã lưu trạng thái hoàn tất và ghi MP4 cạnh nguồn. Các phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
 
 ## Kiểm thử và chẩn đoán
 

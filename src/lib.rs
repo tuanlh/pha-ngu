@@ -1,3 +1,4 @@
+mod cleanup;
 mod media;
 mod process;
 mod publish;
@@ -87,6 +88,10 @@ pub struct Job {
     pub message: String,
     pub checkpoint_at: u64,
     #[serde(default)]
+    pub elapsed_ms: Option<u64>,
+    #[serde(default)]
+    pub elapsed_estimated: bool,
+    #[serde(default)]
     pub full_source: bool,
     #[serde(default = "default_voice")]
     pub voice: String,
@@ -129,6 +134,39 @@ fn clock() -> Duration {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
+}
+
+struct JobTimer {
+    previous_ms: u64,
+    started: Instant,
+}
+
+impl JobTimer {
+    fn record(&self, job: &mut Job) {
+        let current_ms = u64::try_from(self.started.elapsed().as_millis()).unwrap_or(u64::MAX);
+        job.elapsed_ms = Some(self.previous_ms.saturating_add(current_ms));
+    }
+}
+
+fn estimate_elapsed(log: &str) -> Option<u64> {
+    let mut times = [None; Stage::ALL.len()];
+    for line in log.lines() {
+        let mut fields = line.split_whitespace();
+        if let (Some(_), Some("finished"), Some(stage), Some(seconds)) =
+            (fields.next(), fields.next(), fields.next(), fields.next())
+            && let Some(stage) = Stage::ALL.into_iter().find(|item| item.slug() == stage)
+            && let Some(seconds) = seconds
+                .strip_suffix('s')
+                .and_then(|value| value.parse::<f64>().ok())
+            && seconds.is_finite()
+            && seconds >= 0.0
+        {
+            times[stage.index()] = Some((seconds * 1000.0).round() as u64);
+        }
+    }
+    times
+        .into_iter()
+        .try_fold(0_u64, |sum, time| Some(sum.saturating_add(time?)))
 }
 
 fn fingerprint(source: &Path) -> Result<(u64, u128)> {
@@ -175,6 +213,11 @@ impl Runtime {
             store,
         };
         runtime.import_checkpoints()?;
+        for job in runtime.store.history()? {
+            if job.status == Status::Complete {
+                runtime.clean_completed(&job);
+            }
+        }
         Ok(runtime)
     }
 
@@ -284,6 +327,8 @@ impl Runtime {
             progress: 0.0,
             message: "Sẵn sàng xử lý video".into(),
             checkpoint_at: clock().as_secs(),
+            elapsed_ms: Some(0),
+            elapsed_estimated: false,
             full_source,
             source_length,
             source_modified,
@@ -309,10 +354,17 @@ impl Runtime {
 
     fn load_checkpoint(&self, id: &str) -> Result<Job> {
         let path = self.workspace(id)?.join("job.json");
-        let job: Job = serde_json::from_reader(
+        let mut job: Job = serde_json::from_reader(
             File::open(&path).with_context(|| path.display().to_string())?,
         )?;
         ensure!(job.id == id, "Mã checkpoint không khớp");
+        if job.elapsed_ms.is_none()
+            && job.status == Status::Complete
+            && let Ok(log) = fs::read_to_string(path.with_file_name("health.log"))
+        {
+            job.elapsed_ms = estimate_elapsed(&log);
+            job.elapsed_estimated = job.elapsed_ms.is_some();
+        }
         Ok(job)
     }
 
@@ -400,7 +452,12 @@ impl Runtime {
     }
 
     fn execute(&self, mut job: Job, pause: &AtomicBool) {
-        let result = self.execute_inner(&mut job, pause);
+        job.elapsed_estimated |= job.elapsed_ms.is_none() && job.status != Status::Ready;
+        let timer = JobTimer {
+            previous_ms: job.elapsed_ms.unwrap_or(0),
+            started: Instant::now(),
+        };
+        let result = self.execute_inner(&mut job, pause, &timer);
         if let Err(error) = result {
             let paused = pause.load(Ordering::Acquire);
             job.status = if paused {
@@ -414,13 +471,28 @@ impl Runtime {
                 format!("{error:#}")
             };
             job.checkpoint_at = clock().as_secs();
+            timer.record(&mut job);
             if let Err(save_error) = self.save(&job) {
                 eprintln!("Checkpoint: {save_error:#}. Job: {error:#}");
             }
+        } else {
+            self.clean_completed(&job);
         }
     }
 
-    fn execute_inner(&self, job: &mut Job, pause: &AtomicBool) -> Result<()> {
+    fn clean_completed(&self, job: &Job) {
+        if job.full_source
+            && publish::output_path(&job.source).is_ok_and(|path| path == job.output)
+            && job.output.is_file()
+            && let Err(error) = self
+                .workspace(&job.id)
+                .and_then(|dir| cleanup::completed(&dir))
+        {
+            let _ = self.health(Some(&job.id), &format!("cleanup pending: {error:#}"));
+        }
+    }
+
+    fn execute_inner(&self, job: &mut Job, pause: &AtomicBool, timer: &JobTimer) -> Result<()> {
         let dir = self.workspace(&job.id)?;
         for stage in Stage::ALL.into_iter().skip(job.stage.index()) {
             job.stage = stage;
@@ -428,6 +500,7 @@ impl Runtime {
             job.progress = stage.index() as f32 / Stage::ALL.len() as f32;
             job.message = stage.label().into();
             job.checkpoint_at = clock().as_secs();
+            timer.record(job);
             self.save(job)?;
             let started = Instant::now();
             let mut last_save = started;
@@ -471,6 +544,7 @@ impl Runtime {
                     checkpoint = Instant::now();
                 }
                 if last_save.elapsed() >= Duration::from_secs(1) {
+                    timer.record(job);
                     self.save(job)?;
                     last_save = Instant::now();
                 }
@@ -497,6 +571,7 @@ impl Runtime {
         job.progress = 1.0;
         job.message = "Video thuyết minh đã sẵn sàng".into();
         job.checkpoint_at = clock().as_secs();
+        timer.record(job);
         self.save(job)
     }
 

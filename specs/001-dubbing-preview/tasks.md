@@ -16,3 +16,5 @@ T001 precedes T002–T006. T007 exercises integrated T003–T006. T008 requires 
 Các task T012–T015 và kết quả QA cho luồng toàn bộ tệp được theo dõi trong [full-input.md](full-input.md).
 
 Các task T016–T020 cho nhận diện Phá Ngữ, cấu hình giọng, đường dẫn MP4 và SQLite được theo dõi trong [pha-ngu.md](pha-ngu.md).
+
+Các task T021–T024 và kết quả nghiên cứu mô hình được theo dõi trong [lifecycle.md](lifecycle.md).

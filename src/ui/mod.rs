@@ -328,14 +328,13 @@ impl DubbingApp {
                 ui.label(copy(&format!("Giọng thuyết minh · {voice}"), 14.0));
             }
         });
-        if let Some(job) = &self.job {
+        if let Some(job) = self
+            .job
+            .as_ref()
+            .filter(|job| job.status != Status::Complete)
+        {
             ui.add_space(8.0);
-            if job.status == Status::Complete {
-                if button(ui, Icon::Film, "Mở kết quả gần nhất", false, true) {
-                    self.page = Page::Result;
-                    self.error = None;
-                }
-            } else if button(ui, Icon::Play, "Tiếp tục phiên trước", false, self.ready) {
+            if button(ui, Icon::Play, "Tiếp tục phiên trước", false, self.ready) {
                 self.begin(Request::Resume(job.id.clone()));
             }
         }
@@ -552,6 +551,10 @@ impl DubbingApp {
                             if let Some(voice) = self.voice_name(&job.voice) {
                                 ui.label(copy(voice, 14.0));
                             }
+                            ui.label(copy(
+                                &processing_time(job.elapsed_ms, job.elapsed_estimated),
+                                14.0,
+                            ));
                             if job.checkpoint_at != 0 {
                                 ui.label(copy(&history_age(job.checkpoint_at), 14.0));
                             }
@@ -773,6 +776,31 @@ fn history_age(timestamp: u64) -> String {
         3600..=86399 => format!("{} giờ trước", age / 3600),
         _ => format!("{} ngày trước", age / 86400),
     }
+}
+
+fn processing_time(elapsed_ms: Option<u64>, estimated: bool) -> String {
+    let Some(elapsed_ms) = elapsed_ms else {
+        return "Chưa có thời gian xử lý".into();
+    };
+    if elapsed_ms < 1_000 {
+        return if estimated {
+            "Ước tính xử lý dưới 1 giây".into()
+        } else {
+            "Xử lý dưới 1 giây".into()
+        };
+    }
+    let seconds = elapsed_ms / 1_000;
+    let clock = match seconds {
+        0..=3599 => format!("{}:{:02}", seconds / 60, seconds % 60),
+        _ => format!(
+            "{}:{:02}:{:02}",
+            seconds / 3_600,
+            seconds / 60 % 60,
+            seconds % 60
+        ),
+    };
+    let estimate = if estimated { "≈ " } else { "" };
+    format!("Thời gian xử lý {estimate}{clock}")
 }
 
 fn normal_windows_path(path: &Path) -> PathBuf {
