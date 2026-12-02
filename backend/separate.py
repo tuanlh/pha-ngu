@@ -4,7 +4,10 @@ import logging
 from math import gcd
 import os
 
-from common import SEPARATOR_MODEL, progress, require_cuda, separator_models, verify_separator_files
+from common import (
+    SEPARATOR_MODEL, atomic_replace, bounded_env_int, progress, require_cuda, separator_models,
+    verify_separator_files,
+)
 
 
 MODEL_RATE = 44100
@@ -42,7 +45,7 @@ def resample(audio, old_rate, new_rate):
     return resample_poly(audio, new_rate // factor, old_rate // factor, axis=0)
 
 
-def extract_vocals(torch, audio, model, window):
+def extract_vocals(torch, audio, model, window, batch_size):
     import numpy as np
 
     frames = len(audio)
@@ -56,7 +59,6 @@ def extract_vocals(torch, audio, model, window):
     weights = np.zeros(len(audio), dtype=np.float32)
     # The bounded batch leaves VRAM for hybrid Windows graphics and avoids pinning
     # the whole timeline on the GPU. Each group yields an observable checkpoint.
-    batch_size = 2
     for offset in range(0, len(starts), batch_size):
         group = starts[offset:offset + batch_size]
         inputs = np.stack([audio[start:start + window].T for start in group])
@@ -82,10 +84,11 @@ def write_wav(soundfile, path, audio, rate):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     soundfile.write(temporary, audio, rate, format="WAV", subtype="PCM_16")
-    temporary.replace(path)
+    atomic_replace(temporary, path)
 
 
 def run(source, output, vocals_output):
+    batch_size = bounded_env_int("DUB_SEPARATOR_BATCH", default=2, maximum=8)
     progress(0.0, "Đang nạp BS-RoFormer trên GPU.")
     torch = require_cuda()
     import numpy as np
@@ -95,8 +98,8 @@ def run(source, output, vocals_output):
     if audio.shape[1] != 2 or not len(audio):
         raise ValueError("Đầu vào tách thoại phải là WAV stereo có dữ liệu.")
     model, window = load_model()
-    progress(0.04, "BS-RoFormer CUDA đang tách thoại khỏi nhạc nền.")
-    vocals = extract_vocals(torch, resample(audio, rate, MODEL_RATE), model, window)
+    progress(0.04, f"BS-RoFormer CUDA đang tách thoại (batch {batch_size}).")
+    vocals = extract_vocals(torch, resample(audio, rate, MODEL_RATE), model, window, batch_size)
     vocals = resample(vocals, MODEL_RATE, rate)[:len(audio)]
     if len(vocals) < len(audio):
         vocals = np.pad(vocals, ((0, len(audio) - len(vocals)), (0, 0)))

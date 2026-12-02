@@ -37,3 +37,18 @@ cargo run --release --bin qa -- help
 QA CLI chạy mẫu, xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
 
 [Constitution](.specify/memory/constitution.md) · [Đặc tả](specs/001-dubbing-preview/spec.md) · [Nghiên cứu](specs/001-dubbing-preview/research.md) · [Kế hoạch](specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md)
+
+## Đo hiệu năng trên mẫu 3 phút
+
+Tệp cắt sẵn ở `samples/TaoHoaLinhHo-3min-1080p.mp4` trên máy phát triển. Lưu dữ liệu đo vào một thư mục mới trong `work`. Mỗi lượt GPU chạy riêng, ngoại trừ trường hợp `voice-workers` chủ động chia câu giữa các tiến trình của cùng lượt thử.
+
+```powershell
+.\.venv\Scripts\python.exe qa/benchmark.py preview samples/TaoHoaLinhHo-3min-1080p.mp4 work/perf-local
+$job = (Get-Content work/perf-local/summary.json -Raw | ConvertFrom-Json).job
+$env:DUB_TTS_BATCH = '16'
+.\.venv\Scripts\python.exe qa/benchmark.py stage $job work/perf-local-batch16 --stage Voice
+Remove-Item Env:DUB_TTS_BATCH
+.\.venv\Scripts\python.exe qa/benchmark.py voice-workers $job work/perf-local-two-processes --workers 2
+```
+
+[Phương pháp và kết quả đo](specs/001-dubbing-preview/performance.md)

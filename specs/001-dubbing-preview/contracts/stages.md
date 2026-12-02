@@ -5,3 +5,5 @@ Rust launches Python with `-u backend/worker.py separate|asr|translate|tts --inp
 GUI uses Runtime::discover, latest, create, start and load. RunningJob carries a pause signal and completion state. UI polls from a coordinator thread and renders immutable snapshots.
 
 Translation preserves the raw ASR `zh` and both timing fields. A translated row includes `zh_corrected` when a supported contextual homophone repair changes the source sent to the translator.
+
+Performance experiments can override `DUB_SEPARATOR_BATCH` (1–8, default 2), `DUB_ASR_WORKERS` (1–4, default 1), `DUB_TRANSLATE_SLOTS` (1–8, default 4) and `DUB_TTS_BATCH` (1–32, default 8). Translate and TTS checkpoints are tied to their selected profile. ASR preserves source order even when windows finish out of order.

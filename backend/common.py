@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 
 
 ASR_MODEL = "Systran/faster-whisper-large-v3"
@@ -27,6 +28,8 @@ SEPARATOR_SHA256 = {
 VOICE = "Hải Đăng"
 ROOT = Path(__file__).resolve().parent.parent
 PROTOCOL = sys.stdout
+REPLACE_RETRY_WINERRORS = {5, 32, 33}
+REPLACE_RETRY_DELAYS = (0.02, 0.04, 0.08, 0.16, 0.32, 0.64)
 
 
 def progress(value, message):
@@ -34,15 +37,47 @@ def progress(value, message):
           file=PROTOCOL, flush=True)
 
 
+def bounded_env_int(name, default, maximum):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    try:
+        number = int(value)
+    except ValueError:
+        number = 0
+    if not 1 <= number <= maximum:
+        raise ValueError(f"{name} phải là số nguyên từ 1 đến {maximum}.")
+    return number
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def atomic_replace(temporary, target):
+    """Publish an adjacent temp file, retrying brief Windows file contention."""
+    if temporary.parent != target.parent:
+        raise ValueError("Temporary file must be in the target directory.")
+
+    delays = iter(REPLACE_RETRY_DELAYS)
+    while True:
+        try:
+            temporary.replace(target)
+            return
+        except OSError as error:
+            delay = next(delays, None)
+            # Windows can report a blocked rename as access denied (5), a sharing
+            # violation (32), or a byte-range lock violation (33).
+            if getattr(error, "winerror", None) not in REPLACE_RETRY_WINERRORS or delay is None:
+                raise
+            time.sleep(delay)
 
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    atomic_replace(temporary, path)
 
 
 def snapshot(repo, revision, patterns):

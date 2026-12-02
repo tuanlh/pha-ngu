@@ -168,7 +168,7 @@ impl Reporter<'_> {
                             return Ok(());
                         }
                         self.say("")?;
-                        std::thread::sleep(Duration::from_millis(100));
+                        std::thread::sleep(Duration::from_millis(5));
                     }
                 }
                 if ended.is_none() {

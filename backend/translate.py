@@ -14,10 +14,10 @@ import time
 from urllib.error import URLError
 from urllib.request import Request, ProxyHandler, build_opener
 
-from common import Journal, MT_FILE, MT_MODEL, MT_REVISION, ROOT, progress, read_json, write_json
+from common import Journal, MT_FILE, MT_MODEL, MT_REVISION, ROOT, bounded_env_int, progress, read_json, write_json
 
 
-PARALLEL = 4
+DEFAULT_SLOTS = 4
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
 GLOSSARY = {"葫芦": "hồ lô", "二狗子": "Nhị Cẩu Tử", "婶娘": "thím", "黄不拉几": "vàng khè"}
 GOURD = re.compile(r"\b(?:quả|trái) (?:bí|bầu)\b", re.IGNORECASE)
@@ -65,7 +65,7 @@ def llama_exe():
 
 
 @contextmanager
-def server(log_path):
+def server(log_path, slots):
     from huggingface_hub import hf_hub_download
 
     exe = llama_exe()
@@ -80,9 +80,9 @@ def server(log_path):
     opener.addheaders.append(("Authorization", f"Bearer {api_key}"))
     endpoint = f"http://127.0.0.1:{port}"
     command = [str(exe), "-m", model, "--host", "127.0.0.1", "--port", str(port),
-               "-c", str(2048 * PARALLEL), "--device", "CUDA0", "-ngl", "999", "--jinja",
+               "-c", str(2048 * slots), "--device", "CUDA0", "-ngl", "999", "--jinja",
                "--api-key", api_key, "-lv", "5",
-               "--parallel", str(PARALLEL), "-fa", "on", "--no-kv-unified", "--cache-ram", "0"]
+               "--parallel", str(slots), "-fa", "on", "--no-kv-unified", "--cache-ram", "0"]
     with log_path.open("wb") as log:
         child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                  creationflags=subprocess.CREATE_NO_WINDOW)
@@ -103,7 +103,7 @@ def server(log_path):
             layers = re.search(r"offloaded (\d+)/(\d+) layers to GPU", diagnostics)
             if not layers or layers.group(1) != layers.group(2) or int(layers.group(1)) == 0:
                 raise RuntimeError(f"Không xác nhận được Hy-MT2 chạy hoàn toàn trên CUDA. Xem {log_path}")
-            progress(0.03, f"Hy-MT2 7B Q8 CUDA đã nạp {layers.group(1)} lớp lên GPU.")
+            progress(0.03, f"Hy-MT2 7B Q8 CUDA đã nạp {layers.group(1)} lớp lên GPU ({slots} luồng).")
             yield opener, endpoint + "/v1/chat/completions"
         finally:
             if child.poll() is None:
@@ -168,16 +168,18 @@ def translate_line(opener, endpoint, lines, index):
 
 
 def run(source, output):
+    slots = bounded_env_int("DUB_TRANSLATE_SLOTS", DEFAULT_SLOTS, maximum=8)
     lines = normalize_dialogue(read_json(source))
     output.parent.mkdir(parents=True, exist_ok=True)
-    journal = Journal(output.with_name(output.name + ".checkpoint.json"), source, MT_REVISION + ":dialogue-v3")
+    profile = f":slots={slots}" if slots != DEFAULT_SLOTS else ""
+    journal = Journal(output.with_name(output.name + ".checkpoint.json"), source, f"{MT_REVISION}:dialogue-v3{profile}")
     journal.validate_prefix(lines, lambda _, entry: isinstance(entry.get("vi"), str) and bool(entry["vi"].strip()))
     if len(journal.entries) < len(lines):
         progress(0.0, "Đang nạp Hy-MT2 7B Q8 trên GPU.")
         log_path = output.with_name(output.stem + "-llama.log")
-        with server(log_path) as (opener, endpoint), ThreadPoolExecutor(max_workers=PARALLEL) as pool:
-            for start in range(len(journal.entries), len(lines), PARALLEL):
-                indices = range(start, min(start + PARALLEL, len(lines)))
+        with server(log_path, slots) as (opener, endpoint), ThreadPoolExecutor(max_workers=slots) as pool:
+            for start in range(len(journal.entries), len(lines), slots):
+                indices = range(start, min(start + slots, len(lines)))
                 batch = [pool.submit(translate_line, opener, endpoint, lines, index) for index in indices]
                 for result in batch:
                     journal.entries.append(result.result())

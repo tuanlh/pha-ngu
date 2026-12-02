@@ -1,19 +1,91 @@
 """Independent model-worker contract tests. Run with python -m unittest discover -s backend."""
 
 from pathlib import Path
+import os
 from tempfile import TemporaryDirectory
+from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from asr import decode_windows, deduplicate, dialogue_lines
-from common import Journal, write_json
+from asr import WINDOW, decode_windows, deduplicate, dialogue_lines
+from common import Journal, REPLACE_RETRY_DELAYS, atomic_replace, bounded_env_int, read_json, write_json
 from separate import resample
 from translate import dialogue_prompt, mandarin, normalize_dialogue
 from tts import valid_audio
 
 
 class WorkerTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows file sharing behavior")
+    def test_atomic_json_retry_recovers_after_a_real_windows_handle_closes(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "checkpoint.json"
+            write_json(path, {"count": 1})
+            with path.open(encoding="utf-8") as held:
+                def release(_delay):
+                    self.assertEqual(read_json(path), {"count": 1})
+                    held.close()
+
+                with patch("common.time.sleep", side_effect=release) as waited:
+                    write_json(path, {"count": 2})
+                waited.assert_called_once_with(REPLACE_RETRY_DELAYS[0])
+            self.assertEqual(read_json(path), {"count": 2})
+
+    def test_atomic_json_retries_windows_contention_without_removing_old_value(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "checkpoint.json"
+            write_json(path, {"count": 1})
+            replace = Path.replace
+            failures = iter([5, 32, 33])
+
+            def try_replace(temporary, target):
+                winerror = next(failures, None)
+                if winerror is None:
+                    return replace(temporary, target)
+                self.assertEqual(read_json(target), {"count": 1})
+                self.assertEqual(read_json(temporary), {"count": 2})
+                error = PermissionError("File busy")
+                error.winerror = winerror
+                raise error
+
+            with patch.object(Path, "replace", autospec=True, side_effect=try_replace) as attempts, \
+                 patch("common.time.sleep") as sleep:
+                write_json(path, {"count": 2})
+            self.assertEqual(attempts.call_count, 4)
+            self.assertEqual(sleep.call_count, 3)
+            self.assertEqual(read_json(path), {"count": 2})
+            self.assertFalse(path.with_suffix(".json.tmp").exists())
+
+    def test_atomic_replace_preserves_persistent_windows_error_after_bounded_retries(self):
+        error = PermissionError("Permanently denied")
+        error.winerror = 5
+        with patch.object(Path, "replace", side_effect=error) as attempts, patch("common.time.sleep") as sleep:
+            with self.assertRaises(PermissionError) as raised:
+                atomic_replace(Path("voice.wav.tmp"), Path("voice.wav"))
+        self.assertIs(raised.exception, error)
+        self.assertEqual(attempts.call_count, len(REPLACE_RETRY_DELAYS) + 1)
+        self.assertEqual(sleep.call_count, len(REPLACE_RETRY_DELAYS))
+
+    def test_atomic_replace_propagates_nontransient_error_immediately(self):
+        error = FileNotFoundError("Temporary file is missing")
+        error.winerror = 2
+        with patch.object(Path, "replace", side_effect=error) as attempts, patch("common.time.sleep") as sleep:
+            with self.assertRaises(FileNotFoundError) as raised:
+                atomic_replace(Path("voice.wav.tmp"), Path("voice.wav"))
+        self.assertIs(raised.exception, error)
+        attempts.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_gpu_tuning_environment_values_are_bounded(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(bounded_env_int("DUB_TEST_SIZE", 2, 8), 2)
+        with patch.dict(os.environ, {"DUB_TEST_SIZE": "8"}):
+            self.assertEqual(bounded_env_int("DUB_TEST_SIZE", 2, 8), 8)
+        for value in ("0", "9", "invalid"):
+            with self.subTest(value=value), patch.dict(os.environ, {"DUB_TEST_SIZE": value}):
+                with self.assertRaisesRegex(ValueError, "DUB_TEST_SIZE"):
+                    bounded_env_int("DUB_TEST_SIZE", 2, 8)
+
     def test_whisper_uses_word_breaks_and_source_duration(self):
         words = [SimpleNamespace(start=index * 0.5, end=(index + 1) * 0.5,
                                  word="这" if index != 8 else "吗？") for index in range(21)]
@@ -45,6 +117,20 @@ class WorkerTests(unittest.TestCase):
                  {"start_ms": 150, "end_ms": 220, "zh": "是，是"},
                  {"start_ms": 250, "end_ms": 340, "zh": "是是"}]
         self.assertEqual(deduplicate(lines), [lines[0], lines[2]])
+
+    def test_concurrent_whisper_windows_publish_in_source_order(self):
+        second_window_finished = Event()
+
+        def decode(_model, _audio, _duration, start):
+            if start == 0:
+                self.assertTrue(second_window_finished.wait(2), "Second window did not execute concurrently")
+            elif start == WINDOW:
+                second_window_finished.set()
+            return [start]
+
+        with patch("asr.decode_window", side_effect=decode):
+            lines = list(decode_windows(None, range(WINDOW * 3), 45000, workers=2))
+        self.assertEqual(lines, [0, WINDOW, 2 * WINDOW])
 
     def test_translation_prompt_keeps_context_outside_the_source(self):
         lines = [{"start_ms": 0, "end_ms": 2000, "zh": "前一句"},
