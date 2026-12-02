@@ -2,6 +2,7 @@
 /samples/
 /work/
 /.venv/
+/.runtime/
 /vendor/
 /models/
 /local-runtime.json

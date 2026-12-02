@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-dubbing-preview`  
 **Created**: 2026-12-02  
-**Status**: Ready for implementation
+**Status**: Implemented for preview
 
 ## User Scenarios & Testing
 
@@ -25,7 +25,7 @@ Người duy trì gọi stage độc lập, đối chiếu bằng chứng GPU, r
 ## Requirements
 
 - **FR-001** — Nhận MP4 tiếng Trung, giữ nguồn, xử lý phần đầu tối đa 180 giây và chặn toàn phim tới khi người dùng duyệt.
-- **FR-002** — Stage cắt/chuẩn bị, ASR, dịch, giọng, xuất có biên kiểm thử riêng. GPU dùng cho video và cả ba stage suy luận.
+- **FR-002** — Stage cắt/chuẩn bị, tách lời, ASR, dịch, giọng, xuất có biên kiểm thử riêng. GPU dùng cho video và cả ba stage suy luận.
 - **FR-003** — MP4 thành phẩm sử dụng một giọng Việt cố định, giữ khung hình/tốc độ, cân âm nguồn và canh lời theo thời gian.
 - **FR-004** — GUI Windows tiếng Việt với ba màn hình tách biệt, icon, trạng thái từng stage và nút mở kết quả.
 - **FR-005** — Điều phối nền, có pause/resume, trạng thái bền vững theo stage và checkpoint tối đa 120 giây. Phát hiện UI quá hạn và pipeline thiếu dấu sống.

@@ -22,8 +22,8 @@ The input gate exists in preview stage and downstream bounds are validated. Clea
 ## Design
 
 1. Rust creates a per-job work directory and copies input metadata into a durable job. FFmpeg cuts and NVENC-encodes at most 180 s. Audio for ASR is extracted from that preview.
-2. Python stages exchange timestamped JSON and per-line WAVs. Child stdout conveys progress. FFmpeg telemetry and model logs persist per stage.
-3. Rust reads WAVs and schedules narration by timestamps. Tempo fitting avoids flooding the next line. Original soundtrack is lowered during spoken audio. Export reuses the video stream and validates duration before publication.
+2. BS-RoFormer separates the stereo source on CUDA before ASR. Python stages exchange timestamped JSON and per-line WAVs. Child stdout conveys progress. FFmpeg telemetry and model logs persist per stage.
+3. Rust reads WAVs and schedules narration by timestamps. Tempo fitting avoids flooding the next line. The isolated stereo soundtrack is lowered during spoken audio. Export reuses the video stream, validates duration and decodes all frames with CUDA before publication.
 4. The Rust worker atomically persists per-stage and 120-second snapshots. Pause stops active child workload. Resume retains validated stages and reruns any unfinished unit that was not journaled. UI responsiveness and pipeline liveness have separate checks.
 5. Vietnamese UI uses slate, cream and amber. Three pages share a linear step header. Initial screen is a single file action, processing has the stage and health status, and the final screen offers opening the file and folder. The GUI thread only renders and handles UI events.
 6. QA checks hardware telemetry, pause/restart, checkpoints and intentional failure, end-to-end media and human-readable quality evidence at beginning/middle/end.

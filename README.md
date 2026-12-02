@@ -1,0 +1,39 @@
+# Phòng Thuyết Minh
+
+Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. Bản hiện tại xử lý tối đa 180 giây đầu. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép một giọng nam Hải Đăng vào khung thời gian thoại. Phim và dữ liệu xử lý nằm trên máy.
+
+## Mở trên máy đã cài runtime
+
+```powershell
+cargo build --release --bins
+.\target\release\thuyet-minh.exe
+```
+
+Chọn tệp MP4, bấm **Tạo bản mẫu**, rồi dùng **Mở video** ở màn hình kết quả. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
+
+## Cài trên Windows
+
+Cần NVIDIA driver, FFmpeg và FFprobe trong PATH, FFmpeg hỗ trợ CUDA và h264_nvenc, Rust stable MSVC và Visual Studio C++ Build Tools, cùng uv. Chạy một lần từ thư mục dự án:
+
+```powershell
+.\backend\bootstrap.ps1
+cargo build --release --bins
+.\target\release\thuyet-minh.exe
+```
+
+Bootstrap tạo .venv, tải CUDA llama.cpp và checkpoint mô hình công khai. Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON`, `DUB_LLAMA_SERVER` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định dữ liệu ở `work/<job-id>`.
+
+## Kiểm thử và chẩn đoán
+
+```powershell
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+.\.venv\Scripts\python.exe -m unittest discover -s backend
+cargo run --release --bin qa -- help
+.\qa\watchdog.ps1 -Build release
+```
+
+QA CLI chạy mẫu, xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
+
+[Constitution](.specify/memory/constitution.md) · [Đặc tả](specs/001-dubbing-preview/spec.md) · [Nghiên cứu](specs/001-dubbing-preview/research.md) · [Kế hoạch](specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md)

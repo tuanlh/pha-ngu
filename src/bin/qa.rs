@@ -1,0 +1,76 @@
+use anyhow::{Context, Result, bail};
+use std::{path::Path, time::Duration};
+use thuyet_minh::{Job, Runtime, Stage, Status};
+
+fn main() -> Result<()> {
+    let mut args = std::env::args_os().skip(1);
+    let mode = args.next().unwrap_or_default();
+    if mode == "help" || mode == "--help" || mode.is_empty() {
+        println!(
+            "qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa status <id> | qa stage <id> <0..5>"
+        );
+        return Ok(());
+    }
+    let runtime = Runtime::discover()?;
+    let target = args.next().context("Missing input or job ID")?;
+    let id = target.to_str().context("Invalid job ID");
+    match mode.to_str() {
+        Some("preview" | "pause-test") => {
+            let job = runtime.create(Path::new(&target))?;
+            follow(&runtime, job, mode == "pause-test")
+        }
+        Some("resume") => follow(&runtime, runtime.load(id?)?, false),
+        Some("status") => {
+            println!("{}", serde_json::to_string_pretty(&runtime.load(id?)?)?);
+            Ok(())
+        }
+        Some("stage") => {
+            let index: usize = args
+                .next()
+                .context("Missing stage index")?
+                .to_string_lossy()
+                .parse()?;
+            println!(
+                "{}",
+                runtime
+                    .verify_stage(id?, *Stage::ALL.get(index).context("Invalid stage")?)?
+                    .display()
+            );
+            Ok(())
+        }
+        _ => bail!("Unknown command; use qa --help"),
+    }
+}
+
+fn follow(runtime: &Runtime, job: Job, pause: bool) -> Result<()> {
+    let id = job.id.clone();
+    println!("job={id}");
+    let running = runtime.start(job)?;
+    if pause {
+        std::thread::sleep(Duration::from_secs(3));
+        running.pause();
+    }
+    let mut previous = String::new();
+    while !running.is_finished() {
+        let job = runtime.load(&id)?;
+        let current = format!(
+            "{:?} {:?} {:.1}% {}",
+            job.status,
+            job.stage,
+            job.progress * 100.0,
+            job.message
+        );
+        if current != previous {
+            println!("{current}");
+            previous = current;
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    let final_job = runtime.load(&id)?;
+    println!("{}", serde_json::to_string_pretty(&final_job)?);
+    if final_job.status == Status::Complete || (pause && final_job.status == Status::Paused) {
+        Ok(())
+    } else {
+        bail!("{}", final_job.message)
+    }
+}

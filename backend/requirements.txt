@@ -1,0 +1,11 @@
+audio-separator==0.45.0
+audioread==3.1.0
+ctranslate2==4.9.1
+faster-whisper==1.2.1
+huggingface-hub==0.36.2
+numpy==2.2.6
+onnxruntime==1.32.0
+scipy==1.18.1
+soundfile==0.14.0
+transformers==4.57.6
+vieneu==3.8.5

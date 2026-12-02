@@ -1,0 +1,3 @@
+# Phòng Thuyết Minh
+
+Read [.specify/memory/constitution.md](.specify/memory/constitution.md) and [the feature tasks](specs/001-dubbing-preview/tasks.md). Use the Spec Kit Codex integration. For independent tasks, explicitly delegate to the configured pipeline and desktop roles while the coordinator owns the Rust core and integration. Use the verifier role separately for every task. The coordinator records each verdict with evidence in the feature QA report before checking off the task. Serialize GPU-heavy smoke runs on the one physical GPU. User approval after the delivered three-minute preview is mandatory before any full-film processing.
