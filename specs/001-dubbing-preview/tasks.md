@@ -1,0 +1,12 @@
+# Tasks
+
+- [ ] T001 [US3] Initialize Git and Spec Kit, ratify constitution, complete research and contracts. FR-001 FR-002 FR-006.
+- [ ] T002 [P] [US3] Configure Codex implementation and independent verification roles. FR-006.
+- [ ] T003 [P] [US1] Implement capped CUDA preview, module validation, mixing and safe export. FR-001 FR-002 FR-003 / SC-001.
+- [ ] T004 [P] [US1] Implement CUDA ASR, translation and single-voice TTS, setup and stage smoke. FR-002 FR-003 / SC-002.
+- [ ] T005 [P] [US2] Implement Rust durable job orchestration, CLI, pause, recovery and health checks. FR-005 / SC-004.
+- [ ] T006 [P] [US2] Implement staged Vietnamese native UI and icons. FR-004 FR-005 / SC-005.
+- [ ] T007 [US2] Independently exercise native UI states, checkpoint, pause/resume and restarts. FR-004 FR-005 / SC-004 SC-005.
+- [ ] T008 [US1] Run only the three-minute sample and independently review timing, voices, meaning and mix. FR-001 FR-003 FR-006 / SC-001 SC-002 SC-003.
+
+T001 precedes T002–T006. T007 exercises integrated T003–T006. T008 requires working stages and independent evidence. GPU-heavy tasks are serialized on the physical device.

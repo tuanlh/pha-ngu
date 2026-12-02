@@ -1,0 +1,9 @@
+/target/
+/samples/
+/work/
+/.venv/
+/vendor/
+/models/
+/local-runtime.json
+/backend/__pycache__/
+**/__pycache__/
