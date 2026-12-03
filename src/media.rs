@@ -28,8 +28,24 @@ struct Line {
     start_ms: u64,
     end_ms: u64,
     zh: String,
+    #[serde(default)]
+    gender: Option<String>,
     vi: Option<String>,
     audio: Option<PathBuf>,
+}
+
+pub(crate) fn read_description(path: &Path) -> Result<String> {
+    #[derive(Deserialize)]
+    struct Description {
+        description: String,
+    }
+    let result: Description = serde_json::from_reader(File::open(path)?)?;
+    let text = result.description.trim();
+    ensure!(
+        !text.is_empty() && text.len() <= 10_000 && text.split_whitespace().count() <= 500,
+        "Mô tả video phải có nội dung và dài tối đa 500 từ"
+    );
+    Ok(text.to_owned())
 }
 
 impl Probe {
@@ -83,12 +99,15 @@ impl Runtime {
             Stage::Separate => {
                 let backing_out = dir.join("backing.wav");
                 let vocals_out = dir.join("vocals.wav");
-                report.run(
-                    self.model("separate", &original, &backing_out)
-                        .arg("--vocals-output")
-                        .arg(&vocals_out),
-                    None,
-                )?;
+                let mut cmd = self.model("separate", &original, &backing_out);
+                cmd.arg("--vocals-output").arg(&vocals_out);
+                if job.use_subtitles {
+                    cmd.arg("--subtitle-video")
+                        .arg(video)
+                        .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
+                        .env("DUB_SUBTITLE_FFPROBE", self.probe().get_program());
+                }
+                report.run(&mut cmd, None)?;
                 for file in [&backing_out, &vocals_out] {
                     let audio = self.read_probe(file, &dir.join("stem-probe.json"), report)?;
                     ensure!(
@@ -120,17 +139,27 @@ impl Runtime {
                     None,
                 )?;
                 let output = dir.join("asr.json");
-                report.run(&mut self.model("asr", &audio, &output), None)?;
+                let mut cmd = self.model("asr", &audio, &output);
+                if job.use_subtitles {
+                    cmd.env("DUB_SUBTITLE_EVIDENCE", base.join("subtitles.json"));
+                }
+                report.run(&mut cmd, None)?;
                 let end_ms = self.timeline_end(video, dir, report)?;
                 read_lines(&output, Stage::Asr, end_ms)?;
                 Ok(())
             }
             Stage::Translate => {
                 let output = dir.join("translation.json");
-                report.run(
-                    &mut self.model("translate", &base.join("asr.json"), &output),
-                    None,
-                )?;
+                let mut cmd = self.model("translate", &base.join("asr.json"), &output);
+                if job.use_filename_context
+                    && let Some(title) = source_title_hint(&job.source)
+                {
+                    cmd.env("DUB_SOURCE_TITLE", title);
+                }
+                if job.use_subtitles {
+                    cmd.env("DUB_SUBTITLE_EVIDENCE", base.join("subtitles.json"));
+                }
+                report.run(&mut cmd, None)?;
                 let end_ms = self.timeline_end(video, dir, report)?;
                 verify_continuity(
                     &read_lines(&base.join("asr.json"), Stage::Asr, end_ms)?,
@@ -143,7 +172,9 @@ impl Runtime {
                 fs::create_dir_all(&output)?;
                 report.run(
                     self.model("tts", &base.join("translation.json"), &output)
-                        .env("DUB_VOICE_ID", &job.voice),
+                        .env("DUB_VOICE_ID", &job.voice)
+                        .env("DUB_MALE_VOICE_ID", &job.male_voice)
+                        .env("DUB_FEMALE_VOICE_ID", &job.female_voice),
                     None,
                 )?;
                 let end_ms = self.timeline_end(video, dir, report)?;
@@ -151,6 +182,15 @@ impl Runtime {
                     &read_lines(&base.join("translation.json"), Stage::Translate, end_ms)?,
                     &read_lines(&output.join("manifest.json"), Stage::Voice, end_ms)?,
                 )?;
+                Ok(())
+            }
+            Stage::Describe => {
+                let output = dir.join("description.json");
+                report.run(
+                    &mut self.model("describe", &base.join("translation.json"), &output),
+                    None,
+                )?;
+                read_description(&output)?;
                 Ok(())
             }
             Stage::Export => {
@@ -164,6 +204,7 @@ impl Runtime {
                     video,
                     &original,
                     &backing,
+                    &vocals,
                     &base.join("voice"),
                     &publication,
                     dir,
@@ -319,6 +360,7 @@ impl Runtime {
         video: &Path,
         original: &Path,
         backing: &Path,
+        vocals: &Path,
         voice: &Path,
         publication: &Publication<'_>,
         dir: &Path,
@@ -331,11 +373,13 @@ impl Runtime {
         let duration = source_probe.duration()?;
         let end_ms = (duration * 1000.0).round() as u64;
         let lines = read_lines(&voice.join("manifest.json"), Stage::Voice, end_ms)?;
+        let target_rms = measure_vocal_rms(vocals, &lines);
         let voice_track = dir.join("narration.pcm");
         let frames = (duration * 48_000.0).round() as u64;
         let mut writer = BufWriter::new(File::create(&voice_track)?);
         let mut written = 0;
         let mut last_end = 0;
+        let mut active_spans = Vec::with_capacity(lines.len());
         for (index, line) in lines.iter().enumerate() {
             let start = line.start_ms.max(last_end);
             let next = lines.get(index + 1).map_or(end_ms, |line| line.start_ms);
@@ -353,7 +397,7 @@ impl Runtime {
             }
             report.check(
                 Some(0.70 * index as f32 / lines.len() as f32),
-                "Canh thời gian giọng thuyết minh",
+                "Canh thời gian và cân loudness giọng thuyết minh",
             )?;
             let slot = ((end - start) as f64 / 1000.0).max(0.10);
             let source = voice.join(line.audio.as_ref().context("Thiếu tệp giọng")?);
@@ -393,12 +437,21 @@ impl Runtime {
                 .samples::<f32>()
                 .take(length)
                 .collect::<std::result::Result<Vec<_>, _>>()?;
-            let peak = saved.iter().copied().map(f32::abs).fold(0.0, f32::max);
-            let gain = if peak > 0.001 {
-                (0.74 / peak).clamp(0.65, 2.0)
+            let (sum_sq, peak) = saved
+                .iter()
+                .copied()
+                .fold((0.0_f64, 0.0_f32), |(acc, p), s| {
+                    (acc + f64::from(s) * f64::from(s), p.max(s.abs()))
+                });
+            let line_rms = (sum_sq / saved.len() as f64).sqrt() as f32;
+            let mut gain = if line_rms > 0.001 {
+                (target_rms / line_rms).clamp(0.35, 3.0)
             } else {
                 1.0
             };
+            if peak > 0.001 && peak * gain > 0.85 {
+                gain = 0.85 / peak;
+            }
             write_silence(&mut writer, begin - written, report)?;
             for (offset, sample) in saved.drain(..).enumerate() {
                 let fade = ((offset.min(length - offset - 1) as f32) / 240.0).min(1.0);
@@ -406,46 +459,91 @@ impl Runtime {
                 writer.write_all(&sample.to_le_bytes())?;
             }
             written = begin + length as u64;
+            active_spans.push((begin, written));
         }
         write_silence(&mut writer, frames - written, report)?;
         writer.flush()?;
         drop(writer);
         let duration_arg = format!("{duration:.6}");
         let draft = &publication.draft;
-        let background = if lines.is_empty() { original } else { backing };
-        let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.64[bg];[2:a]aformat=channel_layouts=stereo,asplit=2[control][voice];[bg][control]sidechaincompress=threshold=0.085:ratio=3.2:attack=18:release=180[ducked];[ducked][voice]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95:level=0,apad[mix]";
-        report.check(Some(0.83), "Trộn nền đã tách với giọng Việt và xuất MP4")?;
-        report.run(
-            self.ffmpeg()
-                .args(["-copyts", "-start_at_zero", "-i"])
-                .arg(video)
-                .arg("-i")
-                .arg(background)
-                .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
-                .arg(&voice_track)
-                .args([
-                    "-filter_complex",
-                    mix,
-                    "-map",
-                    "0:v:0",
-                    "-map",
-                    "[mix]",
-                    "-t",
-                    &duration_arg,
-                    "-c:v",
-                    "copy",
-                    "-c:a",
-                    "aac",
-                    "-b:a",
-                    "224k",
-                    "-metadata:s:a:0",
-                    "language=vie",
-                    "-movflags",
-                    "+faststart",
-                ])
-                .arg(draft),
-            None,
-        )?;
+        report.check(Some(0.83), "Trộn 3-stem (Vocal-Only Ducking) và xuất MP4")?;
+        if lines.is_empty() || !vocals.is_file() {
+            let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[mix]";
+            report.run(
+                self.ffmpeg()
+                    .args(["-copyts", "-start_at_zero", "-i"])
+                    .arg(video)
+                    .arg("-i")
+                    .arg(original)
+                    .args([
+                        "-filter_complex",
+                        mix,
+                        "-map",
+                        "0:v:0",
+                        "-map",
+                        "[mix]",
+                        "-t",
+                        &duration_arg,
+                        "-c:v",
+                        "copy",
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        "224k",
+                        "-metadata:s:a:0",
+                        "language=vie",
+                        "-movflags",
+                        "+faststart",
+                    ])
+                    .arg(draft),
+                None,
+            )?;
+        } else {
+            let duck_env = dir.join("vocal-duck-env.pcm");
+            write_vocal_duck_envelope(&duck_env, frames, &active_spans, report)?;
+            // Non-destructive 3-Stem Architecture + Vocal-Only Ducking:
+            // - Stem 1 (backing.wav / M&E): 0 dB unity gain throughout; gentle protective
+            //   compression (max ~2-3 dB) only when M&E itself exceeds -10 dBFS (0.316).
+            // - Stem 2 (vocals.wav / Original Vocals): 0 dB in silence, smoothly ducked to
+            //   -16.5 dB (0.1496) via vocal-duck-env.pcm while VN TTS is speaking.
+            // - Stem 3 (narration.pcm / VN TTS): RMS-matched to Original Vocals dialogue level.
+            let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,acompressor=threshold=0.316:ratio=1.6:attack=25:release=220:knee=4:makeup=1[me];[2:a]aresample=48000,aformat=channel_layouts=stereo[orig_v];[4:a]aformat=channel_layouts=stereo[duck_env];[orig_v][duck_env]amultiply[ducked_v];[3:a]aformat=channel_layouts=stereo[tts_v];[me][ducked_v][tts_v]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.95:level=0,apad[mix]";
+            report.run(
+                self.ffmpeg()
+                    .args(["-copyts", "-start_at_zero", "-i"])
+                    .arg(video)
+                    .arg("-i")
+                    .arg(backing)
+                    .arg("-i")
+                    .arg(vocals)
+                    .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
+                    .arg(&voice_track)
+                    .args(["-f", "f32le", "-ar", "48000", "-ac", "1", "-i"])
+                    .arg(&duck_env)
+                    .args([
+                        "-filter_complex",
+                        mix,
+                        "-map",
+                        "0:v:0",
+                        "-map",
+                        "[mix]",
+                        "-t",
+                        &duration_arg,
+                        "-c:v",
+                        "copy",
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        "224k",
+                        "-metadata:s:a:0",
+                        "language=vie",
+                        "-movflags",
+                        "+faststart",
+                    ])
+                    .arg(draft),
+                None,
+            )?;
+        }
         let final_probe = self.read_probe(draft, &dir.join("result-probe.json"), report)?;
         let source_video = source_probe.video()?;
         let result_video = final_probe.video()?;
@@ -482,6 +580,196 @@ impl Runtime {
     }
 }
 
+// -16.5 dB linear gain (within the -15 dB to -18 dB Vocal-Only Ducking target).
+const VOCAL_DUCK_GAIN: f32 = 0.1496;
+const DUCK_ATTACK_FRAMES: u64 = 1_440; // 30 ms at 48 kHz
+const DUCK_RELEASE_FRAMES: u64 = 9_600; // 200 ms at 48 kHz
+const DUCK_GAP_MERGE_FRAMES: u64 = 12_000; // 250 ms at 48 kHz
+const DEFAULT_VOCAL_RMS: f32 = 0.14;
+
+fn measure_vocal_rms(vocals: &Path, lines: &[Line]) -> f32 {
+    if lines.is_empty() || !vocals.is_file() {
+        return DEFAULT_VOCAL_RMS;
+    }
+    let Ok(mut reader) = hound::WavReader::open(vocals) else {
+        return DEFAULT_VOCAL_RMS;
+    };
+    let spec = reader.spec();
+    let channels = usize::from(spec.channels.max(1));
+    let rate = u64::from(spec.sample_rate.max(1));
+    let intervals: Vec<(u64, u64)> = lines
+        .iter()
+        .map(|l| {
+            (
+                l.start_ms.saturating_mul(rate) / 1000,
+                l.end_ms.saturating_mul(rate) / 1000,
+            )
+        })
+        .collect();
+    let mut sum_sq = 0.0_f64;
+    let mut count = 0_u64;
+    let mut idx = 0_usize;
+    let mut frame = 0_u64;
+
+    let mut accumulate = |frame: u64, sample_norm: f32| {
+        while idx < intervals.len() && frame >= intervals[idx].1 {
+            idx += 1;
+        }
+        if idx < intervals.len() && frame >= intervals[idx].0 && sample_norm.abs() > 0.002 {
+            sum_sq += f64::from(sample_norm) * f64::from(sample_norm);
+            count += 1;
+        }
+    };
+
+    match spec.sample_format {
+        hound::SampleFormat::Int => {
+            let scale =
+                ((1_i64 << (spec.bits_per_sample.saturating_sub(1).min(30))) as f32).max(1.0);
+            let mut ch = 0_usize;
+            for sample in reader.samples::<i32>().flatten() {
+                accumulate(frame, sample as f32 / scale);
+                ch += 1;
+                if ch == channels {
+                    ch = 0;
+                    frame += 1;
+                }
+            }
+        }
+        hound::SampleFormat::Float => {
+            let mut ch = 0_usize;
+            for sample in reader.samples::<f32>().flatten() {
+                accumulate(frame, sample);
+                ch += 1;
+                if ch == channels {
+                    ch = 0;
+                    frame += 1;
+                }
+            }
+        }
+    }
+
+    if count < 480 {
+        return DEFAULT_VOCAL_RMS;
+    }
+    ((sum_sq / count as f64).sqrt() as f32).clamp(0.06, 0.25)
+}
+
+fn merge_duck_spans(spans: &[(u64, u64)], total_frames: u64) -> Vec<(u64, u64)> {
+    let mut merged: Vec<(u64, u64)> = Vec::new();
+    for &(start, end) in spans {
+        let s = start.min(total_frames);
+        let e = end.min(total_frames);
+        if e <= s {
+            continue;
+        }
+        if let Some(last) = merged.last_mut()
+            && s <= last.1.saturating_add(DUCK_GAP_MERGE_FRAMES)
+        {
+            last.1 = last.1.max(e);
+            continue;
+        }
+        merged.push((s, e));
+    }
+    merged
+}
+
+fn envelope_gain_at(frame: u64, merged: &[(u64, u64)], cursor: &mut usize) -> f32 {
+    while *cursor < merged.len() && frame >= merged[*cursor].1.saturating_add(DUCK_RELEASE_FRAMES) {
+        *cursor += 1;
+    }
+    let mut gain = 1.0_f32;
+    for &(start, end) in merged.iter().skip(*cursor).take(2) {
+        let attack_start = start.saturating_sub(DUCK_ATTACK_FRAMES);
+        let release_end = end.saturating_add(DUCK_RELEASE_FRAMES);
+        let g = if frame < attack_start || frame >= release_end {
+            1.0
+        } else if frame < start {
+            let t = (frame - attack_start) as f32 / (start - attack_start).max(1) as f32;
+            let smooth = 0.5 * (1.0 - (std::f32::consts::PI * t).cos());
+            1.0 + (VOCAL_DUCK_GAIN - 1.0) * smooth
+        } else if frame < end {
+            VOCAL_DUCK_GAIN
+        } else {
+            let t = (frame - end) as f32 / DUCK_RELEASE_FRAMES as f32;
+            let smooth = 0.5 * (1.0 - (std::f32::consts::PI * t).cos());
+            VOCAL_DUCK_GAIN + (1.0 - VOCAL_DUCK_GAIN) * smooth
+        };
+        gain = gain.min(g);
+    }
+    gain
+}
+
+fn write_vocal_duck_envelope(
+    path: &Path,
+    total_frames: u64,
+    spans: &[(u64, u64)],
+    report: &mut Reporter<'_>,
+) -> Result<()> {
+    let merged = merge_duck_spans(spans, total_frames);
+    let mut writer = BufWriter::new(File::create(path)?);
+    let mut cursor = 0_usize;
+    let mut buf = Vec::with_capacity(8_192 * 4);
+    for frame in 0..total_frames {
+        if frame % 65_536 == 0 {
+            report.say("")?;
+        }
+        let gain = envelope_gain_at(frame, &merged, &mut cursor);
+        buf.extend_from_slice(&gain.to_le_bytes());
+        if buf.len() >= 8_192 * 4 {
+            writer.write_all(&buf)?;
+            buf.clear();
+        }
+    }
+    if !buf.is_empty() {
+        writer.write_all(&buf)?;
+    }
+    writer.flush()?;
+    Ok(())
+}
+
+pub(crate) fn source_title_hint(source: &Path) -> Option<String> {
+    let mut stem = source.file_stem()?.to_string_lossy().trim().to_owned();
+    // Strip common trailing resolution / sample-cut / part tags while keeping the real title.
+    loop {
+        let lower = stem.to_ascii_lowercase();
+        let trimmed = [
+            "_2160p",
+            "-2160p",
+            "_1080p",
+            "-1080p",
+            "_720p",
+            "-720p",
+            "_480p",
+            "-480p",
+            "_4k",
+            "-4k",
+            "_5min",
+            "-5min",
+            "_3min",
+            "-3min",
+            "_thuyetminh",
+            "-thuyetminh",
+        ]
+        .into_iter()
+        .find_map(|suffix| {
+            lower
+                .ends_with(suffix)
+                .then(|| stem[..stem.len() - suffix.len()].trim_end().to_owned())
+        });
+        if let Some(next) = trimmed {
+            stem = next;
+        } else {
+            break;
+        }
+    }
+    let cleaned = stem
+        .replace('_', " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    (!cleaned.is_empty()).then_some(cleaned)
+}
+
 fn write_silence(
     writer: &mut impl Write,
     mut frames: u64,
@@ -514,6 +802,12 @@ fn validate_lines(lines: &[Line], path: &Path, stage: Stage, end_ms: u64) -> Res
                 && !line.zh.trim().is_empty(),
             "Dòng thoại có mốc thời gian hoặc văn bản không hợp lệ"
         );
+        if let Some(gender) = &line.gender {
+            ensure!(
+                gender == "male" || gender == "female",
+                "Nhãn giới tính giọng nói không hợp lệ"
+            );
+        }
         prior = line.start_ms;
         if stage.index() >= Stage::Translate.index() {
             ensure!(
@@ -549,6 +843,9 @@ fn verify_continuity(input: &[Line], output: &[Line]) -> Result<()> {
                 .all(|(a, b)| a.start_ms == b.start_ms
                     && a.end_ms == b.end_ms
                     && a.zh == b.zh
+                    && a.gender
+                        .as_ref()
+                        .is_none_or(|g| b.gender.as_ref() == Some(g))
                     && a.vi.as_ref().is_none_or(|vi| b.vi.as_ref() == Some(vi))),
         "Dòng thoại hoặc mốc thời gian thay đổi giữa hai bước"
     );
@@ -564,6 +861,7 @@ mod tests {
             start_ms: 178_000,
             end_ms: 180_000,
             zh: "两分钟".into(),
+            gender: Some("male".into()),
             vi: Some("Hai phút".into()),
             audio: None,
         }
@@ -606,5 +904,51 @@ mod tests {
         )
         .unwrap_err();
         assert!(error.to_string().contains("Đường dẫn WAV"));
+    }
+
+    #[test]
+    fn validates_gender_and_preserves_across_stages() {
+        let mut line = sample_line();
+        line.gender = Some("unknown".into());
+        assert!(validate_lines(&[line], Path::new("asr.json"), Stage::Asr, 180_000).is_err());
+
+        let source = sample_line();
+        let mut mutated = source.clone();
+        mutated.gender = Some("female".into());
+        assert!(verify_continuity(&[source], &[mutated]).is_err());
+    }
+
+    #[test]
+    fn vocal_duck_envelope_hits_target_db_and_bridges_short_gaps() {
+        let total = 240_000_u64; // 5 seconds at 48 kHz
+        // Two spans separated by 150 ms (< 250 ms merge threshold)
+        let spans = [(48_000, 96_000), (103_200, 144_000)];
+        let merged = merge_duck_spans(&spans, total);
+        assert_eq!(merged, vec![(48_000, 144_000)]);
+
+        let mut cursor = 0;
+        // Outside speech: exact 0 dB (1.0)
+        assert!((envelope_gain_at(0, &merged, &mut cursor) - 1.0).abs() < 1e-6);
+        // Inside speech: exact -16.5 dB (0.1496)
+        let inside = envelope_gain_at(72_000, &merged, &mut cursor);
+        assert!((inside - VOCAL_DUCK_GAIN).abs() < 1e-6);
+        let db = 20.0 * inside.log10();
+        assert!(
+            (-18.0..=-15.0).contains(&db),
+            "expected -18..-15 dB, got {db}"
+        );
+        // After release ramp: back to 0 dB (1.0)
+        assert!((envelope_gain_at(200_000, &merged, &mut cursor) - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn cleans_source_title_hint_from_filename() {
+        let path = Path::new(
+            "samples/Cứu Tượng Cóc Vàng Trong Tuyết, Giếng Khô 12 Năm Bỗng Đẻ Ra Bạc_5min_1080p.mp4",
+        );
+        assert_eq!(
+            source_title_hint(path).as_deref(),
+            Some("Cứu Tượng Cóc Vàng Trong Tuyết, Giếng Khô 12 Năm Bỗng Đẻ Ra Bạc")
+        );
     }
 }

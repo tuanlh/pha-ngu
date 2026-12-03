@@ -1,84 +1,133 @@
-"""Mandarin speech recognition with CUDA Faster-Whisper large-v3."""
+"""Mandarin Chinese ASR using Qwen3-ASR-1.7B + Qwen3-ForcedAligner-0.6B on CUDA."""
 
-from collections import deque
-from concurrent.futures import ThreadPoolExecutor
-from itertools import islice
+import math
 import os
 from pathlib import Path
 import re
-from threading import Lock
+from subtitle_evidence import load_evidence
+from subtitle_timeline import FILLER_CHAR, compact, fuse, is_sound_effect
 
-from common import ASR_MODEL, ASR_REVISION, bounded_env_int, progress, snapshot, write_json
+from common import (
+    ALIGNER_FILES, ALIGNER_MODEL, ALIGNER_REVISION, ASR_FILES, ASR_MODEL, ASR_REVISION,
+    bounded_env_int, progress, require_cuda, snapshot, write_json,
+)
+from gender import classify_lines
 from pcm import PcmAudio
 
 
 SAMPLE_RATE = 16000
-WINDOW = 15 * SAMPLE_RATE
-WINDOW_PADDING = 2 * SAMPLE_RATE
-VAD_LOCK = Lock()
+DEFAULT_BATCH_SIZE = 16
+MAX_VAD_CHUNK_S = 24.0
+MERGE_GAP_S = 0.75
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
-CREDIT_PATTERN = re.compile(r"点赞.*订阅.*转发|明镜与点点栏目|字幕.*Amara", re.IGNORECASE)
-PUNCTUATION = re.compile(r"[\s，。！？,.!?]")
+PUNCTUATION = re.compile(r"[\s，。！？,.!?、：；“”\"'（）()]")
+END_PUNCT = set("。！？!?")
+CLAUSE_PUNCT = set("，,、；;：:")
+
+VAD_WINDOW = 60 * SAMPLE_RATE
+VAD_OVERLAP = 3 * SAMPLE_RATE
 
 
-def speech_clips(chunks):
-    """Keep timestamps on the source clock while adding nearby speech context."""
-    clips = []
-    for chunk in chunks:
-        start = chunk["start"] / SAMPLE_RATE
-        end = chunk["end"] / SAMPLE_RATE
-        if clips and start - clips[-1] <= 0.85 and end - clips[-2] <= 23.0:
-            clips[-1] = end
+def speech_chunks(audio, duration_ms):
+    """Restart VAD periodically and reconcile detections in overlapping windows."""
+    from faster_whisper.vad import get_speech_timestamps
+
+    spans = []
+    for offset in range(0, len(audio), VAD_WINDOW):
+        left = max(0, offset - VAD_OVERLAP)
+        right = min(len(audio), offset + VAD_WINDOW + VAD_OVERLAP)
+        for span in get_speech_timestamps(
+            audio[left:right], sampling_rate=SAMPLE_RATE, threshold=0.22,
+            min_speech_duration_ms=100, min_silence_duration_ms=350,
+            max_speech_duration_s=MAX_VAD_CHUNK_S, speech_pad_ms=250,
+        ):
+            start, end = left + int(span["start"]), left + int(span["end"])
+            center = (start + end) // 2
+            if offset <= center < min(len(audio), offset + VAD_WINDOW) and start < end:
+                spans.append((start, end))
+
+    merged = []
+    for start, end in sorted(spans):
+        if (merged and (start - merged[-1][1]) / SAMPLE_RATE <= MERGE_GAP_S
+                and (end - merged[-1][0]) / SAMPLE_RATE <= MAX_VAD_CHUNK_S):
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
         else:
-            clips.extend([start, end])
-    return clips
+            merged.append((max(start, merged[-1][1]) if merged else start, end))
+    return [(start, end) for start, end in merged if start < end]
 
 
-def dialogue_lines(segment, duration_ms, offset_ms=0):
-    words = []
-    candidates = []
-    timestamped = segment.words or []
-    for index, word in enumerate(timestamped):
-        text = word.word.strip()
-        if not text:
+def split_aligned_utterances(text, time_stamps, chunk_offset_ms, duration_ms):
+    """Split a chunk's punctuated text into timed dialogue lines using ForcedAligner timestamps."""
+    text = (text or "").strip()
+    if not text or not HAN.search(text):
+        return []
+    items = list(time_stamps or [])
+    if not items:
+        return []
+
+    # Map each ForcedAlignItem sequentially onto the punctuated text so punctuation stays attached.
+    units = []
+    cursor = 0
+    for item in items:
+        token = str(item.text).strip()
+        if not token:
             continue
-        start, end = word.start, word.end
-        plausible = max(0.8, len(text) * 0.45)
-        if end - start > plausible:
-            if getattr(word, "probability", 1.0) < 0.2:
-                continue
-            previous_gap = start - timestamped[index - 1].end if index else float("inf")
-            next_gap = timestamped[index + 1].start - end if index + 1 < len(timestamped) else float("inf")
-            if previous_gap < next_gap:
-                end = start + plausible
-            else:
-                start = end - plausible
-        if words and (start - words[-1][1] > 0.65 or end - words[0][0] > 7.0):
-            candidates.append((words[0][0], words[-1][1], "".join(item[2] for item in words).strip()))
-            words = []
-        words.append((start, end, word.word))
-        length = sum(len(item[2].strip()) for item in words)
-        if (length >= 8 and text.endswith(("。", "！", "？", "!", "?", "."))) or length >= 38:
-            candidates.append((words[0][0], end, "".join(item[2] for item in words).strip()))
-            words = []
-    if words:
-        candidates.append((words[0][0], words[-1][1], "".join(item[2] for item in words).strip()))
-    if not timestamped and segment.end - segment.start <= 7.0:
-        candidates.append((segment.start, segment.end, " ".join(segment.text.split())))
+        pos = text.find(token, cursor)
+        if pos == -1:
+            # Skip unaligned punctuation or minor mismatch safely
+            pos = cursor
+            end_pos = cursor
+        else:
+            end_pos = pos + len(token)
+        # Attach any immediately following punctuation to this aligned token
+        punct_after = ""
+        scan = end_pos
+        while scan < len(text) and text[scan] in (END_PUNCT | CLAUSE_PUNCT | set("…—")):
+            punct_after += text[scan]
+            scan += 1
+        cursor = scan
+        s_ms = max(chunk_offset_ms, round(float(item.start_time) * 1000) + chunk_offset_ms)
+        e_ms = min(duration_ms, round(float(item.end_time) * 1000) + chunk_offset_ms)
+        if e_ms <= s_ms:
+            continue
+        units.append((s_ms, e_ms, token, punct_after))
 
-    for start, end, text in candidates:
-        start_ms = max(0, round(1000 * start) + offset_ms)
-        end_ms = min(duration_ms, round(1000 * end) + offset_ms)
-        if text and end_ms > start_ms:
-            yield {"start_ms": start_ms, "end_ms": end_ms, "zh": text}
+    if not units:
+        return []
 
+    lines = []
+    buf = []
 
-def decode_piece(model, audio, duration_ms, offset_ms, clips="0"):
-    segments, _ = model.transcribe(
-        audio, language="zh", task="transcribe", beam_size=5, word_timestamps=True,
-        vad_filter=False, clip_timestamps=clips, condition_on_previous_text=False,
-    )
-    return [line for segment in segments for line in dialogue_lines(segment, duration_ms, offset_ms)]
+    def flush():
+        if not buf:
+            return
+        start_ms = buf[0][0]
+        end_ms = buf[-1][1]
+        raw_text = "".join(u[2] + u[3] for u in buf).strip()
+        # Strip trailing weak comma, keep sentence-ending punctuation (? ! 。)
+        raw_text = raw_text.rstrip("，,、；;：:").strip()
+        if raw_text and HAN.search(raw_text) and end_ms > start_ms:
+            lines.append({"start_ms": start_ms, "end_ms": end_ms, "zh": raw_text})
+        buf.clear()
+
+    for unit in units:
+        s_ms, e_ms, token, punct = unit
+        if buf:
+            gap_ms = s_ms - buf[-1][1]
+            span_ms = e_ms - buf[0][0]
+            if gap_ms > 350 or span_ms > 7000:
+                flush()
+        buf.append(unit)
+        char_len = sum(len(u[2]) for u in buf)
+        span_ms = buf[-1][1] - buf[0][0]
+        if any(ch in END_PUNCT for ch in punct):
+            flush()
+        elif any(ch in CLAUSE_PUNCT for ch in punct) and (char_len >= 3 or span_ms >= 2000):
+            flush()
+        elif char_len >= 32:
+            flush()
+    flush()
+    return lines
 
 
 def deduplicate(lines):
@@ -89,82 +138,143 @@ def deduplicate(lines):
                        for old in unique[-6:])
         if not matching:
             unique.append(line)
-    return unique
+    # Guarantee strictly non-decreasing start_ms and valid end_ms > start_ms
+    cleaned = []
+    prior_start = 0
+    for line in unique:
+        s = max(prior_start, line["start_ms"])
+        e = line["end_ms"]
+        if e > s and HAN.search(line["zh"]):
+            cleaned.append({**line, "start_ms": s, "end_ms": e})
+            prior_start = s
+    return cleaned
 
 
-def decode_window(model, audio, duration_ms, start):
-    from faster_whisper.vad import get_speech_timestamps
+def filter_non_speech_and_singing(lines, vocals_16k, backing_path=None):
+    """Drop non-lexical sound effects, ultra-short filler pops, and quiet background singing."""
+    if not lines:
+        return []
+    import numpy as np
 
-    end = min(len(audio), start + WINDOW)
-    cut = max(0, start - WINDOW_PADDING)
-    local_audio = audio[cut:min(len(audio), end + WINDOW_PADDING)]
-    begin_ms = round(start * 1000 / SAMPLE_RATE)
-    end_ms = round(end * 1000 / SAMPLE_RATE)
-    offset_ms = round(cut * 1000 / SAMPLE_RATE)
-    lines = decode_piece(model, local_audio, duration_ms, offset_ms)
-    combined = "".join(PUNCTUATION.sub("", line["zh"]) for line in lines)
-    if CREDIT_PATTERN.search(combined):
-        with VAD_LOCK:
-            spans = get_speech_timestamps(local_audio, sampling_rate=SAMPLE_RATE, threshold=0.4,
-                                          min_speech_duration_ms=150, min_silence_duration_ms=420,
-                                          max_speech_duration_s=22.0, speech_pad_ms=250)
-        if spans:
-            retry = decode_piece(model, local_audio, duration_ms, offset_ms, speech_clips(spans))
-            alternative = "".join(PUNCTUATION.sub("", line["zh"]) for line in retry)
-            if HAN.search(alternative) and not CREDIT_PATTERN.search(alternative):
-                lines = retry
-    return [line for line in lines
-            if begin_ms <= (line["start_ms"] + line["end_ms"]) / 2 < end_ms and HAN.search(line["zh"])]
+    kept = []
+    for row in lines:
+        core = compact(row["zh"])
+        if not core or is_sound_effect(core):
+            continue
+        if (not row.get("subtitle_primary") and len(core) <= 1
+                and core in FILLER_CHAR and (row["end_ms"] - row["start_ms"]) <= 260):
+            continue
+        kept.append(row)
 
+    if not kept or backing_path is None or not Path(backing_path).is_file():
+        return kept
 
-def decode_windows(model, audio, duration_ms, workers=1):
-    starts = iter(range(0, len(audio), WINDOW))
-    if workers == 1:
-        for start in starts:
-            yield from decode_window(model, audio, duration_ms, start)
-        return
+    import soundfile
 
-    # CTranslate2 runs concurrent calls on shared weights and separate CUDA streams.
-    # Keep one outstanding timeline window per worker and publish in source order.
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        pending = deque(pool.submit(decode_window, model, audio, duration_ms, start)
-                        for start in islice(starts, workers))
-        while pending:
-            lines = pending.popleft().result()
-            next_start = next(starts, None)
-            if next_start is not None:
-                pending.append(pool.submit(decode_window, model, audio, duration_ms, next_start))
-            yield from lines
+    with soundfile.SoundFile(backing_path) as backing_file:
+        backing_sr = backing_file.samplerate
+        backing_frames = backing_file.frames
+
+        def segment_rms_db(buf, sr, start_ms, end_ms):
+            a = max(0, int(start_ms * sr / 1000))
+            b = min(len(buf), max(a + 1, int(end_ms * sr / 1000)))
+            chunk = buf[a:b]
+            return 10.0 * math.log10(float(np.mean(chunk * chunk)) + 1e-12)
+
+        def backing_rms_db(start_ms, end_ms):
+            a = max(0, min(backing_frames - 1, int(start_ms * backing_sr / 1000)))
+            b = min(backing_frames, max(a + 1, int(end_ms * backing_sr / 1000)))
+            backing_file.seek(a)
+            chunk = backing_file.read(b - a, dtype="float32", always_2d=True).mean(axis=1)
+            return 10.0 * math.log10(float(np.mean(chunk * chunk)) + 1e-12)
+
+        vocal_dbs = [segment_rms_db(vocals_16k, SAMPLE_RATE, row["start_ms"], row["end_ms"]) for row in kept]
+        anchor_dbs = [db for row, db in zip(kept, vocal_dbs, strict=True) if row.get("subtitle_primary")]
+        if not anchor_dbs:
+            anchor_dbs = vocal_dbs
+        median_vocal_db = float(np.median(anchor_dbs))
+
+        filtered = []
+        for row, v_db in zip(kept, vocal_dbs, strict=True):
+            if not row.get("subtitle_primary"):
+                b_db = backing_rms_db(row["start_ms"], row["end_ms"])
+                if (b_db - v_db) >= -5.5 and v_db <= (median_vocal_db - 7.5):
+                    continue
+            filtered.append(row)
+        return filtered
 
 
 def run(source, output):
-    workers = bounded_env_int("DUB_ASR_WORKERS", default=1, maximum=4)
-    progress(0.0, "Đang nạp Whisper large-v3 trên GPU.")
-    import torch
+    batch_size = bounded_env_int("DUB_ASR_BATCH", default=DEFAULT_BATCH_SIZE, maximum=32)
+    progress(0.0, "Đang phân đoạn lời thoại bằng VAD và nạp Qwen3-ASR 1.7B trên GPU.")
+    torch = require_cuda()
+    import soundfile
+    from qwen_asr import Qwen3ASRModel
 
-    # CTranslate2's Windows plugin loads cuDNN at inference time.
-    cuda_dlls = str(Path(torch.__file__).parent / "lib")
-    os.environ["PATH"] = cuda_dlls + os.pathsep + os.environ.get("PATH", "")
-    with os.add_dll_directory(cuda_dlls):
-        import ctranslate2
-        import soundfile
-        from faster_whisper import WhisperModel
+    with soundfile.SoundFile(source) as pcm:
+        duration_ms = round(pcm.frames * 1000 / pcm.samplerate)
+        audio = PcmAudio(pcm, SAMPLE_RATE, mono=True)
+        audio_full = audio[0:len(audio)]
 
-        if "int8_float16" not in ctranslate2.get_supported_compute_types("cuda"):
-            raise RuntimeError("CUDA CTranslate2 không hỗ trợ int8_float16.")
-        directory = snapshot(ASR_MODEL, ASR_REVISION, ["*.json", "model.bin"])
-        model = WhisperModel(directory, device="cuda", compute_type="int8_float16",
-                             num_workers=workers, local_files_only=True)
-        progress(0.03, f"Đang nhận dạng tiếng Trung bằng CUDA int8_float16 ({workers} luồng).")
-        result = []
-        with soundfile.SoundFile(source) as pcm:
-            duration_ms = round(pcm.frames * 1000 / pcm.samplerate)
-            audio = PcmAudio(pcm, SAMPLE_RATE, mono=True)
-            for line in decode_windows(model, audio, duration_ms, workers):
-                result.append(line)
-                fraction = min(0.99, max(0.03, line["end_ms"] / duration_ms))
-                progress(fraction, f"Đã nhận dạng {len(result)} đoạn thoại.")
+    chunks = speech_chunks(audio_full, duration_ms)
+    if not chunks:
+        write_json(output, [])
+        progress(1.0, "Không phát hiện lời thoại tiếng Trung.")
+        return
+
+    clips = [(audio_full[s:e], SAMPLE_RATE) for s, e in chunks]
+    asr_dir = snapshot(ASR_MODEL, ASR_REVISION, ASR_FILES)
+    aligner_dir = snapshot(ALIGNER_MODEL, ALIGNER_REVISION, ALIGNER_FILES)
+
+    progress(0.05, f"Đang nạp Qwen3-ASR 1.7B + ForcedAligner 0.6B trên CUDA ({len(clips)} đoạn thoại).")
+    model = Qwen3ASRModel.from_pretrained(
+        asr_dir,
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        forced_aligner=aligner_dir,
+        forced_aligner_kwargs={"dtype": torch.bfloat16, "device_map": "cuda:0"},
+        max_inference_batch_size=batch_size,
+        max_new_tokens=512,
+    )
+
+    result = []
+    try:
+        # A list of generated phrases can be emitted verbatim as speech.
+        # Keep ASR audio-conditioned and use the film glossary downstream.
+        for start in range(0, len(clips), batch_size):
+            batch = clips[start:start + batch_size]
+            results = model.transcribe(batch, context="", language="Chinese", return_time_stamps=True)
+            for index, item in enumerate(results, start):
+                first, last = chunks[index]
+                offset_ms = round(first * 1000 / SAMPLE_RATE)
+                chunk_end_ms = min(duration_ms, round(last * 1000 / SAMPLE_RATE))
+                result.extend(split_aligned_utterances(item.text, item.time_stamps, offset_ms, chunk_end_ms))
+            fraction = 0.12 + 0.70 * min(1.0, (start + len(batch)) / len(clips))
+            progress(fraction, f"Qwen3-ASR + ForcedAligner đã xử lý {min(len(clips), start + len(batch))}/{len(clips)} đoạn.")
+        evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
+        if evidence:
+            def retry(rows):
+                decoded = []
+                for start in range(0, len(rows), batch_size):
+                    clips_to_check = [
+                        (audio_full[max(0, row["start_ms"] - 180) * 16:min(len(audio_full), (row["end_ms"] + 180) * 16)], SAMPLE_RATE)
+                        for row in rows[start:start + batch_size]
+                    ]
+                    decoded.extend(item.text for item in model.transcribe(
+                        clips_to_check, context="", language="Chinese", return_time_stamps=False
+                    ))
+                    progress(0.83, f"Đã kiểm tra âm thanh cho {len(decoded)}/{len(rows)} câu phụ đề.")
+                return decoded
+            result = fuse(deduplicate(result), evidence, duration_ms, retry)
+    finally:
+        del model
+        torch.cuda.empty_cache()
 
     result = deduplicate(result)
+    backing_env = os.environ.get("DUB_BACKING_WAV")
+    backing_path = Path(backing_env) if backing_env else Path(source).with_name("backing.wav")
+    result = filter_non_speech_and_singing(result, audio_full, backing_path)
+    if result:
+        result = classify_lines(result, audio_full, progress_start=0.84, progress_end=0.99)
     write_json(output, result)
-    progress(1.0, f"Đã nhận dạng {len(result)} đoạn thoại qua CUDA int8_float16.")
+    progress(1.0, f"Đã nhận dạng {len(result)} đoạn thoại tiếng Trung bằng Qwen3-ASR 1.7B + ForcedAligner và phân biệt Nam/Nữ.")

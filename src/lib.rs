@@ -22,15 +22,33 @@ use std::{
 pub const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(120);
 pub const PREVIEW_SECONDS: f64 = 180.0;
 
-fn default_voice() -> String {
+pub fn default_male_voice() -> String {
     "hai-dang".into()
+}
+
+pub fn default_female_voice() -> String {
+    "truc-ly".into()
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum VoiceGender {
+    Male,
+    Female,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Voice {
     pub id: String,
     pub name: String,
+    pub gender: VoiceGender,
     pub sample: PathBuf,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VoicePreferences {
+    pub male: String,
+    pub female: String,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,15 +58,17 @@ pub enum Stage {
     Asr,
     Translate,
     Voice,
+    Describe,
     Export,
 }
 impl Stage {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Preview,
         Self::Separate,
         Self::Asr,
         Self::Translate,
         Self::Voice,
+        Self::Describe,
         Self::Export,
     ];
     pub fn index(self) -> usize {
@@ -57,15 +77,24 @@ impl Stage {
     pub fn label(self) -> &'static str {
         match self {
             Self::Preview => "Chuẩn bị âm thanh",
-            Self::Separate => "Tách lời thoại",
-            Self::Asr => "Nhận dạng tiếng Trung",
+            Self::Separate => "Tách 3-stem âm thanh",
+            Self::Asr => "Nhận dạng tiếng Trung & Nam/Nữ",
             Self::Translate => "Dịch sang tiếng Việt",
-            Self::Voice => "Tạo giọng thuyết minh",
-            Self::Export => "Trộn âm và xuất MP4",
+            Self::Voice => "Tạo giọng thuyết minh Nam/Nữ",
+            Self::Describe => "Tạo mô tả video",
+            Self::Export => "Trộn 3-stem và xuất MP4",
         }
     }
     fn slug(self) -> &'static str {
-        ["preview", "separate", "asr", "translate", "voice", "export"][self.index()]
+        [
+            "preview",
+            "separate",
+            "asr",
+            "translate",
+            "voice",
+            "describe",
+            "export",
+        ][self.index()]
     }
 }
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,8 +122,18 @@ pub struct Job {
     pub elapsed_estimated: bool,
     #[serde(default)]
     pub full_source: bool,
-    #[serde(default = "default_voice")]
+    #[serde(default = "default_male_voice")]
     pub voice: String,
+    #[serde(default = "default_male_voice")]
+    pub male_voice: String,
+    #[serde(default = "default_female_voice")]
+    pub female_voice: String,
+    #[serde(default)]
+    pub use_filename_context: bool,
+    #[serde(default)]
+    pub use_subtitles: bool,
+    #[serde(default)]
+    pub description: Option<String>,
     source_length: u64,
     source_modified: u128,
 }
@@ -164,6 +203,8 @@ fn estimate_elapsed(log: &str) -> Option<u64> {
             times[stage.index()] = Some((seconds * 1000.0).round() as u64);
         }
     }
+    // Older logs contain all the original stages but no description stage.
+    times[Stage::Describe.index()].get_or_insert(0);
     times
         .into_iter()
         .try_fold(0_u64, |sum, time| Some(sum.saturating_add(time?)))
@@ -256,16 +297,136 @@ impl Runtime {
         Ok(entries)
     }
 
+    pub fn voice_preferences(&self) -> Result<VoicePreferences> {
+        let voices = self.voices()?;
+        let legacy = self.store.voice()?;
+        let male = self
+            .store
+            .setting("voice_male")?
+            .or_else(|| {
+                legacy
+                    .as_ref()
+                    .filter(|id| {
+                        voices
+                            .iter()
+                            .any(|v| v.id == **id && v.gender == VoiceGender::Male)
+                    })
+                    .cloned()
+            })
+            .filter(|id| {
+                voices
+                    .iter()
+                    .any(|v| v.id == *id && v.gender == VoiceGender::Male)
+            })
+            .unwrap_or_else(default_male_voice);
+        let female = self
+            .store
+            .setting("voice_female")?
+            .or_else(|| {
+                legacy
+                    .as_ref()
+                    .filter(|id| {
+                        voices
+                            .iter()
+                            .any(|v| v.id == **id && v.gender == VoiceGender::Female)
+                    })
+                    .cloned()
+            })
+            .filter(|id| {
+                voices
+                    .iter()
+                    .any(|v| v.id == *id && v.gender == VoiceGender::Female)
+            })
+            .unwrap_or_else(default_female_voice);
+        Ok(VoicePreferences { male, female })
+    }
+
+    pub fn set_voice_preferences(&self, male: &str, female: &str) -> Result<()> {
+        let voices = self.voices()?;
+        ensure!(
+            voices
+                .iter()
+                .any(|voice| voice.id == male && voice.gender == VoiceGender::Male),
+            "Giọng nam tiếng Việt không hợp lệ"
+        );
+        ensure!(
+            voices
+                .iter()
+                .any(|voice| voice.id == female && voice.gender == VoiceGender::Female),
+            "Giọng nữ tiếng Việt không hợp lệ"
+        );
+        self.store.set_voices(male, female)
+    }
+
     pub fn voice_preference(&self) -> Result<String> {
-        Ok(self.store.voice()?.unwrap_or_else(default_voice))
+        Ok(self.voice_preferences()?.male)
     }
 
     pub fn set_voice_preference(&self, id: &str) -> Result<()> {
-        ensure!(
-            self.voices()?.iter().any(|voice| voice.id == id),
-            "Giọng tiếng Việt không hợp lệ"
-        );
-        self.store.set_voice(id)
+        let voices = self.voices()?;
+        let selected = voices
+            .iter()
+            .find(|voice| voice.id == id)
+            .context("Giọng tiếng Việt không hợp lệ")?;
+        let mut prefs = self.voice_preferences()?;
+        match selected.gender {
+            VoiceGender::Male => prefs.male = selected.id.clone(),
+            VoiceGender::Female => prefs.female = selected.id.clone(),
+        }
+        self.store.set_voices(&prefs.male, &prefs.female)
+    }
+
+    pub fn use_filename_context(&self) -> Result<bool> {
+        Ok(self.store.setting("use_filename_context")?.as_deref() == Some("1"))
+    }
+
+    pub fn set_use_filename_context(&self, enabled: bool) -> Result<()> {
+        self.store
+            .set_setting("use_filename_context", if enabled { "1" } else { "0" })
+    }
+
+    pub fn classify_filename_context(&self, source: &Path) -> Result<bool> {
+        let Some(title) = media::source_title_hint(source) else {
+            return Ok(false);
+        };
+        let out = self.work.join(format!(
+            "title-check-{}-{}.json",
+            clock().as_nanos(),
+            std::process::id()
+        ));
+        let python = std::env::var_os("DUB_PYTHON")
+            .map(PathBuf::from)
+            .or_else(|| self.settings.python.clone())
+            .unwrap_or_else(|| self.root.join(".venv/Scripts/python.exe"));
+        let mut command = hidden(python);
+        command
+            .current_dir(&self.root)
+            .args(["-u", "backend/worker.py", "check-title", "--title"])
+            .arg(&title)
+            .arg("--output")
+            .arg(&out)
+            .env("PYTHONUTF8", "1")
+            .env("HF_HUB_OFFLINE", "1");
+        if let Some(server) = &self.settings.llama_server {
+            command.env("DUB_LLAMA_SERVER", server);
+        } else {
+            let server = self.root.join("vendor/llama.cpp/llama-server.exe");
+            if server.is_file() && std::env::var_os("DUB_LLAMA_SERVER").is_none() {
+                command.env("DUB_LLAMA_SERVER", server);
+            }
+        }
+        let status = command.status();
+        let result = if status.is_ok_and(|s| s.success()) && out.is_file() {
+            let parsed: serde_json::Value = serde_json::from_reader(File::open(&out)?)?;
+            parsed
+                .get("use_title")
+                .and_then(serde_json::Value::as_bool)
+                .unwrap_or(false)
+        } else {
+            false
+        };
+        let _ = fs::remove_file(&out);
+        Ok(result)
     }
 
     pub fn history(&self) -> Result<Vec<Job>> {
@@ -279,14 +440,29 @@ impl Runtime {
     }
 
     pub fn create(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, true)
+        self.create_job(source, true, self.use_filename_context()?, true)
+    }
+
+    pub fn create_with_options(
+        &self,
+        source: &Path,
+        use_filename_context: bool,
+        use_subtitles: bool,
+    ) -> Result<Job> {
+        self.create_job(source, true, use_filename_context, use_subtitles)
     }
 
     pub fn create_preview(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, false)
+        self.create_job(source, false, false, false)
     }
 
-    fn create_job(&self, source: &Path, full_source: bool) -> Result<Job> {
+    fn create_job(
+        &self,
+        source: &Path,
+        full_source: bool,
+        use_filename_context: bool,
+        use_subtitles: bool,
+    ) -> Result<Job> {
         ensure!(
             source
                 .extension()
@@ -311,17 +487,28 @@ impl Runtime {
         } else {
             dir.join("Thuyet-minh-tieng-Viet-3-phut.mp4")
         };
-        let voice = if full_source {
-            self.voice_preference()?
+        let prefs = if full_source {
+            self.voice_preferences()?
         } else {
-            default_voice()
+            VoicePreferences {
+                male: default_male_voice(),
+                female: default_female_voice(),
+            }
         };
+        let voice = prefs.male.clone();
+        let male_voice = prefs.male;
+        let female_voice = prefs.female;
         fs::create_dir(&dir)?;
         let job = Job {
             id,
             source,
             output,
             voice,
+            male_voice,
+            female_voice,
+            use_filename_context,
+            use_subtitles,
+            description: None,
             status: Status::Ready,
             stage: Stage::Preview,
             progress: 0.0,
@@ -481,6 +668,10 @@ impl Runtime {
     }
 
     fn clean_completed(&self, job: &Job) {
+        // Temporarily disabled by default during quality debugging; set DUB_CLEANUP_COMPLETED=1 to enable.
+        if std::env::var_os("DUB_CLEANUP_COMPLETED").as_deref() != Some(std::ffi::OsStr::new("1")) {
+            return;
+        }
         if job.full_source
             && publish::output_path(&job.source).is_ok_and(|path| path == job.output)
             && job.output.is_file()
@@ -558,6 +749,9 @@ impl Runtime {
             reporter.say("")?;
             self.run_stage(&snapshot, stage, &dir, &dir, &mut reporter)
                 .with_context(|| stage.label())?;
+            if stage == Stage::Describe {
+                job.description = Some(media::read_description(&dir.join("description.json"))?);
+            }
             self.health(
                 Some(&job.id),
                 &format!(

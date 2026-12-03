@@ -18,3 +18,57 @@ Các task T012–T015 và kết quả QA cho luồng toàn bộ tệp được t
 Các task T016–T020 cho nhận diện Phá Ngữ, cấu hình giọng, đường dẫn MP4 và SQLite được theo dõi trong [pha-ngu.md](pha-ngu.md).
 
 Các task T021–T024 và kết quả nghiên cứu mô hình được theo dõi trong [lifecycle.md](lifecycle.md).
+
+Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking), phân biệt giọng Nam/Nữ, chọn riêng giọng Nam/Nữ và bỏ hỗ trợ Nhật/Hàn được theo dõi trong [thuyet-minh-v3.md](thuyet-minh-v3.md).
+
+## Hồi quy chất lượng nhận dạng và xưng hô
+
+- [x] T031 Chặn ASR lặp gợi ý, giới hạn timestamp theo VAD, khôi phục phạm vi VAD và giữ ranh giới lượt thoại.
+- [x] T032 Ràng buộc sửa đồng âm, sửa xưng hô theo bằng chứng từng câu và đồng bộ checkpoint dịch.
+- [x] T033 Chạy lại hai đoạn 10 phút bằng pipeline CUDA, đối chiếu OCR và lưu bằng chứng.
+
+## Hỗ trợ dịch bằng phụ đề
+
+- [x] T034 Thêm lựa chọn theo job và lấy track chữ/OCR CPU đồng thời với tách thoại.
+- [x] T035 Ghép theo thời gian, bảo vệ nội dung nhạy với sai nghĩa và ghi bằng chứng sửa.
+- [x] T036 Kiểm tra hợp đồng và hai mẫu A/B, ghi chi phí và hạn chế.
+
+## Ưu tiên phụ đề
+
+- [x] T037 Ưu tiên phụ đề đã đối chiếu và phân loại theo mốc mới.
+- [x] T038 So sánh hai mẫu, xác nhận câu gọi và ghi bằng chứng.
+
+## Hồi quy Liễu Khê
+
+- [x] T039 Sửa tên Liễu Khê và vị đắng chát, kiểm tra lại bước dịch và bản xuất Linh Hồ.
+
+## Hồi quy đoạn thím mắng Nhị Cẩu Tử
+
+- [x] T040 Sửa cue xưng hô và mảnh trùng, tạo lại giọng và MP4 trên mẫu Linh Hồ.
+
+## Rà nội dung Linh Hồ
+
+- [x] T041 Rà toàn bộ Linh Hồ và sửa quy tắc cho các lỗi đã tái hiện.
+- [x] T042 Kiểm tra TXT, manifest và tái xuất mẫu đã hiệu đính.
+
+## Rà Cóc Vàng
+
+- [x] T043 Chạy và rà trọn mẫu Cóc Vàng, ghi rõ sửa chung và sửa riêng.
+- [x] T044 Tạo lại giọng và video, kiểm tra TXT khớp manifest và nghĩa các cảnh trọng điểm.
+
+## Mô tả video và rà hai mẫu tiếp theo
+
+- [x] T045 Thêm stage mô tả toàn transcript, kiểm tra giới hạn và phục hồi.
+- [x] T046 Trình bày mô tả ở kết quả và popup lịch sử, kiểm tra lưu trên SQLite.
+- [x] T047 Rà hai mẫu 10–20 phút, ghi đối chiếu, kiểm tra bản lời và video.
+
+## Đánh giá OCR tiếng Trung và FireRed
+
+- [x] T048 So sánh các trọng số OCR trên khung ảnh đã đọc trực tiếp và trích lại hai mẫu.
+- [x] T049 Tách nguyên nhân lọt lời hát, đối chiếu VAD và ASR trên cùng stem, ghi quyết định.
+
+## Nâng cấp OCR 5 bước, lọc nhạc hát ASR và dịch ghép mệnh đề
+
+- [x] T050 Triển khai OCR full-frame 5 bước (OpenCC t2s, lọc vùng ngang/dọc, v6-small + v5-server xác minh) và đối chiếu trực tiếp 45 khung gốc + hai đoạn 10 phút.
+- [x] T051 Triển khai lọc tiếng hát theo tỷ lệ stem, chuyển dấu câu ASR→OCR, rà lỗi đồng âm `refine-v6` và dịch ghép mệnh đề `dialogue-v20`, hậu kiểm toàn bộ transcript tiếng Việt của hai đoạn mẫu.
+- [x] T052 Sửa các giới hạn sau hậu kiểm: ghép âm tiết số `numbers_to_cn`, khử trùng lặp/gợi ý biến thể đồng âm gần trong Film Bible (`refine-v8`), dịch tuần tự trong từng cảnh song song giữa các cảnh (`dialogue-v21`), hậu kiểm lại cả hai đoạn mẫu.

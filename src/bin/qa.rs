@@ -7,24 +7,33 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa run <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [id] | qa stage <id> <0..5>"
+            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [male_id] [female_id] | qa stage <id> <0..5|describe>"
         );
         return Ok(());
     }
     let runtime = Runtime::discover()?;
     if mode == "voice" {
-        if let Some(id) = args.next() {
-            runtime.set_voice_preference(id.to_str().context("Invalid voice ID")?)?;
+        if let Some(first) = args.next() {
+            let first = first.to_str().context("Invalid voice ID")?;
+            if let Some(second) = args.next() {
+                let second = second.to_str().context("Invalid female voice ID")?;
+                runtime.set_voice_preferences(first, second)?;
+            } else {
+                runtime.set_voice_preference(first)?;
+            }
         }
-        println!("{}", runtime.voice_preference()?);
+        let prefs = runtime.voice_preferences()?;
+        println!("male={} female={}", prefs.male, prefs.female);
         return Ok(());
     }
     let target = args.next().context("Missing input or job ID")?;
     let id = target.to_str().context("Invalid job ID");
     match mode.to_str() {
-        Some("run" | "preview" | "pause-test" | "pause-run") => {
+        Some("run" | "run-subtitles" | "preview" | "pause-test" | "pause-run") => {
             let job = if mode == "preview" || mode == "pause-test" {
                 runtime.create_preview(Path::new(&target))?
+            } else if mode == "run-subtitles" {
+                runtime.create_with_options(Path::new(&target), false, true)?
             } else {
                 runtime.create(Path::new(&target))?
             };
@@ -36,17 +45,19 @@ fn main() -> Result<()> {
             Ok(())
         }
         Some("stage") => {
-            let index: usize = args
-                .next()
-                .context("Missing stage index")?
-                .to_string_lossy()
-                .parse()?;
-            println!(
-                "{}",
-                runtime
-                    .verify_stage(id?, *Stage::ALL.get(index).context("Invalid stage")?)?
-                    .display()
-            );
+            let value = args.next().context("Missing stage index or name")?;
+            let stage = match value.to_str() {
+                Some("describe") => Stage::Describe,
+                Some("5" | "export") => Stage::Export,
+                _ => {
+                    let index: usize = value.to_string_lossy().parse()?;
+                    *Stage::ALL
+                        .get(..Stage::Describe.index())
+                        .and_then(|stages| stages.get(index))
+                        .context("Invalid stage")?
+                }
+            };
+            println!("{}", runtime.verify_stage(id?, stage)?.display());
             Ok(())
         }
         _ => bail!("Unknown command; use qa --help"),

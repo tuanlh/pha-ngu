@@ -1,29 +1,64 @@
-# Implementation Plan — Thuyết minh mẫu phim Trung
+# Implementation Plan — Thuyết minh thông minh phim Trung Quốc
 
 ## Summary
 
-Rust Windows desktop application, fixed 180-second preview cap, resumable local per-stage orchestration. Isolate native model runtimes behind a CLI.
+Rust Windows desktop application (`Phá Ngữ`) for Chinese-only film voice-over narration with automatic Male/Female speaker gender classification, dual Vietnamese narrator voices (one male, one female), and a Non-destructive 3-Stem Architecture with Vocal-Only Ducking.
 
 ## Technical Context
 
-Windows x64 MSVC stable, eframe/egui with native file picker, serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners and llama.cpp CUDA. The Rust CLI provides stage/recovery test entry points. Model runs are serial. Film content is local.
+Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo) and llama.cpp CUDA (Hy-MT2 7B Q8). Model runs are serial on the single physical GPU. Film content is local.
 
 ## Constitution Check
 
-The input gate exists in preview stage and downstream bounds are validated. Clear stage APIs and CUDA evidence are mandatory. UI work and runtime work proceed in parallel behind fixed interfaces. An independent agent reports against every task before it is checked off.
+Chinese-only scope enforced across spec, ASR (`language="Chinese"`), translation, and UI. Clear stage contracts and CUDA evidence are mandatory. Each completed task records verification evidence.
 
 ## Project Structure
 
-- `src/` desktop, job engine, media, child processes, health/watchdog and QA CLI.
-- `backend/` per-model worker modules and setup.
-- `specs/001-dubbing-preview/` requirements, research, contracts, tests and evidence.
-- `.codex/` project roles for foreground implementation and read-only verification.
+- `src/` desktop UI, job engine, 3-stem audio mixer & media export, SQLite store, cleanup, and QA CLI.
+- `backend/` CUDA worker modules (`separate.py`, `asr.py` + `gender.py`, `translate.py`, `tts.py`, `voices.py`, `prepare_models.py`).
+- `assets/voices/catalog.json` 25 Vietnamese voice presets tagged with verified `gender` (`male` / `female`).
+- `specs/001-dubbing-preview/` requirements, contracts, tasks, and QA evidence.
 
 ## Design
 
-1. Rust creates a per-job work directory and copies input metadata into a durable job. FFmpeg cuts and NVENC-encodes at most 180 s. Audio for ASR is extracted from that preview.
-2. BS-RoFormer separates the stereo source on CUDA before ASR. Python stages exchange timestamped JSON and per-line WAVs. Child stdout conveys progress. FFmpeg telemetry and model logs persist per stage.
-3. Rust reads WAVs and schedules narration by timestamps. Tempo fitting avoids flooding the next line. The isolated stereo soundtrack is lowered during spoken audio. Export reuses the video stream, validates duration and decodes all frames with CUDA before publication.
-4. The Rust worker atomically persists per-stage and 120-second snapshots. Pause stops active child workload. Resume retains validated stages and reruns any unfinished unit that was not journaled. UI responsiveness and pipeline liveness have separate checks.
-5. Vietnamese UI uses slate, cream and amber. Three pages share a linear step header. Initial screen is a single file action, processing has the stage and health status, and the final screen offers opening the file and folder. The GUI thread only renders and handles UI events.
-6. QA checks hardware telemetry, pause/restart, checkpoints and intentional failure, end-to-end media and human-readable quality evidence at beginning/middle/end.
+1. **Prepare & 3-Stem Separation**: Rust extracts 44.1 kHz stereo `original.wav`. BS-RoFormer separates it on CUDA into **Stem 1 (`backing.wav` — M&E)** and **Stem 2 (`vocals.wav` — Original Vocals)**.
+2. **Chinese ASR & Male/Female Gender Classification**: Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B transcribe 16 kHz mono `asr-input.wav` (derived from `vocals.wav`) strictly in Chinese (`language="Chinese"`). Right after ASR deduplication, `backend/gender.py` runs `prithivMLmods/Common-Voice-Geneder-Detection` (Wav2Vec2-base, Apache-2.0) on CUDA over each utterance's isolated vocal slice in `asr-input.wav`, tagging every line with `gender` (`"male"` or `"female"`) and `gender_confidence`. Classify each utterance from its own audio and preserve the classifier label and confidence.
+3. **Chinese → Vietnamese Translation**: Hy-MT2 7B Q8 translates Chinese dialogue to concise spoken Vietnamese, preserving `start_ms`, `end_ms`, `zh`, `gender`, and `gender_confidence` untouched.
+4. **Dual-Voice Vietnamese TTS (Stem 3)**: VieNeu v3 Turbo loads both the selected Male voice (`DUB_MALE_VOICE_ID`, default `hai-dang`) and Female voice (`DUB_FEMALE_VOICE_ID`, default `truc-ly`), synthesizes each line with its gender-matched voice (batched per gender for GPU throughput while preserving exact timeline order), and records `voice_id` and `gender` in `manifest.json`.
+5. **Non-destructive 3-Stem Mix & Vocal-Only Ducking**:
+   - Rust measures active dialogue RMS of Stem 2 (`vocals.wav`) over `[start_ms, end_ms]` and RMS-matches every TTS line in Stem 3 (`narration.pcm`, 48 kHz mono) to Stem 2's speech loudness (with peak protection).
+   - Rust generates a smooth 48 kHz mono `f32le` gain envelope (`vocal-duck-env.pcm`): `1.0` (0 dB) during silence, smoothly ramping (30 ms attack, 200 ms release, bridging < 250 ms micro-gaps) to `0.15` (**-16.5 dB**, within -15 to -18 dB) whenever TTS speaks.
+   - FFmpeg combines all 3 independent stems:
+     - **Stem 1 (`backing.wav` — M&E)**: Kept at **0 dB** unity gain throughout; never ducked by speech; only gentle protective compression (`acompressor=threshold=0.316:ratio=1.6:attack=25:release=220:knee=4:makeup=1`) caps masking-level peaks (> -10 dBFS) by ~2–3 dB.
+     - **Stem 2 (`vocals.wav` — Original Vocals)**: Multiplied (`amultiply`) by `vocal-duck-env.pcm` so original vocals stay at 0 dB between lines and dip to -16.5 dB during VN narration.
+     - **Stem 3 (`narration.pcm` — VN TTS Vocals)**: Loudness-matched Vietnamese narration.
+     - Summed via `amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.95:level=0,apad[mix]`, muxed with `-c:v copy`, and verified via full CUDA decode.
+6. **Desktop UI & SQLite**: `assets/voices/catalog.json` tags all 25 voices with `gender`. SQLite `settings` stores `voice_male` and `voice_female` (backward-compatible with legacy `voice`). `Cài đặt nâng cao` lets users browse, preview, and select separate Male and Female voices.
+
+## Tích hợp phụ đề hỗ trợ dịch
+
+Điều phối tùy chọn theo job trong Rust. Worker tách thoại chạy đọc phụ đề song song trên CPU trong cùng cây tiến trình được giám sát. Lưu kết quả theo job và đưa vào dịch sau bước hiệu chỉnh ASR. Mẫu cũ mặc định tắt. Hồ sơ kết quả giữ chứng cứ của từng sửa.
+
+## Ưu tiên phụ đề
+
+Ghép câu phụ đề ở bước ASR trước khi phân loại giọng. Đọc lại đoạn audio ngắn nếu thiếu bằng chứng. Phụ đề OCR gần trùng ASR giữ chữ ASR khi thiếu xác nhận cho thay thế đơn lẻ.
+
+## Hồi quy Liễu Khê
+
+Ưu tiên mục từ đã xác minh trong prompt, chuẩn hóa biến thể đầu ra ở đúng câu nguồn và đổi phiên bản checkpoint dịch.
+
+## Hồi quy đoạn thím mắng Nhị Cẩu Tử
+
+Cho phép mức 0,92 với ít nhất ba khung; riêng lệch chữ xưng hô yêu cầu cụm lặp tại câu khác. Kiểm tra lệch pha OCR khi nhãn giọng yếu.
+
+## Rà nội dung Linh Hồ
+
+Thêm xử lý cụm thành ngữ và cue ngắn có audio khớp; xuất mẫu với bản dịch đã hiệu đính bên cạnh đường dẫn QA.
+
+## Rà Cóc Vàng
+
+Đối chiếu bản chạy hiện tại với OCR theo thời gian. Áp dụng thuật ngữ chắc chắn trong mã chung và lưu bản hiệu đính riêng cho mẫu.
+
+## Mô tả và kiểm thử phút 10–20
+
+Tạo mô tả sau bước giọng và trước khi xuất MP4. Lưu vào trường tùy chọn của Job qua checkpoint và snapshot SQLite hiện có. GUI trình bày mô tả ở kết quả; lịch sử dùng popup riêng. Cắt chính xác hai video gốc thành mẫu 600 giây, chạy GPU nối tiếp, rà và xuất lại từ lời Việt hiệu đính.

@@ -51,21 +51,43 @@ impl Store {
         Ok(db)
     }
 
-    pub fn voice(&self) -> Result<Option<String>> {
+    pub fn setting(&self, name: &str) -> Result<Option<String>> {
         Ok(self
             .connect()?
-            .query_row("SELECT value FROM settings WHERE name='voice'", [], |row| {
+            .query_row("SELECT value FROM settings WHERE name=?1", [name], |row| {
                 row.get(0)
             })
             .optional()?)
     }
 
-    pub fn set_voice(&self, id: &str) -> Result<()> {
+    pub fn set_setting(&self, name: &str, value: &str) -> Result<()> {
         self.connect()?.execute(
-            "INSERT INTO settings(name,value) VALUES ('voice',?1)
+            "INSERT INTO settings(name,value) VALUES (?1,?2)
              ON CONFLICT(name) DO UPDATE SET value=excluded.value",
-            [id],
+            [name, value],
         )?;
+        Ok(())
+    }
+
+    pub fn voice(&self) -> Result<Option<String>> {
+        self.setting("voice")
+    }
+
+    pub fn set_voices(&self, male: &str, female: &str) -> Result<()> {
+        let mut db = self.connect()?;
+        let tx = db.transaction()?;
+        for (name, value) in [
+            ("voice_male", male),
+            ("voice_female", female),
+            ("voice", male),
+        ] {
+            tx.execute(
+                "INSERT INTO settings(name,value) VALUES (?1,?2)
+                 ON CONFLICT(name) DO UPDATE SET value=excluded.value",
+                [name, value],
+            )?;
+        }
+        tx.commit()?;
         Ok(())
     }
 

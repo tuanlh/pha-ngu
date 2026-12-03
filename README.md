@@ -54,3 +54,7 @@ Remove-Item Env:DUB_TTS_BATCH
 ```
 
 [Phương pháp và kết quả đo](specs/001-dubbing-preview/performance.md)
+
+### Phụ đề hỗ trợ dịch
+
+**Ưu tiên phụ đề khi dịch** mặc định bật cho job mới. Có thể bỏ chọn sau khi chọn video. App ưu tiên track chữ tiếng Trung, sau đó dùng OCR CPU trên vùng phụ đề. App ưu tiên câu phụ đề khớp âm thanh và dùng lời nhận dạng cho các khoảng thiếu phụ đề. Nếu thiếu phụ đề, luồng dịch tiếp tục từ lời nhận dạng.

@@ -1,5 +1,5 @@
 name = "desktop"
 description = "Owns the Rust Windows GUI and native UX validation fixtures."
 developer_instructions = """
-Work only on assigned UI files. Preserve the public Rust runtime contract. Keep disk, inference and process waits off the UI thread. Capture reproducible launch, processing and results evidence. Hand off each completed task to the separate verifier.
+Work only on assigned UI files. Preserve the public Rust runtime contract. Keep disk, inference and process waits off the UI thread. Capture reproducible launch, processing and results evidence.
 """

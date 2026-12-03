@@ -1,0 +1,819 @@
+"""Rolling Film Bible extraction and Pinyin-guarded Chinese ASR homophone repair on CUDA."""
+
+from contextlib import contextmanager
+import hashlib
+from functools import lru_cache
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import time
+import warnings
+from urllib.error import URLError
+from urllib.request import ProxyHandler, Request, build_opener
+
+from common import (
+    REFINE_FILE, REFINE_MODEL, REFINE_REVISION, ROOT, progress, read_json, write_json,
+)
+
+
+HAN_CHAR = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
+BIBLE_CHUNK_LINES = 100
+REPAIR_BLOCK_LINES = 35
+REPAIR_CONTEXT_LINES = 4
+SCENE_GAP_MS = 5000
+SCENE_BLOCK_MAX = 28
+REFINE_VERSION = "refine-v8"
+
+# Changes to numbers, units, negations and person references require stronger evidence.
+PROTECTED_HAN = frozenset("零〇一二三四五六七八九十百千万亿两半斤钱不没无未非勿莫别你我他她它您")
+KINSHIP_TERMS = frozenset({"娘", "妈", "妈妈", "母亲", "爹", "爸", "父亲", "婶娘", "婶婶", "大伯", "大哥"})
+VALID_SELF_PRONOUNS = frozenset({
+    "tôi", "mình", "ta", "tao", "con", "cháu", "em", "anh", "chị",
+    "mẹ", "cha", "bố", "bác", "chú", "cô", "thím", "ông", "bà", "bà đây", "bà này",
+})
+VALID_OTHER_PRONOUNS = frozenset({
+    "bạn", "cậu", "mày", "ngươi", "ngài", "ông", "bà", "bác", "chú", "cô", "thím",
+    "mẹ", "cha", "bố", "con", "cháu", "em", "anh", "chị", "các người", "các ngươi",
+})
+FEMALE_ONLY_PRONOUNS = frozenset({"mẹ", "bà", "bà đây", "bà này", "cô", "thím", "chị"})
+MALE_ONLY_PRONOUNS = frozenset({"cha", "bố", "bác", "chú", "ông", "anh"})
+INVALID_ADDRESSEE_PRONOUNS = frozenset({"ta", "tôi", "mình", "tao", "bà đây", "bà này", "lão nương"})
+INVALID_SELF_PRONOUNS = frozenset({"ngài", "mày", "ngươi", "các người", "các ngươi"})
+
+
+def llama_exe():
+    configured = os.environ.get("DUB_LLAMA_SERVER")
+    if configured:
+        return Path(configured).resolve()
+    bundled = ROOT / ".runtime" / "llama.cpp" / "llama-server.exe"
+    return bundled if bundled.is_file() else Path(shutil.which("llama-server") or bundled)
+
+
+@lru_cache(maxsize=2048)
+def _pinyin_set(char):
+    from pypinyin import Style, pinyin
+
+    readings = pinyin(char, style=Style.TONE3, heteronym=True, errors="ignore")
+    return frozenset(readings[0]) if readings else frozenset()
+
+
+@lru_cache(maxsize=2048)
+def _pinyin_base_set(char):
+    from pypinyin import Style, pinyin
+
+    readings = pinyin(char, style=Style.NORMAL, heteronym=True, errors="ignore")
+    return frozenset(readings[0]) if readings else frozenset()
+
+
+def _fuzzy_syllable(syl):
+    """Collapse common Mandarin ASR/auto-subtitle confusions (zh/z, n/l, in/ing, yu/lv)."""
+    if syl in ("yu", "lv", "nv"):
+        return "v"
+    s = syl
+    for src, dst in (("zh", "z"), ("ch", "c"), ("sh", "s")):
+        if s.startswith(src):
+            s = dst + s[2:]
+            break
+    if s.startswith("l"):
+        s = "n" + s[1:]
+    if s == "hu":
+        s = "fu"
+    for src, dst in (("ing", "in"), ("eng", "en"), ("ang", "an")):
+        if s.endswith(src):
+            s = s[:-3] + dst
+            break
+    return s
+
+
+def _near_homophone_char(a, b):
+    if a == b:
+        return True
+    pa, pb = _pinyin_base_set(a), _pinyin_base_set(b)
+    if not pa or not pb:
+        return False
+    if pa.intersection(pb):
+        return True
+    return bool({_fuzzy_syllable(s) for s in pa}.intersection({_fuzzy_syllable(s) for s in pb}))
+
+
+def is_near_homophone_phrase(wrong, right):
+    """True if two >=3-char Han phrases share >=1 char and differ in 1-2 fuzzy-homophonous chars."""
+    if not wrong or not right or wrong == right or len(wrong) != len(right) or len(wrong) < 3:
+        return False
+    if not all(HAN_CHAR.fullmatch(ch) for ch in wrong) or not all(HAN_CHAR.fullmatch(ch) for ch in right):
+        return False
+    diffs = [(a, b) for a, b in zip(wrong, right, strict=True) if a != b]
+    if not (1 <= len(diffs) <= 2) or len(wrong) - len(diffs) < 1:
+        return False
+    return all(a not in PROTECTED_HAN and b not in PROTECTED_HAN and _near_homophone_char(a, b) for a, b in diffs)
+
+
+def effective_zh(line):
+    return line.get("zh_corrected") or line.get("zh_punctuated") or line["zh"]
+
+
+def is_valid_homophone_edit(original_zh, corrected_zh):
+    if not isinstance(corrected_zh, str) or len(original_zh) != len(corrected_zh):
+        return False
+    differences = [(a, b) for a, b in zip(original_zh, corrected_zh, strict=True) if a != b]
+    if not differences or len(differences) > 2:
+        return False
+    return all(
+        HAN_CHAR.fullmatch(a) and HAN_CHAR.fullmatch(b)
+        and a not in PROTECTED_HAN and b not in PROTECTED_HAN
+        and _pinyin_set(a).intersection(_pinyin_set(b))
+        for a, b in differences
+    )
+
+
+def is_valid_contextual_edit(original_zh, corrected_zh, asr_snippets=(), canonical_terms=()):
+    """Allow tone-insensitive homophone fixes, canonical Bible variant fixes, and ASR-backed fixes."""
+    if is_valid_homophone_edit(original_zh, corrected_zh):
+        return True
+    if not isinstance(corrected_zh, str) or len(original_zh) != len(corrected_zh):
+        return False
+    differences = [(a, b) for a, b in zip(original_zh, corrected_zh, strict=True) if a != b]
+    if not differences or len(differences) > 2:
+        return False
+    # Accept replacing a near-homophone variant with an established canonical Bible term (e.g. 老江鱼->老犟驴).
+    for term in canonical_terms or ():
+        if len(term) >= 3 and term in corrected_zh and term not in original_zh:
+            pos = corrected_zh.find(term)
+            while pos != -1:
+                orig_sub = original_zh[pos:pos + len(term)]
+                if is_near_homophone_phrase(orig_sub, term) and (
+                    original_zh[:pos] + term + original_zh[pos + len(term):] == corrected_zh
+                ):
+                    return True
+                pos = corrected_zh.find(term, pos + 1)
+    asr_joined = "".join(asr_snippets or ())
+    for a, b in differences:
+        if a in "0123456789" and b in "零〇一二两三四五六七八九":
+            if {"0": "零〇", "1": "一", "2": "二两", "3": "三", "4": "四", "5": "五",
+                    "6": "六", "7": "七", "8": "八", "9": "九"}.get(a, "") and b in {"0": "零〇", "1": "一", "2": "二两", "3": "三", "4": "四", "5": "五",
+                    "6": "六", "7": "七", "8": "八", "9": "九"}[a]:
+                continue
+        if not (HAN_CHAR.fullmatch(a) and HAN_CHAR.fullmatch(b)):
+            return False
+        # Allow gendered third-person homophone repair (他 <-> 她 <-> 它)
+        if a in {"他", "她", "它"} and b in {"他", "她", "它"}:
+            continue
+        if a in PROTECTED_HAN or b in PROTECTED_HAN:
+            return False
+        # Tone-insensitive same-syllable homophone (e.g. 4顿->4吨, 东京->东井, 喝茶->禾茬, 全新->泉心)
+        if _pinyin_base_set(a).intersection(_pinyin_base_set(b)):
+            continue
+        # Or directly heard by ASR at the same timestamp (e.g. 相控->相抗, 被理->被埋, 老华驴->老犟驴)
+        if asr_joined and b in asr_joined:
+            continue
+        return False
+    return True
+
+
+def extract_json_object(text):
+    """Extract the first valid JSON object from an LLM response (handles markdown fences)."""
+    cleaned = text.strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
+    if fence:
+        cleaned = fence.group(1)
+    else:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            cleaned = cleaned[start:end + 1]
+    return json.loads(cleaned)
+
+
+def _format_transcript_lines(lines, start_idx=0, include_asr=False, include_time=False):
+    rows = []
+    prev_end = None
+    for offset, line in enumerate(lines):
+        tag = "F" if line.get("gender") == "female" else "M"
+        text = effective_zh(line)
+        prefix = ""
+        if include_time and "start_ms" in line:
+            if prev_end is not None and line["start_ms"] - prev_end > SCENE_GAP_MS:
+                gap_s = round((line["start_ms"] - prev_end) / 1000)
+                rows.append(f"--- scene break (+{gap_s}s) ---")
+            sec = line["start_ms"] // 1000
+            prefix = f"[{sec // 60:02d}:{sec % 60:02d}] "
+            prev_end = line.get("end_ms", line["start_ms"])
+        hint = ""
+        if include_asr and line.get("subtitle_asr"):
+            asr_joined = "".join(line["subtitle_asr"]).strip()
+            if asr_joined and asr_joined != text and asr_joined != line["zh"]:
+                hint = f"  (ASR heard: {asr_joined})"
+        rows.append(f"{start_idx + offset + 1}.{prefix}[{tag}] {text}{hint}")
+    return "\n".join(rows)
+
+
+def _empty_bible():
+    return {"summary": "", "characters": [], "glossary": [], "relationships": [], "homophone_fixes": []}
+
+
+def merge_bible(base, update):
+    """Deterministically merge an incremental Film Bible JSON update into the rolling bible."""
+    merged = {
+        "summary": str(update.get("summary") or base.get("summary") or "").strip(),
+        "characters": list(base.get("characters", [])),
+        "glossary": list(base.get("glossary", [])),
+        "relationships": list(base.get("relationships", [])),
+        "homophone_fixes": list(base.get("homophone_fixes", [])),
+    }
+    seen_chars = {str(c.get("zh", "")).strip(): i for i, c in enumerate(merged["characters"]) if isinstance(c, dict)}
+    for item in update.get("characters", []) or []:
+        if not isinstance(item, dict):
+            continue
+        zh = str(item.get("zh", "")).strip()
+        if not zh or zh in KINSHIP_TERMS:
+            continue
+        entry = {
+            "zh": zh,
+            "vi": str(item.get("vi", "")).strip(),
+            "gender": str(item.get("gender", "")).strip(),
+            "role": str(item.get("role", "")).strip(),
+        }
+        if zh in seen_chars:
+            prev = merged["characters"][seen_chars[zh]]
+            merged["characters"][seen_chars[zh]] = {
+                "zh": zh,
+                "vi": entry["vi"] or prev.get("vi", ""),
+                "gender": entry["gender"] or prev.get("gender", ""),
+                "role": entry["role"] or prev.get("role", ""),
+            }
+        else:
+            seen_chars[zh] = len(merged["characters"])
+            merged["characters"].append(entry)
+
+    seen_terms = {str(g.get("zh", "")).strip(): i for i, g in enumerate(merged["glossary"]) if isinstance(g, dict)}
+    for item in update.get("glossary", []) or []:
+        if not isinstance(item, dict):
+            continue
+        zh = str(item.get("zh", "")).strip()
+        if not zh or len(zh) < 2:
+            continue
+        entry = {
+            "zh": zh,
+            "vi": str(item.get("vi", "")).strip(),
+            "meaning": str(item.get("meaning") or item.get("note") or "").strip(),
+        }
+        if zh in seen_terms:
+            prev = merged["glossary"][seen_terms[zh]]
+            merged["glossary"][seen_terms[zh]] = {
+                "zh": zh,
+                "vi": entry["vi"] or prev.get("vi", ""),
+                "meaning": entry["meaning"] or prev.get("meaning", ""),
+            }
+        else:
+            seen_terms[zh] = len(merged["glossary"])
+            merged["glossary"].append(entry)
+
+    seen_rels = {str(r.get("pair", "")).strip(): i for i, r in enumerate(merged["relationships"]) if isinstance(r, dict)}
+    for item in update.get("relationships", []) or []:
+        if not isinstance(item, dict):
+            continue
+        pair = str(item.get("pair", "")).strip()
+        self_vi = str(item.get("self_vi", "")).strip().lower()
+        other_vi = str(item.get("other_vi", "")).strip().lower()
+        if not pair or not self_vi or not other_vi:
+            continue
+        if self_vi in INVALID_SELF_PRONOUNS or other_vi in INVALID_ADDRESSEE_PRONOUNS or self_vi == other_vi:
+            continue
+        entry = {"pair": pair, "self_vi": self_vi, "other_vi": other_vi}
+        if pair in seen_rels:
+            merged["relationships"][seen_rels[pair]] = entry
+        else:
+            seen_rels[pair] = len(merged["relationships"])
+            merged["relationships"].append(entry)
+
+    seen_fixes = {str(f.get("wrong", "")).strip(): i for i, f in enumerate(merged["homophone_fixes"]) if isinstance(f, dict)}
+    for item in update.get("homophone_fixes", []) or []:
+        if not isinstance(item, dict):
+            continue
+        wrong = str(item.get("wrong", "")).strip()
+        right = str(item.get("right", "")).strip()
+        if not wrong or not right or wrong == right:
+            continue
+        if is_valid_homophone_edit(wrong, right):
+            entry = {"wrong": wrong, "right": right, "reason": str(item.get("reason", "")).strip()}
+            if wrong not in seen_fixes:
+                seen_fixes[wrong] = len(merged["homophone_fixes"])
+                merged["homophone_fixes"].append(entry)
+    return merged
+
+
+def format_bible_for_prompt(bible):
+    """Render a compact, high-signal Film Bible string for repair and translation prompts."""
+    if not bible:
+        return ""
+    parts = []
+    if bible.get("summary"):
+        parts.append(f"Plot context: {bible['summary']}")
+    chars = bible.get("characters") or []
+    if chars:
+        rendered = "; ".join(
+            (f"{c['zh']} → {c['vi']}" if c.get("vi") else c["zh"])
+            + (f" ({', '.join(x for x in (c.get('gender', ''), c.get('role', '')) if x)})"
+               if (c.get("gender") or c.get("role")) else "")
+            for c in chars[:24] if c.get("zh")
+        )
+        if rendered:
+            parts.append(f"Characters & kinship: {rendered}")
+    glossary = bible.get("glossary") or []
+    if glossary:
+        rendered = "; ".join(
+            (f"{g['zh']} → {g['vi']}" if g.get("vi") else g["zh"])
+            + (f" ({g.get('meaning') or g.get('note')})" if (g.get("meaning") or g.get("note")) else "")
+            for g in glossary[:24] if g.get("zh")
+        )
+        if rendered:
+            parts.append(f"Key terms & artifacts: {rendered}")
+    rels = bible.get("relationships") or []
+    if rels:
+        rendered = "; ".join(
+            f"{r['pair']}: self='{r['self_vi']}', other='{r['other_vi']}'"
+            for r in rels[:16] if r.get("pair") and r.get("self_vi") and r.get("other_vi")
+        )
+        if rendered:
+            parts.append(f"Vietnamese pronoun conventions: {rendered}")
+    return "\n".join(parts)
+
+
+@contextmanager
+def refine_server(log_path, context_size=16384, purpose="rà lỗi đồng âm"):
+    from huggingface_hub import hf_hub_download
+
+    exe = llama_exe()
+    if not exe.is_file():
+        raise RuntimeError("Thiếu llama-server CUDA. Chạy backend/bootstrap.ps1 hoặc đặt DUB_LLAMA_SERVER.")
+    model = hf_hub_download(REFINE_MODEL, REFINE_FILE, revision=REFINE_REVISION, local_files_only=True)
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    opener = build_opener(ProxyHandler({}))
+    api_key = secrets.token_hex(32)
+    opener.addheaders.append(("Authorization", f"Bearer {api_key}"))
+    endpoint = f"http://127.0.0.1:{port}"
+    command = [
+        str(exe), "-m", model, "--host", "127.0.0.1", "--port", str(port),
+        "-c", str(context_size), "--device", "CUDA0", "-ngl", "999", "--jinja",
+        "--api-key", api_key, "-lv", "4",
+        "--parallel", "1", "-fa", "on", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+        "--no-kv-unified", "--cache-ram", "0",
+    ]
+    with log_path.open("wb") as log:
+        child = subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        try:
+            deadline = time.monotonic() + 180
+            while time.monotonic() < deadline:
+                if child.poll() is not None:
+                    raise RuntimeError(f"llama-server (refine) thoát với mã {child.returncode}. Xem {log_path}")
+                try:
+                    with opener.open(endpoint + "/health", timeout=2) as response:
+                        if response.status == 200:
+                            break
+                except (URLError, TimeoutError, OSError):
+                    time.sleep(0.5)
+            else:
+                raise RuntimeError(f"llama-server (refine) chưa sẵn sàng sau 180 giây. Xem {log_path}")
+            diagnostics = log_path.read_text(encoding="utf-8", errors="replace")
+            layers = re.search(r"offloaded (\d+)/(\d+) layers to GPU", diagnostics)
+            if not layers or layers.group(1) != layers.group(2) or int(layers.group(1)) == 0:
+                raise RuntimeError(f"Không xác nhận được Qwen2.5-14B chạy hoàn toàn trên CUDA. Xem {log_path}")
+            progress(0.02, f"Qwen2.5-14B CUDA đã nạp {layers.group(1)} lớp lên GPU để {purpose}.")
+            yield opener, endpoint + "/v1/chat/completions"
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
+
+
+def _chat(opener, endpoint, system_prompt, user_prompt, max_tokens=1536, temperature=0.08):
+    body = {
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": temperature,
+        "top_p": 0.85,
+        "max_tokens": max_tokens,
+        "seed": 42,
+        "response_format": {"type": "json_object"},
+    }
+    request = Request(endpoint, data=json.dumps(body).encode("utf-8"),
+                      headers={"Content-Type": "application/json"})
+    with opener.open(request, timeout=180) as response:
+        choice = json.load(response)["choices"][0]
+    if choice.get("finish_reason") == "length":
+        raise ValueError("LLM JSON response reached its token limit")
+    return choice["message"]["content"] or ""
+
+
+def build_film_bible(opener, endpoint, lines, chunk_size=BIBLE_CHUNK_LINES, source_title=""):
+    """Pass 1: Read the film transcript in large rolling chunks to build one whole-film bible."""
+    bible = _empty_bible()
+    complete = True
+    system = (
+        "You are an expert Chinese film editor and story analyst. "
+        "You analyze Mandarin film dialogue (from burned-in subtitles and ASR, which may occasionally "
+        "contain homophone typos) and build a concise, consistent Film Bible with canonical Chinese names, "
+        "roles, and domain terms in English. "
+        "Output ONLY a valid JSON object with keys: summary, characters, glossary."
+    )
+    title_block = (
+        f"Source video title hint (use as a clue to disambiguate Mandarin homophones when supported by dialogue): {source_title}\n\n"
+        if source_title
+        else ""
+    )
+    total_chunks = max(1, (len(lines) + chunk_size - 1) // chunk_size)
+
+    def analyze_chunk(chunk, start, chunk_idx):
+        nonlocal bible, complete
+        transcript_text = _format_transcript_lines(chunk, start, include_time=True)
+        prior_json = json.dumps(bible, ensure_ascii=False)
+        user = (
+            title_block
+            + f"Existing Film Bible (update & keep canonical Chinese names consistent):\n{prior_json}\n\n"
+            + f"Transcript chunk {chunk_idx + 1}/{total_chunks} ([M]=Male voice, [F]=Female voice):\n"
+            + f"{transcript_text}\n\n"
+            "Return ONLY a JSON object:\n"
+            "{\n"
+            '  "summary": "2 concise sentences in English describing the plot, setting, and key conflicts",\n'
+            '  "characters": [{"zh": "canonical Chinese person/spirit name", "gender": "male|female", "role": "short English role/kinship if explicitly stated"}],\n'
+            '  "glossary": [{"zh": "proper place, artifact, herb, or special term as attested in Chinese", "meaning": "short English category/meaning"}]\n'
+            "}\n"
+            "Rules:\n"
+            "- Only include real proper names/nicknames of characters or speaking beings in 'characters' (NOT objects/herbs/stones and NOT generic kinship words like 娘/爹/婶娘/大伯).\n"
+            "- Only include proper places, magical artifacts, herbs, or domain-specific terms in 'glossary' (skip common everyday words like 水/盐/肉/地/钱/枯井).\n"
+            "- In BOTH 'summary' and 'glossary', keep proper character and place names in Chinese characters (never pinyin like 'Lin Xiaoman' and never literal English calques).\n"
+            "- Do NOT output Vietnamese translations in 'characters' or 'glossary'.\n"
+            "- Output valid JSON only, no extra commentary."
+        )
+        try:
+            raw = _chat(opener, endpoint, system, user, max_tokens=1792, temperature=0.1)
+            parsed = extract_json_object(raw)
+            if (not isinstance(parsed, dict) or not isinstance(parsed.get("summary"), str)
+                    or not parsed["summary"].strip()
+                    or any(not isinstance(parsed.get(field), list) for field in ("characters", "glossary"))):
+                raise ValueError("Film Bible response is incomplete")
+            bible = merge_bible(bible, parsed)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            if len(chunk) > 25:
+                mid = len(chunk) // 2
+                analyze_chunk(chunk[:mid], start, chunk_idx)
+                analyze_chunk(chunk[mid:], start + mid, chunk_idx)
+            else:
+                complete = False
+                warnings.warn(f"Film Bible: skipped lines {start + 1}–{start + len(chunk)}: {exc}")
+
+    for chunk_idx, start in enumerate(range(0, len(lines), chunk_size)):
+        analyze_chunk(lines[start:start + chunk_size], start, chunk_idx)
+        progress(
+            0.03 + 0.04 * (chunk_idx + 1) / total_chunks,
+            f"Đã phân tích ngữ cảnh toàn phim ({chunk_idx + 1}/{total_chunks}).",
+        )
+    return bible, complete
+
+
+def deduplicate_bible(bible, lines):
+    """Merge >=3-char near-homophone duplicates in characters/glossary toward the canonical spelling."""
+    if not bible or not lines:
+        return bible
+    all_text = "\n".join(effective_zh(row) for row in lines)
+    cleaned = dict(bible)
+    for group in ("characters", "glossary"):
+        items = list(bible.get(group) or [])
+        # Rank by frequency descending, preserving original order on ties.
+        ranked = sorted(
+            enumerate(items),
+            key=lambda pair: (-all_text.count(pair[1].get("zh", "")), pair[0]),
+        )
+        kept = []
+        for _, item in ranked:
+            zh = str(item.get("zh", "")).strip()
+            if not zh:
+                continue
+            if any(is_near_homophone_phrase(zh, existing["zh"]) for existing in kept):
+                continue
+            kept.append(item)
+        cleaned[group] = kept
+    return cleaned
+
+
+def _bible_for_repair(bible, lines):
+    """For Pass 2 proofreading, keep only recurring (>=2 mentions or variant-backed) glossary terms
+    so a single-occurrence burned-in typo (e.g. 东京) does not block itself from being repaired."""
+    if not bible or not lines:
+        return bible
+    all_text = "\n".join(effective_zh(row) for row in lines)
+    filtered = dict(bible)
+    confirmed_glossary = []
+    for item in bible.get("glossary") or []:
+        zh = str(item.get("zh", "")).strip()
+        if not zh:
+            continue
+        if all_text.count(zh) >= 2:
+            confirmed_glossary.append(item)
+    filtered["glossary"] = confirmed_glossary
+    return filtered
+
+
+def _prune_unattested_bible(bible, lines):
+    """Drop Bible entries whose Chinese form no longer appears after Pass 2 typo repairs."""
+    if not bible or not lines:
+        return bible
+    all_text = "\n".join(effective_zh(row) for row in lines)
+    cleaned = dict(bible)
+    for group in ("characters", "glossary"):
+        cleaned[group] = [
+            item for item in (bible.get(group) or [])
+            if item.get("zh") and item["zh"] in all_text
+        ]
+    return cleaned
+
+
+def find_bible_variant_hints(text, canonical_terms, all_text):
+    """Find >=3-char substrings in `text` that are near-homophones of a canonical Bible term."""
+    hints = []
+    seen = set()
+    for term in canonical_terms:
+        tlen = len(term)
+        if tlen < 3 or term in text:
+            continue
+        for pos in range(0, len(text) - tlen + 1):
+            sub = text[pos:pos + tlen]
+            if (sub, term) in seen or sub == term:
+                continue
+            if all_text.count(sub) >= 2:
+                continue
+            if is_near_homophone_phrase(sub, term):
+                seen.add((sub, term))
+                hints.append((sub, term))
+    return hints
+
+
+def repair_block(opener, endpoint, lines, start, end, bible):
+    """Pass 2: Repair Mandarin homophones and burned-in subtitle typos in a 35-line block."""
+    all_text = "\n".join(effective_zh(row) for row in lines)
+    repair_bible = _bible_for_repair(bible, lines)
+    canonical_terms = tuple(
+        item["zh"] for group in ("characters", "glossary")
+        for item in (bible.get(group) or [])
+        if len(item.get("zh", "")) >= 3 and item["zh"] in all_text
+    )
+    ctx_before = _format_transcript_lines(lines[max(0, start - REPAIR_CONTEXT_LINES):start], max(0, start - REPAIR_CONTEXT_LINES))
+    target_rows = []
+    for offset, line in enumerate(lines[start:end]):
+        base_row = _format_transcript_lines([line], start + offset, include_asr=True)
+        variants = find_bible_variant_hints(effective_zh(line), canonical_terms, all_text)
+        if variants:
+            v_str = ", ".join(f"{w}→{r}" for w, r in variants)
+            base_row += f"  (possible Bible term typo: {v_str}?)"
+        target_rows.append(base_row)
+    target_text = "\n".join(target_rows)
+    ctx_after = _format_transcript_lines(lines[end:min(len(lines), end + REPAIR_CONTEXT_LINES)], end)
+    bible_summary = format_bible_for_prompt(repair_bible)
+    system = (
+        "You are a strict Mandarin Chinese film subtitle & ASR proofreader. "
+        "Fix clear Chinese homophone errors, burned-in auto-subtitle typos, or wrong gendered pronouns (他↔她↔它) "
+        "when contradicted by the physical scene, setting, Film Bible, or ASR:\n"
+        "- If a line has '(possible Bible term typo: X→Y?)' and refers to that same character/item, replace X with Y.\n"
+        "- If a line has '(ASR heard: ...)' that fixes a homophone/OCR typo (e.g. 被理→被埋, 相控→相抗, 推开→退开, 4顿→4吨), prefer the contextually accurate wording.\n"
+        "- Even if ASR repeated the same burned-in typo, fix clearly absurd homophones in the scene (e.g. 东京水 in a village-well drama → 东井水; 喝茶 sprouting rice → 禾茬; 4顿 harvested grain → 4吨).\n"
+        "Leave genuinely correct lines unchanged. Never paraphrase, add, or remove characters. "
+        "Output ONLY a JSON object {\"<line_number>\": \"<corrected_zh>\"}. If no lines need correction, output {}."
+    )
+    user = (
+        f"{bible_summary}\n\n"
+        f"Context before:\n{ctx_before}\n\n"
+        f"Target lines to proofread:\n{target_text}\n\n"
+        f"Context after:\n{ctx_after}\n\n"
+        "Return ONLY a JSON object {\"<line_number>\": \"<corrected_zh>\"} containing ONLY the lines that had a clear error. "
+        "Each corrected line MUST have the exact same character length as the original line."
+    )
+    raw = _chat(opener, endpoint, system, user, max_tokens=1536, temperature=0.05)
+    parsed = extract_json_object(raw)
+    if not isinstance(parsed, dict):
+        raise ValueError("Expected a JSON object for homophone review")
+
+    # Block introducing an unattested hallucinated glossary term OR breaking a recurring established term.
+    unobserved_terms = [
+        item["zh"] for group in ("characters", "glossary")
+        for item in bible.get(group, [])
+        if len(item.get("zh", "")) >= 2 and item["zh"] not in all_text
+    ]
+    established_terms = [
+        item["zh"] for group in ("characters", "glossary")
+        for item in bible.get(group, [])
+        if len(item.get("zh", "")) >= 2 and all_text.count(item["zh"]) >= 2
+    ]
+    accepted = {}
+    for key, value in parsed.items():
+        try:
+            line_num = int(str(key).strip())
+        except ValueError:
+            continue
+        idx = line_num - 1
+        if start <= idx < end and isinstance(value, str):
+            original_zh = effective_zh(lines[idx])
+            asr_snippets = lines[idx].get("subtitle_asr") or ()
+            if (is_valid_contextual_edit(original_zh, value, asr_snippets, canonical_terms=canonical_terms)
+                    and not any(original_zh.count(term) != value.count(term) for term in unobserved_terms)
+                    and not any(original_zh.count(term) > value.count(term) for term in established_terms)):
+                accepted[idx] = value
+    return accepted
+
+
+def split_scene_blocks(lines):
+    """Group dialogue into ~12-28 line blocks, breaking cleanly at >5s silence gaps."""
+    if not lines:
+        return []
+    blocks = []
+    start = 0
+    for idx in range(1, len(lines)):
+        gap = lines[idx].get("start_ms", 0) - lines[idx - 1].get("end_ms", 0)
+        size = idx - start
+        if size >= SCENE_BLOCK_MAX or (gap > SCENE_GAP_MS and size >= 12):
+            blocks.append((start, idx))
+            start = idx
+    blocks.append((start, len(lines)))
+    return blocks
+
+
+def _clean_pronoun(value, valid_set):
+    cleaned = " ".join(str(value or "").strip().lower().split())
+    return cleaned if cleaned in valid_set else ""
+
+
+def annotate_scene_turns(opener, endpoint, lines, start, end, bible):
+    """Pass 3: Resolve per-turn Vietnamese speaker/addressee pronouns and clause continuity per scene."""
+    ctx_before = _format_transcript_lines(
+        lines[max(0, start - 3):start], max(0, start - 3), include_time=True
+    )
+    target_text = _format_transcript_lines(lines[start:end], start, include_time=True)
+    bible_summary = format_bible_for_prompt(bible)
+    system = (
+        "You are a Vietnamese film dubbing director analyzing a Chinese dialogue block. "
+        "For EVERY numbered line ([F]=female voice, [M]=male voice), determine:\n"
+        "1. 's': Vietnamese 1st-person pronoun ONLY from: tôi, mình, ta, tao, con, cháu, em, anh, chị, mẹ, cha, bố, bác, chú, cô, thím, ông, bà, bà đây, bà này.\n"
+        "2. 'o': Vietnamese 2nd-person pronoun ONLY from: bạn, cậu, mày, ngươi, ngài, ông, bà, bác, chú, cô, thím, mẹ, cha, bố, con, cháu, em, anh, chị, các người (or '' for inner monologue).\n"
+        "3. 'c': true ONLY if this line is an incomplete opening/middle clause whose sentence continues directly "
+        "in the very next line by the SAME speaker; false if complete.\n"
+        "Strict rules:\n"
+        "- ALWAYS check the [M]/[F] tags of adjacent turns! If an [F] line is talking back-and-forth with an [M] line "
+        "(within a few seconds, and not calling 娘/妈), she is speaking to that MALE character — NEVER set o='mẹ'!\n"
+        "- If a young girl speaks to an ancient male spirit/statue, use s='cháu', o='ngài' (and spirit uses s='ta', o='cháu').\n"
+        "- Two consecutive [F] turns can be mother and daughter: whoever calls 娘 is daughter (s='con', o='mẹ'); whoever calls the daughter's name or self-refers as 娘 is mother (s='mẹ', o='con').\n"
+        "- NEVER output character names or abbreviations as pronouns; ONLY use pronouns from the allowed lists above.\n"
+        "- NEVER set 's' equal to 'o'.\n"
+        "Output ONLY valid JSON: {\"turns\": {\"<line_number>\": {\"s\": \"...\", \"o\": \"...\", \"c\": false}, ...}}."
+    )
+    user = (
+        f"{bible_summary}\n\n"
+        + (f"Preceding context:\n{ctx_before}\n\n" if ctx_before else "")
+        + f"Target scene lines:\n{target_text}\n\n"
+        "Return ONLY JSON mapping every target line number to {\"s\": ..., \"o\": ..., \"c\": bool}."
+    )
+    raw = _chat(opener, endpoint, system, user, max_tokens=2048, temperature=0.05)
+    parsed = extract_json_object(raw)
+    turns = parsed.get("turns", parsed) if isinstance(parsed, dict) else {}
+    if not isinstance(turns, dict):
+        return {}
+    result = {}
+    for key, val in turns.items():
+        try:
+            line_num = int(str(key).strip())
+        except ValueError:
+            continue
+        idx = line_num - 1
+        if not (start <= idx < end) or not isinstance(val, dict):
+            continue
+        gender = lines[idx].get("gender")
+        text_i = effective_zh(lines[idx])
+        s = _clean_pronoun(val.get("s"), VALID_SELF_PRONOUNS)
+        o = _clean_pronoun(val.get("o"), VALID_OTHER_PRONOUNS)
+        # Enforce gender consistency on speaker self-pronoun
+        if gender == "male" and s in FEMALE_ONLY_PRONOUNS:
+            s = ""
+        if gender == "female" and s in MALE_ONLY_PRONOUNS:
+            s = ""
+        # If replying directly to a male speaker (and not calling mother), addressee cannot be female-only ('mẹ'/'bà'/'thím')
+        if o in FEMALE_ONLY_PRONOUNS and not any(k in text_i for k in ("娘", "妈", "母亲", "婶")):
+            adj_male = any(
+                0 <= nb < len(lines)
+                and lines[nb].get("gender") == "male"
+                and abs(lines[nb].get("start_ms", 0) - lines[idx].get("start_ms", 0)) <= 4500
+                for nb in (idx - 1, idx + 1)
+            )
+            if adj_male:
+                o = ""
+        if s and o and s == o:
+            o = ""
+        cont = bool(val.get("c", False))
+        if cont:
+            if (idx + 1 >= len(lines)
+                    or text_i.endswith(("。", "！", "!", "？", "?"))
+                    or lines[idx].get("gender") != lines[idx + 1].get("gender")
+                    or lines[idx + 1].get("start_ms", 0) - lines[idx].get("end_ms", 0) > 800):
+                cont = False
+        result[idx] = {"s": s, "o": o, "c": cont}
+    return result
+
+
+def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
+    """Build Rolling Film Bible, repair homophones/typos, and annotate scene discourse with disk caching."""
+    if not lines:
+        return lines, _empty_bible()
+
+    source_title = os.environ.get("DUB_SOURCE_TITLE", "").strip()
+    cache_key = hashlib.sha256(
+        source_path.read_bytes()
+        + f":{REFINE_REVISION}:{REFINE_VERSION}:title={source_title}".encode("utf-8")
+    ).hexdigest()
+    try:
+        cached_bible = read_json(bible_path)
+        cached_refined = read_json(refined_path)
+        if (cached_bible.get("key") == cache_key
+                and cached_refined.get("key") == cache_key
+                and isinstance(cached_refined.get("lines"), list)
+                and len(cached_refined["lines"]) == len(lines)):
+            progress(0.18, "Đã nạp Hồ sơ phim, sửa lỗi đồng âm và ngữ cảnh xưng hô từ checkpoint.")
+            return cached_refined["lines"], cached_bible["bible"]
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+
+    progress(0.0, "Đang nạp Qwen2.5-14B trên GPU để phân tích ngữ cảnh và sửa lỗi đồng âm.")
+    with refine_server(log_path) as (opener, endpoint):
+        bible, complete = build_film_bible(opener, endpoint, lines, source_title=source_title)
+        bible = deduplicate_bible(bible, lines)
+
+        refined = [dict(line) for line in lines]
+        total_blocks = max(1, (len(lines) + REPAIR_BLOCK_LINES - 1) // REPAIR_BLOCK_LINES)
+        fix_count = 0
+        for block_idx, start in enumerate(range(0, len(lines), REPAIR_BLOCK_LINES)):
+            end = min(len(lines), start + REPAIR_BLOCK_LINES)
+            try:
+                fixes = repair_block(opener, endpoint, refined, start, end, bible)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                complete = False
+                warnings.warn(f"Homophone review: skipped lines {start + 1}–{end}: {exc}")
+                fixes = {}
+            for idx, corrected in fixes.items():
+                if corrected != refined[idx]["zh"]:
+                    refined[idx]["zh_corrected"] = corrected
+                    fix_count += 1
+            progress(
+                0.08 + 0.10 * (block_idx + 1) / total_blocks,
+                f"Đã rà lỗi đồng âm {end}/{len(lines)} câu ({fix_count} câu được chỉnh sửa).",
+            )
+        bible = _prune_unattested_bible(bible, refined)
+
+    saved_key = cache_key if complete else None
+    write_json(bible_path, {"key": saved_key, "bible": bible})
+    write_json(refined_path, {"key": saved_key, "lines": refined})
+    return refined, bible
+
+
+def check_filename_context(title, output_path):
+    """Evaluate a standalone video filename with Qwen2.5-14B to decide if it carries useful translation context."""
+    cleaned = (title or "").strip()
+    if len(cleaned) < 4:
+        write_json(output_path, {"use_title": False, "reason": "Filename too short"})
+        return
+    system = (
+        "You evaluate whether a video filename alone contains specific character names, object/artifact names, "
+        "or concrete story/plot context (in Vietnamese, Chinese, or English) that would help translate a Chinese film.\n"
+        "Rules:\n"
+        "- Return {\"use_title\": true} if the filename names concrete story elements, characters, artifacts, or plot "
+        "(e.g., 'Cứu Tượng Cóc Vàng Trong Tuyết, Giếng Khô 12 Năm Bỗng Đẻ Ra Bạc', 'Tây Du Ký - Tôn Ngộ Không', '周家老井与镇泉金蟾').\n"
+        "- Return {\"use_title\": false} if the filename is generic, technical, numeric, random, or too vague "
+        "(e.g., 'VID_20261203_102233', 'ep05_final_v2', 'Download (3)', 'Phim hay 2026 full HD', 'clip_test_5min', 'video1').\n"
+        "Return ONLY valid JSON: {\"use_title\": true|false, \"reason\": \"short reason\"}."
+    )
+    log_path = output_path.with_name(output_path.stem + "-check-title.log")
+    use_title = False
+    reason = "Unable to classify"
+    try:
+        with refine_server(log_path, context_size=1024) as (opener, endpoint):
+            raw = _chat(opener, endpoint, system, f"Video filename: {cleaned}", max_tokens=128, temperature=0.0)
+            parsed = extract_json_object(raw)
+            use_title = bool(parsed.get("use_title"))
+            reason = str(parsed.get("reason", "")).strip()
+    except Exception as exc:
+        reason = str(exc)
+    finally:
+        log_path.unlink(missing_ok=True)
+    write_json(output_path, {"use_title": use_title, "reason": reason})
+

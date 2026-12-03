@@ -2,40 +2,106 @@
 
 from pathlib import Path
 from importlib.util import find_spec
+from contextlib import nullcontext
+import json
 import os
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from asr import WINDOW, decode_windows, deduplicate, dialogue_lines
+BACKEND_DIR = str(Path(__file__).resolve().parent)
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
+
+from asr import deduplicate, split_aligned_utterances
 from common import CODEC_REVISION, TTS_REVISION, Journal, REPLACE_RETRY_DELAYS, atomic_replace, bounded_env_int, read_json, write_json
+from describe import INPUT_BYTES, run as run_description, transcript_chunks
+from gender import MAX_SAMPLES, MIN_SAMPLES, slice_audio
 from pcm import PcmAudio, wav_format
 from separate import MODEL_RATE, overlap_vocals, vocals_at_source_rate, write_stems
 from translate import dialogue_prompt, mandarin, normalize_dialogue
-from tts import DEFAULT_BATCH_SIZE, journal_engine, valid_audio
-from voices import DEFAULT_VOICE_ID, VOICE_ASSETS, selected_voice, voice_catalog
+from tts import DEFAULT_BATCH_SIZE, journal_engine, run as run_tts, valid_audio
+from voices import (
+    DEFAULT_FEMALE_VOICE_ID, DEFAULT_MALE_VOICE_ID, DEFAULT_VOICE_ID, VOICE_ASSETS,
+    find_voice, selected_voice, selected_voices, voice_catalog,
+)
 
 
 class WorkerTests(unittest.TestCase):
+    def test_description_uses_head_middle_and_tail_then_reuses_checkpoint(self):
+        lines = [
+            {"start_ms": i * 150_000, "zh": marker, "vi": marker + " từ" * 950}
+            for i, marker in enumerate(("ĐẦU", "GIỮA", "CUỐI"))
+        ]
+        chunks = transcript_chunks(lines)
+        self.assertGreater(len(chunks), 2)
+        self.assertTrue(all(len(chunk.encode("utf-8")) <= INPUT_BYTES for chunk in chunks))
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "translation.json"
+            output = Path(folder) / "description.json"
+            write_json(source, lines)
+            prompts = []
+
+            def chat(_, __, ___, prompt, **kwargs):
+                prompts.append(prompt)
+                response = next(
+                    (m for m in ("ĐẦU", "GIỮA", "CUỐI") if m in prompt), ""
+                ) if len(prompts) <= 3 else " ".join(["chữ"] * 510)
+                return json.dumps({"description": response})
+
+            with patch("describe.refine_server", side_effect=lambda *a, **k: nullcontext((None, ""))), \
+                    patch("describe._chat", side_effect=chat), patch("describe.progress"):
+                run_description(source, output)
+                self.assertEqual(len(prompts), 4)
+                for marker in ("ĐẦU", "GIỮA", "CUỐI"):
+                    self.assertIn(marker, prompts[-1])
+                self.assertEqual(len(read_json(output)["description"].split()), 500)
+                output.unlink()
+                run_description(source, output)
+                self.assertEqual(len(prompts), 4)
+
     def test_voice_selection_preserves_legacy_default_and_separates_checkpoints(self):
         with patch.dict(os.environ, {}, clear=True):
             default = selected_voice()
+            defaults = selected_voices()
         self.assertEqual(default["id"], DEFAULT_VOICE_ID)
-        self.assertEqual(journal_engine(default, DEFAULT_BATCH_SIZE), f"{TTS_REVISION}:{CODEC_REVISION}:Hải Đăng:v1")
-        self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE * 2).endswith(":batch=16"))
-        with patch.dict(os.environ, {"DUB_VOICE_ID": "mai-anh"}):
+        self.assertEqual(defaults["male"]["id"], DEFAULT_MALE_VOICE_ID)
+        self.assertEqual(defaults["female"]["id"], DEFAULT_FEMALE_VOICE_ID)
+        self.assertEqual(
+            journal_engine(defaults, DEFAULT_BATCH_SIZE),
+            f"{TTS_REVISION}:{CODEC_REVISION}:male={DEFAULT_MALE_VOICE_ID}:female={DEFAULT_FEMALE_VOICE_ID}:v2",
+        )
+        self.assertTrue(journal_engine(defaults, DEFAULT_BATCH_SIZE * 2).endswith(":batch=16"))
+        with patch.dict(os.environ, {"DUB_VOICE_ID": "mai-anh"}, clear=True):
             selected = selected_voice()
+            legacy_pair = selected_voices()
         self.assertEqual(selected["name"], "Mai Anh")
-        self.assertNotEqual(journal_engine(default, DEFAULT_BATCH_SIZE), journal_engine(selected, DEFAULT_BATCH_SIZE))
+        self.assertEqual(legacy_pair["male"]["id"], "mai-anh")
+        self.assertEqual(legacy_pair["female"]["id"], DEFAULT_FEMALE_VOICE_ID)
+        self.assertNotEqual(journal_engine(defaults, DEFAULT_BATCH_SIZE), journal_engine(legacy_pair, DEFAULT_BATCH_SIZE))
+
+    def test_selected_voices_resolves_male_female_and_rejects_wrong_gender(self):
+        with patch.dict(os.environ, {"DUB_MALE_VOICE_ID": "quang-son", "DUB_FEMALE_VOICE_ID": "mai-anh"}, clear=True):
+            pair = selected_voices()
+        self.assertEqual(pair["male"]["id"], "quang-son")
+        self.assertEqual(pair["female"]["id"], "mai-anh")
+        self.assertEqual(find_voice("quang-son")["gender"], "male")
+        self.assertEqual(find_voice("mai-anh")["gender"], "female")
+
+        with patch.dict(os.environ, {"DUB_MALE_VOICE_ID": "mai-anh"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "mai-anh"):
+                selected_voices()
+        with patch.dict(os.environ, {"DUB_FEMALE_VOICE_ID": "hai-dang"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "hai-dang"):
+                selected_voices()
 
     def test_invalid_voice_fails_before_model_loading(self):
-        from tts import run
-
-        with patch.dict(os.environ, {"DUB_VOICE_ID": "unlisted-voice"}):
+        with patch.dict(os.environ, {"DUB_VOICE_ID": "unlisted-voice"}, clear=True):
             with self.assertRaisesRegex(ValueError, "unlisted-voice"):
-                run(None, None)
+                run_tts(None, None)
 
     def test_voice_catalogue_matches_installed_presets_and_pcm_examples(self):
         import soundfile
@@ -43,11 +109,16 @@ class WorkerTests(unittest.TestCase):
         sdk = Path(find_spec("vieneu").origin).parent
         presets = read_json(sdk / "assets" / "voices_v3_turbo.json")["presets"]
         catalogue = voice_catalog()
+        self.assertEqual(len(catalogue), 25)
         self.assertEqual({voice["name"] for voice in catalogue}, set(presets))
         self.assertEqual(len({voice["id"] for voice in catalogue}), len(catalogue))
         self.assertEqual({path.name for path in VOICE_ASSETS.glob("*.wav")}, {voice["sample"] for voice in catalogue})
+        male_count = sum(1 for voice in catalogue if voice.get("gender") == "male")
+        female_count = sum(1 for voice in catalogue if voice.get("gender") == "female")
+        self.assertEqual((male_count, female_count), (14, 11))
         for voice in catalogue:
             with self.subTest(voice=voice["id"]):
+                self.assertIn(voice.get("gender"), {"male", "female"})
                 self.assertRegex(voice["id"], r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
                 self.assertEqual(voice["sample"], f"{voice['id']}.wav")
                 info = soundfile.info(VOICE_ASSETS / voice["sample"])
@@ -124,51 +195,60 @@ class WorkerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "DUB_TEST_SIZE"):
                     bounded_env_int("DUB_TEST_SIZE", 2, 8)
 
-    def test_whisper_uses_word_breaks_and_source_duration(self):
-        words = [SimpleNamespace(start=index * 0.5, end=(index + 1) * 0.5,
-                                 word="这" if index != 8 else "吗？") for index in range(21)]
-        lines = list(dialogue_lines(SimpleNamespace(words=words), 9500))
-        self.assertEqual([line["start_ms"] for line in lines], [0, 4500])
-        self.assertEqual([line["end_ms"] for line in lines], [4500, 9500])
-        self.assertTrue(lines[0]["zh"].endswith("？"))
-
-    def test_whisper_does_not_place_one_word_across_a_long_gap(self):
-        words = [SimpleNamespace(start=5.0, end=13.0, word="这到底"),
-                 SimpleNamespace(start=13.0, end=14.0, word="装了多少水进去")]
-        lines = list(dialogue_lines(SimpleNamespace(words=words), 20000))
-        self.assertEqual(lines, [{"start_ms": 11650, "end_ms": 14000, "zh": "这到底装了多少水进去"}])
-
-    def test_whisper_retries_credit_hallucination_on_detected_speech(self):
+    def test_vad_overlap_deduplicates_boundary_speech_and_leaves_silence_empty(self):
         import numpy as np
+        from asr import SAMPLE_RATE, speech_chunks
 
-        class Model:
-            def transcribe(self, audio, *, clip_timestamps, **settings):
-                text = "请不吝点赞订阅转发" if clip_timestamps == "0" else "谁把破葫芦扔河里了"
-                return [SimpleNamespace(words=[], start=3.5, end=5.0, text=text)], None
+        audio = np.zeros(62 * SAMPLE_RATE, dtype=np.float32)
+        boundary = [
+            [{"start": 59 * SAMPLE_RATE, "end": 61 * SAMPLE_RATE}],
+            [{"start": 2 * SAMPLE_RATE, "end": 4 * SAMPLE_RATE}],
+        ]
+        with patch("faster_whisper.vad.get_speech_timestamps", side_effect=boundary):
+            self.assertEqual(speech_chunks(audio, 62000), [(59 * SAMPLE_RATE, 61 * SAMPLE_RATE)])
+        with patch("faster_whisper.vad.get_speech_timestamps", return_value=[]):
+            self.assertEqual(speech_chunks(audio, 62000), [])
 
-        with patch("faster_whisper.vad.get_speech_timestamps", return_value=[{"start": 56000, "end": 80000}]):
-            lines = list(decode_windows(Model(), np.zeros(160000, dtype=np.float32), 10000))
-        self.assertEqual(lines, [{"start_ms": 3500, "end_ms": 5000, "zh": "谁把破葫芦扔河里了"}])
+    def test_asr_drops_aligner_tokens_outside_the_speech_chunk(self):
+        items = [
+            SimpleNamespace(text="嗯", start_time=0.1, end_time=0.3),
+            SimpleNamespace(text="多", start_time=2, end_time=2.1),
+        ]
+        rows = split_aligned_utterances("嗯。多", items, 175398, 176058)
+        self.assertEqual(rows, [{"start_ms": 175498, "end_ms": 175698, "zh": "嗯。"}])
 
-    def test_whisper_only_deduplicates_overlapping_repetitions(self):
+    def test_asr_splits_short_turns_at_audible_pause(self):
+        words = "水来了那碗水不能喝"
+        items = [
+            SimpleNamespace(text=word, start_time=i * .2, end_time=(i+1) * .2)
+            for i, word in enumerate(words)
+        ]
+        for item in items[3:]:
+            item.start_time += .45
+            item.end_time += .45
+        rows = split_aligned_utterances("水来了，那碗水不能喝。", items, 0, 3000)
+        self.assertEqual([r["zh"] for r in rows], ["水来了", "那碗水不能喝。"])
+
+    def test_qwen3_aligned_utterance_splitting_preserves_punctuation_and_bounds(self):
+        text = "大牛，咱们就这么扔了？晚了，福叔又要扣工钱。"
+        chars = [ch for ch in text if ch not in "，。？"]
+        items = [
+            SimpleNamespace(text=ch, start_time=i * 0.25, end_time=(i + 1) * 0.25)
+            for i, ch in enumerate(chars)
+        ]
+        lines = split_aligned_utterances(text, items, chunk_offset_ms=1000, duration_ms=10000)
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0]["zh"].endswith("？"))
+        self.assertTrue(lines[1]["zh"].endswith("。"))
+        self.assertEqual(lines[0]["start_ms"], 1000)
+        self.assertGreater(lines[1]["start_ms"], lines[0]["start_ms"])
+        self.assertLessEqual(lines[1]["end_ms"], 10000)
+
+    def test_asr_only_deduplicates_overlapping_repetitions(self):
         lines = [{"start_ms": 100, "end_ms": 200, "zh": "是是"},
                  {"start_ms": 150, "end_ms": 220, "zh": "是，是"},
                  {"start_ms": 250, "end_ms": 340, "zh": "是是"}]
         self.assertEqual(deduplicate(lines), [lines[0], lines[2]])
-
-    def test_concurrent_whisper_windows_publish_in_source_order(self):
-        second_window_finished = Event()
-
-        def decode(_model, _audio, _duration, start):
-            if start == 0:
-                self.assertTrue(second_window_finished.wait(2), "Second window did not execute concurrently")
-            elif start == WINDOW:
-                second_window_finished.set()
-            return [start]
-
-        with patch("asr.decode_window", side_effect=decode):
-            lines = list(decode_windows(None, range(WINDOW * 3), 45000, workers=2))
-        self.assertEqual(lines, [0, WINDOW, 2 * WINDOW])
 
     def test_translation_prompt_keeps_context_outside_the_source(self):
         lines = [{"start_ms": 0, "end_ms": 2000, "zh": "前一句"},
@@ -317,6 +397,432 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(valid_audio(soundfile, path))
             soundfile.write(path, np.arange(100, dtype=np.int16), 44100)
             self.assertFalse(valid_audio(soundfile, path))
+
+    def test_gender_slice_audio_pads_short_and_truncates_long_clips(self):
+        import numpy as np
+
+        audio = np.ones(16000 * 20, dtype=np.float32) * 0.5
+        short_clip = slice_audio(audio, 0, 100)
+        self.assertEqual(len(short_clip), MIN_SAMPLES)
+        self.assertEqual(short_clip[0], 0.5)
+        self.assertEqual(short_clip[-1], 0.0)
+
+        long_clip = slice_audio(audio, 0, 19000)
+        self.assertEqual(len(long_clip), MAX_SAMPLES)
+
+    def test_translation_preserves_gender_and_uses_dual_narrator_prompt(self):
+        lines = [
+            {"start_ms": 0, "end_ms": 1500, "zh": "这黄布拉西的破玩意儿", "gender": "male", "gender_confidence": 0.91},
+            {"start_ms": 1600, "end_ms": 3000, "zh": "你好", "gender": "female", "gender_confidence": 0.88},
+        ]
+        normalized = normalize_dialogue(lines)
+        self.assertEqual(normalized[0]["gender"], "male")
+        self.assertEqual(normalized[0]["gender_confidence"], 0.91)
+        self.assertEqual(normalized[1]["gender"], "female")
+        self.assertEqual(normalized[1]["gender_confidence"], 0.88)
+        prompt = dialogue_prompt(normalized, 0, retry=0)
+        self.assertNotIn("one Vietnamese narrator", prompt)
+        self.assertIn("male voice for male speakers, female voice for female speakers", prompt)
+
+    def test_tts_dual_voice_assigns_gender_presets_and_preserves_order(self):
+        import numpy as np
+
+        calls = []
+
+        class FakeModel:
+            def get_preset_voice(self, name):
+                return f"voice:{name}"
+
+            def infer_batch(self, texts, *, voice, batch_size):
+                calls.append((voice, list(texts), batch_size))
+                return [np.full(4800, 0.25, dtype=np.float32) for _ in texts]
+
+        fake_torch = SimpleNamespace(manual_seed=lambda _seed: None)
+        lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "男一", "vi": "Nam một", "gender": "male", "gender_confidence": 0.95},
+            {"start_ms": 1000, "end_ms": 2000, "zh": "男二", "vi": "Nam hai", "gender": "male", "gender_confidence": 0.92},
+            {"start_ms": 2000, "end_ms": 3000, "zh": "女一", "vi": "Nữ một", "gender": "female", "gender_confidence": 0.97},
+            {"start_ms": 3000, "end_ms": 4000, "zh": "旧一", "vi": "Di sản"},
+        ]
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "translation.json"
+            output = root / "voice"
+            write_json(source, lines)
+            with patch.dict(os.environ, {"DUB_MALE_VOICE_ID": "hai-dang", "DUB_FEMALE_VOICE_ID": "truc-ly"}, clear=True), \
+                 patch("tts.require_cuda", return_value=fake_torch), \
+                 patch("tts.load_model", return_value=FakeModel()), \
+                 patch("tts.progress"):
+                run_tts(source, output)
+
+            manifest = read_json(output / "manifest.json")
+            self.assertEqual([row["vi"] for row in manifest], ["Nam một", "Nam hai", "Nữ một", "Di sản"])
+            self.assertEqual([row["gender"] for row in manifest], ["male", "male", "female", "male"])
+            self.assertEqual([row["voice_id"] for row in manifest], ["hai-dang", "hai-dang", "truc-ly", "hai-dang"])
+            self.assertEqual([row["audio"] for row in manifest], ["000001.wav", "000002.wav", "000003.wav", "000004.wav"])
+            self.assertEqual([row["audio_ms"] for row in manifest], [100, 100, 100, 100])
+            self.assertEqual(
+                calls,
+                [
+                    ("voice:Hải Đăng", ["Nam một", "Nam hai"], DEFAULT_BATCH_SIZE),
+                    ("voice:Trúc Ly", ["Nữ một"], DEFAULT_BATCH_SIZE),
+                    ("voice:Hải Đăng", ["Di sản"], DEFAULT_BATCH_SIZE),
+                ],
+            )
+
+    def test_pinyin_guardrail_allows_homophones_and_blocks_rewrites(self):
+        from refine import is_valid_homophone_edit, merge_bible
+
+        self.assertTrue(is_valid_homophone_edit("没有乡也没有供桌", "没有香也没有供桌"))
+        self.assertTrue(is_valid_homophone_edit("这可是金蝉", "这可是金蟾"))
+        self.assertFalse(is_valid_homophone_edit("古井", "古病"))
+        self.assertFalse(is_valid_homophone_edit("一百两", "一万两"))
+        self.assertFalse(is_valid_homophone_edit("金蝉要用100两", "金蟾要用900两"))
+        self.assertFalse(is_valid_homophone_edit("他家", "她家"))
+        self.assertFalse(is_valid_homophone_edit("没有乡也没有供桌", "没有香也没有供桌。"))
+        self.assertFalse(is_valid_homophone_edit("这可是金蝉", "这是一只大老虎"))
+        self.assertFalse(is_valid_homophone_edit("你好", "你好"))
+
+        bible = merge_bible({}, {
+            "summary": "Câu chuyện tượng Cóc Vàng nhà họ Chu.",
+            "characters": [{"zh": "小满", "vi": "Tiểu Mãn", "gender": "female", "role": "con gái"}],
+            "glossary": [{"zh": "镇泉金蟾", "vi": "Cóc Vàng Trấn Tuyền", "note": "tượng đá"}],
+            "homophone_fixes": [
+                {"wrong": "金蝉", "right": "金蟾", "reason": "cóc vàng"},
+                {"wrong": "金蝉", "right": "大象", "reason": "invalid"},
+            ],
+        })
+        self.assertEqual(len(bible["homophone_fixes"]), 1)
+        self.assertEqual(bible["homophone_fixes"][0]["right"], "金蟾")
+
+        preserved = normalize_dialogue([
+            {"start_ms": 0, "end_ms": 2000, "zh": "镇权金蝉", "zh_corrected": "镇泉金蟾"},
+        ])
+        self.assertEqual(preserved[0]["zh_corrected"], "镇泉金蟾")
+
+    def test_contextual_rule_clears_a_reverted_homophone_correction(self):
+        original = {"zh": "葫芦成精了", "zh_corrected": "葫芦成青了"}
+        self.assertEqual(normalize_dialogue([original]), [{"zh": "葫芦成精了"}])
+
+    def test_truncated_film_bible_is_retried_in_smaller_chunks(self):
+        from refine import build_film_bible
+
+        lines = [{"zh": "这是一只金蟾。"} for _ in range(40)]
+        good = '{"summary":"A golden toad appears","characters":[],"glossary":[]}'
+        with patch("refine._chat", side_effect=[ValueError("length"), good, good]), patch("refine.progress"):
+            bible, complete = build_film_bible(None, None, lines)
+        self.assertTrue(complete)
+        self.assertEqual(bible["summary"], "A golden toad appears")
+
+    def test_film_glossary_cannot_change_an_observed_term_to_its_homophone(self):
+        from refine import repair_block
+        lines = [{"zh": "山上有清心草", "gender": "male"}]
+        bible = {"glossary": [{"zh": "青心草"}]}
+        with patch("refine._chat", return_value='{"1":"山上有青心草"}'):
+            self.assertEqual(repair_block(None, None, lines, 0, 1, bible), {})
+
+    def test_mother_vocative_is_scoped_to_its_own_turn(self):
+        lines = [
+            {"start_ms": 0, "end_ms": 1100, "zh": "小满，你这么晚要去哪里？", "gender": "female"},
+            {"start_ms": 1200, "end_ms": 2500, "zh": "娘，我去找药。", "gender": "female"},
+        ]
+        self.assertNotIn("addressing their own mother", dialogue_prompt(lines, 0, 0))
+        self.assertIn("addressing their own mother", dialogue_prompt(lines, 1, 0))
+
+    def test_subtitles_require_temporal_overlap_and_stable_homophone_evidence(self):
+        from subtitle_evidence import apply_evidence
+
+        line = {"zh": "这不是周家的镇泉金蝉吗？", "start_ms": 900, "end_ms": 2200,
+                "gender": "male", "gender_confidence": 0.96}
+        cue = {"text": "这不是周家的镇泉金蟾吗", "start_ms": 1000, "end_ms": 2000,
+               "samples": 4, "confidence": 0.98}
+        support = {**cue, "text": "他们供的金蟾", "start_ms": 8000, "end_ms": 9500}
+        self.assertEqual(apply_evidence([line], {"kind": "ocr", "cues": [cue]}), [line])
+        changed = apply_evidence([line], {"kind": "ocr", "cues": [cue, support]})[0]
+        self.assertEqual(changed["zh_corrected"], "这不是周家的镇泉金蟾吗？")
+        self.assertEqual(changed["subtitle_evidence"]["text"], cue["text"])
+        self.assertTrue(all(changed[key] == value for key, value in line.items()))
+
+        for rejected in ({**cue, "samples": 1}, {**cue, "start_ms": 1900, "end_ms": 4000},
+                         {**cue, "text": "这不是周家的镇泉金鸡吗"}):
+            self.assertEqual(apply_evidence([line], {"kind": "ocr", "cues": [rejected, support]}), [line])
+        exact = {**cue, "text": line["zh"]}
+        self.assertEqual(apply_evidence([line], {"kind": "ocr", "cues": [cue, exact, support]}), [line])
+
+    def test_subtitle_evidence_keeps_numbers_pronouns_and_negation(self):
+        from subtitle_evidence import candidates, load_evidence
+
+        self.assertEqual(list(candidates("他说要用十两银子", "她说要用十两银子")), [])
+        self.assertEqual(list(candidates("他说要用十两银子", "他说要用四两银子")), [])
+        self.assertEqual(list(candidates("这碗井水不能喝", "这碗井水现在能喝")), [])
+        self.assertEqual(list(candidates("银子重一克整", "银子重一刻整")), [])
+        self.assertEqual(load_evidence(None), {})
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "subtitles.json"
+            self.assertEqual(load_evidence(str(p)), {})
+
+    def test_subtitle_text_and_ocr_frame_consensus(self):
+        from subtitles import add_frame, text_cues
+
+        srt = "1\n00:00:01,500 --> 00:00:03,000\n<b>那碗水</b>\n不能喝\n"
+        self.assertEqual(text_cues(srt), [{"start_ms": 1500, "end_ms": 3000,
+                         "text": "那碗水不能喝", "samples": 1, "confidence": 1.0}])
+        group, cues = [], []
+        for at, caption in enumerate(("林家一直靠东井吃水", "林家一直靠东井吃永", "林家一直靠东井吃水", "")):
+            add_frame(group, cues, at * 500, caption, 0.98)
+        self.assertEqual(len(cues), 1)
+        self.assertEqual(cues[0]["text"], "林家一直靠东井吃水")
+        self.assertEqual(cues[0]["samples"], 2)
+
+    def test_subtitle_primary_restores_call_and_leaves_dialogue_outside_cues(self):
+        from subtitle_timeline import fuse
+        from translate import translate_line
+
+        lines = [
+            {"start_ms": 120974, "end_ms": 121454, "zh": "二狗子死"},
+            {"start_ms": 124894, "end_ms": 126574, "zh": "哪儿挑"},
+            {"start_ms": 127014, "end_ms": 127454, "zh": "挑"},
+            {"start_ms": 129100, "end_ms": 129900, "zh": "来了来了"},
+            {"start_ms": 140000, "end_ms": 141000, "zh": "不能再试了"},
+        ]
+        evidence = {"kind": "ocr", "cues": [
+            {"start_ms": a, "end_ms": b, "text": text, "samples": 3, "confidence": 0.99}
+            for a,b,text in [(121000,122500,"二狗子你死哪去了"),(122500,123500,"水还挑不挑了"),
+                             (129000,130000,"来了来了")]
+        ]}
+        rows = fuse(lines, evidence, 150000, lambda pending: [r["zh"] for r in pending])
+        self.assertEqual([r["zh"] for r in rows], ["二狗子你死哪去了","水还挑不挑了","来了来了","不能再试了"])
+        self.assertEqual(translate_line(None, None, rows, 1)["vi"], "Có về gánh nước nữa không hả?")
+        self.assertEqual(fuse(lines, {}, 150000, lambda _: []), lines)
+
+    def test_subtitle_primary_drops_homophonic_echo_and_preserves_longer_dialogue(self):
+        from subtitle_timeline import fuse
+
+        lines = [
+            {"start_ms": 210470, "end_ms": 210980, "zh": "喝点水"},
+            {"start_ms": 211038, "end_ms": 212020, "zh": "充充气吧。"},
+            {"start_ms": 469870, "end_ms": 472000, "zh": "不过这么一大片绿色处在雪地里太扎眼了"},
+        ]
+        evidence = {"kind": "ocr", "cues": [
+            {"start_ms": 210500, "end_ms": 212000, "text": "喝点水冲冲饥吧", "samples": 3, "confidence": .99},
+            {"start_ms": 469500, "end_ms": 470500, "text": "不过这么一大片绿色", "samples": 3, "confidence": .99},
+        ]}
+        rows = fuse(lines, evidence, 480000, lambda pending: ["" for _ in pending])
+        self.assertEqual([r["zh"] for r in rows], ["喝点水冲冲饥吧", lines[-1]["zh"]])
+
+    def test_liuxi_uses_vietnamese_name_and_preserves_astringent_taste(self):
+        import io
+        import json
+        from translate import dialogue_prompt, translate_line
+
+        rows = [{"start_ms": 219000, "end_ms": 220500, "zh": "柳溪村的水又苦又涩", "gender": "male"}]
+        bible = {"glossary": [{"zh": "柳溪村", "meaning": "Liuxi Village"}]}
+        prompt = dialogue_prompt(rows, 0, 0, bible)
+        self.assertNotIn("Liuxi Village", prompt)
+        self.assertIn("làng Liễu Khê", prompt)
+        self.assertIn("vừa đắng vừa chát", prompt)
+        response = {"choices": [{"message": {"content": "Nước làng Liuxi lại đắng lại nhạt."},
+                                 "finish_reason": "stop"}]}
+        opener = SimpleNamespace(open=lambda *args, **kwargs: io.StringIO(json.dumps(response)))
+        self.assertEqual(translate_line(opener, "http://localhost", rows, 0, bible)["vi"],
+                         "Nước làng Liễu Khê vừa đắng vừa chát.")
+
+    def test_stable_subtitle_restores_aunt_and_discards_overlapping_asr_echo(self):
+        from subtitle_timeline import fuse
+
+        rows = [{"start_ms": a, "end_ms": b, "zh": text} for a,b,text in [
+            (301798,302318,"你说"), (303214,303614,"吃多少"),
+            (306174,306494,"师娘"), (307054,307454,"我没"),
+        ]]
+        def cue(a,b,text,score=.99):
+            return {"start_ms": a,"end_ms": b,"text": text,"samples":3,"confidence":score}
+        evidence={"kind":"ocr","cues":[cue(34000,35500,"婶娘连口水都不让喝"),
+                    cue(301500,303500,"你说你偷吃了多少"),cue(306000,307500,"婶娘我没",.9287)]}
+        out=fuse(rows,evidence,310000,lambda pending: [r["zh"] if r["start_ms"]==301500 else "" for r in pending])
+        self.assertEqual([r["zh"] for r in out],["你说你偷吃了多少","婶娘我没"])
+        evidence["cues"] = evidence["cues"][1:]
+        unconfirmed = fuse(rows,evidence,310000,lambda pending: [r["zh"] for r in pending])
+        self.assertIn("师娘", [r["zh"] for r in unconfirmed])
+
+    def test_short_subtitle_can_restore_a_confirmed_fragment(self):
+        from subtitle_timeline import fuse
+
+        lines = [{"start_ms": 266590, "end_ms": 266830, "zh": "躺尸"}]
+        cue = {"start_ms": 266500, "end_ms": 267000, "samples": 1, "confidence": .99,
+               "text": "还在躺尸"}
+        self.assertEqual(fuse(lines, {"kind": "ocr", "cues": [cue]}, 270000, lambda _: [])[0]["zh"], "还在躺尸")
+        unrelated = {**cue, "text": "今天干活"}
+        self.assertEqual(fuse(lines, {"kind": "ocr", "cues": [unrelated]}, 270000, lambda _: []), lines)
+
+    def test_coc_vang_taste_and_medical_terms_and_negative_vocative(self):
+        from translate import dialogue_prompt, translate_line
+
+        row = {"zh": "娘你没有听见吗", "start_ms": 0, "end_ms": 1000, "gender": "female"}
+        self.assertEqual(translate_line(None, None, [row], 0)["vi"], "Mẹ không nghe thấy à?")
+        terms = {"zh": "丹厂挖朱砂", "start_ms": 0, "end_ms": 1000}
+        prompt = dialogue_prompt([terms], 0, 0)
+        self.assertIn("丹厂 → xưởng luyện đan", prompt)
+        self.assertIn("朱砂 → chu sa", prompt)
+        urgent = [{**row, "zh": "娘不能睡"}, {**row, "zh": "娘你睁眼看看我", "start_ms": 1000, "end_ms": 2000}]
+        self.assertEqual(translate_line(None, None, urgent, 0)["vi"], "Mẹ đừng ngủ!")
+        self.assertEqual(translate_line(None, None, [{**row, "zh": "娘你忍一忍"}], 0)["vi"], "Mẹ cố chịu một chút.")
+        self.assertIn("泉心石 → Tuyền Tâm Thạch", dialogue_prompt([{**terms, "zh": "泉心石"}], 0, 0))
+
+    def test_ocr_normalization_converts_traditional_and_repairs_digit_il(self):
+        from subtitles import normalize_ocr_text
+
+        self.assertEqual(normalize_ocr_text(" 別打了 "), "别打了")
+        self.assertEqual(normalize_ocr_text("哪里能找到干凈的活水"), "哪里能找到干净的活水")
+        self.assertEqual(normalize_ocr_text("何況山中一共只有9株"), "何况山中一共只有9株")
+        self.assertEqual(normalize_ocr_text("养了你I0年"), "养了你10年")
+        self.assertEqual(normalize_ocr_text("干了整整l2年"), "干了整整12年")
+
+    def test_fusion_handles_numerals_high_conf_homophones_and_punctuation_transfer(self):
+        from subtitle_timeline import fuse, normalize_numbers, protected_conflict, transfer_punctuation
+
+        self.assertEqual(normalize_numbers("一共九株"), normalize_numbers("一共9株"))
+        self.assertEqual(normalize_numbers("二十五文一升"), normalize_numbers("25文一升"))
+        self.assertFalse(protected_conflict("一共9株", "一共九株"))
+        self.assertTrue(protected_conflict("一共9株", "一共一株"))
+        self.assertEqual(transfer_punctuation("冷小满", ["冷", "小满"]), "冷，小满")
+        self.assertEqual(
+            transfer_punctuation("小满娘的胸口好像没有那么疼了", ["小满", "娘的胸口", "好像没有那么疼了。"]),
+            "小满，娘的胸口，好像没有那么疼了。",
+        )
+
+        lines = [
+            {"start_ms": 18566, "end_ms": 20246, "zh": "金蝉只说一株能逼出寒毒"},
+            {"start_ms": 260000, "end_ms": 261000, "zh": "会"},
+            {"start_ms": 261086, "end_ms": 261726, "zh": "被埋住。"},
+        ]
+        evidence = {"kind": "ocr", "cues": [
+            {"start_ms": 18500, "end_ms": 20300, "text": "金蟾只说一株能逼出寒毒", "samples": 4, "confidence": 0.995},
+            {"start_ms": 260500, "end_ms": 262000, "text": "可你会被埋住", "samples": 4, "confidence": 0.992},
+        ]}
+        fused = fuse(lines, evidence, 270000, lambda _: [])
+        self.assertEqual([r["zh"] for r in fused], ["金蟾只说一株能逼出寒毒", "可你会被埋住"])
+
+    def test_asr_filters_sound_effects_and_quiet_background_singing(self):
+        import numpy as np
+        import soundfile
+        from asr import SAMPLE_RATE, filter_non_speech_and_singing
+
+        vocals = np.zeros(SAMPLE_RATE * 10, dtype=np.float32)
+        backing = np.zeros(SAMPLE_RATE * 10, dtype=np.float32)
+        # 0-2s: loud foreground speech (-11 dB vocal, -30 dB backing)
+        vocals[0:SAMPLE_RATE * 2] = 0.28
+        backing[0:SAMPLE_RATE * 2] = 0.03
+        # 3-5s: unsubtitled real speech (-11 dB vocal, -26 dB backing)
+        vocals[SAMPLE_RATE * 3:SAMPLE_RATE * 5] = 0.28
+        backing[SAMPLE_RATE * 3:SAMPLE_RATE * 5] = 0.05
+        # 6-8s: quiet background singing (-28 dB vocal, -22 dB backing)
+        vocals[SAMPLE_RATE * 6:SAMPLE_RATE * 8] = 0.04
+        backing[SAMPLE_RATE * 6:SAMPLE_RATE * 8] = 0.08
+        with TemporaryDirectory() as folder:
+            backing_path = Path(folder) / "backing.wav"
+            soundfile.write(backing_path, backing, SAMPLE_RATE, subtype="FLOAT")
+            rows = [
+                {"start_ms": 0, "end_ms": 1800, "zh": "我只是想救娘", "subtitle_primary": "ocr"},
+                {"start_ms": 2000, "end_ms": 2600, "zh": "咳咳咳", "subtitle_primary": "ocr"},
+                {"start_ms": 2700, "end_ms": 2850, "zh": "啊！"},
+                {"start_ms": 3000, "end_ms": 4800, "zh": "我又不是地主老财"},
+                {"start_ms": 6000, "end_ms": 7800, "zh": "悲伤无法上演"},
+            ]
+            cleaned = filter_non_speech_and_singing(rows, vocals, backing_path)
+        self.assertEqual([r["zh"] for r in cleaned], ["我只是想救娘", "我又不是地主老财"])
+
+    def test_contextual_edit_allows_asr_backed_and_tone_insensitive_typos(self):
+        from refine import is_valid_contextual_edit
+
+        self.assertTrue(is_valid_contextual_edit("至少还能收4顿", "至少还能收4吨"))
+        self.assertTrue(is_valid_contextual_edit("喝茶也能重新长苗", "禾茬也能重新长苗"))
+        self.assertTrue(is_valid_contextual_edit("你提醒我东京水有毒", "你提醒我东井水有毒"))
+        self.assertTrue(is_valid_contextual_edit("我既然看见你要被理", "我既然看见你要被埋", ("既然看见你要被埋",)))
+        self.assertTrue(is_valid_contextual_edit("真正救你的人是他", "真正救你的人是她"))
+        self.assertFalse(is_valid_contextual_edit("至少还能收4顿", "至少还能收9吨"))
+        self.assertFalse(is_valid_contextual_edit("这碗水不能喝", "这碗水还能喝"))
+
+    def test_clause_grouping_and_vietnamese_split(self):
+        from translate import build_clause_groups, split_vietnamese_clauses
+
+        lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "若药力不够", "gender": "female", "discourse": {"s": "mình", "o": "", "c": True}},
+            {"start_ms": 1000, "end_ms": 2500, "zh": "再来一次可能就晚了。", "gender": "female", "discourse": {"s": "mình", "o": "", "c": False}},
+            {"start_ms": 3000, "end_ms": 4000, "zh": "只能取一株", "gender": "male"},
+        ]
+        self.assertEqual(build_clause_groups(lines), [[0, 1], [2]])
+        self.assertEqual(
+            split_vietnamese_clauses("Nếu thuốc không đủ mạnh | quay lại lần nữa e đã muộn.", ["若药力不够", "再来一次可能就晚了。"]),
+            ["Nếu thuốc không đủ mạnh", "quay lại lần nữa e đã muộn."],
+        )
+        self.assertEqual(
+            split_vietnamese_clauses("Nếu cháu rơi xuống giếng thì sẽ mất mạng đấy.", ["你若掉进井里", "却会没命。"]),
+            ["Nếu cháu rơi xuống giếng,", "thì sẽ mất mạng đấy."],
+        )
+
+    def test_pronoun_guidance_is_source_gated_and_compound_commas_are_avoided(self):
+        from refine import _clean_pronoun, VALID_OTHER_PRONOUNS, VALID_SELF_PRONOUNS, is_valid_contextual_edit
+        from subtitle_timeline import protected_conflict, transfer_punctuation
+
+        self.assertEqual(_clean_pronoun("m", VALID_SELF_PRONOUNS), "")
+        self.assertEqual(_clean_pronoun("kim chan", VALID_OTHER_PRONOUNS), "")
+        self.assertEqual(_clean_pronoun("cháu", VALID_SELF_PRONOUNS), "cháu")
+        self.assertEqual(_clean_pronoun("ngài", VALID_OTHER_PRONOUNS), "ngài")
+        self.assertTrue(is_valid_contextual_edit("至少还能收4顿", "至少还能收四吨"))
+        self.assertEqual(transfer_punctuation("竟然养了你这么一只白眼狼", ["竟然了你这", "只白眼狼！"]), "竟然养了你这么一只白眼狼！")
+        self.assertEqual(transfer_punctuation("你早就饿死了", ["你早就饿死。"]), "你早就饿死了。")
+        self.assertEqual(transfer_punctuation("现在不种更多", ["现在不种更。"]), "现在不种更多。")
+        self.assertFalse(protected_conflict("25文一升", "二叔，一声。"))
+
+        no_pro = [{"start_ms": 0, "end_ms": 1000, "zh": "这是什么？", "gender": "female", "discourse": {"s": "con", "o": "mẹ", "c": False}}]
+        self.assertNotIn("Pronoun guidance", dialogue_prompt(no_pro, 0, 0))
+        with_pro = [{"start_ms": 0, "end_ms": 1000, "zh": "我答应你", "gender": "female", "discourse": {"s": "cháu", "o": "ngài", "c": False}}]
+        prompt = dialogue_prompt(with_pro, 0, 0)
+        self.assertIn("translate first-person (我/咱/老娘) as 'cháu'", prompt)
+        self.assertIn("translate second-person (你/您) as 'ngài'", prompt)
+
+    def test_numeral_syllable_fusion_bible_dedupe_and_scene_splitting(self):
+        from refine import deduplicate_bible, find_bible_variant_hints, is_near_homophone_phrase, is_valid_contextual_edit
+        from subtitle_timeline import fuse, near_match, numbers_to_cn
+        from translate import build_clause_groups, dialogue_prompt, split_groups_into_scenes
+
+        self.assertEqual(numbers_to_cn("25文一升"), "二十五文一升")
+        self.assertTrue(near_match("25文一升", "二叔一声"))
+        fused = fuse(
+            [{"start_ms": 349726, "end_ms": 350366, "zh": "二叔，一声。"}],
+            {"kind": "ocr", "cues": [{"start_ms": 349333, "end_ms": 350666, "text": "25文一升", "samples": 4, "confidence": 0.9999}]},
+            360000,
+            lambda _: [],
+        )
+        self.assertEqual([r["zh"] for r in fused], ["25文一升"])
+
+        self.assertTrue(is_near_homophone_phrase("全新石", "泉心石"))
+        self.assertTrue(is_near_homophone_phrase("老江鱼", "老犟驴"))
+        self.assertTrue(is_valid_contextual_edit("难怪老江鱼会看上。", "难怪老犟驴会看上。", canonical_terms=("老犟驴",)))
+        lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "蛇口山老犟驴前几天死了"},
+            {"start_ms": 1500, "end_ms": 2500, "zh": "老犟驴一共开垦了一亩荒地"},
+            {"start_ms": 12000, "end_ms": 13000, "zh": "难怪老江鱼会看上"},
+        ]
+        bible = {
+            "summary": "",
+            "characters": [{"zh": "老犟驴", "gender": "male"}, {"zh": "老江鱼", "gender": "male"}],
+            "glossary": [],
+        }
+        deduped = deduplicate_bible(bible, lines)
+        self.assertEqual([c["zh"] for c in deduped["characters"]], ["老犟驴"])
+        hints = find_bible_variant_hints("难怪老江鱼会看上", ("老犟驴",), "\n".join(r["zh"] for r in lines))
+        self.assertEqual(hints, [("老江鱼", "老犟驴")])
+
+        groups = build_clause_groups(lines)
+        scenes = split_groups_into_scenes(lines, groups)
+        self.assertEqual(len(scenes), 2)
+
+        grain_line = [{"start_ms": 0, "end_ms": 1000, "zh": "一天吃一升", "gender": "male"}]
+        self.assertIn("thăng", dialogue_prompt(grain_line, 0, 0))
+        nick_line = [{"start_ms": 0, "end_ms": 1000, "zh": "狗子一个人到外面", "gender": "female"}]
+        self.assertIn("狗子 → Cẩu Tử", dialogue_prompt(nick_line, 0, 0))
 
 
 if __name__ == "__main__":

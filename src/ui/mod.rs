@@ -10,7 +10,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use eframe::egui::{
     self, Align, Color32, Frame, Layout, Margin, Rect, Stroke, StrokeKind, Ui, Vec2,
 };
-use thuyet_minh::{Job, Stage, Status, Voice};
+use thuyet_minh::{Job, Stage, Status, Voice, VoiceGender, VoicePreferences};
 
 use theme::{
     ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, MUTED, SURFACE, TEXT, button, configure, draw_icon,
@@ -33,13 +33,18 @@ pub struct DubbingApp {
     page: Page,
     history_return: Page,
     history: Option<Result<Vec<Job>, String>>,
+    description_popup: Option<(String, String)>,
     mark: egui::TextureHandle,
     worker: Worker,
     voices: Vec<Voice>,
-    preferred_voice: String,
+    preferred_voices: VoicePreferences,
     voice_dialog: Option<VoiceDialog>,
     job: Option<Job>,
     source: Option<PathBuf>,
+    use_filename_context: bool,
+    use_subtitles: bool,
+    filename_context_manual: bool,
+    checking_title: bool,
     error: Option<String>,
     initializing: bool,
     ready: bool,
@@ -56,6 +61,7 @@ impl DubbingApp {
             page: Page::Select,
             history_return: Page::Select,
             history: None,
+            description_popup: None,
             mark: ctx.load_texture(
                 "pha_ngu_mark",
                 egui::ColorImage::from_rgba_unmultiplied([96, 96], &logo::raster_rgba(96)),
@@ -63,10 +69,17 @@ impl DubbingApp {
             ),
             worker: Worker::new(ctx),
             voices: Vec::new(),
-            preferred_voice: String::new(),
+            preferred_voices: VoicePreferences {
+                male: String::new(),
+                female: String::new(),
+            },
             voice_dialog: None,
             job: None,
             source: None,
+            use_filename_context: false,
+            use_subtitles: true,
+            filename_context_manual: false,
+            checking_title: false,
             error: None,
             initializing: true,
             ready: false,
@@ -114,6 +127,14 @@ impl DubbingApp {
                         self.select(path);
                     }
                 }
+                Event::TitleChecked { path, use_context } => {
+                    if self.source.as_ref() == Some(&path) {
+                        self.checking_title = false;
+                        if !self.filename_context_manual {
+                            self.use_filename_context = use_context;
+                        }
+                    }
+                }
                 Event::ShellError(error) => {
                     if matches!(self.page, Page::Result | Page::History) {
                         self.error = Some(error);
@@ -121,17 +142,37 @@ impl DubbingApp {
                 }
                 Event::VoiceOptions(result) => match result {
                     Ok(options) => {
-                        self.preferred_voice = options.preferred;
+                        self.preferred_voices = options.preferred;
                         self.voices = options.voices;
                         if let Some(dialog) =
                             self.voice_dialog.as_mut().filter(|dialog| dialog.loading)
                         {
                             dialog.loading = false;
-                            dialog.selection = self
+                            dialog.male_selection = self
                                 .voices
                                 .iter()
-                                .find(|voice| voice.id == self.preferred_voice)
-                                .or_else(|| self.voices.first())
+                                .find(|voice| {
+                                    voice.id == self.preferred_voices.male
+                                        && voice.gender == VoiceGender::Male
+                                })
+                                .or_else(|| {
+                                    self.voices
+                                        .iter()
+                                        .find(|voice| voice.gender == VoiceGender::Male)
+                                })
+                                .map(|voice| voice.id.clone());
+                            dialog.female_selection = self
+                                .voices
+                                .iter()
+                                .find(|voice| {
+                                    voice.id == self.preferred_voices.female
+                                        && voice.gender == VoiceGender::Female
+                                })
+                                .or_else(|| {
+                                    self.voices
+                                        .iter()
+                                        .find(|voice| voice.gender == VoiceGender::Female)
+                                })
                                 .map(|voice| voice.id.clone());
                         }
                     }
@@ -145,8 +186,8 @@ impl DubbingApp {
                     }
                 },
                 Event::VoiceSaved(result) => match result {
-                    Ok(voice) => {
-                        self.preferred_voice = voice;
+                    Ok(prefs) => {
+                        self.preferred_voices = prefs;
                         self.close_voice_dialog();
                     }
                     Err(error) => {
@@ -172,7 +213,10 @@ impl DubbingApp {
             .and_then(|extension| extension.to_str())
             .is_some_and(|extension| extension.eq_ignore_ascii_case("mp4"));
         if mp4 {
-            self.source = Some(path);
+            self.source = Some(path.clone());
+            self.use_filename_context = false;
+            self.filename_context_manual = false;
+            self.checking_title = self.worker.send(Request::CheckTitle(path));
             self.error = None;
         } else {
             self.error = Some("Hãy chọn một tệp video có đuôi .mp4.".into());
@@ -198,6 +242,15 @@ impl DubbingApp {
             .iter()
             .find(|voice| voice.id == id)
             .map(|voice| voice.name.as_str())
+    }
+
+    fn voice_pair_label(&self, male_id: &str, female_id: &str) -> Option<String> {
+        match (self.voice_name(male_id), self.voice_name(female_id)) {
+            (Some(male), Some(female)) => Some(format!("Nam: {male} · Nữ: {female}")),
+            (Some(male), None) => Some(format!("Nam: {male}")),
+            (None, Some(female)) => Some(format!("Nữ: {female}")),
+            (None, None) => None,
+        }
     }
 
     fn open_voice_dialog(&mut self) {
@@ -259,7 +312,7 @@ impl DubbingApp {
     fn select_page(&mut self, ui: &mut Ui) {
         ui.label(heading("Chọn phim tiếng Trung", 44.0));
         ui.label(copy(
-            "Thuyết minh toàn bộ video bằng một giọng tiếng Việt.",
+            "Thuyết minh thông minh phim Trung Quốc, tự động phân biệt giọng nam và nữ.",
             17.0,
         ));
         ui.add_space(30.0);
@@ -289,6 +342,28 @@ impl DubbingApp {
                     });
                 });
                 ui.add_space(13.0);
+                if self.source.is_some() {
+                    ui.horizontal(|ui| {
+                        let response = ui.checkbox(
+                            &mut self.use_filename_context,
+                            heading("Dùng tên tệp video làm ngữ cảnh dịch", 15.0),
+                        );
+                        if response.changed() {
+                            self.filename_context_manual = true;
+                        }
+                        if self.checking_title {
+                            ui.spinner();
+                            ui.label(copy("Đang phân tích tên tệp…", 13.0));
+                        }
+                    });
+                    ui.label(copy(
+                        "Lưu ý: Tên tệp video sẽ ảnh hưởng trực tiếp đến việc nhận diện từ đồng âm và dịch thuật.",
+                        13.0,
+                    ));
+                    ui.checkbox(&mut self.use_subtitles, heading("Ưu tiên phụ đề khi dịch", 15.0))
+                        .on_hover_text("Đọc track chữ hoặc nhận dạng phụ đề trên hình bằng CPU.");
+                    ui.add_space(12.0);
+                }
                 ui.horizontal_wrapped(|ui| {
                     let enabled = self.ready && !self.browsing;
                     let title = match (self.source.is_some(), self.browsing) {
@@ -303,8 +378,13 @@ impl DubbingApp {
                         && button(ui, Icon::Arrow, "Thuyết minh video", true, enabled)
                     {
                         let path = path.clone();
+                        let use_filename_context = self.use_filename_context;
                         self.job = None;
-                        self.begin(Request::Start(path));
+                        self.begin(Request::Start {
+                            path,
+                            use_filename_context,
+                            use_subtitles: self.use_subtitles,
+                        });
                     }
                 });
             });
@@ -324,8 +404,14 @@ impl DubbingApp {
             if button(ui, Icon::Clock, "Lịch sử", false, self.ready) {
                 self.open_history();
             }
-            if let Some(voice) = self.voice_name(&self.preferred_voice) {
-                ui.label(copy(&format!("Giọng thuyết minh · {voice}"), 14.0));
+            if let (Some(male), Some(female)) = (
+                self.voice_name(&self.preferred_voices.male),
+                self.voice_name(&self.preferred_voices.female),
+            ) {
+                ui.label(copy(
+                    &format!("Giọng nam · {male}  ·  Giọng nữ · {female}"),
+                    14.0,
+                ));
             }
         });
         if let Some(job) = self
@@ -455,7 +541,8 @@ impl DubbingApp {
             return;
         };
         let output = job.output.clone();
-        let voice = self.voice_name(&job.voice).map(str::to_owned);
+        let description = job.description.clone();
+        let voices = self.voice_pair_label(&job.male_voice, &job.female_voice);
         Frame::new()
             .fill(SURFACE)
             .stroke(Stroke::new(1.0_f32, BORDER))
@@ -468,8 +555,8 @@ impl DubbingApp {
                     ui.add_space(8.0);
                     ui.vertical(|ui| {
                         ui.label(heading(&name(&output), 22.0));
-                        if let Some(voice) = &voice {
-                            ui.label(copy(&format!("Giọng thuyết minh · {voice}"), 14.0));
+                        if let Some(voices) = &voices {
+                            ui.label(copy(voices, 14.0));
                         }
                         if let Some(folder) = output.parent() {
                             ui.label(copy(
@@ -491,6 +578,15 @@ impl DubbingApp {
                     }
                 });
             });
+        if let Some(description) = description {
+            ui.add_space(20.0);
+            ui.label(heading("Mô tả video", 22.0));
+            ui.add(
+                egui::Label::new(copy(&description, 17.0))
+                    .wrap()
+                    .selectable(true),
+            );
+        }
         ui.add_space(22.0);
         ui.horizontal_wrapped(|ui| {
             if button(ui, Icon::Browse, "Chọn video khác", false, true) {
@@ -528,6 +624,7 @@ impl DubbingApp {
             Some(Ok(jobs)) => jobs,
         };
         let mut open = None;
+        let mut description_popup = None;
         for job in jobs {
             ui.push_id(&job.id, |ui| {
                 Frame::new()
@@ -548,8 +645,10 @@ impl DubbingApp {
                                 Status::Running => ("Chưa hoàn tất", MUTED),
                             };
                             ui.label(egui::RichText::new(status).size(14.0).color(color));
-                            if let Some(voice) = self.voice_name(&job.voice) {
-                                ui.label(copy(voice, 14.0));
+                            if let Some(voices) =
+                                self.voice_pair_label(&job.male_voice, &job.female_voice)
+                            {
+                                ui.label(copy(&voices, 14.0));
                             }
                             ui.label(copy(
                                 &processing_time(job.elapsed_ms, job.elapsed_estimated),
@@ -570,6 +669,12 @@ impl DubbingApp {
                                 {
                                     open = Some(folder.to_path_buf());
                                 }
+                                if let Some(description) = &job.description
+                                    && button(ui, Icon::Film, "Xem mô tả", false, true)
+                                {
+                                    description_popup =
+                                        Some((name(&job.source), description.clone()));
+                                }
                             });
                         }
                     });
@@ -577,6 +682,9 @@ impl DubbingApp {
         }
         if let Some(path) = open {
             self.open_result(ui.ctx(), &path);
+        }
+        if description_popup.is_some() {
+            self.description_popup = description_popup;
         }
     }
 }
@@ -656,6 +764,28 @@ impl eframe::App for DubbingApp {
             && dialog.show(ctx, &self.voices, &self.worker)
         {
             self.close_voice_dialog();
+        }
+        if let Some((title, description)) = &self.description_popup {
+            let modal = egui::Modal::new(egui::Id::new("video_description")).show(ctx, |ui| {
+                ui.set_width((ctx.content_rect().width() - 64.0).clamp(220.0, 580.0));
+                ui.label(heading("Mô tả video", 25.0));
+                ui.add(egui::Label::new(copy(title, 15.0)).wrap());
+                ui.separator();
+                egui::ScrollArea::vertical()
+                    .max_height(ctx.content_rect().height() * 0.55)
+                    .show(ui, |ui| {
+                        ui.add(
+                            egui::Label::new(copy(description, 17.0))
+                                .wrap()
+                                .selectable(true),
+                        );
+                    });
+                ui.add_space(12.0);
+                button(ui, Icon::Check, "Đóng", true, true)
+            });
+            if modal.inner || modal.should_close() {
+                self.description_popup = None;
+            }
         }
     }
 }

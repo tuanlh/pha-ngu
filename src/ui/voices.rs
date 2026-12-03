@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Align, Color32, Frame, Layout, Margin, Stroke};
-use thuyet_minh::Voice;
+use thuyet_minh::{Voice, VoiceGender, VoicePreferences};
 
 use super::copy;
 use super::theme::{ALERT, AMBER, BACKDROP, BORDER, Icon, SURFACE, button, heading};
@@ -15,8 +15,10 @@ enum Playback {
 pub struct VoiceDialog {
     pub loading: bool,
     pub saving: bool,
-    pub selection: Option<String>,
+    pub male_selection: Option<String>,
+    pub female_selection: Option<String>,
     pub error: Option<String>,
+    active_tab: VoiceGender,
     playback: Option<Playback>,
     reveal_selection: bool,
 }
@@ -26,8 +28,10 @@ impl VoiceDialog {
         Self {
             loading: true,
             saving: false,
-            selection: None,
+            male_selection: None,
+            female_selection: None,
             error: None,
+            active_tab: VoiceGender::Male,
             playback: None,
             reveal_selection: true,
         }
@@ -71,7 +75,7 @@ impl VoiceDialog {
                 ui.set_width(width);
                 ui.label(heading("Cài đặt nâng cao", 31.0));
                 ui.label(copy(
-                    "Chọn một giọng tiếng Việt cho các video tiếp theo.",
+                    "Chọn riêng giọng nam và giọng nữ tiếng Việt cho phim Trung Quốc.",
                     16.0,
                 ));
                 ui.add_space(11.0);
@@ -84,16 +88,50 @@ impl VoiceDialog {
                 } else if voices.is_empty() && self.error.is_none() {
                     ui.label(copy("Chưa có giọng thuyết minh để chọn.", 15.0));
                 } else {
-                    egui::ScrollArea::vertical()
-                        .id_salt("voice_rows")
-                        .max_height((ctx.content_rect().height() - 290.0).clamp(120.0, 340.0))
-                        .show(ui, |ui| {
-                            ui.spacing_mut().item_spacing.y = 6.0;
-                            for voice in voices {
-                                ui.push_id(&voice.id, |ui| self.row(ui, voice, worker));
-                            }
-                            self.reveal_selection = false;
-                        });
+                    let male_name = self
+                        .male_selection
+                        .as_deref()
+                        .and_then(|id| voices.iter().find(|v| v.id == id))
+                        .map_or("Chưa chọn", |v| v.name.as_str());
+                    let female_name = self
+                        .female_selection
+                        .as_deref()
+                        .and_then(|id| voices.iter().find(|v| v.id == id))
+                        .map_or("Chưa chọn", |v| v.name.as_str());
+
+                    ui.columns(2, |columns| {
+                        self.gender_tab(&mut columns[0], VoiceGender::Male, "Giọng Nam", male_name);
+                        self.gender_tab(
+                            &mut columns[1],
+                            VoiceGender::Female,
+                            "Giọng Nữ",
+                            female_name,
+                        );
+                    });
+                    ui.add_space(10.0);
+
+                    let filtered: Vec<&Voice> = voices
+                        .iter()
+                        .filter(|voice| voice.gender == self.active_tab)
+                        .collect();
+                    if filtered.is_empty() {
+                        let empty_msg = match self.active_tab {
+                            VoiceGender::Male => "Chưa có giọng nam để chọn.",
+                            VoiceGender::Female => "Chưa có giọng nữ để chọn.",
+                        };
+                        ui.label(copy(empty_msg, 15.0));
+                    } else {
+                        egui::ScrollArea::vertical()
+                            .id_salt(("voice_rows", self.active_tab as u8))
+                            .max_height((ctx.content_rect().height() - 340.0).clamp(120.0, 300.0))
+                            .show(ui, |ui| {
+                                ui.spacing_mut().item_spacing.y = 6.0;
+                                for voice in filtered {
+                                    ui.push_id(&voice.id, |ui| self.row(ui, voice, worker));
+                                }
+                                self.reveal_selection = false;
+                            });
+                    }
                 }
 
                 if let Some(error) = &self.error {
@@ -107,12 +145,17 @@ impl VoiceDialog {
                     } else {
                         "Lưu cài đặt"
                     };
-                    let enabled = !self.loading && !self.saving && self.selection.is_some();
+                    let enabled = !self.loading
+                        && !self.saving
+                        && self.male_selection.is_some()
+                        && self.female_selection.is_some();
                     if button(ui, Icon::Check, save, true, enabled)
-                        && let Some(selection) = self.selection.clone()
+                        && let (Some(male), Some(female)) =
+                            (self.male_selection.clone(), self.female_selection.clone())
                     {
                         self.error = None;
-                        self.saving = worker.send(Request::SaveVoice(selection));
+                        self.saving =
+                            worker.send(Request::SaveVoices(VoicePreferences { male, female }));
                         if !self.saving {
                             self.error =
                                 Some("Không lưu được cài đặt. Hãy mở lại ứng dụng.".into());
@@ -125,8 +168,57 @@ impl VoiceDialog {
         !self.saving && (modal.inner || modal.should_close())
     }
 
+    fn gender_tab(
+        &mut self,
+        ui: &mut egui::Ui,
+        gender: VoiceGender,
+        title: &str,
+        selected_name: &str,
+    ) {
+        let active = self.active_tab == gender;
+        let stroke = if active {
+            Stroke::new(1.5_f32, AMBER)
+        } else {
+            Stroke::new(1.0_f32, BORDER)
+        };
+        let response = Frame::new()
+            .fill(BACKDROP)
+            .stroke(stroke)
+            .corner_radius(8.0)
+            .inner_margin(Margin::symmetric(12, 8))
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 2.0;
+                    let title_text = if active {
+                        heading(title, 16.0).color(AMBER)
+                    } else {
+                        heading(title, 16.0)
+                    };
+                    ui.label(title_text);
+                    ui.label(copy(selected_name, 13.0));
+                });
+            })
+            .response;
+        let click = ui.interact(
+            response.rect,
+            ui.id().with(("voice_tab", gender as u8)),
+            egui::Sense::click(),
+        );
+        if !self.saving && click.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        if !self.saving && click.clicked() && self.active_tab != gender {
+            self.active_tab = gender;
+            self.reveal_selection = true;
+        }
+    }
+
     fn row(&mut self, ui: &mut egui::Ui, voice: &Voice, worker: &Worker) {
-        let selected = self.selection.as_deref() == Some(&voice.id);
+        let selected = match voice.gender {
+            VoiceGender::Male => self.male_selection.as_deref() == Some(&voice.id),
+            VoiceGender::Female => self.female_selection.as_deref() == Some(&voice.id),
+        };
         Frame::new()
             .fill(BACKDROP)
             .stroke(Stroke::new(1.0_f32, if selected { AMBER } else { BORDER }))
@@ -142,7 +234,10 @@ impl VoiceDialog {
                         radio.scroll_to_me(Some(Align::Center));
                     }
                     if radio.clicked() {
-                        self.selection = Some(voice.id.clone());
+                        match voice.gender {
+                            VoiceGender::Male => self.male_selection = Some(voice.id.clone()),
+                            VoiceGender::Female => self.female_selection = Some(voice.id.clone()),
+                        }
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let playing = matches!(&self.playback, Some(Playback::Playing { id, .. }) if *id == voice.id);

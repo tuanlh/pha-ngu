@@ -1,48 +1,95 @@
-# Feature Specification — Thuyết minh mẫu phim Trung
+# Feature Specification — Thuyết minh thông minh phim Trung Quốc
 
 **Feature Branch**: `001-dubbing-preview`  
 **Created**: 2026-12-02  
-**Status**: Implemented for selected files
+**Updated**: 2026-12-03
+**Status**: Active (Chinese-only, Dual-Voice Male/Female, 3-Stem Vocal-Only Ducking)
+
+## Phạm vi ngôn ngữ
+
+Ứng dụng **chỉ hỗ trợ phim tiếng Trung Quốc** (ASR tiếng Trung `zh`, dịch Trung → Việt). Không hỗ trợ phim tiếng Nhật hoặc tiếng Hàn; mọi cấu hình và tài liệu liên quan đến Nhật/Hàn đều nằm ngoài phạm vi sản phẩm.
+
+## Triết lý sản phẩm — Thuyết minh thông minh (Voice-over Narration)
+
+Đây là ứng dụng **thuyết minh phim** (không phải lồng tiếng thay thế hoàn toàn). Pipeline âm thanh luôn tuân theo **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture)** và **Vocal-Only Ducking**:
+
+1. **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Tách riêng từ âm thanh gốc và giữ nguyên ở **0 dB** xuyên suốt phim. Không duck track này theo thoại; chỉ áp dụng nén bảo vệ nhẹ **2–3 dB** khi mức M&E vượt ngưỡng che lấp giọng nói (ví dụ > -10 dBFS).
+2. **Stem 2 — Original Vocals (Giọng gốc đã tách)**: Nơi kiểm soát hành vi thuyết minh. Giữ nguyên **0 dB** khi không có lời thuyết minh và hạ mượt riêng stem này xuống khoảng **-15 dB đến -18 dB** (mục tiêu -16,5 dB) khi TTS tiếng Việt đang đọc, giúp khán giả nghe rõ tiếng Việt nhưng vẫn cảm nhận được sắc thái, cảm xúc gốc của diễn viên.
+3. **Stem 3 — VN TTS Vocals (Giọng Việt mới sinh)**: Cân loudness (RMS theo thoại gốc đang nói) ngang mức Stem 2 để giọng thuyết minh hòa quyện tự nhiên, không quá to hay quá nhỏ.
 
 ## User Scenarios & Testing
 
-### US1 — Tạo và mở video thuyết minh (P1)
+### US1 — Tạo và mở video thuyết minh Nam/Nữ 3-Stem (P1)
 
-Người dùng chọn MP4 tiếng Trung, thuyết minh toàn bộ tệp, rồi mở MP4 tiếng Việt bằng trình phát Windows. Tệp thử 180 giây được chuẩn bị riêng. Kiểm tra phần sau phút thứ ba bằng video tổng hợp và probe đầu ra.
+Người dùng chọn MP4 tiếng Trung, ứng dụng tự động tách 3 stem, nhận dạng thoại tiếng Trung, phân biệt giới tính người nói (Nam/Nữ) cho từng câu thoại, dịch sang tiếng Việt, tổng hợp giọng nam cho nhân vật nam và giọng nữ cho nhân vật nữ xuyên suốt phim, trộn theo cơ chế Vocal-Only Ducking và xuất MP4 cạnh tệp nguồn. Tệp thử 180 giây (`samples/TaoHoaLinhHo-3min-1080p.mp4`) được dùng để kiểm thử thực tế.
 
-### US2 — Điều khiển và phục hồi (P1)
+### US2 — Chọn riêng giọng Nam và giọng Nữ trong Cài đặt nâng cao (P1)
 
-Người dùng nhìn thấy bước hiện hành, tiến độ và thông tin sức khỏe, có thể tạm dừng, tiếp tục hoặc mở lại ứng dụng để tiếp tục. Kiểm tra bằng pause giữa stage, restart ứng dụng, tiếp tục và xác nhận stage trước không chạy lại.
+Người dùng mở `Cài đặt nâng cao`, thấy hai mục tách biệt cho **Giọng Nam** và **Giọng Nữ**, có thể nghe thử từng mẫu giọng, lưu lựa chọn vào SQLite và giữ ổn định qua các lần khởi động lại.
 
-### US3 — Kiểm tra bằng từng module và qua GUI (P2)
+### US3 — Điều khiển và phục hồi (P1)
 
-Người duy trì gọi stage độc lập, đối chiếu bằng chứng GPU, rồi verifier chạy luồng GUI và kiểm tra đầu, giữa, cuối video.
+Người dùng nhìn thấy bước hiện hành, tiến độ và thông tin sức khỏe, có thể tạm dừng, tiếp tục hoặc mở lại ứng dụng để tiếp tục mà không chạy lại các stage đã hoàn tất.
+
+### US4 — Kiểm tra độc lập từng module và qua GUI (P2)
+
+Kiểm tra độ chính xác phân biệt Nam/Nữ trên đoạn mẫu 180 giây, kiểm tra 3-Stem mix (M&E 0 dB, Original Vocals duck -15 đến -18 dB khi có TTS, TTS cân loudness với thoại gốc), kiểm tra GUI chọn giọng Nam/Nữ và kiểm tra đầu, giữa, cuối video thành phẩm.
 
 ### Edge Cases
 
-Đường dẫn Unicode và khoảng trắng, video thiếu audio, đuôi sai, tệp biến mất, GPU thiếu hoặc hết bộ nhớ, model chưa được cài, đóng app đang chạy, video ngắn hơn 180 giây, khoảng lặng.
+Đường dẫn Unicode và khoảng trắng, video thiếu audio, đuôi sai, tệp biến mất, GPU thiếu hoặc hết bộ nhớ, model chưa được cài, đóng app đang chạy, đoạn thoại rất ngắn (< 0,5 giây) hoặc ồn khi phân biệt Nam/Nữ, khoảng lặng, phiên checkpoint cũ chỉ có 1 giọng (`voice`).
 
 ## Requirements
 
-- **FR-001** — Nhận MP4 tiếng Trung, giữ nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
-- **FR-002** — Stage cắt/chuẩn bị, tách lời, ASR, dịch, giọng, xuất có biên kiểm thử riêng. GPU dùng cho video và cả ba stage suy luận.
-- **FR-003** — MP4 thành phẩm sử dụng một giọng Việt cố định, giữ khung hình/tốc độ, cân âm nguồn và canh lời theo thời gian.
-- **FR-004** — GUI Windows tiếng Việt với ba màn hình tách biệt, icon, trạng thái từng stage và nút mở kết quả.
-- **FR-005** — Điều phối nền, có pause/resume, trạng thái bền vững theo stage và checkpoint tối đa 120 giây. Phát hiện UI quá hạn và pipeline thiếu dấu sống.
-- **FR-006** — Tác vụ dev song song có chủ sở hữu và verifier độc lập xác nhận từng task, tăng tốc, GUI và nội dung mẫu.
+- **FR-001** — Chỉ nhận MP4 tiếng Trung Quốc (loại bỏ hỗ trợ Nhật/Hàn), giữ nguyên nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt 180 giây chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
+- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và toàn bộ các stage suy luận (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, Hy-MT2, VieNeu).
+- **FR-003** — Tự động phân biệt giọng Nam/Nữ cho từng câu thoại trên Stem 2 (`vocals.wav`). Dùng 1 giọng nam cố định cho toàn bộ thoại nam và 1 giọng nữ cố định cho toàn bộ thoại nữ xuyên suốt phim; ghi rõ `gender`, `gender_confidence` và `voice_id` trong dữ liệu stage.
+- **FR-004** — Trộn âm theo **Non-destructive 3-Stem Architecture** và **Vocal-Only Ducking**: Stem 1 (M&E) giữ 0 dB (chỉ nén nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng), Stem 2 (Original Vocals) hạ -15 dB đến -18 dB khi TTS đọc, Stem 3 (VN TTS Vocals) cân loudness ngang mức Stem 2. Giữ nguyên stream hình (`-c:v copy`), thời lượng và tốc độ khung hình.
+- **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử riêng **Giọng Nam** và **Giọng Nữ** (lưu SQLite). Trên màn hình chọn video có hộp tích **`Dùng tên tệp video làm ngữ cảnh dịch`** (mặc định tắt, có ghi chú rõ tên tệp sẽ ảnh hưởng đến việc dịch thuật); ngay khi người dùng chọn tệp MP4, ứng dụng chạy LLM nền đánh giá tên tệp và chỉ tự động tích chọn nếu tên tệp chứa tên nhân vật, đồ vật hoặc ngữ cảnh có ích cho dịch thuật (người dùng vẫn có thể bật/tắt thủ công trước khi bắt đầu).
+- **FR-006** — Điều phối nền có pause/resume, trạng thái bền vững theo stage và checkpoint tối đa 120 giây. Ghi bằng chứng xác nhận trước khi đánh dấu hoàn tất.
 
 ### Key Entities
 
-Job, checkpoint, stage, phát ngôn nguồn/dịch/tổng hợp, MP4 thành phẩm.
+Job (lưu `male_voice`, `female_voice`, giữ `voice` tương thích cũ), checkpoint, stage, phát ngôn nguồn (`start_ms`, `end_ms`, `zh`, `gender`, `gender_confidence`), bản dịch (`vi`, `zh_corrected`), manifest giọng (`audio`, `voice_id`, `gender`), 3 stem âm thanh (`backing.wav`, `vocals.wav`, `narration.pcm`), MP4 thành phẩm.
 
 ## Success Criteria
 
-- **SC-001** — Xuất MP4 phát và giải mã được, giữ chiều dài, kích thước và tốc độ khung hình của tệp đã chọn.
-- **SC-002** — Telemetry cho thấy CUDA/NVENC và đích CUDA ở toàn bộ stage suy luận, lưu thời gian chạy.
-- **SC-003** — Kiểm tra độc lập đầu, giữa, cuối đánh giá giọng, nghĩa, nhạc nền và đồng bộ, ghi rõ lỗi nghe được.
-- **SC-004** — UI phản hồi khi chạy, pause dừng tiến trình, resume dùng checkpoint, và phép thử quan sát một mốc 120 giây.
-- **SC-005** — Lần mở đầu có CTA chọn phim, khi chạy chỉ thấy thông tin xử lý, chỉ có kết quả khi xuất thành công.
+- **SC-001** — Xuất MP4 phát và giải mã CUDA 0 lỗi, giữ chiều dài, kích thước và tốc độ khung hình của tệp đã chọn.
+- **SC-002** — Phân biệt Nam/Nữ trên 58 câu thoại của mẫu phim Trung Quốc 180 giây đạt độ chính xác cao (≥ 95%), gán đúng giọng nam cho nhân vật nam và giọng nữ cho nhân vật nữ.
+- **SC-003** — Kiểm tra 3-Stem mix xác nhận: Stem 1 (M&E) giữ 0 dB không bị duck theo thoại, Stem 2 (Original Vocals) hạ -15 đến -18 dB khi TTS đang đọc, Stem 3 (VN TTS) cân loudness ngang thoại gốc.
+- **SC-004** — GUI `Cài đặt nâng cao` tách rõ chọn Giọng Nam và Giọng Nữ, nghe thử được cả hai nhóm, lưu SQLite bền vững qua khởi động lại.
+- **SC-005** — Không còn tài liệu hay mã nguồn mở rộng sang phim Nhật/Hàn; ứng dụng chỉ xử lý phim Trung Quốc.
 
 ## Assumptions
 
-Cài một lần qua mạng nếu cache thiếu. Xử lý offline. GUI và orchestrator Rust, dùng runtime mô hình ngoài tiến trình. Tệp mẫu và dữ liệu xử lý nằm ngoài Git.
+Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). Suy luận chạy hoàn toàn offline trên GPU NVIDIA CUDA. Tệp mẫu và dữ liệu xử lý nằm ngoài Git.
+
+## Hỗ trợ dịch bằng phụ đề
+
+- **FR-007** — Người dùng có thể bật phụ đề hỗ trợ dịch theo từng video. Ưu tiên track văn bản tiếng Trung, sau đó đọc chữ trên hình bằng OCR cục bộ. Phụ đề hỗ trợ chọn cách viết khi câu có mốc thời gian và nội dung trùng khớp với ASR. Giữ nguyên thoại gốc, người nói, số lượng, phủ định và đại từ. Job tiếp tục khi phụ đề thiếu hoặc không đọc được.
+- **SC-006** — So sánh hai đoạn 10 phút với cấu hình cũ và mới, ghi số chỗ hiệu chỉnh, ví dụ có lợi hoặc gây lỗi và chi phí OCR thực tế. Kiểm tra cả đường lui khi không có dữ liệu phụ đề.
+
+## Ưu tiên phụ đề
+
+Job mới mặc định ưu tiên câu phụ đề đã đối chiếu. ASR bổ sung phần không có phụ đề, kiểm tra chữ nghi vấn và phân loại giọng bằng mốc của lượt thoại đã ghép.
+
+## Hồi quy Liễu Khê
+
+Tên địa danh đã xác minh ưu tiên âm Hán Việt. Cụm vị giác đã đối chiếu giữ đúng nghĩa.
+
+## Hồi quy đoạn thím mắng Nhị Cẩu Tử
+
+Ưu tiên cue ổn định theo nhiều khung và ngữ cảnh. Chữ xưng hô đã được đối chiếu có thể khôi phục từ phụ đề khi ASR tách mảnh.
+
+## Rà nội dung Linh Hồ
+
+Mẫu Linh Hồ cần rà từng dòng Việt trước khi giao bản thử.
+
+## Rà Cóc Vàng
+
+Rà trọn mẫu Cóc Vàng 10 phút, đối chiếu lời dịch, chữ trên hình, âm thanh nhận dạng và vai giao tiếp.
+
+## Mô tả video và mẫu phút 10–20
+
+- Video mới có bước tạo mô tả tiếng Việt từ toàn bộ lời thoại đã xử lý, tối đa 500 từ. Xem ngay ở kết quả và mở riêng từ lịch sử. Lịch sử cũ vẫn đọc được.
+- Rà lời Việt của hai mẫu từ phút 10 đến 20 theo phụ đề trên ảnh, ASR, người nói và diễn biến. Lưu bảng đối chiếu, TXT dùng tạo giọng và bản MP4 đã kiểm tra.

@@ -2,15 +2,14 @@
 
 - [x] T021 Bỏ nút mở kết quả gần nhất. Giữ luồng tiếp tục phiên đang dở và xem kết quả qua Lịch sử.
 - [x] T022 Lưu thời gian thực sự xử lý qua các lần chạy trong SQLite. Khi log cũ đủ dữ liệu, tính gần đúng từ sáu công đoạn.
-- [x] T023 Dọn tệp trung gian của công việc thông thường sau khi đã công bố MP4 và lưu trạng thái hoàn tất. Giữ dữ liệu của phiên tạm dừng hoặc lỗi để tiếp tục.
-- [x] T024 Kiểm tra độc lập các thay đổi và đánh giá khả năng tách người nói, gán giọng, cùng hỗ trợ Nhật/Hàn của mô hình đã cài.
+- [x] T023 Dọn tệp trung gian của công việc thông thường sau khi đã công bố MP4 và lưu trạng thái hoàn tất. *(Tạm tắt tự động dọn từ 2026-12-03 theo yêu cầu người dùng để giữ lại `asr.json`, `translation.json`, `bible.json`, `manifest.json` và 3 stem phục vụ debug; chỉ bật khi đặt `DUB_CLEANUP_COMPLETED=1`, sẽ bật mặc định lại khi chất lượng ổn định.)*
+- [x] T024 Kiểm tra độc lập các thay đổi và đánh giá khả năng tách người nói, gán giọng. (Ghi chú 2026-12-03: Hỗ trợ phim Nhật/Hàn đã chính thức loại bỏ khỏi phạm vi sản phẩm; ứng dụng chỉ hỗ trợ phim Trung Quốc theo Constitution v3.0.0.)
 
 T021 có thể thực hiện song song với lưu thời gian, dọn dữ liệu và nghiên cứu. Công đoạn thử nghiệm dùng dữ liệu tổng hợp hoặc mẫu đã cắt.
 
 ## Nghiên cứu mô hình
 
-- BS-RoFormer hiện tách lời khỏi nền. Phân đoạn người nói và gán chất giọng là hai bài toán tiếp theo. Pyannote Community-1 báo lỗi phân đoạn 44,6% trên AVA-AVD và 20,2% trên DIHARD III. ECAPA giới tính báo 98,7% trên tập kiểm tra VoxCeleb1, một phép đo riêng trên đoạn giọng, chưa xác nhận khả năng gán chính xác trên phim. Vì chưa đạt yêu cầu chính xác tuyệt đối, chưa bật gán giọng tự động. [Pyannote](https://huggingface.co/pyannote/speaker-diarization-community-1#benchmark) [ECAPA](https://huggingface.co/JaesungHuh/voice-gender-classifier#training-details)
-- Whisper large-v3 hỗ trợ Nhật và Hàn. Hy-MT2 7B Q8 đã dịch được cả 7 câu thử Nhật/Hàn sang Việt, giữ ý chính. Kết quả và log CUDA lưu trong `work/ja-ko-model-smoke`. Đây là thử nghiệm trên văn bản, chưa đánh giá nhận dạng âm thanh hoặc phim trọn luồng. App hiện ép ASR sang `zh`, lọc ký tự và xử lý ngữ cảnh theo tiếng Trung. [Whisper](https://github.com/openai/whisper/blob/main/whisper/tokenizer.py) [Hy-MT2](https://huggingface.co/tencent/Hy-MT2-7B-GGUF#supported-languages)
+- BS-RoFormer hiện tách lời khỏi nền. Từ Constitution v3.0.0, ứng dụng chỉ hỗ trợ phim tiếng Trung Quốc (loại bỏ hoàn toàn phạm vi tiếng Nhật/Hàn) và sử dụng `prithivMLmods/Common-Voice-Geneder-Detection` (Wav2Vec2-base trên CUDA) để phân biệt giọng Nam/Nữ với độ chính xác thực nghiệm 57/58 (98,3%) trên đoạn mẫu phim Trung 180 giây.
 
 ## Kiểm tra độc lập
 

@@ -66,3 +66,128 @@ Người kiểm tra là agent `verify`. Phạm vi media giới hạn ở 180 gi�
 - Một giọng Hải Đăng tạo 58 WAV mono 48 kHz. Tỷ lệ lớn nhất giữa WAV gốc và thời lượng dành cho lời là 1,45×. `ebur128` đo âm lượng bản phối −17,6 LUFS và true peak −2,1 dBTP. RMS của stem nền thấp hơn âm gốc lần lượt 26,4, 31,8 và 33,7 dB tại ba mốc có thoại đã đối chiếu. Các phép đo xác nhận mức tín hiệu và giới hạn biên độ.
 - Bản sửa giữ đúng ý ba mốc về hồ lô bị ném xuống sông, lượng nước chứa trong hồ lô và lời trách chuyện dành thức ăn. Tám sửa đổi đồng âm khớp phụ đề đóng sẵn. Ví dụ gồm `Nhỏ lại thật rồi!` ở 85,18 giây, `Nó hiểu được!` ở 95,72 giây và lời giục gánh nước ở 122,16 giây. Câu cuối vẫn dùng cách tự xưng `mẹ`, vì vậy có thể cần chỉnh sắc thái theo nhận xét của người nghe.
 - Lần dò cuối bằng Faster-Whisper CPU trên AAC của chính MP4 giao người dùng nhận ra câu nhịn ăn để dành thức ăn ở 155,92–159,00 giây, rồi câu `Mày đã chết đói từ lâu rồi` ở 159,00–160,62 giây. Các mốc ở đầu, giữa và cuối đều được đối chiếu với hình nguồn và văn bản. Hai WAV ở mốc 62,84 và 63,64 giây có SHA-256 trùng với các WAV đã tổng hợp cho lần release thứ hai, nơi đã nhận dạng lại lời Việt từ AAC. Độ dễ nghe, âm sắc và lượng thoại Trung còn nghe rõ chờ người dùng phát thử.
+
+
+## Hồi quy chất lượng hai đoạn 10 phút (2026-12-03)
+
+Các lượt dùng cùng hai đoạn cắt và phụ đề OCR của đợt rà trước. Chạy tuần tự trên RTX 5060 Ti bằng QA CLI, với ngữ cảnh từ tên tệp tắt.
+
+- **T031 — Kiểm tra lớp nhận dạng.** Đầu vào ASR dùng cửa sổ VAD chồng lấn, không truyền danh sách thuật ngữ cho decoder, giới hạn timestamp theo đoạn VAD và phân loại giọng sau khi tách câu theo dấu câu/khoảng nghỉ. Giữ nhãn và confidence gốc. Test hồi quy xác nhận loại token aligner ngoài giới hạn và tách hai lượt có khoảng nghỉ.
+- **T032 — Kiểm tra lớp dịch.** Bộ sửa yêu cầu đồng âm cùng thanh, giữ nguyên số, phủ định, đại từ và ký tự ngoài chữ Hán. Ứng viên không được thêm/xóa cách viết do hồ sơ phim đưa ra. Các ca kiểm tra gồm số lượng, `清心草`, và phục hồi `葫芦成精了`. Dịch theo từng lượt và vai giao tiếp, không áp quy tắc xưng hô chung lên cả cảnh. Checkpoint dịch gắn với cấu hình tên tệp và nội dung hồ sơ phim. Kết quả kiểm tra mã gồm 31 test Python và 7 test Rust đạt.
+
+| Mẫu | Lỗi chữ Hán so OCR trước sửa | Sau sửa | Tham chiếu Whisper cũ |
+|---|---:|---:|---:|
+| Tạo Hóa Linh Hồ | 26,76% | 21,40% | 13,92% |
+| Cóc Vàng | 8,89% | 10,34% | 11,40% |
+
+Cùng WAV 16 kHz và cùng tham chiếu OCR. Điểm sau sửa gồm bản tiếng Trung cuối của công đoạn dịch. Số thấp hơn là tốt hơn. Đối chiếu hình được ưu tiên để xác định lỗi của từng câu.
+
+- **Linh Hồ.** Khôi phục câu cảnh báo 01:59, `溪水` ở 04:09, `四株` ở 06:09 và `婶娘` ở 08:49. Cụm thuật ngữ phát sinh giả quanh 03:14 biến mất. Hai người ở 08:55–08:56 có nhãn riêng đúng theo khung hình. Câu nữ quanh 09:59 xuất hiện lại. Các câu 09:51 và 09:53 vẫn thiếu, và một số dòng ngắn như `都到膝盖了` (~05:39) bị gán giọng nữ cho nam chính.
+- **Cóc Vàng.** `清心草` ở 08:04 và 08:09 được giữ đúng. Tại 04:54–04:56, lời Tiểu Mãn và lời tượng được tách sang nữ và nam. Ở 02:47, lời con gọi mẹ thành “Mẹ ơi, con đi chậm thôi”. CER tăng do bỏ và nhận sai thêm một số chữ, ví dụ `三代` thành `三拜` ở 00:10 và tên tượng thành `金蝉` ở 01:29. Lời này cho thấy nhận dạng đồng âm vẫn cần thêm đối chứng.
+
+- **T033 — Đã chạy lại hai pipeline.** Linh Hồ hoàn tất trong 4:37,069, Cóc Vàng trong 4:27,330. Cả hai tệp có 18.001 khung ở 30 fps, thời lượng 600,033 giây, audio nhãn `vie` và xác thực giải mã CUDA 0 lỗi. Kiểm tra 466/466 dòng giữ nhãn qua ba stage ASR, dịch và TTS, đều chọn đúng voice ID theo nhãn đã gán. Kết quả và dữ liệu so sánh nằm trong `work/qa-10min-recheck`. Đợt kiểm tra này dùng QA CLI với tùy chọn tên tệp tắt. Đây là kiểm tra hồi quy trên hai mẫu, chưa đủ để kết luận đạt ngưỡng phân loại toàn phim.
+
+
+## Phụ đề hỗ trợ dịch (2026-12-03)
+
+- **T034 — Đọc phụ đề tùy chọn.** Fixture MP4 có track `mov_text` tiếng Trung xác nhận ưu tiên track và giữ mốc 0,200–1,500 giây. Fixture video trống trả `kind=none`; đường dẫn không tồn tại ghi lỗi và không tạo cache. OCR trong job Linh Hồ ghi 214 cue khoảng giây 56 của bước tách thoại 102 giây. Cả hai chạy trong cửa sổ của cùng công đoạn.
+- **T035 — Kiểm tra hợp đồng sửa.** 34 test Python và 7 test Rust đạt. Test cụ thể kiểm tra nhiều khung OCR, mốc trùng, bằng chứng mâu thuẫn, giữ số/đơn vị, phủ định, đại từ, giữ nguyên chữ nguồn và giới tính. Trong lượt thử đầu, OCR thay `沈娘` bằng `婶娘` ở 01:43, bản Việt từ “Thẩm thím” thành “thím”; ở 08:11 thay `有粮` bằng tên nhân vật `有良`, khôi phục việc người này từ huyện trở về, nhưng đầu ra vẫn ghi “Có Lương” thay cho “Hữu Lương”.
+- **Kiểm tra giao diện Windows.** Mở bản release, chọn fixture MP4, xác nhận tùy chọn mặc định tắt và bật được ô “Dùng phụ đề để hỗ trợ dịch”. QA CLI chạy job thật bằng cùng tham số lưu trong checkpoint.
+- **Siết bằng chứng OCR sau kiểm tra Cóc Vàng.** Lượt đầu sửa đúng `金蝉` thành `金蟾` ở 01:29 nhưng cũng đề xuất sai `究竟` thành `究竞` ở 05:49 dù có ba khung OCR điểm cao. Luồng cuối yêu cầu cặp chữ chứa vị trí sửa xuất hiện trong hai câu phụ đề khác nhau. Điều kiện này loại đề xuất sai `究竞` và giữ `金蟾`. Nó cũng loại `有粮` → `有良` vì thiếu câu thứ hai ủng hộ tên.
+
+- **T036 — A/B và bản xuất cuối.** Hai mẫu cùng 600,033 giây, cùng dữ liệu ASR byte-for-byte so với lượt tắt OCR. Lượt bật OCR đầy đủ lần đầu hoàn tất trong 272,571 giây (Linh Hồ) và 266,726 giây (Cóc Vàng), so với 277,069 và 267,330 giây của lượt tắt. OCR sẵn sàng khoảng giây 56,24/105,91 trong bước tách thoại dài 101,77/106,33 giây. Đây là một lượt mỗi cấu hình. Sau khi siết bằng chứng, chạy lại từ dịch đến xuất với cùng OCR, stem và ASR. Hai bản cuối giải mã CUDA không có lỗi. 249/217 dòng đều giữ văn bản nguồn, timestamp, nhãn nam/nữ và định tuyến đúng theo nhãn. Mỗi mẫu có một sửa trực tiếp được giữ: “thím” ở 01:43 và “cóc vàng của nhà Chu” ở 01:29. `究竟` được giữ. Kết quả chi tiết nằm ở `work/qa-subtitle-final/ab-final.json`.
+
+
+## Ưu tiên phụ đề khi dịch (Linh Hồ 02:01, 2026-12-03)
+
+- **T037.** 36 test Python và 7 test Rust đạt. Kiểm tra cụ thể ghép câu gốc bị cắt, chạy lại đoạn âm thanh để xác nhận cue, bỏ lặp khi phụ đề và ASR cùng ghi một lượt và giữ câu ASR dài hơn khi chỉ đọc được một phần phụ đề. Job mới mặc định bật và có thể bỏ chọn. Bản release GUI đã build.
+- Khi lấy đúng span phụ đề 121,000–122,500 / 122,500–123,500 / 129,000–130,000, kiểm tra CUDA trên stem cho nhãn nữ/nữ/nam với điểm 0,952/0,960/0,918. Kiểm tra lại bằng track audio gốc cho cùng thứ tự. Lượt tích hợp giữ hai câu “Nhị Cẩu Tử, mày chết đâu mất rồi?” và “Có về gánh nước nữa không hả?”, sau đó tới lời đáp nam.
+- Chỉ số chữ Hán bên dưới dùng OCR đã rà một số cụm. Vì bản mới dùng phụ đề làm đầu vào, chỉ số phản ánh độ khớp phụ đề, không phải điểm ASR độc lập hay độ chính xác bản dịch.
+
+| Mẫu | Cũ | Mới | Dòng lấy từ phụ đề |
+|---|---:|---:|---:|
+| Linh Hồ | 17.88% | 8.31% | 185/235 |
+| Cóc Vàng | 7.03% | 4.77% | 157/197 |
+
+- **T038.** Hai bản xuất cuối giải mã CUDA không lỗi và khớp manifest TTS. Linh Hồ đã chạy lại từ ASR với các stem và cue đã có; Cóc Vàng chạy từ đầu. Cảnh Cóc Vàng 04:54–04:56 giữ đủ hai câu “Mẹ ơi, nước đến rồi”/“Chén nước đó đừng uống” với nữ/nam. Một số mốc vẫn có chồng thời gian và tên thuốc có biến thể dịch. Kết quả ở work/qa-subtitle-primary-final/results.json.
+
+- **T039.** Đạt 37 test Python. Chạy lại Linh Hồ 10 phút từ Translate → Voice → Export trên CUDA. Tại 219000 ms, manifest WAV `000068.wav` ghi “Nước ở làng Liễu Khê vừa đắng vừa chát.”. Cả 235 dòng khớp manifest, MP4 giải mã 0 lỗi. Bằng chứng và bản xuất ở `work/qa-liuxi-fixed`.
+
+- **T040.** 38 test Python và 7 test Rust đạt. Chạy lại Linh Hồ từ ASR đến export với cùng stem và sidecar. Bốn lượt 05:01–05:12 khớp bản dịch và manifest, giọng nữ/nam/nữ/nữ. Bỏ lặp 05:03, giữ trọn 婶娘我没 và mốc Liễu Khê. Mốc ra lệnh kiểm tra lại audio dịch pha 250 ms cho nhãn nữ 0,974. Độ lệch chữ so OCR đã rà trước dịch 128/1588 thay cho 133/1588, đây là độ khớp với phụ đề. MP4 giải mã CUDA không lỗi. Bản xuất ở work/qa-aunt-subtitle.
+
+## Rà soát bản Linh Hồ 10 phút
+
+- **T041.** Rà 233 dòng Việt trước đó, đối chiếu OCR theo mốc và văn bản ASR. Đọc trực tiếp khung hình ở các mốc tranh chấp. 39 test Python và 7 test Rust đạt. App phục hồi cue ngắn khi ASR xác nhận mảnh ngay mốc, bỏ mảnh ngắn trùng cùng lượt và xử lý một số thành ngữ đã xác nhận.
+- **T042.** Hiệu đính riêng mẫu Linh Hồ theo cảnh. 144 dòng đổi chữ Việt, 11 dòng loại, 7 dòng bổ sung. Bản cuối có 229 dòng khớp manifest TTS, không có mốc chồng nhau, MP4 giải mã CUDA 0 lỗi. TXT/MP4 ở `work/qa-linh-reviewed/final`, bảng đối chiếu ở `work/qa-linh-reviewed/doi-chieu-tung-dong.tsv`. Phiên bản này có hiệu đính thủ công; không xác nhận mọi dòng bằng nghe trực tiếp hay suy rộng cho phim khác.
+
+## Rà soát bản Cóc Vàng 10 phút
+
+- **T043.** Job QA với phụ đề bật mặc định chạy từ đầu trên mẫu cắt sẵn 600,033 giây, hoàn tất sau 256,189 giây trên máy thử và tạo 197 dòng. Đọc toàn bộ bản Việt, đối chiếu văn bản ASR, mảnh ASR dùng theo cue và OCR quanh mốc. Đọc trực tiếp các khung tranh chấp. Ở 03:21, ảnh ghi `埋` (vùi), trong khi OCR ghi `理`. Ở 07:54, ảnh ghi `雪水` (nước tuyết), trong khi ASR ghi `血水` (máu). Đối chiếu cảnh mẹ–con, Tiểu Mãn–bác Điền và Tiểu Mãn–cóc vàng để sửa cách xưng hô. App bổ sung các thuật ngữ chu sa, giếng thải luyện đan, xưởng luyện đan, nước tuyết, và câu hỏi `娘你没有听见吗`. Job tự động sau sửa đã dịch đúng “Mẹ không nghe thấy à?” từ 317500 ms. 40 test Python, 7 test Rust và `git diff --check` đạt.
+- **T044.** So với job tự động, mẫu hiệu đính đổi lời Việt ở 168 dòng, giữ 23, bỏ 6 dòng không đủ căn cứ thành lời (gồm hai đoạn ho) và khôi phục 3 cue từ phụ đề. Lượt tạo giọng và xuất sau hiệu đính hoàn tất sau 44,731 giây. 194 dòng khớp TXT, bản dịch và manifest theo thứ tự, mốc thời gian, nội dung và định tuyến giọng (101 nữ, 93 nam). Không có đoạn đè mốc. Khâu trộn cần tăng tốc lớn nhất khoảng 2,49 lần ở 00:34.486 trước khi tới lượt kế. MP4 giữ đủ 600,033 giây, kiểm tra giải mã toàn bộ ghi 0 lỗi cho hình và âm thanh. TXT và MP4 ở `work/qa-coc-reviewed/final`, bảng đối chiếu ở `work/qa-coc-reviewed/doi-chieu-tung-dong.tsv`. Đã rà toàn bộ văn bản, kiểm tra khung hình trọng điểm và nhãn giọng theo cảnh; chưa nghe thủ công toàn bộ bản lồng tiếng và chưa đo độ chính xác phân giới tính trên mẫu độc lập.
+
+## Mô tả video và hai mẫu 10:00–20:00
+
+- **T045.** Mô hình Qwen2.5-14B-Instruct nạp 49 lớp lên GPU, tạo mô tả từ bản thoại Việt có đủ mốc. Hai mẫu hiệu đính ở `work/qa-second-ten/*/ban-cuoi` tiếp tục từ Describe, giữ manifest WAV và xuất thành công. Thời gian Describe 15,778 giây cho Cóc Vàng và 16,019 giây cho Linh Hồ. Test Python kiểm tra phân đoạn đầu–giữa–cuối, tái dùng checkpoint và cắt đầu ra ở 500 từ.
+- **T046.** Dùng UI Automation trên Windows, tiếp tục job Cóc Vàng thực từ Voice, thấy mô tả khi hoàn tất, mở Lịch sử → Xem mô tả, đọc được chữ trong popup và đóng thành công. So khớp mô tả tự động giữa output stage, Job và snapshot SQLite trên cả hai bản cuối. Bản Linh Hồ tự động vẫn nhầm người cho thuê và kể thu hoạch như đã hoàn tất. Bản Cóc dùng đại từ “ngài” thiếu chủ thể rõ. Giữ bản tự động để đánh giá và ghi mô tả hiệu đính riêng cho giao mẫu.
+- **T047.** Hai video gốc cắt riêng 10:00–20:00, cùng 600,000 giây. Khung đầu/gần cuối so với nguồn ở 602/1198 giây có PSNR 49,6–55,5 dB. Đọc 176 dòng Cóc Vàng và 183 dòng Linh Hồ, đối chiếu OCR của app, OCR ở vùng cắt riêng, ảnh gốc các điểm tranh chấp và Whisper độc lập cho 7 đoạn ngắn. Cóc Vàng hiệu đính 171 dòng, bỏ 3, thêm 4, còn 177. Linh Hồ hiệu đính 148 dòng, bỏ 30 (gồm 19 mảnh lời hát và một khoảng thời gian dịch được thay bằng cue cùng nghĩa đúng), thêm 5, còn 158. Đổi năm nhãn Nam/Nữ ở Linh Hồ dựa vào nhân vật trong cảnh. Sửa `东京` thành giếng Đông, `泉心石` thành Tuyền Tâm Thạch, `喝茶` theo hình thành gốc lúa mọc lại, sửa lời rao bánh bao, giá 25 văn một thăng và giữ tiền đếm 775 văn. Phụ đề ghi `4顿`; hai ASR trên stem trả `四吨`, nên chọn “bốn tấn” theo lời nghe được. Mốc TXT tính từ đầu đoạn cắt. TXT khớp lời và giới tính trong manifest. Giải mã toàn bộ video/audio 0 lỗi. Một số câu rất ngắn được đọc nhanh, lớn nhất khoảng 2,6 lần ở Linh Hồ và 2,1 ở Cóc Vàng. Đã đọc toàn bản lời, kiểm tra ảnh và nhãn thoại trọng điểm; chưa nghe thủ công toàn bộ bản dựng.
+
+## Đối chiếu mô hình OCR và FireRed trên mẫu 10:00–20:00
+
+- **T048.** App dùng RapidOCR 1.4.4, detector PP-OCRv4 có trọng số 4,75 MB và recognizer Trung PP-OCRv4 có trọng số 10,86 MB, chạy CPU. Kiểm trực tiếp 45 khung với 322 ký tự, hai ảnh không có phụ đề. Lỗi ký tự nguyên văn của v4, v5 server rec, v6 medium rec, v6 medium det+rec, v6 small rec lần lượt 3, 5, 2, 3, 1. Duy nhất v6 small ghi `別` thay cho `别`, cùng nghĩa. Trừ cặp v6 medium det+rec, mọi lượt giữ detector app. Lượt đầy đủ 1.200 khung mỗi clip ở 2 fps. Linh Hồ v4 147 cue/62,1 giây, v6 medium 145/90,7, v6 small 146/90,7. Cóc Vàng v4 179/122,7, v6 medium 178/234,9, v6 small 180/176,8. Đây là thời gian quan sát từng lượt với tải song hành khác nhau. `喝茶` và `东京` xuất hiện sai ngay trong hình. Bảng và SRT tại `work/model-audit`.
+- **T049.** 19 mảnh hát hai đoạn Linh Hồ do rà mẫu thủ công loại khỏi TTS. FireRedVAD/AED chạy CPU khoảng 3,2–3,3 giây mỗi 10 phút. Dùng độ phủ hát từ 65% và thoại tối đa 20%, âm thanh gốc bắt 16/19 và không đánh dấu nhầm trong 326 lượt giữ để kiểm tra. Stem cũng bắt 16/19 nhưng gắn nhầm “Thịt là em lấy trộm!” tại 46,5 giây. Model ASR FireRed vẫn ghi lời nhạc ở cả hai đoạn.
+- **A/B.** FireRedASR2S checkout `4e7d9aaf4482a47cec1724807026b9b151926eb5`, tải các trọng số chính thức theo bản cố định, chạy PyTorch Windows/CUDA hiện có. BF16 với `torchaudio.functional.forced_align` báo kiểu không hỗ trợ. Chạy lại FP32, mốc từ hợp lệ, câu theo thứ tự, không đè mốc ở hai mẫu. 29 cụm kiểm chứng khoảng thời gian và 285 ký tự Trung, so chuỗi tốt nhất trong vùng mốc, chưa tính CER toàn phim. Qwen + Silero sai/thiếu 61, bộ FireRedASR2-AED + FireRedVAD + FireRedPunc 24, Qwen + FireRedVAD 22. Trên 29 lát âm thanh cố định, Qwen 13, FireRedASR2-AED 15. Silero cho độ phủ 0 ở bốn đoạn Linh Hồ mà cả hai bộ nhận đúng khi nhận đoạn trực tiếp. Qwen + FireRedVAD phục hồi ba trong bốn đoạn nhưng bỏ câu 44,5 giây, bộ FireRed đầy đủ giữ câu này và bỏ cụm 117,5 giây. Có khác biệt theo nội dung và cắt đoạn. Thời gian bộ FireRed đầy đủ 72,6/24,9 giây chưa tính nạp 7 giây; hybrid 78,2/28,6 giây đã gồm nạp và phân giới tính, chưa gồm lấy danh sách mốc FireRedVAD; Qwen baseline 30–31 giây đã gồm nạp và phân giới tính. So sánh thời gian này là quan sát từng lượt. Các biến thể thử nghiệm chưa đổi app mặc định.
+
+## PP-OCRv6 Medium qua ONNX Runtime trên RTX 5060 Ti
+
+Giữ RapidOCR 1.4.4, 45 crop thật, 322 ký tự, từ điển và ngưỡng OCR. Đo ba vòng riêng sau làm ấm bốn ảnh, dùng trung vị thời gian mỗi khung. Kiểm chứng provider bằng trace nút ONNX và DirectML adapter 0 bằng DXGI. CPU/CUDA 1.23.2, DirectML 1.23.0. Hai backend tăng tốc được cài riêng trong `work/model-audit`.
+
+| Detector + recognizer | CPU | CUDA HEURISTIC | DirectML | Ký tự lệch nguyên văn |
+|---|---:|---:|---:|---:|
+| v4 + v6 Medium | 123,5 ms | 1.487,6 ms | 76,8 ms | 2/322 cả ba |
+| v6 Medium + v6 Medium | 332,6 ms | — | 66,1 ms | 3/322 trên CPU và DirectML |
+
+Chuỗi OCR của các backend giống nhau với CPU khi dùng cùng cặp trọng số. CUDA `EXHAUSTIVE` dừng sau 130 giây khi chưa hoàn tất phép đo. Trace CUDA `HEURISTIC` của bộ nhận dạng xác nhận 197 lượt nút CUDA và 2 CPU trên khung profile; thời gian ghi nhận tập trung ở Conv. ORT GPU 1.32.0 thử mở phiên bị fallback vì thiếu `cublasLt64_13.dll`, bị loại khỏi số đo. DirectML trên cùng RTX xác nhận 186 lượt nút DML và 2 CPU ở recognizer; detector Medium trên DirectML ghi 203 lượt nút DML ở khung profile.
+
+Quét liên tục đoạn 11:40–13:40 Cóc Vàng, 240 khung ở 2 fps với detector v4 và recognizer v6 Medium. CPU 27,37 giây, DirectML 19,10 giây, cùng 37 cue. Chưa đo lúc chạy chung với tách thoại. Bản sản xuất giữ nguyên cấu hình. Bằng chứng tại `work/model-audit/ort-ocr/results.json`.
+
+## Nâng cấp pipeline OCR 5 bước, lọc nhạc hát ASR và dịch ghép mệnh đề (2026-12-03)
+
+- **T050 — Khảo sát khung hình gốc & sửa kiến trúc OCR (`backend/subtitles.py`, `backend/common.py`, `backend/prepare_models.py`).**
+  - Trực tiếp mở và đối chiếu ảnh gốc nguyên độ phân giải từ hai đoạn mẫu 10:00–20:00 (`coc-vang-10-20.mp4` 1080×1920 dọc và `linh-ho-10-20.mp4` 1920×1078 ngang): phụ đề ngang nằm ở `y ∈ [0,91H, 0,98H]`, nhưng phụ đề video dọc nằm ở **`y ∈ [0,62H, 0,72H]`** (không nằm ở `>= 0,85H`).
+  - Tìm ra 3 nguyên nhân gốc gây sai chữ ở bản cũ: (1) cắt sớm và thu nhỏ 1920→960 làm mất nét chữ; (2) dùng PP-OCRv4 mobile yếu (4,75 MB / 10,86 MB); (3) thiếu chuẩn hóa Phồn→Giản (`t2s`) và sửa `I/l→1` sát chữ số. Ngoài ra `RapidOCR 1.4.4` bỏ qua `det_limit_side_len` khi `det_limit_type="max"`; đổi sang `det_limit_type="min", det_limit_side_len=32` kèm thu phóng riêng cho detector rồi crop ảnh gốc 1080p cho recognizer.
+  - Đã ghim 3 trọng số ONNX chính thức từ HuggingFace (`PP-OCRv6_small_rec_onnx`, `PP-OCRv5_server_det_onnx`, `PP-OCRv5_server_rec_onnx`) và thêm `opencc-python-reimplemented==0.1.7`.
+  - **Đối chiếu 45 khung chuẩn (322 ký tự, full-frame det + crop nguyên độ phân giải + OpenCC `t2s` + regex số):**
+
+| Cấu hình OCR | Lỗi / 322 ký tự | Khớp tuyệt đối | Det / khung | Rec / khung |
+|---|---:|---:|---:|---:|
+| Bản cũ (crop + giảm 2× + v4 mobile) | 3/322 (`佃→细`, `干→千`, `埋→理`) | 42/45 | — | — |
+| `v5-det960 + v5-rec` (84 MB + 80,6 MB) | **0/322** | **45/45** | 949 ms | 592 ms |
+| `v5-det640 + v5-rec` | **0/322** | **45/45** | 488 ms | 598 ms |
+| `v4-det960 + v5-rec` | 2/322 (`埋→理`, `自己→自已`) | 43/45 | 58 ms | 699 ms |
+| `v5-det640 + v6-small` | **0/322** | **45/45** | 504 ms | 11,5 ms |
+| `v4-det960 + v6-small` | **0/322** | **45/45** | 60 ms | 12,2 ms |
+
+  - Pipeline sản xuất (CPU): lấy mẫu 3 fps + phát hiện đổi phụ đề bằng mặt nạ chữ sáng viền tối (~25% khung cần suy luận), phát hiện full-frame (`use_cls=False`), lọc `cy/H` theo hướng khung (`[0,80, 1,00]` ngang / `[0,55, 0,96]` dọc), `score >= 0,65`, đọc bằng `PP-OCRv6_small_rec` trên ảnh gốc 1080p và tự xác minh bằng `PP-OCRv5_server_det + rec` khi điểm `< 0,96` (hoặc toàn bộ nếu đặt `DUB_OCR_MODE=server`), chuẩn hóa OpenCC `t2s` + regex `I/l→1`.
+  - Chạy thực tế 10 phút: `coc-vang` **62,71 giây / 190 cue** (sửa `干净`, `埋进`, `埋住`, `干了12年`, `自己`; phục hồi `你这孩子`, `你不会死`, `你也进屋`, `小满`, `一株`, `这是什么`, `解开绳子`, `现在`); `linh-ho` **59,65 giây / 157 cue** (sửa `竟然`, `佃户`, `老犟驴`; phục hồi `好啊`, `和我家无关`, `盐不能断`, `租不到地`, `你要不要`, `土这么肥`). Nằm gọn trong cửa sổ BS-RoFormer (~102 giây).
+
+- **T051 — Ghép phụ đề–ASR, lọc tiếng hát và hậu kiểm bản dịch TTS (`backend/subtitle_timeline.py`, `backend/asr.py`, `backend/refine.py`, `backend/translate.py`).**
+  - Bổ sung `filter_non_speech_and_singing()` so sánh RMS `backing.wav` và `vocals.wav`: loại **19/19 đoạn lời hát / rò nền** ở `linh-ho` mà không đánh nhầm 4/4 câu độc thoại thật không có phụ đề (03:30–03:37). Bổ sung chuẩn hóa số Ả Rập ↔ chữ Hán, `transfer_punctuation()` chiếu dấu câu từ ASR sang `zh_punctuated` (giữ nguyên `zh` gốc), khử trùng lặp ASR và khóa không chồng mốc thời gian (`overlaps=0` trên cả hai mẫu).
+  - Nâng cấp `refine-v6` (Film Bible Trung–Anh không nhiễm gloss Việt bịa, sửa đồng âm có ngữ cảnh ASR, cho phép đổi chữ số ↔ số Hán cùng giá trị) và `dialogue-v20` (gộp 2–3 thẻ cùng giới tính cách nhau `<= 700 ms` thành một câu ` | ` cho Hy-MT2 7B rồi tách về đúng mốc gốc).
+  - **Kết quả hậu kiểm toàn bộ transcript tiếng Việt dùng cho TTS** (tại `work/qa-ocr-asr-mt-v2/coc-vang/transcript-tts-vi-final.txt` và `work/qa-ocr-asr-mt-v2/linh-ho/transcript-tts-vi-final.txt`, chạy tuần tự trên RTX 5060 Ti):
+    - `coc-vang`: 175 dòng (172 phụ đề chính, 105 dòng có dấu câu chuyển từ ASR, 0 chồng mốc), thời gian dịch **84,21 giây**. Qwen tự sửa 3 lỗi gốc (`药力与寒毒相控→相抗`, `短角→短脚`, `9株→九株`). Sửa dứt điểm lỗi cắt tên `冷，小满` (`Lạnh lắm, Tiểu Mãn.`), `小满，娘的胸口`, `金蟾→cóc vàng`, `清心草→cỏ Thanh Tâm`, `泉心石→Tuyền Tâm Thạch`, `埋住→chôn vùi`, `干净→sạch`, loại bỏ câu hỏi giả trên mệnh đề điều kiện bị ngắt thẻ.
+    - `linh-ho`: 156 dòng (142 phụ đề chính, 70 dòng có dấu câu, 0 lời hát lọt, 0 chồng mốc), ASR **27,62 giây**, dịch **83,19 giây**. Qwen tự sửa 2 lỗi đóng sẵn trên video (`老将驴→老犟驴`, `至少还能收4顿→4吨` → `Ít nhất vẫn thu được 4 tấn.`). Giữ đủ 4 câu độc thoại không phụ đề, dịch đúng `佃户`, `大伯→bác cả`, `老娘→bà đây`, `775文一文不少`, loại bỏ dấu câu tách sai giữa từ (`这么`, `饿死了`, `更多`).
+  - **Giới hạn còn lại ghi nhận trung thực khi hậu kiểm**:
+    1. Một số lỗi chính tả đóng sẵn cứng trong chính khung hình video không được ASR đính chính vẫn còn nguyên ở nguồn (`coc-vang`: dòng 82 `东京水` → `Tokyo`, dòng 110 `短角/短脚`, dòng 166 `全新石` cho `泉心石`; `linh-ho`: dòng 77 `喝茶` cho `禾茬`, dòng 151 `老江鱼` cho `老犟驴`).
+    2. Ở `linh-ho` dòng 92 (`05:49.7`), diễn viên nói rất nhanh `25文一升` nên ASR và lần giải mã lại đều nghe thành `二叔，一声。` (khác phát âm quá ngưỡng `near_match`), chưa ghi đè bằng cue OCR.
+    3. Do hệ thống mới phân loại giới tính Nam/Nữ (chưa có nhận diện ID từng người nói), đại từ trong hội thoại cùng giới vẫn dao động nhẹ giữa `tôi/anh/cậu/ngươi`. Ở `linh-ho` dòng 133/138, Qwen đôi lúc dịch nghĩa đen tên núi trong phần `summary` gây ảnh hưởng tên `蛇口山`; đã bổ sung ràng buộc giữ tên địa danh bằng chữ Hán trong cả `summary` lẫn `glossary`.
+  - **Kiểm tra tự động**: 47/47 unit test Python (`backend/test_workers.py`), 7/7 unit test Rust (`cargo test`), kiểm tra cú pháp `py_compile` và `git diff --check` đều đạt; kiểm tra hợp đồng liên tục `asr.json` ↔ `translation.json` đạt 100% trên cả hai mẫu (175/175 và 156/156 dòng).
+
+- **T052 — Khắc phục các giới hạn còn lại sau hậu kiểm (`subtitle_timeline.py`, `refine.py`, `translate.py`).**
+  - **Ghép âm tiết số Ả Rập (`numbers_to_cn` + `_syllables`)**: Đổi chữ số sang âm đọc tiếng Trung (`25文一升` → `二十五文一升`) trước khi đối khớp âm tiết trong `near_match()` và `fuse()`. Trên `linh-ho` dòng 92 (`05:49.3`), cue OCR 4 khung `25文一升` (`conf=0.99995`) đã thay thế hoàn toàn mảnh ASR bị nghe nhầm `二叔，一声。`, dịch chuẩn thành **`25 văn một thăng.`**; đồng thời mở rộng ngữ cảnh đơn vị `升 → thăng` sang `一天吃一升` (dòng 152 → **`Mỗi ngày ăn một thăng.`**).
+  - **Khử trùng lặp & gợi ý biến thể đồng âm gần trong Film Bible (`refine-v8`)**: Chuẩn hóa âm gần (`zh/z`, `n/l`, `in/ing`, `yu/lv`), gộp biến thể xuất hiện ít vào từ chuẩn (`老江鱼` gộp về `老犟驴`), chỉ khóa thuật ngữ xuất hiện `>= 2` lần ở Pass 2 để lỗi 1 lần (`东京`) không tự khóa mình, giữ tên người/địa danh bằng chữ Hán trong cả `summary` lẫn `glossary` (hết hoàn toàn `Lin Xiaoman`, `Snake Mouth Mountain`, `东京`, `老江鱼` trong cả hai Film Bible), và chèn gợi ý `(possible Bible term typo: X→Y?)`.
+  - **Dịch tuần tự trong cảnh, song song giữa các cảnh (`dialogue-v21`)**: Chia các nhóm mệnh đề thành từng cảnh độc lập theo khoảng lặng `> 5 s` (`split_groups_into_scenes`), chạy song song tối đa 4 cảnh trên 4 slot nhưng tuần tự từng lượt bên trong mỗi cảnh để mọi câu luôn thấy bản dịch tiếng Việt thật của 1–4 câu liền trước trong cùng cuộc thoại; tự suy biệt danh 2 chữ từ tên Hán-Việt 3 chữ trong `GLOSSARY` (`二狗子 → Nhị Cẩu Tử` ⇒ `狗子 → Cẩu Tử`).
+  - **Kết quả hậu kiểm vòng V4** (chạy tuần tự trên RTX 5060 Ti, kiểm tra liên tục `asr.json` ↔ `translation.json` đạt 100%, 0 chồng mốc):
+    - `coc-vang` (175 dòng, ASR 28,91 s, dịch **87,73 s**): tự sửa 5 câu (`9株→九株` ×2, `想让他彻底恢复 → 想让她彻底恢复`, `全新石 → 泉心石` ở dòng 166 → **`Tuyền Tâm Thạch dẫn nước sống từ vùng sâu núi Bắc.`**); `小满` (dòng 101) dịch chuẩn `Tiểu Mãn.`; xưng hô trong từng cảnh đồng nhất rõ rệt (cảnh cứu ở giếng 069–092 giữ xuyên suốt `ta/ngươi`, cảnh hỏi chuyện 103–113 giữ `tôi/cậu`).
+    - `linh-ho` (156 dòng, ASR 26,25 s, dịch **84,68 s**): tự sửa **`难怪老江鱼会看上 → 难怪老犟驴会看上。`** (`Không trách Lão Cứng Lừa thích nó.`) và **`至少还能收4顿 → 至少还能收4吨`** (`Ít nhất vẫn thu được 4 tấn.`); dòng 41 `狗子` dịch chuẩn `Cẩu Tử một mình ra ngoài.`; dòng 92 `25 văn một thăng.`, dòng 152 `Mỗi ngày ăn một thăng.`; cảnh mắng 003–022 giữ xuyên suốt `bà đây/mày`, cảnh đuổi 035–049 giữ xuyên suốt `tôi/cậu`.
+  - **Biên giới còn lại mang tính bản chất**: Các lỗi mà **cả phụ đề đóng sẵn trên hình lẫn ASR đều đồng thuận đọc sai cùng một chữ** (`coc-vang` dòng 82 `东京水`, dòng 110 `短角/短脚`; `linh-ho` dòng 77 `喝茶` cho `禾茬`) vẫn được Qwen giữ thận trọng để tránh sửa quá tay lời thoại đúng; nhận diện biến thể `老将驴` (dòng 134) có dao động xác suất nhẹ giữa các lượt LLM.
+  - **Kiểm tra tự động**: 48/48 unit test Python (`backend/test_workers.py`), 7/7 unit test Rust (`cargo test`), `py_compile` và `git diff --check` đều đạt.

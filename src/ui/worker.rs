@@ -6,23 +6,31 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::{Job, RunningJob, Runtime, Voice};
+use thuyet_minh::{Job, RunningJob, Runtime, Voice, VoicePreferences};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 pub enum Request {
-    Start(PathBuf),
+    Start {
+        path: PathBuf,
+        use_filename_context: bool,
+        use_subtitles: bool,
+    },
+    CheckTitle(PathBuf),
     Resume(String),
     Pause,
     LoadVoices,
-    SaveVoice(String),
-    PlayVoice { id: String, sample: PathBuf },
+    SaveVoices(VoicePreferences),
+    PlayVoice {
+        id: String,
+        sample: PathBuf,
+    },
     StopVoice,
     History,
 }
 
 pub struct VoiceOptions {
     pub voices: Vec<Voice>,
-    pub preferred: String,
+    pub preferred: VoicePreferences,
 }
 
 pub enum Event {
@@ -31,9 +39,10 @@ pub enum Event {
     Stopped(Job),
     Error(String),
     BrowseResult(Option<PathBuf>),
+    TitleChecked { path: PathBuf, use_context: bool },
     ShellError(String),
     VoiceOptions(Result<VoiceOptions, String>),
-    VoiceSaved(Result<String, String>),
+    VoiceSaved(Result<VoicePreferences, String>),
     VoicePlayback(String, Result<Duration, String>),
     History(Result<Vec<Job>, String>),
 }
@@ -75,7 +84,15 @@ impl Worker {
                 }
             }
             notify(Event::VoiceOptions(voice_options(&runtime)));
-            run(&runtime, &incoming, startup, &observed_frame, notify);
+            run(
+                &runtime,
+                &incoming,
+                startup,
+                &observed_frame,
+                &send,
+                &repaint,
+                notify,
+            );
         });
         Self {
             requests,
@@ -101,6 +118,8 @@ fn run(
     incoming: &Receiver<Request>,
     startup: Instant,
     last_frame: &AtomicU64,
+    send: &Sender<Event>,
+    repaint: &egui::Context,
     notify: impl Fn(Event),
 ) {
     const POLL: Duration = Duration::from_millis(350);
@@ -112,12 +131,22 @@ fn run(
     loop {
         match incoming.recv_timeout(POLL) {
             Ok(Request::LoadVoices) => notify(Event::VoiceOptions(voice_options(runtime))),
-            Ok(Request::SaveVoice(voice)) => notify(Event::VoiceSaved(
+            Ok(Request::SaveVoices(prefs)) => notify(Event::VoiceSaved(
                 runtime
-                    .set_voice_preference(&voice)
-                    .map(|()| voice)
+                    .set_voice_preferences(&prefs.male, &prefs.female)
+                    .map(|()| prefs)
                     .map_err(|error| error.to_string()),
             )),
+            Ok(Request::CheckTitle(path)) if active.is_none() => {
+                let runtime = runtime.clone();
+                let send = send.clone();
+                let repaint = repaint.clone();
+                std::thread::spawn(move || {
+                    let use_context = runtime.classify_filename_context(&path).unwrap_or(false);
+                    let _ = send.send(Event::TitleChecked { path, use_context });
+                    repaint.request_repaint();
+                });
+            }
             Ok(Request::PlayVoice { id, sample }) => {
                 notify(Event::VoicePlayback(id, play_voice(&sample)));
             }
@@ -130,9 +159,13 @@ fn run(
                     running.pause();
                 }
             }
-            Ok(request @ (Request::Start(_) | Request::Resume(_))) if active.is_none() => {
+            Ok(request @ (Request::Start { .. } | Request::Resume(_))) if active.is_none() => {
                 let job = match request {
-                    Request::Start(path) => runtime.create(&path),
+                    Request::Start {
+                        path,
+                        use_filename_context,
+                        use_subtitles,
+                    } => runtime.create_with_options(&path, use_filename_context, use_subtitles),
                     Request::Resume(id) => runtime.load(&id),
                     _ => unreachable!(),
                 };
@@ -186,7 +219,7 @@ fn voice_options(runtime: &Runtime) -> Result<VoiceOptions, String> {
     let load = || -> anyhow::Result<VoiceOptions> {
         Ok(VoiceOptions {
             voices: runtime.voices()?,
-            preferred: runtime.voice_preference()?,
+            preferred: runtime.voice_preferences()?,
         })
     };
     load().map_err(|error| error.to_string())

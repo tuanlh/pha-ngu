@@ -1,5 +1,8 @@
 <!--
 Sync Impact Report
+Version 3.2.0 — bổ sung nhánh đọc phụ đề cục bộ trên CPU theo phương án người dùng duyệt, giữ CUDA/NVENC cho luồng kiểm chứng và xuất video.
+Version 3.1.0 — bỏ yêu cầu điều phối nhiều agent và verifier riêng theo yêu cầu người dùng, giữ kiểm tra có bằng chứng.
+Version 3.0.0 — user redefined product philosophy as intelligent Chinese-only voice-over narration (thuyết minh thông minh): removed Japanese/Korean scope, added male/female speaker gender classification with separate male and female Vietnamese narrator voices, and adopted Non-destructive 3-Stem Architecture (M&E at 0 dB, Original Vocals ducked -15 to -18 dB only during TTS, VN TTS Vocals loudness-matched to Original Vocals).
 Version 2.0.0 — user accepted the preview and requested removing clipping from GUI. QA previews remain isolated and legacy checkpoints preserve their scope.
 Version: template → 1.0.0 (initial ratification)
 Added: five principles; Windows and privacy constraints; Spec Kit review gates.
@@ -20,26 +23,31 @@ App Windows, giao diện, kiểm tra đầu vào, trạng thái và điều ph�
 
 ### III. GPU được kiểm chứng trên phần cứng đích
 
-Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận ASR, dịch, tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
+Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận ASR, dịch, tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
 
 ### IV. Giao diện phản hồi và trạng thái phục hồi được
 
 UI tách chọn video, xử lý và kết quả. Mọi media, suy luận và chờ tiến trình chạy ngoài UI thread. Ghi trạng thái đồng bộ an toàn khi đổi stage và ít nhất mỗi 120 giây khi hoạt động. Kiểm tra heartbeat của UI và dấu tiến triển pipeline riêng, nêu rõ ưu tiên phục hồi khi phát hiện lỗi. Tạm dừng phải dừng tải xử lý, tiếp tục cần giữ toàn bộ stage đã xác nhận và ghi rõ phần phải chạy lại.
 
-### V. Xác nhận bằng bằng chứng độc lập
+### V. Xác nhận bằng bằng chứng
 
-Công việc song song chỉ khi không tranh chấp quyền sở hữu hoặc hợp đồng đã chốt. Agent kiểm tra riêng không triển khai phần đang duyệt. Mỗi task chỉ được tick khi verifier ghi bằng chứng riêng hoặc nêu rõ lý do còn mở. Bản mẫu cần kiểm tra luồng GUI, khả năng phục hồi và kiểm tra media/nội dung ít nhất đầu, giữa, cuối trước khi chuyển cho người dùng.
+Mỗi task chỉ được tick sau khi ghi bằng chứng kiểm tra. Ghi rõ lý do nếu task còn mở. Bản mẫu cần kiểm tra luồng GUI, khả năng phục hồi và kiểm tra media/nội dung ít nhất đầu, giữa, cuối trước khi chuyển cho người dùng.
 
 ## Ràng buộc sản phẩm
 
-Ứng dụng desktop Windows x64, giữ phim và dữ liệu trong máy. Cho phép tải dependency/mô hình công khai lúc cài. Bản MP4 có một giọng thuyết minh tiếng Việt ổn định. Giữ hình và nhạc nền trong khả năng pipeline, ghi nhận rõ phần thoại nguồn còn nghe được hoặc câu chưa đủ chất lượng.
+Ứng dụng desktop Windows x64, giữ phim và dữ liệu trong máy, chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
+- **Phân biệt giọng Nam/Nữ**: Tự động nhận dạng giới tính người nói trên giọng gốc đã tách, dùng một giọng nam cố định cho nhân vật nam và một giọng nữ cố định cho nhân vật nữ xuyên suốt phim; người dùng chọn riêng giọng nam và giọng nữ trong Cài đặt nâng cao.
+- **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture) và Vocal-Only Ducking**:
+  - **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Giữ nguyên ở 0 dB xuyên suốt phim; không duck theo thoại, chỉ nén bảo vệ nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng che lấp giọng nói.
+  - **Stem 2 — Original Vocals (Giọng gốc đã tách)**: Hạ riêng stem này xuống khoảng -15 dB đến -18 dB khi TTS đang đọc và giữ nguyên 0 dB khi không có TTS, để khán giả vẫn nghe loáng thoáng cảm xúc gốc của diễn viên.
+  - **Stem 3 — VN TTS Vocals (Giọng Việt mới sinh)**: Cân loudness ngang mức thoại gốc (Stem 2).
 
 ## Quy trình thay đổi
 
-Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồng, tasks, phân tích nhất quán, triển khai và kiểm thử độc lập. Mỗi lỗi chặn cổng mẫu phải được sửa và kiểm tra lại hoặc được ghi rõ như điểm không đạt. QA giữ bằng chứng thời lượng, độ phân giải, audio, CUDA, pause/resume, heartbeat và đánh giá tiếng Việt.
+Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồng, tasks, phân tích nhất quán, triển khai và kiểm thử. Mỗi lỗi chặn cổng mẫu phải được sửa và kiểm tra lại hoặc được ghi rõ như điểm không đạt. QA giữ bằng chứng thời lượng, độ phân giải, audio 3-stem, độ chính xác phân biệt Nam/Nữ, CUDA, pause/resume, heartbeat và đánh giá tiếng Việt.
 
 ## Governance
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 3.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-03

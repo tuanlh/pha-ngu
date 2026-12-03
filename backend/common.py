@@ -8,14 +8,31 @@ import sys
 import time
 
 
-ASR_MODEL = "Systran/faster-whisper-large-v3"
-ASR_REVISION = "edaa852ec7e145841d8ffdb056a99866b5f0a478"
+ASR_MODEL = "Qwen/Qwen3-ASR-1.7B"
+ASR_REVISION = "7278e1e70fe206f11671096ffdd38061171dd6e5"
+ASR_FILES = ["*.json", "*.txt", "*.safetensors"]
+ALIGNER_MODEL = "Qwen/Qwen3-ForcedAligner-0.6B"
+ALIGNER_REVISION = "c7cbfc2048c462b0d63a45797104fc9db3ad62b7"
+ALIGNER_FILES = ["*.json", "*.txt", "*.safetensors"]
+GENDER_MODEL = "prithivMLmods/Common-Voice-Geneder-Detection"
+GENDER_REVISION = "ebbf41293c8dbea45c5bb0de6e3ef77bf89cc2ee"
+GENDER_FILES = ["config.json", "model.safetensors", "preprocessor_config.json"]
 MT_MODEL = "tencent/Hy-MT2-7B-GGUF"
 MT_REVISION = "ab8472660ac61fac25f1af43fac2599d52a8a775"
 MT_FILE = "HY-MT2-7B-Q8_0.gguf"
+REFINE_MODEL = "bartowski/Qwen2.5-14B-Instruct-GGUF"
+REFINE_REVISION = "05244aa5d871c661c80082a15d3bce44714d068d"
+REFINE_FILE = "Qwen2.5-14B-Instruct-Q4_K_M.gguf"
 TTS_MODEL = "pnnbao-ump/VieNeu-TTS-v3-Turbo"
 TTS_REVISION = "61b85e3d937fbbacb387714180e8182823512523"
 TTS_FILES = ["config.json", "speaker_encoder.onnx", "denoiser.onnx", "update/*"]
+OCR_REC_FAST_MODEL = "PaddlePaddle/PP-OCRv6_small_rec_onnx"
+OCR_REC_FAST_REVISION = "b8f84f0b80c529de40b4fbb3544b84fa7233a513"
+OCR_DET_SERVER_MODEL = "PaddlePaddle/PP-OCRv5_server_det_onnx"
+OCR_DET_SERVER_REVISION = "dcf248c4dcc064c6d030db241255f9e8fbc6733a"
+OCR_REC_SERVER_MODEL = "PaddlePaddle/PP-OCRv5_server_rec_onnx"
+OCR_REC_SERVER_REVISION = "b70df217f4fd99d14f970bad092cebe7d74cc4d1"
+OCR_FILES = ["inference.onnx", "inference.yml"]
 CODEC_MODEL = "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano"
 CODEC_REVISION = "6aa02b01e445cc585582cf0ba480bc3ea6c8dd68"
 CODEC_FILES = ["config.json", "*.py", "*.safetensors", "*.safetensors.index.json"]
