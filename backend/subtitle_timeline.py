@@ -43,9 +43,19 @@ def _cn_to_int(token):
     return str(total + current)
 
 
+# Protect 两 when it is the weight/silver unit (tael/lạng), e.g. 一两, 6两, 八两银, 两七钱,
+# so normalize_numbers does not turn 一两 into 12 or 6两 into 62.
+TAEL_UNIT_RE = re.compile(
+    r"(?<=[零〇一二三四五六七八九十百千万\d])两|两(?=[银钱分厘白肥瘦肉猪]|[一二三四五六七八九\d]钱)"
+)
+TAEL_PLACEHOLDER = "\uE000"
+
+
 def normalize_numbers(text):
-    """Normalize Chinese numerals to Arabic digits for cross-track equivalence checks."""
-    return CN_NUM_RUN.sub(lambda m: _cn_to_int(m.group(0)), text)
+    """Normalize Chinese numerals to Arabic digits while preserving 两 used as the tael unit."""
+    masked = TAEL_UNIT_RE.sub(TAEL_PLACEHOLDER, text)
+    normalized = CN_NUM_RUN.sub(lambda m: _cn_to_int(m.group(0)), masked)
+    return normalized.replace(TAEL_PLACEHOLDER, "两")
 
 
 def is_sound_effect(text):
@@ -87,6 +97,75 @@ def numbers_to_cn(text):
 def _syllables(text):
     from pypinyin import lazy_pinyin
     return tuple(lazy_pinyin(numbers_to_cn(text)))
+
+
+def _fuzzy_syl(syl):
+    if syl in ("yu", "lv", "nv"):
+        return "v"
+    s = syl
+    for src, dst in (("zh", "z"), ("ch", "c"), ("sh", "s")):
+        if s.startswith(src):
+            s = dst + s[2:]
+            break
+    if s.startswith("l"):
+        s = "n" + s[1:]
+    if s == "hu":
+        s = "fu"
+    for src, dst in (("ing", "in"), ("eng", "en"), ("ang", "an")):
+        if s.endswith(src):
+            s = s[:-3] + dst
+            break
+    return s
+
+
+@lru_cache(maxsize=2048)
+def _fuzzy_syllables(text):
+    return tuple(_fuzzy_syl(s) for s in _syllables(text))
+
+
+def _is_subtuple(sub, seq):
+    n = len(sub)
+    return n > 0 and any(seq[i:i + n] == sub for i in range(len(seq) - n + 1))
+
+
+def _part_of_long_asr(cap_text, asr_text):
+    """True when an OCR card is a verified clause/name slice inside a longer merged ASR turn."""
+    if len(asr_text) < len(cap_text) + 1 or len(cap_text) < 2:
+        return False
+    cn, an = normalize_numbers(cap_text), normalize_numbers(asr_text)
+    if cn in an:
+        return True
+    sc, sa = _fuzzy_syllables(cap_text), _fuzzy_syllables(asr_text)
+    if len(sc) >= 2 and _is_subtuple(sc, sa):
+        return True
+    if len(cap_text) < 3:
+        return False
+    char_m = sum(b.size for b in SequenceMatcher(None, cn, an, autojunk=False).get_matching_blocks())
+    if char_m >= len(cn) * 0.75:
+        return True
+    if len(sc) >= 3:
+        syl_m = sum(b.size for b in SequenceMatcher(None, sc, sa, autojunk=False).get_matching_blocks())
+        if syl_m >= len(sc) * 0.75:
+            return True
+    return False
+
+
+def _homophone_numeral_asr_override(cue, kind, text, spoken):
+    """Allow high-confidence multi-frame OCR to win when ASR misheard Han chars as Chinese numerals
+    (e.g. 破铜罐里取微量钨 vs 破铜罐里取这两钨, 出枪齐 vs 出枪七一)."""
+    if kind != "ocr" or cue["samples"] < 2 or cue["confidence"] < 0.985:
+        return False
+    if not near_match(text, spoken):
+        return False
+    na = normalize_numbers(KINSHIP_NUM_RE.sub("", text))
+    nb = normalize_numbers(KINSHIP_NUM_RE.sub("", spoken))
+    if re.findall(r"\d+", na):
+        return False
+    if re.findall(r"[不没无未非]", na) != re.findall(r"[不没无未非]", nb):
+        return False
+    text_syls = set(_fuzzy_syllables(text))
+    spoken_nums = [ch for ch in re.findall(r"[零〇一二两三四五六七八九十百千]", spoken) if ch not in text]
+    return bool(spoken_nums) and any(syl in text_syls for ch in spoken_nums for syl in _fuzzy_syllables(ch))
 
 
 def near_match(caption, observed):
@@ -198,14 +277,21 @@ def transfer_punctuation(caption, asr_texts):
         out.append(ch)
         p = cap_punct.get(idx)
         if p:
+            # Never split inside an Arabic numeral run (e.g. 2800 -> 28，00).
+            if caption[idx].isdigit() and idx + 1 < len(caption) and caption[idx + 1].isdigit():
+                continue
             # Avoid trailing comma or splitting common 2-char Chinese particles/pronouns (这么/那么/什么/怎么)
             if idx == len(caption) - 1 and p in "，,、；;：:":
                 continue
             if p in "，," and idx + 1 < len(caption) and caption[idx:idx + 2] in ("这么", "那么", "什么", "怎么", "这个", "那个", "不是", "可以", "因为", "所以", "如果"):
                 continue
-            # Do not drop terminal punctuation before a single trailing character (e.g. 饿死。了 -> 饿死了。).
-            if idx == len(caption) - 2 and p in "。！？!?":
-                trailing_terminal = p
+            # Do not drop terminal punctuation before a single trailing character (e.g. 饿死。了 -> 饿死了。),
+            # and never inject an internal period '。' mid-card (e.g. 扬。言); allow mid-card '！'/'？' only between clauses.
+            if p in "。！？!?" and idx < len(caption) - 1:
+                if idx == len(caption) - 2:
+                    trailing_terminal = p
+                elif p in "！？!?" and idx >= 1 and len(caption) - 1 - idx >= 2:
+                    out.append(p)
                 continue
             out.append(p)
     if trailing_terminal and not (out and out[-1] in "。！？!?"):
@@ -215,22 +301,23 @@ def transfer_punctuation(caption, asr_texts):
 
 def _duplicates(row, nearby):
     words = compact(row["zh"])
+    row_dur = max(1, row["end_ms"] - row["start_ms"])
     substantial = [
         cue for cue in nearby
         if min(row["end_ms"], cue["end_ms"]) - max(row["start_ms"], cue["start_ms"])
-        >= max(140, (row["end_ms"] - row["start_ms"]) * 0.35)
+        >= max(140, min(row_dur, max(1, cue["end_ms"] - cue["start_ms"])) * 0.45)
     ]
     if not substantial or not words:
         return False
     text = "".join(compact(cue["zh"]) for cue in substantial)
     if len(words) > len(text) + 2:
         return False
-    match = SequenceMatcher(None, _syllables(words), _syllables(text), autojunk=False)
+    match = SequenceMatcher(None, _fuzzy_syllables(words), _fuzzy_syllables(text), autojunk=False)
     matched_size = sum(block.size for block in match.get_matching_blocks())
     if ((len(words) == 2 and (words in text or matched_size == 2))
             or (len(words) == 3 and matched_size == 3)):
         return any(min(row["end_ms"], cue["end_ms"]) - max(row["start_ms"], cue["start_ms"])
-                   >= (row["end_ms"] - row["start_ms"]) * 0.55 for cue in substantial)
+                   >= row_dur * 0.55 for cue in substantial)
     return match.ratio() >= 0.58 or (len(words) >= 4 and matched_size >= len(words) * 0.70)
 
 
@@ -245,13 +332,25 @@ def fuse(lines, evidence, audio_ms, retry):
     cues = sorted(evidence["cues"], key=lambda row: row["start_ms"])
     aunt_contexts = {compact(cue["text"]) for cue in cues
                      if cue["samples"] >= 3 and cue["confidence"] >= 0.92 and "婶娘" in cue["text"]}
+    def _cues_cover_span(span_start, span_end, asr_len):
+        return sum(
+            len(compact(other["text"])) for other in cues
+            if (kind != "ocr" or other["confidence"] >= 0.92)
+            and min(other["end_ms"], span_end) - max(other["start_ms"], span_start) >= 80
+        ) >= asr_len - 2
+
     for cue in cues:
         single_frame = kind == "ocr" and cue["samples"] == 1
-        if kind == "ocr" and cue["confidence"] < (0.92 if cue["samples"] >= 3 else 0.94):
+        if kind == "ocr" and cue["confidence"] < 0.92:
             continue
         start, end = cue["start_ms"], min(audio_ms, cue["end_ms"])
         text = compact(cue["text"])
-        if len(text) < 2 or end - start < 250 or is_sound_effect(text):
+        if end - start < 250 or is_sound_effect(text):
+            continue
+        if len(text) == 1:
+            if kind != "ocr" or cue["samples"] < 2 or cue["confidence"] < 0.98:
+                continue
+        elif len(text) < 2:
             continue
         if len(text) == 2 and kind == "ocr" and cue["confidence"] < 0.94:
             continue
@@ -260,8 +359,30 @@ def fuse(lines, evidence, audio_ms, retry):
                        if min(end, lines[i]["end_ms"]) - max(start, lines[i]["start_ms"]) >=
                        max(80, min(end - start, lines[i]["end_ms"] - lines[i]["start_ms"]) * 0.45)]
         spoken = "".join(compact(lines[i]["zh"]) for i in overlapping)
-        if single_frame and (len(spoken) < 2 or len(text) > len(spoken) + 2
-                             or (spoken not in text and not near_match(text, spoken))):
+        if len(text) == 1:
+            if len(spoken) != 1 or _syllables(text) != _syllables(spoken):
+                continue
+            asr_snippets = [lines[i]["zh"] for i in overlapping]
+            row = {
+                "start_ms": start,
+                "end_ms": end,
+                "zh": cue["text"],
+                "subtitle_primary": kind,
+                "subtitle_asr": asr_snippets,
+            }
+            punctuated = transfer_punctuation(cue["text"], asr_snippets)
+            if punctuated != cue["text"]:
+                row["zh_punctuated"] = punctuated
+            proposals.append((row, set(overlapping)))
+            continue
+        in_long_spoken = _part_of_long_asr(text, spoken)
+        if kind == "ocr" and cue["samples"] < 3 and cue["confidence"] < 0.94 and not (single_frame and in_long_spoken):
+            continue
+        if single_frame and (
+            len(spoken) < 2
+            or (not in_long_spoken and (len(text) > len(spoken) + 2
+                                        or (spoken not in text and not near_match(text, spoken))))
+        ):
             continue
         # For lower-confidence (<0.94) OCR cues with a 1-char conflict, defer to downstream
         # phonetic gate unless corroborated. High-confidence (>=0.94) full-frame OCR wins
@@ -272,11 +393,33 @@ def fuse(lines, evidence, audio_ms, retry):
         if (kind == "ocr" and cue["confidence"] < 0.94 and len(spoken) == len(text)
                 and sum(a != b for a, b in zip(spoken, text)) == 1 and not aunt_corroborated):
             continue
-        if protected_conflict(text, spoken):
+        split_covered = any(
+            _part_of_long_asr(text, compact(lines[i]["zh"]))
+            and _cues_cover_span(lines[i]["start_ms"], lines[i]["end_ms"], len(compact(lines[i]["zh"])))
+            for i in overlapping
+        ) or (
+            len(overlapping) >= 2
+            and in_long_spoken
+            and _cues_cover_span(
+                min(lines[i]["start_ms"] for i in overlapping),
+                max(lines[i]["end_ms"] for i in overlapping),
+                len(spoken),
+            )
+        )
+        single_digit_map = str.maketrans("零〇一二两三四五六七八九", "001223456789")
+        single_char_ocr_override = (
+            kind == "ocr"
+            and cue["samples"] >= 3
+            and cue["confidence"] >= 0.98
+            and len(spoken) == len(text)
+            and sum(a != b for a, b in zip(spoken.translate(single_digit_map), text.translate(single_digit_map))) <= 1
+        )
+        homophone_num_override = _homophone_numeral_asr_override(cue, kind, text, spoken)
+        if protected_conflict(text, spoken) and not single_char_ocr_override and not homophone_num_override and not split_covered:
             continue
         if any(len(compact(lines[i]["zh"])) >= len(text) + 4
                and normalize_numbers(text) in normalize_numbers(compact(lines[i]["zh"]))
-               for i in overlapping):
+               for i in overlapping) and not split_covered:
             continue
         aligned = [i for i in indices if near_match(text, compact(lines[i]["zh"]))
                    and start - 700 <= lines[i]["start_ms"] <= end + 2600]
@@ -300,9 +443,9 @@ def fuse(lines, evidence, audio_ms, retry):
                         and sum(b.size for b in SequenceMatcher(None, _syllables(comp_i), _syllables(text), autojunk=False).get_matching_blocks()) >= max(2, len(comp_i) * 0.75))):
                 safe.add(i)
         proposal = (row, safe)
-        if aunt_corroborated:
+        if aunt_corroborated or single_char_ocr_override or homophone_num_override:
             safe.update(overlapping)
-        if single_frame or aunt_corroborated or near_match(text, spoken) or (
+        if single_frame or aunt_corroborated or single_char_ocr_override or homophone_num_override or split_covered or near_match(text, spoken) or (
             aligned and any(len(compact(lines[i]["zh"])) >= (2 if len(text) == 2 else 3) for i in aligned)
         ):
             proposals.append(proposal)
@@ -318,6 +461,13 @@ def fuse(lines, evidence, audio_ms, retry):
                 punctuated = transfer_punctuation(row["zh"], [decoded])
                 if punctuated != row["zh"]:
                     row["zh_punctuated"] = punctuated
+            # Consume same-length/short overlapping ASR mishearings when audio retry confirmed the OCR shout
+            # (e.g. OCR 走起 confirmed by retry while chunk ASR misheard 都听。 over the same span).
+            row_dur = max(1, row["end_ms"] - row["start_ms"])
+            for i in range(bisect_left(starts, row["start_ms"] - 1000), bisect_right(starts, row["end_ms"])):
+                overlap = min(row["end_ms"], lines[i]["end_ms"]) - max(row["start_ms"], lines[i]["start_ms"])
+                if overlap >= row_dur * 0.75 and len(compact(lines[i]["zh"])) <= len(expected) + 1:
+                    matched.add(i)
             proposals.append((row, matched))
 
     accepted = []
@@ -338,9 +488,43 @@ def fuse(lines, evidence, audio_ms, retry):
         if is_sound_effect(row["zh"]):
             continue
         pos = bisect_right(anchor_starts, row["start_ms"])
-        if _duplicates(row, accepted[max(0, pos - 3):pos + 3]):
+        # Drop stray ASR sub-fragments whose span is >=80% contained inside an accepted subtitle cue.
+        row_dur = max(1, row["end_ms"] - row["start_ms"])
+        if any(
+            min(row["end_ms"], cue["end_ms"]) - max(row["start_ms"], cue["start_ms"]) >= row_dur * 0.80
+            for cue in accepted[max(0, pos - 2):pos + 2]
+        ):
+            continue
+        if _duplicates(row, accepted[max(0, pos - 4):pos + 5]):
             continue
         fragment = compact(row["zh"]).replace("哪儿", "哪")
+        # Drop phantom ASR boundary head/tail leaks (e.g. 什 before 什么时候, 喂 before 喂头猪, 吃多少 after 偷吃了多少)
+        # and inter-cue bridge echoes spanning tail(left)+head(right) (e.g. 女子话二狗子 between 女子说话了 and 二狗子从今以后).
+        if 0 < len(fragment) <= 8:
+            left = accepted[pos - 1] if pos > 0 else None
+            right = accepted[pos] if pos < len(accepted) else None
+            left_txt = compact(left["zh"]).replace("哪儿", "哪") if left else ""
+            right_txt = compact(right["zh"]).replace("哪儿", "哪") if right else ""
+            if len(fragment) <= 3:
+                if (left and left["end_ms"] - 250 <= row["start_ms"] <= left["end_ms"] + 600
+                        and _is_subseq(fragment, left_txt[-(len(fragment) + 3):])):
+                    continue
+                if (right and right["start_ms"] - 600 <= row["end_ms"] <= right["start_ms"] + 250
+                        and (right_txt.startswith(fragment) or (len(fragment) == 1 and fragment in right_txt[:2]))):
+                    continue
+            if len(fragment) >= 2 and any(
+                0 <= k < len(accepted) - 1
+                and accepted[k]["start_ms"] - 250 <= row["start_ms"]
+                and row["end_ms"] <= accepted[k + 1]["end_ms"] + 250
+                and accepted[k + 1]["start_ms"] - accepted[k]["end_ms"] <= 3500
+                and _is_subseq(
+                    fragment,
+                    compact(accepted[k]["zh"]).replace("哪儿", "哪")[-6:]
+                    + compact(accepted[k + 1]["zh"]).replace("哪儿", "哪")[:6],
+                )
+                for k in (pos - 1, pos)
+            ):
+                continue
         if pos and pos < len(accepted) and 0 < len(fragment) <= 3:
             left, right = accepted[pos - 1], accepted[pos]
             prior = accepted[pos - 2] if pos >= 2 else left
@@ -353,12 +537,33 @@ def fuse(lines, evidence, audio_ms, retry):
         remainder.append(row)
 
     merged = sorted(accepted + remainder, key=lambda row: row["start_ms"])
-    # Prevent slight timestamp overlaps between adjacent turns (e.g. ASR tail overlapping next OCR cue).
+    # Guarantee strictly non-overlapping timestamps without letting ASR-only lines chop verified OCR cues.
     cleaned = []
     for row in merged:
         if cleaned and cleaned[-1]["end_ms"] > row["start_ms"]:
-            trimmed = row["start_ms"]
-            if trimmed - cleaned[-1]["start_ms"] >= 100:
-                cleaned[-1] = {**cleaned[-1], "end_ms": trimmed}
+            prev = cleaned[-1]
+            if prev.get("subtitle_primary") and not row.get("subtitle_primary"):
+                if row["end_ms"] - prev["end_ms"] >= 200:
+                    row = {**row, "start_ms": prev["end_ms"]}
+                else:
+                    continue
+            elif not prev.get("subtitle_primary") and row.get("subtitle_primary"):
+                if row["start_ms"] - prev["start_ms"] >= 200:
+                    cleaned[-1] = {**prev, "end_ms": row["start_ms"]}
+                elif not _duplicates(prev, [row]) and prev["end_ms"] - row["end_ms"] >= 200:
+                    cleaned[-1] = row
+                    cleaned.append({**prev, "start_ms": row["end_ms"]})
+                    continue
+                else:
+                    cleaned[-1] = row
+                    continue
+            else:
+                trimmed = row["start_ms"]
+                if trimmed - prev["start_ms"] >= 150:
+                    cleaned[-1] = {**prev, "end_ms": trimmed}
+                elif row["end_ms"] - prev["end_ms"] >= 150:
+                    row = {**row, "start_ms": prev["end_ms"]}
+                else:
+                    continue
         cleaned.append(row)
     return cleaned

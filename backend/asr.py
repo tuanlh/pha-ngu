@@ -161,9 +161,10 @@ def filter_non_speech_and_singing(lines, vocals_16k, backing_path=None):
         core = compact(row["zh"])
         if not core or is_sound_effect(core):
             continue
-        if (not row.get("subtitle_primary") and len(core) <= 1
-                and core in FILLER_CHAR and (row["end_ms"] - row["start_ms"]) <= 260):
-            continue
+        dur_ms = row["end_ms"] - row["start_ms"]
+        if not row.get("subtitle_primary") and len(core) <= 1:
+            if dur_ms <= 200 or (core in FILLER_CHAR and dur_ms <= 260):
+                continue
         kept.append(row)
 
     if not kept or backing_path is None or not Path(backing_path).is_file():

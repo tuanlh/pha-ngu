@@ -27,7 +27,76 @@ REPAIR_BLOCK_LINES = 35
 REPAIR_CONTEXT_LINES = 4
 SCENE_GAP_MS = 5000
 SCENE_BLOCK_MAX = 28
-REFINE_VERSION = "refine-v8"
+REFINE_VERSION = "refine-v10"
+
+# Visually confusable Han characters that OCR engines occasionally misread (never arbitrary speech words).
+VISUAL_OCR_GROUPS = (
+    frozenset("理埋"), frozenset("控抗"), frozenset("永水"), frozenset("千干"),
+    frozenset("己已巳"), frozenset("未末"), frozenset("土士"), frozenset("日曰"),
+    frozenset("人入"), frozenset("大太犬"), frozenset("天夫"), frozenset("白百"),
+    frozenset("自目"), frozenset("田由甲申"), frozenset("侯候"), frozenset("拔拨"),
+    frozenset("拆折"), frozenset("待侍"), frozenset("徒徙"), frozenset("竟竞"),
+    frozenset("梁粱"), frozenset("辨辩瓣"), frozenset("崇祟"), frozenset("盲育"),
+    frozenset("赢嬴"), frozenset("戊戌戍"), frozenset("冶治"), frozenset("准淮"),
+    frozenset("钓钩钧"), frozenset("刺剌"), frozenset("茶荼"), frozenset("粟栗"),
+    frozenset("壁璧"), frozenset("稿狗"), frozenset("乌鸟"), frozenset("今令"),
+    frozenset("冷令"), frozenset("买卖"), frozenset("画昼"), frozenset("茶菜"),
+)
+
+PLACE_SUFFIX_LABELS = {
+    "山": "mountain name", "岭": "mountain ridge name", "峰": "peak name",
+    "寨": "fortress name", "村": "village name", "镇": "town name",
+    "城": "city name", "县": "county name", "州": "prefecture name",
+    "府": "prefecture name", "沟": "ravine name", "谷": "valley name",
+    "河": "river name", "江": "river name", "溪": "stream name",
+    "湖": "lake name", "湾": "bay name", "崖": "cliff name",
+    "关": "pass name", "坡": "slope name", "口": "pass name",
+}
+TITLE_CASE_CALQUE_RE = re.compile(r"^(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)$")
+
+
+def _is_visual_ocr_pair(a, b):
+    return a != b and any(a in group and b in group for group in VISUAL_OCR_GROUPS)
+
+
+def _asr_confirms_char_in_context(original_zh, pos, replacement, asr_joined):
+    if not asr_joined or replacement not in asr_joined:
+        return False
+    left = original_zh[pos - 1] + replacement if pos > 0 else ""
+    right = replacement + original_zh[pos + 1] if pos + 1 < len(original_zh) else ""
+    if left and left in asr_joined:
+        return True
+    if right and right in asr_joined:
+        return True
+    return len(original_zh) <= 2 and replacement in asr_joined
+
+
+def _has_visual_ocr_asr_hint(text, asr_joined):
+    """True when ASR differs from a clean OCR line by a single visually confusable Han character."""
+    if not text or not asr_joined:
+        return False
+    clean_t = "".join(ch for ch in text if HAN_CHAR.fullmatch(ch))
+    clean_a = "".join(ch for ch in asr_joined if HAN_CHAR.fullmatch(ch))
+    if not clean_t or not clean_a:
+        return False
+    # Check direct same-length alignment or sliding window inside a slightly longer ASR line.
+    if len(clean_a) < len(clean_t):
+        return False
+    for start in range(0, len(clean_a) - len(clean_t) + 1):
+        sub = clean_a[start:start + len(clean_t)]
+        diffs = [(a, b) for a, b in zip(clean_t, sub) if a != b]
+        if len(diffs) == 1 and _is_visual_ocr_pair(diffs[0][0], diffs[0][1]):
+            return True
+    return False
+
+
+def _sanitize_glossary_meaning(zh, meaning):
+    """Replace literal Title-Case English place calques (e.g. 'Black Stone Mountain') with neutral tags."""
+    if not zh or not meaning:
+        return meaning
+    if len(zh) >= 2 and zh[-1] in PLACE_SUFFIX_LABELS and TITLE_CASE_CALQUE_RE.match(meaning.strip()):
+        return PLACE_SUFFIX_LABELS[zh[-1]]
+    return meaning
 
 # Changes to numbers, units, negations and person references require stronger evidence.
 PROTECTED_HAN = frozenset("零〇一二三四五六七八九十百千万亿两半斤钱不没无未非勿莫别你我他她它您")
@@ -140,19 +209,29 @@ def is_valid_contextual_edit(original_zh, corrected_zh, asr_snippets=(), canonic
     differences = [(a, b) for a, b in zip(original_zh, corrected_zh, strict=True) if a != b]
     if not differences or len(differences) > 2:
         return False
-    # Accept replacing a near-homophone variant with an established canonical Bible term (e.g. 老江鱼->老犟驴).
+    # Accept replacing a near-homophone or ASR-confirmed 1-char variant with an established canonical Bible term
+    # (e.g. 老江鱼->老犟驴, 玄心石->泉心石 when ASR heard 全心石, 二稿子->二狗子 when ASR heard 二狗子).
+    asr_joined = "".join(asr_snippets or ())
     for term in canonical_terms or ():
         if len(term) >= 3 and term in corrected_zh and term not in original_zh:
             pos = corrected_zh.find(term)
             while pos != -1:
                 orig_sub = original_zh[pos:pos + len(term)]
-                if is_near_homophone_phrase(orig_sub, term) and (
-                    original_zh[:pos] + term + original_zh[pos + len(term):] == corrected_zh
-                ):
-                    return True
+                if original_zh[:pos] + term + original_zh[pos + len(term):] == corrected_zh:
+                    if is_near_homophone_phrase(orig_sub, term):
+                        return True
+                    single_diff = sum(a != b for a, b in zip(orig_sub, term)) == 1
+                    if single_diff and asr_joined and (
+                        term in asr_joined
+                        or any(
+                            is_near_homophone_phrase(asr_joined[k:k + len(term)], term)
+                            for k in range(max(0, len(asr_joined) - len(term) + 1))
+                        )
+                    ):
+                        return True
                 pos = corrected_zh.find(term, pos + 1)
-    asr_joined = "".join(asr_snippets or ())
-    for a, b in differences:
+    diff_positions = [(i, a, b) for i, (a, b) in enumerate(zip(original_zh, corrected_zh, strict=True)) if a != b]
+    for pos, a, b in diff_positions:
         if a in "0123456789" and b in "零〇一二两三四五六七八九":
             if {"0": "零〇", "1": "一", "2": "二两", "3": "三", "4": "四", "5": "五",
                     "6": "六", "7": "七", "8": "八", "9": "九"}.get(a, "") and b in {"0": "零〇", "1": "一", "2": "二两", "3": "三", "4": "四", "5": "五",
@@ -168,8 +247,12 @@ def is_valid_contextual_edit(original_zh, corrected_zh, asr_snippets=(), canonic
         # Tone-insensitive same-syllable homophone (e.g. 4顿->4吨, 东京->东井, 喝茶->禾茬, 全新->泉心)
         if _pinyin_base_set(a).intersection(_pinyin_base_set(b)):
             continue
-        # Or directly heard by ASR at the same timestamp (e.g. 相控->相抗, 被理->被埋, 老华驴->老犟驴)
-        if asr_joined and b in asr_joined:
+        # Non-homophone ASR-backed repair is restricted to a single visually confusable OCR pair
+        # confirmed in local context by ASR (e.g. 被理->被埋, 相控->相抗, 吃永->吃水),
+        # never arbitrary ASR word swaps (e.g. 制完->吃完, 出红砖->铺红砖, 走起->都听).
+        if (len(diff_positions) == 1
+                and _is_visual_ocr_pair(a, b)
+                and _asr_confirms_char_in_context(original_zh, pos, b, asr_joined)):
             continue
         return False
     return True
@@ -326,11 +409,16 @@ def format_bible_for_prompt(bible):
             parts.append(f"Characters & kinship: {rendered}")
     glossary = bible.get("glossary") or []
     if glossary:
-        rendered = "; ".join(
-            (f"{g['zh']} → {g['vi']}" if g.get("vi") else g["zh"])
-            + (f" ({g.get('meaning') or g.get('note')})" if (g.get("meaning") or g.get("note")) else "")
-            for g in glossary[:24] if g.get("zh")
-        )
+        rendered_items = []
+        for g in glossary[:24]:
+            if not g.get("zh"):
+                continue
+            note = _sanitize_glossary_meaning(g["zh"], g.get("meaning") or g.get("note") or "")
+            label = f"{g['zh']} → {g['vi']}" if g.get("vi") else g["zh"]
+            if note:
+                label += f" ({note})"
+            rendered_items.append(label)
+        rendered = "; ".join(rendered_items)
         if rendered:
             parts.append(f"Key terms & artifacts: {rendered}")
     rels = bible.get("relationships") or []
@@ -450,7 +538,7 @@ def build_film_bible(opener, endpoint, lines, chunk_size=BIBLE_CHUNK_LINES, sour
             + f"{transcript_text}\n\n"
             "Return ONLY a JSON object:\n"
             "{\n"
-            '  "summary": "2 concise sentences in English describing the plot, setting, and key conflicts",\n'
+            '  "summary": "2-3 concise sentences summarizing the WHOLE film plot so far (accumulate earlier plot + this chunk, do not drop earlier events)",\n'
             '  "characters": [{"zh": "canonical Chinese person/spirit name", "gender": "male|female", "role": "short English role/kinship if explicitly stated"}],\n'
             '  "glossary": [{"zh": "proper place, artifact, herb, or special term as attested in Chinese", "meaning": "short English category/meaning"}]\n'
             "}\n"
@@ -544,24 +632,59 @@ def _prune_unattested_bible(bible, lines):
     return cleaned
 
 
-def find_bible_variant_hints(text, canonical_terms, all_text):
-    """Find >=3-char substrings in `text` that are near-homophones of a canonical Bible term."""
+def find_bible_variant_hints(text, canonical_terms, all_text, asr_snippets=()):
+    """Find >=3-char substrings in `text` that are near-homophones or ASR-confirmed 1-char variants of a canonical Bible term."""
     hints = []
     seen = set()
+    asr_joined = "".join(asr_snippets or ())
     for term in canonical_terms:
         tlen = len(term)
         if tlen < 3 or term in text:
             continue
+        asr_confirms_term = bool(asr_joined) and (
+            term in asr_joined
+            or any(
+                is_near_homophone_phrase(asr_joined[k:k + tlen], term)
+                for k in range(max(0, len(asr_joined) - tlen + 1))
+            )
+        )
         for pos in range(0, len(text) - tlen + 1):
             sub = text[pos:pos + tlen]
             if (sub, term) in seen or sub == term:
                 continue
             if all_text.count(sub) >= 2:
                 continue
-            if is_near_homophone_phrase(sub, term):
+            if is_near_homophone_phrase(sub, term) or (
+                asr_confirms_term
+                and all(HAN_CHAR.fullmatch(ch) for ch in sub)
+                and sum(a != b for a, b in zip(sub, term)) == 1
+            ):
                 seen.add((sub, term))
                 hints.append((sub, term))
     return hints
+
+
+def _breaks_recurring_phrase(original_zh, corrected_zh, all_text, canonical_terms=()):
+    """Block ASR-driven homophone regressions that replace a recurring >=2-char OCR compound
+    (e.g. 金蟾->金蝉 or 救娘->舅娘) with an unattested word that is not a canonical Bible term."""
+    if len(original_zh) != len(corrected_zh):
+        return False
+    # Allow if this edit introduces an attested canonical Bible term.
+    if any(term in corrected_zh and term not in original_zh for term in canonical_terms or ()):
+        return False
+    changed = [i for i, (a, b) in enumerate(zip(original_zh, corrected_zh)) if a != b]
+    for pos in changed:
+        for start in (pos - 1, pos):
+            if start < 0 or start + 2 > len(original_zh):
+                continue
+            old_bi = original_zh[start:start + 2]
+            new_bi = corrected_zh[start:start + 2]
+            if old_bi == new_bi:
+                continue
+            if all(HAN_CHAR.fullmatch(c) for c in old_bi + new_bi):
+                if all_text.count(old_bi) >= 2 and all_text.count(new_bi) == 0:
+                    return True
+    return False
 
 
 def repair_block(opener, endpoint, lines, start, end, bible):
@@ -576,8 +699,19 @@ def repair_block(opener, endpoint, lines, start, end, bible):
     ctx_before = _format_transcript_lines(lines[max(0, start - REPAIR_CONTEXT_LINES):start], max(0, start - REPAIR_CONTEXT_LINES))
     target_rows = []
     for offset, line in enumerate(lines[start:end]):
-        base_row = _format_transcript_lines([line], start + offset, include_asr=True)
-        variants = find_bible_variant_hints(effective_zh(line), canonical_terms, all_text)
+        text_i = effective_zh(line)
+        asr_snippets = line.get("subtitle_asr") or ()
+        asr_joined = "".join(asr_snippets).strip()
+        variants = find_bible_variant_hints(text_i, canonical_terms, all_text, asr_snippets)
+        # Do NOT flood high-confidence burned-in OCR lines with noisy ASR homophone guesses;
+        # only expose (ASR heard: ...) for ASR-only lines, flagged Bible term variants,
+        # or single-character visual OCR confusions (e.g. 被理 vs 被埋, 相控 vs 相抗).
+        show_asr = (
+            not line.get("subtitle_primary")
+            or bool(variants)
+            or _has_visual_ocr_asr_hint(text_i, asr_joined)
+        )
+        base_row = _format_transcript_lines([line], start + offset, include_asr=show_asr)
         if variants:
             v_str = ", ".join(f"{w}→{r}" for w, r in variants)
             base_row += f"  (possible Bible term typo: {v_str}?)"
@@ -587,12 +721,15 @@ def repair_block(opener, endpoint, lines, start, end, bible):
     bible_summary = format_bible_for_prompt(repair_bible)
     system = (
         "You are a strict Mandarin Chinese film subtitle & ASR proofreader. "
-        "Fix clear Chinese homophone errors, burned-in auto-subtitle typos, or wrong gendered pronouns (他↔她↔它) "
-        "when contradicted by the physical scene, setting, Film Bible, or ASR:\n"
+        "Most lines come from high-accuracy burned-in subtitles, which are far more reliable than ASR on historical, "
+        "classical, and technical terms. Fix ONLY clearly broken Chinese homophone/auto-subtitle typos, "
+        "wrong gendered pronouns (他↔她↔它), or flagged Film Bible term typos:\n"
         "- If a line has '(possible Bible term typo: X→Y?)' and refers to that same character/item, replace X with Y.\n"
-        "- If a line has '(ASR heard: ...)' that fixes a homophone/OCR typo (e.g. 被理→被埋, 相控→相抗, 推开→退开, 4顿→4吨), prefer the contextually accurate wording.\n"
-        "- Even if ASR repeated the same burned-in typo, fix clearly absurd homophones in the scene (e.g. 东京水 in a village-well drama → 东井水; 喝茶 sprouting rice → 禾茬; 4顿 harvested grain → 4吨).\n"
-        "Leave genuinely correct lines unchanged. Never paraphrase, add, or remove characters. "
+        "- If a line has '(ASR heard: ...)' that fixes a clear visual OCR typo (e.g. 被理→被埋, 相控→相抗, 吃永→吃水), prefer the contextually accurate wording.\n"
+        "- Fix clearly absurd burned-in homophone typos contradicted by the scene (e.g. 东京水 in a village-well drama → 东井水; "
+        "喝茶 sprouting rice → 禾茬; 4顿 harvested grain → 4吨; 亡命之图 → 亡命之徒; 当鸡仔 slaughtered → 当鸡宰; 搬动离合 → 扳动离合).\n"
+        "Leave valid, idiomatic, historical, or technical OCR wording UNTOUCHED (e.g. 赈粮, 制完, 旧圆土窑, 贵地, 出红砖, 走起, 木石铁匠, 金蟾, 救娘). "
+        "Never paraphrase, add, or remove characters. "
         "Output ONLY a JSON object {\"<line_number>\": \"<corrected_zh>\"}. If no lines need correction, output {}."
     )
     user = (
@@ -614,11 +751,15 @@ def repair_block(opener, endpoint, lines, start, end, bible):
         for item in bible.get(group, [])
         if len(item.get("zh", "")) >= 2 and item["zh"] not in all_text
     ]
-    established_terms = [
-        item["zh"] for group in ("characters", "glossary")
-        for item in bible.get(group, [])
-        if len(item.get("zh", "")) >= 2 and all_text.count(item["zh"]) >= 2
-    ]
+    established_terms = set()
+    for group in ("characters", "glossary"):
+        for item in bible.get(group, []):
+            zh = item.get("zh", "")
+            if len(zh) >= 2 and all_text.count(zh) >= 2:
+                established_terms.add(zh)
+            # Also protect 2-char suffixes of >=4-char canonical terms (e.g. 镇泉金蟾 -> 金蟾).
+            if len(zh) >= 4 and all_text.count(zh[-2:]) >= 2:
+                established_terms.add(zh[-2:])
     accepted = {}
     for key, value in parsed.items():
         try:
@@ -630,6 +771,7 @@ def repair_block(opener, endpoint, lines, start, end, bible):
             original_zh = effective_zh(lines[idx])
             asr_snippets = lines[idx].get("subtitle_asr") or ()
             if (is_valid_contextual_edit(original_zh, value, asr_snippets, canonical_terms=canonical_terms)
+                    and not _breaks_recurring_phrase(original_zh, value, all_text, canonical_terms=canonical_terms)
                     and not any(original_zh.count(term) != value.count(term) for term in unobserved_terms)
                     and not any(original_zh.count(term) > value.count(term) for term in established_terms)):
                 accepted[idx] = value

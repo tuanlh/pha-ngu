@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-dubbing-preview`  
 **Created**: 2026-12-02  
-**Updated**: 2026-12-03
+**Updated**: 2026-12-04
 **Status**: Active (Chinese-only, Dual-Voice Male/Female, 3-Stem Vocal-Only Ducking)
 
 ## Phạm vi ngôn ngữ
@@ -93,3 +93,19 @@ Rà trọn mẫu Cóc Vàng 10 phút, đối chiếu lời dịch, chữ trên h
 
 - Video mới có bước tạo mô tả tiếng Việt từ toàn bộ lời thoại đã xử lý, tối đa 500 từ. Xem ngay ở kết quả và mở riêng từ lịch sử. Lịch sử cũ vẫn đọc được.
 - Rà lời Việt của hai mẫu từ phút 10 đến 20 theo phụ đề trên ảnh, ASR, người nói và diễn biến. Lưu bảng đối chiếu, TXT dùng tạo giọng và bản MP4 đã kiểm tra.
+
+## Phương pháp hậu kiểm bắt buộc cho OCR + ASR + Translate
+
+Mọi đợt kiểm tra chất lượng hoặc nâng cấp chuỗi **OCR + ASR + Translate** bắt buộc phải thực hiện hậu kiểm trực tiếp theo quy trình 4 bước, không chỉ dựa vào điểm tự động hay log chạy:
+
+1. **Tự xem khung hình video gốc**: Trích xuất khung hình nguyên độ phân giải tại các mốc đại diện và các mốc nghi vấn (chữ khó, tên riêng, số liệu, lời hát nền, cảnh không có phụ đề, cảnh chuyển lượt nói), trực tiếp mở và đọc chữ phụ đề đóng sẵn trên ảnh để nắm chính xác chữ gốc và hiểu diễn biến, nhân vật, bối cảnh phim.
+2. **Đối chiếu đầu ra OCR & ASR với khung hình**: So sánh chữ trên ảnh gốc với `subtitles.json` và `asr.json` để xác nhận OCR đọc đúng ký tự (không mất chữ, không nhầm nét, không lọt watermark/lời hát, không lệch vùng ngang/dọc) và ASR ghép đúng mốc, dấu câu, giới tính.
+3. **Trích xuất và đọc toàn bộ transcript tiếng Việt dùng cho TTS**: Xuất toàn bộ `translation.json` thành tệp văn bản theo thứ tự thời gian (`[mốc] [Nam/Nữ] ZH / VI`) — đúng nội dung sẽ đưa vào bước tạo giọng TTS.
+4. **Đọc hiểu đối chiếu phụ đề gốc và đánh giá độ chuẩn bản dịch**: Đọc xuyên suốt bản transcript tiếng Việt theo mạch phim, đối chiếu từng điểm tranh chấp với phụ đề gốc trên khung hình để kiểm tra nghĩa, thuật ngữ, tên riêng, xưng hô theo vai và mạch câu; ghi trung thực cả các lỗi đã sửa lẫn giới hạn còn lại vào `specs/001-dubbing-preview/qa.md`.
+
+## Nguyên tắc sửa lỗi OCR, ASR, Translate và chống hồi quy
+
+Mọi bản sửa lỗi cho chuỗi **OCR, ASR và Translate** bắt buộc tuân thủ hai nguyên tắc cố định sau (tự động áp dụng cho mọi phiên làm việc mà không cần người dùng nhắc lại):
+
+1. **Giải pháp tổng quát dùng chung cho mọi video (không hardcode theo phim)**: Mọi chỉnh sửa phải dựa trên quy luật ngôn ngữ, tín hiệu âm thanh/thời gian, ngữ cảnh hội thoại hoặc cấu trúc phụ đề áp dụng được cho nhiều bộ phim khác nhau về sau. Tuyệt đối không hardcode tên nhân vật, địa danh, câu thoại riêng lẻ hay bản vá ăn khớp riêng cho một bộ phim cụ thể.
+2. **Rà soát chống hồi quy cho toàn bộ lỗi cũ đã sửa**: Sau mỗi lần sửa lỗi mới, bắt buộc bổ sung unit test tương ứng và rà lại các mốc/trường hợp lỗi cũ đã sửa trên các video đã kiểm thử trước đó (như `coc-vang`, `linh-ho`, `luu-dan`) để bảo đảm bản sửa mới không làm phát sinh lại lỗi cũ hay phá hỏng các ca đã chuẩn.

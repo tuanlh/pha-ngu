@@ -824,6 +824,294 @@ class WorkerTests(unittest.TestCase):
         nick_line = [{"start_ms": 0, "end_ms": 1000, "zh": "狗子一个人到外面", "gender": "female"}]
         self.assertIn("狗子 → Cẩu Tử", dialogue_prompt(nick_line, 0, 0))
 
+    def test_30min_qa_regressions_tael_overlap_recurring_protection_and_classical_units(self):
+        from refine import _breaks_recurring_phrase, find_bible_variant_hints, is_valid_contextual_edit
+        from subtitle_timeline import fuse, normalize_numbers, transfer_punctuation
+        from translate import _lexical_cues, dialogue_prompt
+
+        # 1. 两 as tael unit must not become digit 2, while 两 as numeral 2 still normalizes.
+        self.assertEqual(normalize_numbers("一共是一两七钱"), "1共是1两7钱")
+        self.assertEqual(normalize_numbers("切6两肥膘"), "切6两肥膘")
+        self.assertEqual(normalize_numbers("两株清心草"), "2株清心草")
+        # 2. Do not insert commas inside Arabic digits.
+        self.assertEqual(
+            transfer_punctuation("2800文上回一麻袋才800多文", ["两千", "八百文", "上回一麻袋才八百多文"]),
+            "2800文，上回一麻袋才800多文",
+        )
+        # 3. Drop contained ASR sub-fragment (0 overlap), recover 切6两肥膘, and keep 2-card OCR split.
+        fused = fuse(
+            [
+                {"start_ms": 1241886, "end_ms": 1243406, "zh": "静置一夜第二日清晨"},
+                {"start_ms": 1286334, "end_ms": 1286574, "zh": "两千"},
+                {"start_ms": 1286600, "end_ms": 1289300, "zh": "八百文上回一麻袋才八百多文"},
+                {"start_ms": 1369614, "end_ms": 1370734, "zh": "千六两肥膘"},
+            ],
+            {"kind": "ocr", "cues": [
+                {"start_ms": 1241800, "end_ms": 1242600, "text": "静置一夜", "samples": 3, "confidence": 0.99},
+                {"start_ms": 1242601, "end_ms": 1243500, "text": "第二日清晨", "samples": 3, "confidence": 0.99},
+                {"start_ms": 1286333, "end_ms": 1289333, "text": "2800文上回一麻袋才800多文", "samples": 8, "confidence": 0.99},
+                {"start_ms": 1369600, "end_ms": 1370800, "text": "切6两肥膘", "samples": 4, "confidence": 0.995},
+            ]},
+            1400000,
+            lambda _: [],
+        )
+        self.assertEqual([r["zh"] for r in fused], ["静置一夜", "第二日清晨", "2800文上回一麻袋才800多文", "切6两肥膘"])
+        # 4. Protect recurring OCR compounds (金蟾, 救娘) while flagging ASR-confirmed Bible typos (玄心石, 二稿子).
+        corpus = "金蟾只说一株\n镇泉金蟾\n救娘很要紧\n我只是想救娘\n泉心石\n二狗子"
+        self.assertTrue(_breaks_recurring_phrase("金蟾只说一株能逼出寒毒", "金蝉只说一株能逼出寒毒", corpus, ("泉心石",)))
+        self.assertTrue(_breaks_recurring_phrase("救娘很要紧", "舅娘很要紧", corpus, ("泉心石",)))
+        self.assertEqual(
+            find_bible_variant_hints("这是玄心石生出来的", ("泉心石",), corpus, ("这是全心石生出来的",)),
+            [("玄心石", "泉心石")],
+        )
+        self.assertTrue(is_valid_contextual_edit("这是玄心石生出来的", "这是泉心石生出来的", ("这是全心石生出来的",), ("泉心石",)))
+        self.assertEqual(
+            find_bible_variant_hints("我二稿子就不是要饭的命了", ("二狗子",), corpus, ("我二狗子就不是要饭的命了",)),
+            [("二稿子", "二狗子")],
+        )
+        self.assertTrue(is_valid_contextual_edit("我二稿子就不是要饭的命了", "我二狗子就不是要饭的命了", ("我二狗子就不是要饭的命了",), ("二狗子",)))
+        # 5. Classical Chinese measure units, scholar ranks, treatise particle, and mother vocative.
+        self.assertTrue(any("thạch" in n for n in _lexical_cues("一石一千文", "一石一千文")))
+        self.assertTrue(any("quan" in n for n in _lexical_cues("一贯换一两银", "一贯换一两银")))
+        self.assertTrue(any("gánh" in n for n in _lexical_cues("共二十四担", "三亩共二十四担")))
+        self.assertTrue(any("võ tú tài" in n for n in _lexical_cues("考武秀才", "考武秀才")))
+        self.assertTrue(any("Xét về thân thể con người" in n for n in _lexical_cues("夫人之一身", "夫人之一身")))
+        self.assertTrue(any("Xì!" in n for n in _lexical_cues("呸臭死了", "呸臭死了")))
+        mom_prompt = dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "娘，你放心", "gender": "female"}], 0, 0)
+        self.assertIn("second-person 你 as 'mẹ'", mom_prompt)
+
+    def test_fuse_drops_phantom_boundary_and_bridge_asr_echoes_while_keeping_real_call(self):
+        from subtitle_timeline import fuse
+
+        lines = [
+            {"start_ms": 700667, "end_ms": 702286, "zh": "家里的事自有你爹爹和兄长做主。"},
+            {"start_ms": 702286, "end_ms": 702667, "zh": "什"},
+            {"start_ms": 702700, "end_ms": 703900, "zh": "什么时候轮到你个女子说话了"},
+            {"start_ms": 704686, "end_ms": 706000, "zh": "女子话二狗子"},
+            {"start_ms": 706100, "end_ms": 707900, "zh": "二狗子从今以后"},
+            {"start_ms": 787678, "end_ms": 787918, "zh": "娘。"},
+            {"start_ms": 790000, "end_ms": 793800, "zh": "小满娘的胸口好像没有那么疼了"},
+        ]
+        cues = [
+            {"start_ms": 700667, "end_ms": 702333, "text": "自有你爹爹和兄长做主", "samples": 5, "confidence": 0.999},
+            {"start_ms": 702667, "end_ms": 704000, "text": "什么时候轮到你个女子说话了", "samples": 4, "confidence": 0.999},
+            {"start_ms": 706000, "end_ms": 708000, "text": "二狗子从今以后", "samples": 6, "confidence": 0.999},
+            {"start_ms": 790000, "end_ms": 794000, "text": "小满娘的胸口好像没有那么疼了", "samples": 8, "confidence": 0.999},
+        ]
+        fused = fuse(lines, {"kind": "ocr", "cues": cues}, 800000, lambda _: [])
+        self.assertEqual(
+            [r["zh"] for r in fused],
+            ["家里的事自有你爹爹和兄长做主。", "什么时候轮到你个女子说话了", "二狗子从今以后", "娘。", "小满娘的胸口好像没有那么疼了"],
+        )
+
+    def test_luudan_qa_multi_card_splits_midword_period_pops_and_character_reminders(self):
+        import numpy as np
+        from asr import SAMPLE_RATE, filter_non_speech_and_singing
+        from subtitle_timeline import fuse, transfer_punctuation
+        from translate import _lexical_cues, dialogue_prompt
+
+        # 1. Multi-card OCR split with 1-char ASR diff or mid-word split must drop merged ASR duplicate.
+        fused = fuse(
+            [
+                {"start_ms": 213486, "end_ms": 215806, "zh": "白天三个官兵就埋在那谁想吃第二遍？"},
+                {"start_ms": 407182, "end_ms": 408300, "zh": "离营地不出三天"},
+                {"start_ms": 568700, "end_ms": 569454, "zh": "放了他回去"},
+                {"start_ms": 569454, "end_ms": 571294, "zh": "带几千骑兵把我们剁碎喂狗"},
+            ],
+            {"kind": "ocr", "cues": [
+                {"start_ms": 213333, "end_ms": 215000, "text": "白天三个官兵就埋在那", "samples": 5, "confidence": 0.987},
+                {"start_ms": 215000, "end_ms": 216000, "text": "谁想试第二遍", "samples": 3, "confidence": 0.999},
+                {"start_ms": 407000, "end_ms": 407666, "text": "离了营地", "samples": 2, "confidence": 0.994},
+                {"start_ms": 407667, "end_ms": 408333, "text": "不出三天", "samples": 2, "confidence": 0.999},
+                {"start_ms": 568667, "end_ms": 570000, "text": "放了他回去带几千", "samples": 4, "confidence": 0.999},
+                {"start_ms": 570000, "end_ms": 571333, "text": "骑兵把我们剁碎喂狗", "samples": 4, "confidence": 0.995},
+            ]},
+            600000,
+            lambda _: [],
+        )
+        self.assertEqual(
+            [r["zh"] for r in fused],
+            ["白天三个官兵就埋在那", "谁想试第二遍", "离了营地", "不出三天", "放了他回去带几千", "骑兵把我们剁碎喂狗"],
+        )
+        # 2. Do not inject a mid-word period inside a single subtitle card (e.g. 扬。言).
+        self.assertEqual(
+            transfer_punctuation("狗官刚才扬言要屠营诛京观", ["狗官刚才扬。", "言要屠营诛京观"]),
+            "狗官刚才扬言要屠营诛京观",
+        )
+        # 3. Drop <=200ms 1-char unsubtitled ASR pops while keeping >=240ms genuine calls.
+        cleaned = filter_non_speech_and_singing(
+            [
+                {"start_ms": 33504, "end_ms": 33664, "zh": "这。"},
+                {"start_ms": 119006, "end_ms": 119086, "zh": "哼。"},
+                {"start_ms": 525342, "end_ms": 525422, "zh": "自"},
+                {"start_ms": 787678, "end_ms": 787918, "zh": "娘。"},
+            ],
+            np.zeros(SAMPLE_RATE * 2, dtype=np.float32),
+        )
+        self.assertEqual([r["zh"] for r in cleaned], ["娘。"])
+        # 4. Character name reminder prevents translating 石头 literally as "rock"; slang cues work.
+        bible = {"characters": [{"zh": "石头", "gender": "male"}, {"zh": "丫丫", "gender": "female"}], "glossary": []}
+        prompt = dialogue_prompt([{"start_ms": 0, "end_ms": 1200, "zh": "石头，截马腿。", "gender": "male"}], 0, 0, bible=bible)
+        self.assertIn("Character names in this line", prompt)
+        self.assertIn("石头", prompt)
+        self.assertTrue(any("ân công" in n for n in _lexical_cues("我不是恩公", "我不是恩公")))
+        self.assertTrue(any("đôi mắt" in n for n in _lexical_cues("招子擦亮", "招子擦亮")))
+        self.assertTrue(any("vũ khí" in n for n in _lexical_cues("带什么家伙", "官军带什么家伙")))
+
+    def test_luudan_30min_qa_multicard_single_frame_overlaps_and_refine_guards(self):
+        from refine import _has_visual_ocr_asr_hint, format_bible_for_prompt, is_valid_contextual_edit
+        from subtitle_timeline import fuse
+
+        # 1. Long merged ASR lines must be deduplicated against short/single-frame OCR cards with 0 overlaps,
+        #    cross-boundary ASR splits, fuzzy dialect names, homophone-numeral OCR overrides, and 1-char homophones.
+        lines = [
+            {"start_ms": 295838, "end_ms": 297038, "zh": "破铜罐里取这两钨"},
+            {"start_ms": 761790, "end_ms": 763630, "zh": "一连二排王福山"},
+            {"start_ms": 897278, "end_ms": 901998, "zh": "开荒一队二十名青壮就位推轮"},
+            {"start_ms": 903438, "end_ms": 905598, "zh": "都听。"},
+            {"start_ms": 952046, "end_ms": 953000, "zh": "全营已破千二百人。"},
+            {"start_ms": 986270, "end_ms": 988110, "zh": "前段余热顺道烘热后段冷坯"},
+            {"start_ms": 1366168, "end_ms": 1366888, "zh": "出枪七一"},
+            {"start_ms": 1495118, "end_ms": 1495598, "zh": "夫"},
+            {"start_ms": 1665758, "end_ms": 1667598, "zh": "发现附近的两个村子全被烧光"},
+            {"start_ms": 1667598, "end_ms": 1668158, "zh": "洗劫了。"},
+        ]
+        cues = [
+            {"start_ms": 296000, "end_ms": 297000, "text": "破铜罐里取微量钨", "samples": 3, "confidence": 0.998},
+            {"start_ms": 761667, "end_ms": 762666, "text": "连二排", "samples": 3, "confidence": 0.998},
+            {"start_ms": 762667, "end_ms": 763666, "text": "王虎山", "samples": 3, "confidence": 1.0},
+            {"start_ms": 897333, "end_ms": 898666, "text": "开荒一队20名青壮", "samples": 4, "confidence": 0.996},
+            {"start_ms": 899000, "end_ms": 899666, "text": "就位推轮", "samples": 2, "confidence": 1.0},
+            {"start_ms": 903333, "end_ms": 904333, "text": "走起", "samples": 3, "confidence": 1.0},
+            {"start_ms": 952000, "end_ms": 952333, "text": "全营已破", "samples": 1, "confidence": 0.998},
+            {"start_ms": 952333, "end_ms": 953000, "text": "千二百人", "samples": 2, "confidence": 1.0},
+            {"start_ms": 986333, "end_ms": 987000, "text": "前段余热", "samples": 2, "confidence": 0.998},
+            {"start_ms": 987000, "end_ms": 987333, "text": "顺道烘热", "samples": 1, "confidence": 0.996},
+            {"start_ms": 987333, "end_ms": 988000, "text": "后段冷坯", "samples": 2, "confidence": 1.0},
+            {"start_ms": 1366333, "end_ms": 1367000, "text": "出枪齐", "samples": 2, "confidence": 1.0},
+            {"start_ms": 1495000, "end_ms": 1495666, "text": "服", "samples": 2, "confidence": 1.0},
+            {"start_ms": 1665667, "end_ms": 1666666, "text": "发现附近的两个村子", "samples": 3, "confidence": 1.0},
+            {"start_ms": 1667000, "end_ms": 1668000, "text": "全被烧光洗劫了", "samples": 3, "confidence": 1.0},
+        ]
+        fused = fuse(lines, {"kind": "ocr", "cues": cues}, 1700000, lambda pending: [r["zh"] for r in pending])
+        self.assertEqual(
+            [r["zh"] for r in fused],
+            [
+                "破铜罐里取微量钨", "连二排", "王虎山",
+                "开荒一队20名青壮", "就位推轮", "走起",
+                "全营已破", "千二百人",
+                "前段余热", "顺道烘热", "后段冷坯",
+                "出枪齐", "服",
+                "发现附近的两个村子", "全被烧光洗劫了",
+            ],
+        )
+        self.assertTrue(all(fused[i]["end_ms"] <= fused[i + 1]["start_ms"] for i in range(len(fused) - 1)))
+
+        # 2. Refine guardrails must reject arbitrary non-homophone ASR swaps while keeping visual OCR fixes.
+        self.assertFalse(is_valid_contextual_edit("制完滚珠轴承后", "吃完滚珠轴承后", ("吃完滚珠轴承后",)))
+        self.assertFalse(is_valid_contextual_edit("走起", "都听", ("都听。",)))
+        self.assertFalse(is_valid_contextual_edit("出红砖了", "铺红砖了", ("铺红砖了",)))
+        self.assertFalse(is_valid_contextual_edit("营区一块都没有", "连取一块都没有", ("连取一块都没有",)))
+        self.assertFalse(is_valid_contextual_edit("不能再挤了", "不能再挤唉", ("不能再挤唉",)))
+        self.assertTrue(is_valid_contextual_edit("你要被理", "你要被埋", ("你要被埋",)))
+        self.assertTrue(is_valid_contextual_edit("与之相控", "与之相抗", ("与之相抗",)))
+        self.assertTrue(_has_visual_ocr_asr_hint("你要被理", "你要被埋"))
+        self.assertFalse(_has_visual_ocr_asr_hint("制完滚珠轴承后", "吃完滚珠轴承后"))
+        self.assertFalse(_has_visual_ocr_asr_hint("大汉三年无一粒赈粮", "大汉三年无一粒振粮"))
+
+        # 3. Film Bible prompt must sanitize literal English place-name calques into neutral category tags.
+        rendered = format_bible_for_prompt({
+            "glossary": [
+                {"zh": "黑石山", "meaning": "Black Stone Mountain"},
+                {"zh": "黑风寨", "meaning": "Black Wind Fort"},
+                {"zh": "滚珠", "meaning": "ball bearing"},
+            ]
+        })
+        self.assertNotIn("Black Stone Mountain", rendered)
+        self.assertNotIn("Black Wind Fort", rendered)
+        self.assertIn("黑石山 (mountain name)", rendered)
+        self.assertIn("黑风寨 (fortress name)", rendered)
+        self.assertIn("滚珠 (ball bearing)", rendered)
+
+    def test_universal_edge_fixes_pinyin_retry_spear_reply_shared_asr_and_bridge(self):
+        import io
+        from subtitle_timeline import fuse
+        from translate import (
+            _lexical_cues, build_clause_groups, detect_pinyin_leaks,
+            dialogue_prompt, translate_line,
+        )
+
+        # 1. Multi-card split with 1-char truncated ASR tail (刘四 + 换便服随行护卫 vs 刘四换便服随行护)
+        #    and abutting bridge ASR (周盘 + 照约定宝物全额结价 vs 周盘照约定) produce 0 duplicates & 0 overlaps.
+        fused = fuse(
+            [
+                {"start_ms": 522222, "end_ms": 523582, "zh": "刘四换便服随行护"},
+                {"start_ms": 704686, "end_ms": 706500, "zh": "女子话二狗子"},
+                {"start_ms": 1548940, "end_ms": 1549667, "zh": "周盘照约定"},
+                {"start_ms": 1549667, "end_ms": 1551000, "zh": "宝物全额结价"},
+            ],
+            {"kind": "ocr", "cues": [
+                {"start_ms": 522333, "end_ms": 522666, "text": "刘四", "samples": 1, "confidence": 1.0},
+                {"start_ms": 522667, "end_ms": 523666, "text": "换便服随行护卫", "samples": 3, "confidence": 0.999},
+                {"start_ms": 702667, "end_ms": 704000, "text": "什么时候轮到你个女子说话了", "samples": 4, "confidence": 0.999},
+                {"start_ms": 706000, "end_ms": 708000, "text": "二狗子从今以后", "samples": 6, "confidence": 0.999},
+                {"start_ms": 1549000, "end_ms": 1549333, "text": "周盘", "samples": 1, "confidence": 1.0},
+                {"start_ms": 1549667, "end_ms": 1551000, "text": "照约定宝物全额结价", "samples": 4, "confidence": 1.0},
+            ]},
+            1600000,
+            lambda pending: [r["zh"] for r in pending],
+        )
+        self.assertEqual(
+            [r["zh"] for r in fused],
+            ["刘四", "换便服随行护卫", "什么时候轮到你个女子说话了", "二狗子从今以后", "周盘", "照约定宝物全额结价"],
+        )
+        self.assertTrue(all(fused[i]["end_ms"] <= fused[i + 1]["start_ms"] for i in range(len(fused) - 1)))
+
+        # 2. Shared single-breath ASR chains consecutive OCR cards into one clause group.
+        shared_asr = ["出的价钱足够贵地在城里换回三倍粗粮。"]
+        trade_lines = [
+            {"start_ms": 1121000, "end_ms": 1121666, "zh": "我出的价钱", "gender": "male", "subtitle_asr": shared_asr},
+            {"start_ms": 1121667, "end_ms": 1122666, "zh": "足够贵地在城里", "gender": "male", "subtitle_asr": shared_asr},
+            {"start_ms": 1122667, "end_ms": 1123666, "zh": "换回3倍粗粮。", "gender": "male", "subtitle_asr": shared_asr},
+        ]
+        self.assertEqual(build_clause_groups(trade_lines), [[0, 1, 2]])
+
+        # 3. Historical spear cue fires for spear drills/compounds, never for firearms (火枪).
+        self.assertTrue(any("spear/lance" in n for n in _lexical_cues("出枪齐", "长矛刺杀 角度30 出枪齐 再刺")))
+        self.assertTrue(any("spear/lance" in n for n in _lexical_cues("枪头歪了三寸", "左翼第三排 枪头歪了三寸")))
+        self.assertFalse(any("spear/lance" in n for n in _lexical_cues("火枪队准备", "火枪队准备 开火")))
+
+        # 4. Short declarative reply after a question gets explicit anti-echo guidance.
+        reply_lines = [
+            {"start_ms": 1491667, "end_ms": 1492333, "zh": "服不服？", "gender": "male"},
+            {"start_ms": 1495000, "end_ms": 1495666, "zh": "服", "gender": "male"},
+        ]
+        reply_prompt = dialogue_prompt(reply_lines, 1, 0)
+        self.assertIn("direct declarative REPLY/ANSWER", reply_prompt)
+        self.assertNotIn("direct declarative REPLY/ANSWER", dialogue_prompt(reply_lines, 0, 0))
+
+        # 5. Universal Pinyin leak detection ignores valid Vietnamese/scientific terms and triggers retry.
+        self.assertEqual(detect_pinyin_leaks("原蓟镇边军少官", "Quân biên giới Jizhen."), [("Jizhen", "蓟镇")])
+        self.assertEqual(detect_pinyin_leaks("丫丫别怕", "Yaya đừng sợ."), [("Yaya", "丫丫")])
+        self.assertEqual(detect_pinyin_leaks("重制成钨碳合金", "Hợp kim wolfram-carbon."), [])
+        self.assertEqual(detect_pinyin_leaks("原蓟镇边军少官", "Quân biên giới Kế Trấn."), [])
+
+        responses = iter([
+            {"choices": [{"message": {"content": "Nguyên là sĩ quan quân biên giới Jizhen."}, "finish_reason": "stop"}]},
+            {"choices": [{"message": {"content": "Nguyên là sĩ quan biên quân Kế Trấn."}, "finish_reason": "stop"}]},
+        ])
+        seen_prompts = []
+
+        def fake_open(req, timeout=90):
+            seen_prompts.append(json.loads(req.data.decode("utf-8"))["messages"][0]["content"])
+            return io.StringIO(json.dumps(next(responses)))
+
+        opener = SimpleNamespace(open=fake_open)
+        row = translate_line(opener, "http://localhost", [{"start_ms": 0, "end_ms": 1500, "zh": "原蓟镇边军少官", "gender": "male"}], 0)
+        self.assertEqual(row["vi"], "Nguyên là sĩ quan biên quân Kế Trấn.")
+        self.assertEqual(len(seen_prompts), 2)
+        self.assertIn("'Jizhen' for 蓟镇", seen_prompts[1])
+
 
 if __name__ == "__main__":
     unittest.main()
