@@ -280,8 +280,10 @@ def transfer_punctuation(caption, asr_texts):
             # Never split inside an Arabic numeral run (e.g. 2800 -> 28，00).
             if caption[idx].isdigit() and idx + 1 < len(caption) and caption[idx + 1].isdigit():
                 continue
-            # Avoid trailing comma or splitting common 2-char Chinese particles/pronouns (这么/那么/什么/怎么)
+            # Avoid trailing comma, 1-char tail split (e.g. 全部处，斩), or splitting common 2-char Chinese particles/pronouns
             if idx == len(caption) - 1 and p in "，,、；;：:":
+                continue
+            if p in "，," and idx == len(caption) - 2 and len(caption) >= 4:
                 continue
             if p in "，," and idx + 1 < len(caption) and caption[idx:idx + 2] in ("这么", "那么", "什么", "怎么", "这个", "那个", "不是", "可以", "因为", "所以", "如果"):
                 continue
@@ -498,13 +500,28 @@ def fuse(lines, evidence, audio_ms, retry):
         if _duplicates(row, accepted[max(0, pos - 4):pos + 5]):
             continue
         fragment = compact(row["zh"]).replace("哪儿", "哪")
+        left = accepted[pos - 1] if pos > 0 else None
+        right = accepted[pos] if pos < len(accepted) else None
+        left_txt = compact(left["zh"]).replace("哪儿", "哪") if left else ""
+        right_txt = compact(right["zh"]).replace("哪儿", "哪") if right else ""
+        # Drop abutting early-audio prefix or late-audio suffix duplicates
+        # (e.g. ASR '跪过当今龙兴圣皇帝' ending right as OCR card '跪过当今龙兴圣皇帝你配吗' begins).
+        if len(fragment) >= 3:
+            if (right and len(fragment) < len(right_txt)
+                    and row["start_ms"] <= right["start_ms"] + 250
+                    and row["end_ms"] <= right["end_ms"] + 250
+                    and right["start_ms"] - row["end_ms"] <= 400
+                    and right_txt.startswith(fragment)):
+                continue
+            if (left and len(fragment) < len(left_txt)
+                    and row["start_ms"] >= left["start_ms"] - 250
+                    and row["end_ms"] >= left["end_ms"] - 250
+                    and row["start_ms"] - left["end_ms"] <= 400
+                    and left_txt.endswith(fragment)):
+                continue
         # Drop phantom ASR boundary head/tail leaks (e.g. 什 before 什么时候, 喂 before 喂头猪, 吃多少 after 偷吃了多少)
         # and inter-cue bridge echoes spanning tail(left)+head(right) (e.g. 女子话二狗子 between 女子说话了 and 二狗子从今以后).
         if 0 < len(fragment) <= 8:
-            left = accepted[pos - 1] if pos > 0 else None
-            right = accepted[pos] if pos < len(accepted) else None
-            left_txt = compact(left["zh"]).replace("哪儿", "哪") if left else ""
-            right_txt = compact(right["zh"]).replace("哪儿", "哪") if right else ""
             if len(fragment) <= 3:
                 if (left and left["end_ms"] - 250 <= row["start_ms"] <= left["end_ms"] + 600
                         and _is_subseq(fragment, left_txt[-(len(fragment) + 3):])):

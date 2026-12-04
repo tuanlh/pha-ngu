@@ -1112,6 +1112,214 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(len(seen_prompts), 2)
         self.assertIn("'Jizhen' for 蓟镇", seen_prompts[1])
 
+    def test_full_film_ocr_cluster_dedup_dominant_bible_variants_and_single_syllable_pinyin(self):
+        import numpy as np
+        from refine import find_bible_variant_hints
+        from subtitles import dedupe_double_subtitle_lines, select_subtitle_boxes
+        from translate import detect_pinyin_leaks, dialogue_prompt
+
+        def make_box(cy_f, cx_f, bh, bw, w=1080, h=1920):
+            cx, cy = cx_f * w, cy_f * h
+            pts = np.array([
+                [cx - bw / 2, cy - bh / 2],
+                [cx + bw / 2, cy - bh / 2],
+                [cx + bw / 2, cy + bh / 2],
+                [cx - bw / 2, cy + bh / 2],
+            ], dtype=np.float32)
+            return (cy, cx, bh, bw, pts)
+
+        # 1. Drop far-left/far-right opposite props (康 + 褂), blueprint label, ledger label, and vertical signboard.
+        selected = select_subtitle_boxes([
+            make_box(0.639, 0.497, 90, 778),
+            make_box(0.693, 0.500, 100, 300),
+            make_box(0.936, 0.118, 162, 142),  # far-left prop
+            make_box(0.952, 0.851, 168, 130),  # far-right prop on same row
+            make_box(0.812, 0.557, 160, 88),   # vertical signboard (bh > bw * 1.35)
+        ], 1080, 1920)
+        self.assertEqual(len(selected), 2)
+        self.assertEqual(sum(len(line) for line in selected), 2)
+
+        # 2. Deduplicate double-burned subtitles while keeping normal 2-line wrapped subtitles intact.
+        self.assertEqual(
+            dedupe_double_subtitle_lines([("今日就找人补", 0.996, 86.0), ("今日就找人补", 0.999, 80.0)]),
+            [("今日就找人补", 0.996, 86.0)],
+        )
+        self.assertEqual(
+            dedupe_double_subtitle_lines([
+                ("只要让铁钩够到玄", 0.997, 80.0),
+                ("心石就行", 1.0, 80.0),
+                ("只要让铁钩够到泉心石就行", 0.993, 72.0),
+            ]),
+            [("只要让铁钩够到玄", 0.997, 80.0), ("心石就行", 1.0, 80.0)],
+        )
+        wrapped = [("这些东西是不是你", 1.0, 90.0), ("搞的鬼", 0.999, 100.0)]
+        self.assertEqual(dedupe_double_subtitle_lines(wrapped), wrapped)
+
+        # 3. Dominant canonical Bible terms (>=2x count) flag repeated typos (北林口->北岭口) and 2-char suffix homophones (金蝉->金蟾).
+        corpus = "\n".join(["北岭口"] * 6 + ["北林口"] * 2 + ["镇泉金蟾"] * 4 + ["金蟾"] * 8 + ["金蝉"] * 2)
+        self.assertEqual(find_bible_variant_hints("北林口果然封了", ("北岭口",), corpus), [("北林口", "北岭口")])
+        self.assertEqual(find_bible_variant_hints("小满金蝉要把泉心石给周家", ("镇泉金蟾",), corpus), [("金蝉", "金蟾")])
+
+        # 4. Catch 1-syllable Pinyin leaks (A Shun, Zhou, Feng) and ensure prompt has NO cross-film example names.
+        self.assertEqual(detect_pinyin_leaks("阿顺去河湾村", "A Shun đi làng Hà Loan."), [("Shun", "阿顺")])
+        self.assertEqual(detect_pinyin_leaks("周老爷来了", "Ông Zhou đến rồi."), [("Zhou", "周")])
+        self.assertEqual(detect_pinyin_leaks("阿顺去河湾村", "A Thuận đi làng Hà Loan."), [])
+        prompt = dialogue_prompt([{"start_ms": 0, "end_ms": 1200, "zh": "小满吃饭了", "gender": "female"}], 0, 0)
+        self.assertNotIn("Nha Nha", prompt)
+        self.assertNotIn("Thạch Đầu", prompt)
+        self.assertIn("Strictly preserve every Chinese negation", prompt)
+
+        # 5. Long-prompt immediate-EOS recovery falls back to compact scene-only prompt (dropping heavy Bible).
+        import io
+        from translate import translate_line
+        seen = []
+        replies = iter([
+            {"choices": [{"message": {"content": ""}, "finish_reason": "stop"}]},
+            {"choices": [{"message": {"content": ""}, "finish_reason": "stop"}]},
+            {"choices": [{"message": {"content": "Đợi sáng mai ngọc ngưng tụ lại"}, "finish_reason": "stop"}]},
+        ])
+
+        def fake_eos_open(req, timeout=90):
+            seen.append(json.loads(req.data.decode("utf-8"))["messages"][0]["content"])
+            return io.StringIO(json.dumps(next(replies)))
+
+        big_bible = {"summary": "HUGE_BIBLE_MARKER", "characters": [], "glossary": []}
+        recovered = translate_line(
+            SimpleNamespace(open=fake_eos_open), "http://localhost",
+            [{"start_ms": 0, "end_ms": 1500, "zh": "等明早全珠凝出来", "gender": "male"}],
+            0, bible=big_bible,
+        )
+        self.assertEqual(recovered["vi"], "Đợi sáng mai ngọc ngưng tụ lại")
+        self.assertIn("HUGE_BIBLE_MARKER", seen[0])
+        self.assertNotIn("HUGE_BIBLE_MARKER", seen[2])
+
+    def test_xianxia_glossary_pinyin_sanitization_compound_surnames_and_abutting_prefix(self):
+        from refine import format_bible_for_prompt
+        from subtitle_timeline import fuse, transfer_punctuation
+        from translate import _lexical_cues, dialogue_prompt
+
+        # 1. Sanitize Pinyin-leaking glossary notes (dantian sea, Qingzhou, Anchang County, yuan婴 cultivator).
+        rendered = format_bible_for_prompt({
+            "glossary": [
+                {"zh": "丹田之海", "meaning": "dantian sea"},
+                {"zh": "青州", "meaning": "Qingzhou"},
+                {"zh": "安昌县", "meaning": "Anchang County"},
+                {"zh": "元婴强者", "meaning": "yuan婴 cultivator"},
+                {"zh": "飞剑", "meaning": "flying sword"},
+            ]
+        })
+        self.assertNotIn("dantian", rendered.lower())
+        self.assertNotIn("Qingzhou", rendered)
+        self.assertNotIn("Anchang", rendered)
+        self.assertNotIn("yuan婴", rendered)
+        self.assertIn("青州 (prefecture name)", rendered)
+        self.assertIn("安昌县 (county name)", rendered)
+        self.assertIn("飞剑 (flying sword)", rendered)
+
+        # 2. Drop abutting early-audio prefix duplicate (跪过当今龙兴圣皇帝 before 跪过当今龙兴圣皇帝你配吗)
+        #    and avoid 1-char tail comma split (全部处，斩).
+        fused = fuse(
+            [
+                {"start_ms": 263666, "end_ms": 264333, "zh": "跪过当今龙兴圣皇帝"},
+                {"start_ms": 264333, "end_ms": 267333, "zh": "跪过当今龙兴圣皇帝你配吗"},
+            ],
+            {"kind": "ocr", "cues": [
+                {"start_ms": 264333, "end_ms": 267333, "text": "跪过当今龙兴圣皇帝你配吗", "samples": 9, "confidence": 1.0},
+            ]},
+            280000,
+            lambda _: [],
+        )
+        self.assertEqual([r["zh"] for r in fused], ["跪过当今龙兴圣皇帝你配吗"])
+        self.assertEqual(transfer_punctuation("我一定把你们这些蠢货全部处斩", ["我一定把你们这些蠢货全部处", "斩。"]), "我一定把你们这些蠢货全部处斩。")
+
+        # 3. Compound surnames (司马->Tư Mã, 姬->Cơ) and universal xianxia terminology (筑基->Trúc Cơ, 丹田->Đan Điền).
+        p1 = dialogue_prompt([{"start_ms": 0, "end_ms": 1500, "zh": "司马义和姬仓都是筑基后期", "gender": "male"}], 0, 0)
+        self.assertIn("司马 → Tư Mã", p1)
+        self.assertIn("姬 → Cơ", p1)
+        self.assertIn("筑基 → Trúc Cơ", p1)
+        self.assertTrue(any("Đan Điền" in n for n in _lexical_cues("可丹田之海只增加半寸", "可丹田之海只增加半寸")))
+        self.assertTrue(any("đại nhân" in n for n in _lexical_cues("两位大人长得一模一样", "两位大人长得一模一样")))
+
+    def test_character_promotion_sino_vietnamese_resolution_and_object_guard(self):
+        from refine import (
+            extract_diminutive_nicknames, is_named_character_candidate,
+            is_valid_character_vi_name, promote_person_glossary_entries,
+        )
+        from translate import _is_literal_object_use, dialogue_prompt, resolve_bible_character_names
+
+        # 1. Promote person/nickname glossary entries (e.g. 蛛儿: spider girl) to characters without touching artifacts/realms.
+        raw_bible = {
+            "summary": "Plot",
+            "characters": [{"zh": "大姐", "vi": "", "gender": "female", "role": "sister"}],
+            "glossary": [
+                {"zh": "蛛儿", "vi": "", "meaning": "spider girl"},
+                {"zh": "元婴强者", "vi": "", "meaning": "cultivator"},
+                {"zh": "飞剑", "vi": "", "meaning": "flying sword"},
+            ],
+        }
+        promoted = promote_person_glossary_entries(raw_bible)
+        self.assertIn("蛛儿", [c["zh"] for c in promoted["characters"]])
+        self.assertNotIn("蛛儿", [g["zh"] for g in promoted["glossary"]])
+        self.assertIn("飞剑", [g["zh"] for g in promoted["glossary"]])
+
+        # 2. Deterministically detect recurring vocative X儿 nicknames missed by Pass 1, ignoring erhua nouns.
+        lines = [
+            {"zh": "莲儿"},
+            {"zh": "莲儿，快跟我走"},
+            {"zh": "这里有一点儿水"},
+            {"zh": "那边有一朵花儿"},
+            {"zh": "你去哪儿了"},
+        ]
+        extracted = extract_diminutive_nicknames(lines, {"summary": "", "characters": [], "glossary": []})
+        self.assertEqual([c["zh"] for c in extracted["characters"]], ["莲儿"])
+
+        # 3. Candidate filter skips generic roles, kinship, factions, and descriptive nicknames.
+        self.assertTrue(is_named_character_candidate("蛛儿"))
+        self.assertTrue(is_named_character_candidate("鼠参军"))
+        self.assertTrue(is_named_character_candidate("彩衣娘娘"))
+        self.assertTrue(is_named_character_candidate("司马义"))
+        self.assertFalse(is_named_character_candidate("大姐"))
+        self.assertFalse(is_named_character_candidate("兄长"))
+        self.assertFalse(is_named_character_candidate("镇国军"))
+        self.assertFalse(is_named_character_candidate("陈胖子"))
+        self.assertFalse(is_named_character_candidate("大鹅"))
+
+        # 4. Validate 1-for-1 Sino-Vietnamese character names: accept proper Hán-Việt, reject literal nouns / Pinyin / English / syllable mismatch.
+        self.assertTrue(is_valid_character_vi_name("蛛儿", "Chu Nhi"))
+        self.assertTrue(is_valid_character_vi_name("丫丫", "Nha Nha"))
+        self.assertTrue(is_valid_character_vi_name("石头", "Thạch Đầu"))
+        self.assertTrue(is_valid_character_vi_name("鼠参军", "Thử Tham Quân"))
+        self.assertTrue(is_valid_character_vi_name("彩衣娘娘", "Thái Y Nương Nương"))
+        self.assertFalse(is_valid_character_vi_name("蛛儿", "Con nhện"))
+        self.assertFalse(is_valid_character_vi_name("蛛儿", "Zhuer"))
+        self.assertFalse(is_valid_character_vi_name("蛛儿", "spider girl"))
+        self.assertFalse(is_valid_character_vi_name("石头", "Hòn đá"))
+        self.assertFalse(is_valid_character_vi_name("丫丫", "Yaya"))
+        self.assertFalse(is_valid_character_vi_name("阿顺", "A Shun"))
+        self.assertFalse(is_valid_character_vi_name("彩衣娘娘", "Bà Nữ Thần Áo Màu"))
+        self.assertFalse(is_valid_character_vi_name("熊将军", "Tướng Quyền"))
+
+        # 5. resolve_bible_character_names (Hy-MT2) resolves named characters, skips generics, and caches.
+        with TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "translation.json.names.json"
+            with patch("translate._resolve_single_character_name", side_effect=lambda o, e, z: {"蛛儿": "Chu Nhi"}.get(z, "")) as mocked:
+                resolved = resolve_bible_character_names(None, None, promoted, cache_path=cache_path)
+                self.assertEqual(mocked.call_count, 1)
+                resolved_cached = resolve_bible_character_names(None, None, promoted, cache_path=cache_path)
+                self.assertEqual(mocked.call_count, 1)  # served from cache
+        by_zh = {c["zh"]: c["vi"] for c in resolved["characters"]}
+        self.assertEqual(by_zh["蛛儿"], "Chu Nhi")
+        self.assertEqual(by_zh["大姐"], "")  # generic kinship skipped
+        self.assertEqual(resolved, resolved_cached)
+
+        # 6. Classifier guard prevents forcing 石头->Thạch Đầu on literal stone phrases while keeping person uses.
+        self.assertTrue(_is_literal_object_use("石头", "每人往罐里扔一块石头"))
+        self.assertFalse(_is_literal_object_use("石头", "石头，截马腿"))
+        stone_bible = {"characters": [{"zh": "石头", "vi": "Thạch Đầu", "gender": "male"}], "glossary": []}
+        self.assertNotIn("石头 → Thạch Đầu", dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "每人往罐里扔一块石头"}], 0, 0, bible=stone_bible))
+        self.assertIn("石头 → Thạch Đầu", dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "石头，截马腿"}], 0, 0, bible=stone_bible))
+        self.assertIn("蛛儿 → Chu Nhi", dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "蛛儿，我对你的心始终如一"}], 0, 0, bible=resolved))
+
 
 if __name__ == "__main__":
     unittest.main()

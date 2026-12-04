@@ -27,7 +27,7 @@ REPAIR_BLOCK_LINES = 35
 REPAIR_CONTEXT_LINES = 4
 SCENE_GAP_MS = 5000
 SCENE_BLOCK_MAX = 28
-REFINE_VERSION = "refine-v10"
+REFINE_VERSION = "refine-v14"
 
 # Visually confusable Han characters that OCR engines occasionally misread (never arbitrary speech words).
 VISUAL_OCR_GROUPS = (
@@ -52,7 +52,7 @@ PLACE_SUFFIX_LABELS = {
     "湖": "lake name", "湾": "bay name", "崖": "cliff name",
     "关": "pass name", "坡": "slope name", "口": "pass name",
 }
-TITLE_CASE_CALQUE_RE = re.compile(r"^(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)$")
+TITLE_CASE_CALQUE_RE = re.compile(r"^(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)$")
 
 
 def _is_visual_ocr_pair(a, b):
@@ -90,13 +90,38 @@ def _has_visual_ocr_asr_hint(text, asr_joined):
     return False
 
 
+def _meaning_contains_pinyin(zh, meaning):
+    han_chars = [ch for ch in zh if HAN_CHAR.fullmatch(ch)]
+    if len(han_chars) < 2 or not meaning:
+        return False
+    try:
+        from pypinyin import lazy_pinyin
+        syls = [s.lower() for s in lazy_pinyin("".join(han_chars))]
+    except Exception:
+        return False
+    if len(syls) != len(han_chars):
+        return False
+    collapsed = re.sub(r"[^a-z]+", "", meaning.lower())
+    for span in (2, 3):
+        for i in range(0, len(syls) - span + 1):
+            tok = "".join(syls[i:i + span])
+            if len(tok) >= 4 and tok in collapsed:
+                return True
+    return False
+
+
 def _sanitize_glossary_meaning(zh, meaning):
-    """Replace literal Title-Case English place calques (e.g. 'Black Stone Mountain') with neutral tags."""
+    """Replace literal English place calques or Pinyin-leaking glossary notes (e.g. 'Black Stone Mountain',
+    'Qingzhou', 'Anchang County', 'dantian sea', 'yuan婴 cultivator') so Pass 1 never seeds Pinyin into MT."""
     if not zh or not meaning:
         return meaning
-    if len(zh) >= 2 and zh[-1] in PLACE_SUFFIX_LABELS and TITLE_CASE_CALQUE_RE.match(meaning.strip()):
-        return PLACE_SUFFIX_LABELS[zh[-1]]
-    return meaning
+    cleaned = meaning.strip()
+    if len(zh) >= 2 and zh[-1] in PLACE_SUFFIX_LABELS:
+        if TITLE_CASE_CALQUE_RE.match(cleaned) or _meaning_contains_pinyin(zh, cleaned):
+            return PLACE_SUFFIX_LABELS[zh[-1]]
+    if HAN_CHAR.search(cleaned) or _meaning_contains_pinyin(zh, cleaned):
+        return ""
+    return cleaned
 
 # Changes to numbers, units, negations and person references require stronger evidence.
 PROTECTED_HAN = frozenset("零〇一二三四五六七八九十百千万亿两半斤钱不没无未非勿莫别你我他她它您")
@@ -618,6 +643,176 @@ def _bible_for_repair(bible, lines):
     return filtered
 
 
+GENERIC_ROLE_ONLY = frozenset({
+    "先生", "老爷", "老太爷", "东家", "掌柜", "老掌柜", "县令", "县太爷", "县尊",
+    "大姐", "二姐", "三姐", "四姐", "大哥", "二哥", "三哥", "四哥", "小弟", "小妹",
+    "兄长", "兄弟", "师兄", "师姐", "师弟", "师妹", "师父", "师傅",
+    "娘", "爹", "母亲", "父亲", "妈", "爸", "婶娘", "婶婶", "大伯", "叔", "伯",
+    "将军", "参军", "队长", "总旗", "千户", "百户", "郎中", "大夫", "大人", "殿下",
+    "皇上", "陛下", "皇子", "皇帝", "太子", "王爷", "太监", "衙役", "官兵",
+    "大鹅", "小鹅", "老头", "老太", "村长", "族长", "宗主", "掌门", "长老",
+    "夫人", "小姐", "公子", "娘娘", "大侠", "前辈", "晚辈", "恩公", "小兄弟", "大哥哥",
+    "何方妖孽", "镇泉金蟾", "金蟾",
+})
+PERSON_GLOSSARY_ROLE_RE = re.compile(
+    r"\b(?:girl|boy|woman|man|lady|sister|brother|general|officer|leader|nickname|character|person|spirit|demon|fairy|master|disciple|doctor|servant|guard)\b",
+    re.IGNORECASE,
+)
+NON_CHARACTER_SUFFIXES = (
+    "一族", "家族", "强者", "修士", "邪修", "边军", "土匪", "百姓", "军民",
+    "护卫队", "商队", "军队", "兵团", "卫队", "国军", "大军",
+    "殿下", "大人", "老爷", "先生", "县令",
+    "之海", "丹", "草", "石", "剑", "符", "丸", "田", "炉", "茧", "丝", "谷", "米",
+)
+LITERAL_VI_PREFIXES = ("con ", "hòn ", "cục ", "viên ", "cái ", "chiếc ", "người ", "cô ", "chú ", "ông ", "bà ", "kẻ ", "thằng ", "đứa ")
+ENGLISH_NAME_WORDS = frozenset({
+    "spider", "bear", "rat", "mouse", "fox", "wolf", "tiger", "dragon", "snake", "bird",
+    "lady", "girl", "boy", "man", "woman", "stone", "rock", "black", "white", "red",
+    "rainbow", "robe", "general", "officer", "master", "demon", "spirit", "king", "queen",
+    "prince", "princess", "lord", "sister", "brother", "uncle", "aunt", "doctor",
+})
+NON_VI_PINYIN_SYL_RE = re.compile(r"^(?:sh|zh|[fjwz])|[fjwz]")
+ER_NON_NICKNAME_PREFIX = frozenset(
+    "这那哪点会事话玩头边门劲份味样气声影活词曲歌信本伴"
+    "人女孩男婴孤胎徒干亲义养宠娇傻乖小老大儿"
+    "一二三四五六七八九十几半整满空早晚今明昨前后左右上下里外中间旁底顶角缝洞块条根张件个双对片串"
+    "花鸟鱼马牛羊猪鸡鸭鹅水火风雨土泥沙灰烟灯光字画衣鞋帽裤裙碗盘瓶盒袋船车手脚眼嘴心耳鼻牙发皮肉骨血泪汤茶酒饭菜"
+)
+ER_PRECEDED_OBJECT_RE = re.compile(r"[一二两三四五六七八九十几这那哪每各某半满整个只条棵朵张块片串点些什么]$")
+ER_VOCATIVE_FOLLOW = tuple("，,！!？?。我你您咱别快慢来去走听看说问帮救挡护躲跑逃等醒睡吃喝拿给大二三四五小哥姐弟妹娘爹妈爸师叔伯婶姑姨")
+
+
+def promote_person_glossary_entries(bible):
+    """Move misclassified person/nickname entries (e.g. '蛛儿 (spider girl)') from glossary to characters."""
+    if not bible:
+        return bible
+    chars = list(bible.get("characters") or [])
+    seen_chars = {str(c.get("zh", "")).strip() for c in chars if isinstance(c, dict)}
+    kept_glossary = []
+    for item in bible.get("glossary") or []:
+        if not isinstance(item, dict):
+            continue
+        zh = str(item.get("zh", "")).strip()
+        meaning = str(item.get("meaning") or item.get("note") or "").strip()
+        is_person_like = (
+            2 <= len(zh) <= 4
+            and zh not in GENERIC_ROLE_ONLY
+            and not zh.endswith(NON_CHARACTER_SUFFIXES)
+            and bool(PERSON_GLOSSARY_ROLE_RE.search(meaning))
+            and not any(w in meaning.lower() for w in ("stage", "cultivation", "kingdom", "country", "village", "county", "prefecture", "pill", "herb", "artifact", "weapon"))
+        )
+        if is_person_like:
+            if zh not in seen_chars:
+                gender = "female" if any(w in meaning.lower() for w in ("girl", "woman", "lady", "sister", "mother", "aunt", "fairy")) else "male"
+                chars.append({"zh": zh, "vi": str(item.get("vi", "")).strip(), "gender": gender, "role": meaning})
+                seen_chars.add(zh)
+            continue
+        kept_glossary.append(item)
+    return {**bible, "characters": chars, "glossary": kept_glossary}
+
+
+def extract_diminutive_nicknames(lines, bible):
+    """Deterministically detect recurring vocative 2-char Chinese nicknames ending in 儿 missed by Pass 1."""
+    if not bible or not lines:
+        return bible
+    counts = {}
+    standalone = {}
+    initial_voc = {}
+    non_object_hits = {}
+    for row in lines:
+        zh = effective_zh(row).strip()
+        if not zh:
+            continue
+        compact_zh = "".join(ch for ch in zh if HAN_CHAR.fullmatch(ch))
+        if len(compact_zh) == 2 and compact_zh.endswith("儿") and compact_zh[0] not in ER_NON_NICKNAME_PREFIX:
+            standalone[compact_zh] = standalone.get(compact_zh, 0) + 1
+        for m in re.finditer(r"([\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF])儿", zh):
+            cand = m.group(0)
+            if cand[0] in ER_NON_NICKNAME_PREFIX:
+                continue
+            counts[cand] = counts.get(cand, 0) + 1
+            if not ER_PRECEDED_OBJECT_RE.search(zh[:m.start()]):
+                non_object_hits[cand] = non_object_hits.get(cand, 0) + 1
+            if m.start() == 0:
+                after = zh[m.end():]
+                if not after or after.startswith(ER_VOCATIVE_FOLLOW):
+                    initial_voc[cand] = initial_voc.get(cand, 0) + 1
+    chars = list(bible.get("characters") or [])
+    seen_chars = {str(c.get("zh", "")).strip() for c in chars if isinstance(c, dict)}
+    added = set()
+    for cand, cnt in sorted(counts.items(), key=lambda kv: -kv[1]):
+        if cnt < 2 or non_object_hits.get(cand, 0) < 2:
+            continue
+        if standalone.get(cand, 0) >= 1 or initial_voc.get(cand, 0) >= 2:
+            if cand not in seen_chars:
+                chars.append({"zh": cand, "vi": "", "gender": "", "role": "diminutive nickname"})
+                seen_chars.add(cand)
+                added.add(cand)
+    if not added:
+        return bible
+    glossary = [g for g in (bible.get("glossary") or []) if not (isinstance(g, dict) and str(g.get("zh", "")).strip() in added)]
+    return {**bible, "characters": chars, "glossary": glossary}
+
+
+def is_named_character_candidate(zh):
+    if not zh or len(zh) < 2 or len(zh) > 4:
+        return False
+    if zh in GENERIC_ROLE_ONLY or zh in KINSHIP_TERMS:
+        return False
+    if zh.endswith((
+        "家", "族", "一族", "家族", "妖孽", "卫队", "国军", "大军", "护卫队", "商队", "军队", "兵团",
+        "帮", "派", "宗", "教", "门", "营", "卫",
+        "胖子", "瘦子", "矮子", "瞎子", "瘸子", "疯子", "傻子",
+        "先生", "老爷", "老太爷", "掌柜", "东家", "县令", "队长", "总旗",
+        "大姐", "二姐", "三姐", "大哥", "二哥", "三哥", "大伯", "大叔", "大婶", "大娘", "夫人",
+        "师兄", "师姐", "师父", "师傅",
+    )):
+        return False
+    return all(HAN_CHAR.fullmatch(ch) for ch in zh)
+
+
+def is_valid_character_vi_name(zh, vi):
+    """Validate that a resolved Vietnamese character name is 1-for-1 Sino-Vietnamese (no Han, Pinyin, English, or literal noun)."""
+    if not isinstance(vi, str):
+        return False
+    cleaned = " ".join(vi.strip().split())
+    if not cleaned or len(cleaned) > 32 or HAN_CHAR.search(cleaned):
+        return False
+    if not any(ch.isalpha() for ch in cleaned):
+        return False
+    low = cleaned.lower()
+    if any(low.startswith(prefix) for prefix in LITERAL_VI_PREFIXES):
+        return False
+    words = re.findall(r"[A-Za-zÀ-ỹ]+", cleaned)
+    if not words:
+        return False
+    if all(HAN_CHAR.fullmatch(ch) for ch in zh) and len(words) != len(zh):
+        return False
+    if any(w.lower() in ENGLISH_NAME_WORDS for w in words):
+        return False
+    try:
+        from pypinyin import lazy_pinyin
+        syls = [s.lower() for s in lazy_pinyin(zh)]
+    except Exception:
+        syls = []
+    if syls and len(syls) == len(zh):
+        concat_tokens = {
+            "".join(syls[i:i + span])
+            for span in (2, 3)
+            for i in range(0, len(syls) - span + 1)
+            if len("".join(syls[i:i + span])) >= 4
+        }
+        single_syls = set(syls)
+        for w in words:
+            if w.isascii():
+                wl = w.lower()
+                if wl in concat_tokens:
+                    return False
+                if wl in single_syls and NON_VI_PINYIN_SYL_RE.search(wl):
+                    return False
+    return True
+
+
 def _prune_unattested_bible(bible, lines):
     """Drop Bible entries whose Chinese form no longer appears after Pass 2 typo repairs."""
     if not bible or not lines:
@@ -633,26 +828,44 @@ def _prune_unattested_bible(bible, lines):
 
 
 def find_bible_variant_hints(text, canonical_terms, all_text, asr_snippets=()):
-    """Find >=3-char substrings in `text` that are near-homophones or ASR-confirmed 1-char variants of a canonical Bible term."""
+    """Find substrings in `text` that are near-homophones or ASR-confirmed variants of a dominant canonical Bible term."""
     hints = []
     seen = set()
     asr_joined = "".join(asr_snippets or ())
+    # Include 2-char suffixes of >=4-char canonical terms (e.g. 镇泉金蟾 -> 金蟾) for exact homophone repair.
+    expanded_terms = list(canonical_terms)
+    seen_t = set(expanded_terms)
     for term in canonical_terms:
+        if len(term) >= 4:
+            suffix = term[-2:]
+            if suffix not in seen_t and all_text.count(suffix) >= 4:
+                expanded_terms.append(suffix)
+                seen_t.add(suffix)
+    for term in expanded_terms:
         tlen = len(term)
-        if tlen < 3 or term in text:
+        if tlen < 2 or term in text:
+            continue
+        term_count = all_text.count(term)
+        if tlen == 2 and term_count < 4:
             continue
         asr_confirms_term = bool(asr_joined) and (
             term in asr_joined
-            or any(
+            or (tlen >= 3 and any(
                 is_near_homophone_phrase(asr_joined[k:k + tlen], term)
                 for k in range(max(0, len(asr_joined) - tlen + 1))
-            )
+            ))
         )
         for pos in range(0, len(text) - tlen + 1):
             sub = text[pos:pos + tlen]
             if (sub, term) in seen or sub == term:
                 continue
-            if all_text.count(sub) >= 2:
+            sub_count = all_text.count(sub)
+            if sub_count >= 2 and term_count < 2 * sub_count:
+                continue
+            if tlen == 2:
+                if is_valid_homophone_edit(sub, term) and term_count >= max(4, 2 * sub_count):
+                    seen.add((sub, term))
+                    hints.append((sub, term))
                 continue
             if is_near_homophone_phrase(sub, term) or (
                 asr_confirms_term
@@ -921,6 +1134,8 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
                 f"Đã rà lỗi đồng âm {end}/{len(lines)} câu ({fix_count} câu được chỉnh sửa).",
             )
         bible = _prune_unattested_bible(bible, refined)
+        bible = promote_person_glossary_entries(bible)
+        bible = extract_diminutive_nicknames(refined, bible)
 
     saved_key = cache_key if complete else None
     write_json(bible_path, {"key": saved_key, "bible": bible})

@@ -17,7 +17,9 @@ from urllib.error import URLError
 from urllib.request import Request, ProxyHandler, build_opener
 
 from common import Journal, MT_FILE, MT_MODEL, MT_REVISION, ROOT, bounded_env_int, progress, read_json, write_json
-from refine import format_bible_for_prompt, refine_transcript
+from refine import (
+    format_bible_for_prompt, is_named_character_candidate, is_valid_character_vi_name, refine_transcript,
+)
 from subtitle_evidence import apply_evidence, load_evidence
 from subtitle_timeline import compact
 
@@ -34,11 +36,25 @@ GLOSSARY = {
 }
 MOTHER_VOCATIVE = re.compile(r"^(?:娘亲|娘)(?=[，,！!？?。你我它他她水]|$)")
 SURNAME_MAP = {
+    "司马": "Tư Mã", "欧阳": "Âu Dương", "诸葛": "Gia Cát", "上官": "Thượng Quan",
+    "东方": "Đông Phương", "慕容": "Mộ Dung", "公孙": "Công Tôn", "皇甫": "Hoàng Phủ",
     "周": "Chu", "林": "Lâm", "陈": "Trần", "王": "Vương", "李": "Lý",
     "张": "Trương", "赵": "Triệu", "刘": "Lưu", "田": "Điền", "吴": "Ngô",
     "杨": "Dương", "黄": "Hoàng", "孙": "Tôn", "沈": "Thẩm", "许": "Hứa",
+    "姬": "Cơ", "邢": "Hình",
 }
 OBJECT_WORDS = ("石像", "石头", "东西", "金蟾", "金蝉", "葫芦", "铜像", "雕像", "老井")
+OBJECT_PREFIX_RE = re.compile(r"[一二两三四五六七八九十百千几这那每块颗根把条只头群堆搬扔砸捡踩踢打吃煮炒\d]$")
+
+
+def _is_literal_object_use(zh_term, source):
+    """Avoid forcing a 2-char character name (e.g. 石头->Thạch Đầu) when preceded by an object classifier/verb (一块石头)."""
+    if len(zh_term) != 2:
+        return False
+    pos = source.find(zh_term)
+    if pos <= 0:
+        return False
+    return bool(OBJECT_PREFIX_RE.search(source[:pos]))
 SCENE_GAP_MS = 5000
 GOURD = re.compile(r"\b(?:quả|trái) (?:bí|bầu)\b", re.IGNORECASE)
 CUES = {
@@ -254,10 +270,29 @@ def _lexical_cues(source, nearby_text):
             "CRITICAL: In this historical martial/spear context, 枪 means 'spear/lance' ('thương' / 'ngọn thương' / 'giáo'), "
             "NEVER a modern firearm ('súng' / 'bắn'). E.g. 出枪 = 'đâm thương / ra thương', 枪头 = 'mũi thương'."
         )
+    # Universal Chinese xianxia/cultivation & historical official terminology cues.
+    xianxia_terms = [
+        ("筑基", "筑基 → Trúc Cơ (cultivation realm, NEVER 'lập nền', 'Củng Cơ', 'luyện cơ', or 'luyện cấp chín')"),
+        ("炼气", "炼气 → Luyện Khí (cultivation realm)"),
+        ("练气", "练气 → Luyện Khí (cultivation realm)"),
+        ("金丹", "金丹 → Kim Đan (cultivation realm)"),
+        ("元婴", "元婴 → Nguyên Anh (cultivation realm)"),
+        ("化神", "化神 → Hóa Thần (cultivation realm)"),
+        ("丹田", "丹田 → Đan Điền (NEVER Pinyin 'Dantian')"),
+        ("邪修", "邪修 → tà tu (not 'tu sĩ xấu')"),
+        ("神识", "神识 → thần thức"),
+        ("渡劫", "渡劫 → độ kiếp"),
+        ("大人", "大人 → đại nhân (NEVER literal 'lớn nhân')"),
+        ("本王", "本王 → bản vương"),
+    ]
+    matched_xx = [desc for key, desc in xianxia_terms if key in source]
+    if matched_xx:
+        notes.append("Use standard Vietnamese Sino-Vietnamese/xianxia terminology: " + "; ".join(matched_xx) + ".")
     return notes
 
 
-ASCII_WORD_RE = re.compile(r"\b[A-Za-z]{4,}\b")
+ASCII_WORD_RE = re.compile(r"\b[A-Za-z]{3,}\b")
+NON_VIETNAMESE_PINYIN_RE = re.compile(r"^(?:sh|zh|[fjwz])|[fjwz]")
 PINYIN_SAFE_LOANWORDS = frozenset({
     "wolfram", "carbon", "cacbon", "video", "meter", "gram", "kilogram", "metro",
     "oxide", "ammonia", "acid", "kali", "natri", "canxi", "magie", "titan", "niken",
@@ -275,12 +310,15 @@ PINYIN_SAFE_LOANWORDS = frozenset({
 
 
 def detect_pinyin_leaks(source_zh, vi_text):
-    """Detect concatenated 2-3 syllable Mandarin Pinyin tokens leaked into Vietnamese output
-    (e.g. 'Jizhen' for 蓟镇, 'Yaya' for 丫丫, 'Xiaoman' for 小满, 'Liuxi' for 柳溪)."""
+    """Detect Mandarin Pinyin leaked into Vietnamese output:
+    1) Concatenated 2-3 syllable Pinyin tokens (e.g. 'Jizhen', 'Yaya', 'Xiaoman', 'Liuxi').
+    2) Capitalized 1-syllable Pinyin tokens impossible in Vietnamese orthography (f/j/w/z/sh-, e.g. 'Shun', 'Zhou', 'Feng')
+       or 'A <Pinyin>' matching '阿<char>' in source (e.g. 'A Shun' for 阿顺).
+    """
     if not source_zh or not vi_text:
         return []
     han_chars = [ch for ch in source_zh if HAN.fullmatch(ch)]
-    if len(han_chars) < 2:
+    if not han_chars:
         return []
     try:
         from pypinyin import lazy_pinyin
@@ -295,6 +333,14 @@ def detect_pinyin_leaks(source_zh, vi_text):
             token = "".join(syls[i:i + span]).lower()
             if token.isalpha() and len(token) >= 4 and token not in pinyin_to_zh:
                 pinyin_to_zh[token] = "".join(han_chars[i:i + span])
+    single_to_zh = {}
+    a_prefix_to_zh = {}
+    for i, (ch, syl) in enumerate(zip(han_chars, syls)):
+        low_s = syl.lower()
+        if low_s.isalpha() and len(low_s) >= 3 and low_s not in single_to_zh:
+            single_to_zh[low_s] = ch
+        if i > 0 and han_chars[i - 1] == "阿" and low_s.isalpha() and len(low_s) >= 3:
+            a_prefix_to_zh[low_s] = "阿" + ch
     leaks = []
     seen = set()
     for match in ASCII_WORD_RE.finditer(vi_text):
@@ -302,9 +348,19 @@ def detect_pinyin_leaks(source_zh, vi_text):
         low = word.lower()
         if low in PINYIN_SAFE_LOANWORDS or low in seen:
             continue
-        if low in pinyin_to_zh and (word[0].isupper() or len(word) >= 5):
+        if len(word) >= 4 and low in pinyin_to_zh and (word[0].isupper() or len(word) >= 5):
             seen.add(low)
             leaks.append((word, pinyin_to_zh[low]))
+            continue
+        if word[0].isupper():
+            before = vi_text[:match.start()]
+            if low in a_prefix_to_zh and re.search(r"(?:^|\s)A\s+$", before):
+                seen.add(low)
+                leaks.append((word, a_prefix_to_zh[low]))
+                continue
+            if low in single_to_zh and NON_VIETNAMESE_PINYIN_RE.search(low):
+                seen.add(low)
+                leaks.append((word, single_to_zh[low]))
     return leaks
 
 
@@ -348,12 +404,24 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
     later = " / ".join(tagged_line(row) for row in later_rows)
     nearby_text = " ".join(mandarin(row) for row in earlier_rows + [line] + later_rows)
     speaker = "female" if line.get("gender") == "female" else "male"
-    if bible and "柳溪村" in source:
-        bible = {**bible, "glossary": [
+    prompt_bible = bible
+    literal_obj_terms = []
+    if bible and bible.get("characters"):
+        kept_chars = []
+        for item in bible.get("characters", []) or []:
+            c_zh = str(item.get("zh", "")).strip()
+            if c_zh and c_zh in source and _is_literal_object_use(c_zh, source):
+                literal_obj_terms.append(c_zh)
+            else:
+                kept_chars.append(item)
+        if literal_obj_terms:
+            prompt_bible = {**bible, "characters": kept_chars}
+    if prompt_bible and "柳溪村" in source:
+        prompt_bible = {**prompt_bible, "glossary": [
             {"zh": "柳溪村", "vi": GLOSSARY["柳溪村"]} if term.get("zh") == "柳溪村" else term
-            for term in bible.get("glossary", [])
+            for term in prompt_bible.get("glossary", [])
         ]}
-    bible_block = format_bible_for_prompt(bible) if bible else ""
+    bible_block = format_bible_for_prompt(prompt_bible) if prompt_bible else ""
     discourse = line.get("discourse") or {}
     self_pro = discourse.get("s", "")
     other_pro = discourse.get("o", "")
@@ -364,9 +432,10 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
         "Resolve who speaks to whom for this single turn. A neighboring turn may have another speaker or addressee even if both sound female or both sound male. Do not assume the narrator is speaking to a family member. "
         "Use idiomatic, concise spoken Vietnamese, keeping the exact original meaning, tone, and rhetorical questions. "
         "Do NOT add extra ideas or clauses not present in the source line. "
+        "Strictly preserve every Chinese negation (不/不是/没/没有/别/未/无/非) — NEVER drop a negation or flip a negative statement into an affirmative one. "
         "Keep speaker (我) and addressee (你) Vietnamese pronouns logically distinct and strictly consistent with the already-translated lines in the same conversation above "
         "(never use the same pronoun for both self and addressee; do not switch pronouns mid-conversation with the same person; do not confuse third-person mentions like '我娘/你娘' with talking directly to one's mother). "
-        "Render ALL Chinese proper names and surnames in natural Vietnamese / Sino-Vietnamese spelling (NEVER output Chinese Pinyin like 'Yaya', 'Xiaoman', or 'Dogzi'; e.g. 丫丫 → Nha Nha, 石头 → Thạch Đầu). "
+        "Render ALL Chinese proper names, nicknames, and surnames in natural Sino-Vietnamese (Hán-Việt) with proper Vietnamese diacritics and spaces between syllables — NEVER output Chinese Pinyin. "
         f"Aim for no more than {target} Vietnamese words so the narrator fits the shot. "
         "Only translate the source line and output only the translation.\n"
         + (f"{bible_block}\n" if bible_block else "")
@@ -415,21 +484,40 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
             for item in bible.get(group_name, []) or []:
                 zh_term, vi_term = item.get("zh", ""), item.get("vi", "")
                 if zh_term and vi_term and zh_term in source and zh_term not in existing_zh:
+                    if group_name == "characters" and _is_literal_object_use(zh_term, source):
+                        continue
                     terms.append(f"{zh_term} → {vi_term}")
                     existing_zh.add(zh_term)
     if "又苦又涩" in source and any(word in source for word in ("水", "味", "茶", "酒")):
         terms.append("又苦又涩 → vừa đắng vừa chát")
     if bible:
         char_reminders = []
+        diminutive_names = []
         for item in bible.get("characters", []) or []:
             c_zh = str(item.get("zh", "")).strip()
-            if len(c_zh) >= 2 and c_zh in source and not c_zh.endswith(("大人", "老爷", "先生", "大哥", "大伯", "姑娘")):
+            if (len(c_zh) >= 2 and c_zh in source and c_zh not in existing_zh
+                    and not c_zh.endswith(("大人", "老爷", "先生", "大哥", "大伯", "姑娘"))
+                    and not _is_literal_object_use(c_zh, source)):
                 char_reminders.append(c_zh)
+                if len(c_zh) == 2 and c_zh.endswith("儿"):
+                    diminutive_names.append(c_zh)
         if char_reminders:
             information += (
                 "\nCharacter names in this line (keep as Vietnamese/Sino-Vietnamese personal names, "
                 "NEVER translate literally as common nouns or Pinyin): " + ", ".join(char_reminders) + "."
             )
+        if diminutive_names:
+            information += (
+                "\nAffectionate diminutive character name(s) ending in 儿 ("
+                + ", ".join(diminutive_names)
+                + ") MUST be rendered in Sino-Vietnamese as '<Hán-Việt> Nhi', NEVER literally as an animal or object."
+            )
+    if literal_obj_terms:
+        information += (
+            "\nNote: In this line, "
+            + ", ".join(literal_obj_terms)
+            + " is used as a literal common noun/object (NOT a character name); translate it literally."
+        )
     if terms:
         information += "\nUse these exact Vietnamese terms in the translation: " + ", ".join(terms) + "."
     for phrase, cue in CUES.items():
@@ -470,9 +558,23 @@ def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix
             return {**lines[index], "vi": "Mẹ đừng ngủ!"}
     leaks = ()
     fallback_text = None
-    for attempt in range(3):
+    for attempt in range(4):
         temp = 0.15 + 0.10 * attempt
-        body = {"messages": [{"role": "user", "content": dialogue_prompt(lines, index, attempt, bible=bible, translated_prefix=translated_prefix, pinyin_leaks=leaks)}],
+        # If the first two full-context attempts produced empty/invalid output (e.g. immediate EOS on a
+        # long whole-film Bible prompt), fall back to a compact scene-only prompt (bible=None) on attempt 2,
+        # and a minimal direct prompt on attempt 3 so a long film never aborts on one hiccup.
+        if attempt == 3 and fallback_text is None:
+            prompt_content = (
+                "Please translate the following Chinese film dialogue line into concise, natural Vietnamese "
+                "(output only the Vietnamese translation, no Chinese characters and no Pinyin).\n\n"
+                f"[Source Text]\n{mandarin(lines[index])}"
+            )
+        else:
+            use_bible = bible if (attempt < 2 or fallback_text is not None) else None
+            prompt_content = dialogue_prompt(
+                lines, index, attempt, bible=use_bible, translated_prefix=translated_prefix, pinyin_leaks=leaks
+            )
+        body = {"messages": [{"role": "user", "content": prompt_content}],
                 "temperature": temp, "top_p": 0.85, "top_k": 20, "repeat_penalty": 1.05,
                 "max_tokens": 192, "seed": 11 + attempt}
         request = Request(endpoint, data=json.dumps(body).encode("utf-8"),
@@ -615,7 +717,18 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
     joined_zh = " | ".join(zh_parts)
     # Build merged synthetic line spanning the group for dialogue_prompt context
     first_idx, last_idx = group[0], group[-1]
-    base_prompt = dialogue_prompt(lines, first_idx, retry=0, bible=bible, translated_prefix=translated_prefix)
+    group_bible = bible
+    if bible and bible.get("characters"):
+        kept_group_chars = []
+        for item in bible.get("characters", []) or []:
+            c_zh = str(item.get("zh", "")).strip()
+            parts_with = [p for p in zh_parts if c_zh and c_zh in p]
+            if parts_with and all(_is_literal_object_use(c_zh, p) for p in parts_with):
+                continue
+            kept_group_chars.append(item)
+        if len(kept_group_chars) != len(bible.get("characters", []) or []):
+            group_bible = {**bible, "characters": kept_group_chars}
+    base_prompt = dialogue_prompt(lines, first_idx, retry=0, bible=group_bible, translated_prefix=translated_prefix)
     n_bars = len(group) - 1
     header, _, _ = base_prompt.partition("\n\nPlease translate the following text into ")
     # Include glossary terms from all lines in the group
@@ -631,6 +744,8 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
                 for item in bible.get(gname, []) or []:
                     zt, vt = item.get("zh", ""), item.get("vi", "")
                     if zt and vt and zt in part and zt not in seen:
+                        if gname == "characters" and _is_literal_object_use(zt, part):
+                            continue
                         extra_terms.append(f"{zt} → {vt}")
                         seen.add(zt)
     disc = lines[first_idx].get("discourse") or {}
@@ -745,6 +860,95 @@ def translate_scene(opener, endpoint, lines, scene_groups, bible, initial_prefix
     return out
 
 
+def _resolve_single_character_name(opener, endpoint, zh):
+    """Transliterate one Chinese character name/nickname into 1-for-1 Sino-Vietnamese using Hy-MT2."""
+    n = len(zh)
+    surname_hint = ""
+    for s_zh, s_vi in sorted(SURNAME_MAP.items(), key=lambda kv: -len(kv[0])):
+        if zh.startswith(s_zh) and len(zh) > len(s_zh):
+            surname_hint = f" Use Sino-Vietnamese surname {s_zh} → {s_vi}."
+            break
+    prompt = (
+        "[Background Information]\n"
+        f"This is a {n}-character Chinese personal name or title in a historical/xianxia film. "
+        f"Convert every single Chinese character 1-for-1 into its exact standard Sino-Vietnamese (Hán-Việt) syllable "
+        f"({n} Vietnamese syllables total, capitalized, separated by spaces)."
+        f"{surname_hint} "
+        "Do NOT translate literally into common Vietnamese nouns or English, and NEVER output Chinese Pinyin. "
+        "Output ONLY the Sino-Vietnamese name.\n\n"
+        "Please translate the following text into Vietnamese, taking the provided background information into consideration.\n\n"
+        f"[Source Text]\n{zh}"
+    )
+    body = {
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.0,
+        "top_p": 0.85,
+        "top_k": 20,
+        "max_tokens": 24,
+        "seed": 7,
+    }
+    request = Request(endpoint, data=json.dumps(body).encode("utf-8"),
+                      headers={"Content-Type": "application/json"})
+    with opener.open(request, timeout=60) as response:
+        choice = json.load(response)["choices"][0]
+    raw = " ".join((choice["message"]["content"] or "").split()).strip('"“”.,!?;:')
+    if is_valid_character_vi_name(zh, raw) and not detect_pinyin_leaks(zh, raw):
+        return raw
+    return ""
+
+
+def resolve_bible_character_names(opener, endpoint, bible, cache_path=None):
+    """Resolve empty Sino-Vietnamese 'vi' fields in Film Bible characters via Hy-MT2 (cached for resume)."""
+    if not bible or not bible.get("characters"):
+        return bible
+    chars = list(bible.get("characters") or [])
+    candidate_zhs = []
+    for c in chars:
+        if not isinstance(c, dict):
+            continue
+        zh = str(c.get("zh", "")).strip()
+        vi = str(c.get("vi", "")).strip()
+        if not vi and zh not in GLOSSARY and is_named_character_candidate(zh) and zh not in candidate_zhs:
+            candidate_zhs.append(zh)
+    if not candidate_zhs:
+        return bible
+
+    cache_key = f"{MT_REVISION}:names-v1:" + ",".join(sorted(candidate_zhs))
+    resolved = {}
+    if cache_path and cache_path.is_file():
+        try:
+            cached = read_json(cache_path)
+            if isinstance(cached, dict) and cached.get("key") == cache_key and isinstance(cached.get("names"), dict):
+                resolved = dict(cached["names"])
+        except Exception:
+            resolved = {}
+
+    if not resolved:
+        for zh in candidate_zhs:
+            try:
+                vi = _resolve_single_character_name(opener, endpoint, zh)
+            except Exception:
+                vi = ""
+            if vi:
+                resolved[zh] = vi
+        if cache_path:
+            try:
+                write_json(cache_path, {"key": cache_key, "names": resolved})
+            except Exception:
+                pass
+
+    if not resolved:
+        return bible
+    updated_chars = []
+    for c in chars:
+        if not isinstance(c, dict):
+            continue
+        zh = str(c.get("zh", "")).strip()
+        vi = str(c.get("vi", "")).strip() or resolved.get(zh, "")
+        updated_chars.append({**c, "vi": vi})
+    return {**bible, "characters": updated_chars}
+
+
 def run(source, output):
     slots = bounded_env_int("DUB_TRANSLATE_SLOTS", DEFAULT_SLOTS, maximum=8)
     raw_lines = read_json(source)
@@ -774,11 +978,12 @@ def run(source, output):
     context = json.dumps(context_data, ensure_ascii=False, sort_keys=True)
     context_key = hashlib.sha256(context.encode("utf-8")).hexdigest()
     journal = Journal(output.with_name(output.name + ".checkpoint.json"), source,
-                      f"{MT_REVISION}:dialogue-v25{profile}:{context_key}")
+                      f"{MT_REVISION}:dialogue-v29{profile}:{context_key}")
     journal.validate_prefix(lines, lambda _, entry: isinstance(entry.get("vi"), str) and bool(entry["vi"].strip()))
     if len(journal.entries) < len(lines):
         progress(0.18, "Đang nạp Hy-MT2 7B Q8 trên GPU.")
         log_path = output.with_name(output.stem + "-llama.log")
+        names_path = output.with_name(output.name + ".names.json")
         groups = build_clause_groups(lines, start_index=len(journal.entries))
         scenes = split_groups_into_scenes(lines, groups)
         progress_lock = threading.Lock()
@@ -791,6 +996,7 @@ def run(source, output):
                 progress(min(0.85, 0.20 + 0.65 * done_count / len(lines)), f"Đã dịch {done_count}/{len(lines)} đoạn thoại.")
 
         with server(log_path, slots) as (opener, endpoint), ThreadPoolExecutor(max_workers=slots) as pool:
+            bible = resolve_bible_character_names(opener, endpoint, bible, cache_path=names_path)
             base_prefix = {i: row for i, row in enumerate(journal.entries)}
             futures = [
                 pool.submit(

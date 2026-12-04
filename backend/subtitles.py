@@ -258,6 +258,117 @@ def _band_changed(prev_sig, curr_sig, cv2, np, kernel, outlined_seen):
     return False, False
 
 
+def select_subtitle_boxes(raw_boxes, frame_w, frame_h):
+    """Stage 3a: Keep only the primary centered horizontal subtitle cluster.
+
+    Rejects vertical signboards/banners (bh > bw * 1.35), off-center edge props
+    (e.g. ledger labels, map legends, corner objects with line_cx outside [0.22W, 0.78W]),
+    and disjoint secondary vertical clusters far from the main subtitle block.
+    """
+    # Filter vertical-orientation strips (signboards, sidebars) while keeping single wrapped chars (bh/bw ~ 0.85).
+    horiz = [
+        item for item in raw_boxes
+        if item[2] <= max(1.0, item[3]) * 1.35
+    ]
+    if not horiz:
+        return []
+
+    # Group boxes into horizontal lines top-to-bottom; within each line sort left-to-right by cx.
+    horiz.sort(key=lambda item: item[0])
+    h_lines = []
+    for item in horiz:
+        cy, _, bh, _, _ = item
+        if h_lines and abs(cy - h_lines[-1][0][0]) <= max(bh, h_lines[-1][0][2]) * 0.5:
+            h_lines[-1].append(item)
+        else:
+            h_lines.append([item])
+
+    line_metas = []
+    for line in h_lines:
+        line.sort(key=lambda item: item[1])
+        # Split a row into horizontally cohesive runs so two unrelated edge props on opposite sides
+        # of the frame (e.g. left prop at cx=0.12W and right prop at cx=0.85W) never merge into one fake wide line.
+        runs = [[line[0]]]
+        for item in line[1:]:
+            prev = runs[-1][-1]
+            prev_max_x = max(float(p[0]) for p in prev[4])
+            curr_min_x = min(float(p[0]) for p in item[4])
+            if curr_min_x - prev_max_x <= max(prev[2], item[2]) * 2.5:
+                runs[-1].append(item)
+            else:
+                runs.append([item])
+        for run in runs:
+            xs = [float(p[0]) for item in run for p in item[4]]
+            ys = [float(p[1]) for item in run for p in item[4]]
+            line_cx = 0.5 * (min(xs) + max(xs))
+            line_cy = 0.5 * (min(ys) + max(ys))
+            line_bw = max(xs) - min(xs)
+            ink_bw = sum(item[3] for item in run)
+            line_bh = sum(item[2] for item in run) / len(run)
+            # Drop far-edge scene props/stamps (e.g. ledger labels at cx=0.13W, corner props at cx=0.11W).
+            if not (0.22 * frame_w <= line_cx <= 0.78 * frame_w):
+                continue
+            line_metas.append((line_cy, line_cx, line_bh, line_bw, ink_bw, run))
+    if not line_metas:
+        return []
+
+    # Group lines into vertically contiguous clusters of consistent font size.
+    clusters = [[line_metas[0]]]
+    for meta in line_metas[1:]:
+        prev = clusters[-1][-1]
+        gap_y = meta[0] - prev[0]
+        max_bh = max(prev[2], meta[2])
+        min_bh = min(prev[2], meta[2])
+        if gap_y <= max_bh * 2.2 and min_bh >= max_bh * 0.60:
+            clusters[-1].append(meta)
+        else:
+            clusters.append([meta])
+
+    if len(clusters) > 1:
+        def _cluster_score(cluster):
+            avg_cx = sum(m[1] for m in cluster) / len(cluster)
+            center_dist = abs(avg_cx - 0.5 * frame_w) / max(1.0, frame_w)
+            max_ink = max(m[4] for m in cluster) / max(1.0, frame_w)
+            avg_bh = sum(m[2] for m in cluster) / len(cluster)
+            # Real subtitles sit around 3%-6% of frame height; oversized foreground props (>8% H) get penalized.
+            size_score = min(1.0, avg_bh / max(1.0, frame_h * 0.05)) - max(0.0, (avg_bh / max(1.0, frame_h) - 0.075) * 15.0)
+            return (1.0 - min(1.0, center_dist * 3.0)) * 4.0 + max_ink * 2.5 + size_score
+        best_cluster = max(clusters, key=_cluster_score)
+    else:
+        best_cluster = clusters[0]
+
+    return [meta[5] for meta in best_cluster]
+
+
+def dedupe_double_subtitle_lines(line_entries):
+    """Drop double-burned duplicate subtitle lines within a single frame.
+
+    Each entry is (text, score, bh). Handles videos where a secondary smaller/re-burned
+    subtitle repeats the main subtitle directly underneath (e.g. '今日就找人补' + '今日就找人补',
+    or '只要让铁钩够到玄心石就行' + '只要让铁钩够到泉心石就行').
+    """
+    if len(line_entries) < 2:
+        return line_entries
+    prefix_entries = line_entries[:-1]
+    last_text, last_score, last_bh = line_entries[-1]
+    prefix_text = "".join(t for t, _, _ in prefix_entries)
+    if not prefix_text or not last_text:
+        return line_entries
+    ratio = SequenceMatcher(None, prefix_text, last_text, autojunk=False).ratio()
+    if ratio >= 0.72:
+        # Keep the larger-font primary subtitle (or higher confidence on equal font size).
+        prefix_bh = sum(b for _, _, b in prefix_entries) / len(prefix_entries)
+        prefix_score = min(s for _, s, _ in prefix_entries)
+        if last_bh > prefix_bh * 1.12 or (abs(last_bh - prefix_bh) <= prefix_bh * 0.12 and last_score > prefix_score + 0.03):
+            return [line_entries[-1]]
+        return prefix_entries
+    if len(last_text) >= 2 and last_text in prefix_text:
+        return prefix_entries
+    if len(prefix_text) >= 2 and prefix_text in last_text and last_bh <= sum(b for _, _, b in prefix_entries) / len(prefix_entries) * 1.12:
+        return [line_entries[-1]]
+    return line_entries
+
+
 def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh=SCORE_THRESHOLD):
     """Stage 2 & 3: Full-frame detection (no pre-crop), spatial filter, full-res recognition."""
     h, w = img.shape[:2]
@@ -271,44 +382,54 @@ def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh
     if dt_boxes is None or len(dt_boxes) == 0:
         return "", 0.0
 
-    # Stage 3a: Spatial filter before recognition (drops watermarks/headers)
+    # Stage 3a: Spatial filter before recognition (drops watermarks/headers/edge props/vertical signs)
     sub_boxes = []
     for box in dt_boxes:
         pts = np.array(box, dtype=np.float32) / scale
         cy = float(pts[:, 1].mean())
         cx = float(pts[:, 0].mean())
         bh = float(pts[:, 1].max() - pts[:, 1].min())
+        bw = float(pts[:, 0].max() - pts[:, 0].min())
         if y_min <= cy / h <= y_max:
-            sub_boxes.append((cy, cx, bh, pts))
+            sub_boxes.append((cy, cx, bh, bw, pts))
     if not sub_boxes:
         return "", 0.0
 
-    # Group boxes into horizontal lines top-to-bottom; within each line sort by cx ascending
-    sub_boxes.sort(key=lambda item: item[0])
-    lines = []
-    for item in sub_boxes:
-        cy, _, bh, _ = item
-        if lines and abs(cy - lines[-1][0][0]) <= max(bh, lines[-1][0][2]) * 0.5:
-            lines[-1].append(item)
-        else:
-            lines.append([item])
-    ordered = []
-    for line in lines:
-        line.sort(key=lambda item: item[1])
-        ordered.extend(line)
+    selected_lines = select_subtitle_boxes(sub_boxes, w, h)
+    if not selected_lines:
+        return "", 0.0
+
+    ordered = [item for line in selected_lines for item in line]
+    line_ids = [line_idx for line_idx, line in enumerate(selected_lines) for _ in line]
 
     # Crop from ORIGINAL full-resolution frame and run recognition (use_cls=False)
-    crops = ocr.get_crop_img_list(img, [item[3] for item in ordered])
+    crops = ocr.get_crop_img_list(img, [item[4] for item in ordered])
     rec_res, _ = ocr.text_rec(crops)
-    kept = [
-        (label, float(score))
-        for label, score in rec_res or ()
-        if float(score) >= score_thresh and HANDLE.search(label)
-    ]
-    if not kept:
+    per_line = {}
+    for line_idx, item, pair in zip(line_ids, ordered, rec_res or ()):
+        label, score = pair[0], float(pair[1])
+        if score >= score_thresh and HANDLE.search(label):
+            per_line.setdefault(line_idx, []).append((normalize_ocr_text(label), score, item[2]))
+    if not per_line:
         return "", 0.0
-    text = normalize_ocr_text("".join(label for label, _ in kept))
-    confidence = min(score for _, score in kept)
+
+    line_entries = []
+    for line_idx in sorted(per_line):
+        parts = per_line[line_idx]
+        l_text = "".join(t for t, _, _ in parts)
+        l_min_score = min(s for _, s, _ in parts)
+        l_bh = sum(b for _, _, b in parts) / len(parts)
+        line_entries.append((l_text, l_min_score, l_bh))
+
+    line_entries = dedupe_double_subtitle_lines(line_entries)
+    text = normalize_ocr_text("".join(t for t, _, _ in line_entries))
+    scores = [s for _, s, _ in line_entries]
+    min_score = min(scores)
+    if min_score >= 0.85 and len(line_entries) > 1:
+        total_len = sum(max(1, len(t)) for t, _, _ in line_entries)
+        confidence = sum(s * max(1, len(t)) for t, s, _ in line_entries) / total_len
+    else:
+        confidence = min_score
     return text, confidence
 
 
