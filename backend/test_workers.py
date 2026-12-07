@@ -322,7 +322,8 @@ class WorkerTests(unittest.TestCase):
         import re as _re
         here = Path(__file__).parent
         modules = ("translate.py", "refine.py", "asr.py", "subtitles.py", "subtitle_timeline.py", "subtitle_evidence.py",
-                   "profiles.py", "series_glossary.py", "hanviet.py", "postcheck_rules.py")
+                   "profiles.py", "series_glossary.py", "hanviet.py", "postcheck_rules.py",
+                   "ocr_repair.py", "vietphrase.py")
         # Comments and docstrings may cite past cases; only executable code and prompt strings may not hold them.
         code = ""
         for name in modules:
@@ -1528,6 +1529,31 @@ class WorkerTests(unittest.TestCase):
         with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"], "3": ["to_superior", "M"]}}'):
             turns = annotate_scene_turns(None, None, modern, 0, 3, {"summary": "", "characters": []}, historical=False)
         self.assertEqual({turns[i]["rel"] for i in range(3)}, {"to_superior"})
+        # 本 = "originally" after a pronoun, a classifier or 笔记本 is not self-reference; real titles still are.
+        for word in ("我本将心托明月", "他本将离去", "一本座右铭", "我本帅哥", "笔记本王牌"):
+            self.assertIsNone(AUTHORITY_SELF_RE.search(word), word)
+        for word in ("本将军在此", "本帅命你", "你竟敢冒充本官", "本座"):
+            self.assertIsNotNone(AUTHORITY_SELF_RE.search(word), word)
+        rel = '{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"], "3": ["to_superior", "M"]}}'
+        cases = (
+            # A retort thrown back at the official keeps its own relation.
+            (("本官亲自拿下你", "你敢！", "你说什么"), ["superior_to_inferior", "to_superior", "to_superior"]),
+            # The official's own interrogation (你可知罪？) carries the run on.
+            (("本官问你", "你可知罪？", "你还有何话说？"), ["superior_to_inferior"] * 3),
+            # An insult that contains 臣 / 小人 is not a subordinate speaking: the official's run carries on.
+            (("本官今日就办了你", "你这奸臣", "还不跪下认罪你"), ["superior_to_inferior"] * 3),
+            (("你这小人", "我本将心托明月", "你却如此待我"), ["peer"] * 3),
+        )
+        for texts, expected in cases:
+            rows = [{"start_ms": k * 1000, "end_ms": k * 1000 + 900, "zh": z, "gender": "male"} for k, z in enumerate(texts)]
+            with patch("refine._chat", return_value=rel):
+                turns = annotate_scene_turns(None, None, rows, 0, 3, {"summary": "", "characters": []}, historical=True)
+            self.assertEqual([turns[i]["rel"] for i in range(3)], expected, texts)
+        # A modern film: 本尊 = "the real person", no authority demotion.
+        modern = [{"start_ms": 0, "end_ms": 900, "zh": "真人本尊来了你看", "gender": "male"}]
+        with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"]}}'):
+            turns = annotate_scene_turns(None, None, modern, 0, 1, {"summary": "", "characters": []}, historical=False)
+        self.assertEqual(turns[0]["rel"], "to_superior")
         hail_lines = [{"start_ms": 0, "end_ms": 1000, "zh": "阿福你跑哪去了", "gender": "female"},
                       {"start_ms": 1100, "end_ms": 2000, "zh": "陈将军，你答应过我", "gender": "female"}]
         with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"]}}'):
@@ -1561,6 +1587,67 @@ class WorkerTests(unittest.TestCase):
             pronoun_note="CRITICAL register mismatch: NEVER mix modern 'tôi' with classical 'ngươi' in the same sentence; use 'ta' with 'ngươi'.",
         )
         self.assertIn("translate first-person (我/咱) as 'ta'", p_fix_mix)
+
+
+
+
+class RepairSplitTests(unittest.TestCase):
+    def test_token_limit_splits_the_block(self):
+        import refine
+        calls = []
+
+        def fake(opener, endpoint, lines, start, end, bible):
+            calls.append((start, end))
+            if end - start > 20:
+                raise ValueError("LLM JSON response reached its token limit")
+            return {start: "x"}
+
+        with patch("refine.repair_block", side_effect=fake):
+            fixes = refine._repair_block_split(None, None, [], 0, 35, {})
+        self.assertEqual(calls, [(0, 35), (0, 17), (17, 35)])
+        self.assertEqual(fixes, {0: "x", 17: "x"})
+
+
+
+
+class BestAttemptTests(unittest.TestCase):
+    def test_fallback_keeps_the_attempt_with_fewest_problems(self):
+        import io
+        import json
+        from types import SimpleNamespace
+        from translate import translate_line
+        answers = iter(["Mười mấy tuổi kết đan cũng chẳng khó, hehe.", "Tôi hơn hai mươi tuổi kết đan cũng chẳng khó, ngươi tin không?",
+                        "Mười mấy tuổi kết đan chẳng khó, hehe.", "Mười tuổi kết đan, hehe."])
+        # Every attempt has a problem: the second only mixes 'tôi' with 'ngươi'; the others drop the number and leak English.
+
+        def reply(*args, **kwargs):
+            return io.StringIO(json.dumps({"choices": [{"message": {"content": next(answers)}, "finish_reason": "stop"}]}))
+
+        rows = [{"start_ms": 0, "end_ms": 2000, "zh": "我20多岁结丹也不难。", "gender": "male",
+                 "discourse": {"s": "ta", "o": "ngươi", "rel": "peer"}}]
+        bible = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
+        row = translate_line(SimpleNamespace(open=reply), "http://localhost", rows, 0, bible)
+        self.assertIn("hai mươi", row["vi"])
+
+    def test_clause_group_retries_and_fixes_a_lost_round_number(self):
+        import io
+        import json
+        from types import SimpleNamespace
+        from translate import translate_clause_group
+        prompts = []
+
+        def reply(request, *args, **kwargs):
+            prompts.append(json.loads(request.data)["messages"][0]["content"])
+            return io.StringIO(json.dumps({"choices": [{"message": {"content": "Sư huynh nói | mười mấy tuổi kết đan cũng chẳng khó."},
+                                                         "finish_reason": "stop"}]}))
+
+        rows = [{"start_ms": 0, "end_ms": 1500, "zh": "师兄说", "gender": "male"},
+                {"start_ms": 1500, "end_ms": 3500, "zh": "20多岁结丹也不难", "gender": "male"}]
+        bible = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
+        out = translate_clause_group(SimpleNamespace(open=reply), "http://localhost", rows, [0, 1], bible)
+        self.assertEqual(len(prompts), 2)
+        self.assertIn("20", prompts[1])
+        self.assertIn("hơn hai mươi tuổi", out[1]["vi"].lower())
 
 
 if __name__ == "__main__":

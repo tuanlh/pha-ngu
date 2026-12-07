@@ -7,6 +7,7 @@ from collections import Counter
 import re
 
 from subtitle_evidence import units
+import ocr_repair
 
 
 CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
@@ -98,6 +99,11 @@ def numbers_to_cn(text):
 def _syllables(text):
     from pypinyin import lazy_pinyin
     return tuple(lazy_pinyin(numbers_to_cn(text)))
+
+
+def _same_syllable(a, b):
+    """Two characters read alike (toneless): a homophone, which is the ASR's kind of error, not OCR's."""
+    return _syllables(a) == _syllables(b)
 
 
 def _fuzzy_syl(syl):
@@ -431,15 +437,20 @@ def fuse(lines, evidence, audio_ms, retry):
         aligned = [i for i in indices if near_match(text, compact(lines[i]["zh"]))
                    and start - 700 <= lines[i]["start_ms"] <= end + 2600]
         asr_snippets = [lines[i]["zh"] for i in overlapping]
+        # A look-alike misread (吃永 for 吃水) that forms no word where the heard character does is repaired.
+        shown, repairs = (ocr_repair.repair(cue["text"], spoken, _same_syllable) if kind == "ocr"
+                          else (cue["text"], []))
         row = {
             "start_ms": start,
             "end_ms": end,
-            "zh": cue["text"],
+            "zh": shown,
             "subtitle_primary": kind,
             "subtitle_asr": asr_snippets,
         }
-        punctuated = transfer_punctuation(cue["text"], asr_snippets)
-        if punctuated != cue["text"]:
+        if repairs:
+            row["ocr_repairs"] = repairs
+        punctuated = transfer_punctuation(shown, asr_snippets)
+        if punctuated != shown:
             row["zh_punctuated"] = punctuated
         safe = {i for i in aligned if len(compact(lines[i]["zh"])) <= len(text) + 1}
         for i in overlapping:

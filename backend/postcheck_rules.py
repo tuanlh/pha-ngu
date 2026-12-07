@@ -11,19 +11,30 @@ import re
 import unicodedata
 
 import hanviet
+import ocr_repair
+import vietphrase
 from profiles import compose_name, profile_for_bible
 from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
-from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, detect_follow_reversal, detect_subject_swap, detect_dropped_negation, forbidden_pronoun_pattern, detect_english_leaks, detect_pinyin_leaks, mandarin
+from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, forbidden_pronoun_pattern, detect_english_leaks, detect_pinyin_leaks, mandarin
 
 STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
 VI_NEGATION = re.compile(r"\b(?:không|chẳng|chả|chưa|đừng|chớ|khỏi|đâu|chẳng hề|không hề|vô|phi|bất)\b", re.IGNORECASE)
+# Negation carried by a rhetorical question or an either/or frame: 才不会起疑 → "làm sao nghi ngờ được",
+# 不是…就是 split over two lines → "hoặc là".
+VI_IMPLIED_NEGATION = re.compile(r"\b(?:làm sao|sao mà|sao có thể|đâu có|nào có)\b.*\bđược\b|\bhoặc là\b", re.IGNORECASE)
 ZH_NEGATION = re.compile(r"(?:没有|没|不是|不要|不能|不会|不可|不必|不用|别|未曾|未)")
 ZH_NEGATION_EXEMPT = re.compile(
     r"(?:不如|不错|不得了|不过|不久|不少|不断|不管|不住|不禁|差不多|了不起|对不起|不一定|不然|要不|难道|岂|是不是|"
     r"能不能|会不会|要不要|有没有|是否|别人|别的|别说|分别|特别|告别|级别|区别|离别|未来|未必|没想到|没事|没关系|未免|不免|"
-    r"无论|无非|别看|不得不|不愧|不知不觉|不三不四)"
+    r"无论|无非|别看|不得不|不愧|不知不觉|不三不四|"
+    # Lexicalized: 没了 "gone", 没错 "right", 没少 "all there", 没命 "lose one's life", 不要命 "reckless",
+    # 深不可测 "unfathomable", 别家 "other houses", 有别 "differ", 不是…就是 "either…or", 趁…还没 "before".
+    r"[没未][^，,。！!？?]{0,8}[之以]前|没了|没错|没少|没命|没齿难忘|不要命|不可测|别家|别处|有别|不是[^，,。！!？?]{0,10}就是|趁[^，,。！!？?]{0,8}还没)"
 )
+# An approximate pair of neighbouring digits (一二十 = 10–20, 一两万 = 10–20 thousand, 三四个 = 3–4).
+ZH_APPROX = re.compile(r"(?<![零〇一二两三四五六七八九十百千万\d])([一二两三四五六七八])([二两三四五六七八九])([十百千万]?)(?![零〇一二两三四五六七八九十\d钱银金斤])")
+APPROX_UNIT_VI = {"": "", "十": "(?:chục|mươi)", "百": "trăm", "千": "(?:nghìn|ngàn)", "万": "(?:vạn|chục nghìn|chục ngàn)"}
 ZH_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 ZH_UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000}
 # Number characters inside idioms that are not quantities (十分 "very", 万一 "in case", 千万 "by all means").
@@ -60,8 +71,36 @@ def _han(text):
     return "".join(HAN.findall(text or ""))
 
 
+def _approx_pairs(text):
+    """(low, high, unit) for each approximate pair whose digits are consecutive (一二十, 两三, 三四百)."""
+    pairs = []
+    for match in ZH_APPROX.finditer(text or ""):
+        low, high = ZH_DIGITS[match.group(1)], ZH_DIGITS[match.group(2)]
+        if high == low + 1:
+            pairs.append((match, low, high, match.group(3)))
+    return pairs
+
+
+def _approx_in_vi(low, high, unit, vi, folded):
+    """'Một hai vạn', 'mấy vạn', 'mười mấy văn' (for 一二十) or either bound spelled out."""
+    scale = ZH_UNITS.get(unit, 1)
+    if any(_number_in_vi(n, vi, folded) for n in (low * scale, high * scale) if n >= 2):
+        return True
+    unit_vi = APPROX_UNIT_VI[unit]
+    spelled = f"{VI_ONES[low]} {VI_ONES[high]}"
+    vague = r"(?:vài|mấy|dăm|đôi ba|một vài)"
+    if unit == "十" and re.search(r"\bmười (?:mấy|mấy chục)\b", folded):
+        return True
+    # 'mười mấy vạn' is ten times too many for 一两万: the vague word must not follow mười/chục.
+    pattern = rf"(?<!mười )(?<!chục )\b(?:{spelled}|{vague})\s*{unit_vi}\b" if unit_vi else rf"\b(?:{spelled}|{vague})\b"
+    return bool(re.search(pattern, folded))
+
+
 def zh_numbers(text):
     values = set()
+    text = ZH_APPROX.sub(lambda m: "|" if ZH_DIGITS[m.group(2)] == ZH_DIGITS[m.group(1)] + 1 else m.group(0), text or "")
+    # 两 straight after an Arabic numeral is the tael unit (10两, 3000两), never the number two.
+    text = re.sub(r"(?<=\d)两", "|", text)
     for token in ZH_NUMBER.findall(ZH_NUMBER_IDIOMS.sub("|", text or "")):
         if token.isdigit():
             values.add(int(token))
@@ -216,10 +255,17 @@ def check_refine(i, line, bible_terms):
     if not corrected or corrected == line.get("zh"):
         return []
     raw = line.get("zh_punctuated") or line["zh"]
+    if zh_numbers(raw) == zh_numbers(corrected) and _han(ZH_NUMBER.sub("", raw)) == _han(ZH_NUMBER.sub("", corrected)):
+        return []
     raw_han, new_han = _han(raw), _han(corrected)
     issues = []
     changed = [(a, b) for a, b in zip(raw_han, new_han) if a != b] if len(raw_han) == len(new_han) else []
-    if any(a in PROTECTED_HAN or b in PROTECTED_HAN for a, b in changed) or len(raw_han) != len(new_han):
+    tā = set("他她它")
+    if changed and all(a in tā and b in tā for a, b in changed):
+        # 他/她/它 sound alike (tā): picking the gender from context is the repair's job, worth a look only.
+        issues.append(Issue(i, "refine", "pronoun_gender_edit", "warn",
+                            "Bước sửa đồng âm đổi giới của 他/她/它 theo ngữ cảnh.", {"before": raw, "after": corrected}))
+    elif any(a in PROTECTED_HAN or b in PROTECTED_HAN for a, b in changed) or len(raw_han) != len(new_han):
         issues.append(Issue(i, "refine", "protected_edit", "error",
                             "Bước sửa đồng âm đổi số, phủ định, đại từ hoặc độ dài câu.",
                             {"before": raw, "after": corrected}))
@@ -266,7 +312,9 @@ def check_discourse(i, line, bible=None, profile=None):
     source = mandarin(line)
     other = (disc.get("o") or "").lower()
     # A line that itself bows (陛下，本王有罪 / 大人说本官…) is deferential on purpose.
-    if other in DEFERENTIAL_ADDRESS and AUTHORITY_SELF_RE.search(source) and not DEFERENCE_IN_LINE_RE.search(source):
+    historical = bool(getattr(profile, "historical", True))
+    if (historical and other in DEFERENTIAL_ADDRESS and AUTHORITY_SELF_RE.search(source)
+            and not DEFERENCE_IN_LINE_RE.search(source)):
         shown = re.search(rf"\b{re.escape(other)}\b", (line.get("vi") or "").lower())
         return [Issue(i, "discourse", "authority_deference", "error" if shown else "warn",
                       f"Người nói tự xưng {AUTHORITY_SELF_RE.search(source).group(0)} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
@@ -278,9 +326,16 @@ def check_discourse(i, line, bible=None, profile=None):
             return [Issue(i, "discourse", "bare_name_deference", "error" if shown else "warn",
                           f"Câu gọi thẳng tên {name} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
                           {"vocative": name, "rel": disc.get("rel"), "o": other})]
+    if disc.get("rel") in ("mother_to_child", "father_to_child"):
+        from refine import parent_vocative_relation
+        if parent_vocative_relation(source):
+            return [Issue(i, "discourse", "vocative_role_inverted", "error",
+                          f"Câu gọi người nghe là cha/mẹ nhưng vai xưng hô gán {disc.get('rel')} (đảo vai).",
+                          {"rel": disc.get("rel"), "s": disc.get("s"), "o": other})]
     if other not in ("ngươi", "các ngươi", "mày", "chúng mày"):
         return []
-    hits = [token for token in RESPECTFUL_VOCATIVES if token in source and _is_vocative(source, token)]
+    plain = re.sub(r"[姑新]娘", "|", source)
+    hits = [token for token in RESPECTFUL_VOCATIVES if token in plain and _is_vocative(plain, token)]
     if not hits:
         return []
     # An error only when the translation really uses the rude pronoun; otherwise the role is wrong but harmless.
@@ -288,6 +343,34 @@ def check_discourse(i, line, bible=None, profile=None):
     return [Issue(i, "discourse", "vocative_conflict", "error" if used else "warn",
                   f"Câu gọi người nghe là {hits[0]} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
                   {"vocative": hits[0], "rel": disc.get("rel"), "o": other})]
+
+
+def missing_numbers(source, vi, skip=()):
+    """Quantities of the Chinese line that the Vietnamese does not carry (names and terms in `skip` ignored)."""
+    folded = _fold(vi)
+    numeric_source = source
+    for zh in skip:
+        numeric_source = numeric_source.replace(zh, "|")
+    numeric_source = re.sub(r"几[十百千万]|[十百千万]几|第[零〇一二两三四五六七八九十百千\d]+", "|", numeric_source)
+    numeric_source = re.sub(r"[零〇一二两三四五六七八九十]+(?=[哥姐弟妹叔伯爷娘婶舅姑])", "|", numeric_source)
+    missing = [n for n in sorted(zh_numbers(numeric_source)) if not _number_in_vi(n, vi, folded)]
+    missing += [high * ZH_UNITS.get(unit, 1) for _, low, high, unit in _approx_pairs(ZH_NUMBER_IDIOMS.sub("|", numeric_source))
+                if not _approx_in_vi(low, high, unit, vi, folded)]
+    return missing
+
+
+def _name_stands_alone(name, source):
+    """False when every occurrence of a short name is the edge of a longer common word (有良 in 你有良知)."""
+    if len(name) > 2:
+        return True
+    for match in re.finditer(re.escape(name), source):
+        after = source[match.end() - 1:match.end() + 1]
+        before = source[max(0, match.start() - 1):match.start() + 1]
+        # The word before the name only counts when the name itself is no dictionary word (这小满 keeps 小满).
+        joined_before = len(before) == 2 and vietphrase.lookup(before) and not vietphrase.lookup(name)
+        if not ((len(after) == 2 and vietphrase.lookup(after)) or joined_before):
+            return True
+    return False
 
 
 def check_translation(i, line, profile, names, terms, character_zh=(), alternatives=None):
@@ -308,28 +391,32 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
     if english:
         issues.append(Issue(i, "translate", "english_leak", "error", "Rò tiếng Anh: " + ", ".join(english)))
     for zh, vi_name in names.items():
-        if zh in source and vi_name and _fold(vi_name) not in folded:
+        if zh in source and vi_name and _fold(vi_name) not in folded and _name_stands_alone(zh, source):
             # A name may be dropped legitimately (pronoun reference); a different rendering is not.
             core = _fold(vi_name.split()[-1]) if vi_name.split() else ""
-            severity = "error" if core and core in folded else "warn"
+            # Another character's name in its place is a substitution, not a pronoun reference.
+            swapped = any(other != zh and other not in source and other_vi and len(other_vi) > 2
+                          and _fold(other_vi) in folded for other, other_vi in names.items())
+            severity = "error" if (core and core in folded) or swapped else "warn"
             issues.append(Issue(i, "translate", "name_not_followed", severity,
                                 f"{zh} phải là '{vi_name}'.", {"zh": zh, "expected": vi_name}))
+    proper_terms = {zh: vi_term for zh, vi_term in terms.items() if any(ch.isupper() for ch in vi_term)}
     for zh, vi_term in terms.items():
         forms = [vi_term] + list(alternatives.get(zh, ()))
         if zh in source and not any(_fold(form) in folded for form in forms) and not any(zh in name for name in names if name in source):
-            issues.append(Issue(i, "translate", "term_not_followed", "warn",
+            # Another proper name of this film in its place (青州 → 'quận Tam Dương') is a substitution.
+            swapped = zh in proper_terms and any(
+                other not in source and len(other_vi) > 2 and _fold(other_vi) in folded
+                and not any(other in z or z in other for z in terms if z in source)
+                for other, other_vi in proper_terms.items() if other != zh)
+            issues.append(Issue(i, "translate", "term_not_followed", "error" if swapped else "warn",
                                 f"Thuật ngữ {zh} → '{vi_term}' không có trong bản dịch.", {"zh": zh, "expected": vi_term}))
     if detect_dropped_negation(source, vi) or (
             ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", source)) and not VI_NEGATION.search(vi)
-            and not source.rstrip().endswith(("?", "？"))):
+            and not VI_IMPLIED_NEGATION.search(vi) and not source.rstrip().endswith(("?", "？"))):
         issues.append(Issue(i, "translate", "negation_dropped", "error", "Câu nguồn phủ định nhưng bản Việt không có từ phủ định.",
                             {"zh": source, "vi": vi}))
-    numeric_source = source
-    for zh in list(names) + list(terms) + list(character_zh):
-        numeric_source = numeric_source.replace(zh, "|")
-    numeric_source = re.sub(r"几[十百千万]|[十百千万]几|第[零〇一二两三四五六七八九十百千\d]+", "|", numeric_source)
-    numeric_source = re.sub(r"[零〇一二两三四五六七八九十]+(?=[哥姐弟妹叔伯爷娘婶舅姑])", "|", numeric_source)
-    missing = [n for n in sorted(zh_numbers(numeric_source)) if not _number_in_vi(n, vi, folded)]
+    missing = missing_numbers(source, vi, list(names) + list(terms) + list(character_zh))
     if missing:
         conflicting = sorted(n for n in vi_numbers(vi) - zh_numbers(source) if n >= 2)
         issues.append(Issue(i, "translate", "number_mismatch", "error" if conflicting else "warn",
@@ -349,6 +436,14 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
             disc["o"].lower() in ("ngươi",) and re.search(r"\b(?:các ngươi|mày)\b", low)):
         issues.append(Issue(i, "translate", "pronoun_not_followed", "info",
                             f"Ngôi hai gán '{disc['o']}' nhưng bản Việt dùng cách gọi khác.", {"o": disc["o"]}))
+    if detect_vocative_flip(source, vi, disc):
+        issues.append(Issue(i, "translate", "vocative_flipped", "error",
+                            f"Câu gọi người nghe nhưng bản dịch gọi bằng từ tự xưng '{disc.get('s')}'.",
+                            {"s": disc.get("s"), "o": disc.get("o")}))
+    if detect_kin_self_swap(source, vi, disc):
+        issues.append(Issue(i, "translate", "subject_swapped", "error",
+                            f"Người nói tự xưng '{disc.get('s')}' làm chủ ngữ nhưng bản dịch để '{disc.get('o')}' hành động.",
+                            {"s": disc.get("s"), "o": disc.get("o")}))
     if detect_subject_swap(source, vi, disc):
         issues.append(Issue(i, "translate", "subject_swapped", "error",
                             f"Câu nguồn hỏi người nghe (你) nhưng bản Việt lấy '{disc.get('s')}' làm chủ ngữ.",
@@ -359,6 +454,90 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
     if COMPARATIVE_SELF.search(source) and VI_SELF_COMPARED.search(vi):
         issues.append(Issue(i, "translate", "comparison_subject_reversed", "error",
                             "Câu so sánh bị đảo chủ thể: người nói tự so với chính mình.", {"zh": source, "vi": vi}))
+    return issues
+
+
+OCR_LOW_CONFIDENCE = 0.9
+OCR_STATIC_SECONDS = 12
+
+
+def _overlaps(a_start, a_end, b_start, b_end, minimum=200):
+    return min(a_end, b_end) - max(a_start, b_start) >= minimum
+
+
+def check_ocr(lines, cues):
+    """The OCR stage on its own: doubtful cues, text that is not dialogue, subtitles OCR missed, misreads."""
+    issues = []
+    if not cues:
+        return issues
+    cues = sorted((c for c in cues if _han(c.get("text"))), key=lambda c: c["start_ms"])
+    subtitled = sum(1 for line in lines if line.get("subtitle_primary"))
+    film_is_subtitled = bool(lines) and subtitled / len(lines) >= 0.6
+    by_text = {}
+    for k, cue in enumerate(cues):
+        text = _han(cue["text"])
+        by_text.setdefault(text, []).append(cue)
+        index = next((i for i, line in enumerate(lines)
+                      if _overlaps(cue["start_ms"], cue["end_ms"], line["start_ms"], line["end_ms"])), -1)
+        evidence = {"text": cue["text"], "start_ms": cue["start_ms"], "end_ms": cue["end_ms"]}
+        confidence = cue.get("confidence")
+        if confidence is not None and confidence < OCR_LOW_CONFIDENCE:
+            issues.append(Issue(index, "ocr", "ocr_low_confidence", "warn",
+                                f"OCR không chắc chữ trên hình (độ tin {confidence:.2f}).",
+                                {**evidence, "confidence": round(confidence, 3)}))
+        seconds = (cue["end_ms"] - cue["start_ms"]) / 1000
+        if seconds >= OCR_STATIC_SECONDS:
+            issues.append(Issue(index, "ocr", "ocr_static_text", "warn",
+                                f"Chữ đứng yên {seconds:.0f} giây: có thể là tiêu đề, logo hoặc biển hiệu, không phải phụ đề.",
+                                evidence))
+        if index < 0 and len(text) >= 2:
+            issues.append(Issue(-1, "ocr", "ocr_unspoken", "info",
+                                "Chữ trên hình không trùng câu thoại nào: chữ không phải phụ đề, hoặc ASR bỏ sót lời.",
+                                evidence))
+        nxt = cues[k + 1] if k + 1 < len(cues) else None
+        if nxt and 0 <= nxt["start_ms"] - cue["end_ms"] <= 300:
+            following = _han(nxt["text"])
+            if following == text:
+                issues.append(Issue(index, "ocr", "ocr_split_cue", "info",
+                                    "Một phụ đề bị tách thành hai thẻ liền nhau.", evidence))
+            elif len(text) >= 2 and following.startswith(text):
+                issues.append(Issue(index, "ocr", "ocr_partial_cue", "info",
+                                    "Thẻ OCR chỉ là phần đầu của phụ đề kế tiếp (chữ hiện dần).",
+                                    {**evidence, "next": nxt["text"]}))
+    # The same words seen again and again far apart (a watermark or a channel name) are not dialogue.
+    for text, seen in by_text.items():
+        # Only cues that no dialogue line overlaps: a line said again (咳咳咳, 走吧) is still dialogue.
+        seen = [cue for cue in seen if not any(_overlaps(cue["start_ms"], cue["end_ms"], line["start_ms"], line["end_ms"])
+                                               for line in lines)]
+        if len(seen) >= 3 and len(text) >= 2 and seen[-1]["start_ms"] - seen[0]["start_ms"] > 120_000:
+            issues.append(Issue(-1, "ocr", "ocr_repeated_text", "warn",
+                                f"Chữ '{text}' hiện {len(seen)} lần rải rác: có thể là logo/watermark lọt vào phụ đề.",
+                                {"text": text, "count": len(seen)}))
+    for i, line in enumerate(lines):
+        asr_raw = "".join(line.get("subtitle_asr") or ())
+        asr = _han(asr_raw)
+        heard = _han(line.get("zh"))
+        covered = any(_overlaps(c["start_ms"], c["end_ms"], line["start_ms"], line["end_ms"]) for c in cues)
+        if film_is_subtitled and not line.get("subtitle_primary") and not covered and len(heard) >= 4:
+            issues.append(Issue(i, "ocr", "ocr_missed", "warn",
+                                "Phim có phụ đề nhưng OCR không đọc được thẻ nào cho câu này (chỉ còn ASR).",
+                                {"asr": heard}))
+        if line.get("ocr_repairs"):
+            issues.append(Issue(i, "ocr", "ocr_repaired", "info",
+                                "OCR đọc nhầm chữ gần hình; bước ghép nguồn đã sửa theo chữ ASR nghe được.",
+                                {"pairs": [list(pair) for pair in line["ocr_repairs"]]}))
+        if line.get("subtitle_primary") and asr and not re.search(r"[0-9０-９]", (line.get("zh") or "") + asr_raw):
+            shown = _han(line.get("zh"))
+            doubts = ocr_repair.word_doubts(shown, asr, _near_homophone_char)
+            alike = [d for d in doubts if d[3] >= ocr_repair.GLYPH_SIMILAR]
+            if alike:
+                issues.append(Issue(i, "ocr", "ocr_misread", "warn",
+                                    "Chữ trên hình không thành từ, chữ ASR nghe được thì thành từ và hai chữ gần hình: OCR đọc nhầm.",
+                                    {"ocr": shown, "asr": asr, "pairs": [[d[1], d[2], d[3]] for d in alike][:6]}))
+            elif doubts:
+                issues.append(Issue(i, "ocr", "ocr_word_doubt", "info",
+                                    "Chữ trên hình không thành từ nhưng không gần hình với chữ ASR: có thể là tên riêng hoặc ASR sai.",
+                                    {"ocr": shown, "asr": asr, "pairs": [[d[1], d[2], d[3]] for d in doubts][:6]}))
     return issues
 
 
@@ -378,7 +557,7 @@ def run_checks(lines, bible, cues=()):
     all_terms = {**{zh: vi for zh, vi, _ in profile.all_terms_in(text) if term_data.get(zh, {}).get("check", True)}, **terms}
     alternatives = {zh: tuple(item.get("alt", ())) for zh, item in term_data.items()}
     bible_terms = tuple(names) + tuple(all_terms)
-    issues = check_bible(bible, profile)
+    issues = check_bible(bible, profile) + check_ocr(lines, cues)
     for i, line in enumerate(lines):
         following = lines[i + 1] if i + 1 < len(lines) else None
         issues += check_segment(i, line, following)

@@ -28,6 +28,28 @@ class NumberTests(unittest.TestCase):
         self.assertIn("hai mươi mốt", spell_vi(21))
         self.assertIn("một nghìn", spell_vi(1000))
 
+    def test_thirty_minute_round_numbers(self):
+        # 两 after an Arabic numeral is the tael unit; 一两七钱 is one tael seven qian.
+        self.assertEqual(zh_numbers("一年接近3000两。"), {3000})
+        self.assertEqual(zh_numbers("此后每年白银10两"), {10})
+        self.assertNotIn(2, zh_numbers("一两七钱"))
+        from postcheck_rules import missing_numbers
+        # Approximate pairs: either bound or a vague word of the same magnitude.
+        self.assertEqual(missing_numbers("还得再加一二十文。", "vẫn phải trả thêm mười mấy văn nữa."), [])
+        self.assertEqual(missing_numbers("两三天", "vài ngày"), [])
+        self.assertEqual(missing_numbers("一两万人", "một hai vạn người"), [])
+        self.assertTrue(missing_numbers("一两万人", "mười mấy vạn người"))
+        self.assertTrue(missing_numbers("20多岁结丹也不难。", "Mười mấy tuổi kết đan cũng chẳng khó."))
+        self.assertEqual(missing_numbers("20多岁结丹也不难。", "Hơn hai mươi tuổi kết đan cũng chẳng khó."), [])
+        from translate import quantity_note
+        from translate import fix_approx_tens
+        self.assertEqual(fix_approx_tens("20多岁结丹也不难。", "Mười mấy tuổi kết đan cũng chẳng khó."),
+                         "Hơn hai mươi tuổi kết đan cũng chẳng khó.")
+        for zh, vi in (("十多岁", "Mười mấy tuổi."), ("20多岁", "Hơn hai mươi tuổi."), ("25多岁", "mười mấy tuổi")):
+            self.assertEqual(fix_approx_tens(zh, vi), vi)
+        self.assertIn("20", quantity_note("20多岁结丹也不难。", "Mười mấy tuổi kết đan."))
+        self.assertEqual(quantity_note("此后每年白银10两", "Mỗi năm 10 lượng bạc."), "")
+
 
 class HanVietNameTests(unittest.TestCase):
     def test_surname_preference_and_titles_outside_historical_profiles(self):
@@ -163,7 +185,8 @@ class StageBlameTests(unittest.TestCase):
             _, issues = run_checks([row], TIEN_HIEP)
             self.assertNotIn(("discourse", "authority_deference"), codes(issues), zh)
         for zh, vi in (("我送了他一把刀", "Ta tặng ngươi một thanh đao."), ("我去救她", "Ta đi cứu ngươi."),
-                       ("我给自己留了后路", "Ta đã để lại đường lui cho ngươi.")):
+                       ("我给自己留了后路", "Ta đã để lại đường lui cho ngươi."),
+                       ("我要抓住那个贼", "Ta phải bắt được ngươi."), ("我帮师父", "Ta giúp ngươi.")):
             self.assertTrue(detect_pronoun_violation(zh, vi, {}, historical=True), zh)
 
     def test_correct_translations_raise_no_errors(self):
@@ -186,6 +209,147 @@ class StageBlameTests(unittest.TestCase):
         _, issues = run_checks(rows, bible)
         self.assertIn(("translate", "name_not_followed"), codes(issues, 0))
         self.assertIn(("refine", "protected_edit"), codes(issues, 1))
+
+    def test_thirty_minute_round_false_positives(self):
+        # Lexicalized negation words, rhetorical negation and either/or are not dropped negations.
+        for zh, vi in (("包子吃完就没了", "Ăn hết bánh bao là hết ngay."), ("颗也没少。", "Hạt nào cũng đủ."),
+                       ("路子没错。", "Cách làm này đúng rồi."), ("却会没命。", "thì sẽ mất mạng ngay."),
+                       ("真不要命了", "Thật là liều lĩnh quá."), ("此人深不可测。", "Kẻ này thật khó lường."),
+                       ("别家最低也要三成", "Nhà khác ít nhất cũng lấy ba phần mười."), ("人妖有别", "Người và yêu khác nhau."),
+                       ("他才不会起疑。", "Hắn làm sao nghi ngờ được."),
+                       ("药材不是断在路上", "Linh dược hoặc là bị tắc trên đường"),
+                       ("蛛儿，趁大姐还没回来走。", "Chu Nhi, đi trước khi đại tỷ trở về.")):
+            _, issues = run_checks([line(zh, vi)], TIEN_HIEP)
+            self.assertNotIn(("translate", "negation_dropped"), codes(issues), zh)
+        _, issues = run_checks([line("伤没有搞好之前", "Trước khi vết thương lành hẳn.")], TIEN_HIEP)
+        self.assertNotIn(("translate", "negation_dropped"), codes(issues))
+        _, issues = run_checks([line("带6个汉子去打水", "Dẫn sáu người đi lấy nước.", zh_corrected="带六个汉子去打水")], TIEN_HIEP)
+        self.assertNotIn(("refine", "protected_edit"), codes(issues))
+        _, issues = run_checks([line("姑娘，你一直这样看我", "Cô nương, sao ngươi cứ nhìn ta?",
+                                     discourse={"s": "ta", "o": "ngươi", "rel": "enemy"})], TIEN_HIEP)
+        self.assertNotIn(("discourse", "vocative_conflict"), codes(issues))
+        _, issues = run_checks([line("娘，你一直这样看我", "Mẹ, sao ngươi cứ nhìn ta?",
+                                     discourse={"s": "ta", "o": "ngươi", "rel": "enemy"})], TIEN_HIEP)
+        self.assertIn(("discourse", "vocative_conflict"), codes(issues))
+        # A child calling 娘 cannot be the mother speaking.
+        _, issues = run_checks([line("娘你已经数了十几遍", "Mẹ, con đã đếm hơn mười lần rồi.",
+                                     discourse={"s": "mẹ", "o": "con", "rel": "mother_to_child"})], TIEN_HIEP)
+        self.assertIn(("discourse", "vocative_role_inverted"), codes(issues))
+        _, issues = run_checks([line("老娘今天不走了", "Hôm nay mẹ không đi nữa.",
+                                     discourse={"s": "mẹ", "o": "con", "rel": "mother_to_child"})], TIEN_HIEP)
+        self.assertNotIn(("discourse", "vocative_role_inverted"), codes(issues))
+        mother = {"s": "mẹ", "o": "con", "rel": "mother_to_child"}
+        _, issues = run_checks([line("娘就去请村里的陈婶给你量尺寸", "Con đi mời thím Trần trong làng đo cho con.",
+                                     discourse=mother)], TIEN_HIEP)
+        self.assertIn(("translate", "subject_swapped"), codes(issues))
+        from translate import detect_kin_self_swap
+        father = {"s": "cha", "o": "con", "rel": "father_to_child"}
+        for zh, vi, disc in (("妈妈，你回来了", "Con về rồi à.", mother), ("爹爹，你别走", "Con đừng đi.", father),
+                             ("爸爸你看", "Con nhìn này.", father), ("母亲大人请坐", "Con mời mẫu thân ngồi.", mother),
+                             ("父亲大人", "Con chào phụ thân.", father)):
+            self.assertFalse(detect_kin_self_swap(zh, vi, disc), zh)
+        for zh, vi in (("娘娘驾到", "Con xin bái kiến nương nương."), ("娘们儿都过来", "Con gái đều qua đây."),
+                       ("妈的，你给我滚", "Con mẹ nó, cút đi."),
+                       ("娘就去请村里的陈婶给你量尺寸", "Mẹ đi mời thím Trần trong làng đo cho con."),
+                       ("娘子，你来了", "Con đến rồi à."), ("娘你慢一点", "Con ơi, chậm thôi.")):
+            _, issues = run_checks([line(zh, vi, discourse=mother)], TIEN_HIEP)
+            self.assertNotIn(("translate", "subject_swapped"), codes(issues), zh)
+        child = {"s": "con", "o": "mẹ", "rel": "child_to_mother"}
+        _, issues = run_checks([line("娘你已经数了十几遍", "Con, mẹ đã đếm hơn mười lần rồi.", discourse=child)], TIEN_HIEP)
+        self.assertIn(("translate", "vocative_flipped"), codes(issues))
+        for zh, vi in (("娘你已经数了十几遍", "Mẹ ơi, mẹ đã đếm hơn mười lần rồi."),
+                       ("娘先给你做一双新棉鞋", "Con, mẹ sẽ làm cho con một đôi giày mới.")):
+            _, issues = run_checks([line(zh, vi, discourse=child)], TIEN_HIEP)
+            self.assertNotIn(("translate", "vocative_flipped"), codes(issues), zh)
+        from translate import fix_address_roles
+        self.assertEqual(fix_address_roles("娘你已经数了十几遍", "Con, mẹ đã đếm hơn mười lần rồi.", child),
+                         "Mẹ, mẹ đã đếm hơn mười lần rồi.")
+        self.assertEqual(fix_address_roles("娘你放心", "Mẹ ơi, con yên tâm.", child), "Mẹ ơi, mẹ yên tâm.")
+        self.assertEqual(fix_address_roles("娘我会小心", "Mẹ ơi, con sẽ cẩn thận.", child), "Mẹ ơi, con sẽ cẩn thận.")
+        _, issues = run_checks([line("娘你等着", "Mẹ, con đợi một chút.", discourse=child)], TIEN_HIEP)
+        self.assertIn(("translate", "subject_swapped"), codes(issues))
+        from refine import map_relation_to_pronouns
+        self.assertEqual(map_relation_to_pronouns("mother_to_child", "male", "F", "娘你已经数了十几遍", "", True)[:2],
+                         ("con", "mẹ"))
+        self.assertEqual(map_relation_to_pronouns("mother_to_child", "female", "M", "娘子，你来了", "", True)[:2],
+                         ("mẹ", "con"))
+        _, issues = run_checks([line("他不会来", "Hắn sẽ đến.")], TIEN_HIEP)
+        self.assertIn(("translate", "negation_dropped"), codes(issues))
+        # 他/她/它 sound alike: a gender repair is a warning, not a protected edit.
+        _, issues = run_checks([line("我的神识就压不住他。", "Ta không áp chế nổi nàng.", zh_corrected="我的神识就压不住她。")],
+                               TIEN_HIEP)
+        self.assertNotIn(("refine", "protected_edit"), codes(issues))
+        self.assertIn(("refine", "pronoun_gender_edit"), codes(issues))
+        # A short Bible name at the edge of a longer word (有良 in 你有良知) is not that name.
+        bible = {**TIEN_HIEP, "characters": [{"zh": "有良", "vi": "Hữu Lương"}, {"zh": "小满", "vi": "Tiểu Mãn"}]}
+        _, issues = run_checks([line("你有良知", "Ngươi vẫn còn lương tâm."),
+                                line("这小满来了", "Cái con bé đó đến rồi.", 2000, 4000)], bible)
+        self.assertNotIn(("translate", "name_not_followed"), codes(issues, 0))
+        self.assertIn(("translate", "name_not_followed"), codes(issues, 1))
+        # Another character's name in place of the one spoken is an error.
+        bible = {**TIEN_HIEP, "characters": [{"zh": "陈将军", "vi": "Trần tướng quân"}, {"zh": "夏明远", "vi": "Hạ Minh Viễn"}]}
+        _, issues = run_checks([line("青州总兵夏明远是我大表哥", "Trần tướng quân ở Thanh Châu là biểu ca của ta.")], bible)
+        self.assertEqual([i.severity for i in issues if i.code == "name_not_followed"], ["error"])
+        places = {**TIEN_HIEP, "glossary": [{"zh": "青州", "vi": "Thanh Châu"}, {"zh": "三阳郡", "vi": "quận Tam Dương"}]}
+        _, issues = run_checks([line("青州边境的陈将军", "Trần tướng quân ở biên giới quận Tam Dương.")], places)
+        self.assertEqual([i.severity for i in issues if i.code == "term_not_followed"], ["error"])
+        from refine import add_attested_places
+        rows = [{"zh": "青州总兵夏明远"}, {"zh": "在青州边境"}, {"zh": "一个州"}, {"zh": "三阳郡城"},
+                {"zh": "知府大人"}, {"zh": "知府来了"}, {"zh": "侯府门口"}, {"zh": "侯府里"}, {"zh": "知县老爷"}, {"zh": "知县"},
+                {"zh": "本县"}, {"zh": "本县百姓"}]
+        added = add_attested_places({"glossary": [{"zh": "三阳郡", "vi": "quận Tam Dương"}]}, rows)
+        self.assertEqual([(g["zh"], g["vi"]) for g in added["glossary"]][1:], [("青州", "Thanh Châu")])
+        from translate import name_swap_note
+        self.assertIn("Hạ Minh Viễn", name_swap_note("青州总兵夏明远是我大表哥", "Trần tướng quân là biểu ca của ta.", bible))
+        self.assertEqual(name_swap_note("青州边境的陈将军是我大哥", "Trần tướng quân là đại ca của ta.", bible), "")
+
+    def test_ocr_stage_checks(self):
+        import ocr_repair
+        if ocr_repair._font() is None:
+            self.skipTest("no CJK font for glyph similarity")
+        # Look-alike misreads that form no word are repaired from what was heard; punctuation stays.
+        self.assertEqual(ocr_repair.repair("林家一直靠东井吃永。", "林家一直靠东井吃水"),
+                         ("林家一直靠东井吃水。", [("永", "水")]))
+        self.assertEqual(ocr_repair.repair("虎山神点晴成功", "虎山神点睛成功")[0], "虎山神点睛成功")
+        # A different-looking character (a name, or the ASR being wrong) is never replaced.
+        for shown, heard in (("我是安昌县令", "我是安城县令"), ("县令一句话你便信", "县令一句话你别信"),
+                             ("点火放铳", "点火放炮"), ("以前20两也买不到一亩", "以前二十两也买不到一亩")):
+            self.assertEqual(ocr_repair.repair(shown, heard), (shown, []), shown)
+        self.assertGreater(ocr_repair.glyph_similarity("己", "已"), 0.85)
+        self.assertLess(ocr_repair.glyph_similarity("昌", "城"), 0.85)
+        lines = [line("林家一直靠东井吃永", "Nhà họ Lâm dựa vào giếng đông.", 0, 2000, subtitle_primary="ocr",
+                      subtitle_asr=["林家一直靠东井吃水"]),
+                 line("我是安昌县令", "Ta là huyện lệnh An Xương.", 3000, 5000, subtitle_primary="ocr",
+                      subtitle_asr=["我是安城县令"]),
+                 line("剩下的灵药还没成熟", "Linh dược còn lại chưa chín.", 6000, 8000, subtitle_primary=None),
+                 line("我眼花了", "Ta hoa mắt rồi.", 9000, 10000, subtitle_primary="ocr")]
+        cues = [{"start_ms": 0, "end_ms": 2000, "text": "林家一直靠东井吃永", "confidence": 0.99, "samples": 6},
+                {"start_ms": 3000, "end_ms": 5000, "text": "我是安昌县令", "confidence": 0.99, "samples": 6},
+                {"start_ms": 9000, "end_ms": 10000, "text": "我眼花了", "confidence": 0.85, "samples": 3},
+                {"start_ms": 20000, "end_ms": 40000, "text": "某某影视出品", "confidence": 0.99, "samples": 60}]
+        _, issues = run_checks(lines, TIEN_HIEP, cues)
+        self.assertIn(("ocr", "ocr_misread"), codes(issues, 0))
+        self.assertIn(("ocr", "ocr_word_doubt"), codes(issues, 1))
+        self.assertNotIn(("ocr", "ocr_misread"), codes(issues, 1))
+        self.assertIn(("ocr", "ocr_missed"), codes(issues, 2))
+        self.assertIn(("ocr", "ocr_low_confidence"), codes(issues, 3))
+        film = [(i.code, i.evidence.get("text")) for i in issues if i.line == -1]
+        self.assertIn(("ocr_static_text", "某某影视出品"), film)
+        # A line spoken again and again (咳咳咳) is dialogue, not a watermark; unspoken repeats are.
+        spoken = [line("咳咳咳", "Khụ khụ.", k * 100000, k * 100000 + 1000, subtitle_primary="ocr") for k in range(3)]
+        coughs = [{"start_ms": k * 100000, "end_ms": k * 100000 + 1000, "text": "咳咳咳", "confidence": 0.99, "samples": 3}
+                  for k in range(3)]
+        marks = [{"start_ms": k * 100000 + 50000, "end_ms": k * 100000 + 51000, "text": "某某影视", "confidence": 0.99,
+                  "samples": 3} for k in range(3)]
+        _, issues = run_checks(spoken, TIEN_HIEP, coughs + marks)
+        repeated = [i.evidence["text"] for i in issues if i.code == "ocr_repeated_text"]
+        self.assertEqual(repeated, ["某某影视"])
+        self.assertIn(("ocr_unspoken", "某某影视出品"), film)
+        repaired = [line("我娘喝了多久的毒水", "Mẹ con uống nước độc bao lâu rồi?", subtitle_primary="ocr",
+                         subtitle_asr=["我娘喝了多久的毒水"], ocr_repairs=[["永", "水"]])]
+        _, issues = run_checks(repaired, TIEN_HIEP, cues[:1])
+        self.assertIn(("ocr", "ocr_repaired"), codes(issues, 0))
+        self.assertNotIn(("ocr", "ocr_misread"), codes(issues, 0))
 
     def test_fusion_and_asr_checks(self):
         cues = [{"start_ms": 0, "end_ms": 2000, "text": "他的神识很强"}]

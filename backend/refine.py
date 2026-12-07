@@ -1,5 +1,6 @@
 """Rolling Film Bible extraction and Pinyin-guarded Chinese ASR homophone repair on CUDA."""
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import hashlib
 from functools import lru_cache
@@ -17,14 +18,14 @@ from urllib.error import URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from common import (
-    REFINE_FILE, REFINE_MODEL, REFINE_REVISION, ROOT, progress, read_json, write_json,
+    REFINE_FILE, REFINE_MODEL, REFINE_REVISION, ROOT, bounded_env_int, progress, read_json, write_json,
 )
 import hanviet
+import vietphrase
 from profiles import compose_name, load_profile, profile_for_bible, resolve_profile_id, split_entity
 
 
 HAN_CHAR = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
-# Everything but Han characters: subtitle punctuation can land inside a word (你这畜，生).
 # A comma or space that subtitle fusion dropped inside a word (你这畜，生); sentence ends are kept.
 INNER_PUNCT_RE = re.compile(r"(?<=[\u3400-\u9FFF])[，,、\s]+(?=[\u3400-\u9FFF])")
 BIBLE_CHUNK_LINES = 100
@@ -32,7 +33,7 @@ REPAIR_BLOCK_LINES = 35
 REPAIR_CONTEXT_LINES = 4
 SCENE_GAP_MS = 5000
 SCENE_BLOCK_MAX = 28
-REFINE_VERSION = "refine-v26"
+REFINE_VERSION = "refine-v33"
 
 # Visually confusable Han characters that OCR engines occasionally misread (never arbitrary speech words).
 VISUAL_OCR_GROUPS = (
@@ -486,7 +487,7 @@ def format_bible_for_prompt(bible):
 
 
 @contextmanager
-def refine_server(log_path, context_size=16384, purpose="rà lỗi đồng âm"):
+def refine_server(log_path, context_size=16384, purpose="rà lỗi đồng âm", slots=1):
     from huggingface_hub import hf_hub_download
 
     exe = llama_exe()
@@ -502,9 +503,10 @@ def refine_server(log_path, context_size=16384, purpose="rà lỗi đồng âm")
     endpoint = f"http://127.0.0.1:{port}"
     command = [
         str(exe), "-m", model, "--host", "127.0.0.1", "--port", str(port),
-        "-c", str(context_size), "--device", "CUDA0", "-ngl", "999", "--jinja",
+        # Each slot keeps the full per-request context (--no-kv-unified splits -c evenly between slots).
+        "-c", str(context_size * slots), "--device", "CUDA0", "-ngl", "999", "--jinja",
         "--api-key", api_key, "-lv", "4",
-        "--parallel", "1", "-fa", "on", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+        "--parallel", str(slots), "-fa", "on", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
         "--no-kv-unified", "--cache-ram", "0",
     ]
     with log_path.open("wb") as log:
@@ -888,9 +890,20 @@ def finalize_bible_names(bible, profile):
             if term and term.get("vi"):
                 item = {**item, "vi": term["vi"], "vi_source": "profile"}
             else:
+                title = next((t for t in profile.titles if t["zh"] == zh and t.get("vi")), None)
                 composed = compose_name(zh, profile, "term")
-                if composed:
+                core, _, _, place = split_entity(zh, profile)
+                if place and len(core) == 1 and vietphrase.lookup(zh):
+                    # A one-character "name" before a place word is an ordinary word (京城 kinh thành, 皇城).
+                    composed = ""
+                # Community VietPhrase comes last: it fills a genre word nothing above rendered (灵根 → Linh căn).
+                phrase = "" if title else vietphrase.lookup(zh)
+                if title:
+                    item = {**item, "vi": title["vi"], "vi_source": "profile"}
+                elif composed:
                     item = {**item, "vi": composed, "vi_source": "hanviet"}
+                elif phrase:
+                    item = {**item, "vi": phrase, "vi_source": "vietphrase"}
         glossary.append(item)
     updated["glossary"] = glossary
     return updated
@@ -1164,14 +1177,21 @@ DEFERENTIAL_RELS = ("to_superior", "young_to_elder")
 # Insults aimed at the listener: nobody calls a superior or an elder these.
 # Only an insult aimed at the listener counts ("你这畜生", "混账东西，你…"), not one about a third party,
 # an animal, or the speaker running themself down.
-INSULT_RE = re.compile(r"(?:你|你们)(?:这|个|这个|这些|这群|这帮)?(?:畜生|混账|混蛋|王八蛋|蠢货|废物|贱人|狗东西|兔崽子|白眼狼|不要脸的|死丫头|臭小子|小崽子|败家子)"
+INSULT_RE = re.compile(r"(?:你|你们)(?:这|个|这个|这些|这群|这帮)?(?:畜生|混账|混蛋|王八蛋|蠢货|废物|贱人|狗东西|兔崽子|白眼狼|不要脸的|死丫头|臭小子|小崽子|败家子|奸臣|小人(?!物)|逆贼|奸贼|狗官)"
                        r"|^(?:畜生|混账|混蛋|王八蛋|蠢货|废物|贱人|狗东西|兔崽子|白眼狼|不要脸的|死丫头|臭小子|小崽子|败家子)(?:东西)?(?:[，,！!]|你)")
 # Self-aggrandizing first person (本官 / 本王 / 朕 …): the speaker talks down, never up.
-# Not inside another word: 日本官员, 根本官司, 书本王子, 基本座位.
-AUTHORITY_SELF_RE = re.compile(r"(?<![日根基书资版课剧原样账])(?:本官(?![员方司僚网])|本王(?![子朝国])|本座(?![位椅])"
-                               r"|本宫|本将军?|本帅|本府(?![县城])|本县(?![城人])|本侯|本尊|朕|寡人)")
+# Not inside another word (日本官员, 根本官司, 书本王子, 基本座位, 笔记本, 一本座右铭) and not 本 = "originally"
+# after a pronoun (我本将心托明月, 他本将离去, 我本帅哥).
+AUTHORITY_SELF_RE = re.compile(r"(?<![日根基书资版课剧原样账记一两几这那我你他她它们])"
+                               r"(?:本官(?![员方司僚网])|本王(?![子朝国牌])|本座(?![位椅右])"
+                               r"|本宫|本将(?:军|(?![心来要是会就欲]))|本帅(?![哥气])|本府(?![县城])|本县(?![城人])|本侯|本尊|朕|寡人)")
 # A subordinate's own self-reference or a plural "we": that turn is somebody else answering the official.
-SUBORDINATE_SELF_RE = re.compile(r"属下|下官|末将|小人|卑职|草民|民女|臣|奴婢|在下|晚辈|弟子|我们|咱们")
+# 臣 / 小人 inside an insult or a third-party noun (你这奸臣, 你这小人, 忠臣, 大臣) is not self-reference.
+SUBORDINATE_SELF_RE = re.compile(r"属下|下官|末将|(?<![这个卑鄙真伪])小人|卑职|草民|民女|(?<![奸佞忠大权重贼逆乱功朝群这个老])臣"
+                                 r"|微臣|老臣|奴婢|在下|晚辈|弟子|我们|咱们")
+# A challenge thrown back at the official (你敢！ / 你说什么 / 你凭什么 / 你算什么): the other person is answering.
+RETORT_RE = re.compile(r"^(?:你们?)(?:敢|竟敢|怎敢|凭什么|说什么|胡说|血口喷人|含血喷人|欺人太甚)"
+                       r"|^你们?(?:是谁|是什么人|算什么|算老几|想怎样|想干什么)")
 # Respect in the line itself: a turn that says 您 or bows to the listener is not part of a scolding run.
 DEFERENCE_IN_LINE_RE = re.compile(r"您|大人|殿下|陛下|前辈|恩公|饶命|饶了|息怒|恕罪|降罪")
 # Kinship or honorific last characters: 李大哥 / 王婶 / 张伯 are respectful forms of address, not bare names.
@@ -1210,7 +1230,8 @@ def _not_the_officials_order(line_zh):
     """An official's run only carries on through lines that still address 你/你们 and are not a subordinate's reply.
 
     Gender is the only voice cue, so a neighbouring '我…' or '属下明白' may be another person of the same gender."""
-    return bool(SUBORDINATE_SELF_RE.search(line_zh)) or "你" not in line_zh
+    text = (line_zh or "").strip(" …“”\"「」")
+    return bool(SUBORDINATE_SELF_RE.search(text) or RETORT_RE.search(text)) or "你" not in text
 
 
 def _opens_with_address(line_zh, bible, profile):
@@ -1221,6 +1242,18 @@ def _opens_with_address(line_zh, bible, profile):
     return any(word and text.startswith(word) and text[len(word):len(word) + 1] in VOCATIVE_FOLLOW for word in words)
 
 
+# A turn that opens by calling the listener mother or father (娘，… / 爹你…) is spoken by the child.
+PARENT_VOCATIVE_RE = re.compile(r"^[\s\"'“‘「『]*(?:(娘亲|娘|妈妈|妈|母亲)|(爹爹|爹|爸爸|爸|父亲))(?=大人|[\s，,！!、。？?你您]|$)")
+
+
+def parent_vocative_relation(line_zh):
+    """child_to_mother / child_to_father when the line addresses a parent, else ''."""
+    match = PARENT_VOCATIVE_RE.match(line_zh or "")
+    if not match:
+        return ""
+    return "child_to_mother" if match.group(1) else "child_to_father"
+
+
 def map_relation_to_pronouns(rel, speaker_gender, addressee_gender, line_zh, nearby_zh, historical):
     """Deterministically map a universal social relationship + genders to idiomatic Vietnamese xưng hô."""
     sg = "F" if speaker_gender == "female" else "M"
@@ -1229,6 +1262,10 @@ def map_relation_to_pronouns(rel, speaker_gender, addressee_gender, line_zh, nea
     has_benwang = "本王" in line_zh
     has_benguan = "本官" in line_zh
     has_laoniang = "老娘" in line_zh
+
+    # The model sometimes turns the roles round (娘你已经数了十几遍 as mother_to_child).
+    if rel in ("mother_to_child", "father_to_child") and parent_vocative_relation(line_zh):
+        rel = parent_vocative_relation(line_zh)
 
     # Promote historical/xianxia combat/threat lines to hostile/martial register (ta / ngươi).
     if historical and rel in ("peer", "to_superior") and COMBAT_HOSTILE_RE.search(line_zh):
@@ -1440,7 +1477,8 @@ def annotate_scene_turns(opener, endpoint, lines, start, end, bible, historical=
         text_i = effective_zh(lines[idx])
         if raw_rels[idx][0] not in DEFERENTIAL_RELS or DEFERENCE_IN_LINE_RE.search(text_i):
             continue
-        if AUTHORITY_SELF_RE.search(text_i):
+        # 本官 / 本尊 are self-reference only in a period setting; a modern line says 本尊 = "the real person".
+        if historical and AUTHORITY_SELF_RE.search(text_i):
             target = "superior_to_inferior"
         elif INSULT_RE.search(INNER_PUNCT_RE.sub("", text_i)) or bare_name_vocative(text_i, bible, profile):
             target = "peer"
@@ -1465,11 +1503,65 @@ def annotate_scene_turns(opener, endpoint, lines, start, end, bible, historical=
         text_i = effective_zh(lines[idx])
         if idx in demoted:
             rel = demoted[idx]
+        if rel in ("mother_to_child", "father_to_child") and parent_vocative_relation(text_i):
+            rel = parent_vocative_relation(text_i)
         nearby = " ".join(effective_zh(lines[j]) for j in range(max(0, idx - 4), min(len(lines), idx + 2)))
         s, o = map_relation_to_pronouns(rel, lines[idx].get("gender"), ag, text_i, nearby, historical)
         if s or o:
             result[idx] = {"s": s, "o": o, "rel": rel, "c": False}
     return result
+
+
+ADMIN_PLACE_RE = re.compile(r"[\u4e00-\u9fff][州郡县]")
+# 知州 / 知县 are offices and 本县 / 该州 / 各州 point at a place without naming it.
+ADMIN_PLACE_NOT_NAME = frozenset("知本该此各全邻外一两几每某")
+ADMIN_PLACE_VI_WORDS = frozenset(("châu", "quận", "huyện"))
+
+
+def add_attested_places(bible, lines, minimum=2):
+    """Add administrative places the Bible missed (青州 said seven times) so every line names them alike.
+
+    Only a word the VietPhrase table knows as a proper name (capitalized) is added: 一个州 or ASR noise is not."""
+    if not bible:
+        return bible
+    known = {str(item.get("zh", "")) for group in ("characters", "glossary") for item in bible.get(group) or []}
+    counts = {}
+    for line in lines:
+        text = effective_zh(line)
+        for match in ADMIN_PLACE_RE.finditer(text):
+            # Try the two-character name before the one-character one (在青州 is 青州).
+            end = match.end()
+            for size in (3, 2):
+                zh = text[end - size:end]
+                if len(zh) == size and HAN_CHAR.fullmatch(zh[0]) and vietphrase.lookup(zh):
+                    counts[zh] = counts.get(zh, 0) + 1
+                    break
+    added = []
+    for zh, count in sorted(counts.items()):
+        vi = vietphrase.lookup(zh)
+        if count < minimum or zh in known or any(zh in other or other in zh for other in known if len(other) >= 2):
+            continue
+        words = vi.split()
+        if (zh[0] in ADMIN_PLACE_NOT_NAME or not vi[0].isupper() or len(words) != len(zh)
+                or not {words[0].lower(), words[-1].lower()} & ADMIN_PLACE_VI_WORDS):
+            continue
+        added.append({"zh": zh, "vi": vi, "vi_source": "vietphrase", "meaning": "place"})
+    if not added:
+        return bible
+    return {**bible, "glossary": list(bible.get("glossary") or []) + added}
+
+
+def _repair_block_split(opener, endpoint, lines, start, end, bible):
+    """Repair a block; when the model's JSON outgrows its token budget, review each half on its own."""
+    try:
+        return repair_block(opener, endpoint, lines, start, end, bible)
+    except ValueError as exc:
+        if "token limit" not in str(exc) or end - start < 8:
+            raise
+        middle = (start + end) // 2
+        fixes = dict(_repair_block_split(opener, endpoint, lines, start, middle, bible))
+        fixes.update(_repair_block_split(opener, endpoint, lines, middle, end, bible))
+        return fixes
 
 
 def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
@@ -1497,8 +1589,11 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
     except (OSError, ValueError, TypeError, KeyError):
         pass
 
+    # Concurrent requests batch on the GPU. Blocks and scenes run in waves of `slots`: a wave sees every
+    # repair and relation of the waves before it, so one slot reproduces the sequential pass exactly.
+    slots = bounded_env_int("DUB_REFINE_SLOTS", 3, maximum=4)
     progress(0.0, "Đang nạp Qwen2.5-14B trên GPU để phân tích ngữ cảnh và sửa lỗi đồng âm.")
-    with refine_server(log_path) as (opener, endpoint):
+    with refine_server(log_path, slots=slots) as (opener, endpoint), ThreadPoolExecutor(max_workers=slots) as pool:
         bible, complete = build_film_bible(opener, endpoint, lines, source_title=source_title)
         bible = deduplicate_bible(bible, lines)
         if requested:
@@ -1507,22 +1602,28 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
         refined = [dict(line) for line in lines]
         total_blocks = max(1, (len(lines) + REPAIR_BLOCK_LINES - 1) // REPAIR_BLOCK_LINES)
         fix_count = 0
-        for block_idx, start in enumerate(range(0, len(lines), REPAIR_BLOCK_LINES)):
-            end = min(len(lines), start + REPAIR_BLOCK_LINES)
-            try:
-                fixes = repair_block(opener, endpoint, refined, start, end, bible)
-            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-                complete = False
-                warnings.warn(f"Homophone review: skipped lines {start + 1}–{end}: {exc}")
-                fixes = {}
-            for idx, corrected in fixes.items():
-                if corrected != refined[idx]["zh"]:
-                    refined[idx]["zh_corrected"] = corrected
-                    fix_count += 1
-            progress(
-                0.08 + 0.10 * (block_idx + 1) / total_blocks,
-                f"Đã rà lỗi đồng âm {end}/{len(lines)} câu ({fix_count} câu được chỉnh sửa).",
-            )
+        blocks = [(start, min(len(lines), start + REPAIR_BLOCK_LINES))
+                  for start in range(0, len(lines), REPAIR_BLOCK_LINES)]
+        done_blocks = 0
+        for wave in range(0, len(blocks), slots):
+            batch = blocks[wave:wave + slots]
+            futures = [pool.submit(_repair_block_split, opener, endpoint, refined, start, end, bible) for start, end in batch]
+            for (start, end), future in zip(batch, futures):
+                try:
+                    fixes = future.result()
+                except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                    complete = False
+                    warnings.warn(f"Homophone review: skipped lines {start + 1}–{end}: {exc}")
+                    fixes = {}
+                for idx, corrected in fixes.items():
+                    if corrected != refined[idx]["zh"]:
+                        refined[idx]["zh_corrected"] = corrected
+                        fix_count += 1
+                done_blocks += 1
+                progress(
+                    0.08 + 0.10 * done_blocks / total_blocks,
+                    f"Đã rà lỗi đồng âm {end}/{len(lines)} câu ({fix_count} câu được chỉnh sửa).",
+                )
         bible = _prune_unattested_bible(bible, refined)
         bible = promote_person_glossary_entries(bible)
         bible = extract_diminutive_nicknames(refined, bible)
@@ -1538,24 +1639,31 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
         historical = profile.historical
         bible["setting"] = "historical" if historical else "general"
         bible = finalize_bible_names(bible, profile)
+        bible = add_attested_places(bible, refined)
 
         scene_blocks = split_scene_blocks(refined)
         total_scenes = max(1, len(scene_blocks))
         annotated_count = 0
-        for scene_idx, (s_start, s_end) in enumerate(scene_blocks):
-            try:
-                turns = annotate_scene_turns(opener, endpoint, refined, s_start, s_end, bible, historical=historical)
-            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-                complete = False
-                warnings.warn(f"Pronoun discourse review: skipped lines {s_start + 1}–{s_end}: {exc}")
-                turns = {}
-            for idx, disc in turns.items():
-                refined[idx]["discourse"] = disc
-                annotated_count += 1
-            progress(
-                0.15 + 0.03 * (scene_idx + 1) / total_scenes,
-                f"Đã phân tích vai vế xưng hô {scene_idx + 1}/{total_scenes} cảnh ({annotated_count} câu).",
-            )
+        done_scenes = 0
+        for wave in range(0, len(scene_blocks), slots):
+            batch = scene_blocks[wave:wave + slots]
+            futures = [pool.submit(annotate_scene_turns, opener, endpoint, refined, s_start, s_end, bible,
+                                   historical=historical) for s_start, s_end in batch]
+            for (s_start, s_end), future in zip(batch, futures):
+                try:
+                    turns = future.result()
+                except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                    complete = False
+                    warnings.warn(f"Pronoun discourse review: skipped lines {s_start + 1}–{s_end}: {exc}")
+                    turns = {}
+                for idx, disc in turns.items():
+                    refined[idx]["discourse"] = disc
+                    annotated_count += 1
+                done_scenes += 1
+                progress(
+                    0.15 + 0.03 * done_scenes / total_scenes,
+                    f"Đã phân tích vai vế xưng hô {done_scenes}/{total_scenes} cảnh ({annotated_count} câu).",
+                )
 
     saved_key = cache_key if complete else None
     write_json(bible_path, {"key": saved_key, "bible": bible})

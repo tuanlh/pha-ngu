@@ -369,3 +369,63 @@ Quét liên tục đoạn 11:40–13:40 Cóc Vàng, 240 khung ở 2 fps với de
   - **Chạy lại GPU 5/5 đoạn (exit 0, `errors.log` rỗng): `0` lỗi mức `error`**. P2T1 `本官亲自拿下你 → Bản quan sẽ tự tay bắt ngươi.`, `本官去请将军 → Bản quan sẽ đi mời tướng quân.`; P1T2 `你说本官平日官风如何 → Ngươi nói xem…`; lượt nói xen kẽ giữ vai riêng (`我第一个不答应 → Tôi…`, `我们只是想等将军… → Chúng ta…`, cả hai `to_superior`). Câu đích các đợt trước vẫn đúng. 96/96 unit test Python, `cargo test --all-targets` 9/9.
   - **Biến động do mô hình dịch, không phải hồi quy của luật**: Lưu Dân `陈先生…` hai câu dịch thành `Thưa ngài Trần` (lần trước `Trần tiên sinh`; dòng không có vai xưng hô, hồ sơ `base` ghi `先生 → tiên sinh` nhưng danh xưng ghép họ chưa được gợi ý cho bản dịch, nên số câu có `ngài` 6 → 8); P2T1 độc thoại `我就能走出去 → Bản quan liền có thể đi ra ngoài.` (lần trước `tôi`), mô hình lấy cách tự xưng từ ngữ cảnh nhân vật giả làm quan.
   - **Giới hạn đã biết**: danh tính người nói chỉ dựa vào giới tính, nên hai người cùng giới nói liền nhau trong 4 s vẫn có thể bị gộp một lượt; câu chửi cách bằng dấu phẩy (`不怪你，废物…`) vẫn khớp luật chửi người nghe; danh xưng `họ + 先生/大人` chưa có kiểm tra hậu kiểm riêng.
+- **T063: Đoạn 30 phút, các ca hiếm mức thấp, VietPhrase, tăng tốc GPU và hậu kiểm OCR.**
+  - **Bộ thử**: 6 đoạn 30 phút đầu, cắt từ `Downloads\PhimAI` và `samples/`, nằm ở `work/qa-profiles-30min/{p1t1,p1t2,p2t1,coc,luu,van}`. Đoạn `van` (Vạn Yêu Đồ Lục Truyện tập 1) là phim chưa từng dùng để chỉnh luật nên đóng vai bộ kiểm chứng độc lập. Mỗi vòng chỉ chạy lại refine + translate trên cùng `asr.json` và `subtitles.json`, GPU tuần tự.
+  - **Kết quả theo vòng** (số lỗi mức `error` của hậu kiểm):
+    - Vòng 1, 5 đoạn: 22 lỗi.
+    - Vòng 2, 6 đoạn: 5 lỗi. Sau khi sửa luật hậu kiểm còn 1; cùng luật đó áp lên vòng 1 cho 10.
+    - Vòng 3: 0 lỗi trên cả 6 đoạn, `errors.log` rỗng.
+    - Vòng 4, sau khi thêm luật đảo vai: Cóc Vàng đúng hết, P1T2 có 1 lỗi số lượng do mô hình dịch dao động.
+  - **Sửa chung** (không luật riêng phim; mỗi mục có test hồi quy):
+    1. Số lượng xấp xỉ: `20多`, `一两万`, `一二十`, `两三`, và `两` đứng sau chữ số là đơn vị lạng. Dịch lại khi mất số (`quantity_note`).
+    2. Tên bị thay bằng tên nhân vật hoặc địa danh khác (`name_swap_note`, lỗi `name_not_followed`/`term_not_followed`).
+    3. Địa danh hành chính được nhắc ≥2 lần mà Bible bỏ sót được bổ sung từ VietPhrase (`add_attested_places`, chỉ nhận 州/郡/县 viết hoa, loại `知县`, `本县`…).
+    4. Phủ định từ vựng hóa và phủ định tu từ không còn bị báo rớt phủ định: `没了`, `没错`, `不要命`, `没…之前`, `làm sao…được`, `hoặc là`.
+    5. Câu cãi lại quan (`你敢`, `你凭什么`, `你算什么`) giữ vai riêng, còn câu tra hỏi của quan (`你可知罪？`) vẫn thuộc chuỗi bề trên. Câu chửi `奸臣`, `小人`, `狗官` không bị coi là bề dưới tự xưng.
+    6. Ca đảo vai cha mẹ và con:
+       - Câu mở bằng tiếng gọi `娘/爹…` không thể là `mother_to_child`, vai được đảo lại ngay ở Pass 3.
+       - Hậu kiểm thêm mã `vocative_role_inverted`, `vocative_flipped` và `subject_swapped` (cha mẹ tự xưng `娘就去…` mà bản dịch để con hành động).
+       - Hết lượt dịch lại thì `fix_address_roles` sửa tất định: `Con, mẹ đã đếm` → `Mẹ, mẹ đã đếm`, `Mẹ ơi, con yên tâm` → `Mẹ ơi, mẹ yên tâm`.
+    7. Hết lượt dịch lại thì giữ bản dịch ít lỗi nhất thay cho bản đầu tiên.
+    8. Profile: tiên hiệp thêm hậu tố tên riêng `境 法 掌 拳 指 爪 步 宗 派 司 阁 殿`. Cổ trang thêm `表哥/表姐/表弟/表妹`, `总兵`, `京城`, `师傅`, và đọc `州` theo thứ tự Hán-Việt (`Thanh Châu`). Tên người có thể tận cùng bằng `山/江/林…`; `大/老…` đứng trước tước vị không phải họ. Hán-Việt sửa thanh điệu từng từ (`A Quý`).
+  - **VietPhrase**: `backend/data/vietphrase.json.gz` có 590.620 mục, dựng bằng `qa/build_vietphrase.py`, nguồn ghi ở `vietphrase.SOURCE.md`. Người dùng đã đồng ý dùng dù giấy phép không rõ. Đây là lớp thấp nhất: user > series > Bible > profile > Hán-Việt > VietPhrase.
+  - **Tận dụng máy**:
+    - Khi dịch, GPU (RTX 5060 Ti) chạy 98% ở trần 180 W, CPU khoảng 20%, RAM còn 39 GB. Trước đây refine chiếm khoảng 45% thời gian vì chạy 1 luồng.
+    - Nay `DUB_REFINE_SLOTS` mặc định 3 (llama-server `--parallel 3`, ngữ cảnh ×3, chạy theo đợt, khối quá dài được tự chia đôi) và `DUB_TRANSLATE_SLOTS` mặc định 8.
+    - Bench P1T1 30 phút: 362 s → 275 s (−24%), VRAM đỉnh 14,6/16 GB, hậu kiểm 0 lỗi.
+    - Thời gian vòng 4: P1T1 287 s, P1T2 536 s, P2T1 569 s, Cóc Vàng 292 s, Lưu Dân 493 s, Vạn Yêu 315 s.
+  - **Hậu kiểm OCR (mới)**: trước đây stage `ocr` không có luật nào. Nay có:
+    - `ocr_misread`: chữ trên hình không thành từ, chữ ASR thì thành từ, và hai chữ giống hình khi vẽ (so glyph bằng font CJK, ngưỡng 0,85).
+    - `ocr_word_doubt`: không giống hình, thường là tên riêng.
+    - `ocr_missed`, `ocr_low_confidence`, `ocr_static_text`, `ocr_repeated_text`, `ocr_unspoken`, `ocr_split_cue`, `ocr_partial_cue`.
+    - Bước ghép nguồn (`ocr_repair.repair` trong `subtitle_timeline.fuse`) sửa chữ đọc nhầm khi đủ 3 điều kiện, và ghi `ocr_repairs`.
+    - Ghép lại offline trên `asr.raw.json` của 6 đoạn, chỉ đổi đúng 4 câu: `吃永 → 吃水`, `毒永 → 毒水`, `点晴 → 点睛`, `一茧 → 一整`. Không câu đúng nào bị đổi; tên `安昌` và câu có chữ số không bị chạm.
+  - **Kiểm tra độc lập lần 1**: FAIL nhẹ, 3 ca báo nhầm: `RETORT_RE` bắt `你可知罪？`, `知府` bị thêm làm địa danh, `娘娘/娘们/妈的` bị coi là cha mẹ tự xưng. Đã sửa và thêm test.
+  - **Giới hạn còn lại**:
+    - Mô hình dịch vẫn dao động giữa các lần chạy (P1T2 `你有良知` → `Ngài…`/`Ngươi…`).
+    - `十一二岁` chưa hiểu là khoảng.
+    - OCR chưa kiểm mốc thời gian lệch so với tiếng và chưa bắt chữ sai mà vẫn thành từ.
+  - **Vòng 5–6** (thêm: giữ bản ít lỗi nhất, nhánh dịch câu ghép nhiều thẻ cũng kiểm số lượng, `fix_approx_tens` biến `mười mấy` thành `hơn X` khi nguồn là `X多` với X tròn chục ≥20):
+    - Vòng 6: 6/6 đoạn exit 0, `errors.log` rỗng, hậu kiểm **0 lỗi mức `error` trên cả 6 đoạn**.
+    - Kết quả mẫu:
+      - P1T2: `20多岁结丹也不难 → Hơn 20 tuổi muốn luyện thành Đan cũng không khó.`
+      - Cóc Vàng: `娘你已经数了十几遍 → Mẹ, mẹ đã đếm hơn mười lần rồi.`, `娘你放心 → Mẹ ơi, mẹ yên tâm đi.`, `娘你等着 → Mẹ hãy đợi một chút.`
+    - Thời gian: P1T1 197 s, P1T2 388 s, P2T1 541 s, Cóc Vàng 286 s, Lưu Dân 475 s, Vạn Yêu 131 s. Refine dùng lại cache ở những đoạn không đổi.
+  - **Kiểm tra độc lập lần 2**: FAIL nhẹ. 3 lỗi của lần 1 đã được xác nhận là sửa xong. Còn 2 ca báo nhầm, đã sửa và thêm test:
+    - `detect_kin_self_swap` bắt nhầm câu gọi `妈妈，你…` và `母亲大人请坐`. Nay bỏ qua câu gọi cha mẹ; `PARENT_VOCATIVE_RE` nhận cả `大人`.
+    - `ocr_repeated_text` báo nhầm câu thoại lặp lại `咳咳咳`. Nay chỉ xét thẻ OCR không trùng câu thoại nào.
+    - `BestAttemptTests` đã được chuyển lên trên `__main__`.
+    - Theo quy định, kiểm tra độc lập chỉ chạy tối đa 2 lần, nên lần sửa này chưa được kiểm tra độc lập lại. Bằng chứng: 102/102 test Python, `cargo test` 9/9. Không dòng nào trong 6 đoạn bị các thay đổi này ảnh hưởng (đã quét `母亲大人|父亲大人|妈妈|爹爹|爸爸` ở đầu câu).
+  - **Chưa xử lý**:
+    - `ocr_repair` có thể đổi tên riêng nếu ASR nghe ra một chữ gần hình, khác âm mà vẫn thành từ (`王永 → 王水`). Khả năng thấp, chưa có bảo vệ bằng tên trong Bible.
+    - Refine chạy song song nên giữa các lần chạy không hoàn toàn tất định.
+    - Sửa OCR nằm ở bước ASR. Các `asr.json` đã có sẵn chưa được sửa (`毒永` vẫn còn trong nguồn của vòng 6) cho đến khi chạy lại ASR.
+
+## Đáp án OCR đọc tay trên 6 đoạn 30 phút (2026-12-07)
+
+- **Cách làm**: `qa/ocr_truth.py extract` lấy ngẫu nhiên có seed 140 khung từ 6 đoạn đã cắt sẵn: 120 khung ở giữa thẻ OCR (20 mỗi đoạn) và 20 khung ở chỗ ASR nghe có tiếng mà OCR không có thẻ (Cóc Vàng không có chỗ nào như vậy). Tệp `manifest.json` không chứa chữ OCR, nên người đọc không bị dẫn. Claude đọc trực tiếp từng khung và ghi chữ phụ đề thoại vào `work/qa-ocr/truth.json`. Watermark, thẻ tên nhân vật, chú thích địa danh và chữ trong cảnh không được tính. `qa/ocr_truth.py score` so phần chữ Hán của đáp án với các thẻ của app phủ đúng mốc thời gian đó.
+- **Kết quả**: 139 khung được chấm. Bỏ 1 khung chữ mờ không đọc chắc (bảng hệ thống của Vạn Yêu 16:42). 907 chữ Hán, 15 chữ lệch, **CER 1,65 %**. 137/139 khung khớp hoàn toàn, 0 khung OCR đọc ra chữ không có trên hình.
+  - **Cóc Vàng 07:09**: OCR đọc `毒水 → 毒永`. Hậu kiểm đã báo `ocr_misread`. `asr.json` của vòng 6 (08:51) được tạo trước khi có `ocr_repair.py` (12:10), nên lỗi vẫn còn trong nguồn. Code hiện tại sửa đúng: `repair('我娘喝了多久的毒永', '我娘喝了多久的毒水？') → 毒水`. Ca này đã có trong test.
+  - **P1T1 18:37**: OCR bỏ sót chú thích kiểu cách hai dòng màu vàng/trắng ở giữa bên trái màn hình (`爹娘走后 / 这世上再没人护着我了`). Ở mốc này ASR nghe một câu khác (`难免徒增感伤…`, có lẽ là lời nhạc nền), nên câu chữ trên hình không được đọc. Đây là chú thích hồi tưởng, không phải câu thoại. Bộ lọc vị trí của OCR loại nó theo thiết kế.
+  - 13 khung "khoảng trống" có phụ đề trống thật (cảnh không có chữ). App cũng không có thẻ, nên đúng.
+- **Kết luận**: OCR thoại ở 6 đoạn rất chính xác. Lỗi chữ gần hình duy nhất đã có hậu kiểm bắt và bước ghép nguồn hiện tại tự sửa. Chưa gặp ca chữ sai mà vẫn thành từ. Chỗ hở còn lại là chữ kiểu cách ngoài vùng phụ đề.

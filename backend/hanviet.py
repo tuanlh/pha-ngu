@@ -40,7 +40,8 @@ def modern_tone(syllable):
 
 
 def _nfc(text):
-    return modern_tone(unicodedata.normalize("NFC", text or ""))
+    # Word by word: the qu- exemption in modern_tone only looks at the start of its input (A Quý, not A Qúy).
+    return re.sub(r"\S+", lambda match: modern_tone(match.group()), unicodedata.normalize("NFC", text or ""))
 
 
 def readings(char):

@@ -214,9 +214,23 @@ def split_entity(zh, profile):
     return core, before, after, place
 
 
+# Place words that are also common last characters of given names.
+GIVEN_NAME_PLACE_WORDS = frozenset("山川河江海林峰泉溪湖岭石")
+# One-character grades that sit in front of a title rather than being a surname.
+RANK_PREFIXES = frozenset("大老小总副正二三四五六七八九")
+
+
 def compose_name(zh, profile, kind="person"):
     """Deterministic Vietnamese rendering of a name, or "" when a character has no known reading."""
     core, before, after, place = split_entity(zh, profile)
+    if kind == "person" and place and place["zh"] in GIVEN_NAME_PLACE_WORDS:
+        # A person's given name may end in a nature word (王虎山, 李青山): it is not a mountain.
+        # An administrative word (青城县, 柳溪村) still marks a place listed among the characters by mistake.
+        core, place = core + place["zh"], None
+    if (before or after) and core in RANK_PREFIXES:
+        # 大掌柜 / 老掌柜 / 二当家: the prefix grades the title, it is not a surname (đại chưởng quầy).
+        prefix = hanviet.transliterate(core).lower()
+        return " ".join(part for part in [prefix] + before + after if part) if prefix else ""
     core_vi = hanviet.transliterate(core) if core else ""
     if core and not core_vi:
         return ""

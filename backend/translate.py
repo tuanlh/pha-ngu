@@ -18,7 +18,8 @@ from urllib.request import Request, ProxyHandler, build_opener
 
 from common import Journal, MT_FILE, MT_MODEL, MT_REVISION, ROOT, bounded_env_int, progress, read_json, write_json
 from refine import (
-    finalize_bible_names, format_bible_for_prompt, is_named_character_candidate, is_valid_character_vi_name, refine_transcript,
+    finalize_bible_names, format_bible_for_prompt, is_named_character_candidate, is_valid_character_vi_name, parent_vocative_relation,
+    refine_transcript,
 )
 from subtitle_evidence import apply_evidence, load_evidence
 import hanviet
@@ -27,7 +28,7 @@ import series_glossary
 from subtitle_timeline import compact
 
 
-DEFAULT_SLOTS = 4
+DEFAULT_SLOTS = 8
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
 
 
@@ -381,6 +382,9 @@ def detect_dropped_negation(source_zh, vi_text):
         return False
     if "?" in source_zh or "？" in source_zh or RHETORICAL_BUSHI_RE.search(source_zh):
         return False
+    # 不是A就是B "either A or B" (often split over two subtitle lines) → "hoặc (là) A".
+    if re.search(r"\bhoặc\b", vi_text, re.IGNORECASE):
+        return False
     return not bool(VI_NEGATION_RE.search(vi_text))
 
 
@@ -412,11 +416,14 @@ SECOND_PERSON_ZH = ("你", "您", "汝", "尔")
 # Verbs that take an unstated "you" as object after 我 (我不会放过 → ta sẽ không tha cho ngươi).
 IMPLIED_YOU_VERBS = re.compile(r"放过|饶|收拾|教训|成全|给过?|救|帮|杀了?|宰|抓|拿下|处置|惩罚|原谅|等着|奉陪|送")
 # …unless the object is named: 我送了他一把刀 / 我去救她 / 我给自己留了后路 still must not become 'ngươi'.
-THIRD_PERSON_OBJECT = re.compile(r"他|她|它|自己")
+# A demonstrative or a kinship/master word right after the verb names someone else, too (抓住那个贼, 帮师父).
+THIRD_PERSON_OBJECT = re.compile(r"他|她|它|自己|那个|这个|那些|这些|那位|这位|那群|这群"
+                                 r"|(?:放过|饶|收拾|教训|成全|救|帮|杀|宰|抓|拿下|处置|惩罚|原谅|送)(?:了|住|下|回|走)?"
+                                 r"(?:师父|师傅|师尊|师兄|师姐|师弟|师妹|爹|娘|爷爷|奶奶|哥哥?|姐姐?|弟弟?|妹妹?|大哥|大人|将军|公主|城池|全城|百姓)")
 # Verbs whose subject is the unstated speaker: 求你 / 谢谢你 / 告诉你 / 给你 … ("con xin mẹ" is right).
 SPEAKER_ACTS_ON_YOU = re.compile(r"(?:求|谢谢?|告诉|给|拜托|恳请|劝|请|帮|陪|问|叫|让|带|教|送|还|跟|替|向|对|喊)(?:求)?你")
 # The self pronoun as the subject of a clause, not a classifier ("con gà"): it is followed by a verb word.
-VI_SUBJECT_VERB = r"(?:không|chưa|chẳng|chả|có|đã|sẽ|đang|vẫn|cũng|lại|còn|mới|vừa|định|muốn|phải|nghe|thấy|biết)\b"
+VI_SUBJECT_VERB = r"(?:không|chưa|chẳng|chả|có|đã|sẽ|đang|vẫn|cũng|lại|còn|mới|vừa|định|muốn|phải|nghe|thấy|biết|cứ|hãy|đợi|chờ|yên tâm|nghỉ)\b"
 
 
 def detect_subject_swap(source_zh, vi_text, discourse=None):
@@ -432,6 +439,42 @@ def detect_subject_swap(source_zh, vi_text, discourse=None):
         return False
     pattern = rf"^\W*{re.escape(other_pro)}(?:\s+ơi)?\W+{re.escape(self_pro)}\s+{VI_SUBJECT_VERB}"
     return bool(re.search(pattern, vi_text.lower()))
+
+
+# Kin words a parent or elder uses for themself (娘就去… = "mother will go …").
+KIN_SELF_WORDS = {"mẹ": ("娘", "妈", "母亲"), "cha": ("爹", "爸", "父亲"), "bố": ("爹", "爸", "父亲"),
+                  "ông": ("爷爷",), "bà": ("奶奶",)}
+
+
+def detect_kin_self_swap(source_zh, vi_text, discourse=None):
+    """'娘就去请陈婶给你量尺寸' → 'Con đi mời …': the parent names themself as subject, but the line makes the
+    listener ('con') the one who acts."""
+    disc = discourse or {}
+    self_pro, other_pro = (disc.get("s") or "").strip().lower(), (disc.get("o") or "").strip().lower()
+    words = KIN_SELF_WORDS.get(self_pro)
+    if not (source_zh and vi_text and words and other_pro and other_pro != self_pro):
+        return False
+    source = re.sub(r"^[\s\"'“‘「『]+", "", source_zh)
+    word = next((w for w in words if source.startswith(w)), "")
+    rest = source[len(word):len(word) + 1]
+    # 娘，… / 娘你… is a vocative; 娘子 or 娘家 is another word.
+    if (not word or not rest or rest in "，,！!、。？?你您子亲家娘们的妈爹爸" or parent_vocative_relation(source)
+            or source[len(word):len(word) + 2] == "大人"):
+        return False
+    low = vi_text.lower()
+    return bool(re.match(rf"^\W*{re.escape(other_pro)}\b(?![\s,]*ơi)", low)
+                and not re.search(rf"\b{re.escape(self_pro)}\b", low))
+
+
+def detect_vocative_flip(source_zh, vi_text, discourse=None):
+    """'娘你已经数了十几遍' → 'Con, mẹ đã đếm …': the line calls the listener by the speaker's own word."""
+    disc = discourse or {}
+    self_pro, other_pro = (disc.get("s") or "").strip().lower(), (disc.get("o") or "").strip().lower()
+    if not (source_zh and vi_text and self_pro and other_pro and self_pro != other_pro):
+        return False
+    if not parent_vocative_relation(source_zh):
+        return False
+    return bool(re.match(r"^\W*" + re.escape(self_pro) + r"(?:\s+ơi)?\s*[,!]", vi_text.lower()))
 
 
 def detect_follow_reversal(source_zh, vi_text, discourse=None):
@@ -496,11 +539,52 @@ def detect_pronoun_violation(source_zh, vi_text, discourse=None, historical=Fals
     if detect_subject_swap(source_zh, vi_text, discourse):
         return (f"CRITICAL meaning error: 你 is the listener ('{other_pro}'), and the line has no 我. "
                 f"Make '{other_pro}' the subject, never '{self_pro}'.")
+    if detect_vocative_flip(source_zh, vi_text, discourse):
+        return (f"CRITICAL meaning error: the line opens by calling the listener; address them as '{other_pro}', "
+                f"never '{self_pro}'.")
+    if detect_kin_self_swap(source_zh, vi_text, discourse):
+        return (f"CRITICAL meaning error: the speaker calls themself '{self_pro}' and is the subject; "
+                f"start with '{self_pro}', never '{other_pro}'.")
     if detect_follow_reversal(source_zh, vi_text, discourse):
         return "CRITICAL meaning error: 跟我/随我 orders the LISTENER to follow the speaker: 'Theo ta …' / 'Đi theo ta …'."
     if detect_comparison_reversal(source_zh, vi_text):
         return "CRITICAL meaning error: the speaker compared themself with themself. The subject is the other person: 'hắn … không bằng ta'."
     return ""
+
+
+def fix_address_roles(source_zh, vi_text, discourse=None):
+    """Last resort after retries: after calling the listener, put the listener's word back where the line
+    used the speaker's ('Con, mẹ đã đếm' → 'Mẹ, mẹ đã đếm'; 'Mẹ ơi, con yên tâm' → 'Mẹ ơi, mẹ yên tâm')."""
+    disc = discourse or {}
+    self_pro, other_pro = (disc.get("s") or "").strip(), (disc.get("o") or "").strip()
+    if not (vi_text and self_pro and other_pro) or " " in self_pro or " " in other_pro:
+        return vi_text
+
+    def cased(word, like):
+        return word[:1].upper() + word[1:] if like[:1].isupper() else word
+
+    if detect_vocative_flip(source_zh, vi_text, disc):
+        vi_text = re.sub(r"^(\W*)(" + re.escape(self_pro) + r")\b",
+                         lambda m: m.group(1) + cased(other_pro, m.group(2)), vi_text, count=1, flags=re.IGNORECASE)
+    if detect_subject_swap(source_zh, vi_text, disc):
+        vi_text = re.sub(r"^(\W*" + re.escape(other_pro) + r"(?:\s+ơi)?\W+)(" + re.escape(self_pro) + r")\b",
+                         lambda m: m.group(1) + cased(other_pro, m.group(2)), vi_text, count=1, flags=re.IGNORECASE)
+    return vi_text
+
+
+def fix_approx_tens(source_zh, vi_text):
+    """Last resort after retries: X多 with X a round ten of 20 or more ('20多岁') is 'more than X', never
+    'mười mấy' (ten-odd), which the model tends to write. The first 'mười mấy' becomes 'hơn hai mươi'."""
+    from postcheck_rules import missing_numbers, spell_vi
+    match = re.search(r"(\d+)多", source_zh or "")
+    if not match or "mười mấy" not in (vi_text or "").lower():
+        return vi_text
+    value = int(match.group(1))
+    if value < 20 or value % 10 or value not in missing_numbers(source_zh, vi_text):
+        return vi_text
+    spelled = next(iter(sorted(spell_vi(value), key=len)))
+    return re.sub(r"(?i)mười mấy", lambda m: ("H" if m.group(0)[0].isupper() else "h") + "ơn " + spelled,
+                  vi_text, count=1)
 
 
 def fix_register_mix(vi_text):
@@ -691,11 +775,46 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
             f"[Source Text]\n{source}")
 
 
+def name_swap_note(source_zh, vi_text, bible=None):
+    """A retry hint when the line drops a Bible name and shows another character's name instead
+    (青州总兵夏明远 → 'Trần tướng quân' copied from the previous line)."""
+    # Characters, plus proper glossary names (places, sects): 青州 must not come out as another prefecture.
+    people = [(str(c.get("zh", "")), str(c.get("vi", "")).strip())
+              for group in ("characters", "glossary") for c in (bible or {}).get(group) or []
+              if isinstance(c, dict) and c.get("zh") and str(c.get("vi", "")).strip()
+              and (group == "characters" or any(ch.isupper() for ch in str(c.get("vi", ""))))]
+    low = (vi_text or "").lower()
+    named = [(zh, vi) for zh, vi in people if zh in (source_zh or "")]
+    missing = [(zh, vi) for zh, vi in named if vi.lower() not in low]
+    intruders = [vi for zh, vi in people if zh not in (source_zh or "") and len(vi) > 2 and vi.lower() in low
+                 and not any(zh in other or other in zh for other, _ in named)]
+    if not missing or not intruders:
+        return ""
+    return ("CRITICAL: names must follow the Chinese line: "
+            + ", ".join(f"{zh} = '{vi}'" for zh, vi in missing)
+            + f"; '{intruders[0]}' is not in this line.")
+
+
+def quantity_note(source_zh, vi_text, bible=None):
+    """A retry hint when a quantity of the Chinese line is missing or changed (20多岁 → 'mười mấy tuổi')."""
+    from postcheck_rules import missing_numbers  # postcheck imports this module: load it lazily
+
+    skip = [str(item.get("zh", "")) for group in ("characters", "glossary")
+            for item in ((bible or {}).get(group) or []) if isinstance(item, dict) and item.get("zh")]
+    missing = missing_numbers(source_zh, vi_text, skip)
+    if not missing:
+        return ""
+    return ("CRITICAL: keep every quantity of the Chinese line exactly: "
+            + ", ".join(str(n) for n in missing)
+            + " (X多 = 'hơn X', 一两/两三 = 'một hai'/'vài', 十几 = 'mười mấy', 几十 = 'mấy chục').")
+
+
 def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix=None):
     leaks = ()
     dropped_neg = False
     pronoun_note = ""
     fallback_text = None
+    best = None  # (problems, attempt, text): the attempt with the fewest problems is kept, not merely the first
     profile = profile_for_bible(bible)
     for attempt in range(4):
         temp = 0.15 + 0.10 * attempt
@@ -729,13 +848,23 @@ def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix
             eng_leaks = tuple((w, "English") for w in detect_english_leaks(text))
             leaks = leaks + eng_leaks
             dropped_neg = detect_dropped_negation(source_raw, text)
-            pronoun_note = detect_pronoun_violation(source_raw, text, lines[index].get("discourse"),
-                                                    historical=profile.historical, forbidden=profile.forbidden_pronouns)
+            role_note = detect_pronoun_violation(source_raw, text, lines[index].get("discourse"),
+                                                 historical=profile.historical, forbidden=profile.forbidden_pronouns)
+            pronoun_note = role_note
+            number_note = quantity_note(source_raw, text, bible)
+            name_note = name_swap_note(source_raw, text, bible)
+            pronoun_note = " ".join(note for note in (pronoun_note, number_note, name_note) if note)
             if not leaks and not dropped_neg and not pronoun_note:
                 return {**lines[index], "vi": text}
             if fallback_text is None:
                 fallback_text = text
+            problems = 2 * bool(leaks) + 2 * bool(dropped_neg) + bool(role_note) + bool(number_note) + bool(name_note)
+            if best is None or problems < best[0]:
+                best = (problems, attempt, text)
     if fallback_text:
+        fallback_text = best[2] if best else fallback_text
+        fallback_text = fix_address_roles(mandarin(lines[index]), fallback_text, lines[index].get("discourse"))
+        fallback_text = fix_approx_tens(mandarin(lines[index]), fallback_text)
         return {**lines[index], "vi": fix_register_mix(fallback_text) if profile.historical else fallback_text}
     raise RuntimeError(f"Không tạo được bản dịch tiếng Việt hợp lệ cho đoạn {index + 1}.")
 
@@ -938,12 +1067,16 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
                                          historical=profile.historical, forbidden=profile.forbidden_pronouns)
                 for idx, zh_part, row in zip(group, zh_parts, rows)
             ]
+            # Quantities are checked per card too (20多岁 must not become 'mười mấy tuổi').
+            pro_notes += [quantity_note(zh_part, row["vi"], bible) for zh_part, row in zip(zh_parts, rows)]
             pro_note = next((n for n in pro_notes if n), "")
             if not leaks and not pro_note:
                 return rows
             if fallback_rows is None:
                 fallback_rows = rows
     if fallback_rows is not None:
+        fallback_rows = [{**row, "vi": fix_approx_tens(zh_part, fix_address_roles(zh_part, row["vi"], row.get("discourse")))}
+                         for zh_part, row in zip(zh_parts, fallback_rows)]
         if profile.historical:
             fallback_rows = [{**row, "vi": fix_register_mix(row["vi"])} for row in fallback_rows]
         return fallback_rows
@@ -1123,7 +1256,7 @@ def run(source, output):
     context = json.dumps(context_data, ensure_ascii=False, sort_keys=True)
     context_key = hashlib.sha256(context.encode("utf-8")).hexdigest()
     journal = Journal(output.with_name(output.name + ".checkpoint.json"), source,
-                      f"{MT_REVISION}:dialogue-v40{slot_tag}:{context_key}")
+                      f"{MT_REVISION}:dialogue-v50{slot_tag}:{context_key}")
     journal.validate_prefix(lines, lambda _, entry: isinstance(entry.get("vi"), str) and bool(entry["vi"].strip()))
     if len(journal.entries) < len(lines):
         progress(0.18, "Đang nạp Hy-MT2 7B Q8 trên GPU.")

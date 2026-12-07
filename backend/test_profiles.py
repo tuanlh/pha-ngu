@@ -149,7 +149,30 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(names["邢队长"]["vi"], "đội trưởng Hình")
         self.assertEqual(names["林小满"]["vi"], "Lâm Tiểu Mạn")
         terms = {item["zh"]: item.get("vi", "") for item in result["glossary"]}
-        self.assertEqual(terms, {"筑基": "Trúc Cơ", "血魄丹": "Huyết Phách Đan", "玉佩": ""})
+        # 玉佩 is an ordinary noun with no profile entry: the community VietPhrase table fills it.
+        self.assertEqual(terms, {"筑基": "Trúc Cơ", "血魄丹": "Huyết Phách Đan", "玉佩": "ngọc bội"})
+        self.assertEqual({item["zh"]: item.get("vi_source") for item in result["glossary"]}["玉佩"], "vietphrase")
+        # A profile title beats VietPhrase's everyday sense (参军 = tham quân, not "tòng quân").
+        titled = finalize_bible_names({"glossary": [{"zh": "参军"}, {"zh": "储物袋"}]}, load_profile("co-trang"))
+        self.assertEqual([item["vi"] for item in titled["glossary"]], ["tham quân", "túi trữ vật"])
+        import vietphrase
+        self.assertEqual(vietphrase.lookup("不存在的词语"), "")
+        # A one-character core before a place word is an ordinary word; 州 names read Hán-Việt order.
+        places = finalize_bible_names({"glossary": [{"zh": "京城"}, {"zh": "青州"}, {"zh": "皇城"}]}, load_profile("tien-hiep"))
+        self.assertEqual([item["vi"] for item in places["glossary"]], ["kinh thành", "Thanh Châu", "hoàng thành"])
+        from profiles import compose_name
+        profile = load_profile("xuyen-khong")
+        # A person is never a mountain; a grade before a title is not a surname; 师傅 is a title.
+        self.assertEqual([compose_name(zh, profile, "person") for zh in ("王虎山", "大掌柜", "老掌柜", "王师傅", "陈将军")],
+                         ["Vương Hổ Sơn", "đại chưởng quầy", "lão chưởng quầy", "Vương sư phụ", "Trần tướng quân"])
+        # An administrative place listed among the characters is still a place.
+        self.assertEqual(compose_name("青城县", load_profile("tien-hiep"), "person"), "huyện Thanh Thành")
+        tien_hiep = load_profile("tien-hiep")
+        self.assertEqual([compose_name(zh, tien_hiep, "term") for zh in ("闻弦境", "迎风刀法", "镇魔司", "凡境")],
+                         ["Văn Huyền Cảnh", "Nghênh Phong Đao Pháp", "Trấn Ma Tư", ""])
+        import hanviet
+        self.assertEqual(hanviet.name_mismatches("阿贵", "A Quý"), [])
+        self.assertTrue(hanviet.name_mismatches("阿贵", "A Quế"))
 
 
 class SeriesGlossaryTests(unittest.TestCase):
