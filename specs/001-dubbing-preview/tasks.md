@@ -84,3 +84,4 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 
 - [x] T062 Profile dịch theo job, thử nghiệm cặp trên năm đoạn 10 phút và ghi bằng chứng hậu kiểm riêng từng stage.
 - [x] T063 Sáu đoạn 30 phút (gồm phim mới Vạn Yêu Đồ Lục): sửa các ca hiếm (số xấp xỉ, đổi tên/địa danh, đảo vai cha mẹ–con, câu cãi/chửi quan), thêm VietPhrase, tăng tốc refine/dịch song song (−24%), bổ sung hậu kiểm và tự sửa OCR; vòng cuối 0 lỗi mức error trên cả 6 đoạn.
+- [x] T064 Prompt dịch chỉ đưa thuật ngữ và nhân vật được nhắc tới (`dialogue-v55`); sửa OCR: chữ trang trí lọt vào, rơi `一`, sót phụ đề rất ngắn, phụ đề bị tách. Sáu đoạn 30 phút: hậu kiểm 0 lỗi mức error, CER OCR 0,43 % → 0,28 %.

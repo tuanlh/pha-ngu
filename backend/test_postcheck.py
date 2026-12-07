@@ -41,6 +41,15 @@ class NumberTests(unittest.TestCase):
         self.assertTrue(missing_numbers("一两万人", "mười mấy vạn người"))
         self.assertTrue(missing_numbers("20多岁结丹也不难。", "Mười mấy tuổi kết đan cũng chẳng khó."))
         self.assertEqual(missing_numbers("20多岁结丹也不难。", "Hơn hai mươi tuổi kết đan cũng chẳng khó."), [])
+        # 数百 is 'hundreds': an exact figure in its place is wrong, 'hàng trăm' is right.
+        for vi in ("Búa sắt nặng hàng trăm cân", "Búa nặng mấy trăm cân"):
+            self.assertEqual(missing_numbers("数百斤的铁锤", vi), [])
+        for vi in ("Búa nặng 300 cân", "Búa nặng 100 cân", "Búa nặng ba trăm cân", "Búa sắt rất nặng"):
+            self.assertEqual(missing_numbers("数百斤的铁锤", vi), [100])
+        self.assertEqual(missing_numbers("无数百姓流离失所", "Vô số dân chúng lưu lạc"), [])
+        # Fixed expressions are not quantities.
+        self.assertEqual(missing_numbers("十有八九是皇族。", "Tám chín phần là hoàng tộc."), [])
+        self.assertEqual(missing_numbers("早该千刀万剐了", "Lẽ ra đã phải chặt thây từ lâu rồi."), [])
         from translate import quantity_note
         from translate import fix_approx_tens
         self.assertEqual(fix_approx_tens("20多岁结丹也不难。", "Mười mấy tuổi kết đan cũng chẳng khó."),

@@ -28,18 +28,27 @@ from common import (
     OCR_REC_SERVER_MODEL, OCR_REC_SERVER_REVISION,
     ROOT, bounded_env_int, snapshot, write_json,
 )
+import ocr_repair
 
 
 HANDLE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 WORDS = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff0-9]")
 TIMESTAMP = re.compile(r"(\d+):(\d\d):(\d\d)[,.](\d{3})")
-DIGIT_IL = re.compile(r"(?<=\d)[Il]|[Il](?=\d)")
+DIGIT_IL = re.compile(r"(?<=\d)[Il]|[Il](?=\d|[,，]\d{3})")
+NUMBER_LINE = re.compile(r"\d[\d,，.]*")
 DEFAULT_FPS = 3
 FRAME_MS = 500  # Preserved for direct unit-test callers of add_frame
 TEXT_CODECS = {"mov_text", "subrip", "ass", "ssa", "webvtt", "text"}
 LANGUAGES = {"zho", "chi", "cmn", "zh"}
 SCORE_THRESHOLD = 0.65
 VERIFY_THRESHOLD = 0.96
+SURE_THRESHOLD = 0.99  # a one-character or digits-only reading has no context to confirm it
+FLICKER_GAP_MS = 700
+SURER_MARGIN = 0.05
+STYLE_SAMPLES = 20     # confident centred lines needed before the film's subtitle style is trusted
+STYLE_MIN_FILL = 0.12  # share of outlined white pixels below which this film's subtitles are not white
+STYLE_FILL_SHARE = 0.35
+STYLE_HEIGHT_SHARE = 0.45
 
 
 @lru_cache(maxsize=1)
@@ -113,35 +122,74 @@ def select_track(streams, source, ffmpeg):
     return []
 
 
+def _look_alike(key, other):
+    """Same length and one character apart, and those two characters look alike (铳/统)."""
+    differ = [(a, b) for a, b in zip(key, other) if a != b]
+    return (len(key) == len(other) and len(differ) == 1
+            and ocr_repair.glyph_similarity(*differ[0]) >= ocr_repair.GLYPH_SIMILAR)
+
+
+def _same_reading(key, previous):
+    """Two samples of one subtitle: equal, nearly equal, or one look-alike character apart."""
+    if key == previous:
+        return True
+    if len(key) < 4 or abs(len(key) - len(previous)) > 1:
+        return False
+    return SequenceMatcher(None, key, previous, autojunk=False).ratio() >= 0.80 or _look_alike(key, previous)
+
+
+def _consensus(group):
+    """(text, frames that read it, frames showing this subtitle) for one run of near-identical readings.
+
+    Look-alike readings are one subtitle. The majority can be a repeated misread, so a clearly surer
+    look-alike wins; on a tie of votes the surer one wins."""
+    votes = Counter(k for _, k, _ in group)
+    winner, count = votes.most_common(1)[0]
+    if len(winner) < 4:  # shorter readings are only grouped when equal
+        return winner, count, count
+
+    def mean(key):
+        scores = [score for _, k, score in group if k == key]
+        return sum(scores) / len(scores)
+
+    alike = [key for key in votes if key == winner or _look_alike(key, winner)]
+    best = max(alike, key=mean)
+    if votes[best] < count and mean(best) <= mean(winner) + SURER_MARGIN:
+        best = winner
+    return best, votes[best], sum(votes[key] for key in alike)
+
+
 def add_frame(group, cues, at, text, confidence, frame_ms=FRAME_MS):
     """Stage 5: Merge consecutive near-identical readings and retain consensus wording."""
     key = "".join(WORDS.findall(normalize_ocr_text(text)))
     if key and group:
         previous = group[-1][1]
-        if at - group[-1][0] <= max(frame_ms, 500) + 15 and (
-            key == previous
-            or len(key) >= 4 and abs(len(key) - len(previous)) <= 1
-            and SequenceMatcher(None, key, previous, autojunk=False).ratio() >= 0.80
-        ):
+        if at - group[-1][0] <= max(frame_ms, 500) + 15 and _same_reading(key, previous):
             group.append((at, key, confidence))
             return
     if group:
-        votes = Counter(k for _, k, _ in group)
-        winner, count = votes.most_common(1)[0]
+        winner, count, shown = _consensus(group)
         scores = [score for _, k, score in group if k == winner]
         mean_score = sum(scores) / len(scores)
-        keep = (
-            (count >= 2 and count / len(group) > 0.60)
-            or (len(group) == 1 and len(winner) >= 2 and mean_score >= 0.90)
-        )
-        if keep:
-            cues.append({
+        keep = shown >= 2 and shown / len(group) > 0.60
+        if keep or (len(group) == 1 and mean_score >= (0.90 if len(winner) >= 2 else SURE_THRESHOLD)):
+            cue = {
                 "start_ms": group[0][0],
                 "end_ms": group[-1][0] + frame_ms,
                 "text": winner,
                 "samples": count,
                 "confidence": mean_score,
-            })
+            }
+            last = cues[-1] if cues else None
+            # A stray bad sample splits one subtitle: a one-sample piece with the same words rejoins it.
+            if (last and last["text"] == winner and min(last["samples"], count) == 1
+                    and cue["start_ms"] - last["end_ms"] <= FLICKER_GAP_MS):
+                last["confidence"] = ((last["confidence"] * last["samples"] + mean_score * count)
+                                      / (last["samples"] + count))
+                last["samples"] += count
+                last["end_ms"] = cue["end_ms"]
+            else:
+                cues.append(cue)
         group.clear()
     if key:
         group.append((at, key, confidence))
@@ -269,6 +317,8 @@ def select_subtitle_boxes(raw_boxes, frame_w, frame_h):
     horiz = [
         item for item in raw_boxes
         if item[2] <= max(1.0, item[3]) * 1.35
+        # a lone narrow glyph in the centre (the digit 2) is a one-character subtitle, not a signboard
+        or (_centred(item, frame_w) and item[2] <= max(1.0, item[3]) * 1.6)
     ]
     if not horiz:
         return []
@@ -369,7 +419,90 @@ def dedupe_double_subtitle_lines(line_entries):
     return line_entries
 
 
-def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh=SCORE_THRESHOLD):
+def outlined_fill(img, pts, cv2, np):
+    """Share of a text box covered by white pixels next to dark ones: the usual outlined subtitle glyph."""
+    x0, y0 = np.maximum(pts.min(axis=0), 0).astype(int)
+    x1, y1 = pts.max(axis=0).astype(int)
+    crop = img[y0:y1, x0:x1]
+    if crop.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    white = ((hsv[:, :, 2] >= 200) & (hsv[:, :, 1] <= 50)).astype(np.uint8)
+    reach = max(3, int((y1 - y0) * 0.1)) | 1
+    dark_near = cv2.dilate((hsv[:, :, 2] <= 60).astype(np.uint8), np.ones((reach, reach), np.uint8))
+    return float((white & dark_near).mean())
+
+
+class SubtitleStyle:
+    """What this film's subtitle lines look like, learned from its own confident centred lines.
+
+    Scene text (signs, ledgers, floating effect glyphs) shares the subtitle band but not the style."""
+
+    def __init__(self):
+        self.samples = []  # (fill, box height, centre y)
+
+    def observe(self, fill, height, cy):
+        self.samples.append((fill, height, cy))
+        del self.samples[:-400]
+
+    def typical(self):
+        if len(self.samples) < STYLE_SAMPLES:
+            return None
+        middle = len(self.samples) // 2
+        fill, height, cy = (sorted(sample[i] for sample in self.samples)[middle] for i in range(3))
+        return (fill, height, cy) if fill >= STYLE_MIN_FILL else None
+
+    def keep(self, boxes, fill_of, frame_w):
+        """The boxes of one frame that can be subtitle text; a box is (cy, cx, height, width, points)."""
+        typical = self.typical()
+        if typical is None:
+            return list(boxes)
+        usual_fill, usual_height, usual_cy = typical
+        tall = [box for box in boxes if box[2] >= usual_height * STYLE_HEIGHT_SHARE]
+
+        def centred_caption(box):
+            # Another colour or a faint outline still passes as a centred row on or next to the usual one,
+            # also when the detector split that row into neighbouring boxes.
+            if abs(box[0] - usual_cy) > usual_height * 1.5:
+                return False
+            row = sorted((other for other in tall if abs(other[0] - box[0]) <= usual_height * 0.5),
+                         key=lambda other: other[1])
+            edges = [(float(other[4][:, 0].min()), float(other[4][:, 0].max())) for other in row]
+            if any(left - right > usual_height for (_, right), (left, _) in zip(edges, edges[1:])):
+                return False
+            middle = (edges[0][0] + max(right for _, right in edges)) / 2
+            return abs(middle - 0.5 * frame_w) <= 0.04 * frame_w
+
+        return [box for box in tall if fill_of(box) >= usual_fill * STYLE_FILL_SHARE or centred_caption(box)]
+
+
+def restore_leading_one(ocr, img, line, label, np):
+    """The detector often leaves a leading 一 (one thin stroke) outside the box. Subtitles are centred,
+    so when a line sits right of centre, read it again with the left side mirrored from the right one.
+    Accept only the exact same words with 一 in front."""
+    frame_w = img.shape[1]
+    left = min(float(item[4][:, 0].min()) for item in line)
+    right = max(float(item[4][:, 0].max()) for item in line)
+    height = line[0][2]
+    shift = (left + right) / 2 - frame_w / 2
+    if not height * 0.25 < shift <= height:  # one missing glyph moves the line by about half its size
+        return label
+    pts = line[0][4].copy()
+    middle = pts[:, 0].mean()
+    pts[pts[:, 0] < middle, 0] = max(0.0, frame_w - right)
+    result, _ = ocr.text_rec(ocr.get_crop_img_list(img, [pts]))
+    wider = normalize_ocr_text(result[0][0]) if result else ""
+    if "".join(WORDS.findall(wider)) == "一" + "".join(WORDS.findall(label)):
+        return "一" + label
+    return label
+
+
+def _centred(item, frame_w):
+    return abs(item[1] - 0.5 * frame_w) <= item[2] * 0.6
+
+
+def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh=SCORE_THRESHOLD,
+                     style=None, learn=False):
     """Stage 2 & 3: Full-frame detection (no pre-crop), spatial filter, full-res recognition."""
     h, w = img.shape[:2]
     scale = 1.0
@@ -392,6 +525,8 @@ def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh
         bw = float(pts[:, 0].max() - pts[:, 0].min())
         if y_min <= cy / h <= y_max:
             sub_boxes.append((cy, cx, bh, bw, pts))
+    if style is not None:
+        sub_boxes = style.keep(sub_boxes, lambda item: outlined_fill(img, item[4], cv2, np), w)
     if not sub_boxes:
         return "", 0.0
 
@@ -407,22 +542,30 @@ def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh
     rec_res, _ = ocr.text_rec(crops)
     per_line = {}
     for line_idx, item, pair in zip(line_ids, ordered, rec_res or ()):
-        label, score = pair[0], float(pair[1])
-        if score >= score_thresh and HANDLE.search(label):
-            per_line.setdefault(line_idx, []).append((normalize_ocr_text(label), score, item[2]))
+        label, score = normalize_ocr_text(pair[0]), float(pair[1])
+        # A subtitle that is only a number (650) has no Han character: it must be sure, alone and centred.
+        number = (NUMBER_LINE.fullmatch(label) and score >= SURE_THRESHOLD
+                  and len(selected_lines[line_idx]) == 1 and _centred(item, w))
+        if score >= score_thresh and (HANDLE.search(label) or number):
+            if item is selected_lines[line_idx][0]:
+                label = restore_leading_one(ocr, img, selected_lines[line_idx], label, np)
+            per_line.setdefault(line_idx, []).append((label, score, item[2], item))
     if not per_line:
         return "", 0.0
 
     line_entries = []
     for line_idx in sorted(per_line):
         parts = per_line[line_idx]
-        l_text = "".join(t for t, _, _ in parts)
-        l_min_score = min(s for _, s, _ in parts)
-        l_bh = sum(b for _, _, b in parts) / len(parts)
+        l_text = "".join(part[0] for part in parts)
+        l_min_score = min(part[1] for part in parts)
+        l_bh = sum(part[2] for part in parts) / len(parts)
         line_entries.append((l_text, l_min_score, l_bh))
 
     line_entries = dedupe_double_subtitle_lines(line_entries)
     text = normalize_ocr_text("".join(t for t, _, _ in line_entries))
+    words = "".join(WORDS.findall(text))
+    if len(words) == 1 and not any(_centred(part[3], w) for parts in per_line.values() for part in parts):
+        return "", 0.0  # a lone glyph away from the centre is scene text
     scores = [s for _, s, _ in line_entries]
     min_score = min(scores)
     if min_score >= 0.85 and len(line_entries) > 1:
@@ -430,6 +573,13 @@ def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh
         confidence = sum(s * max(1, len(t)) for t, s, _ in line_entries) / total_len
     else:
         confidence = min_score
+    if style is not None and learn and confidence >= 0.97 and len(per_line) == 1 and len(words) >= 4:
+        boxes = [part[3] for part in next(iter(per_line.values()))]
+        left = min(float(item[4][:, 0].min()) for item in boxes)
+        right = max(float(item[4][:, 0].max()) for item in boxes)
+        if abs((left + right) / 2 - w / 2) <= 0.03 * w:
+            for item in boxes:
+                style.observe(outlined_fill(img, item[4], cv2, np), item[2], item[0])
     return text, confidence
 
 
@@ -461,6 +611,7 @@ def scan_frames(source, video, ffmpeg, on_frames):
     ]
 
     group, cues = [], []
+    style = SubtitleStyle()
     prev_sig = None
     last_text, last_conf = "", 0.0
     outlined_seen = False
@@ -483,11 +634,11 @@ def scan_frames(source, video, ffmpeg, on_frames):
                         last_text, last_conf = "", 0.0
                     else:
                         last_text, last_conf = infer_full_frame(
-                            fast_ocr, image, y_min, y_max, det_max, cv2, np
+                            fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True
                         )
                         if server_ocr is not None and last_text and last_conf < VERIFY_THRESHOLD:
                             v_text, v_conf = infer_full_frame(
-                                server_ocr, image, y_min, y_max, 640, cv2, np
+                                server_ocr, image, y_min, y_max, 640, cv2, np, style=style
                             )
                             if v_text and v_conf >= last_conf - 0.05:
                                 last_text, last_conf = v_text, v_conf

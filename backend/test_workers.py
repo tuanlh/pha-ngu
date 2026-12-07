@@ -1,5 +1,7 @@
 """Independent model-worker contract tests. Run with python -m unittest discover -s backend."""
 
+import contextlib
+import io
 from pathlib import Path
 from importlib.util import find_spec
 from contextlib import nullcontext
@@ -302,6 +304,101 @@ class WorkerTests(unittest.TestCase):
         self.assertIn("Previous dialogue (for context only): 前一句", prompt)
         self.assertIn("Next dialogue (for context only): 后一句", prompt)
         self.assertEqual(prompt.split("[Source Text]\n")[-1], "目标句")
+
+    def test_translation_prompt_lists_only_the_bible_entries_the_scene_says(self):
+        bible = {
+            "characters": [{"zh": "姬哥", "vi": "Cơ Ca"}, {"zh": "王小虎", "vi": "Vương Tiểu Hổ"},
+                           {"zh": "陈时珍", "vi": "Trần Thời Trân"}, {"zh": "齐王殿下", "vi": "Tề vương điện hạ"},
+                           {"zh": "李大哥", "vi": "Lý đại ca"}],
+            "glossary": [{"zh": "钻杆", "vi": "cần khoan"}, {"zh": "干粮", "vi": "lương khô"}],
+        }
+
+        def prompt(*texts, index=0):
+            rows = [{"start_ms": i * 1000, "end_ms": i * 1000 + 900, "zh": zh} for i, zh in enumerate(texts)]
+            return dialogue_prompt(rows, index, 0, bible)
+
+        # Nothing here is said: a near word must not be offered the rendering of another one.
+        unrelated = prompt("大姐，枪杆子和粮食都得抓住", "李先生请进")
+        for foreign in ("Cơ Ca", "cần khoan", "lương khô", "Vương Tiểu Hổ", "Trần Thời Trân", "Lý đại ca"):
+            self.assertNotIn(foreign, unrelated)
+        self.assertIn("干粮 → lương khô", prompt("带上干粮"))
+        # A term said only in a neighbouring line stays out; a person named there stays in.
+        around = prompt("带上粮食", "干粮给姬哥", index=0)
+        self.assertNotIn("lương khô", around)
+        self.assertIn("姬哥 → Cơ Ca", around)
+        # Given name alone, a homophone spelling and the name without its title still find the person.
+        self.assertIn("王小虎 → Vương Tiểu Hổ", prompt("小虎过来"))
+        self.assertIn("陈时珍 → Trần Thời Trân", prompt("去把陈世珍叫来"))
+        self.assertIn("齐王殿下 → Tề vương điện hạ", prompt("若亮出齐王身份"))
+        # The family of a person and the place a post is named after keep the same spelling of the name.
+        bible["characters"] += [{"zh": "姜月初", "vi": "Khương Nguyệt Sơ"}, {"zh": "绥德卫总旗", "vi": "Tuy Đức Vệ tổng kỳ"}]
+        bible["glossary"] += [{"zh": "安昌县令", "vi": "huyện lệnh An Xương"}]
+        self.assertIn("姜月初", prompt("姜家一案早已定性"))
+        self.assertIn("绥德卫总旗", prompt("去绥德买粮"))
+        self.assertIn("安昌县令", prompt("安昌的人口"))
+        self.assertNotIn("姜月初", prompt("姜汤趁热喝"))
+        # A title or kinship word after a surname is said to anyone, and a short form is not matched by sound.
+        bible["characters"] += [{"zh": "王大人", "vi": "Vương đại nhân"}, {"zh": "王师傅", "vi": "Vương sư phụ"},
+                                {"zh": "陈将军", "vi": "Trần tướng quân"}]
+        for line, name in (("大人饶命", "王大人"), ("师傅请", "王师傅"), ("我去禀告将军", "陈将军"),
+                           ("大哥快走", "李大哥"), ("这是真的吗", "陈时珍")):
+            self.assertNotIn(name + " →", prompt(line), line)
+        self.assertIn("王大人 →", prompt("王大人到"))
+        self.assertIn("陈时珍 →", prompt("时祯领命"))  # the given name, spelled with other characters
+
+    def test_english_that_survives_a_retry_is_dropped_by_translating_the_bare_line(self):
+        from translate import translate_clause_group
+
+        class Model:
+            def open(self, request, timeout):
+                prompt = json.loads(request.data)["messages"][0]["content"]
+                bare = prompt.startswith("Please translate the following Chinese film dialogue line")
+                text = "Lính đồn nửa năm chưa có lương." if bare else "Bọn garrison nửa năm chưa có lương."
+                if "|" in prompt.rpartition("[Source Text]")[2]:
+                    text = "Bọn garrison | nửa năm chưa có lương."
+                reply = io.BytesIO(json.dumps({"choices": [{"finish_reason": "stop",
+                                                            "message": {"content": text}}]}).encode())
+                return contextlib.closing(reply)
+
+        rows = [{"start_ms": 0, "end_ms": 900, "zh": "卫所兵"}, {"start_ms": 900, "end_ms": 1800, "zh": "半年没饷银"}]
+        for group in ([0], [0, 1]):
+            for row in translate_clause_group(Model(), "http://x", rows, group):
+                self.assertEqual(row["vi"], "Lính đồn nửa năm chưa có lương.")
+
+    def test_number_only_subtitle_is_kept_as_the_number_without_the_model(self):
+        from translate import translate_line
+
+        class NoModel:
+            def open(self, *_args, **_kwargs):
+                raise AssertionError("a bare number needs no model")
+
+        for zh, vi in (("650", "650"), ("1,300。", "1300."), ("2？", "2?")):
+            rows = [{"start_ms": 0, "end_ms": 900, "zh": zh}]
+            self.assertEqual(translate_line(NoModel(), "http://x", rows, 0)["vi"], vi)
+
+    def test_translation_prompt_of_a_split_sentence_lists_terms_of_every_card(self):
+        from translate import translate_clause_group
+
+        bible = {"characters": [], "glossary": [{"zh": "钻杆", "vi": "cần khoan"}, {"zh": "干粮", "vi": "lương khô"}]}
+        rows = [{"start_ms": 0, "end_ms": 900, "zh": "只要装上"}, {"start_ms": 900, "end_ms": 1800, "zh": "就能换钻杆"}]
+        seen = []
+
+        class Reply:
+            def __enter__(self):
+                return io.BytesIO(json.dumps({"choices": [{"finish_reason": "stop",
+                                                           "message": {"content": "Chỉ cần lắp | là thay được"}}]}).encode())
+
+            def __exit__(self, *_):
+                return False
+
+        class Opener:
+            def open(self, request, timeout):
+                seen.append(json.loads(request.data)["messages"][0]["content"])
+                return Reply()
+
+        translate_clause_group(Opener(), "http://unused", rows, [0, 1], bible=bible)
+        self.assertIn("Key terms & artifacts: 钻杆 → cần khoan", seen[0])
+        self.assertNotIn("lương khô", seen[0])
 
     def test_normalize_dialogue_keeps_raw_text_and_drops_identity_corrections(self):
         lines = [
@@ -1426,6 +1523,12 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(detect_english_leaks("vài người ở Kim Đan realm."), ["realm"])
         self.assertEqual(detect_english_leaks("Hehe, tình đồng đội sâu đậm thật."), ["Hehe"])
         self.assertEqual(detect_english_leaks("Lão Hồ trở về rồi, hề hề."), [])
+        from translate import detect_foreign_words
+        self.assertEqual(detect_foreign_words("Lifting soil"), ["Lifting", "soil"])
+        self.assertEqual(detect_foreign_words("Bọn lính garrison chưa nhận lương."), ["garrison"])
+        for vietnamese in ("Khoai lang", "Anh trai.", "Giao cho ta.", "Chu Nhi", "Nghieng minh xin thua quy ngai",
+                           "Anh John và David đến rồi.", "Sắt vụn cung cấp carbon.", "Rút ra natri clorua."):
+            self.assertEqual(detect_foreign_words(vietnamese), [])
 
     def test_pass3_social_relation_pronoun_mapping_and_violation_guard(self):
         from refine import annotate_scene_turns, is_historical_film, map_relation_to_pronouns

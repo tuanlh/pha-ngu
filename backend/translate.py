@@ -25,7 +25,7 @@ from subtitle_evidence import apply_evidence, load_evidence
 import hanviet
 from profiles import compose_name, load_profile, profile_for_bible, resolve_profile_id
 import series_glossary
-from subtitle_timeline import compact
+from subtitle_timeline import _syllables, compact
 
 
 DEFAULT_SLOTS = 8
@@ -376,6 +376,46 @@ def detect_english_leaks(vi_text):
     return list(dict.fromkeys(m.group(0) for m in ENGLISH_LEAK_RE.finditer(vi_text)))
 
 
+VI_PLAIN_SYLLABLE = re.compile(r"(?:ngh|ng|nh|ch|gh|gi|kh|ph|th|tr|qu|[bcdghklmnprstvx])?[aeiouy]{1,3}(?:ch|nh|ng|[cmnpt])?")
+
+
+VI_LOAN_WORDS = frozenset(
+    "carbon cacbon natri clorua silic dioxit wolfram vonfram hecta hydrocarbon polyvinyl chloride "
+    "wifi virus vitamin internet online video email laser".split())
+
+
+def detect_foreign_words(vi_text):
+    """Words that cannot be Vietnamese: four or more plain letters that do not form one syllable
+    ('Lifting soil', 'garrison'). Loan words stay, and so does a capitalized name inside a Vietnamese line."""
+    words = re.findall(r"[^\W\d_]+", vi_text or "")
+    vietnamese = any(not word.isascii() for word in words)
+    return list(dict.fromkeys(
+        word for word in words
+        if len(word) >= 4 and word.isascii() and (word.islower() or not vietnamese)
+        and word.lower() not in VI_LOAN_WORDS and not VI_PLAIN_SYLLABLE.fullmatch(word.lower())))
+
+
+def leak_hint(leaks):
+    """The retry instruction for (word, source) leaks; the source 'English' marks a foreign word."""
+    pinyin = ", ".join(f"'{w}' for {zh}" for w, zh in leaks if zh != "English")
+    foreign = ", ".join(f"'{w}'" for w, zh in leaks if zh == "English")
+    hint = ""
+    if pinyin:
+        hint += (f"\nCRITICAL: Do NOT output Chinese Pinyin ({pinyin}). Convert every Chinese proper place/person "
+                 "name into natural Sino-Vietnamese (Hán-Việt) with proper Vietnamese diacritics and spaces between syllables.")
+    if foreign:
+        hint += f"\nCRITICAL: Write Vietnamese only. Say {foreign} in Vietnamese words."
+    return hint
+
+
+def numeric_line(source):
+    """A subtitle that is only a number needs no model; a thousands comma would be read out as a decimal."""
+    if not any(ch.isdigit() for ch in source or "") or any(ch.isalpha() for ch in source):
+        return ""
+    text = re.sub(r"(?<=\d)[,，](?=\d{3}(?!\d))", "", source)
+    return text.translate(str.maketrans("。？！，", ".?!,")).strip()
+
+
 def detect_dropped_negation(source_zh, vi_text):
     """Detect unambiguous declarative '不是' negation dropped into an affirmative Vietnamese line."""
     if not source_zh or not vi_text or "不是" not in source_zh:
@@ -596,7 +636,77 @@ def fix_register_mix(vi_text):
 
 
 
-def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pinyin_leaks=(), dropped_negation=False, pronoun_note=""):
+TITLE_SUFFIXES = ("殿下", "陛下", "大人", "娘娘", "将军", "队长", "师傅", "姑娘", "前辈")
+REGION_MARKS = "卫县州府郡"
+# Titles and kinship words that follow a surname but are said to anyone: 大人 does not name 王大人.
+GENERIC_ADDRESS = frozenset(TITLE_SUFFIXES) | frozenset(
+    "大哥 大姐 大嫂 大叔 大伯 大爷 大娘 大妈 大婶 大师 师兄 师姐 师弟 师妹 师叔 师伯 公子 小姐 先生 夫人 老爷 "
+    "少爷 太爷 掌柜 县令 知府 太守 道长 道友 长老 宗主 门主 帮主 总管 管家 都尉 统领 教头 总旗 兄弟 老弟 老哥 "
+    "哥哥 姐姐 弟弟 妹妹 叔叔 婶婶 婶子 伯伯 爷爷 奶奶 老头 老汉 老人 老师 医生 老板 经理 主任".split())
+
+
+def _place_forms(zh):
+    """The term, and the bare place name of a post or unit named after it (绥德卫总旗 is also said as 绥德)."""
+    return [zh, zh[:2]] if len(zh) >= 3 and zh[2] in REGION_MARKS else [zh]
+
+
+def _name_forms(zh):
+    """The ways dialogue says a character: the full name, the given name alone, the name without its title
+    and the place a post is named after."""
+    forms = _place_forms(zh)
+    if len(zh) == 3 and zh[:1] in SURNAME_MAP and zh[1:] not in GENERIC_ADDRESS:
+        forms.append(zh[1:])
+    if zh.endswith(TITLE_SUFFIXES) and len(zh) >= 4:
+        forms.append(zh[:-2])
+    return [form for form in forms if form]
+
+
+def _family_forms(zh):
+    """How dialogue names the family of a three-character name (姜月初 → 姜家). Matched as written only."""
+    if len(zh) != 3 or zh[0] in "老小大阿":
+        return []
+    return [zh[0] + "家", zh[0] + "府"]
+
+
+def _toned(text):
+    from pypinyin import Style, lazy_pinyin
+    return tuple(lazy_pinyin(text, style=Style.TONE3))
+
+
+def _contains(heard, sounds):
+    return bool(sounds) and any(heard[k:k + len(sounds)] == sounds for k in range(len(heard) - len(sounds) + 1))
+
+
+def _said(forms, text):
+    """True when the text writes or sounds one of the forms. The first form is the full name, matched without
+    tones (the ASR writes 陈世珍 for 陈时珍). A shorter form is a common sound, so its tones must agree too:
+    时祯 is 时珍, 是真 is not."""
+    if any(form in text for form in forms):
+        return True
+    return any(len(form) >= 2 and _contains(*(
+        (_syllables(text), _syllables(form)) if position == 0 else (_toned(text), _toned(form))))
+        for position, form in enumerate(forms))
+
+
+def scene_bible(bible, focus, nearby):
+    """The part of the Film Bible this prompt may show.
+
+    A listed name or term that the line never says gets used for a near word (枪杆子 → the rendering of 钻杆,
+    大姐 → another person's name), so a glossary term has to be in the translated text itself (`focus`) and a
+    character has to be named there or in the dialogue around it (`nearby`)."""
+    if not bible:
+        return bible
+    def named(zh):
+        return _said(_name_forms(zh), nearby) or any(form in nearby for form in _family_forms(zh))
+
+    return {**bible,
+            "characters": [c for c in bible.get("characters") or [] if named(str(c.get("zh", "")).strip())],
+            "glossary": [g for g in bible.get("glossary") or []
+                         if (term := str(g.get("zh", "")).strip()) and any(form in focus for form in _place_forms(term))]}
+
+
+def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pinyin_leaks=(), dropped_negation=False, pronoun_note="",
+                    focus=""):
     line = lines[index]
     source = mandarin(line)
     seconds = (line["end_ms"] - line["start_ms"]) / 1000
@@ -630,7 +740,8 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
                 kept_chars.append(item)
         if literal_obj_terms:
             prompt_bible = {**bible, "characters": kept_chars}
-    bible_block = format_bible_for_prompt(prompt_bible) if prompt_bible else ""
+    bible_block = format_bible_for_prompt(
+        scene_bible(prompt_bible, focus or source, f"{nearby_text} {focus}")) if prompt_bible else ""
     discourse = line.get("discourse") or {}
     self_pro = discourse.get("s", "")
     other_pro = discourse.get("o", "")
@@ -755,12 +866,7 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
             "\nCRITICAL: This short line has NO question mark — it is a direct declarative REPLY/ANSWER "
             "to the previous question (e.g. 'Phục!' / 'Có!' / 'Được!' / 'Đi!'), NEVER repeat the previous speaker's question."
         )
-    if pinyin_leaks:
-        leak_desc = ", ".join(f"'{w}' for {zh}" for w, zh in pinyin_leaks)
-        information += (
-            f"\nCRITICAL: Do NOT output Chinese Pinyin ({leak_desc}). "
-            "Convert every Chinese proper place/person name into natural Sino-Vietnamese (Hán-Việt) with proper Vietnamese diacritics and spaces between syllables."
-        )
+    information += leak_hint(pinyin_leaks)
     if dropped_negation:
         information += (
             "\nCRITICAL: Your previous translation DROPPED the Chinese negation '不是' and flipped the meaning! "
@@ -806,10 +912,13 @@ def quantity_note(source_zh, vi_text, bible=None):
         return ""
     return ("CRITICAL: keep every quantity of the Chinese line exactly: "
             + ", ".join(str(n) for n in missing)
-            + " (X多 = 'hơn X', 一两/两三 = 'một hai'/'vài', 十几 = 'mười mấy', 几十 = 'mấy chục').")
+            + " (X多 = 'hơn X', 一两/两三 = 'một hai'/'vài', 十几 = 'mười mấy', 几十 = 'mấy chục', 数百 = 'hàng trăm').")
 
 
 def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix=None):
+    number = numeric_line(mandarin(lines[index]))
+    if number:
+        return {**lines[index], "vi": number}
     leaks = ()
     dropped_neg = False
     pronoun_note = ""
@@ -821,7 +930,10 @@ def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix
         # If the first two full-context attempts produced empty/invalid output (e.g. immediate EOS on a
         # long whole-film Bible prompt), fall back to a compact scene-only prompt (bible=None) on attempt 2,
         # and a minimal direct prompt on attempt 3 so a long film never aborts on one hiccup.
-        if attempt == 3 and fallback_text is None:
+        # English that survived one corrective retry comes from the context: naming the word again keeps it,
+        # the bare line does not.
+        stuck_foreign = attempt >= 2 and any(origin == "English" for _, origin in leaks)
+        if stuck_foreign or attempt == 3 and fallback_text is None:
             prompt_content = (
                 "Please translate the following Chinese film dialogue line into concise, natural Vietnamese "
                 "(output only the Vietnamese translation, no Chinese characters and no Pinyin).\n\n"
@@ -845,7 +957,7 @@ def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix
         text = _postprocess_vi(text, source_raw)
         if text and any(char.isalpha() for char in text) and not HAN.search(text) and choice["finish_reason"] != "length":
             leaks = tuple(detect_pinyin_leaks(source_raw, text))
-            eng_leaks = tuple((w, "English") for w in detect_english_leaks(text))
+            eng_leaks = tuple((w, "English") for w in dict.fromkeys(detect_english_leaks(text) + detect_foreign_words(text)))
             leaks = leaks + eng_leaks
             dropped_neg = detect_dropped_negation(source_raw, text)
             role_note = detect_pronoun_violation(source_raw, text, lines[index].get("discourse"),
@@ -978,7 +1090,8 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
             kept_group_chars.append(item)
         if len(kept_group_chars) != len(bible.get("characters", []) or []):
             group_bible = {**bible, "characters": kept_group_chars}
-    base_prompt = dialogue_prompt(lines, first_idx, retry=0, bible=group_bible, translated_prefix=translated_prefix)
+    base_prompt = dialogue_prompt(lines, first_idx, retry=0, bible=group_bible, translated_prefix=translated_prefix,
+                                  focus=joined_zh)
     n_bars = len(group) - 1
     header, _, _ = base_prompt.partition("\n\nPlease translate the following text into ")
     # Include glossary terms from all lines in the group
@@ -1023,13 +1136,7 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
     fallback_rows = None
     profile = profile_for_bible(bible)
     for attempt in range(2):
-        leak_note = ""
-        if leaks:
-            leak_desc = ", ".join(f"'{w}' for {zh}" for w, zh in leaks)
-            leak_note = (
-                f"\nCRITICAL: Do NOT output Chinese Pinyin ({leak_desc}). "
-                "Convert every Chinese proper place/person name into natural Sino-Vietnamese (Hán-Việt) with proper Vietnamese diacritics and spaces."
-            )
+        leak_note = leak_hint(leaks)
         if pro_note:
             leak_note += f"\n{pro_note}"
         prompt = (
@@ -1060,7 +1167,8 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
                 pair for zh_part, row in zip(zh_parts, rows)
                 for pair in detect_pinyin_leaks(zh_part, row["vi"])
             ) + tuple(
-                (w, "English") for row in rows for w in detect_english_leaks(row["vi"])
+                (w, "English") for row in rows
+                for w in dict.fromkeys(detect_english_leaks(row["vi"]) + detect_foreign_words(row["vi"]))
             )
             pro_notes = [
                 detect_pronoun_violation(zh_part, row["vi"], lines[idx].get("discourse"),
@@ -1074,6 +1182,9 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
                 return rows
             if fallback_rows is None:
                 fallback_rows = rows
+    if fallback_rows is not None and any(detect_english_leaks(row["vi"]) or detect_foreign_words(row["vi"])
+                                         for row in fallback_rows):
+        fallback_rows = None  # card by card, translate_line can get past the English
     if fallback_rows is not None:
         fallback_rows = [{**row, "vi": fix_approx_tens(zh_part, fix_address_roles(zh_part, row["vi"], row.get("discourse")))}
                          for zh_part, row in zip(zh_parts, fallback_rows)]
@@ -1256,7 +1367,7 @@ def run(source, output):
     context = json.dumps(context_data, ensure_ascii=False, sort_keys=True)
     context_key = hashlib.sha256(context.encode("utf-8")).hexdigest()
     journal = Journal(output.with_name(output.name + ".checkpoint.json"), source,
-                      f"{MT_REVISION}:dialogue-v50{slot_tag}:{context_key}")
+                      f"{MT_REVISION}:dialogue-v55{slot_tag}:{context_key}")
     journal.validate_prefix(lines, lambda _, entry: isinstance(entry.get("vi"), str) and bool(entry["vi"].strip()))
     if len(journal.entries) < len(lines):
         progress(0.18, "Đang nạp Hy-MT2 7B Q8 trên GPU.")

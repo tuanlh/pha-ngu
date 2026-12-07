@@ -429,3 +429,57 @@ Quét liên tục đoạn 11:40–13:40 Cóc Vàng, 240 khung ở 2 fps với de
   - **P1T1 18:37**: OCR bỏ sót chú thích kiểu cách hai dòng màu vàng/trắng ở giữa bên trái màn hình (`爹娘走后 / 这世上再没人护着我了`). Ở mốc này ASR nghe một câu khác (`难免徒增感伤…`, có lẽ là lời nhạc nền), nên câu chữ trên hình không được đọc. Đây là chú thích hồi tưởng, không phải câu thoại. Bộ lọc vị trí của OCR loại nó theo thiết kế.
   - 13 khung "khoảng trống" có phụ đề trống thật (cảnh không có chữ). App cũng không có thẻ, nên đúng.
 - **Kết luận**: OCR thoại ở 6 đoạn rất chính xác. Lỗi chữ gần hình duy nhất đã có hậu kiểm bắt và bước ghép nguồn hiện tại tự sửa. Chưa gặp ca chữ sai mà vẫn thành từ. Chỗ hở còn lại là chữ kiểu cách ngoài vùng phụ đề.
+
+## Giám khảo lỗi sai nghĩa: so mô hình và cách giảm báo nhầm (2026-12-07)
+
+- **Mẫu**: `work/qa-meaning/sample.json` gồm 150 câu gắn nhãn tay từ 6 đoạn 30 phút: 17 câu sai nghĩa thật, 131 câu đúng, 2 câu lỗi nhỏ (không chấm). Prompt chỉ mô tả kiểu lỗi, không có luật riêng cho phim nào.
+- **Qwen3.5-35B-A3B Q4_K_M** (`qa/meaning_judge.py --verify`, `--n-cpu-moe 14`, 533 s):
+  - Có bước xác minh: bắt 3/17, báo nhầm 1/131.
+  - Chỉ vòng đầu: bắt 11/17, báo nhầm 29. Có 12 câu trả lời bị cắt giữa JSON vì phần giải thích quá dài (giới hạn 700 token).
+  - So sánh: Qwen2.5-14B vòng đầu bắt 11/17, báo nhầm 26; Qwen3.5-9B bắt 8/17, báo nhầm 20.
+- **Các cách giảm báo nhầm đã thử** (chấm offline trên cùng mẫu):
+  - Độ giống câu zh–vi bằng LaBSE (`qa/meaning_embed.py`, CPU): AUROC 0,58. Bắt 6/17 thì đã báo nhầm 20. Loại, vì vector câu không phân biệt được phủ định hay chủ thể.
+  - Bỏ phiếu vòng đầu: 35B và 14B cùng báo thì bắt 8/17, báo nhầm 12. Cả 35B, 14B và 9B cùng báo thì 6/17, báo nhầm 6. Hai trên ba thì 9/17, báo nhầm 21.
+  - So A/B giữa câu hiện tại và bản sửa của giám khảo, đảo thứ tự hai lần (`qa/meaning_contrast.py`): quá chặt, chỉ 1/17. Mô hình gần như luôn cho rằng hai câu cùng nghĩa.
+  - Dịch ngược vi → zh rồi so đơn ngữ (`qa/meaning_contrast.py`): sau vòng đầu bắt 9/17, báo nhầm 19. Dùng riêng thì 13/17, báo nhầm 43.
+  - Bỏ cờ khi bản sửa gần như trùng câu cũ (tỷ lệ giống ≥ 0,9) rồi dịch ngược: 9/17, báo nhầm 14.
+  - So khung câu (chủ thể, kiểu câu, khẳng/phủ định), phân tích zh và vi riêng rồi so tất định (`qa/meaning_frame.py`): 6/17, báo nhầm 47. Mô hình nhầm "vật" với "người thứ ba" quá nhiều.
+- **Kết luận tạm**: với mô hình cục bộ cỡ này, độ chính xác cao nhất chỉ khoảng 40 % (bỏ phiếu ba mô hình, hoặc lọc bản sửa rồi dịch ngược), tức khoảng 1 báo nhầm cho mỗi lỗi thật. Chưa đủ để tự sửa mà không có người duyệt. Bước tiếp theo là thử Qwen4-35B-A3B (UD-Q4_K_M, 33 GB, đã tải về `D:/hf-cache`). llama.cpp đi kèm app (build 12810) chưa đọc được kiến trúc này (`unknown pre-tokenizer type: 'qwen4'`). Bản b13043 mới nhất đã được tải về `D:/llama-b13043`, nhưng chưa được phép chạy.
+- **Qwen4-35B-A3B (dừng giữa chừng, 2026-12-07)**: llama.cpp b13043 nạp được mô hình sau 56 giây. Chạy `meaning_contrast.py --all-backtrans` với chuyên gia MoE trên CPU thì sinh khoảng 9 token/giây, mỗi câu mất khoảng 14 giây. Người dùng cho dừng ở câu 97/150 vì tốc độ chậm. Script chỉ ghi kết quả khi chạy xong nên không có số liệu chấm. Người dùng đã quyết định giao việc hậu kiểm sai nghĩa cho Claude tự đọc bản dịch, không dùng giám khảo LLM cục bộ nữa. Qwen4, Qwen3.5-35B và các bản Qwen3.5-9B đã bị xóa khỏi máy. App không dùng mô hình nào trong số này: dịch vẫn dùng Hy-MT2, refine vẫn dùng Qwen2.5-14B.
+
+### Claude hậu kiểm 6 đoạn 30 phút (2026-12-07)
+
+- Claude (Sonnet) đọc 4.357 câu: 332 lỗi nặng, 434 vừa, 156 nhẹ. 806/922 câu lỗi do bước dịch. Trên mẫu `work/qa-meaning/sample.json` bắt 13/17 câu sai, báo thêm 18/131 câu gắn nhãn đúng (mức nặng: 9/17 và 2/131).
+- Báo cáo: `work/qa-claude-review/report.md`. Phát hiện chính cần A/B: thuật ngữ trong Film Bible bị dùng cho câu không chứa từ gốc (`format_bible_for_prompt` đưa cả bảng vào prompt mọi câu). Chưa sửa mã.
+
+## So sánh ASR tiếng Trung (2026-12-07)
+
+- **Cách đo** (`qa/asr_bench.py`): 5 phút đầu P1T2 (147 câu phụ đề, 1.062 chữ), mọi model nghe cùng 21 đoạn VAD của app trên RTX 5060 Ti 16 GB. Đáp án là phụ đề OCR; 25 câu mà MiMo, Ming hoặc Qwen lệch đáp án đã soát bằng mắt trên khung hình, OCR đúng cả 25. Gộp 他/她/它 và 的/地/得. Chuỗi chèn thừa từ 4 chữ liền không tính vào CER (chỉ ảnh hưởng FireRedASR2-AED: tính cả thì 3,86 %). Dữ liệu và kết quả: `work/asr-bench/{ref.json,out/,score.json}`.
+- **Kết quả** (CER / thời gian suy luận 5 phút / VRAM): MiMo-V2.5-ASR int8 1,88 % / 203 s / 12,0 GB; Ming-3.0-asr-tiny int8 2,26 % / 499 s / 15,2 GB; **Qwen3-ASR-1.7B (app) 2,26 % / 20 s / 6,4 GB**; GLM-ASR-Nano 2,82 % / 8 s / 4,8 GB; FireRedASR2-LLM int8 3,30 % / 374 s / 13,9 GB; FireRedASR2-AED 3,39 % / 132 s / 8,7 GB; Fun-ASR-Nano 3,86 % / 29 s / 3,4 GB; Whisper large-v3 5,46 % / 28 s / 4,0 GB; Paraformer-zh 5,74 % / 2 s / 1,4 GB; SenseVoice-Small 7,06 % / 3 s / 2,5 GB. Batch khác nhau giữa các model (xem `score.json`), nên thời gian chỉ so tương đối.
+- **Quyết định**: giữ Qwen3-ASR-1.7B. MiMo hơn 4 chữ trên 1.062 (18 so với 21 câu sai), chưa đủ ý nghĩa trên một đoạn 5 phút, đổi lại chậm khoảng 10 lần trong cách đo này (batch 1 so với 16, attention thay thế), cần transformers 4.49 và bản thay thế `flash-attn` trên Windows. Không đổi mã app.
+- **Giới hạn**: một đoạn, một phim. Model int8 có thể thấp hơn bản đầy đủ. Một phần "lỗi" là tên riêng hoặc chữ đồng âm không thể phân biệt bằng tai (司马义/懿, 姬仓/苍, 做保/作保).
+- **Tỷ trọng thời gian trên đoạn 30 phút** (mốc sửa file ở `work/qa-profiles-30min`, TTS và trộn suy theo tỷ lệ từ phim đủ 1 giờ 49 ở T058): tách nhạc + OCR song song ~290 s (Lưu Dân ~370 s), ASR (nạp model, ASR, ForcedAligner, kiểm tra lại, giới tính) 59–81 s, refine + dịch 287–569 s, TTS + trộn ~80 s. Cả stage ASR chiếm khoảng 8 % (6–11 % tùy đoạn); chưa tính mô tả phim và xuất video.
+- Đã xóa model, mã và môi trường thử nghiệm (85 GB).
+
+## T064: thuật ngữ trong prompt dịch và lỗi OCR (2026-12-07)
+
+### Dịch
+
+- **Nguyên nhân (đã xác nhận)**: prompt của mỗi câu liệt kê 24 nhân vật và 24 thuật ngữ đầu của Film Bible, kể cả mục câu đó không nhắc tới. Đo offline trên bản cũ: bản dịch của mục được liệt kê xuất hiện ở câu không có từ gốc 225/741 lần, của mục không được liệt kê 4/48 lần. A/B trên GPU với 227 dòng bị dính: prompt cũ còn 187 dòng dính, prompt lọc còn 27.
+- **Sửa** (`translate.scene_bible`, `dialogue-v55`): thuật ngữ chỉ được đưa vào khi có trong chính câu đang dịch; nhân vật khi được nhắc trong câu hoặc câu lân cận (tên đầy đủ kể cả đồng âm, tên riêng đúng thanh điệu, tên bỏ chức danh, dòng họ `姜家`, địa danh gốc `绥德`). Chức danh sau họ (`大人`, `师傅`, `将军`) không kéo theo tên người. `数百/数千` được coi là "hàng trăm/hàng nghìn", không ép thành một số. Từ không thể là tiếng Việt khiến câu được dịch lại; nếu vẫn còn thì dịch riêng câu đó không kèm ngữ cảnh. Phụ đề chỉ có số được giữ nguyên số, không qua mô hình.
+- **Dịch lại 6 đoạn** (`qa/translate_replay.py`, giữ nguyên dòng nguồn và Film Bible): dòng dính thuật ngữ lạ 229 → 58. Hậu kiểm 0 lỗi mức `error` trên cả 6 đoạn, không còn câu lẫn tiếng Anh. Bản cuối: `work/qa-glossary-final/` (Lưu Dân chạy bằng `dialogue-v55`; 5 đoạn kia bằng `v53`, các sửa sau đó không đổi prompt của chúng).
+- **Hậu kiểm mù** (`qa/translation_ab.py`, 6 Claude Sonnet đọc, thứ tự A/B ngẫu nhiên; 1.728 câu đổi trên 4.357, bản `work/qa-glossary-fix`): lỗi nặng 175 → 83, vừa 266 → 243, nhẹ 216 → 246. Tốt hơn 340 câu, kém hơn 200, ngang 1.188.
+- **Rà câu kém đi**: phần lớn là dao động của mô hình (hai lần chạy cùng mã khác nhau khoảng 10 % số dòng; P1T1 khác 59/599 dòng trong khi chỉ 7 dòng đổi danh sách thuật ngữ). Các kiểu lặp lại đã sửa sau hậu kiểm mù: địa danh/dòng họ viết lệch, `数百` thành số cụ thể, rò tiếng Anh, chức danh kéo theo tên người. Bản cuối không được hậu kiểm mù lại; đã đọc 52 câu đổi do danh sách thuật ngữ đổi sau hậu kiểm mù và hậu kiểm tự động.
+- **Còn lại**: xưng hô, kiểu câu, dịch từng chữ; mục từ điển sai (`飞轮 → cánh quạt`, `耐旱红谷 → thung lũng…`); tên không có trong Bible (`姬仓`) có lúc đọc lệch.
+
+### OCR
+
+- **Sửa** (`subtitles.py`): lấy lại `一` đầu câu bị bộ dò bỏ ngoài khung; giữ phụ đề 1 chữ hoặc chỉ có số khi chắc chắn và nằm giữa; nối phụ đề bị tách vì một khung đọc lỗi hoặc một chữ gần hình (ưu tiên bản đọc tự tin hơn, kể cả khi số phiếu bằng nhau); học kiểu phụ đề của phim để loại chữ trang trí/đạo cụ, vẫn giữ dòng khác màu nằm giữa ở hàng phụ đề hoặc hàng kề; `I,300 → 1,300`.
+- **Đo lại cả 6 đoạn** (`qa/ocr_claude.py compare work/qa-ocr-fix`, đáp án `work/qa-ocr-claude/truth`): đúng 4.417 → 4.452, sai 42 → 23, chữ không phải phụ đề 7 → 0, sót 14 → 5, chữ lệch 134 → 89 (CER 0,43 % → 0,28 %). 35 câu tốt hơn, 0 câu kém hơn. 6 thẻ 1 chữ mới không có trong đáp án đều là phụ đề thật (đã xem khung hình).
+- **Còn lại**: vài câu rất ngắn vẫn sót (`嗯`, `啊`, `切记`); mất chữ cuối ở phụ đề hai dòng (Cóc Vàng); chữ gần hình (`水/永`, `粱/梁`). Chưa chạy lại ASR và dịch trên OCR mới. Bộ lọc kiểu chữ mới được đo trên 6 đoạn này, chưa thử phim phụ đề màu hay video dọc.
+
+### Kiểm thử
+
+- `python -m unittest discover -s backend`: 118/118. `cargo test`: 9/9.
+- Kiểm chứng độc lập lần 1: FAIL (phụ đề chỉ có số làm dừng bước dịch; phụ đề mất khi hai bản đọc hòa phiếu; chức danh kéo theo tên người; bộ lọc kiểu chữ loại phụ đề màu hai dòng). Đã sửa và thêm test.
+- Kiểm chứng độc lập lần 2: **PASS**. Còn vài lỗi nhẹ chưa sửa: tên hai chữ vẫn được khớp theo âm không thanh (`几个` gợi `姬哥` trong prompt, chưa thấy lọt vào bản dịch); phụ đề khác màu có thể bị loại nếu cùng hàng có biển hiệu; bộ dò từ ngoại lai báo nhầm `taxi/sofa/robot` và bỏ sót từ tiếng Anh viết hoa đầu câu tiếng Việt.

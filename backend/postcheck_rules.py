@@ -15,7 +15,7 @@ import ocr_repair
 import vietphrase
 from profiles import compose_name, profile_for_bible
 from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
-from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, forbidden_pronoun_pattern, detect_english_leaks, detect_pinyin_leaks, mandarin
+from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, forbidden_pronoun_pattern, detect_english_leaks, detect_foreign_words, detect_pinyin_leaks, mandarin
 
 STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
@@ -35,12 +35,15 @@ ZH_NEGATION_EXEMPT = re.compile(
 # An approximate pair of neighbouring digits (一二十 = 10–20, 一两万 = 10–20 thousand, 三四个 = 3–4).
 ZH_APPROX = re.compile(r"(?<![零〇一二两三四五六七八九十百千万\d])([一二两三四五六七八])([二两三四五六七八九])([十百千万]?)(?![零〇一二两三四五六七八九十\d钱银金斤])")
 APPROX_UNIT_VI = {"": "", "十": "(?:chục|mươi)", "百": "trăm", "千": "(?:nghìn|ngàn)", "万": "(?:vạn|chục nghìn|chục ngàn)"}
+# 数百 / 数千 'several hundred / thousand': an order of magnitude, never one exact figure.
+ZH_SEVERAL = re.compile(r"(?<![无人次总分计])数([十百千万])(?![零〇一二两三四五六七八九十百千\d姓])")
 ZH_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 ZH_UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000}
 # Number characters inside idioms that are not quantities (十分 "very", 万一 "in case", 千万 "by all means").
 ZH_NUMBER_IDIOMS = re.compile(
     r"(?:十分|万分|十足|万一|千万|万万|三思|四处|四周|四面|百姓|百般|千方百计|一五一十|七上八下|乱七八糟|三番五次|"
-    r"九死一生|五行|五脏|一些|一下|一点|万物|万事|千古|万古|千秋|八方|九泉|九天|隔三差五|三三两两|七七八八)"
+    r"九死一生|五行|五脏|六腑|十有八九|十之八九|八九不离十|千刀万剐|"
+    r"一些|一下|一点|万物|万事|千古|万古|千秋|八方|九泉|九天|隔三差五|三三两两|七七八八)"
 )
 ZH_NUMBER = re.compile(r"[零〇一二两三四五六七八九十百千万]{1,8}|\d+")
 VI_DIGITS = {"không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5,
@@ -98,10 +101,11 @@ def _approx_in_vi(low, high, unit, vi, folded):
 
 def zh_numbers(text):
     values = set()
-    text = ZH_APPROX.sub(lambda m: "|" if ZH_DIGITS[m.group(2)] == ZH_DIGITS[m.group(1)] + 1 else m.group(0), text or "")
+    text = ZH_NUMBER_IDIOMS.sub("|", text or "")  # first: 十有八九 holds an approximate pair
+    text = ZH_APPROX.sub(lambda m: "|" if ZH_DIGITS[m.group(2)] == ZH_DIGITS[m.group(1)] + 1 else m.group(0), text)
     # 两 straight after an Arabic numeral is the tael unit (10两, 3000两), never the number two.
     text = re.sub(r"(?<=\d)两", "|", text)
-    for token in ZH_NUMBER.findall(ZH_NUMBER_IDIOMS.sub("|", text or "")):
+    for token in ZH_NUMBER.findall(text):
         if token.isdigit():
             values.add(int(token))
             continue
@@ -352,11 +356,21 @@ def missing_numbers(source, vi, skip=()):
     for zh in skip:
         numeric_source = numeric_source.replace(zh, "|")
     numeric_source = re.sub(r"几[十百千万]|[十百千万]几|第[零〇一二两三四五六七八九十百千\d]+", "|", numeric_source)
+    several = ZH_SEVERAL.findall(numeric_source)
+    numeric_source = ZH_SEVERAL.sub("|", numeric_source)
     numeric_source = re.sub(r"[零〇一二两三四五六七八九十]+(?=[哥姐弟妹叔伯爷娘婶舅姑])", "|", numeric_source)
     missing = [n for n in sorted(zh_numbers(numeric_source)) if not _number_in_vi(n, vi, folded)]
     missing += [high * ZH_UNITS.get(unit, 1) for _, low, high, unit in _approx_pairs(ZH_NUMBER_IDIOMS.sub("|", numeric_source))
                 if not _approx_in_vi(low, high, unit, vi, folded)]
+    missing += [ZH_UNITS[unit] for unit in several if not _several_in_vi(unit, folded)]
     return missing
+
+
+def _several_in_vi(unit, folded):
+    """'hàng trăm', 'mấy trăm': the unit is there without one exact figure in front of it."""
+    word = APPROX_UNIT_VI[unit]
+    exact = r"(?:\d|\b(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín))\s*" + word
+    return bool(re.search(r"\b" + word + r"\b", folded)) and not re.search(exact, folded)
 
 
 def _name_stands_alone(name, source):
@@ -390,6 +404,9 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
     english = detect_english_leaks(vi)
     if english:
         issues.append(Issue(i, "translate", "english_leak", "error", "Rò tiếng Anh: " + ", ".join(english)))
+    foreign = [word for word in detect_foreign_words(vi) if word not in english]
+    if foreign:
+        issues.append(Issue(i, "translate", "foreign_word", "info", "Từ không phải tiếng Việt: " + ", ".join(foreign)))
     for zh, vi_name in names.items():
         if zh in source and vi_name and _fold(vi_name) not in folded and _name_stands_alone(zh, source):
             # A name may be dropped legitimately (pronoun reference); a different rendering is not.
