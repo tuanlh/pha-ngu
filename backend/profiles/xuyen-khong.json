@@ -1,0 +1,22 @@
+{
+  "id": "xuyen-khong",
+  "version": 1,
+  "extends": "co-trang",
+  "label": "Xuyên không",
+  "setting": "historical",
+  "detect": {
+    "markers": [
+      "穿越",
+      "现代",
+      "手机",
+      "系统",
+      "宿主",
+      "二十一世纪",
+      "前世"
+    ],
+    "min_hits": 2
+  },
+  "prompt_rules": [
+    "The protagonist may come from the modern world into an ancient setting. When this speaker is the time-traveller talking to themself or narrating, modern 'tôi' is acceptable; when anyone addresses an ancient character, keep the historical register."
+  ]
+}

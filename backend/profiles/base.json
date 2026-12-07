@@ -1,0 +1,150 @@
+{
+  "id": "base",
+  "version": 1,
+  "label": "Chung",
+  "setting": "general",
+  "detect": {
+    "markers": [],
+    "min_hits": 0
+  },
+  "terms": [
+    {
+      "zh": "葫芦",
+      "vi": "hồ lô"
+    },
+    {
+      "zh": "糖葫芦",
+      "vi": "kẹo hồ lô"
+    },
+    {
+      "zh": "婶娘",
+      "vi": "thím"
+    },
+    {
+      "zh": "黄不拉几",
+      "vi": "vàng khè"
+    },
+    {
+      "zh": "朱砂",
+      "vi": "chu sa"
+    },
+    {
+      "zh": "雪水",
+      "vi": "nước tuyết"
+    },
+    {
+      "zh": "胸闷腹痛",
+      "vi": "tức ngực, đau bụng"
+    },
+    {
+      "zh": "白眼狼",
+      "vi": "đồ vô ơn"
+    },
+    {
+      "zh": "包子",
+      "vi": "bánh bao"
+    },
+    {
+      "zh": "又苦又涩",
+      "vi": "vừa đắng vừa chát"
+    }
+  ],
+  "titles": [
+    {
+      "zh": "队长",
+      "vi": "đội trưởng",
+      "order": "before"
+    },
+    {
+      "zh": "老板",
+      "vi": "ông chủ",
+      "order": "before"
+    },
+    {
+      "zh": "先生",
+      "vi": "tiên sinh",
+      "order": "after"
+    },
+    {
+      "zh": "小姐",
+      "vi": "tiểu thư",
+      "order": "after"
+    },
+    {
+      "zh": "将军",
+      "vi": "tướng quân",
+      "order": "after"
+    },
+    {
+      "zh": "老师",
+      "vi": "thầy",
+      "order": "before"
+    }
+  ],
+  "place_types": [
+    {
+      "zh": "村",
+      "hv": "Thôn",
+      "native": "làng",
+      "style": "native"
+    },
+    {
+      "zh": "镇",
+      "hv": "Trấn",
+      "native": "trấn",
+      "style": "native"
+    },
+    {
+      "zh": "县",
+      "hv": "Huyện",
+      "native": "huyện",
+      "style": "native"
+    },
+    {
+      "zh": "城",
+      "hv": "Thành",
+      "native": "thành",
+      "style": "native"
+    },
+    {
+      "zh": "山",
+      "hv": "Sơn",
+      "native": "núi",
+      "style": "native"
+    },
+    {
+      "zh": "河",
+      "hv": "Hà",
+      "native": "sông",
+      "style": "native"
+    },
+    {
+      "zh": "江",
+      "hv": "Giang",
+      "native": "sông",
+      "style": "native"
+    },
+    {
+      "zh": "湖",
+      "hv": "Hồ",
+      "native": "hồ",
+      "style": "native"
+    },
+    {
+      "zh": "溪",
+      "hv": "Khê",
+      "native": "suối",
+      "style": "native"
+    },
+    {
+      "zh": "谷",
+      "hv": "Cốc",
+      "native": "thung lũng",
+      "style": "native"
+    }
+  ],
+  "proper_suffixes": [],
+  "prompt_rules": [],
+  "forbidden_pronouns": [],
+  "confusions": []
+}

@@ -1,0 +1,403 @@
+"""Deterministic post-check (hậu kiểm) of a finished job, line by line and stage by stage.
+
+Every issue names the pipeline stage where it most likely arose, so a reviewer starts from the right
+artifact: segment (timing), ocr, asr, fusion (choosing OCR vs ASR text), refine (homophone repair),
+bible (names and terms), discourse (who speaks to whom, pronouns) or translate. No model is loaded;
+the checks read the job's JSON artifacts only.
+"""
+from dataclasses import asdict, dataclass, field
+from difflib import SequenceMatcher
+import re
+import unicodedata
+
+import hanviet
+from profiles import compose_name, profile_for_bible
+from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
+from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, detect_follow_reversal, detect_subject_swap, detect_dropped_negation, forbidden_pronoun_pattern, detect_english_leaks, detect_pinyin_leaks, mandarin
+
+STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
+HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
+VI_NEGATION = re.compile(r"\b(?:không|chẳng|chả|chưa|đừng|chớ|khỏi|đâu|chẳng hề|không hề|vô|phi|bất)\b", re.IGNORECASE)
+ZH_NEGATION = re.compile(r"(?:没有|没|不是|不要|不能|不会|不可|不必|不用|别|未曾|未)")
+ZH_NEGATION_EXEMPT = re.compile(
+    r"(?:不如|不错|不得了|不过|不久|不少|不断|不管|不住|不禁|差不多|了不起|对不起|不一定|不然|要不|难道|岂|是不是|"
+    r"能不能|会不会|要不要|有没有|是否|别人|别的|别说|分别|特别|告别|级别|区别|离别|未来|未必|没想到|没事|没关系|未免|不免|"
+    r"无论|无非|别看|不得不|不愧|不知不觉|不三不四)"
+)
+ZH_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+ZH_UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000}
+# Number characters inside idioms that are not quantities (十分 "very", 万一 "in case", 千万 "by all means").
+ZH_NUMBER_IDIOMS = re.compile(
+    r"(?:十分|万分|十足|万一|千万|万万|三思|四处|四周|四面|百姓|百般|千方百计|一五一十|七上八下|乱七八糟|三番五次|"
+    r"九死一生|五行|五脏|一些|一下|一点|万物|万事|千古|万古|千秋|八方|九泉|九天|隔三差五|三三两两|七七八八)"
+)
+ZH_NUMBER = re.compile(r"[零〇一二两三四五六七八九十百千万]{1,8}|\d+")
+VI_DIGITS = {"không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5,
+             "sáu": 6, "bảy": 7, "tám": 8, "chín": 9}
+VI_UNITS = {"mười": 10, "mươi": 10, "trăm": 100, "nghìn": 1000, "ngàn": 1000, "vạn": 10000}
+# Explicit vocatives that fix the addressee's rank or kinship; "ngươi" contradicts all of them.
+RESPECTFUL_VOCATIVES = ("哥", "兄", "姐", "师父", "师傅", "师尊", "师兄", "师姐", "前辈", "大人", "殿下", "陛下",
+                        "娘娘", "王爷", "老爷", "爹", "娘", "爷爷", "奶奶", "叔", "伯", "婶", "姑", "舅", "公子", "将军")
+
+
+@dataclass
+class Issue:
+    line: int
+    stage: str
+    code: str
+    severity: str  # "error" changes meaning or names; "warn" needs a look
+    message: str
+    evidence: dict = field(default_factory=dict)
+
+
+def _fold(text):
+    """Lowercase, NFC, modern tone placement: for comparing Vietnamese renderings."""
+    words = unicodedata.normalize("NFC", text or "").lower().split()
+    return " ".join(hanviet.modern_tone(word) for word in words)
+
+
+def _han(text):
+    return "".join(HAN.findall(text or ""))
+
+
+def zh_numbers(text):
+    values = set()
+    for token in ZH_NUMBER.findall(ZH_NUMBER_IDIOMS.sub("|", text or "")):
+        if token.isdigit():
+            values.add(int(token))
+            continue
+        if len(token) > 1 and token.endswith("两"):
+            token = token[:-1]  # 两 after a numeral is the tael unit (三百两)
+        total, section, digit = 0, 0, None
+        for char in token:
+            if char in ZH_DIGITS:
+                digit = ZH_DIGITS[char]
+            else:
+                unit = ZH_UNITS[char]
+                if unit == 10000:
+                    section = (section + (digit or 0)) * unit
+                    total, section = total + section, 0
+                else:
+                    section += (digit if digit is not None else 1) * unit
+                digit = None
+        values.add(total + section + (digit or 0))
+    return {value for value in values if value >= 2}
+
+
+def vi_numbers(text):
+    values = {int(token) for token in re.findall(r"\d+", (text or "").replace(".", ""))}
+    words = _fold(text).replace(",", " ").split()
+    current, total, seen = 0, 0, False
+    for word in words + ["."]:
+        if word in VI_DIGITS:
+            current += VI_DIGITS[word]
+            seen = True
+        elif word in VI_UNITS:
+            unit = VI_UNITS[word]
+            if unit >= 100:
+                total += max(current, 1) * unit
+                current = 0
+            else:
+                current = max(current, 1) * unit
+            seen = True
+        else:
+            if seen:
+                values.add(total + current)
+            current, total, seen = 0, 0, False
+    return values
+
+
+VI_ONES = ("không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
+
+
+def spell_vi(n):
+    """Spelled Vietnamese forms of an integer below one million (several accepted variants)."""
+    if n < 10:
+        return {VI_ONES[n]}
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        head = "mười" if tens == 1 else f"{VI_ONES[tens]} mươi"
+        if ones == 0:
+            return {head}
+        tail = {1: "mốt" if tens > 1 else "một", 4: "tư" if tens > 1 else "bốn", 5: "lăm"}.get(ones, VI_ONES[ones])
+        return {f"{head} {tail}", f"{head} {VI_ONES[ones]}"}
+    for unit, names in ((1000, ("nghìn", "ngàn")), (100, ("trăm",))):
+        if n >= unit:
+            high, rest = divmod(n, unit)
+            heads = {f"{h} {name}" for h in spell_vi(high) for name in names}
+            if high == 1:
+                heads |= set(names)
+            if rest == 0:
+                return heads
+            return {f"{h} {r}" for h in heads for r in spell_vi(rest)} | heads
+    return set()
+
+
+def _number_in_vi(n, vi, folded):
+    if re.search(rf"(?<!\d){n}(?!\d)", vi.replace(".", "").replace(",", "")):
+        return True
+    padded = " " + re.sub(r"[.,!?;:…\"'“”()\-]", " ", folded) + " "
+    padded = " ".join(padded.split()).join("  ")
+    return any(f" {form} " in padded for form in spell_vi(n))
+
+
+def _is_vocative(source, token):
+    """True when the token addresses the listener: at the start of the turn or right before a comma."""
+    for match in re.finditer(re.escape(token), source):
+        before, after = source[:match.start()], source[match.end():match.end() + 1]
+        if (len(_han(before)) <= 3 and (not after or after in "，,！!？?。、你您")) or (after and after in "，,！!"):
+            return True
+    return False
+
+
+def _chosen_ocr(cues, line):
+    mid = (line["start_ms"] + line["end_ms"]) / 2
+    return [cue for cue in cues if cue["start_ms"] <= mid <= cue["end_ms"] or (
+        cue["start_ms"] < line["end_ms"] and line["start_ms"] < cue["end_ms"]
+        and min(cue["end_ms"], line["end_ms"]) - max(cue["start_ms"], line["start_ms"]) >= 300)]
+
+
+def check_segment(i, line, following):
+    issues = []
+    duration = max(1, line["end_ms"] - line["start_ms"])
+    if following and following["start_ms"] < line["end_ms"] - 50:
+        issues.append(Issue(i, "segment", "overlap", "warn", "Câu chồng thời gian với câu sau.",
+                            {"end_ms": line["end_ms"], "next_start_ms": following["start_ms"]}))
+    rate = len(_han(mandarin(line))) / (duration / 1000)
+    if rate > 9:
+        issues.append(Issue(i, "segment", "too_fast", "warn", f"{rate:.1f} chữ Hán/giây: mốc thời gian có thể quá ngắn.",
+                            {"chars_per_s": round(rate, 1)}))
+    words = len((line.get("vi") or "").split())
+    if words > max(8, duration / 1000 * 5 * 2):
+        issues.append(Issue(i, "translate", "too_long_for_shot", "info",
+                            f"{words} từ cho {duration / 1000:.1f} giây, thuyết minh sẽ tràn cảnh.",
+                            {"words": words, "seconds": round(duration / 1000, 1)}))
+    return issues
+
+
+def check_sources(i, line, cues, neighbors=()):
+    """OCR vs ASR vs the chosen source text."""
+    issues = []
+    nearby = "".join(_han(mandarin(row)) + _han(row.get("zh")) for row in neighbors)
+    chosen = _han(line.get("zh"))
+    asr = _han("".join(line.get("subtitle_asr") or ()))
+    ocr = [cue for cue in _chosen_ocr(cues, line) if _han(cue.get("text"))]
+    ocr_text = _han("".join(cue["text"] for cue in ocr))
+    if not line.get("subtitle_primary") and ocr_text and chosen and SequenceMatcher(None, ocr_text, chosen).ratio() < 0.6:
+        issues.append(Issue(i, "fusion", "asr_over_ocr", "warn",
+                            "Có phụ đề trên hình nhưng câu nguồn lấy theo ASR và khác chữ trên hình.",
+                            {"ocr": ocr_text, "chosen": chosen}))
+    if line.get("subtitle_primary") and asr and chosen:
+        extra = len(asr) - len(chosen)
+        ratio = SequenceMatcher(None, chosen, asr).ratio()
+        # A shared ASR segment often spans neighbouring cards; only speech that no card shows counts.
+        unseen = asr
+        for text in (chosen, nearby):
+            for block in SequenceMatcher(None, unseen, text, autojunk=False).get_matching_blocks()[::-1]:
+                if block.size >= 2:
+                    unseen = unseen[:block.a] + unseen[block.a + block.size:]
+        if extra >= 4 and ratio < 0.8 and len(unseen) >= 4:
+            issues.append(Issue(i, "fusion", "speech_beyond_subtitle", "warn",
+                                "ASR nghe thấy nhiều lời hơn phụ đề; câu nguồn có thể thiếu ý.",
+                                {"chosen": chosen, "asr": asr}))
+        elif ratio < 0.85 and len(chosen) == len(asr):
+            pairs = [(a, b) for a, b in zip(chosen, asr) if a != b]
+            kind = "homophone" if all(_near_homophone_char(a, b) for a, b in pairs) else "different"
+            issues.append(Issue(i, "asr", f"asr_{kind}", "warn" if kind == "different" else "info",
+                                "ASR khác phụ đề " + ("do đồng âm (phụ đề thắng)." if kind == "homophone" else "ở chữ không đồng âm."),
+                                {"ocr": chosen, "asr": asr, "pairs": pairs[:6]}))
+    if not ocr and not line.get("subtitle_primary") and chosen:
+        issues.append(Issue(i, "asr", "asr_only", "info", "Câu chỉ có ASR, không có phụ đề đối chiếu.", {"asr": chosen}))
+    return issues
+
+
+def check_refine(i, line, bible_terms):
+    corrected = line.get("zh_corrected")
+    if not corrected or corrected == line.get("zh"):
+        return []
+    raw = line.get("zh_punctuated") or line["zh"]
+    raw_han, new_han = _han(raw), _han(corrected)
+    issues = []
+    changed = [(a, b) for a, b in zip(raw_han, new_han) if a != b] if len(raw_han) == len(new_han) else []
+    if any(a in PROTECTED_HAN or b in PROTECTED_HAN for a, b in changed) or len(raw_han) != len(new_han):
+        issues.append(Issue(i, "refine", "protected_edit", "error",
+                            "Bước sửa đồng âm đổi số, phủ định, đại từ hoặc độ dài câu.",
+                            {"before": raw, "after": corrected}))
+    asr = "".join(line.get("subtitle_asr") or ())
+    backed = any(b in asr for _, b in changed) or any(term in corrected and term not in raw for term in bible_terms)
+    if changed and not backed and line.get("subtitle_primary"):
+        issues.append(Issue(i, "refine", "unbacked_edit", "warn",
+                            "Sửa chữ trên phụ đề mà không có ASR hay mục Bible làm bằng chứng.",
+                            {"before": raw, "after": corrected}))
+    return issues
+
+
+def check_bible(bible, profile):
+    issues = []
+    for item in (bible or {}).get("characters") or []:
+        zh, vi = str(item.get("zh", "")), str(item.get("vi", "")).strip()
+        if not zh:
+            continue
+        if item.get("vi_source") in ("profile", "user"):  # chosen wording, not a transliteration to check
+            continue
+        expected = compose_name(zh, profile, "person")
+        if not vi:
+            issues.append(Issue(-1, "bible", "name_empty", "warn", f"{zh} chưa có tên tiếng Việt.",
+                                {"zh": zh, "suggest": expected}))
+        elif hanviet.name_mismatches(zh, vi):
+            issues.append(Issue(-1, "bible", "name_invalid_reading", "error",
+                                f"{zh} → {vi}: có âm tiết không phải âm Hán-Việt của chữ tương ứng.",
+                                {"zh": zh, "vi": vi, "suggest": expected,
+                                 "mismatch": hanviet.name_mismatches(zh, vi)}))
+        elif expected and item.get("vi_source") not in ("user", "series") and _fold(expected) != _fold(vi):
+            issues.append(Issue(-1, "bible", "name_differs_from_hanviet", "info",
+                                f"{zh} → {vi}, bảng Hán-Việt cho {expected}.", {"zh": zh, "vi": vi, "suggest": expected}))
+        if item.get("vi_rejected"):
+            issues.append(Issue(-1, "bible", "name_replaced", "info",
+                                f"Tên {item['vi_rejected']} đã được thay bằng {vi}.", {"zh": zh}))
+    return issues
+
+
+DEFERENTIAL_ADDRESS = ("ngài", "điện hạ", "đại nhân", "bệ hạ", "nương nương", "sư phụ", "tướng quân", "tiền bối")
+
+
+def check_discourse(i, line, bible=None, profile=None):
+    disc = line.get("discourse") or {}
+    source = mandarin(line)
+    other = (disc.get("o") or "").lower()
+    # A line that itself bows (陛下，本王有罪 / 大人说本官…) is deferential on purpose.
+    if other in DEFERENTIAL_ADDRESS and AUTHORITY_SELF_RE.search(source) and not DEFERENCE_IN_LINE_RE.search(source):
+        shown = re.search(rf"\b{re.escape(other)}\b", (line.get("vi") or "").lower())
+        return [Issue(i, "discourse", "authority_deference", "error" if shown else "warn",
+                      f"Người nói tự xưng {AUTHORITY_SELF_RE.search(source).group(0)} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
+                      {"rel": disc.get("rel"), "o": other})]
+    if other in DEFERENTIAL_ADDRESS and bible:
+        name = bare_name_vocative(source, bible, profile)
+        if name:
+            shown = re.search(rf"\b{re.escape(other)}\b",(line.get("vi") or "").lower())
+            return [Issue(i, "discourse", "bare_name_deference", "error" if shown else "warn",
+                          f"Câu gọi thẳng tên {name} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
+                          {"vocative": name, "rel": disc.get("rel"), "o": other})]
+    if other not in ("ngươi", "các ngươi", "mày", "chúng mày"):
+        return []
+    hits = [token for token in RESPECTFUL_VOCATIVES if token in source and _is_vocative(source, token)]
+    if not hits:
+        return []
+    # An error only when the translation really uses the rude pronoun; otherwise the role is wrong but harmless.
+    used = re.search(rf"\b{re.escape(other.split()[-1])}\b", (line.get("vi") or "").lower())
+    return [Issue(i, "discourse", "vocative_conflict", "error" if used else "warn",
+                  f"Câu gọi người nghe là {hits[0]} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
+                  {"vocative": hits[0], "rel": disc.get("rel"), "o": other})]
+
+
+def check_translation(i, line, profile, names, terms, character_zh=(), alternatives=None):
+    alternatives = alternatives or {}
+    vi = line.get("vi") or ""
+    source = mandarin(line)
+    issues = []
+    if not vi.strip():
+        return [Issue(i, "translate", "empty", "error", "Không có bản dịch.")]
+    folded = _fold(vi)
+    if HAN.search(vi):
+        issues.append(Issue(i, "translate", "han_in_output", "error", "Bản Việt còn chữ Hán.", {"vi": vi}))
+    leaks = detect_pinyin_leaks(source, vi)
+    if leaks:
+        issues.append(Issue(i, "translate", "pinyin_leak", "error", "Rò Pinyin: " + ", ".join(w for w, _ in leaks),
+                            {"leaks": leaks}))
+    english = detect_english_leaks(vi)
+    if english:
+        issues.append(Issue(i, "translate", "english_leak", "error", "Rò tiếng Anh: " + ", ".join(english)))
+    for zh, vi_name in names.items():
+        if zh in source and vi_name and _fold(vi_name) not in folded:
+            # A name may be dropped legitimately (pronoun reference); a different rendering is not.
+            core = _fold(vi_name.split()[-1]) if vi_name.split() else ""
+            severity = "error" if core and core in folded else "warn"
+            issues.append(Issue(i, "translate", "name_not_followed", severity,
+                                f"{zh} phải là '{vi_name}'.", {"zh": zh, "expected": vi_name}))
+    for zh, vi_term in terms.items():
+        forms = [vi_term] + list(alternatives.get(zh, ()))
+        if zh in source and not any(_fold(form) in folded for form in forms) and not any(zh in name for name in names if name in source):
+            issues.append(Issue(i, "translate", "term_not_followed", "warn",
+                                f"Thuật ngữ {zh} → '{vi_term}' không có trong bản dịch.", {"zh": zh, "expected": vi_term}))
+    if detect_dropped_negation(source, vi) or (
+            ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", source)) and not VI_NEGATION.search(vi)
+            and not source.rstrip().endswith(("?", "？"))):
+        issues.append(Issue(i, "translate", "negation_dropped", "error", "Câu nguồn phủ định nhưng bản Việt không có từ phủ định.",
+                            {"zh": source, "vi": vi}))
+    numeric_source = source
+    for zh in list(names) + list(terms) + list(character_zh):
+        numeric_source = numeric_source.replace(zh, "|")
+    numeric_source = re.sub(r"几[十百千万]|[十百千万]几|第[零〇一二两三四五六七八九十百千\d]+", "|", numeric_source)
+    numeric_source = re.sub(r"[零〇一二两三四五六七八九十]+(?=[哥姐弟妹叔伯爷娘婶舅姑])", "|", numeric_source)
+    missing = [n for n in sorted(zh_numbers(numeric_source)) if not _number_in_vi(n, vi, folded)]
+    if missing:
+        conflicting = sorted(n for n in vi_numbers(vi) - zh_numbers(source) if n >= 2)
+        issues.append(Issue(i, "translate", "number_mismatch", "error" if conflicting else "warn",
+                            f"Số lượng {missing} không có trong bản Việt"
+                            + (f", bản Việt lại có {conflicting}." if conflicting else "."),
+                            {"zh_numbers": sorted(zh_numbers(source)), "vi_numbers": sorted(vi_numbers(vi))}))
+    low = vi.lower()
+    if profile.historical:
+        for word in profile.forbidden_pronouns:
+            if re.search(forbidden_pronoun_pattern(word), low):
+                issues.append(Issue(i, "translate", "forbidden_pronoun", "error",
+                                    f"Đại từ hiện đại '{word}' trong phim {profile.label.lower()}.", {"word": word}))
+    if re.search(r"\btôi\b", low) and re.search(r"\bngươi\b", low):
+        issues.append(Issue(i, "translate", "register_mix", "error", "Trộn 'tôi' với 'ngươi' trong một câu."))
+    disc = line.get("discourse") or {}
+    if disc.get("o") and any(p in source for p in ("你", "您")) and disc["o"].lower() not in low and not (
+            disc["o"].lower() in ("ngươi",) and re.search(r"\b(?:các ngươi|mày)\b", low)):
+        issues.append(Issue(i, "translate", "pronoun_not_followed", "info",
+                            f"Ngôi hai gán '{disc['o']}' nhưng bản Việt dùng cách gọi khác.", {"o": disc["o"]}))
+    if detect_subject_swap(source, vi, disc):
+        issues.append(Issue(i, "translate", "subject_swapped", "error",
+                            f"Câu nguồn hỏi người nghe (你) nhưng bản Việt lấy '{disc.get('s')}' làm chủ ngữ.",
+                            {"s": disc.get("s"), "o": disc.get("o")}))
+    if detect_follow_reversal(source, vi, disc):
+        issues.append(Issue(i, "translate", "follow_reversed", "error",
+                            "跟我/随我 là bảo người nghe đi theo, bản Việt lại để người nói đi theo.", {"zh": source, "vi": vi}))
+    if COMPARATIVE_SELF.search(source) and VI_SELF_COMPARED.search(vi):
+        issues.append(Issue(i, "translate", "comparison_subject_reversed", "error",
+                            "Câu so sánh bị đảo chủ thể: người nói tự so với chính mình.", {"zh": source, "vi": vi}))
+    return issues
+
+
+def run_checks(lines, bible, cues=()):
+    """All issues for one job, plus per-line records for the report."""
+    profile = profile_for_bible(bible)
+    bible = bible or {}
+    names = {str(c["zh"]): str(c.get("vi", "")).strip() for c in bible.get("characters") or [] if c.get("zh")}
+    terms = {str(g["zh"]): str(g.get("vi", "")).strip() for g in bible.get("glossary") or []
+             if g.get("zh") and str(g.get("vi", "")).strip()}
+    character_zh = tuple(names)
+    names = {zh: vi for zh, vi in names.items() if vi}
+    text = "\n".join(mandarin(l) for l in lines)
+    term_data = {}
+    for item in list(profile.titles) + list(profile.terms):  # a term's alt/check wins over a bare title entry
+        term_data[item["zh"]] = {**term_data.get(item["zh"], {}), **item}
+    all_terms = {**{zh: vi for zh, vi, _ in profile.all_terms_in(text) if term_data.get(zh, {}).get("check", True)}, **terms}
+    alternatives = {zh: tuple(item.get("alt", ())) for zh, item in term_data.items()}
+    bible_terms = tuple(names) + tuple(all_terms)
+    issues = check_bible(bible, profile)
+    for i, line in enumerate(lines):
+        following = lines[i + 1] if i + 1 < len(lines) else None
+        issues += check_segment(i, line, following)
+        issues += check_sources(i, line, cues, lines[max(0, i - 2):i] + lines[i + 1:i + 3])
+        issues += check_refine(i, line, bible_terms)
+        issues += check_discourse(i, line, bible, profile)
+        if "vi" in line:
+            issues += check_translation(i, line, profile, names, all_terms, character_zh, alternatives)
+    return profile, issues
+
+
+def summarize(issues):
+    by_stage = {stage: {"error": 0, "warn": 0, "info": 0} for stage in STAGES}
+    by_code = {}
+    for issue in issues:
+        by_stage[issue.stage][issue.severity] += 1
+        by_code[issue.code] = by_code.get(issue.code, 0) + 1
+    return {"by_stage": by_stage, "by_code": dict(sorted(by_code.items(), key=lambda kv: -kv[1]))}
+
+
+def as_dict(issue):
+    return asdict(issue)

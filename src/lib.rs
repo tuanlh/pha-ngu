@@ -106,6 +106,43 @@ pub enum Status {
     Complete,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TranslationProfile {
+    #[default]
+    Auto,
+    /// Tiên hiệp / tu tiên. Serialized as "historical", the value jobs saved before genre profiles.
+    Historical,
+    CoTrang,
+    XuyenKhong,
+    HienDai,
+}
+
+impl TranslationProfile {
+    pub const ALL: [Self; 5] = [Self::Auto, Self::Historical, Self::CoTrang, Self::XuyenKhong, Self::HienDai];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Auto => "Tự động",
+            Self::Historical => "Tiên hiệp / Tu tiên",
+            Self::CoTrang => "Cổ trang",
+            Self::XuyenKhong => "Xuyên không",
+            Self::HienDai => "Hiện đại",
+        }
+    }
+
+    /// Value of DUB_TRANSLATION_PROFILE understood by backend/profiles.py.
+    pub fn env_value(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::Historical => "tien-hiep",
+            Self::CoTrang => "co-trang",
+            Self::XuyenKhong => "xuyen-khong",
+            Self::HienDai => "hien-dai",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Job {
     pub id: String,
@@ -132,6 +169,8 @@ pub struct Job {
     pub use_filename_context: bool,
     #[serde(default)]
     pub use_subtitles: bool,
+    #[serde(default)]
+    pub translation_profile: TranslationProfile,
     #[serde(default)]
     pub description: Option<String>,
     source_length: u64,
@@ -440,7 +479,7 @@ impl Runtime {
     }
 
     pub fn create(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, true, self.use_filename_context()?, true)
+        self.create_with_options(source, self.use_filename_context()?, true)
     }
 
     pub fn create_with_options(
@@ -449,11 +488,32 @@ impl Runtime {
         use_filename_context: bool,
         use_subtitles: bool,
     ) -> Result<Job> {
-        self.create_job(source, true, use_filename_context, use_subtitles)
+        self.create_with_profile(
+            source,
+            use_filename_context,
+            use_subtitles,
+            TranslationProfile::Auto,
+        )
+    }
+
+    pub fn create_with_profile(
+        &self,
+        source: &Path,
+        use_filename_context: bool,
+        use_subtitles: bool,
+        translation_profile: TranslationProfile,
+    ) -> Result<Job> {
+        self.create_job(
+            source,
+            true,
+            use_filename_context,
+            use_subtitles,
+            translation_profile,
+        )
     }
 
     pub fn create_preview(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, false, false, false)
+        self.create_job(source, false, false, false, TranslationProfile::Auto)
     }
 
     fn create_job(
@@ -462,6 +522,7 @@ impl Runtime {
         full_source: bool,
         use_filename_context: bool,
         use_subtitles: bool,
+        translation_profile: TranslationProfile,
     ) -> Result<Job> {
         ensure!(
             source
@@ -508,6 +569,7 @@ impl Runtime {
             female_voice,
             use_filename_context,
             use_subtitles,
+            translation_profile,
             description: None,
             status: Status::Ready,
             stage: Stage::Preview,
@@ -847,5 +909,35 @@ impl Runtime {
             command.env("DUB_SEPARATOR_MODELS", models);
         }
         command
+    }
+}
+#[cfg(test)]
+mod profile_tests {
+    use super::*;
+
+    #[test]
+    fn reads_legacy_job_and_round_trips_explicit_profile() {
+        let legacy = serde_json::json!({
+            "id": "sample", "source": "sample.mp4", "output": "result.mp4",
+            "status": "Ready", "stage": "Preview", "progress": 0,
+            "message": "", "checkpoint_at": 0, "source_length": 1024, "source_modified": 0
+        });
+        let mut job: Job = serde_json::from_value(legacy).unwrap();
+        assert_eq!(job.translation_profile, TranslationProfile::Auto);
+        job.translation_profile = TranslationProfile::Historical;
+        let restored: Job = serde_json::from_str(&serde_json::to_string(&job).unwrap()).unwrap();
+        assert_eq!(restored.translation_profile, TranslationProfile::Historical);
+        assert!(serde_json::to_string(&job).unwrap().contains("\"translation_profile\":\"historical\""));
+    }
+
+    #[test]
+    fn every_profile_round_trips_and_maps_to_a_backend_profile() {
+        let backend = ["auto", "tien-hiep", "co-trang", "xuyen-khong", "hien-dai"];
+        for (profile, expected) in TranslationProfile::ALL.into_iter().zip(backend) {
+            let text = serde_json::to_string(&profile).unwrap();
+            assert_eq!(serde_json::from_str::<TranslationProfile>(&text).unwrap(), profile);
+            assert_eq!(profile.env_value(), expected);
+            assert!(!profile.label().is_empty());
+        }
     }
 }

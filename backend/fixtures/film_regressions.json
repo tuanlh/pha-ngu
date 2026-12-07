@@ -1,0 +1,312 @@
+{
+  "about": "Film-specific rules removed from the runtime path (AGENTS.md: fixes must be film-agnostic). Each case is an expectation to re-verify with the GPU on the pre-cut samples; a case that now fails needs a general fix, never a new film-specific rule.",
+  "film": "Cứu Tượng Cóc Vàng Trong Tuyết (coc) unless noted",
+  "direct_translations": [
+    {
+      "zh": "你说你偷吃了多少",
+      "expect_vi": "Nói! Mày ăn vụng bao nhiêu?"
+    },
+    {
+      "zh": "婶娘我没",
+      "expect_vi": "Thím ơi, cháu không…"
+    },
+    {
+      "zh": "嘴硬嘴角上沾的啥",
+      "expect_vi": "Còn chối à? Mép mày dính gì kia?"
+    },
+    {
+      "zh": "滚去山上砍柴",
+      "expect_vi": "Cút lên núi đốn củi đi!"
+    },
+    {
+      "zh": "正天病殃殃的",
+      "expect_vi": "Suốt ngày ốm oặt."
+    },
+    {
+      "zh": "整天病殃殃的",
+      "expect_vi": "Suốt ngày ốm oặt."
+    },
+    {
+      "zh": "又算什么",
+      "expect_vi": "Thì có đáng gì đâu?"
+    },
+    {
+      "zh": "二狗子太阳都晒屁股了",
+      "expect_vi": "Nhị Cẩu Tử, mặt trời lên cao lắm rồi!"
+    },
+    {
+      "zh": "还在躺尸",
+      "expect_vi": "Mày còn nằm ì ra đấy à?"
+    },
+    {
+      "zh": "躺尸",
+      "expect_vi": "Nằm ì ra đó."
+    },
+    {
+      "zh": "二狗子你死哪去了",
+      "expect_vi": "Nhị Cẩu Tử, mày chết đâu mất rồi?"
+    },
+    {
+      "zh": "水还挑不挑了",
+      "expect_vi": "Có về gánh nước nữa không hả?"
+    },
+    {
+      "zh": "娘你没有听见吗",
+      "expect_vi": "Mẹ không nghe thấy à?"
+    },
+    {
+      "zh": "娘你忍一忍",
+      "expect_vi": "Mẹ cố chịu một chút."
+    },
+    {
+      "zh": "唉",
+      "expect_vi": "Ôi..."
+    },
+    {
+      "zh": "娘不能睡",
+      "next": "娘你睁眼看看我",
+      "expect_vi": "Mẹ đừng ngủ!"
+    }
+  ],
+  "prompt_cues": [
+    {
+      "zh_contains": "真变小了",
+      "cue": "An object really got smaller, as in 'Nhỏ lại thật rồi!'."
+    },
+    {
+      "zh_contains": "葫芦成精了",
+      "cue": "The gourd has become a supernatural living thing, 'hồ lô thành tinh'."
+    },
+    {
+      "zh_contains": "它听得懂",
+      "cue": "它 refers to a thing or animal. Use 'nó', as in 'Nó hiểu được!'."
+    },
+    {
+      "zh_contains": "水还挑不挑了",
+      "cue": "挑水 means carrying water with buckets, 'gánh nước'. This is a reproachful question."
+    },
+    {
+      "zh_contains": "把水挑满",
+      "cue": "挑 here means carrying water with buckets. Use 'gánh nước cho đầy'."
+    },
+    {
+      "zh_contains": "别说是",
+      "cue": "When followed by 就算 or 哪怕, translate as 'đừng nói chi đến / huống chi là', not a request to stop speaking."
+    },
+    {
+      "zh_contains": "哪能",
+      "cue": "Render this as a rhetorical question expressing impossibility, not an ordinary question about location."
+    },
+    {
+      "zh_contains": "你走你的阳光道",
+      "cue": "In a dispute ending a relationship, this means 'đường ai nấy đi'. Do not translate it as a sunlit road."
+    }
+  ],
+  "glossary_names": [
+    {
+      "zh": "葫芦",
+      "expect_vi": "hồ lô"
+    },
+    {
+      "zh": "二狗子",
+      "expect_vi": "Nhị Cẩu Tử"
+    },
+    {
+      "zh": "婶娘",
+      "expect_vi": "thím"
+    },
+    {
+      "zh": "黄不拉几",
+      "expect_vi": "vàng khè"
+    },
+    {
+      "zh": "金蟾",
+      "expect_vi": "cóc vàng"
+    },
+    {
+      "zh": "清心草",
+      "expect_vi": "cỏ Thanh Tâm"
+    },
+    {
+      "zh": "柳溪村",
+      "expect_vi": "làng Liễu Khê"
+    },
+    {
+      "zh": "朱砂",
+      "expect_vi": "chu sa"
+    },
+    {
+      "zh": "丹井",
+      "expect_vi": "giếng thải luyện đan"
+    },
+    {
+      "zh": "丹厂",
+      "expect_vi": "xưởng luyện đan"
+    },
+    {
+      "zh": "雪水",
+      "expect_vi": "nước tuyết"
+    },
+    {
+      "zh": "胸闷腹痛",
+      "expect_vi": "tức ngực, đau bụng"
+    },
+    {
+      "zh": "泉心石",
+      "expect_vi": "Tuyền Tâm Thạch"
+    },
+    {
+      "zh": "寒毒",
+      "expect_vi": "hàn độc"
+    },
+    {
+      "zh": "白眼狼",
+      "expect_vi": "đồ vô ơn"
+    },
+    {
+      "zh": "包子",
+      "expect_vi": "bánh bao"
+    },
+    {
+      "zh": "糖葫芦",
+      "expect_vi": "kẹo hồ lô"
+    }
+  ],
+  "homophone_repairs": [
+    {
+      "raw": "这黄布拉西的破玩意儿",
+      "expect_zh": "这黄不拉几的破玩意儿"
+    },
+    {
+      "raw": "沈娘连口水都不让喝",
+      "context_before": [
+        "渴得嗓子冒烟"
+      ],
+      "expect_zh": "婶娘连口水都不让喝"
+    },
+    {
+      "raw": "身边角了",
+      "context_before": [
+        "我眼花了"
+      ],
+      "context_after": [
+        "这破葫芦成青了"
+      ],
+      "expect_zh": "真变小了"
+    },
+    {
+      "raw": "这破葫芦成青了",
+      "expect_zh": "这破葫芦成精了"
+    },
+    {
+      "raw": "他听得懂",
+      "context_before": [
+        "这破葫芦成精了",
+        "再小点"
+      ],
+      "expect_zh": "它听得懂"
+    },
+    {
+      "raw": "要是被沈娘发现",
+      "context_before": [
+        "得藏起来"
+      ],
+      "expect_zh": "要是被婶娘发现"
+    },
+    {
+      "raw": "水还跳不跳了",
+      "context_before": [
+        "死哪儿去了"
+      ],
+      "expect_zh": "水还挑不挑了"
+    },
+    {
+      "raw": "千万不能让水娘看见",
+      "context_before": [
+        "先藏好"
+      ],
+      "expect_zh": "千万不能让婶娘看见"
+    }
+  ],
+  "postprocess": [
+    {
+      "zh": "柳溪村的水又苦又涩",
+      "bad_vi": "Nước làng Liuxi lại đắng lại nhạt.",
+      "expect_vi": "Nước làng Liễu Khê vừa đắng vừa chát."
+    },
+    {
+      "zh_contains": "金蟾",
+      "bad_vi_word": "kỳ nhông",
+      "expect_vi_word": "cóc vàng"
+    },
+    {
+      "zh_contains": "上香",
+      "context_contains": "金蟾",
+      "cue": "dâng hương cho tượng"
+    }
+  ],
+  "pronouns": [
+    {
+      "relation": "young_to_elder",
+      "speaker": "female",
+      "addressee": "M",
+      "zh": "因为我答应过你",
+      "nearby": "金蟾 因为我答应过你",
+      "expect": [
+        "cháu",
+        "ngài"
+      ]
+    }
+  ],
+  "film_specific_names": [
+    "二狗子",
+    "柳溪村",
+    "泉心石",
+    "清心草",
+    "丹厂",
+    "镇泉金蟾",
+    "周家老井",
+    "救娘",
+    "黄布拉西",
+    "水还跳不跳",
+    "Cứu Tượng Cóc Vàng",
+    "师娘",
+    "神娘",
+    "沈娘"
+  ],
+  "removed_runtime_rules": [
+    {
+      "where": "refine.GENERIC_ROLE_ONLY",
+      "zh": [
+        "镇泉金蟾",
+        "金蟾"
+      ],
+      "expect": "金蟾 never becomes a character in the coc bible"
+    },
+    {
+      "where": "translate.OBJECT_WORDS",
+      "zh": [
+        "金蟾",
+        "金蝉",
+        "老井"
+      ],
+      "expect": "他/它 near the golden toad still refers to an object"
+    },
+    {
+      "where": "subtitle_timeline.fuse aunt rule",
+      "zh": [
+        "婶娘我没"
+      ],
+      "expect": "OCR 婶娘 beats ASR 师娘/沈娘 (now: recurring OCR word rule)"
+    },
+    {
+      "where": "refine repair prompt",
+      "zh": [
+        "东京水",
+        "金蟾",
+        "救娘"
+      ],
+      "expect": "东京水 → 东井水; 金蟾 and 救娘 left untouched"
+    }
+  ]
+}

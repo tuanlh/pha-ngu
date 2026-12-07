@@ -1,0 +1,306 @@
+{
+  "id": "co-trang",
+  "version": 1,
+  "extends": "base",
+  "label": "Cổ trang",
+  "setting": "historical",
+  "detect": {
+    "markers": [
+      "娘娘",
+      "将军",
+      "大人",
+      "县令",
+      "县尊",
+      "知州",
+      "知府",
+      "朝廷",
+      "皇上",
+      "陛下",
+      "本王",
+      "本官",
+      "殿下",
+      "王爷",
+      "老爷",
+      "公子",
+      "姑娘",
+      "衙役",
+      "官军",
+      "银两",
+      "末将",
+      "在下",
+      "小女子",
+      "衙门"
+    ],
+    "min_hits": 3
+  },
+  "terms": [
+    {
+      "zh": "知府",
+      "vi": "tri phủ",
+      "universal": true,
+      "alt": [
+        "quan phủ"
+      ]
+    },
+    {
+      "zh": "知县",
+      "vi": "tri huyện",
+      "alt": [
+        "quan huyện"
+      ]
+    },
+    {
+      "zh": "县令",
+      "vi": "huyện lệnh",
+      "universal": true,
+      "alt": [
+        "quan huyện"
+      ]
+    },
+    {
+      "zh": "县尊",
+      "vi": "huyện tôn",
+      "universal": true,
+      "alt": [
+        "quan huyện"
+      ]
+    },
+    {
+      "zh": "衙门",
+      "vi": "nha môn"
+    },
+    {
+      "zh": "巡抚",
+      "vi": "tuần phủ",
+      "universal": true
+    },
+    {
+      "zh": "太守",
+      "vi": "thái thú",
+      "universal": true
+    },
+    {
+      "zh": "总旗",
+      "vi": "tổng kỳ",
+      "universal": true
+    },
+    {
+      "zh": "大人",
+      "vi": "đại nhân",
+      "universal": true,
+      "alt": [
+        "ngài"
+      ]
+    },
+    {
+      "zh": "本王",
+      "vi": "bản vương",
+      "universal": true,
+      "check": false
+    },
+    {
+      "zh": "本官",
+      "vi": "bản quan",
+      "check": false
+    },
+    {
+      "zh": "殿下",
+      "vi": "điện hạ",
+      "alt": [
+        "ngài"
+      ]
+    },
+    {
+      "zh": "陛下",
+      "vi": "bệ hạ",
+      "alt": [
+        "hoàng thượng"
+      ]
+    },
+    {
+      "zh": "娘娘",
+      "vi": "nương nương"
+    },
+    {
+      "zh": "金蟾",
+      "vi": "cóc vàng"
+    },
+    {
+      "zh": "寒毒",
+      "vi": "hàn độc"
+    }
+  ],
+  "titles": [
+    {
+      "zh": "殿下",
+      "vi": "điện hạ",
+      "order": "after"
+    },
+    {
+      "zh": "王爷",
+      "vi": "vương gia",
+      "order": "after"
+    },
+    {
+      "zh": "王",
+      "vi": "vương",
+      "order": "after",
+      "core_max": 1
+    },
+    {
+      "zh": "将军",
+      "vi": "tướng quân",
+      "order": "after"
+    },
+    {
+      "zh": "公子",
+      "vi": "công tử",
+      "order": "after"
+    },
+    {
+      "zh": "姑娘",
+      "vi": "cô nương",
+      "order": "after"
+    },
+    {
+      "zh": "大人",
+      "vi": "đại nhân",
+      "order": "after"
+    },
+    {
+      "zh": "老爷",
+      "vi": "lão gia",
+      "order": "after"
+    },
+    {
+      "zh": "夫人",
+      "vi": "phu nhân",
+      "order": "after"
+    },
+    {
+      "zh": "娘娘",
+      "vi": "nương nương",
+      "order": "after"
+    },
+    {
+      "zh": "县令",
+      "vi": "huyện lệnh",
+      "order": "before"
+    },
+    {
+      "zh": "捕头",
+      "vi": "bộ đầu",
+      "order": "before"
+    },
+    {
+      "zh": "掌柜",
+      "vi": "chưởng quầy",
+      "order": "before"
+    },
+    {
+      "zh": "参军",
+      "vi": "tham quân",
+      "order": "after"
+    },
+    {
+      "zh": "大哥",
+      "vi": "đại ca",
+      "order": "after"
+    },
+    {
+      "zh": "师父",
+      "vi": "sư phụ",
+      "order": "after"
+    },
+    {
+      "zh": "总旗",
+      "vi": "tổng kỳ",
+      "order": "after"
+    },
+    {
+      "zh": "公主",
+      "vi": "công chúa",
+      "order": "after"
+    },
+    {
+      "zh": "王妃",
+      "vi": "vương phi",
+      "order": "after"
+    },
+    {
+      "zh": "皇后",
+      "vi": "hoàng hậu",
+      "order": "after"
+    },
+    {
+      "zh": "太后",
+      "vi": "thái hậu",
+      "order": "after"
+    },
+    {
+      "zh": "城主",
+      "vi": "thành chủ",
+      "order": "after"
+    },
+    {
+      "zh": "少主",
+      "vi": "thiếu chủ",
+      "order": "after"
+    }
+  ],
+  "place_types": [
+    {
+      "zh": "郡",
+      "hv": "Quận",
+      "native": "quận",
+      "style": "native"
+    },
+    {
+      "zh": "州",
+      "hv": "Châu",
+      "native": "châu",
+      "style": "native"
+    },
+    {
+      "zh": "府",
+      "hv": "Phủ",
+      "native": "phủ",
+      "style": "native"
+    },
+    {
+      "zh": "寨",
+      "hv": "Trại",
+      "native": "trại",
+      "style": "native"
+    },
+    {
+      "zh": "关",
+      "hv": "Quan",
+      "native": "ải",
+      "style": "hanviet"
+    }
+  ],
+  "prompt_rules": [
+    "Setting register: This is an ancient/historical Chinese drama. Match Vietnamese xưng hô strictly to gender, age, rank, and hostility (e.g. 'ta / ngươi' for enemies, rivals, elders, princes, generals, or immortals; 'nương nương / ngài / đại nhân / điện hạ / tiền bối' when addressing superiors or deities; 'anh / em' ONLY for lovers or younger-to-older siblings). NEVER use modern casual 'cậu' or 'bạn', NEVER address a female superior/deity/lady or younger girl as 'anh', and NEVER mix 'tôi' with 'ngươi' in the same sentence.",
+    "Distinguish a personal name, place, sect, title and ordinary noun by its role in this scene. Reuse attested Vietnamese names. Preserve the place type and the hierarchy of ranks. Prefer the explicit title in this turn over inferred age or gender."
+  ],
+  "forbidden_pronouns": [
+    "cậu",
+    "bạn",
+    "tớ"
+  ],
+  "confusions": [
+    [
+      "衙门",
+      "压门"
+    ],
+    [
+      "大人",
+      "达人"
+    ],
+    [
+      "本官",
+      "本关"
+    ]
+  ]
+}

@@ -31,6 +31,50 @@ from voices import (
 
 
 class WorkerTests(unittest.TestCase):
+    def test_empty_asr_replaces_raw_and_fused_artifacts(self):
+        import wave
+        from asr import run
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            wav = root / "silence.wav"
+            with wave.open(str(wav), "wb") as audio:
+                audio.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+                audio.writeframes(bytes(3200))
+            raw = root / "asr.raw.json"
+            write_json(raw, [{"zh": "old"}])
+            with patch("asr.require_cuda"), patch("asr.speech_chunks", return_value=[]), \
+                    patch("asr.progress"), patch.dict(sys.modules, {"qwen_asr": SimpleNamespace(Qwen3ASRModel=None)}):
+                run(wav, root / "asr.json")
+            self.assertEqual(read_json(raw), [])
+            self.assertEqual(read_json(root / "asr.json"), [])
+
+    def test_parent_reply_after_a_pause_has_a_bounded_context_window(self):
+        from translate import historical_reply
+        rows = [{"start_ms": 0, "end_ms": 1000, "zh": "你好吗？"},
+                {"start_ms": 9800, "end_ms": 10500, "zh": "爹，我没事。"}]
+        self.assertEqual(historical_reply(rows, 0, []), "爹，我没事。")
+        rows[1]["start_ms"] = 12000
+        self.assertEqual(historical_reply(rows, 0, []), "")
+
+    def test_historical_context_distinguishes_comparative_object_and_family_reply(self):
+        from translate import historical_context
+        self.assertIn("object of comparison", historical_context("法力胜过我。", ""))
+        self.assertIn("parent", historical_context("你还好吗？", "爹，我没事。"))
+        self.assertEqual(historical_context("我不如他。", "我爹来了。"), "")
+
+    def test_genre_terms_follow_profile_and_source_evidence(self):
+        from translate import profile_terms
+        terms = profile_terms("我没有灵根", {"profile": {"id": "tien-hiep"}})
+        self.assertIn("灵根 → linh căn", terms)
+        # The legacy profile value keeps its former scope (tiên hiệp / tu tiên / cổ trang).
+        self.assertIn("灵根 → linh căn", profile_terms("我没有灵根", {"profile": "historical-v1"}))
+        self.assertEqual(profile_terms("我没有灵根", {"profile": {"id": "co-trang"}}), [])
+        self.assertEqual(profile_terms("我没有钱", {"profile": {"id": "tien-hiep"}}), [])
+        self.assertEqual(profile_terms("石碑上刻了五行字", {"profile": {"id": "tien-hiep"}}), [])
+        self.assertIn("五行 → ngũ hành", profile_terms("此阵依五行而设", {"profile": {"id": "tien-hiep"}}))
+        # Unambiguous realm names apply under every profile.
+        self.assertTrue(any(t.startswith("筑基 → Trúc Cơ") for t in profile_terms("筑基后期", None)))
+
     def test_description_uses_head_middle_and_tail_then_reuses_checkpoint(self):
         lines = [
             {"start_ms": i * 150_000, "zh": marker, "vi": marker + " từ" * 950}
@@ -259,46 +303,49 @@ class WorkerTests(unittest.TestCase):
         self.assertIn("Next dialogue (for context only): 后一句", prompt)
         self.assertEqual(prompt.split("[Source Text]\n")[-1], "目标句")
 
-    def test_dialogue_context_repairs_mandarin_homophones_and_preserves_raw_text(self):
-        pairs = [
-            ("这黄布拉西的破玩意儿", "这黄不拉几的破玩意儿"),
-            ("渴得嗓子冒烟", "渴得嗓子冒烟"),
-            ("沈娘连口水都不让喝", "婶娘连口水都不让喝"),
-            ("我眼花了", "我眼花了"),
-            ("身边角了", "真变小了"),
-            ("这破葫芦成青了", "这破葫芦成精了"),
-            ("再小点", "再小点"),
-            ("他听得懂", "它听得懂"),
-            ("得藏起来", "得藏起来"),
-            ("要是被沈娘发现", "要是被婶娘发现"),
-            ("死哪儿去了", "死哪儿去了"),
-            ("水还跳不跳了", "水还挑不挑了"),
-            ("先藏好", "先藏好"),
-            ("千万不能让水娘看见", "千万不能让婶娘看见"),
+    def test_normalize_dialogue_keeps_raw_text_and_drops_identity_corrections(self):
+        lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "沈娘在家"},
+            {"start_ms": 1000, "end_ms": 2000, "zh": "镇权金蝉", "zh_corrected": "镇泉金蟾"},
+            {"start_ms": 2000, "end_ms": 3000, "zh": "葫芦成精了", "zh_corrected": "葫芦成精了"},
         ]
-        original = [{"start_ms": index * 1000, "end_ms": (index + 1) * 1000, "zh": raw}
-                    for index, (raw, _) in enumerate(pairs)]
-        normalized = normalize_dialogue(original)
-        self.assertEqual([mandarin(line) for line in normalized], [expected for _, expected in pairs])
-        self.assertEqual([line["zh"] for line in normalized], [raw for raw, _ in pairs])
-        self.assertEqual([(line["start_ms"], line["end_ms"]) for line in normalized],
-                         [(line["start_ms"], line["end_ms"]) for line in original])
+        normalized = normalize_dialogue(lines)
+        self.assertEqual([line["zh"] for line in normalized], [line["zh"] for line in lines])
+        self.assertEqual(normalized[0], lines[0])
+        self.assertEqual(normalized[1]["zh_corrected"], "镇泉金蟾")
+        self.assertNotIn("zh_corrected", normalized[2])
+        self.assertEqual([(l["start_ms"], l["end_ms"]) for l in normalized], [(l["start_ms"], l["end_ms"]) for l in lines])
 
-    def test_contextual_repair_leaves_unrelated_names_pronouns_and_verbs(self):
-        raw = ["沈娘在家", "沈娘连口水都不让喝", "身边角了", "书架边角坏了", "他听得懂", "水还跳不跳了"]
-        lines = [{"zh": zh} for zh in raw]
-        self.assertEqual(normalize_dialogue(lines), lines)
+    def test_runtime_modules_hold_no_film_specific_rules(self):
+        import json
+        fixture = json.loads((Path(__file__).parent / "fixtures" / "film_regressions.json").read_text(encoding="utf-8"))
+        import re as _re
+        here = Path(__file__).parent
+        modules = ("translate.py", "refine.py", "asr.py", "subtitles.py", "subtitle_timeline.py", "subtitle_evidence.py",
+                   "profiles.py", "series_glossary.py", "hanviet.py", "postcheck_rules.py")
+        # Comments and docstrings may cite past cases; only executable code and prompt strings may not hold them.
+        code = ""
+        for name in modules:
+            text = (here / name).read_text(encoding="utf-8")
+            text = _re.sub(r'(?m)^\s*#.*$|  # .*$', "", text)
+            code += _re.sub(r'"""[\s\S]*?"""', "", text)
+        for rule in fixture["removed_runtime_rules"]:  # genre vocabulary (金蟾 → cóc vàng) may stay in profile data
+            for zh in rule["zh"]:
+                self.assertFalse(zh in code, f"{zh} still drives {rule['where']}")
+        code += "".join(p.read_text(encoding="utf-8") for p in (here / "profiles").glob("*.json"))
+        for case in fixture["direct_translations"]:
+            if len(case["expect_vi"]) > 8:  # short interjections such as "Ôi..." are general cues
+                self.assertFalse(case["expect_vi"] in code, case["expect_vi"])
+        for name in fixture["film_specific_names"]:
+            self.assertFalse(name in code, name)
+        self.assertNotIn("historical-v1\"", Path(__file__).with_name("refine.py").read_text(encoding="utf-8"))
 
-    def test_translation_applies_cues_to_model_source(self):
-        for source, cue in (("这黄不拉几的破玩意儿", "vàng khè"), ("婶娘连口水都不让喝", "thím"),
-                            ("真变小了", "Nhỏ lại thật rồi!"), ("这破葫芦成精了", "hồ lô thành tinh"),
-                            ("它听得懂", "Nó hiểu được!"), ("水还挑不挑了", "gánh nước"),
-                            ("还不快把水挑满", "gánh nước cho đầy")):
-            with self.subTest(source=source):
-                line = {"start_ms": 0, "end_ms": 2000, "zh": "原始", "zh_corrected": source}
-                prompt = dialogue_prompt([line], 0, retry=0)
-                self.assertIn(cue, prompt)
-                self.assertEqual(prompt.split("[Source Text]\n")[-1], source)
+    def test_film_regression_fixture_is_well_formed(self):
+        import json
+        fixture = json.loads((Path(__file__).parent / "fixtures" / "film_regressions.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(fixture["direct_translations"]), 15)
+        for case in fixture["homophone_repairs"]:
+            self.assertEqual(len(case["raw"]), len(case["expect_zh"]))
 
     def test_resume_rejects_a_corrupt_prefix_and_a_changed_input(self):
         with TemporaryDirectory() as folder:
@@ -501,9 +548,16 @@ class WorkerTests(unittest.TestCase):
         ])
         self.assertEqual(preserved[0]["zh_corrected"], "镇泉金蟾")
 
-    def test_contextual_rule_clears_a_reverted_homophone_correction(self):
-        original = {"zh": "葫芦成精了", "zh_corrected": "葫芦成青了"}
-        self.assertEqual(normalize_dialogue([original]), [{"zh": "葫芦成精了"}])
+    def test_profile_and_general_cues_reach_the_model_prompt(self):
+        for source, cue in (("这黄不拉几的破玩意儿", "vàng khè"), ("婶娘连口水都不让喝", "thím"),
+                            ("这破葫芦成精了", "hồ lô"),
+                            ("别说是你，就算是神仙也不行", "huống chi là"),
+                            ("哪能这么便宜你", "rhetorical question")):
+            with self.subTest(source=source):
+                line = {"start_ms": 0, "end_ms": 2000, "zh": "原始", "zh_corrected": source}
+                prompt = dialogue_prompt([line], 0, retry=0)
+                self.assertIn(cue, prompt)
+                self.assertEqual(prompt.split("[Source Text]\n")[-1], source)
 
     def test_truncated_film_bible_is_retried_in_smaller_chunks(self):
         from refine import build_film_bible
@@ -577,7 +631,6 @@ class WorkerTests(unittest.TestCase):
 
     def test_subtitle_primary_restores_call_and_leaves_dialogue_outside_cues(self):
         from subtitle_timeline import fuse
-        from translate import translate_line
 
         lines = [
             {"start_ms": 120974, "end_ms": 121454, "zh": "二狗子死"},
@@ -593,7 +646,6 @@ class WorkerTests(unittest.TestCase):
         ]}
         rows = fuse(lines, evidence, 150000, lambda pending: [r["zh"] for r in pending])
         self.assertEqual([r["zh"] for r in rows], ["二狗子你死哪去了","水还挑不挑了","来了来了","不能再试了"])
-        self.assertEqual(translate_line(None, None, rows, 1)["vi"], "Có về gánh nước nữa không hả?")
         self.assertEqual(fuse(lines, {}, 150000, lambda _: []), lines)
 
     def test_subtitle_primary_drops_homophonic_echo_and_preserves_longer_dialogue(self):
@@ -611,22 +663,24 @@ class WorkerTests(unittest.TestCase):
         rows = fuse(lines, evidence, 480000, lambda pending: ["" for _ in pending])
         self.assertEqual([r["zh"] for r in rows], ["喝点水冲冲饥吧", lines[-1]["zh"]])
 
-    def test_liuxi_uses_vietnamese_name_and_preserves_astringent_taste(self):
+    def test_place_name_from_hanviet_table_and_general_taste_postprocess(self):
         import io
         import json
+        from profiles import load_profile
+        from refine import finalize_bible_names
         from translate import dialogue_prompt, translate_line
 
-        rows = [{"start_ms": 219000, "end_ms": 220500, "zh": "柳溪村的水又苦又涩", "gender": "male"}]
-        bible = {"glossary": [{"zh": "柳溪村", "meaning": "Liuxi Village"}]}
+        rows = [{"start_ms": 219000, "end_ms": 220500, "zh": "梅岭村的水又苦又涩", "gender": "male"}]
+        bible = finalize_bible_names({"glossary": [{"zh": "梅岭村", "meaning": "Meiling Village"}]}, load_profile("co-trang"))
         prompt = dialogue_prompt(rows, 0, 0, bible)
-        self.assertNotIn("Liuxi Village", prompt)
-        self.assertIn("làng Liễu Khê", prompt)
+        self.assertNotIn("Meiling Village", prompt)
+        self.assertIn("梅岭村 → làng Mai Lĩnh", prompt)
         self.assertIn("vừa đắng vừa chát", prompt)
-        response = {"choices": [{"message": {"content": "Nước làng Liuxi lại đắng lại nhạt."},
+        response = {"choices": [{"message": {"content": "Nước làng Mai Lĩnh lại đắng lại nhạt."},
                                  "finish_reason": "stop"}]}
         opener = SimpleNamespace(open=lambda *args, **kwargs: io.StringIO(json.dumps(response)))
         self.assertEqual(translate_line(opener, "http://localhost", rows, 0, bible)["vi"],
-                         "Nước làng Liễu Khê vừa đắng vừa chát.")
+                         "Nước làng Mai Lĩnh vừa đắng vừa chát.")
 
     def test_stable_subtitle_restores_aunt_and_discards_overlapping_asr_echo(self):
         from subtitle_timeline import fuse
@@ -655,19 +709,15 @@ class WorkerTests(unittest.TestCase):
         unrelated = {**cue, "text": "今天干活"}
         self.assertEqual(fuse(lines, {"kind": "ocr", "cues": [unrelated]}, 270000, lambda _: []), lines)
 
-    def test_coc_vang_taste_and_medical_terms_and_negative_vocative(self):
-        from translate import dialogue_prompt, translate_line
+    def test_base_terms_and_named_item_from_hanviet(self):
+        from profiles import load_profile
+        from refine import finalize_bible_names
+        from translate import dialogue_prompt
 
-        row = {"zh": "娘你没有听见吗", "start_ms": 0, "end_ms": 1000, "gender": "female"}
-        self.assertEqual(translate_line(None, None, [row], 0)["vi"], "Mẹ không nghe thấy à?")
-        terms = {"zh": "丹厂挖朱砂", "start_ms": 0, "end_ms": 1000}
-        prompt = dialogue_prompt([terms], 0, 0)
-        self.assertIn("丹厂 → xưởng luyện đan", prompt)
+        prompt = dialogue_prompt([{"zh": "去挖朱砂", "start_ms": 0, "end_ms": 1000}], 0, 0)
         self.assertIn("朱砂 → chu sa", prompt)
-        urgent = [{**row, "zh": "娘不能睡"}, {**row, "zh": "娘你睁眼看看我", "start_ms": 1000, "end_ms": 2000}]
-        self.assertEqual(translate_line(None, None, urgent, 0)["vi"], "Mẹ đừng ngủ!")
-        self.assertEqual(translate_line(None, None, [{**row, "zh": "娘你忍一忍"}], 0)["vi"], "Mẹ cố chịu một chút.")
-        self.assertIn("泉心石 → Tuyền Tâm Thạch", dialogue_prompt([{**terms, "zh": "泉心石"}], 0, 0))
+        bible = finalize_bible_names({"glossary": [{"zh": "寒心石", "meaning": "stone"}]}, load_profile("tien-hiep"))
+        self.assertIn("寒心石 → Hàn Tâm Thạch", dialogue_prompt([{"zh": "寒心石", "start_ms": 0, "end_ms": 1000}], 0, 0, bible))
 
     def test_ocr_normalization_converts_traditional_and_repairs_digit_il(self):
         from subtitles import normalize_ocr_text
@@ -822,7 +872,8 @@ class WorkerTests(unittest.TestCase):
         grain_line = [{"start_ms": 0, "end_ms": 1000, "zh": "一天吃一升", "gender": "male"}]
         self.assertIn("thăng", dialogue_prompt(grain_line, 0, 0))
         nick_line = [{"start_ms": 0, "end_ms": 1000, "zh": "狗子一个人到外面", "gender": "female"}]
-        self.assertIn("狗子 → Cẩu Tử", dialogue_prompt(nick_line, 0, 0))
+        nick_bible = {"characters": [{"zh": "二狗子", "vi": "Nhị Cẩu Tử"}]}
+        self.assertIn("狗子 → Cẩu Tử", dialogue_prompt(nick_line, 0, 0, nick_bible))
 
     def test_30min_qa_regressions_tael_overlap_recurring_protection_and_classical_units(self):
         from refine import _breaks_recurring_phrase, find_bible_variant_hints, is_valid_contextual_edit
@@ -1237,8 +1288,9 @@ class WorkerTests(unittest.TestCase):
         self.assertIn("司马 → Tư Mã", p1)
         self.assertIn("姬 → Cơ", p1)
         self.assertIn("筑基 → Trúc Cơ", p1)
-        self.assertTrue(any("Đan Điền" in n for n in _lexical_cues("可丹田之海只增加半寸", "可丹田之海只增加半寸")))
-        self.assertTrue(any("đại nhân" in n for n in _lexical_cues("两位大人长得一模一样", "两位大人长得一模一样")))
+        from translate import profile_terms
+        self.assertTrue(any(t.startswith("丹田 → đan điền") for t in profile_terms("可丹田之海只增加半寸", None)))
+        self.assertIn("大人 → đại nhân", profile_terms("两位大人长得一模一样", None))
 
     def test_character_promotion_sino_vietnamese_resolution_and_object_guard(self):
         from refine import (
@@ -1319,6 +1371,196 @@ class WorkerTests(unittest.TestCase):
         self.assertNotIn("石头 → Thạch Đầu", dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "每人往罐里扔一块石头"}], 0, 0, bible=stone_bible))
         self.assertIn("石头 → Thạch Đầu", dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "石头，截马腿"}], 0, 0, bible=stone_bible))
         self.assertIn("蛛儿 → Chu Nhi", dialogue_prompt([{"start_ms": 0, "end_ms": 1000, "zh": "蛛儿，我对你的心始终如一"}], 0, 0, bible=resolved))
+
+    def test_animal_and_official_pruning_and_dropped_negation_guard(self):
+        from refine import _prune_unattested_bible
+        from translate import detect_dropped_negation, dialogue_prompt
+
+        # 1. Prune animal/flock nouns (preceded by 只/头/匹/条/群) and generic roles from Bible characters.
+        bible = {
+            "summary": "Plot",
+            "characters": [
+                {"zh": "大鹅", "vi": "", "gender": "male", "role": "rebel fighter"},
+                {"zh": "县令", "vi": "", "gender": "male", "role": "county magistrate"},
+                {"zh": "司马义", "vi": "", "gender": "male", "role": "rebel leader"},
+            ],
+            "glossary": [],
+        }
+        lines = [
+            {"zh": "上次四十二只大鹅参战"},
+            {"zh": "县令想活便会咬死司马家"},
+            {"zh": "司马义能听到我说话吗"},
+        ]
+        pruned = _prune_unattested_bible(bible, lines)
+        self.assertEqual([c["zh"] for c in pruned["characters"]], ["司马义"])
+
+        # 2. dialogue_prompt never emits Character names reminder for generic titles/animals and injects official title cue.
+        p = dialogue_prompt([{"start_ms": 0, "end_ms": 1500, "zh": "县令想活便会咬死司马家", "gender": "male"}], 0, 0, bible=bible)
+        self.assertNotIn("Character names in this line", p)
+        self.assertIn("县令 → huyện lệnh", p)
+
+        # 3. detect_dropped_negation catches dropped declarative 不是 and ignores rhetorical forms / preserved negations.
+        self.assertTrue(detect_dropped_negation("我上次修不是水渠", "Lần trước tôi sửa là đường dẫn nước mà."))
+        self.assertFalse(detect_dropped_negation("我上次修不是水渠", "Lần trước tôi sửa không phải là mương nước."))
+        self.assertFalse(detect_dropped_negation("若不是蛛儿挡在前面", "Nếu trừ khi Chu Nhi chặn phía trước"))
+        self.assertFalse(detect_dropped_negation("你是不是疯了？", "Cậu điên rồi sao?"))
+        p_retry = dialogue_prompt([{"start_ms": 0, "end_ms": 1500, "zh": "我上次修不是水渠", "gender": "male"}], 0, 1, dropped_negation=True)
+        self.assertIn("DROPPED the Chinese negation", p_retry)
+
+    def test_t2s_guard_interjections_and_english_leak_guard(self):
+        from refine import is_valid_contextual_edit, is_valid_homophone_edit
+        from translate import _lexical_cues, detect_english_leaks
+
+        # 1. Pass 2 never converts Simplified Chinese into Traditional Chinese (e.g. 云仅 -> 雲僅).
+        self.assertFalse(is_valid_homophone_edit("空中云仅是微微", "空中雲僅是微微"))
+        self.assertFalse(is_valid_contextual_edit("空中云仅是微微", "空中雲僅是微微"))
+        self.assertTrue(is_valid_contextual_edit("你掩护郑国军撤退", "你掩护镇国军撤退", canonical_terms=("镇国军",)))
+
+        # 2. Interjections: 唉 maps to spoken sigh (not 'Thở dài.'), 嘿嘿 cues natural Vietnamese laughter.
+        self.assertTrue(any("Ôi..." in n for n in _lexical_cues("唉", "唉")))
+        self.assertTrue(any("hề hề" in n for n in _lexical_cues("嘿嘿嘿好一个官兵情深", "嘿嘿嘿好一个官兵情深")))
+        self.assertFalse(any("realm" in n.lower() for n in _lexical_cues("好几个金丹已经", "好几个金丹已经")))
+
+        # 3. English leak detector catches leaked prompt/chat words without flagging Vietnamese.
+        self.assertEqual(detect_english_leaks("vài người ở Kim Đan realm."), ["realm"])
+        self.assertEqual(detect_english_leaks("Hehe, tình đồng đội sâu đậm thật."), ["Hehe"])
+        self.assertEqual(detect_english_leaks("Lão Hồ trở về rồi, hề hề."), [])
+
+    def test_pass3_social_relation_pronoun_mapping_and_violation_guard(self):
+        from refine import annotate_scene_turns, is_historical_film, map_relation_to_pronouns
+        from translate import detect_pronoun_violation, dialogue_prompt
+
+        # 1. Historical/xianxia setting detection.
+        self.assertTrue(is_historical_film([{"zh": "筑基修士"}, {"zh": "彩衣娘娘"}, {"zh": "姬将军"}]))
+        self.assertFalse(is_historical_film([{"zh": "今天天气不错"}, {"zh": "我们去吃饭吧"}]))
+
+        # 2. Deterministic social-relation to Vietnamese pronoun mapping.
+        s, o = map_relation_to_pronouns("to_superior", "male", "F", "你答应过出手一次", "彩衣娘娘 请出手相助 你答应过出手一次", True)
+        self.assertEqual(o, "nương nương")
+        # 3rd-person mention '请师傅' must not falsely trigger o='sư phụ'.
+        _, o_3rd = map_relation_to_pronouns("to_superior", "male", "M", "我请师傅在朝中走动", "我请师傅在朝中走动", True)
+        self.assertNotEqual(o_3rd, "sư phụ")
+        # Combat / threat / enemy / plural commands never mix tôi + ngươi or output singular ngài.
+        self.assertEqual(map_relation_to_pronouns("enemy", "female", "M", "你死了可怪不得我", "你死了可怪不得我", True), ("ta", "ngươi"))
+        self.assertEqual(map_relation_to_pronouns("to_superior", "female", "M", "你死了可怪不得我", "你死了可怪不得我", True), ("ta", "ngươi"))
+        self.assertEqual(map_relation_to_pronouns("to_superior", "female", "M", "你若敢伤老五", "你若敢伤老五", True), ("ta", "ngươi"))
+        self.assertEqual(map_relation_to_pronouns("superior_to_inferior", "male", "U", "你们立刻突围", "你们立刻突围", True), ("ta", "các ngươi"))
+        # Lovers respect voice gender strictly.
+        self.assertEqual(map_relation_to_pronouns("lovers", "male", "F", "上面留着你的气息", "", True), ("anh", "em"))
+        self.assertEqual(map_relation_to_pronouns("lovers", "female", "M", "我带你回大周找家人", "", True), ("em", "anh"))
+        # Elder/ancient spirit <-> young girl.
+        self.assertEqual(map_relation_to_pronouns("elder_to_young", "male", "F", "那你为何没有动手", "", True), ("ta", "cháu"))
+        self.assertEqual(map_relation_to_pronouns("young_to_elder", "female", "M", "因为我答应过你", "山神 因为我答应过你", True), ("cháu", "ngài"))
+
+        # 3. annotate_scene_turns maps returned relations and fills skipped nearby same-gender lines.
+        scene_lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "彩衣娘娘", "gender": "female"},
+            {"start_ms": 1100, "end_ms": 2000, "zh": "你答应过出手一次", "gender": "male"},
+            {"start_ms": 2500, "end_ms": 3500, "zh": "我答应替他们出手一次", "gender": "female"},
+            {"start_ms": 3600, "end_ms": 4500, "zh": "你死了可怪不得我", "gender": "female"},
+        ]
+        mock_json = '{"r": {"2": ["to_superior", "F"], "4": ["enemy", "M"]}}'
+        with patch("refine._chat", return_value=mock_json):
+            turns = annotate_scene_turns(None, None, scene_lines, 0, len(scene_lines), {"summary": "", "characters": []}, historical=True)
+        self.assertEqual(turns[1]["o"], "nương nương")
+        self.assertEqual(turns[3], {"s": "ta", "o": "ngươi", "rel": "enemy", "c": False})
+        self.assertEqual(turns[2]["s"], "ta")  # filled from adjacent same-gender line 4
+
+        # 3b. A turn that hails someone by bare name is never deferential (no 'ngài'), whatever the model says;
+        # titled or kinship forms of address keep the model's relation.
+        from refine import bare_name_vocative
+        named_bible = {"summary": "", "characters": [{"zh": "阿福", "vi": "A Phúc"}, {"zh": "王大叔", "vi": "Vương đại thúc"},
+                                                     {"zh": "陈将军", "vi": "Trần tướng quân"}]}
+        self.assertEqual(bare_name_vocative("阿福你跑哪去了", named_bible), "阿福")
+        self.assertEqual(bare_name_vocative("阿福的鞋呢", named_bible), "")
+        self.assertEqual(bare_name_vocative("王大叔，你来了", named_bible), "")
+        self.assertEqual(bare_name_vocative("陈将军，救我", named_bible), "")
+        # A title or honorific hailed on its own is a respectful form of address, never a bare name.
+        titles_bible = {"profile": {"id": "tien-hiep"}, "characters": [
+            {"zh": zh} for zh in ("师尊", "道长", "仙子", "公主", "韩老", "城主", "王妃", "总旗大人")]}
+        for hail in ("师尊，弟子知错了", "道长，救命", "仙子，留步", "公主，你", "韩老，您来了", "城主，你",
+                     "王妃，你", "总旗大人，你"):
+            self.assertEqual(bare_name_vocative(hail, titles_bible), "", hail)
+        with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"]}}'):
+            turns = annotate_scene_turns(None, None, [{"start_ms": 0, "end_ms": 1000, "zh": "道长，你救救我们", "gender": "male"}],
+                                         0, 1, titles_bible, historical=True)
+        self.assertEqual(turns[0]["rel"], "to_superior")
+        # An insult demotes the speaker's whole unbroken run of "deferential" turns, but not another voice.
+        scold = [{"start_ms": 0, "end_ms": 900, "zh": "我说这猪怎么养不胖", "gender": "female"},
+                 {"start_ms": 1000, "end_ms": 1900, "zh": "原来是你这畜，生偷吃", "gender": "female"},
+                 {"start_ms": 2000, "end_ms": 2900, "zh": "你说你偷吃了多少", "gender": "female"},
+                 {"start_ms": 3000, "end_ms": 3900, "zh": "我没有", "gender": "male"}]
+        reply = '{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"], "3": ["to_superior", "M"], "4": ["young_to_elder", "F"]}}'
+        with patch("refine._chat", return_value=reply):
+            turns = annotate_scene_turns(None, None, scold, 0, 4, {"summary": "", "characters": []}, historical=True)
+        self.assertEqual([turns[i]["rel"] for i in range(4)], ["peer", "peer", "peer", "young_to_elder"])
+        self.assertNotIn("ngài", [turns[i]["o"] for i in range(3)])
+        # Third-party insults, self-deprecation and a turn that says 您 never demote a deferential run.
+        for texts in (("末将对不起您", "那帮畜生烧了我的粮仓", "请您降罪于我"),
+                      ("我对不起您", "我真是个废物", "求您再教我一次"),
+                      ("我求您息怒", "你这畜生", "您饶了我吧")):
+            rows = [{"start_ms": k * 1000, "end_ms": k * 1000 + 900, "zh": z, "gender": "male"} for k, z in enumerate(texts)]
+            with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"], "3": ["to_superior", "M"]}}'):
+                turns = annotate_scene_turns(None, None, rows, 0, 3, {"summary": "", "characters": []}, historical=True)
+            self.assertEqual(turns[0]["rel"], "to_superior", texts)
+            self.assertEqual(turns[2]["rel"], "to_superior", texts)
+        # An official who calls himself 本官 talks down for his whole run; a sentence break does not join an insult.
+        official = [{"start_ms": 0, "end_ms": 900, "zh": "让开本官要见将军", "gender": "male"},
+                    {"start_ms": 1500, "end_ms": 2400, "zh": "再回来治你们的罪", "gender": "male"},
+                    {"start_ms": 9000, "end_ms": 9900, "zh": "不怪你。废物就是废物", "gender": "male"}]
+        with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "U"], "3": ["to_superior", "M"]}}'):
+            turns = annotate_scene_turns(None, None, official, 0, 3, {"summary": "", "characters": []}, historical=True)
+        self.assertEqual([turns[i]["rel"] for i in range(3)], ["superior_to_inferior", "superior_to_inferior", "to_superior"])
+        self.assertEqual((turns[0]["s"], turns[1]["o"]), ("bản quan", "các ngươi"))
+        # Words that merely contain 本官/本王 are not self-reference, and a subordinate's reply or a '我…' line next
+        # to the official keeps its own relation.
+        from refine import AUTHORITY_SELF_RE
+        for word in ("日本官方已经回应了你", "日本官员", "书本王子", "根本官司"):
+            self.assertIsNone(AUTHORITY_SELF_RE.search(word), word)
+        mixed = [{"start_ms": 0, "end_ms": 900, "zh": "属下明白", "gender": "male"},
+                 {"start_ms": 1000, "end_ms": 1900, "zh": "本官让你去查", "gender": "male"},
+                 {"start_ms": 2000, "end_ms": 2900, "zh": "我第一个不答应", "gender": "male"}]
+        with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"], "3": ["to_superior", "M"]}}'):
+            turns = annotate_scene_turns(None, None, mixed, 0, 3, {"summary": "", "characters": []}, historical=True)
+        self.assertEqual([turns[i]["rel"] for i in range(3)], ["to_superior", "superior_to_inferior", "to_superior"])
+        modern = [{"start_ms": k * 1000, "end_ms": k * 1000 + 900, "zh": z, "gender": "male"}
+                  for k, z in enumerate(("你先回去", "日本官方已经回应了你", "你放心"))]
+        with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"], "3": ["to_superior", "M"]}}'):
+            turns = annotate_scene_turns(None, None, modern, 0, 3, {"summary": "", "characters": []}, historical=False)
+        self.assertEqual({turns[i]["rel"] for i in range(3)}, {"to_superior"})
+        hail_lines = [{"start_ms": 0, "end_ms": 1000, "zh": "阿福你跑哪去了", "gender": "female"},
+                      {"start_ms": 1100, "end_ms": 2000, "zh": "陈将军，你答应过我", "gender": "female"}]
+        with patch("refine._chat", return_value='{"r": {"1": ["to_superior", "M"], "2": ["to_superior", "M"]}}'):
+            turns = annotate_scene_turns(None, None, hail_lines, 0, 2, named_bible, historical=True)
+        self.assertEqual(turns[0]["rel"], "peer")
+        self.assertNotEqual(turns[0]["o"], "ngài")
+        self.assertEqual(turns[1]["rel"], "to_superior")
+
+        # 4. Plural 我们/咱们 must NOT trigger singular first-person pronoun guidance ('tôi'/'em').
+        p_plural = dialogue_prompt(
+            [{"start_ms": 0, "end_ms": 1500, "zh": "我们再悄悄走", "gender": "female", "discourse": {"s": "em", "o": "anh"}}],
+            0, 0, bible={"setting": "historical", "characters": [], "glossary": []},
+        )
+        self.assertNotIn("Pronoun guidance for this turn", p_plural)
+
+        # 4. detect_pronoun_violation catches anh/cậu disobedience and tôi+ngươi mix.
+        self.assertTrue(detect_pronoun_violation("你答应过出手一次", "Anh đã hứa sẽ giúp một lần.", {"o": "nương nương"}, historical=True))
+        self.assertEqual(detect_pronoun_violation("你答应过出手一次", "Nương nương đã hứa sẽ giúp một lần.", {"o": "nương nương"}, historical=True), "")
+        self.assertTrue(detect_pronoun_violation("你死了可怪不得我", "Nếu cậu chết thì đừng trách tôi.", {"s": "ta", "o": "ngươi"}, historical=True))
+        self.assertTrue(detect_pronoun_violation("我也会全力保住你的命", "Tôi cũng sẽ hết sức bảo toàn mạng ngươi.", {"s": "ta", "o": "ngươi"}, historical=True))
+        self.assertEqual(detect_pronoun_violation("我也会全力保住你的命", "Ta cũng sẽ hết sức bảo toàn mạng ngươi.", {"s": "ta", "o": "ngươi"}, historical=True), "")
+        p_hist = dialogue_prompt(
+            [{"start_ms": 0, "end_ms": 1500, "zh": "你答应过出手一次", "gender": "male", "discourse": {"s": "tại hạ", "o": "nương nương"}}],
+            0, 0, bible={"setting": "historical", "characters": [], "glossary": []},
+        )
+        self.assertIn("Setting register: This is an ancient/historical", p_hist)
+        self.assertIn("translate second-person (你/您) as 'nương nương'", p_hist)
+        p_fix_mix = dialogue_prompt(
+            [{"start_ms": 0, "end_ms": 1500, "zh": "我替你守门", "gender": "male", "discourse": {"s": "tôi", "o": ""}}],
+            0, 1, bible={"setting": "historical", "characters": [], "glossary": []},
+            pronoun_note="CRITICAL register mismatch: NEVER mix modern 'tôi' with classical 'ngươi' in the same sentence; use 'ta' with 'ngươi'.",
+        )
+        self.assertIn("translate first-person (我/咱) as 'ta'", p_fix_mix)
 
 
 if __name__ == "__main__":

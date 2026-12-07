@@ -23,3 +23,5 @@ Separate có thể tạo `subtitles.json` gồm `kind` và `cues` có `start_ms`
 ## Describe
 
 Đọc `translation.json` đầy đủ, dùng Qwen local và ghi nguyên tử `description.json` gồm chuỗi `description`. Rust xác thực trước khi chuyển sang Export. Tạm dừng giữ các bước đã hoàn tất, mô tả được lưu trong Job trước khi xuất video.
+
+Translate nhận DUB_TRANSLATION_PROFILE (auto hoặc historical). Job cũ đọc mặc định auto. Historical tách cache refine và dịch. ASR lưu thêm asr.raw.json gồm các lượt nhận dạng đã căn thời gian ngay trước khi ghép phụ đề, lọc và phân loại giới tính. Danh sách rỗng khi VAD không có đoạn thoại. Khi hậu kiểm một job cũ thiếu tệp này, subtitle_asr chỉ là các mảnh liên kết với phụ đề.

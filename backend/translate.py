@@ -18,22 +18,48 @@ from urllib.request import Request, ProxyHandler, build_opener
 
 from common import Journal, MT_FILE, MT_MODEL, MT_REVISION, ROOT, bounded_env_int, progress, read_json, write_json
 from refine import (
-    format_bible_for_prompt, is_named_character_candidate, is_valid_character_vi_name, refine_transcript,
+    finalize_bible_names, format_bible_for_prompt, is_named_character_candidate, is_valid_character_vi_name, refine_transcript,
 )
 from subtitle_evidence import apply_evidence, load_evidence
+import hanviet
+from profiles import compose_name, load_profile, profile_for_bible, resolve_profile_id
+import series_glossary
 from subtitle_timeline import compact
 
 
 DEFAULT_SLOTS = 4
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
-GLOSSARY = {
-    "葫芦": "hồ lô", "二狗子": "Nhị Cẩu Tử", "婶娘": "thím", "黄不拉几": "vàng khè",
-    "金蟾": "cóc vàng", "清心草": "cỏ Thanh Tâm", "柳溪村": "làng Liễu Khê",
-    "朱砂": "chu sa", "丹井": "giếng thải luyện đan", "丹厂": "xưởng luyện đan",
-    "雪水": "nước tuyết", "胸闷腹痛": "tức ngực, đau bụng",
-    "泉心石": "Tuyền Tâm Thạch", "寒毒": "hàn độc", "白眼狼": "đồ vô ơn",
-    "包子": "bánh bao", "糖葫芦": "kẹo hồ lô",
-}
+
+
+def historical_reply(lines, index, later_rows):
+    if later_rows:
+        return mandarin(later_rows[0])
+    if index + 1 < len(lines):
+        current, following = lines[index:index + 2]
+        if (mandarin(current).rstrip().endswith(("？", "?"))
+                and following["start_ms"] - current["end_ms"] <= 10000):
+            return mandarin(following)
+    return ""
+
+
+def historical_context(source, following):
+    notes = []
+    if re.search(r"(?:不如|胜过|强过|弱于)我(?:们)?(?:[，。！？、,.!?]|$)", source):
+        notes.append("我 after the comparative is the object of comparison (bằng ta / hơn ta). "
+                     "If the compared subject is implicit, omit it in Vietnamese. "
+                     "Never turn this into the speaker comparing themself with themself.")
+    if following and re.match(r"^(?:娘亲|娘|爹爹|爹|妈妈|爸爸)[，,！!？?]", following):
+        notes.append(f"The next utterance is {following}. Check whether it answers this speaker as a parent. "
+                     "When the parent addresses their child, use 'con' or omit the pronoun. Keep every spoken personal name.")
+    return " ".join(notes)
+
+
+def profile_terms(text, bible):
+    """Genre vocabulary from the job's profile that is attested in this text."""
+    profile = profile_for_bible(bible)
+    return [f"{zh} → {vi}" + (f" ({note})" if note else "") for zh, vi, note in profile.all_terms_in(text)]
+
+
 MOTHER_VOCATIVE = re.compile(r"^(?:娘亲|娘)(?=[，,！!？?。你我它他她水]|$)")
 SURNAME_MAP = {
     "司马": "Tư Mã", "欧阳": "Âu Dương", "诸葛": "Gia Cát", "上官": "Thượng Quan",
@@ -43,7 +69,7 @@ SURNAME_MAP = {
     "杨": "Dương", "黄": "Hoàng", "孙": "Tôn", "沈": "Thẩm", "许": "Hứa",
     "姬": "Cơ", "邢": "Hình",
 }
-OBJECT_WORDS = ("石像", "石头", "东西", "金蟾", "金蝉", "葫芦", "铜像", "雕像", "老井")
+OBJECT_WORDS = ("石像", "石头", "东西", "铜像", "雕像", "葫芦", "井")
 OBJECT_PREFIX_RE = re.compile(r"[一二两三四五六七八九十百千几这那每块颗根把条只头群堆搬扔砸捡踩踢打吃煮炒\d]$")
 
 
@@ -57,42 +83,14 @@ def _is_literal_object_use(zh_term, source):
     return bool(OBJECT_PREFIX_RE.search(source[:pos]))
 SCENE_GAP_MS = 5000
 GOURD = re.compile(r"\b(?:quả|trái) (?:bí|bầu)\b", re.IGNORECASE)
-CUES = {
-    "真变小了": "An object really got smaller, as in 'Nhỏ lại thật rồi!'.",
-    "葫芦成精了": "The gourd has become a supernatural living thing, 'hồ lô thành tinh'.",
-    "它听得懂": "它 refers to a thing or animal. Use 'nó', as in 'Nó hiểu được!'.",
-    "水还挑不挑了": "挑水 means carrying water with buckets, 'gánh nước'. This is a reproachful question.",
-    "把水挑满": "挑 here means carrying water with buckets. Use 'gánh nước cho đầy'.",
-    "别说是": "When followed by 就算 or 哪怕, translate as 'đừng nói chi đến / huống chi là', not a request to stop speaking.",
-    "哪能": "Render this as a rhetorical question expressing impossibility, not an ordinary question about location.",
-    "你走你的阳光道": "In a dispute ending a relationship, this means 'đường ai nấy đi'. Do not translate it as a sunlit road.",
-}
 
 
 def normalize_dialogue(lines):
-    """Repair specific homophones only when the wording or neighboring dialogue supports them."""
+    """Keep refine's homophone corrections and drop a correction that equals the raw text."""
     result = []
-    for index, line in enumerate(lines):
-        raw = line["zh"]
-        base = line.get("zh_corrected", raw)
-        text = base.replace("黄布拉西的破玩意", "黄不拉几的破玩意").replace("葫芦成青了", "葫芦成精了")
-        recent = " / ".join(item.get("zh_corrected", item["zh"]) for item in lines[max(0, index - 4):index])
-        following = lines[index + 1].get("zh_corrected", lines[index + 1]["zh"]) if index + 1 < len(lines) else ""
-        nearby = recent + " / " + " / ".join(item.get("zh_corrected", item["zh"]) for item in lines[index + 1:index + 5])
-        if "渴得嗓子冒烟" in recent:
-            text = re.sub(r"[沈水]娘(?=连口水都不让喝)", "婶娘", text)
-        if "藏" in recent:
-            text = re.sub(r"(?<=要是被)[沈水]娘(?=发现)|(?<=不能让)[沈水]娘(?=看见)", "婶娘", text)
-        if "眼花" in recent and re.search(r"葫芦成[青精]了", following):
-            text = re.sub(r"^身边角了(?=$|[。！!?？])", "真变小了", text)
-        if re.search(r"葫芦成[青精]了", recent) and "再小点" in recent:
-            text = re.sub(r"^他听得懂(?=$|[。！!?？])", "它听得懂", text)
-        if "哪儿去了" in recent or "来了来了" in following:
-            text = re.sub(r"^水还跳不跳了(?=$|[。！!?？])", "水还挑不挑了", text)
+    for line in lines:
         normalized = dict(line)
-        if text != raw:
-            normalized["zh_corrected"] = text
-        else:
+        if normalized.get("zh_corrected") == line["zh"]:
             normalized.pop("zh_corrected", None)
         result.append(normalized)
     return result
@@ -242,6 +240,10 @@ def _lexical_cues(source, nearby_text):
         notes.append("The speaker is a child addressing an older brother ('anh' or 'đại ca'); use 'em' for self, never 'bạn'.")
     if "呸" in source:
         notes.append("Translate 呸 as Vietnamese 'Xì!' or 'Phì!', NEVER English 'Tch!'.")
+    if "嘿嘿" in source:
+        notes.append("Translate 嘿嘿/嘿嘿嘿 as natural Vietnamese laughter 'hề hề' or 'hắc hắc', NEVER English/chat 'hehe' or 'hehehe'.")
+    if re.fullmatch(r"[唉哎]+", re.sub(r"[^\u4e00-\u9fff]", "", source)):
+        notes.append("Translate spoken sigh 唉/哎 as natural spoken Vietnamese 'Ôi...' or 'Chà...', NEVER stage direction 'Thở dài.'.")
     if "武秀才" in source:
         notes.append("武秀才 is 'võ tú tài' (military scholar rank), NOT 'võ sĩ tiên'.")
     elif "秀才" in source:
@@ -260,8 +262,6 @@ def _lexical_cues(source, nearby_text):
         notes.append("贯 here is a string of 1000 copper coins ('quan'), NEVER 'lần'.")
     if re.search(r"[一二三四五六七八九十百千\d]担", source) and any(w in nearby_text for w in ("亩", "石", "粮", "谷", "稻", "米", "收", "月")):
         notes.append("担 here is the traditional grain load measure ('gánh' or 'tạ'), NEVER 'đàn'.")
-    if "给它上香" in source or ("上香" in source and "金蟾" in nearby_text):
-        notes.append("The incense is offered to the golden toad statue. Render this as dâng hương cho tượng.")
     if ("枪" in source
             and not any(w in source for w in ("火枪", "洋枪", "步枪", "手枪", "机枪", "鸟枪", "开枪", "枪声", "子弹"))
             and (any(w in source for w in ("长枪", "枪头", "枪尖", "枪杆", "出枪", "刺枪", "扎枪", "挑枪", "收枪", "红缨枪"))
@@ -270,24 +270,18 @@ def _lexical_cues(source, nearby_text):
             "CRITICAL: In this historical martial/spear context, 枪 means 'spear/lance' ('thương' / 'ngọn thương' / 'giáo'), "
             "NEVER a modern firearm ('súng' / 'bắn'). E.g. 出枪 = 'đâm thương / ra thương', 枪头 = 'mũi thương'."
         )
-    # Universal Chinese xianxia/cultivation & historical official terminology cues.
-    xianxia_terms = [
-        ("筑基", "筑基 → Trúc Cơ (cultivation realm, NEVER 'lập nền', 'Củng Cơ', 'luyện cơ', or 'luyện cấp chín')"),
-        ("炼气", "炼气 → Luyện Khí (cultivation realm)"),
-        ("练气", "练气 → Luyện Khí (cultivation realm)"),
-        ("金丹", "金丹 → Kim Đan (cultivation realm)"),
-        ("元婴", "元婴 → Nguyên Anh (cultivation realm)"),
-        ("化神", "化神 → Hóa Thần (cultivation realm)"),
-        ("丹田", "丹田 → Đan Điền (NEVER Pinyin 'Dantian')"),
-        ("邪修", "邪修 → tà tu (not 'tu sĩ xấu')"),
-        ("神识", "神识 → thần thức"),
-        ("渡劫", "渡劫 → độ kiếp"),
-        ("大人", "大人 → đại nhân (NEVER literal 'lớn nhân')"),
-        ("本王", "本王 → bản vương"),
-    ]
-    matched_xx = [desc for key, desc in xianxia_terms if key in source]
-    if matched_xx:
-        notes.append("Use standard Vietnamese Sino-Vietnamese/xianxia terminology: " + "; ".join(matched_xx) + ".")
+    if "别说是" in source and any(word in source for word in ("就算", "哪怕")):
+        notes.append("别说是 followed by 就算 or 哪怕 means 'đừng nói chi đến / huống chi là', not a request to stop speaking.")
+    if source.startswith("哪能") or "哪能" in source[:4]:
+        notes.append("哪能 is a rhetorical question expressing impossibility, not a question about location.")
+    if FOLLOW_ME_RE.search(source):
+        notes.append("跟我/随我/跟着我 + verb is an order to the listener: 'Theo ta/tôi …' or 'Đi theo ta …' "
+                     "(the listener follows the speaker), NEVER 'Ta/Tôi theo ngươi'.")
+    if COMPARATIVE_SELF.search(source):
+        notes.append("X不如我 / 比不上我 means the OTHER person is weaker than the speaker: 'hắn … không bằng ta'. "
+                     "The subject is not the speaker, so never write 'Ta/Tôi … không bằng ta/tôi'.")
+    if "阳光道" in source and "独木桥" in nearby_text + source:
+        notes.append("你走你的阳光道，我过我的独木桥 means 'đường ai nấy đi'.")
     return notes
 
 
@@ -364,25 +358,161 @@ def detect_pinyin_leaks(source_zh, vi_text):
     return leaks
 
 
-DIRECT_TRANSLATIONS = {
-    "你说你偷吃了多少": "Nói! Mày ăn vụng bao nhiêu?",
-    "婶娘我没": "Thím ơi, cháu không…",
-    "嘴硬嘴角上沾的啥": "Còn chối à? Mép mày dính gì kia?",
-    "滚去山上砍柴": "Cút lên núi đốn củi đi!",
-    "正天病殃殃的": "Suốt ngày ốm oặt.",
-    "整天病殃殃的": "Suốt ngày ốm oặt.",
-    "又算什么": "Thì có đáng gì đâu?",
-    "二狗子太阳都晒屁股了": "Nhị Cẩu Tử, mặt trời lên cao lắm rồi!",
-    "还在躺尸": "Mày còn nằm ì ra đấy à?",
-    "躺尸": "Nằm ì ra đó.",
-    "二狗子你死哪去了": "Nhị Cẩu Tử, mày chết đâu mất rồi?",
-    "水还挑不挑了": "Có về gánh nước nữa không hả?",
-    "娘你没有听见吗": "Mẹ không nghe thấy à?",
-    "娘你忍一忍": "Mẹ cố chịu một chút.",
+RHETORICAL_BUSHI_RE = re.compile(r"(?:是不是|岂不是|莫不是|若不是|要不是|可不是|哪不是|还不都是|不就是|不会是|难道不是)")
+VI_NEGATION_RE = re.compile(
+    r"\b(?:không|chẳng|chả|chưa|đừng|chớ|nào phải|đâu phải|nào có|đâu có|vô|phi|bất|khỏi|miễn|thiếu|mất|ngoại trừ|trừ khi|chỉ là)\b",
+    re.IGNORECASE,
+)
+
+
+ENGLISH_LEAK_RE = re.compile(r"\b(?:realm|cultivation|cultivator|hehe+|tch|stage)\b", re.IGNORECASE)
+
+
+def detect_english_leaks(vi_text):
+    """Detect English prompt/glossary/chat words leaked into Vietnamese dialogue."""
+    if not vi_text:
+        return []
+    return list(dict.fromkeys(m.group(0) for m in ENGLISH_LEAK_RE.finditer(vi_text)))
+
+
+def detect_dropped_negation(source_zh, vi_text):
+    """Detect unambiguous declarative '不是' negation dropped into an affirmative Vietnamese line."""
+    if not source_zh or not vi_text or "不是" not in source_zh:
+        return False
+    if "?" in source_zh or "？" in source_zh or RHETORICAL_BUSHI_RE.search(source_zh):
+        return False
+    return not bool(VI_NEGATION_RE.search(vi_text))
+
+
+NON_CASUAL_OTHER_PROS = frozenset({
+    "nương nương", "ngài", "điện hạ", "bệ hạ", "vương gia", "đại nhân", "tướng quân",
+    "sư phụ", "tiền bối", "lão tổ", "ngươi", "các ngươi", "em", "cháu", "các cháu",
+    "con", "cô", "cô nương", "bà", "mẹ", "chị", "tỷ", "muội", "nàng",
+})
+
+
+# "bạn" is also the noun "friend" (người bạn, kết bạn, bạn bè); only the pronoun use is forbidden.
+FORBIDDEN_PRONOUN_EXCEPTIONS = {
+    "bạn": (r"(?<!người )(?<!kết )(?<!làm )(?<!những )(?<!các )(?<!là )", r"(?!\s+(?:bè|đồng|học|đời|tù|cũ|thân))"),
 }
 
 
-def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pinyin_leaks=()):
+def forbidden_pronoun_pattern(word):
+    before, after = FORBIDDEN_PRONOUN_EXCEPTIONS.get(word, ("", ""))
+    return before + rf"\b{re.escape(word)}\b" + after
+
+
+FOLLOW_ME_RE = re.compile(r"(?:^|[，,！!。])\s*(?:快|都|你们?)?(?:跟|随)(?:着)?我(?:去|走|来|回|上|进|出|到)")
+COMPARATIVE_SELF = re.compile(r"(?:不如|胜过|强过|弱于|比不上)我(?:们)?(?:[，。！？、,.!?]|$)")
+# "Tôi … không bằng tôi" with nothing else as subject: no third person and no speech/perception verb before it.
+VI_SELF_COMPARED = re.compile(
+    r"^\s*(tôi|ta)\b(?:(?!\b(?:hắn|nó|y|họ|người|kẻ|ai|tên|gã|thằng|con|đó|kia|ấy|anh ta|cô ta|thấy|nói|bảo|nghĩ|biết|xem|tin|e|sợ|đoán)\b).)*?"
+    r"\b(?:bằng|hơn|như)\s+(tôi|ta)\b", re.IGNORECASE)
+SECOND_PERSON_ZH = ("你", "您", "汝", "尔")
+# Verbs that take an unstated "you" as object after 我 (我不会放过 → ta sẽ không tha cho ngươi).
+IMPLIED_YOU_VERBS = re.compile(r"放过|饶|收拾|教训|成全|给过?|救|帮|杀了?|宰|抓|拿下|处置|惩罚|原谅|等着|奉陪|送")
+# …unless the object is named: 我送了他一把刀 / 我去救她 / 我给自己留了后路 still must not become 'ngươi'.
+THIRD_PERSON_OBJECT = re.compile(r"他|她|它|自己")
+# Verbs whose subject is the unstated speaker: 求你 / 谢谢你 / 告诉你 / 给你 … ("con xin mẹ" is right).
+SPEAKER_ACTS_ON_YOU = re.compile(r"(?:求|谢谢?|告诉|给|拜托|恳请|劝|请|帮|陪|问|叫|让|带|教|送|还|跟|替|向|对|喊)(?:求)?你")
+# The self pronoun as the subject of a clause, not a classifier ("con gà"): it is followed by a verb word.
+VI_SUBJECT_VERB = r"(?:không|chưa|chẳng|chả|có|đã|sẽ|đang|vẫn|cũng|lại|còn|mới|vừa|định|muốn|phải|nghe|thấy|biết)\b"
+
+
+def detect_subject_swap(source_zh, vi_text, discourse=None):
+    """'娘你没有听见吗' → 'Mẹ ơi, con không nghe thấy sao?': after calling the listener, the line makes the
+    speaker the subject although the Chinese has 你 and no 我."""
+    disc = discourse or {}
+    self_pro, other_pro = (disc.get("s") or "").strip().lower(), (disc.get("o") or "").strip().lower()
+    if not (source_zh and vi_text and self_pro and other_pro and self_pro != other_pro):
+        return False
+    if not any(p in source_zh for p in ("你", "您")) or any(p in source_zh for p in ("我", "咱", "俺")):
+        return False
+    if SPEAKER_ACTS_ON_YOU.search(source_zh):
+        return False
+    pattern = rf"^\W*{re.escape(other_pro)}(?:\s+ơi)?\W+{re.escape(self_pro)}\s+{VI_SUBJECT_VERB}"
+    return bool(re.search(pattern, vi_text.lower()))
+
+
+def detect_follow_reversal(source_zh, vi_text, discourse=None):
+    """'跟我去X' ordered the listener to follow; 'Tôi theo ngươi đến X' turns it around.
+
+    The leading pronoun counts as the speaker only when it is the speaker's pronoun for this turn
+    (tôi/ta when unknown) and not the listener's ('Con đi theo mẹ' from a mother is right)."""
+    if not (source_zh and vi_text and FOLLOW_ME_RE.search(source_zh)):
+        return False
+    disc = discourse or {}
+    self_pro, other_pro = (disc.get("s") or "").strip().lower(), (disc.get("o") or "").strip().lower()
+    speakers = {self_pro} if self_pro else {"tôi", "ta"}
+    speakers.discard(other_pro)
+    match = re.match(r"^\W*(\w+(?:\s+\w+)?)\s+(?:sẽ\s+|đi\s+)?(?:theo|đi theo)\b", vi_text.lower())
+    if not match:
+        return False
+    lead = match.group(1)
+    return lead in speakers or lead.split()[0] in speakers
+
+
+def detect_comparison_reversal(source_zh, vi_text):
+    return bool(source_zh and vi_text and COMPARATIVE_SELF.search(source_zh) and VI_SELF_COMPARED.search(vi_text))
+
+
+def detect_pronoun_violation(source_zh, vi_text, discourse=None, historical=False, forbidden=()):
+    """Return a concise correction hint if Vietnamese output disobeys Pass 3 xưng hô or mixes registers."""
+    if not source_zh or not vi_text:
+        return ""
+    low = vi_text.lower()
+    disc = discourse or {}
+    other_pro = (disc.get("o") or "").strip().lower()
+    self_pro = (disc.get("s") or "").strip().lower()
+    has_you = any(p in source_zh for p in ("你", "您"))
+    has_i = any(p in source_zh for p in ("我", "咱", "本王", "本官", "本座", "在下"))
+    has_brother_word = any(w in source_zh for w in ("哥", "兄", "夫", "郎"))
+
+    if has_you and other_pro in NON_CASUAL_OTHER_PROS:
+        # Catch Hy-MT2 ignoring a specific Pass 3 addressee pronoun and defaulting to casual 'anh' or 'cậu'.
+        if re.search(r"\bcậu\b", low) or (not has_brother_word and re.search(r"\banh\b(?!\s+(?:ấy|ta|hùng|em|trai))", low)):
+            return (
+                f"CRITICAL pronoun error: you used casual 'anh'/'cậu', which violates the addressee's gender/rank! "
+                f"Translate 你/您 strictly as '{other_pro}'."
+            )
+    if historical and (has_you or has_i):
+        for word in tuple(forbidden) or ("cậu",):
+            pattern = forbidden_pronoun_pattern(word)
+            if re.search(pattern, low):
+                target = (other_pro if has_you else self_pro) or ("ngươi" if has_you else "ta")
+                return (f"CRITICAL pronoun error: NEVER use modern casual '{word}' in a historical/xianxia setting. "
+                        f"Use '{target}' instead.")
+    # The speaker talks about themself (我…, no 你/汝/尔) but the Vietnamese turns it on a 'ngươi'. Unstated-'you'
+    # orders and threats (站住, 找死, 还敢狡辩) are fine: they carry no 我.
+    if (any(p in source_zh for p in ("我", "咱", "俺")) and not any(p in source_zh for p in SECOND_PERSON_ZH)
+            and not (IMPLIED_YOU_VERBS.search(source_zh) and not THIRD_PERSON_OBJECT.search(source_zh))
+            and re.search(r"\b(?:tôi|ta)\b", low) and re.search(r"\bngươi\b", low)
+            and not re.search(r"\b(?:các ngươi|chúng ta)\b", low)):
+        return ("CRITICAL: the Chinese line is about the speaker and has no 'you' (你/您); do not invent an addressee "
+                "'ngươi'. Keep the original subject and object; what the speaker does to themself stays 'mình'.")
+    if re.search(r"\btôi\b", low) and re.search(r"\bngươi\b", low):
+        target_s = self_pro if (self_pro and self_pro != "tôi") else "ta"
+        return f"CRITICAL register mismatch: NEVER mix modern 'tôi' with classical 'ngươi' in the same sentence; use '{target_s}' with 'ngươi'."
+    if detect_subject_swap(source_zh, vi_text, discourse):
+        return (f"CRITICAL meaning error: 你 is the listener ('{other_pro}'), and the line has no 我. "
+                f"Make '{other_pro}' the subject, never '{self_pro}'.")
+    if detect_follow_reversal(source_zh, vi_text, discourse):
+        return "CRITICAL meaning error: 跟我/随我 orders the LISTENER to follow the speaker: 'Theo ta …' / 'Đi theo ta …'."
+    if detect_comparison_reversal(source_zh, vi_text):
+        return "CRITICAL meaning error: the speaker compared themself with themself. The subject is the other person: 'hắn … không bằng ta'."
+    return ""
+
+
+def fix_register_mix(vi_text):
+    """Last resort after retries: 'tôi' beside 'ngươi' becomes the classical 'ta'."""
+    if not (re.search(r"\btôi\b", vi_text, re.IGNORECASE) and re.search(r"\bngươi\b", vi_text, re.IGNORECASE)):
+        return vi_text
+    return re.sub(r"\b([Tt])ôi\b", lambda m: "Ta" if m.group(1) == "T" else "ta", vi_text)
+
+
+
+
+def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pinyin_leaks=(), dropped_negation=False, pronoun_note=""):
     line = lines[index]
     source = mandarin(line)
     seconds = (line["end_ms"] - line["start_ms"]) / 1000
@@ -416,20 +546,22 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
                 kept_chars.append(item)
         if literal_obj_terms:
             prompt_bible = {**bible, "characters": kept_chars}
-    if prompt_bible and "柳溪村" in source:
-        prompt_bible = {**prompt_bible, "glossary": [
-            {"zh": "柳溪村", "vi": GLOSSARY["柳溪村"]} if term.get("zh") == "柳溪村" else term
-            for term in prompt_bible.get("glossary", [])
-        ]}
     bible_block = format_bible_for_prompt(prompt_bible) if prompt_bible else ""
     discourse = line.get("discourse") or {}
     self_pro = discourse.get("s", "")
     other_pro = discourse.get("o", "")
+    if pronoun_note and "NEVER mix modern 'tôi' with classical 'ngươi'" in pronoun_note and self_pro == "tôi":
+        self_pro = "ta"
+    profile = profile_for_bible(bible)
+    setting_rule = " ".join(profile.prompt_rules) + (" " if profile.prompt_rules else "")
+    if profile.historical:
+        setting_rule += historical_context(source, historical_reply(lines, index, later_rows))
     information = (
         "This is dialogue in a Chinese film voiced by Vietnamese narrators "
         "(male voice for male speakers, female voice for female speakers). "
         f"The current speaker is {speaker}. "
-        "Resolve who speaks to whom for this single turn. A neighboring turn may have another speaker or addressee even if both sound female or both sound male. Do not assume the narrator is speaking to a family member. "
+        + setting_rule
+        + "Resolve who speaks to whom for this single turn. A neighboring turn may have another speaker or addressee even if both sound female or both sound male. Do not assume the narrator is speaking to a family member. "
         "Use idiomatic, concise spoken Vietnamese, keeping the exact original meaning, tone, and rhetorical questions. "
         "Do NOT add extra ideas or clauses not present in the source line. "
         "Strictly preserve every Chinese negation (不/不是/没/没有/别/未/无/非) — NEVER drop a negation or flip a negative statement into an affirmative one. "
@@ -442,19 +574,27 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
         + f"Previous dialogue (for context only): {earlier}\n"
         + f"Next dialogue (for context only): {later}"
     )
-    has_self = any(p in source for p in ("我", "咱", "老娘"))
-    has_other = any(p in source for p in ("你", "您"))
+    # Do NOT treat plural 我们/咱们 as singular 我/咱, and do NOT force a singular 2nd-person pronoun onto plural 你们.
+    source_sing_i = source.replace("我们", "").replace("咱们", "")
+    source_sing_you = source.replace("你们", "")
+    has_self = any(p in source_sing_i for p in ("我", "咱", "老娘", "本王", "本官", "本座", "在下", "小女子", "末将", "属下", "俺"))
+    has_plural_you = any(p in source for p in ("你们", "诸位", "各位", "尔等"))
+    other_is_plural = other_pro.startswith(("các ", "mọi "))
+    has_other = (
+        any(p in source_sing_you for p in ("你", "您", "汝"))
+        or (has_plural_you and other_is_plural)
+    )
     if self_pro and other_pro and (has_self or has_other):
         parts_pro = []
         if has_self:
             parts_pro.append(f"translate first-person (我/咱/老娘) as '{self_pro}'")
         if has_other:
             parts_pro.append(f"translate second-person (你/您) as '{other_pro}'")
-        information += "\nPronoun guidance for this turn: " + "; ".join(parts_pro) + ". Do NOT insert pronouns that are absent from the source."
+        information += "\nPronoun guidance for this turn (FOLLOW STRICTLY): " + "; ".join(parts_pro) + ". Do NOT insert pronouns that are absent from the source."
     elif self_pro and has_self:
-        information += f"\nPronoun guidance for this turn: translate first-person (我/咱) as '{self_pro}'."
+        information += f"\nPronoun guidance for this turn (FOLLOW STRICTLY): translate first-person (我/咱) as '{self_pro}'."
     elif other_pro and has_other:
-        information += f"\nPronoun guidance for this turn: translate second-person (你/您) as '{other_pro}'."
+        information += f"\nPronoun guidance for this turn (FOLLOW STRICTLY): translate second-person (你/您) as '{other_pro}'."
     if MOTHER_VOCATIVE.match(source):
         information += "\nThe current speaker is addressing their own mother. 娘 here is 'mẹ' or 'mẹ ơi'. Translate first-person 我 as 'con' and second-person 你 as 'mẹ'."
     if "我娘" in source:
@@ -471,10 +611,11 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
             "\nNote: Spoken Mandarin 他/她/它 are homophones. If the context refers to an inanimate object, "
             "statue, well, or animal rather than a person, translate 他/她/它 as 'nó'."
         )
-    terms = [f"{zh} → {vi}" for zh, vi in GLOSSARY.items() if zh in source]
-    existing_zh = {zh for zh in GLOSSARY if zh in source}
-    # Derive 2-char nicknames from 3-char Sino-Vietnamese glossary names (e.g. 二狗子→Nhị Cẩu Tử => 狗子→Cẩu Tử).
-    for zh_full, vi_full in GLOSSARY.items():
+    terms = profile_terms(source, bible)
+    existing_zh = {zh for zh, _, _ in profile.all_terms_in(source)}
+    # Derive 2-char nicknames from 3-char Sino-Vietnamese character names (e.g. 王小虎→Vương Tiểu Hổ => 小虎→Tiểu Hổ).
+    for item in (bible or {}).get("characters", []) or []:
+        zh_full, vi_full = str(item.get("zh", "")), str(item.get("vi", ""))
         vi_words = vi_full.split()
         if len(zh_full) == 3 and len(vi_words) == 3 and zh_full[1:] in source and zh_full not in source and zh_full[1:] not in existing_zh:
             terms.append(f"{zh_full[1:]} → {' '.join(vi_words[1:])}")
@@ -488,15 +629,13 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
                         continue
                     terms.append(f"{zh_term} → {vi_term}")
                     existing_zh.add(zh_term)
-    if "又苦又涩" in source and any(word in source for word in ("水", "味", "茶", "酒")):
-        terms.append("又苦又涩 → vừa đắng vừa chát")
     if bible:
         char_reminders = []
         diminutive_names = []
         for item in bible.get("characters", []) or []:
             c_zh = str(item.get("zh", "")).strip()
             if (len(c_zh) >= 2 and c_zh in source and c_zh not in existing_zh
-                    and not c_zh.endswith(("大人", "老爷", "先生", "大哥", "大伯", "姑娘"))
+                    and is_named_character_candidate(c_zh)
                     and not _is_literal_object_use(c_zh, source)):
                 char_reminders.append(c_zh)
                 if len(c_zh) == 2 and c_zh.endswith("儿"):
@@ -520,9 +659,6 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
         )
     if terms:
         information += "\nUse these exact Vietnamese terms in the translation: " + ", ".join(terms) + "."
-    for phrase, cue in CUES.items():
-        if phrase in source:
-            information += f"\n{cue}"
     for note in _lexical_cues(source, nearby_text):
         information += f"\n{note}"
     if source.startswith(("要不是", "若", "万一", "倘若", "即便", "就算")) and later_rows:
@@ -541,6 +677,13 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
             f"\nCRITICAL: Do NOT output Chinese Pinyin ({leak_desc}). "
             "Convert every Chinese proper place/person name into natural Sino-Vietnamese (Hán-Việt) with proper Vietnamese diacritics and spaces between syllables."
         )
+    if dropped_negation:
+        information += (
+            "\nCRITICAL: Your previous translation DROPPED the Chinese negation '不是' and flipped the meaning! "
+            "Translate '不是' explicitly with Vietnamese negation ('không phải' / 'chẳng phải')."
+        )
+    if pronoun_note:
+        information += f"\n{pronoun_note}"
     if retry:
         information += " Use Vietnamese alphabet only, transliterating any Chinese names into Sino-Vietnamese (Hán-Việt), NEVER Chinese Pinyin."
     return (f"[Background Information]\n{information}\n\nPlease translate the following text into "
@@ -549,15 +692,11 @@ def dialogue_prompt(lines, index, retry, bible=None, translated_prefix=None, pin
 
 
 def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix=None):
-    source = compact(mandarin(lines[index]))
-    if source in DIRECT_TRANSLATIONS:
-        return {**lines[index], "vi": DIRECT_TRANSLATIONS[source]}
-    if source == "娘不能睡":
-        _, following = scene_neighbors(lines, index)
-        if following and compact(mandarin(following[0])).startswith("娘你睁眼"):
-            return {**lines[index], "vi": "Mẹ đừng ngủ!"}
     leaks = ()
+    dropped_neg = False
+    pronoun_note = ""
     fallback_text = None
+    profile = profile_for_bible(bible)
     for attempt in range(4):
         temp = 0.15 + 0.10 * attempt
         # If the first two full-context attempts produced empty/invalid output (e.g. immediate EOS on a
@@ -572,7 +711,8 @@ def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix
         else:
             use_bible = bible if (attempt < 2 or fallback_text is not None) else None
             prompt_content = dialogue_prompt(
-                lines, index, attempt, bible=use_bible, translated_prefix=translated_prefix, pinyin_leaks=leaks
+                lines, index, attempt, bible=use_bible, translated_prefix=translated_prefix,
+                pinyin_leaks=leaks, dropped_negation=dropped_neg, pronoun_note=pronoun_note,
             )
         body = {"messages": [{"role": "user", "content": prompt_content}],
                 "temperature": temp, "top_p": 0.85, "top_k": 20, "repeat_penalty": 1.05,
@@ -582,26 +722,21 @@ def translate_line(opener, endpoint, lines, index, bible=None, translated_prefix
         with opener.open(request, timeout=90) as response:
             choice = json.load(response)["choices"][0]
         text = " ".join((choice["message"]["content"] or "").split()).strip('"“”')
-        if "葫芦" in mandarin(lines[index]) and "hồ lô" not in text.casefold():
-            text = GOURD.sub("cái hồ lô", text)
         source_raw = mandarin(lines[index])
-        if "柳溪村" in source_raw:
-            text = re.sub(r"\bliu[ -]?xi\b", "Liễu Khê", text, flags=re.IGNORECASE)
-        if "又苦又涩" in source_raw and any(word in source_raw for word in ("水", "味", "茶", "酒")):
-            text = re.sub(r"\bđắng\s+(?:vừa|lại|và)\s+nhạt\b", "đắng vừa chát", text, flags=re.IGNORECASE)
-            text = re.sub(r"\blại đắng vừa chát\b", "vừa đắng vừa chát", text, flags=re.IGNORECASE)
-        if "金蟾" in source_raw:
-            text = re.sub(r"\bkỳ nhông\b", "cóc vàng", text, flags=re.IGNORECASE)
-        if MOTHER_VOCATIVE.match(source_raw):
-            text = re.sub(r"^con gái(?: ơi)?\b", "Mẹ ơi", text, flags=re.IGNORECASE)
+        text = _postprocess_vi(text, source_raw)
         if text and any(char.isalpha() for char in text) and not HAN.search(text) and choice["finish_reason"] != "length":
             leaks = tuple(detect_pinyin_leaks(source_raw, text))
-            if not leaks:
+            eng_leaks = tuple((w, "English") for w in detect_english_leaks(text))
+            leaks = leaks + eng_leaks
+            dropped_neg = detect_dropped_negation(source_raw, text)
+            pronoun_note = detect_pronoun_violation(source_raw, text, lines[index].get("discourse"),
+                                                    historical=profile.historical, forbidden=profile.forbidden_pronouns)
+            if not leaks and not dropped_neg and not pronoun_note:
                 return {**lines[index], "vi": text}
             if fallback_text is None:
                 fallback_text = text
     if fallback_text:
-        return {**lines[index], "vi": fallback_text}
+        return {**lines[index], "vi": fix_register_mix(fallback_text) if profile.historical else fallback_text}
     raise RuntimeError(f"Không tạo được bản dịch tiếng Việt hợp lệ cho đoạn {index + 1}.")
 
 
@@ -687,13 +822,9 @@ def split_vietnamese_clauses(text, zh_parts):
 def _postprocess_vi(text, source):
     if "葫芦" in source and "hồ lô" not in text.casefold():
         text = GOURD.sub("cái hồ lô", text)
-    if "柳溪村" in source:
-        text = re.sub(r"\bliu[ -]?xi\b", "Liễu Khê", text, flags=re.IGNORECASE)
     if "又苦又涩" in source and any(word in source for word in ("水", "味", "茶", "酒")):
         text = re.sub(r"\bđắng\s+(?:vừa|lại|và)\s+nhạt\b", "đắng vừa chát", text, flags=re.IGNORECASE)
         text = re.sub(r"\blại đắng vừa chát\b", "vừa đắng vừa chát", text, flags=re.IGNORECASE)
-    if "金蟾" in source:
-        text = re.sub(r"\bkỳ nhông\b", "cóc vàng", text, flags=re.IGNORECASE)
     if MOTHER_VOCATIVE.match(source):
         text = re.sub(r"^con gái(?: ơi)?\b", "Mẹ ơi", text, flags=re.IGNORECASE)
     return text
@@ -703,16 +834,6 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
     """Translate 2–3 clause-linked subtitle lines as one continuous sentence, then align back."""
     if len(group) == 1:
         return [translate_line(opener, endpoint, lines, group[0], bible=bible, translated_prefix=translated_prefix)]
-    if any(compact(mandarin(lines[i])) in DIRECT_TRANSLATIONS for i in group):
-        out = []
-        prefix = dict(translated_prefix) if isinstance(translated_prefix, dict) else (
-            {i: row for i, row in enumerate(translated_prefix)} if translated_prefix else {}
-        )
-        for idx in group:
-            row = translate_line(opener, endpoint, lines, idx, bible=bible, translated_prefix=prefix)
-            out.append(row)
-            prefix[idx] = row
-        return out
     zh_parts = [mandarin(lines[i]) for i in group]
     joined_zh = " | ".join(zh_parts)
     # Build merged synthetic line spanning the group for dialogue_prompt context
@@ -732,13 +853,9 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
     n_bars = len(group) - 1
     header, _, _ = base_prompt.partition("\n\nPlease translate the following text into ")
     # Include glossary terms from all lines in the group
-    extra_terms = []
-    seen = set()
+    extra_terms = profile_terms(joined_zh, bible)
+    seen = {zh for zh, _, _ in profile_for_bible(bible).all_terms_in(joined_zh)}
     for part in zh_parts:
-        for zh_term, vi_term in GLOSSARY.items():
-            if zh_term in part and zh_term not in seen:
-                extra_terms.append(f"{zh_term} → {vi_term}")
-                seen.add(zh_term)
         if bible:
             for gname in ("characters", "glossary"):
                 for item in bible.get(gname, []) or []:
@@ -750,9 +867,11 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
                         seen.add(zt)
     disc = lines[first_idx].get("discourse") or {}
     g_pro = []
-    if disc.get("s") and any(p in joined_zh for p in ("我", "咱", "老娘")) and "translate first-person" not in header:
+    joined_sing_i = joined_zh.replace("我们", "").replace("咱们", "")
+    joined_sing_you = joined_zh.replace("你们", "")
+    if disc.get("s") and any(p in joined_sing_i for p in ("我", "咱", "老娘", "本王", "本官")) and "translate first-person" not in header:
         g_pro.append(f"translate first-person (我/咱/老娘) as '{disc['s']}'")
-    if disc.get("o") and any(p in joined_zh for p in ("你", "您")) and "translate second-person" not in header:
+    if disc.get("o") and (any(p in joined_sing_you for p in ("你", "您")) or ("你们" in joined_zh and disc["o"].startswith(("các ", "mọi ")))) and "translate second-person" not in header:
         g_pro.append(f"translate second-person (你/您) as '{disc['o']}'")
     # Include lexical/measure cues from ALL lines in the clause group (not just first_idx).
     earlier_rows, later_rows = scene_neighbors(lines, first_idx)
@@ -771,7 +890,9 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
         + pro_block + extra_block + cue_block
     )
     leaks = ()
+    pro_note = ""
     fallback_rows = None
+    profile = profile_for_bible(bible)
     for attempt in range(2):
         leak_note = ""
         if leaks:
@@ -780,6 +901,8 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
                 f"\nCRITICAL: Do NOT output Chinese Pinyin ({leak_desc}). "
                 "Convert every Chinese proper place/person name into natural Sino-Vietnamese (Hán-Việt) with proper Vietnamese diacritics and spaces."
             )
+        if pro_note:
+            leak_note += f"\n{pro_note}"
         prompt = (
             header + group_instruction + leak_note
             + "\n\nPlease translate the following text into Vietnamese, taking the provided background information into consideration.\n\n"
@@ -807,12 +930,22 @@ def translate_clause_group(opener, endpoint, lines, group, bible=None, translate
             leaks = tuple(
                 pair for zh_part, row in zip(zh_parts, rows)
                 for pair in detect_pinyin_leaks(zh_part, row["vi"])
+            ) + tuple(
+                (w, "English") for row in rows for w in detect_english_leaks(row["vi"])
             )
-            if not leaks:
+            pro_notes = [
+                detect_pronoun_violation(zh_part, row["vi"], lines[idx].get("discourse"),
+                                         historical=profile.historical, forbidden=profile.forbidden_pronouns)
+                for idx, zh_part, row in zip(group, zh_parts, rows)
+            ]
+            pro_note = next((n for n in pro_notes if n), "")
+            if not leaks and not pro_note:
                 return rows
             if fallback_rows is None:
                 fallback_rows = rows
     if fallback_rows is not None:
+        if profile.historical:
+            fallback_rows = [{**row, "vi": fix_register_mix(row["vi"])} for row in fallback_rows]
         return fallback_rows
     # Clean fallback: translate individually if multi-clause alignment did not produce a clean split.
     out = []
@@ -908,12 +1041,12 @@ def resolve_bible_character_names(opener, endpoint, bible, cache_path=None):
             continue
         zh = str(c.get("zh", "")).strip()
         vi = str(c.get("vi", "")).strip()
-        if not vi and zh not in GLOSSARY and is_named_character_candidate(zh) and zh not in candidate_zhs:
+        if not vi and is_named_character_candidate(zh) and zh not in candidate_zhs:
             candidate_zhs.append(zh)
     if not candidate_zhs:
         return bible
 
-    cache_key = f"{MT_REVISION}:names-v1:" + ",".join(sorted(candidate_zhs))
+    cache_key = f"{MT_REVISION}:names-v2:" + ",".join(sorted(candidate_zhs))
     resolved = {}
     if cache_path and cache_path.is_file():
         try:
@@ -929,7 +1062,7 @@ def resolve_bible_character_names(opener, endpoint, bible, cache_path=None):
                 vi = _resolve_single_character_name(opener, endpoint, zh)
             except Exception:
                 vi = ""
-            if vi:
+            if vi and not hanviet.name_mismatches(zh, vi):
                 resolved[zh] = vi
         if cache_path:
             try:
@@ -944,8 +1077,10 @@ def resolve_bible_character_names(opener, endpoint, bible, cache_path=None):
         if not isinstance(c, dict):
             continue
         zh = str(c.get("zh", "")).strip()
-        vi = str(c.get("vi", "")).strip() or resolved.get(zh, "")
-        updated_chars.append({**c, "vi": vi})
+        if str(c.get("vi", "")).strip() or zh not in resolved:
+            updated_chars.append(c)
+        else:
+            updated_chars.append({**c, "vi": resolved[zh], "vi_source": "llm"})
     return {**bible, "characters": updated_chars}
 
 
@@ -964,13 +1099,23 @@ def run(source, output):
         refined_lines, bible = refine_transcript(raw_lines, source, bible_path, refined_path, refine_log)
         lines = normalize_dialogue(refined_lines)
 
+    transcript_text = "\n".join(mandarin(row) for row in lines)
+    if bible is None:
+        # Without refine there is no bible; record the requested (or detected) profile on its own.
+        chosen = load_profile(resolve_profile_id(os.environ.get("DUB_TRANSLATION_PROFILE"), transcript_text))
+        bible = {"profile": {"id": chosen.id, "version": chosen.version, "fingerprint": chosen.fingerprint},
+                 "setting": chosen.setting}
+    bible = finalize_bible_names(bible, profile_for_bible(bible))
+    series = series_glossary.series_key(os.environ.get("DUB_SERIES_TITLE") or os.environ.get("DUB_SOURCE_TITLE", ""))
+    bible = series_glossary.apply(bible, series_glossary.load(series), transcript_text)
+
     evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
     if evidence:
         lines = apply_evidence(lines, evidence)
         count = sum("subtitle_evidence" in row for row in lines)
         progress(0.18, f"Đã đối chiếu phụ đề, xác nhận {count} hiệu chỉnh đồng âm.")
 
-    profile = f":slots={slots}" if slots != DEFAULT_SLOTS else ""
+    slot_tag = f":slots={slots}" if slots != DEFAULT_SLOTS else ""
     context_data = {"bible": bible, "title": os.environ.get("DUB_SOURCE_TITLE", "")}
     choices = [row["subtitle_evidence"] for row in lines if "subtitle_evidence" in row]
     if choices:
@@ -978,7 +1123,7 @@ def run(source, output):
     context = json.dumps(context_data, ensure_ascii=False, sort_keys=True)
     context_key = hashlib.sha256(context.encode("utf-8")).hexdigest()
     journal = Journal(output.with_name(output.name + ".checkpoint.json"), source,
-                      f"{MT_REVISION}:dialogue-v29{profile}:{context_key}")
+                      f"{MT_REVISION}:dialogue-v40{slot_tag}:{context_key}")
     journal.validate_prefix(lines, lambda _, entry: isinstance(entry.get("vi"), str) and bool(entry["vi"].strip()))
     if len(journal.entries) < len(lines):
         progress(0.18, "Đang nạp Hy-MT2 7B Q8 trên GPU.")
@@ -997,6 +1142,7 @@ def run(source, output):
 
         with server(log_path, slots) as (opener, endpoint), ThreadPoolExecutor(max_workers=slots) as pool:
             bible = resolve_bible_character_names(opener, endpoint, bible, cache_path=names_path)
+            write_json(output.with_name(output.name + ".final-bible.json"), {"bible": bible})
             base_prefix = {i: row for i, row in enumerate(journal.entries)}
             futures = [
                 pool.submit(
@@ -1011,4 +1157,9 @@ def run(source, output):
                 journal.save()
 
     write_json(output, journal.entries)
+    if series:
+        try:
+            series_glossary.record(series, bible, transcript_text, episode=os.environ.get("DUB_SERIES_TITLE") or os.environ.get("DUB_SOURCE_TITLE", ""))
+        except OSError as exc:
+            progress(0.99, f"Không lưu được glossary series: {exc}")
     progress(1.0, f"Đã lưu {len(journal.entries)} đoạn dịch tiếng Việt.")

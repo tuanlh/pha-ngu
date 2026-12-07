@@ -6,7 +6,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::{Job, RunningJob, Runtime, Voice, VoicePreferences};
+use thuyet_minh::{Job, RunningJob, Runtime, TranslationProfile, Voice, VoicePreferences};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 pub enum Request {
@@ -14,6 +14,7 @@ pub enum Request {
         path: PathBuf,
         use_filename_context: bool,
         use_subtitles: bool,
+        translation_profile: TranslationProfile,
     },
     CheckTitle(PathBuf),
     Resume(String),
@@ -165,7 +166,13 @@ fn run(
                         path,
                         use_filename_context,
                         use_subtitles,
-                    } => runtime.create_with_options(&path, use_filename_context, use_subtitles),
+                        translation_profile,
+                    } => runtime.create_with_profile(
+                        &path,
+                        use_filename_context,
+                        use_subtitles,
+                        translation_profile,
+                    ),
                     Request::Resume(id) => runtime.load(&id),
                     _ => unreachable!(),
                 };

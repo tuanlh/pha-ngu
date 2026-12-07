@@ -218,7 +218,9 @@ def run(source, output):
         audio_full = audio[0:len(audio)]
 
     chunks = speech_chunks(audio_full, duration_ms)
+    raw_output = output.with_suffix(".raw.json")
     if not chunks:
+        write_json(raw_output, [])
         write_json(output, [])
         progress(1.0, "Không phát hiện lời thoại tiếng Trung.")
         return
@@ -252,6 +254,8 @@ def run(source, output):
                 result.extend(split_aligned_utterances(item.text, item.time_stamps, offset_ms, chunk_end_ms))
             fraction = 0.12 + 0.70 * min(1.0, (start + len(batch)) / len(clips))
             progress(fraction, f"Qwen3-ASR + ForcedAligner đã xử lý {min(len(clips), start + len(batch))}/{len(clips)} đoạn.")
+        # Preserve aligned speech before OCR fusion, retries, filtering and gender annotation.
+        write_json(raw_output, result)
         evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
         if evidence:
             def retry(rows):

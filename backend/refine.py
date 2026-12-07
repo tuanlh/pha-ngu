@@ -19,15 +19,20 @@ from urllib.request import ProxyHandler, Request, build_opener
 from common import (
     REFINE_FILE, REFINE_MODEL, REFINE_REVISION, ROOT, progress, read_json, write_json,
 )
+import hanviet
+from profiles import compose_name, load_profile, profile_for_bible, resolve_profile_id, split_entity
 
 
 HAN_CHAR = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
+# Everything but Han characters: subtitle punctuation can land inside a word (你这畜，生).
+# A comma or space that subtitle fusion dropped inside a word (你这畜，生); sentence ends are kept.
+INNER_PUNCT_RE = re.compile(r"(?<=[\u3400-\u9FFF])[，,、\s]+(?=[\u3400-\u9FFF])")
 BIBLE_CHUNK_LINES = 100
 REPAIR_BLOCK_LINES = 35
 REPAIR_CONTEXT_LINES = 4
 SCENE_GAP_MS = 5000
 SCENE_BLOCK_MAX = 28
-REFINE_VERSION = "refine-v14"
+REFINE_VERSION = "refine-v26"
 
 # Visually confusable Han characters that OCR engines occasionally misread (never arbitrary speech words).
 VISUAL_OCR_GROUPS = (
@@ -211,8 +216,27 @@ def effective_zh(line):
     return line.get("zh_corrected") or line.get("zh_punctuated") or line["zh"]
 
 
+@lru_cache(maxsize=1)
+def _t2s_converter():
+    try:
+        from opencc import OpenCC
+        return OpenCC("t2s")
+    except Exception:
+        return None
+
+
+def _to_simplified(text):
+    conv = _t2s_converter()
+    return conv.convert(text) if conv is not None else text
+
+
 def is_valid_homophone_edit(original_zh, corrected_zh):
     if not isinstance(corrected_zh, str) or len(original_zh) != len(corrected_zh):
+        return False
+    # Never accept Simplified <-> Traditional script flips as homophone repairs (e.g. 云仅 -> 雲僅).
+    if _to_simplified(original_zh) == _to_simplified(corrected_zh):
+        return False
+    if _to_simplified(original_zh) == original_zh and _to_simplified(corrected_zh) != corrected_zh:
         return False
     differences = [(a, b) for a, b in zip(original_zh, corrected_zh, strict=True) if a != b]
     if not differences or len(differences) > 2:
@@ -227,10 +251,14 @@ def is_valid_homophone_edit(original_zh, corrected_zh):
 
 def is_valid_contextual_edit(original_zh, corrected_zh, asr_snippets=(), canonical_terms=()):
     """Allow tone-insensitive homophone fixes, canonical Bible variant fixes, and ASR-backed fixes."""
-    if is_valid_homophone_edit(original_zh, corrected_zh):
-        return True
     if not isinstance(corrected_zh, str) or len(original_zh) != len(corrected_zh):
         return False
+    if _to_simplified(original_zh) == _to_simplified(corrected_zh):
+        return False
+    if _to_simplified(original_zh) == original_zh and _to_simplified(corrected_zh) != corrected_zh:
+        return False
+    if is_valid_homophone_edit(original_zh, corrected_zh):
+        return True
     differences = [(a, b) for a, b in zip(original_zh, corrected_zh, strict=True) if a != b]
     if not differences or len(differences) > 2:
         return False
@@ -652,7 +680,7 @@ GENERIC_ROLE_ONLY = frozenset({
     "皇上", "陛下", "皇子", "皇帝", "太子", "王爷", "太监", "衙役", "官兵",
     "大鹅", "小鹅", "老头", "老太", "村长", "族长", "宗主", "掌门", "长老",
     "夫人", "小姐", "公子", "娘娘", "大侠", "前辈", "晚辈", "恩公", "小兄弟", "大哥哥",
-    "何方妖孽", "镇泉金蟾", "金蟾",
+    "何方妖孽",
 })
 PERSON_GLOSSARY_ROLE_RE = re.compile(
     r"\b(?:girl|boy|woman|man|lady|sister|brother|general|officer|leader|nickname|character|person|spirit|demon|fairy|master|disciple|doctor|servant|guard)\b",
@@ -788,6 +816,8 @@ def is_valid_character_vi_name(zh, vi):
         return False
     if all(HAN_CHAR.fullmatch(ch) for ch in zh) and len(words) != len(zh):
         return False
+    if hanviet.name_mismatches(zh, cleaned):
+        return False
     if any(w.lower() in ENGLISH_NAME_WORDS for w in words):
         return False
     try:
@@ -813,17 +843,85 @@ def is_valid_character_vi_name(zh, vi):
     return True
 
 
+def finalize_bible_names(bible, profile):
+    """Fill empty or invalid Vietnamese names in the bible from the Hán-Việt table and profile rules.
+
+    Character names are composed as Hán-Việt with titles split off (齐王殿下 → Tề vương điện hạ,
+    邢队长 → đội trưởng Hình). Glossary terms take the profile vocabulary first, then a Hán-Việt
+    proper name when the profile marks the suffix as a named item or place (火灵草 → Hỏa Linh Thảo).
+    Ordinary nouns stay empty so the translator renders their meaning.
+    """
+    if not bible:
+        return bible
+    updated = dict(bible)
+    characters = []
+    for item in bible.get("characters") or []:
+        if not isinstance(item, dict):
+            continue
+        zh = str(item.get("zh", "")).strip()
+        vi = str(item.get("vi", "")).strip()
+        # A word the genre profile defines as vocabulary (金蟾 → cóc vàng) keeps that rendering, not a Hán-Việt name;
+        # the entry stays a character so scene analysis still knows its role and gender.
+        term = profile.term(zh)
+        if term and term.get("vi") and item.get("vi_source") not in ("user", "series"):
+            if vi and vi != term["vi"]:
+                item = {**item, "vi_rejected": vi}
+            characters.append({**item, "vi": term["vi"], "vi_source": "profile"})
+            continue
+        core, before, after, place = split_entity(zh, profile)
+        titled = bool(before or after or place) and bool(core) and all(HAN_CHAR.fullmatch(ch) for ch in core)
+        composed = compose_name(zh, profile, "person") if (is_named_character_candidate(zh) or titled) else ""
+        if composed and (not vi or (item.get("vi_source") not in ("user", "series")
+                                    and hanviet.name_mismatches(zh, vi))):
+            item = {**item, "vi": composed, "vi_source": "hanviet"}
+            if vi and vi != composed:
+                item["vi_rejected"] = vi
+        characters.append(item)
+    updated["characters"] = characters
+    glossary = []
+    for item in bible.get("glossary") or []:
+        if not isinstance(item, dict):
+            continue
+        zh = str(item.get("zh", "")).strip()
+        if not str(item.get("vi", "")).strip():
+            term = profile.term(zh)
+            if term and term.get("vi"):
+                item = {**item, "vi": term["vi"], "vi_source": "profile"}
+            else:
+                composed = compose_name(zh, profile, "term")
+                if composed:
+                    item = {**item, "vi": composed, "vi_source": "hanviet"}
+        glossary.append(item)
+    updated["glossary"] = glossary
+    return updated
+
+
+ANIMAL_CLASSIFIER_RE = re.compile(r"[一二两三四五六七八九十百千万几这那每\d][只头匹条群窝对]$")
+
+
 def _prune_unattested_bible(bible, lines):
-    """Drop Bible entries whose Chinese form no longer appears after Pass 2 typo repairs."""
+    """Drop Bible entries whose Chinese form no longer appears after Pass 2 typo repairs,
+    and remove generic roles or animal/flock nouns (e.g. '四十二只大鹅') mistakenly listed in characters."""
     if not bible or not lines:
         return bible
     all_text = "\n".join(effective_zh(row) for row in lines)
     cleaned = dict(bible)
     for group in ("characters", "glossary"):
-        cleaned[group] = [
-            item for item in (bible.get(group) or [])
-            if item.get("zh") and item["zh"] in all_text
-        ]
+        kept = []
+        for item in (bible.get(group) or []):
+            zh = str(item.get("zh", "")).strip()
+            if not zh or zh not in all_text:
+                continue
+            if group == "characters":
+                if zh in GENERIC_ROLE_ONLY or zh in KINSHIP_TERMS:
+                    continue
+                if len(zh) <= 2 and any(
+                    ANIMAL_CLASSIFIER_RE.search(all_text[max(0, m.start() - 2):m.start()])
+                    for m in re.finditer(re.escape(zh), all_text)
+                ):
+                    continue
+            kept.append(item)
+        cleaned[group] = kept
     return cleaned
 
 
@@ -926,7 +1024,10 @@ def repair_block(opener, endpoint, lines, start, end, bible):
         )
         base_row = _format_transcript_lines([line], start + offset, include_asr=show_asr)
         if variants:
-            v_str = ", ".join(f"{w}→{r}" for w, r in variants)
+            v_str = ", ".join(
+                f"{w} [{all_text.count(w)}×]→{r} [{all_text.count(r)}×]"
+                for w, r in variants
+            )
             base_row += f"  (possible Bible term typo: {v_str}?)"
         target_rows.append(base_row)
     target_text = "\n".join(target_rows)
@@ -937,14 +1038,24 @@ def repair_block(opener, endpoint, lines, start, end, bible):
         "Most lines come from high-accuracy burned-in subtitles, which are far more reliable than ASR on historical, "
         "classical, and technical terms. Fix ONLY clearly broken Chinese homophone/auto-subtitle typos, "
         "wrong gendered pronouns (他↔她↔它), or flagged Film Bible term typos:\n"
-        "- If a line has '(possible Bible term typo: X→Y?)' and refers to that same character/item, replace X with Y.\n"
+        "- If a line has '(possible Bible term typo: X [n×]→Y [m×]?)' where canonical Y strongly dominates X in the film and refers to the same character/item/place, replace X with Y.\n"
         "- If a line has '(ASR heard: ...)' that fixes a clear visual OCR typo (e.g. 被理→被埋, 相控→相抗, 吃永→吃水), prefer the contextually accurate wording.\n"
-        "- Fix clearly absurd burned-in homophone typos contradicted by the scene (e.g. 东京水 in a village-well drama → 东井水; "
+        "- Fix clearly absurd burned-in homophone typos contradicted by the scene (e.g. "
         "喝茶 sprouting rice → 禾茬; 4顿 harvested grain → 4吨; 亡命之图 → 亡命之徒; 当鸡仔 slaughtered → 当鸡宰; 搬动离合 → 扳动离合).\n"
-        "Leave valid, idiomatic, historical, or technical OCR wording UNTOUCHED (e.g. 赈粮, 制完, 旧圆土窑, 贵地, 出红砖, 走起, 木石铁匠, 金蟾, 救娘). "
+        "Leave valid, idiomatic, historical, or technical OCR wording UNTOUCHED (e.g. 赈粮, 制完, 旧圆土窑, 贵地, 出红砖, 走起, 木石铁匠). "
         "Never paraphrase, add, or remove characters. "
         "Output ONLY a JSON object {\"<line_number>\": \"<corrected_zh>\"}. If no lines need correction, output {}."
     )
+    profile = profile_for_bible(bible)
+    if profile.confusions:
+        attested = [pair for pair in profile.confusions if any(word in all_text for word in pair)]
+        if attested:
+            system += (" Genre homophone pairs that ASR often confuses (a hint only, never evidence by itself): "
+                       + "; ".join("/".join(pair) for pair in attested[:12]) + ".")
+    if profile.historical:
+        system += (" Treat sects, places, ranks and cultivation terms as possible readings of a homophone "
+                   "only when supported by scene meaning and attested spelling in the film. "
+                   "A genre convention alone is insufficient evidence to edit a subtitle.")
     user = (
         f"{bible_summary}\n\n"
         f"Context before:\n{ctx_before}\n\n"
@@ -1012,78 +1123,352 @@ def _clean_pronoun(value, valid_set):
     return cleaned if cleaned in valid_set else ""
 
 
-def annotate_scene_turns(opener, endpoint, lines, start, end, bible):
-    """Pass 3: Resolve per-turn Vietnamese speaker/addressee pronouns and clause continuity per scene."""
-    ctx_before = _format_transcript_lines(
-        lines[max(0, start - 3):start], max(0, start - 3), include_time=True
+PRONOUN_TRIGGER_RE = re.compile(r"[我你您咱俺吾汝]|本王|本官|本座|老娘|在下|小女子|末将|属下|臣")
+HISTORICAL_MARKERS = (
+    "筑基", "金丹", "元婴", "炼气", "练气", "邪修", "修士", "法力", "灵力", "丹田", "道长", "仙子", "老祖", "老魔",
+    "娘娘", "将军", "大人", "县令", "县尊", "知州", "朝廷", "皇上", "陛下", "本王", "本官", "殿下", "王爷",
+    "老爷", "公子", "姑娘", "师父", "前辈", "衙役", "官军", "银两", "大周", "大明", "末将", "在下", "小女子",
+)
+COMBAT_HOSTILE_RE = re.compile(
+    r"(?:杀|耗死|一起死|该死|死无|剑|阵被破|围攻|滚|跪|奸细|冒充|放开|突围|处斩|妖孽|贼|寇"
+    r"|若敢|敢伤|求生不得|怪不得我|别怪我|找死|送死|拿命来|不客气)"
+)
+THIRD_PERSON_PREFIX_RE = re.compile(r"(?:请|找|见|杀|抓|救|怕|被|跟|随|像|是|的|叫|称|问|替|帮|给|向|让|叫他|连)$")
+REL_CODES = frozenset({
+    "enemy", "to_superior", "superior_to_inferior", "elder_to_young", "young_to_elder",
+    "lovers", "child_to_mother", "mother_to_child", "child_to_father", "father_to_child",
+    "peer", "monologue",
+})
+
+
+def is_historical_film(lines, bible=None):
+    """Detect ancient/historical/xianxia Chinese film setting from attested dialogue markers."""
+    sample = "\n".join(effective_zh(row) for row in (lines or ()))
+    if bible and bible.get("summary"):
+        sample += "\n" + str(bible["summary"])
+    return sum(1 for m in HISTORICAL_MARKERS if m in sample) >= 3
+
+
+def _is_direct_title_in_context(title, nearby_zh):
+    """True when a Chinese title (e.g. 娘娘, 师父, 将军) appears as a plausible addressee, not purely a 3rd-person object."""
+    if not title or title not in nearby_zh:
+        return False
+    for m in re.finditer(re.escape(title), nearby_zh):
+        before = nearby_zh[max(0, m.start() - 2):m.start()]
+        if not THIRD_PERSON_PREFIX_RE.search(before):
+            return True
+    return False
+
+
+DEFERENTIAL_RELS = ("to_superior", "young_to_elder")
+# Insults aimed at the listener: nobody calls a superior or an elder these.
+# Only an insult aimed at the listener counts ("你这畜生", "混账东西，你…"), not one about a third party,
+# an animal, or the speaker running themself down.
+INSULT_RE = re.compile(r"(?:你|你们)(?:这|个|这个|这些|这群|这帮)?(?:畜生|混账|混蛋|王八蛋|蠢货|废物|贱人|狗东西|兔崽子|白眼狼|不要脸的|死丫头|臭小子|小崽子|败家子)"
+                       r"|^(?:畜生|混账|混蛋|王八蛋|蠢货|废物|贱人|狗东西|兔崽子|白眼狼|不要脸的|死丫头|臭小子|小崽子|败家子)(?:东西)?(?:[，,！!]|你)")
+# Self-aggrandizing first person (本官 / 本王 / 朕 …): the speaker talks down, never up.
+# Not inside another word: 日本官员, 根本官司, 书本王子, 基本座位.
+AUTHORITY_SELF_RE = re.compile(r"(?<![日根基书资版课剧原样账])(?:本官(?![员方司僚网])|本王(?![子朝国])|本座(?![位椅])"
+                               r"|本宫|本将军?|本帅|本府(?![县城])|本县(?![城人])|本侯|本尊|朕|寡人)")
+# A subordinate's own self-reference or a plural "we": that turn is somebody else answering the official.
+SUBORDINATE_SELF_RE = re.compile(r"属下|下官|末将|小人|卑职|草民|民女|臣|奴婢|在下|晚辈|弟子|我们|咱们")
+# Respect in the line itself: a turn that says 您 or bows to the listener is not part of a scolding run.
+DEFERENCE_IN_LINE_RE = re.compile(r"您|大人|殿下|陛下|前辈|恩公|饶命|饶了|息怒|恕罪|降罪")
+# Kinship or honorific last characters: 李大哥 / 王婶 / 张伯 are respectful forms of address, not bare names.
+# 韩老 / 李公 / 张君 address an elder or a gentleman respectfully.
+HONORIFIC_SUFFIXES = frozenset("老公君翁")
+KINSHIP_SUFFIXES = frozenset("哥姐叔婶伯爷奶娘妈爹兄弟妹嫂姨舅姑公婆父母师君")
+VOCATIVE_FOLLOW = "，,！!？?。、你"
+
+
+def bare_name_vocative(line_zh, bible, profile=None):
+    """The bible name a line opens by calling out bare (no title or kinship term), e.g. "阿明，你…".
+
+    Chinese speakers do not hail a superior or an elder by bare given name, so such a turn is never deferential.
+    """
+    text = (line_zh or "").lstrip(" …“\"「")
+    profile = profile or profile_for_bible(bible)
+    for character in sorted((bible or {}).get("characters") or [], key=lambda c: -len(str(c.get("zh", "")))):
+        zh = str(character.get("zh", "")).strip()
+        if len(zh) < 2 or not text.startswith(zh) or text[len(zh):len(zh) + 1] not in VOCATIVE_FOLLOW:
+            continue
+        if zh[-1] in KINSHIP_SUFFIXES or zh[-1] in HONORIFIC_SUFFIXES or zh in GENERIC_ROLE_ONLY:
+            return ""
+        # Any known title or vocabulary word, from this film's profile or the widest ones, is a form of address
+        # (师尊, 道长, 仙子 hailed on their own), not a bare personal name.
+        for candidate in (profile, load_profile("tien-hiep"), load_profile("xuyen-khong"), load_profile("hien-dai")):
+            if candidate.term(zh) or any(title["zh"] == zh for title in candidate.titles):
+                return ""
+            _, before, after, place = split_entity(zh, candidate)
+            if before or after or place:
+                return ""
+        return zh
+    return ""
+
+
+def _not_the_officials_order(line_zh):
+    """An official's run only carries on through lines that still address 你/你们 and are not a subordinate's reply.
+
+    Gender is the only voice cue, so a neighbouring '我…' or '属下明白' may be another person of the same gender."""
+    return bool(SUBORDINATE_SELF_RE.search(line_zh)) or "你" not in line_zh
+
+
+def _opens_with_address(line_zh, bible, profile):
+    """True when a line opens by calling someone: a bible name or a profile title followed by a pause or 你."""
+    text = (line_zh or "").lstrip(" …“\"「")
+    words = [str(c.get("zh", "")).strip() for c in (bible or {}).get("characters") or []]
+    words += [title["zh"] for title in profile.titles]
+    return any(word and text.startswith(word) and text[len(word):len(word) + 1] in VOCATIVE_FOLLOW for word in words)
+
+
+def map_relation_to_pronouns(rel, speaker_gender, addressee_gender, line_zh, nearby_zh, historical):
+    """Deterministically map a universal social relationship + genders to idiomatic Vietnamese xưng hô."""
+    sg = "F" if speaker_gender == "female" else "M"
+    ag = addressee_gender if addressee_gender in ("M", "F") else ""
+    plural_you = any(p in line_zh for p in ("你们", "诸位", "各位", "尔等"))
+    has_benwang = "本王" in line_zh
+    has_benguan = "本官" in line_zh
+    has_laoniang = "老娘" in line_zh
+
+    # Promote historical/xianxia combat/threat lines to hostile/martial register (ta / ngươi).
+    if historical and rel in ("peer", "to_superior") and COMBAT_HOSTILE_RE.search(line_zh):
+        rel = "enemy"
+
+    s, o = "", ""
+    if rel == "enemy":
+        s = "bản vương" if has_benwang else ("bản quan" if has_benguan else ("bà đây" if has_laoniang and sg == "F" else "ta"))
+        o = "các ngươi" if plural_you else "ngươi"
+    elif rel == "to_superior":
+        if plural_you:
+            s = "tại hạ" if (historical and sg == "M" and "在下" in line_zh) else ("ta" if historical else "tôi")
+            o = "các vị" if historical else "mọi người"
+        elif ag == "F" and _is_direct_title_in_context("娘娘", nearby_zh):
+            s = "tại hạ" if (historical and sg == "M") else ("vãn bối" if historical else "tôi")
+            o = "nương nương"
+        elif ag == "F" and any(_is_direct_title_in_context(k, nearby_zh) for k in ("夫人", "仙子", "前辈", "老祖")):
+            s = "tại hạ" if (historical and sg == "M") else ("vãn bối" if historical else "tôi")
+            o = "ngài"
+        elif any(_is_direct_title_in_context(k, nearby_zh) for k in ("陛下", "皇上")):
+            s = "thần"
+            o = "bệ hạ"
+        elif ag != "F" and any(_is_direct_title_in_context(k, nearby_zh) for k in ("王爷", "殿下", "王上")):
+            s = "tại hạ" if sg == "M" else "tiểu nữ"
+            o = "điện hạ"
+        elif ag != "F" and any(_is_direct_title_in_context(k, nearby_zh) for k in ("大人", "县尊")):
+            s = "thuộc hạ" if "属下" in nearby_zh else "tôi"
+            o = "đại nhân"
+        elif ag != "F" and _is_direct_title_in_context("将军", nearby_zh) and "末将" in nearby_zh:
+            s = "mạt tướng"
+            o = "tướng quân"
+        elif any(_is_direct_title_in_context(k, nearby_zh) for k in ("师父", "师傅")) and not any(k in line_zh for k in ("请师傅", "请师父")):
+            s = "con"
+            o = "sư phụ"
+        else:
+            s = "tại hạ" if ("在下" in line_zh) else ("cháu" if (not historical and sg == "F") else "tôi")
+            o = "ngài"
+    elif rel == "superior_to_inferior":
+        s = "bản vương" if has_benwang else ("bản quan" if has_benguan else "ta")
+        o = "các ngươi" if plural_you else "ngươi"
+    elif rel == "elder_to_young":
+        s = "ta" if historical else ("bà" if sg == "F" else "ông")
+        o = "các cháu" if plural_you else "cháu"
+    elif rel == "young_to_elder":
+        s = "cháu"
+        if historical and any(k in nearby_zh for k in ("神", "仙", "老祖", "前辈", "老爷", "大人")):
+            o = "ngài"
+        else:
+            o = "bà" if ag == "F" else "ông"
+    elif rel == "lovers":
+        if sg == "M":
+            s, o = "anh", "em"
+        else:
+            s, o = "em", "anh"
+    elif rel == "child_to_mother":
+        s, o = "con", "mẹ"
+    elif rel == "mother_to_child":
+        s, o = "mẹ", "con"
+    elif rel == "child_to_father":
+        s, o = "con", ("cha" if historical else "bố")
+    elif rel == "father_to_child":
+        s, o = ("cha" if historical else "bố"), "con"
+    elif rel == "peer":
+        if historical:
+            s = "ta" if any(k in line_zh for k in ("杀", "战", "剑", "阵", "死")) else "tôi"
+            if plural_you:
+                o = "các huynh đệ" if ag == "M" else "mọi người"
+            elif ag == "F":
+                o = "cô nương" if "姑娘" in nearby_zh else "cô"
+            elif ag == "M":
+                if any(k in line_zh for k in ("哥", "兄")):
+                    o = "anh"
+                elif s == "ta":
+                    o = "ngươi"
+                elif sg == "M":
+                    o = "huynh"
+                else:
+                    o = ""
+            else:
+                o = "ngươi" if s == "ta" else ""
+        else:
+            s = "tôi"
+            o = "mọi người" if plural_you else ("cô" if ag == "F" else ("anh" if ag == "M" else ""))
+    elif rel == "monologue":
+        s = "ta" if historical else "tôi"
+        o = ""
+
+    # Register & gender consistency guards.
+    if o in ("ngươi", "các ngươi") and s == "tôi":
+        s = "ta"
+    if sg == "M" and s in FEMALE_ONLY_PRONOUNS:
+        s = "ta" if historical else "tôi"
+    if sg == "F" and s in MALE_ONLY_PRONOUNS:
+        s = "ta" if historical else "tôi"
+    if s and o and s == o:
+        o = ""
+    return s, o
+
+
+def _scene_bible_summary(bible, lines, start, end):
+    """Include plot summary + ONLY characters active in this scene window so Pass 3 never hallucinates off-screen roles."""
+    window_text = "\n".join(
+        effective_zh(lines[i])
+        for i in range(max(0, start - 8), min(len(lines), end + 5))
     )
-    target_text = _format_transcript_lines(lines[start:end], start, include_time=True)
-    bible_summary = format_bible_for_prompt(bible)
-    system = (
-        "You are a Vietnamese film dubbing director analyzing a Chinese dialogue block. "
-        "For EVERY numbered line ([F]=female voice, [M]=male voice), determine:\n"
-        "1. 's': Vietnamese 1st-person pronoun ONLY from: tôi, mình, ta, tao, con, cháu, em, anh, chị, mẹ, cha, bố, bác, chú, cô, thím, ông, bà, bà đây, bà này.\n"
-        "2. 'o': Vietnamese 2nd-person pronoun ONLY from: bạn, cậu, mày, ngươi, ngài, ông, bà, bác, chú, cô, thím, mẹ, cha, bố, con, cháu, em, anh, chị, các người (or '' for inner monologue).\n"
-        "3. 'c': true ONLY if this line is an incomplete opening/middle clause whose sentence continues directly "
-        "in the very next line by the SAME speaker; false if complete.\n"
-        "Strict rules:\n"
-        "- ALWAYS check the [M]/[F] tags of adjacent turns! If an [F] line is talking back-and-forth with an [M] line "
-        "(within a few seconds, and not calling 娘/妈), she is speaking to that MALE character — NEVER set o='mẹ'!\n"
-        "- If a young girl speaks to an ancient male spirit/statue, use s='cháu', o='ngài' (and spirit uses s='ta', o='cháu').\n"
-        "- Two consecutive [F] turns can be mother and daughter: whoever calls 娘 is daughter (s='con', o='mẹ'); whoever calls the daughter's name or self-refers as 娘 is mother (s='mẹ', o='con').\n"
-        "- NEVER output character names or abbreviations as pronouns; ONLY use pronouns from the allowed lists above.\n"
-        "- NEVER set 's' equal to 'o'.\n"
-        "Output ONLY valid JSON: {\"turns\": {\"<line_number>\": {\"s\": \"...\", \"o\": \"...\", \"c\": false}, ...}}."
-    )
-    user = (
-        f"{bible_summary}\n\n"
-        + (f"Preceding context:\n{ctx_before}\n\n" if ctx_before else "")
-        + f"Target scene lines:\n{target_text}\n\n"
-        "Return ONLY JSON mapping every target line number to {\"s\": ..., \"o\": ..., \"c\": bool}."
-    )
-    raw = _chat(opener, endpoint, system, user, max_tokens=2048, temperature=0.05)
-    parsed = extract_json_object(raw)
-    turns = parsed.get("turns", parsed) if isinstance(parsed, dict) else {}
-    if not isinstance(turns, dict):
+    chars = []
+    for c in (bible.get("characters") or []):
+        zh = str(c.get("zh", "")).strip()
+        if zh and (zh in window_text or (len(zh) >= 3 and zh[-2:] in window_text)):
+            role = str(c.get("role") or "").strip()
+            g = str(c.get("gender") or "").strip()
+            meta = ", ".join(p for p in (g, role) if p)
+            chars.append(f"{zh} ({meta})" if meta else zh)
+    parts = []
+    if bible.get("summary"):
+        parts.append(f"Film plot: {bible['summary']}")
+    if chars:
+        parts.append("Characters active in this scene: " + "; ".join(chars))
+    return "\n".join(parts)
+
+
+def annotate_scene_turns(opener, endpoint, lines, start, end, bible, historical=False):
+    """Pass 3: Classify speaker-to-addressee social relationships per scene and deterministically map to Vietnamese xưng hô."""
+    marked = [idx for idx in range(start, end) if PRONOUN_TRIGGER_RE.search(effective_zh(lines[idx]))]
+    if not marked:
         return {}
+    ctx_rows = []
+    if start > 0:
+        for j in range(max(0, start - 4), start):
+            tag_j = "F" if lines[j].get("gender") == "female" else "M"
+            zh_j = effective_zh(lines[j])
+            disc_j = lines[j].get("discourse") or {}
+            rel_tag = f" (prev_relation={disc_j['rel']})" if disc_j.get("rel") and (lines[start].get("start_ms", 0) - lines[j].get("end_ms", 0) <= SCENE_GAP_MS) else ""
+            ctx_rows.append(f"L{j + 1} [{tag_j}]{rel_tag}: {zh_j}")
+    ctx_before = "\n".join(ctx_rows)
+    target_rows = []
+    for idx in range(start, end):
+        zh = effective_zh(lines[idx])
+        tag = "F" if lines[idx].get("gender") == "female" else "M"
+        star = "*" if idx in marked else " "
+        target_rows.append(f"{star}L{idx + 1} [{tag}]: {zh}")
+    req_keys = ", ".join(str(idx + 1) for idx in marked)
+    system = (
+        "You are a film dialogue analyst classifying speaker-to-addressee social relationships for Chinese film lines marked with '*'.\n"
+        "For EVERY '*'-marked line number, output [relation, addressee_gender] where:\n"
+        "- relation is EXACTLY ONE of: enemy, to_superior, superior_to_inferior, elder_to_young, young_to_elder, "
+        "lovers, child_to_mother, mother_to_child, child_to_father, father_to_child, peer, monologue.\n"
+        "- addressee_gender is 'M' (male), 'F' (female), or 'U' (plural/unknown/monologue).\n"
+        "Strict rules:\n"
+        "1. Include EVERY requested line number in \"r\" — do NOT skip any '*'-marked line.\n"
+        "2. If Preceding context shows '(prev_relation=...)' within the same ongoing conversation (same two speakers continuing directly), keep that same relation consistent unless a new speaker enters or the relationship shifts.\n"
+        "3. Track WHO speaks to WHOM from dialogue wording, film plot, active scene characters, and [M]/[F] voice tags:\n"
+        "   - Calling a titled superior (e.g. X娘娘, X大人, X将军, X王, X前辈) and asking them to help/keep a promise = 'to_superior' with the titled person's gender (e.g. 娘娘/夫人/仙子 is 'F').\n"
+        "   - A powerful female lady/queen/elder/cultivator fighting or threatening a rival/enemy = 'enemy' (NOT 'to_superior').\n"
+        "   - Mortal enemies, rivals, impostors, spies, or combat/threat opponents = 'enemy'.\n"
+        "   - Romantic couple / lovers expressing affection or planning life together = 'lovers' (M→F uses 'F'; F→M uses 'M').\n"
+        "   - A royal prince/king/general/elder speaking down to a subordinate or subject = 'superior_to_inferior'; subordinate addressing them respectfully = 'to_superior'.\n"
+        "   - An ancient spirit or village elder questioning a young child/girl = 'elder_to_young'; young child/girl replying = 'young_to_elder'.\n"
+        "   - Plural commands to troops/followers (你们立刻突围/继续/动手) = 'superior_to_inferior' or 'enemy' (addressee 'U'), NEVER 'to_superior'.\n"
+        "Output ONLY valid JSON: {\"r\": {\"<line_number>\": [\"<relation>\", \"M|F|U\"], ...}}."
+    )
+    scene_ctx = _scene_bible_summary(bible, lines, start, end)
+    user = (
+        (f"{scene_ctx}\n\n" if scene_ctx else "")
+        + (f"Preceding context:\n{ctx_before}\n\n" if ctx_before else "")
+        + "Target scene lines:\n" + "\n".join(target_rows) + "\n\n"
+        + f"Required line numbers in \"r\": [{req_keys}]"
+    )
+    raw = _chat(opener, endpoint, system, user, max_tokens=1024, temperature=0.05)
+    parsed = extract_json_object(raw)
+    r_map = parsed.get("r", parsed) if isinstance(parsed, dict) else {}
+    if not isinstance(r_map, dict):
+        return {}
+
+    raw_rels = {}
+    for idx in marked:
+        val = r_map.get(str(idx + 1))
+        if isinstance(val, list) and val:
+            rel = str(val[0] or "").strip().lower()
+            ag = str(val[1] if len(val) > 1 else "U").strip().upper()
+            if rel in REL_CODES:
+                raw_rels[idx] = (rel, ag if ag in ("M", "F", "U") else "U")
+
+    # Fill any rare skipped '*'-marked line from the nearest same-gender annotated turn within 3.5s.
+    for idx in marked:
+        if idx in raw_rels:
+            continue
+        g_i = lines[idx].get("gender")
+        t_i = lines[idx].get("start_ms", 0)
+        best = None
+        best_dist = 3501
+        for other_idx, pair in raw_rels.items():
+            if lines[other_idx].get("gender") == g_i:
+                dist = abs(lines[other_idx].get("start_ms", 0) - t_i)
+                if dist < best_dist:
+                    best_dist = dist
+                    best = pair
+        if best is not None:
+            raw_rels[idx] = best
+
     result = {}
-    for key, val in turns.items():
-        try:
-            line_num = int(str(key).strip())
-        except ValueError:
-            continue
-        idx = line_num - 1
-        if not (start <= idx < end) or not isinstance(val, dict):
-            continue
-        gender = lines[idx].get("gender")
+    profile = profile_for_bible(bible)
+    # A speaker who hails the listener by bare name or insults them is not deferring to them: demote the
+    # whole unbroken run of that speaker's deferential turns, not just the one line that shows it.
+    # A speaker who calls themself 本官/本王 is talking down: the run becomes superior_to_inferior.
+    demoted = {}
+    ordered = sorted(raw_rels)
+    for idx in ordered:
         text_i = effective_zh(lines[idx])
-        s = _clean_pronoun(val.get("s"), VALID_SELF_PRONOUNS)
-        o = _clean_pronoun(val.get("o"), VALID_OTHER_PRONOUNS)
-        # Enforce gender consistency on speaker self-pronoun
-        if gender == "male" and s in FEMALE_ONLY_PRONOUNS:
-            s = ""
-        if gender == "female" and s in MALE_ONLY_PRONOUNS:
-            s = ""
-        # If replying directly to a male speaker (and not calling mother), addressee cannot be female-only ('mẹ'/'bà'/'thím')
-        if o in FEMALE_ONLY_PRONOUNS and not any(k in text_i for k in ("娘", "妈", "母亲", "婶")):
-            adj_male = any(
-                0 <= nb < len(lines)
-                and lines[nb].get("gender") == "male"
-                and abs(lines[nb].get("start_ms", 0) - lines[idx].get("start_ms", 0)) <= 4500
-                for nb in (idx - 1, idx + 1)
-            )
-            if adj_male:
-                o = ""
-        if s and o and s == o:
-            o = ""
-        cont = bool(val.get("c", False))
-        if cont:
-            if (idx + 1 >= len(lines)
-                    or text_i.endswith(("。", "！", "!", "？", "?"))
-                    or lines[idx].get("gender") != lines[idx + 1].get("gender")
-                    or lines[idx + 1].get("start_ms", 0) - lines[idx].get("end_ms", 0) > 800):
-                cont = False
-        result[idx] = {"s": s, "o": o, "c": cont}
+        if raw_rels[idx][0] not in DEFERENTIAL_RELS or DEFERENCE_IN_LINE_RE.search(text_i):
+            continue
+        if AUTHORITY_SELF_RE.search(text_i):
+            target = "superior_to_inferior"
+        elif INSULT_RE.search(INNER_PUNCT_RE.sub("", text_i)) or bare_name_vocative(text_i, bible, profile):
+            target = "peer"
+        else:
+            continue
+        run = [idx]
+        for step in (-1, 1):
+            j, prev = idx + step, idx
+            # Stop at a pause, another voice, a non-deferential turn, or a turn that calls someone by name or title.
+            while (0 <= j < len(lines) and lines[j].get("gender") == lines[idx].get("gender")
+                   and abs(lines[j].get("start_ms", 0) - lines[prev].get("start_ms", 0)) <= 4000
+                   and (j not in raw_rels or raw_rels[j][0] in DEFERENTIAL_RELS)
+                   and not DEFERENCE_IN_LINE_RE.search(effective_zh(lines[j]))
+                   and not _opens_with_address(effective_zh(lines[j]), bible, profile)
+                   and not (target == "superior_to_inferior" and _not_the_officials_order(effective_zh(lines[j])))):
+                run.append(j)
+                prev, j = j, j + step
+        for k in run:
+            if k in raw_rels and demoted.get(k) != "superior_to_inferior":
+                demoted[k] = target
+    for idx, (rel, ag) in raw_rels.items():
+        text_i = effective_zh(lines[idx])
+        if idx in demoted:
+            rel = demoted[idx]
+        nearby = " ".join(effective_zh(lines[j]) for j in range(max(0, idx - 4), min(len(lines), idx + 2)))
+        s, o = map_relation_to_pronouns(rel, lines[idx].get("gender"), ag, text_i, nearby, historical)
+        if s or o:
+            result[idx] = {"s": s, "o": o, "rel": rel, "c": False}
     return result
 
 
@@ -1093,8 +1478,11 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
         return lines, _empty_bible()
 
     source_title = os.environ.get("DUB_SOURCE_TITLE", "").strip()
+    genre = (os.environ.get("DUB_TRANSLATION_PROFILE") or "auto").strip()
+    requested = None if genre == "auto" else load_profile(resolve_profile_id(genre))
+    genre_key = f":profile={requested.fingerprint}".encode("utf-8") if requested else b":profile=auto"
     cache_key = hashlib.sha256(
-        source_path.read_bytes()
+        genre_key + source_path.read_bytes()
         + f":{REFINE_REVISION}:{REFINE_VERSION}:title={source_title}".encode("utf-8")
     ).hexdigest()
     try:
@@ -1113,6 +1501,8 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
     with refine_server(log_path) as (opener, endpoint):
         bible, complete = build_film_bible(opener, endpoint, lines, source_title=source_title)
         bible = deduplicate_bible(bible, lines)
+        if requested:
+            bible["profile"] = {"id": requested.id, "version": requested.version, "fingerprint": requested.fingerprint}
 
         refined = [dict(line) for line in lines]
         total_blocks = max(1, (len(lines) + REPAIR_BLOCK_LINES - 1) // REPAIR_BLOCK_LINES)
@@ -1136,6 +1526,36 @@ def refine_transcript(lines, source_path, bible_path, refined_path, log_path):
         bible = _prune_unattested_bible(bible, refined)
         bible = promote_person_glossary_entries(bible)
         bible = extract_diminutive_nicknames(refined, bible)
+        if requested:
+            profile = requested
+        else:
+            sample = "\n".join(effective_zh(row) for row in refined) + "\n" + str(bible.get("summary", ""))
+            profile = load_profile(resolve_profile_id("auto", sample))
+            if profile.id == "base" and is_historical_film(refined, bible):
+                profile = load_profile("co-trang")
+            bible["profile"] = {"id": profile.id, "version": profile.version, "fingerprint": profile.fingerprint,
+                                "detected": True}
+        historical = profile.historical
+        bible["setting"] = "historical" if historical else "general"
+        bible = finalize_bible_names(bible, profile)
+
+        scene_blocks = split_scene_blocks(refined)
+        total_scenes = max(1, len(scene_blocks))
+        annotated_count = 0
+        for scene_idx, (s_start, s_end) in enumerate(scene_blocks):
+            try:
+                turns = annotate_scene_turns(opener, endpoint, refined, s_start, s_end, bible, historical=historical)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                complete = False
+                warnings.warn(f"Pronoun discourse review: skipped lines {s_start + 1}–{s_end}: {exc}")
+                turns = {}
+            for idx, disc in turns.items():
+                refined[idx]["discourse"] = disc
+                annotated_count += 1
+            progress(
+                0.15 + 0.03 * (scene_idx + 1) / total_scenes,
+                f"Đã phân tích vai vế xưng hô {scene_idx + 1}/{total_scenes} cảnh ({annotated_count} câu).",
+            )
 
     saved_key = cache_key if complete else None
     write_json(bible_path, {"key": saved_key, "bible": bible})
@@ -1154,7 +1574,7 @@ def check_filename_context(title, output_path):
         "or concrete story/plot context (in Vietnamese, Chinese, or English) that would help translate a Chinese film.\n"
         "Rules:\n"
         "- Return {\"use_title\": true} if the filename names concrete story elements, characters, artifacts, or plot "
-        "(e.g., 'Cứu Tượng Cóc Vàng Trong Tuyết, Giếng Khô 12 Năm Bỗng Đẻ Ra Bạc', 'Tây Du Ký - Tôn Ngộ Không', '周家老井与镇泉金蟾').\n"
+        "(e.g., 'Tây Du Ký - Tôn Ngộ Không Đại Náo Thiên Cung', '白蛇传之断桥相会').\n"
         "- Return {\"use_title\": false} if the filename is generic, technical, numeric, random, or too vague "
         "(e.g., 'VID_20261203_102233', 'ep05_final_v2', 'Download (3)', 'Phim hay 2026 full HD', 'clip_test_5min', 'video1').\n"
         "Return ONLY valid JSON: {\"use_title\": true|false, \"reason\": \"short reason\"}."

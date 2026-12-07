@@ -62,3 +62,5 @@ Thêm xử lý cụm thành ngữ và cue ngắn có audio khớp; xuất mẫu 
 ## Mô tả và kiểm thử phút 10–20
 
 Tạo mô tả sau bước giọng và trước khi xuất MP4. Lưu vào trường tùy chọn của Job qua checkpoint và snapshot SQLite hiện có. GUI trình bày mô tả ở kết quả; lịch sử dùng popup riêng. Cắt chính xác hai video gốc thành mẫu 600 giây, chạy GPU nối tiếp, rà và xuất lại từ lời Việt hiệu đính.
+
+Truyền profile từ GUI qua Job sang worker Translate, đưa lựa chọn vào khóa phục hồi của refine và dịch. So sánh hai chế độ trên năm đoạn mở đầu, tách hậu kiểm nhận dạng khỏi hậu kiểm dịch.

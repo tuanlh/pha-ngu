@@ -3,6 +3,7 @@
 from bisect import bisect_left, bisect_right
 from difflib import SequenceMatcher
 from functools import lru_cache
+from collections import Counter
 import re
 
 from subtitle_evidence import units
@@ -332,8 +333,11 @@ def fuse(lines, evidence, audio_ms, retry):
     pending = []
     proposals = []
     cues = sorted(evidence["cues"], key=lambda row: row["start_ms"])
-    aunt_contexts = {compact(cue["text"]) for cue in cues
-                     if cue["samples"] >= 3 and cue["confidence"] >= 0.92 and "婶娘" in cue["text"]}
+    # Two-character words that stable OCR cues show again and again (a recurring name or form of address).
+    recurring = Counter(
+        word for text in {compact(cue["text"]) for cue in cues if cue["samples"] >= 3 and cue["confidence"] >= 0.92}
+        for word in {text[k:k + 2] for k in range(len(text) - 1)}
+    )
     def _cues_cover_span(span_start, span_end, asr_len):
         return sum(
             len(compact(other["text"])) for other in cues
@@ -389,11 +393,12 @@ def fuse(lines, evidence, audio_ms, retry):
         # For lower-confidence (<0.94) OCR cues with a 1-char conflict, defer to downstream
         # phonetic gate unless corroborated. High-confidence (>=0.94) full-frame OCR wins
         # on homophones (e.g. 金蟾/清心草/泉心石/锄头生粮) while preserving subtitle_asr.
-        aunt_corroborated = (len(aunt_contexts) >= 2 and text in aunt_contexts
-                             and any(spoken.replace(alias, "婶娘", 1) == text
-                                     for alias in ("师娘", "神娘", "沈娘")))
+        # A 1-char conflict is still OCR's when the OCR word around it recurs in other stable cues.
+        diff = [k for k, (a, b) in enumerate(zip(spoken, text)) if a != b] if len(spoken) == len(text) else []
+        corroborated = len(diff) == 1 and any(
+            recurring[text[k:k + 2]] >= 2 for k in (diff[0] - 1, diff[0]) if 0 <= k and k + 2 <= len(text))
         if (kind == "ocr" and cue["confidence"] < 0.94 and len(spoken) == len(text)
-                and sum(a != b for a, b in zip(spoken, text)) == 1 and not aunt_corroborated):
+                and len(diff) == 1 and not corroborated):
             continue
         split_covered = any(
             _part_of_long_asr(text, compact(lines[i]["zh"]))
@@ -445,9 +450,9 @@ def fuse(lines, evidence, audio_ms, retry):
                         and sum(b.size for b in SequenceMatcher(None, _syllables(comp_i), _syllables(text), autojunk=False).get_matching_blocks()) >= max(2, len(comp_i) * 0.75))):
                 safe.add(i)
         proposal = (row, safe)
-        if aunt_corroborated or single_char_ocr_override or homophone_num_override:
+        if corroborated or single_char_ocr_override or homophone_num_override:
             safe.update(overlapping)
-        if single_frame or aunt_corroborated or single_char_ocr_override or homophone_num_override or split_covered or near_match(text, spoken) or (
+        if single_frame or corroborated or single_char_ocr_override or homophone_num_override or split_covered or near_match(text, spoken) or (
             aligned and any(len(compact(lines[i]["zh"])) >= (2 if len(text) == 2 else 3) for i in aligned)
         ):
             proposals.append(proposal)

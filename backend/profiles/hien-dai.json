@@ -1,0 +1,20 @@
+{
+  "id": "hien-dai",
+  "version": 1,
+  "extends": "base",
+  "label": "Hiện đại",
+  "setting": "general",
+  "detect": {
+    "markers": [
+      "手机",
+      "公司",
+      "老板",
+      "警察",
+      "医院",
+      "学校",
+      "开车",
+      "微信"
+    ],
+    "min_hits": 3
+  }
+}

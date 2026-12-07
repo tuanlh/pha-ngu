@@ -10,7 +10,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use eframe::egui::{
     self, Align, Color32, Frame, Layout, Margin, Rect, Stroke, StrokeKind, Ui, Vec2,
 };
-use thuyet_minh::{Job, Stage, Status, Voice, VoiceGender, VoicePreferences};
+use thuyet_minh::{Job, Stage, Status, TranslationProfile, Voice, VoiceGender, VoicePreferences};
 
 use theme::{
     ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, MUTED, SURFACE, TEXT, button, configure, draw_icon,
@@ -43,6 +43,7 @@ pub struct DubbingApp {
     source: Option<PathBuf>,
     use_filename_context: bool,
     use_subtitles: bool,
+    translation_profile: TranslationProfile,
     filename_context_manual: bool,
     checking_title: bool,
     error: Option<String>,
@@ -78,6 +79,7 @@ impl DubbingApp {
             source: None,
             use_filename_context: false,
             use_subtitles: true,
+            translation_profile: TranslationProfile::Auto,
             filename_context_manual: false,
             checking_title: false,
             error: None,
@@ -360,6 +362,13 @@ impl DubbingApp {
                         "Lưu ý: Tên tệp video sẽ ảnh hưởng trực tiếp đến việc nhận diện từ đồng âm và dịch thuật.",
                         13.0,
                     ));
+                    egui::ComboBox::from_label("Thể loại dịch")
+                        .selected_text(self.translation_profile.label())
+                        .show_ui(ui, |ui| {
+                            for profile in TranslationProfile::ALL {
+                                ui.selectable_value(&mut self.translation_profile, profile, profile.label());
+                            }
+                        });
                     ui.checkbox(&mut self.use_subtitles, heading("Ưu tiên phụ đề khi dịch", 15.0))
                         .on_hover_text("Đọc track chữ hoặc nhận dạng phụ đề trên hình bằng CPU.");
                     ui.add_space(12.0);
@@ -384,6 +393,7 @@ impl DubbingApp {
                             path,
                             use_filename_context,
                             use_subtitles: self.use_subtitles,
+                            translation_profile: self.translation_profile,
                         });
                     }
                 });

@@ -1,0 +1,469 @@
+{
+  "id": "tien-hiep",
+  "version": 1,
+  "extends": "co-trang",
+  "label": "Tiên hiệp / Tu tiên",
+  "setting": "historical",
+  "detect": {
+    "markers": [
+      "筑基",
+      "金丹",
+      "元婴",
+      "炼气",
+      "练气",
+      "化神",
+      "邪修",
+      "修士",
+      "修仙",
+      "法力",
+      "灵力",
+      "灵根",
+      "灵石",
+      "丹田",
+      "神识",
+      "道长",
+      "仙子",
+      "老祖",
+      "老魔",
+      "宗门",
+      "师尊",
+      "长老",
+      "渡劫",
+      "法宝",
+      "丹药",
+      "道友"
+    ],
+    "min_hits": 3
+  },
+  "terms": [
+    {
+      "zh": "炼气期",
+      "vi": "Luyện Khí kỳ"
+    },
+    {
+      "zh": "炼气",
+      "vi": "Luyện Khí",
+      "universal": true
+    },
+    {
+      "zh": "练气",
+      "vi": "Luyện Khí",
+      "universal": true
+    },
+    {
+      "zh": "筑基",
+      "vi": "Trúc Cơ",
+      "note": "cảnh giới tu tiên, NEVER 'lập nền', 'Củng Cơ', 'luyện cơ'",
+      "universal": true
+    },
+    {
+      "zh": "金丹",
+      "vi": "Kim Đan",
+      "universal": true
+    },
+    {
+      "zh": "元婴",
+      "vi": "Nguyên Anh",
+      "universal": true
+    },
+    {
+      "zh": "化神",
+      "vi": "Hóa Thần",
+      "universal": true
+    },
+    {
+      "zh": "炼虚",
+      "vi": "Luyện Hư"
+    },
+    {
+      "zh": "合体",
+      "vi": "Hợp Thể",
+      "block": "(?:合体[的地得]?(?:手术|照片|衣服))"
+    },
+    {
+      "zh": "大乘",
+      "vi": "Đại Thừa"
+    },
+    {
+      "zh": "渡劫",
+      "vi": "độ kiếp",
+      "universal": true
+    },
+    {
+      "zh": "灵根",
+      "vi": "linh căn"
+    },
+    {
+      "zh": "灵石",
+      "vi": "linh thạch"
+    },
+    {
+      "zh": "灵力",
+      "vi": "linh lực"
+    },
+    {
+      "zh": "灵气",
+      "vi": "linh khí",
+      "alt": [
+        "linh lực"
+      ]
+    },
+    {
+      "zh": "灵兽",
+      "vi": "linh thú"
+    },
+    {
+      "zh": "神识",
+      "vi": "thần thức",
+      "universal": true
+    },
+    {
+      "zh": "丹田",
+      "vi": "đan điền",
+      "note": "NEVER Pinyin 'Dantian'",
+      "universal": true
+    },
+    {
+      "zh": "法宝",
+      "vi": "pháp bảo"
+    },
+    {
+      "zh": "法力",
+      "vi": "pháp lực",
+      "alt": [
+        "linh lực"
+      ]
+    },
+    {
+      "zh": "丹药",
+      "vi": "đan dược"
+    },
+    {
+      "zh": "炼丹",
+      "vi": "luyện đan"
+    },
+    {
+      "zh": "功法",
+      "vi": "công pháp"
+    },
+    {
+      "zh": "邪修",
+      "vi": "tà tu",
+      "universal": true
+    },
+    {
+      "zh": "散修",
+      "vi": "tán tu"
+    },
+    {
+      "zh": "修士",
+      "vi": "tu sĩ",
+      "alt": [
+        "tu tiên giả",
+        "người tu"
+      ]
+    },
+    {
+      "zh": "道友",
+      "vi": "đạo hữu"
+    },
+    {
+      "zh": "宗门",
+      "vi": "tông môn"
+    },
+    {
+      "zh": "掌门",
+      "vi": "chưởng môn"
+    },
+    {
+      "zh": "长老",
+      "vi": "trưởng lão"
+    },
+    {
+      "zh": "圣女",
+      "vi": "thánh nữ"
+    },
+    {
+      "zh": "师尊",
+      "vi": "sư tôn"
+    },
+    {
+      "zh": "师父",
+      "vi": "sư phụ",
+      "alt": [
+        "thầy"
+      ]
+    },
+    {
+      "zh": "师兄",
+      "vi": "sư huynh"
+    },
+    {
+      "zh": "师姐",
+      "vi": "sư tỷ"
+    },
+    {
+      "zh": "师弟",
+      "vi": "sư đệ"
+    },
+    {
+      "zh": "师妹",
+      "vi": "sư muội"
+    },
+    {
+      "zh": "前辈",
+      "vi": "tiền bối",
+      "alt": [
+        "ngài"
+      ]
+    },
+    {
+      "zh": "晚辈",
+      "vi": "vãn bối",
+      "check": false
+    },
+    {
+      "zh": "老祖",
+      "vi": "lão tổ"
+    },
+    {
+      "zh": "本座",
+      "vi": "bản tọa",
+      "check": false
+    },
+    {
+      "zh": "贫道",
+      "vi": "bần đạo",
+      "check": false
+    },
+    {
+      "zh": "五行",
+      "vi": "ngũ hành",
+      "block": "五行(?:字|诗|詩|文字|代码|代碼|表格|记录|記錄)"
+    },
+    {
+      "zh": "阵法",
+      "vi": "trận pháp"
+    },
+    {
+      "zh": "飞剑",
+      "vi": "phi kiếm"
+    }
+  ],
+  "titles": [
+    {
+      "zh": "长老",
+      "vi": "trưởng lão",
+      "order": "after"
+    },
+    {
+      "zh": "掌门",
+      "vi": "chưởng môn",
+      "order": "after"
+    },
+    {
+      "zh": "真人",
+      "vi": "chân nhân",
+      "order": "after"
+    },
+    {
+      "zh": "道长",
+      "vi": "đạo trưởng",
+      "order": "after"
+    },
+    {
+      "zh": "仙子",
+      "vi": "tiên tử",
+      "order": "after"
+    },
+    {
+      "zh": "老祖",
+      "vi": "lão tổ",
+      "order": "after"
+    },
+    {
+      "zh": "师兄",
+      "vi": "sư huynh",
+      "order": "after"
+    },
+    {
+      "zh": "师姐",
+      "vi": "sư tỷ",
+      "order": "after"
+    },
+    {
+      "zh": "师弟",
+      "vi": "sư đệ",
+      "order": "after"
+    },
+    {
+      "zh": "师妹",
+      "vi": "sư muội",
+      "order": "after"
+    },
+    {
+      "zh": "师叔",
+      "vi": "sư thúc",
+      "order": "after"
+    },
+    {
+      "zh": "师伯",
+      "vi": "sư bá",
+      "order": "after"
+    },
+    {
+      "zh": "师尊",
+      "vi": "sư tôn",
+      "order": "after"
+    },
+    {
+      "zh": "圣女",
+      "vi": "thánh nữ",
+      "order": "after"
+    }
+  ],
+  "place_types": [
+    {
+      "zh": "山",
+      "hv": "Sơn",
+      "native": "núi",
+      "style": "hanviet"
+    },
+    {
+      "zh": "峰",
+      "hv": "Phong",
+      "native": "đỉnh",
+      "style": "hanviet"
+    },
+    {
+      "zh": "谷",
+      "hv": "Cốc",
+      "native": "thung lũng",
+      "style": "hanviet"
+    },
+    {
+      "zh": "宗",
+      "hv": "Tông",
+      "native": "tông",
+      "style": "hanviet"
+    },
+    {
+      "zh": "门",
+      "hv": "Môn",
+      "native": "môn",
+      "style": "hanviet"
+    },
+    {
+      "zh": "派",
+      "hv": "Phái",
+      "native": "phái",
+      "style": "hanviet"
+    },
+    {
+      "zh": "阁",
+      "hv": "Các",
+      "native": "các",
+      "style": "hanviet"
+    },
+    {
+      "zh": "殿",
+      "hv": "Điện",
+      "native": "điện",
+      "style": "hanviet"
+    },
+    {
+      "zh": "洞",
+      "hv": "Động",
+      "native": "động",
+      "style": "hanviet"
+    },
+    {
+      "zh": "岛",
+      "hv": "Đảo",
+      "native": "đảo",
+      "style": "hanviet"
+    }
+  ],
+  "proper_suffixes": [
+    "丹",
+    "草",
+    "花",
+    "果",
+    "剑",
+    "刀",
+    "鼎",
+    "珠",
+    "符",
+    "诀",
+    "经",
+    "功",
+    "术",
+    "阵",
+    "印",
+    "镜",
+    "塔",
+    "石",
+    "莲"
+  ],
+  "prompt_rules": [
+    "This is a xianxia / cultivation drama. Use established Vietnamese xianxia terminology (cảnh giới, linh căn, đan dược, pháp bảo) and Sino-Vietnamese capitalised names for sects, techniques, pills, herbs and artifacts. Use cultivation terminology only where the Chinese actually refers to cultivation."
+  ],
+  "confusions": [
+    [
+      "神识",
+      "身世"
+    ],
+    [
+      "元婴",
+      "原因"
+    ],
+    [
+      "灵根",
+      "零根"
+    ],
+    [
+      "筑基",
+      "住基"
+    ],
+    [
+      "道友",
+      "道有"
+    ],
+    [
+      "宗门",
+      "总门"
+    ],
+    [
+      "修仙",
+      "休闲"
+    ],
+    [
+      "金丹",
+      "今天"
+    ],
+    [
+      "丹田",
+      "单田"
+    ],
+    [
+      "法宝",
+      "发宝"
+    ],
+    [
+      "师尊",
+      "失尊"
+    ],
+    [
+      "灵石",
+      "零时"
+    ],
+    [
+      "渡劫",
+      "度劫"
+    ],
+    [
+      "散修",
+      "三修"
+    ]
+  ]
+}

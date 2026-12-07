@@ -109,3 +109,5 @@ Mọi bản sửa lỗi cho chuỗi **OCR, ASR và Translate** bắt buộc tuâ
 
 1. **Giải pháp tổng quát dùng chung cho mọi video (không hardcode theo phim)**: Mọi chỉnh sửa phải dựa trên quy luật ngôn ngữ, tín hiệu âm thanh/thời gian, ngữ cảnh hội thoại hoặc cấu trúc phụ đề áp dụng được cho nhiều bộ phim khác nhau về sau. Tuyệt đối không hardcode tên nhân vật, địa danh, câu thoại riêng lẻ hay bản vá ăn khớp riêng cho một bộ phim cụ thể.
 2. **Rà soát chống hồi quy cho toàn bộ lỗi cũ đã sửa**: Sau mỗi lần sửa lỗi mới, bắt buộc bổ sung unit test tương ứng và rà lại các mốc/trường hợp lỗi cũ đã sửa trên các video đã kiểm thử trước đó (như `coc-vang`, `linh-ho`, `luu-dan`) để bảo đảm bản sửa mới không làm phát sinh lại lỗi cũ hay phá hỏng các ca đã chuẩn.
+
+Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự động hoặc chọn Tiên hiệp / Tu tiên / Cổ trang. Lưu lựa chọn theo job. Thuật ngữ thể loại chỉ gợi ý khi có bằng chứng trong câu và cảnh. QA phân biệt chữ trên hình, lời nói, nguồn sau căn chỉnh và nghĩa tiếng Việt.
