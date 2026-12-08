@@ -287,6 +287,12 @@ def apply_fixes(lines, fixes):
 # Batches
 
 
+def history_mode():
+    """Sequential translation with the whole earlier film in the prompt (DUB_CLOUD_HISTORY=1): one stream, and
+    every request starts with the same growing 'earlier lines' block, so the API's prefix cache reuses it."""
+    return (os.environ.get("DUB_CLOUD_HISTORY") or "").strip().lower() in {"1", "true", "yes"}
+
+
 def batch_size():
     """Target lines per batch: BATCH_LINES, or DUB_CLOUD_BATCH_LINES (QA: compare batch sizes)."""
     try:
@@ -429,13 +435,16 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
         return f"  => ({labels[i]}) {done[i]}" if i in labels else f"  => {done[i]}"
 
     terms = batch_terms(lines, start, end, bible, profile)
+    history = history_mode()
     before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
-              for i in range(max(0, start - CONTEXT_BEFORE), start)]
+              for i in range(0 if history else max(0, start - CONTEXT_BEFORE), start)]
     after = [source_row(i, lines[i], continues(lines, i)) for i in range(end, min(len(lines), end + CONTEXT_AFTER))]
     parts = []
+    if history and before:  # first, so every request of the film shares this growing prefix
+        parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
     if terms:
         parts.append("Names and terms in these lines:\n" + "\n".join(terms))
-    if before:
+    if before and not history:
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
     if notes is not None:
         current = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "") for i in range(start, end)]
@@ -1005,7 +1014,7 @@ def run(source, output, client=None):
     system = dialogue_system(bible, profile)
     batches = plan_batches(lines)
     checkpoint_path = output.with_name(output.name + ".cloud-checkpoint.json")
-    run_key = _hash([PROMPT_VERSION, client.model, client.config["format"], system, bible, review_enabled(),
+    run_key = _hash([PROMPT_VERSION, history_mode(), client.model, client.config["format"], system, bible, review_enabled(),
                      getattr(client, "reasoning", "none"), batches])
     saved = {}
     try:
@@ -1042,7 +1051,7 @@ def run(source, output, client=None):
         done, labels = {}, {}
         for start, end in batch_list:
             with lock:
-                known = {i: results[i] for i in range(max(0, start - CONTEXT_BEFORE), end) if i in results}
+                known = {i: results[i] for i in range(0 if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
                 labels.update({i: who[i] for i in known if i in who})
             if all(i in known for i in range(start, end)):
                 done.update(known)
@@ -1063,7 +1072,7 @@ def run(source, output, client=None):
     pending = [b for b in batches if not all(i in results for i in range(*b))]
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
-        streams = plan_streams(batches, client.max_concurrent)
+        streams = plan_streams(batches, 1 if history_mode() else client.max_concurrent)
         with ThreadPoolExecutor(max_workers=len(streams)) as pool:
             for future in [pool.submit(stream, s) for s in streams]:
                 future.result()
