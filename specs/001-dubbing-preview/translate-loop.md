@@ -28,11 +28,21 @@ Biến môi trường (đặt trong cấu hình môi trường, không đưa và
 | Biến | Giá trị |
 |---|---|
 | `DUB_CLOUD_BASE_URL` | Base URL của proxy đang dùng trong app |
-| `DUB_CLOUD_API_KEY` | Key của Tuan (bí mật) |
+| `DUB_CLOUD_API_KEY` | `placeholder` khi key nằm trong Network secrets (nên dùng), nếu không thì key của Tuan |
 | `DUB_CLOUD_MODEL` | `deepseek-v4.1-flash` |
 | `DUB_CLOUD_MAX_CONCURRENT` | `3`, không tăng (giới hạn để giữ tài khoản) |
 
+Network secrets của môi trường: loại Bearer, website là host của proxy, giá trị là key. Key khi đó không nằm trong máy ảo.
+
 Mạng của môi trường phải cho phép truy cập host của proxy. Nếu máy chỉ ra ngoài qua HTTP proxy, client dùng `HTTPS_PROXY`/`NO_PROXY` của môi trường.
+
+Trước vòng đầu, kiểm tra kết nối (không in biến môi trường ra log):
+
+```
+python backend/worker.py cloud-check --output work/cloud-check.json
+```
+
+Nếu key nằm trong Network secrets mà API trả 401 hoặc 403 thì báo Tuan (tài liệu không nói proxy có thay header `Authorization` do client gửi hay không), đừng tự tìm cách khác để lấy key.
 
 ## Lệnh
 
