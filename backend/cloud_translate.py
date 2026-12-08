@@ -33,7 +33,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v4"
-PROMPT_VERSION = "cloud-dialogue-v9"
+PROMPT_VERSION = "cloud-dialogue-v10"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -359,6 +359,7 @@ Rules:
 - A speaker's own way of saying "I" (老子, 老娘, 老汉, 本座, 在下) is a pronoun: render it as one that fits (ta, ông đây, bà đây, lão, tại hạ), never as a name such as 'Lão Tử' or 'Lão Hán'.
 - A listed name or term applies only when its Chinese word appears in that line.
 - One person, one name: write a listed name exactly as listed in every line, and keep one Vietnamese form for every way the film calls the same person (小五 and 老五, X哥 and X). A recurring creature, mount, pet, pill, herb or technique (大鹅, 还真丹) also keeps one rendering through the film, and a pill or technique name is one name: never split it into words.
+- A bare kinship call (哥, 姐, 弟, 妹, 嫂) is the word that pair's xưng hô uses (anh/huynh/đại ca, chị/tỷ, em/đệ/muội), written the same way each time: never the bare Hán-Việt 'ca' or 'tỷ' alone, and not 'anh' in one line and 'huynh' in the next. 姬哥 is 'Cơ huynh' (or the pair's word), not 'Cơ ca'.
 - Use the self and other words the conventions list for a pair in every line of that pair; do not drift between 'tôi' and 'ta', or between 'huynh' and 'chàng', inside one pair.
 - Old Chinese money and weight: 两 of silver or gold is 'lượng' (một lượng bạc, mười lượng vàng) and 钱 is 'tiền'; 两 of meat, grain or herbs is 'lạng'. 一两 at the end of a clause or before a unit (少一两, 只要一两, 一两银子) is one tael, 'một lượng', never 'một hai'; only 一两个 / 一两天 / 一两句 are 'một hai' or 'vài'.{forbidden}
 Answer with exactly one line per numbered input, formatted `number|speaker>listener|Vietnamese`, where speaker and listener are Chinese names or roles in Chinese characters (? when unknown), and nothing else."""
@@ -624,14 +625,23 @@ def address_notes(vi, label, pairs):
     """Advisory note when a line calls the speaker 'ta' (or 'tôi') where the bible's pair for that speaker and
     listener says the other word: the pair has to hold for the whole film."""
     speaker, _, listener = str(label or "").partition(">")
-    pair = pairs.get((speaker.strip(), listener.strip()))
+    speaker, listener = speaker.strip(), listener.strip()
+    pair = pairs.get((speaker, listener))
     wanted = str((pair or {}).get("self_vi", "")).strip().lower()
+    if pair is None and speaker and listener in {"", "?", "？", speaker}:
+        # Nobody to talk to (thinking aloud, an unknown listener): a speaker whose every pair says the same
+        # 'ta' / 'tôi' keeps that word, so one character does not switch between the two inside the film.
+        own = {str(item.get("self_vi", "")).strip().lower() for (who, _), item in pairs.items() if who == speaker}
+        own &= {"ta", "tôi"}
+        if len(own) == 1 and not any(str(item.get("self_vi", "")).strip().lower() not in ("ta", "tôi")
+                                     for (who, _), item in pairs.items() if who == speaker):
+            wanted = next(iter(own))
     if wanted not in ("ta", "tôi"):
         return []
     used = self_words(vi)
     if used and wanted not in used:
-        return [f"{speaker.strip()} calls themself '{wanted}' when speaking to {listener.strip()}, never "
-                f"'{next(iter(used))}'; keep that pair's xưng hô"]
+        to = f"when speaking to {listener}" if pair is not None else "everywhere in this film"
+        return [f"{speaker} calls themself '{wanted}' {to}, never '{next(iter(used))}'; keep that xưng hô"]
     return []
 
 

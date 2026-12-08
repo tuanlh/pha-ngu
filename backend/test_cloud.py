@@ -717,6 +717,11 @@ class TranslateLoopRegressionTests(unittest.TestCase):
         self.assertEqual(ct.address_notes("Chúng ta còn phải làm việc.", "羽山>张二苟", pairs), [])
         self.assertEqual(ct.address_notes("Làm việc thôi.", "羽山>张二苟", pairs), [])
         self.assertEqual(ct.address_notes("Ta còn phải làm việc.", "羽山>别人", pairs), [])
+        # Thinking aloud: a speaker whose every pair says 'tôi' keeps it; one with mixed pairs is left alone.
+        self.assertTrue(ct.address_notes("Ta còn phải làm việc.", "羽山>?", pairs))
+        self.assertEqual(ct.address_notes("Tôi còn phải làm việc.", "羽山>?", pairs), [])
+        mixed = {**pairs, ("羽山", "羽西"): {"self_vi": "ta", "other_vi": "nàng"}}
+        self.assertEqual(ct.address_notes("Ta còn phải làm việc.", "羽山>?", mixed), [])
         self.assertEqual(ct.self_words("Hắn ta đi rồi, người ta nói thế"), set())
 
 
