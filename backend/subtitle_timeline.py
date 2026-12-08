@@ -17,6 +17,9 @@ CN_NUM_RUN = re.compile(r"[零〇一二两三四五六七八九十百千]+")
 SOUND_EFFECT = re.compile(r"^[咳哈嘿嘻呜呵]{2,}$")
 FILLER_CHAR = frozenset("啊哦嗯呃额唉哎呀哇啦咯了")
 PUNCT_CHARS = set("，,、；;：:。！？!?")
+# A video's OCR cards count as its dialogue script once enough steady cards agree with the speech.
+TRACK_MIN_CARDS = 20
+TRACK_AGREEMENT = 0.75
 
 
 def compact(text):
@@ -42,6 +45,9 @@ def _cn_to_int(token):
             current = 0
         else:
             return token
+    # Spoken short form: a digit right after 百/千 counts the next place down (六百五 is 650, 六百零五 is 605).
+    if len(token) >= 2 and token[-1] in CN_DIGITS and CN_UNITS.get(token[-2], 0) >= 100:
+        current *= CN_UNITS[token[-2]] // 10
     return str(total + current)
 
 
@@ -330,6 +336,133 @@ def _duplicates(row, nearby):
     return match.ratio() >= 0.58 or (len(words) >= 4 and matched_size >= len(words) * 0.70)
 
 
+def _mostly_inside(line, start, end):
+    return min(end, line["end_ms"]) - max(start, line["start_ms"]) >= max(1, line["end_ms"] - line["start_ms"]) * 0.75
+
+
+def _same_words(heard, shown):
+    a, b = compact(heard), compact(shown)
+    return (3 <= len(a) <= len(b) + 1
+            and SequenceMatcher(None, _fuzzy_syllables(a), _fuzzy_syllables(b), autojunk=False).ratio() >= 0.8)
+
+
+def _resembles(heard, shown):
+    """True when at least half of the shorter text's sounds appear, in order, in the other."""
+    a, b = _fuzzy_syllables(compact(heard)), _fuzzy_syllables(compact(shown))
+    blocks = SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()
+    return bool(a and b) and 2 * sum(block.size for block in blocks) >= min(len(a), len(b))
+
+
+def _may_be_heard_as(line, card, start, end):
+    """Whether a heard line can be the card's own audio: it sounds alike, or is a mishearing of about the same
+    length that begins and ends with the card. Anything else spoken meanwhile is a different sentence."""
+    return _resembles(line["zh"], card) or (
+        abs(line["start_ms"] - start) <= 700 and abs(line["end_ms"] - end) <= 700
+        and abs(len(compact(line["zh"])) - len(compact(card))) <= 2)
+
+
+def _script_backing(text, start, end, lines, starts, others):
+    """How the speech stands behind a dialogue-track card: "heard" (its words, or a mishearing of them, are
+    there), "unheard" (nothing was recognized under it, so its audio must still hold speech) or None (other
+    speech runs under it, which the card would wrongly replace). `others` are the neighbouring cards' words."""
+    near = range(bisect_left(starts, start - 7400), bisect_right(starts, end + 4000))
+    if any(abs(lines[i]["start_ms"] - start) <= 4000 and _same_words(lines[i]["zh"], text) for i in near):
+        return "heard"
+    under = [lines[i] for i in near
+             if min(end, lines[i]["end_ms"]) - max(start, lines[i]["start_ms"])
+             >= 0.5 * max(1, min(end - start, lines[i]["end_ms"] - lines[i]["start_ms"]))]
+    own, foreign = [], []
+    for line in under:
+        if _may_be_heard_as(line, text, start, end):
+            own.append(line)
+        elif not any(_resembles(line["zh"], other) for other in others):   # not another card's sentence
+            foreign.append(line)
+    if foreign:
+        # One short mishearing that lies inside the card (火龙 for 葫芦); more than that is other speech.
+        line = foreign[0]
+        if (len(under) > 1 or not _mostly_inside(line, start, end)
+                or abs(len(compact(line["zh"])) - len(text)) > 2):
+            return None
+        return "heard"
+    return "heard" if own else "unheard"
+
+
+def _covered_by(line, cards):
+    """True when the cards on screen around a heard line already hold its words, split over several cards.
+
+    Single misheard characters are fine; two unmatched in a row may be words no card has, so the line stays."""
+    words = compact(line["zh"])
+    shown = "".join(compact(card["zh"]) for card in cards
+                    if min(line["end_ms"], card["end_ms"]) - max(line["start_ms"], card["start_ms"]) >= -300)
+    sounds = _fuzzy_syllables(words)
+    if len(words) < 4 or not shown or len(sounds) != len(words):
+        return False
+    found = set()
+    for block in SequenceMatcher(None, sounds, _fuzzy_syllables(shown), autojunk=False).get_matching_blocks():
+        found.update(range(block.a, block.a + block.size))
+    return len(found) >= len(words) * 0.7 and not any(
+        k not in found and k + 1 not in found for k in range(len(words) - 1))
+
+
+def _without_card_words(line, cards):
+    """A heard line that begins or ends with a card's whole sentence keeps only the words no card shows.
+
+    你这儿有没有什么书 next to the card 有没有什么书 leaves 你这儿 before it; the card's words are not said twice.
+    Returns the line unchanged, its shortened copy, or None when nothing but the card is left."""
+    for card in cards:
+        words = compact(line["zh"])
+        shown = _fuzzy_syllables(compact(card["zh"]))
+        sounds = _fuzzy_syllables(words)
+        size = len(shown)
+        # Only a line spoken while the card showed: the same words said again later are a new sentence.
+        shared = min(line["end_ms"], card["end_ms"]) - max(line["start_ms"], card["start_ms"])
+        if (size < 4 or len(sounds) != len(words) or len(words) <= size
+                or shared < (card["end_ms"] - card["start_ms"]) * 0.5):
+            continue
+        allowed = 1 if size >= 5 else 0
+        if sum(a != b for a, b in zip(sounds[-size:], shown)) <= allowed:
+            rest, start = words[:-size], line["start_ms"]
+            end = min(line["end_ms"], card["start_ms"]) if card["start_ms"] > start + 200 else line["end_ms"]
+        elif sum(a != b for a, b in zip(sounds[:size], shown)) <= allowed:
+            rest, start = words[size:], max(line["start_ms"], card["end_ms"])
+            end = max(line["end_ms"], start + 120 * len(words[size:]))
+        else:
+            continue
+        if len(rest) < 2:
+            return None
+        line = {**line, "zh": rest, "start_ms": start, "end_ms": end}
+    return line
+
+
+def _card_row(cue, start, end, asr_snippets, kind="ocr"):
+    row = {"start_ms": start, "end_ms": end, "zh": cue["text"], "subtitle_primary": kind,
+           "subtitle_asr": asr_snippets}
+    punctuated = transfer_punctuation(cue["text"], asr_snippets)
+    if punctuated != cue["text"]:
+        row["zh_punctuated"] = punctuated
+    return row
+
+
+def _is_dialogue_track(cues, lines):
+    """True when this video's steady OCR cards mostly say what is heard: they are the script of the film.
+
+    Then a card the recognizer misheard or missed is still a spoken line. On-screen text that is not
+    dialogue (signs, captions of its own) agrees with the speech only by chance and stays unverified."""
+    steady = [cue for cue in cues
+              if cue["samples"] >= 3 and cue["confidence"] >= 0.98 and len(compact(cue["text"])) >= 4]
+    if len(steady) < TRACK_MIN_CARDS:
+        return False
+    starts = [row["start_ms"] for row in lines]
+    agree = 0
+    for cue in steady:
+        near = [compact(lines[i]["zh"])
+                for i in range(bisect_left(starts, cue["start_ms"] - 9000), bisect_right(starts, cue["end_ms"] + 1500))
+                if lines[i]["end_ms"] > cue["start_ms"] - 1500]
+        text = compact(cue["text"])
+        agree += any(near_match(text, heard) for heard in near) or near_match(text, "".join(near))
+    return agree >= len(steady) * TRACK_AGREEMENT
+
+
 def fuse(lines, evidence, audio_ms, retry):
     """Prefer verified cues and preserve ASR in the gaps. Retry is an audio-only decoder."""
     kind = evidence.get("kind")
@@ -351,6 +484,10 @@ def fuse(lines, evidence, audio_ms, retry):
             and min(other["end_ms"], span_end) - max(other["start_ms"], span_start) >= 80
         ) >= asr_len - 2
 
+    dialogue_track = kind == "ocr" and _is_dialogue_track(cues, lines)
+    needs_speech = set()   # script cards nothing was recognized under: kept only if their audio holds speech
+    cue_starts = [cue["start_ms"] for cue in cues]
+
     for cue in cues:
         single_frame = kind == "ocr" and cue["samples"] == 1
         if kind == "ocr" and cue["confidence"] < 0.92:
@@ -358,6 +495,28 @@ def fuse(lines, evidence, audio_ms, retry):
         start, end = cue["start_ms"], min(audio_ms, cue["end_ms"])
         text = compact(cue["text"])
         if end - start < 250 or is_sound_effect(text):
+            continue
+        # On a dialogue track a clear card needs no matching words, only speech that is not something else.
+        # A card that is mostly digits (a counter, a stat panel 道行+30) or stays far longer than it takes to
+        # say (a sign, a watermark) is not taken on the track's word.
+        digits = sum(ch.isdigit() for ch in text)
+        backing = None
+        if (dialogue_track and (not digits or sum(not ch.isdigit() for ch in text) >= 3)
+                and end - start <= 2000 + 350 * len(text)
+                and cue["confidence"] >= (0.99 if single_frame else 0.98 if len(text) == 1 else 0.95)):
+            others = [words for other in cues[bisect_left(cue_starts, start - 4000):bisect_right(cue_starts, end + 4000)]
+                      if (words := compact(other["text"])) != text]
+            backing = _script_backing(text, start, end, lines, starts, others)
+        scripted = backing is not None
+        if len(text) == 1 and scripted and not single_frame:
+            heard_here = [i for i in range(bisect_left(starts, start - 1000), bisect_right(starts, end))
+                          if _mostly_inside(lines[i], start, end) and len(compact(lines[i]["zh"])) <= 2]
+            row = _card_row(cue, start, end, [lines[i]["zh"] for i in heard_here])
+            if backing == "heard":
+                proposals.append((row, set(heard_here)))
+            else:
+                needs_speech.add(id(row))
+                pending.append((row, set(heard_here)))
             continue
         if len(text) == 1:
             if kind != "ocr" or cue["samples"] < 2 or cue["confidence"] < 0.98:
@@ -374,27 +533,17 @@ def fuse(lines, evidence, audio_ms, retry):
         if len(text) == 1:
             if len(spoken) != 1 or _syllables(text) != _syllables(spoken):
                 continue
-            asr_snippets = [lines[i]["zh"] for i in overlapping]
-            row = {
-                "start_ms": start,
-                "end_ms": end,
-                "zh": cue["text"],
-                "subtitle_primary": kind,
-                "subtitle_asr": asr_snippets,
-            }
-            punctuated = transfer_punctuation(cue["text"], asr_snippets)
-            if punctuated != cue["text"]:
-                row["zh_punctuated"] = punctuated
-            proposals.append((row, set(overlapping)))
+            proposals.append((_card_row(cue, start, end, [lines[i]["zh"] for i in overlapping], kind),
+                              set(overlapping)))
             continue
         in_long_spoken = _part_of_long_asr(text, spoken)
         if kind == "ocr" and cue["samples"] < 3 and cue["confidence"] < 0.94 and not (single_frame and in_long_spoken):
             continue
-        if single_frame and (
+        weak_single = single_frame and (
             len(spoken) < 2
             or (not in_long_spoken and (len(text) > len(spoken) + 2
-                                        or (spoken not in text and not near_match(text, spoken))))
-        ):
+                                        or (spoken not in text and not near_match(text, spoken)))))
+        if weak_single and not scripted:
             continue
         # For lower-confidence (<0.94) OCR cues with a 1-char conflict, defer to downstream
         # phonetic gate unless corroborated. High-confidence (>=0.94) full-frame OCR wins
@@ -428,7 +577,11 @@ def fuse(lines, evidence, audio_ms, retry):
             and sum(a != b for a, b in zip(spoken.translate(single_digit_map), text.translate(single_digit_map))) <= 1
         )
         homophone_num_override = _homophone_numeral_asr_override(cue, kind, text, spoken)
-        if protected_conflict(text, spoken) and not single_char_ocr_override and not homophone_num_override and not split_covered:
+        # On a dialogue track, a number or negation heard in a different sentence does not speak against the card.
+        card_stands = scripted and ((cue["samples"] >= 3 and cue["confidence"] >= 0.98)
+                                    or not near_match(text, spoken))
+        if (protected_conflict(text, spoken) and not single_char_ocr_override and not homophone_num_override
+                and not split_covered and not card_stands):
             continue
         if any(len(compact(lines[i]["zh"])) >= len(text) + 4
                and normalize_numbers(text) in normalize_numbers(compact(lines[i]["zh"]))
@@ -463,17 +616,25 @@ def fuse(lines, evidence, audio_ms, retry):
         proposal = (row, safe)
         if corroborated or single_char_ocr_override or homophone_num_override:
             safe.update(overlapping)
-        if single_frame or corroborated or single_char_ocr_override or homophone_num_override or split_covered or near_match(text, spoken) or (
+        if scripted:
+            # What was heard while the card showed, and is no longer than it, is a mishearing of the card.
+            safe.update(i for i in overlapping if _mostly_inside(lines[i], start, end)
+                        and len(compact(lines[i]["zh"])) <= len(text) + 1)
+        if backing == "heard" or (single_frame and not weak_single) or corroborated or single_char_ocr_override or homophone_num_override or split_covered or near_match(text, spoken) or (
             aligned and any(len(compact(lines[i]["zh"])) >= (2 if len(text) == 2 else 3) for i in aligned)
         ):
             proposals.append(proposal)
         else:
+            if backing == "unheard":
+                needs_speech.add(id(row))
             pending.append(proposal)
 
     for (row, matched), decoded in zip(pending, retry([row for row, _ in pending]), strict=True):
         expected, heard = compact(row["zh"]), compact(decoded)
         min_heard = 2 if len(expected) == 2 else 3
-        if len(heard) >= min_heard and near_match(expected, heard) and not protected_conflict(expected, heard):
+        # A silent title card or system panel decodes to nothing; a script card only needs some speech.
+        if (id(row) in needs_speech and heard) or (
+                len(heard) >= min_heard and near_match(expected, heard) and not protected_conflict(expected, heard)):
             row["subtitle_retry"] = decoded
             if "zh_punctuated" not in row:
                 punctuated = transfer_punctuation(row["zh"], [decoded])
@@ -488,16 +649,38 @@ def fuse(lines, evidence, audio_ms, retry):
                     matched.add(i)
             proposals.append((row, matched))
 
+    # A heard line belongs to the card it overlaps most. A card may also match the same words said again a
+    # moment later (石像怎么会说话 / 石像不会说话, a shout repeated); that must not drop the second card.
+    proposals.sort(key=lambda proposal: proposal[0]["start_ms"])
+    owner = {}
+    for number, (row, indices) in enumerate(proposals):
+        for i in indices:
+            share = min(row["end_ms"], lines[i]["end_ms"]) - max(row["start_ms"], lines[i]["start_ms"])
+            if i not in owner or share > owner[i][0]:
+                owner[i] = (share, number)
     accepted = []
     consumed = set()
-    for row, indices in sorted(proposals, key=lambda proposal: proposal[0]["start_ms"]):
-        if (accepted and row["start_ms"] < accepted[-1]["end_ms"]) or consumed.intersection(indices):
+    consumer = {}
+    for number, (row, indices) in enumerate(proposals):
+        if accepted and row["start_ms"] < accepted[-1]["end_ms"]:
+            continue
+        taken = consumed.intersection(indices)
+        own = any(owner[i][1] == number and owner[i][0] > 0 for i in indices)
+        # Without speech of its own, a card that reads like the one holding its words is that card read twice.
+        if taken and not own and any(near_match(compact(row["zh"]), consumer[i]) or compact(row["zh"]) in consumer[i]
+                                     for i in taken):
             continue
         accepted.append(row)
+        for i in indices:
+            consumer.setdefault(i, compact(row["zh"]))
         consumed.update(indices)
     anchor_starts = [row["start_ms"] for row in accepted]
     if not anchor_starts:
         return lines
+    # Cards whose words were found among the lines they replace. The aligner can place a sentence seconds
+    # early or late; a heard line that repeats a card still without its words is that card's own audio.
+    voiced = {id(row) for row, indices in proposals
+              if any(near_match(compact(row["zh"]), compact(lines[i]["zh"])) for i in indices)}
     # Unmatched ASR stays available unless it is a short repeated word between verified cues.
     remainder = []
     for index, row in enumerate(lines):
@@ -515,6 +698,21 @@ def fuse(lines, evidence, audio_ms, retry):
             continue
         if _duplicates(row, accepted[max(0, pos - 4):pos + 5]):
             continue
+        if dialogue_track:
+            drifted = next((card for card in accepted[max(0, pos - 4):pos + 5]
+                            if id(card) not in voiced and abs(card["start_ms"] - row["start_ms"]) <= 4000
+                            and _same_words(row["zh"], card["zh"])), None)
+            if drifted is not None:
+                voiced.add(id(drifted))
+                continue
+            if _covered_by(row, accepted[max(0, pos - 4):pos + 5]):
+                continue
+            # Mostly under a card at least as long: the card's audio heard wrong (上当 for 上道).
+            if any(min(row["end_ms"], card["end_ms"]) - max(row["start_ms"], card["start_ms"]) >= row_dur * 0.5
+                   and len(compact(row["zh"])) <= len(compact(card["zh"])) + 1
+                   and _may_be_heard_as(row, card["zh"], card["start_ms"], card["end_ms"])
+                   for card in accepted[max(0, pos - 2):pos + 2]):
+                continue
         fragment = compact(row["zh"]).replace("哪儿", "哪")
         left = accepted[pos - 1] if pos > 0 else None
         right = accepted[pos] if pos < len(accepted) else None
@@ -566,6 +764,10 @@ def fuse(lines, evidence, audio_ms, retry):
                     and right["start_ms"] - left["end_ms"] <= 5600
                     and all(char in nearby for char in fragment)
                     and (fragment in nearby or prior["end_ms"] >= left["start_ms"] - 500)):
+                continue
+        if dialogue_track:
+            row = _without_card_words(row, accepted[max(0, pos - 2):pos + 3])
+            if row is None:
                 continue
         remainder.append(row)
 

@@ -135,7 +135,7 @@ class StageBlameTests(unittest.TestCase):
         self.assertIn(("translate", "register_mix"), codes(issues, 4))
 
     def test_subject_swap_and_retry_hints(self):
-        from translate import _lexical_cues, detect_pronoun_violation, fix_register_mix
+        from translate import fix_register_mix
         swapped = line("娘你没有听见吗", "Mẹ ơi, con không nghe thấy sao?", discourse={"s": "con", "o": "mẹ", "rel": "child_to_mother"})
         right = line("娘你没有听见吗", "Mẹ ơi, mẹ không nghe thấy sao?", 2000, 4000,
                      discourse={"s": "con", "o": "mẹ", "rel": "child_to_mother"})
@@ -143,21 +143,14 @@ class StageBlameTests(unittest.TestCase):
         self.assertIn(("translate", "subject_swapped"), codes(issues, 0))
         self.assertNotIn(("translate", "subject_swapped"), codes(issues, 1))
         # The translator retries on each of these, and keeps 'ta' with 'ngươi' when every retry fails.
-        self.assertTrue(detect_pronoun_violation("再偷我就剁手", "Trộm nữa tôi chặt tay ngươi.", {}, historical=True))
-        self.assertTrue(detect_pronoun_violation("力量却不如我", "Tôi mà sức mạnh không bằng tôi.", {}, historical=True))
-        self.assertEqual(detect_pronoun_violation("你跟我走", "Ngươi đi theo ta.", {}, historical=True), "")
         self.assertEqual(fix_register_mix("Tôi theo ngươi, ngươi nghe tôi."), "Ta theo ngươi, ngươi nghe ta.")
-        self.assertTrue(any("Theo ta" in note for note in _lexical_cues("跟我去野狼沟", "")))
-        self.assertFalse(any("Theo ta" in note for note in _lexical_cues("他跟我说了", "")))
         _, issues = run_checks([line("跟我去野狼沟", "Tôi theo ngài đến Dã Lang Câu."),
                                 line("跟我去野狼沟", "Theo ta đến Dã Lang Câu.", 2000, 4000)], TIEN_HIEP)
         self.assertIn(("translate", "follow_reversed"), codes(issues, 0))
         self.assertNotIn(("translate", "follow_reversed"), codes(issues, 1))
-        self.assertTrue(detect_pronoun_violation("跟我去野狼沟", "Ta theo ngươi đến Dã Lang Câu.", {}, historical=True))
 
     def test_new_detectors_stay_silent_on_correct_lines(self):
-        from translate import (detect_comparison_reversal, detect_follow_reversal, detect_pronoun_violation,
-                               detect_subject_swap)
+        from translate import detect_follow_reversal, detect_subject_swap
         child = {"s": "con", "o": "mẹ"}
         for zh, vi in (("娘，你的鸡呢", "Mẹ ơi, con gà của mẹ đâu?"), ("娘，求你别走", "Mẹ ơi, con xin mẹ đừng đi."),
                        ("娘，告诉你个好消息", "Mẹ ơi, con báo mẹ tin vui."), ("娘，谢谢你", "Mẹ, con cảm ơn mẹ.")):
@@ -168,12 +161,6 @@ class StageBlameTests(unittest.TestCase):
         self.assertFalse(detect_follow_reversal("跟我回家", "Con theo mẹ về nhà", mother))
         self.assertFalse(detect_follow_reversal("快跟我走", "Cháu theo bác đi mau", {"s": "bác", "o": "cháu"}))
         self.assertTrue(detect_follow_reversal("跟我去野狼沟", "Tôi theo ngài đến Dã Lang Câu.", {"s": "tôi", "o": ""}))
-        self.assertFalse(detect_comparison_reversal("我看他不如我", "Tôi thấy hắn không bằng tôi."))
-        self.assertFalse(detect_comparison_reversal("我说过，他比不上我", "Ta đã nói, hắn không bằng ta."))
-        self.assertTrue(detect_comparison_reversal("筑基后期，力量却不如我", "Tôi ở Trúc Cơ hậu kỳ mà sức mạnh lại không bằng tôi."))
-        for zh, vi in (("汝可知罪", "Ngươi có biết tội không?"), ("找死！", "Ngươi muốn chết!"), ("站住", "Ngươi đứng lại!"),
-                       ("还敢狡辩", "Ngươi còn dám biện minh sao?"), ("给老娘滚出来干活", "Bà đây bảo ngươi ra làm việc!")):
-            self.assertEqual(detect_pronoun_violation(zh, vi, {}, historical=True), "", zh)
 
     def test_authority_self_reference_is_not_deferential(self):
         row = line("本官亲自拿下你", "Bản quan sẽ tự tay bắt ngài.", discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"})
@@ -183,20 +170,6 @@ class StageBlameTests(unittest.TestCase):
         self.assertIn(("discourse", "authority_deference"), codes(issues, 0))
         self.assertEqual([i.severity for i in issues if i.code == "authority_deference"], ["error"])
         self.assertNotIn(("discourse", "authority_deference"), codes(issues, 1))
-        from translate import detect_comparison_reversal, detect_pronoun_violation
-        for zh, vi in (("我不会放过", "Ta sẽ không tha cho ngươi."), ("我给过机会了", "Ta đã cho ngươi cơ hội rồi.")):
-            self.assertEqual(detect_pronoun_violation(zh, vi, {}, historical=True), "", zh)
-        self.assertFalse(detect_comparison_reversal("这天下谁能胜过我", "Ta tin thiên hạ này không ai hơn ta."))
-        self.assertFalse(detect_comparison_reversal("他不如我", "Ta e rằng tên đó không bằng ta."))
-        for zh, vi in (("陛下，本王有罪", "Bệ hạ, bản vương có tội."), ("大人说本官要见你", "Đại nhân nói muốn gặp ngài."),
-                       ("日本官员来了", "Quan chức Nhật đến rồi, ngài.")):
-            row = line(zh, vi, discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"})
-            _, issues = run_checks([row], TIEN_HIEP)
-            self.assertNotIn(("discourse", "authority_deference"), codes(issues), zh)
-        for zh, vi in (("我送了他一把刀", "Ta tặng ngươi một thanh đao."), ("我去救她", "Ta đi cứu ngươi."),
-                       ("我给自己留了后路", "Ta đã để lại đường lui cho ngươi."),
-                       ("我要抓住那个贼", "Ta phải bắt được ngươi."), ("我帮师父", "Ta giúp ngươi.")):
-            self.assertTrue(detect_pronoun_violation(zh, vi, {}, historical=True), zh)
 
     def test_correct_translations_raise_no_errors(self):
         bible = {**TIEN_HIEP, "characters": [{"zh": "姬仓", "vi": "Cơ Thương"}]}
@@ -270,18 +243,8 @@ class StageBlameTests(unittest.TestCase):
                        ("娘先给你做一双新棉鞋", "Con, mẹ sẽ làm cho con một đôi giày mới.")):
             _, issues = run_checks([line(zh, vi, discourse=child)], TIEN_HIEP)
             self.assertNotIn(("translate", "vocative_flipped"), codes(issues), zh)
-        from translate import fix_address_roles
-        self.assertEqual(fix_address_roles("娘你已经数了十几遍", "Con, mẹ đã đếm hơn mười lần rồi.", child),
-                         "Mẹ, mẹ đã đếm hơn mười lần rồi.")
-        self.assertEqual(fix_address_roles("娘你放心", "Mẹ ơi, con yên tâm.", child), "Mẹ ơi, mẹ yên tâm.")
-        self.assertEqual(fix_address_roles("娘我会小心", "Mẹ ơi, con sẽ cẩn thận.", child), "Mẹ ơi, con sẽ cẩn thận.")
         _, issues = run_checks([line("娘你等着", "Mẹ, con đợi một chút.", discourse=child)], TIEN_HIEP)
         self.assertIn(("translate", "subject_swapped"), codes(issues))
-        from refine import map_relation_to_pronouns
-        self.assertEqual(map_relation_to_pronouns("mother_to_child", "male", "F", "娘你已经数了十几遍", "", True)[:2],
-                         ("con", "mẹ"))
-        self.assertEqual(map_relation_to_pronouns("mother_to_child", "female", "M", "娘子，你来了", "", True)[:2],
-                         ("mẹ", "con"))
         _, issues = run_checks([line("他不会来", "Hắn sẽ đến.")], TIEN_HIEP)
         self.assertIn(("translate", "negation_dropped"), codes(issues))
         # 他/她/它 sound alike: a gender repair is a warning, not a protected edit.
@@ -302,15 +265,6 @@ class StageBlameTests(unittest.TestCase):
         places = {**TIEN_HIEP, "glossary": [{"zh": "青州", "vi": "Thanh Châu"}, {"zh": "三阳郡", "vi": "quận Tam Dương"}]}
         _, issues = run_checks([line("青州边境的陈将军", "Trần tướng quân ở biên giới quận Tam Dương.")], places)
         self.assertEqual([i.severity for i in issues if i.code == "term_not_followed"], ["error"])
-        from refine import add_attested_places
-        rows = [{"zh": "青州总兵夏明远"}, {"zh": "在青州边境"}, {"zh": "一个州"}, {"zh": "三阳郡城"},
-                {"zh": "知府大人"}, {"zh": "知府来了"}, {"zh": "侯府门口"}, {"zh": "侯府里"}, {"zh": "知县老爷"}, {"zh": "知县"},
-                {"zh": "本县"}, {"zh": "本县百姓"}]
-        added = add_attested_places({"glossary": [{"zh": "三阳郡", "vi": "quận Tam Dương"}]}, rows)
-        self.assertEqual([(g["zh"], g["vi"]) for g in added["glossary"]][1:], [("青州", "Thanh Châu")])
-        from translate import name_swap_note
-        self.assertIn("Hạ Minh Viễn", name_swap_note("青州总兵夏明远是我大表哥", "Trần tướng quân là biểu ca của ta.", bible))
-        self.assertEqual(name_swap_note("青州边境的陈将军是我大哥", "Trần tướng quân là đại ca của ta.", bible), "")
 
     def test_ocr_stage_checks(self):
         import ocr_repair

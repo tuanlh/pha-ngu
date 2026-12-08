@@ -483,3 +483,53 @@ Quét liên tục đoạn 11:40–13:40 Cóc Vàng, 240 khung ở 2 fps với de
 - `python -m unittest discover -s backend`: 118/118. `cargo test`: 9/9.
 - Kiểm chứng độc lập lần 1: FAIL (phụ đề chỉ có số làm dừng bước dịch; phụ đề mất khi hai bản đọc hòa phiếu; chức danh kéo theo tên người; bộ lọc kiểu chữ loại phụ đề màu hai dòng). Đã sửa và thêm test.
 - Kiểm chứng độc lập lần 2: **PASS**. Còn vài lỗi nhẹ chưa sửa: tên hai chữ vẫn được khớp theo âm không thanh (`几个` gợi `姬哥` trong prompt, chưa thấy lọt vào bản dịch); phụ đề khác màu có thể bị loại nếu cùng hàng có biển hiệu; bộ dò từ ngoại lai báo nhầm `taxi/sofa/robot` và bỏ sót từ tiếng Anh viết hoa đầu câu tiếng Việt.
+
+## T065: dịch bằng LLM cloud (2026-12-08)
+
+- **Cấu hình**: `deepseek-v4.1-flash` qua proxy OpenAI-compatible, định dạng tự nhận diện `openai` (Anthropic trả 403 trên proxy này), 3 request đồng thời. Key nằm ở `work/pha-ngu.sqlite3` (`settings.cloud_api`), không có trong Git, dòng lệnh hay log (test `test_bad_key_is_not_leaked`).
+- **Chạy thật** (`work/qa-cloud-app/<đoạn>`, cùng ASR đã có; dịch + mô tả bằng `worker.py`):
+
+| Đoạn | Câu | Lô | Request | Dịch | Token vào / ra / cache |
+|---|---|---|---|---|---|
+| Linh Hồ P2T1 phút 15–20 | 156 | 4 | 10 | 21 s | 27.110 / 3.596 / 5.888 |
+| Lưu Dân phút 10–15 | 155 | 4 | 6 | 17 s | 14.838 / 5.340 / 0 |
+| Cóc Vàng phút 10–15 | 74 | 3 | 4 | 25 s | 6.943 / 2.403 / 0 |
+| Vạn Yêu phút 10–15 | 60 | 3 | 5 | 10 s | 9.676 / 1.425 / 2.048 |
+
+  Ba đoạn sau chạy song song, cùng chia 3 slot request toàn máy. Mô tả video chạy được trên cả 4 đoạn (Linh Hồ mất 34 s; trước khi thêm thử lại JSON có một lần lỗi).
+- **Tự đọc toàn bộ bản dịch 4 đoạn**: nghĩa, tên và thuật ngữ đúng ở phần lớn câu; ước lượng 2–4 % câu lỗi vừa, gần mức benchmark. Đã sửa tổng quát trong lúc đọc: tên ghép bằng app (`蛛儿 → Chu Nhi`, `陈将军 → Trần tướng quân`), thuật ngữ chung không viết hoa (`蛛丝`, `京城 → kinh thành`), cụm có `的` không bị ghép như tên (`镇魔司的大人`), thể loại lấy từ Film Bible thay vì bộ dò trên đoạn ngắn, nhãn người nói>người nghe giữ xưng hô giữa các lô, câu lặp ý giữa hai dòng liền nhau được gửi dịch lại cả hai (`这几天是我一千多年里 / 过得最开心的日子` hết lặp sau `cloud-dialogue-v2`).
+- **Còn lại**: câu tách dòng đôi khi gượng (`Đã gặp, là người dịu dàng nhất`); vài từ chọn chưa hay (`lối sống` thay `đường sống`, `tuyết câu` cho `雪沟`); Lưu Dân được xếp `co-trang` thay vì `xuyen-khong`; một lần `蛛儿` xưng `ta` với `二狗` khác bảng xưng hô. Chưa chạy đoạn 30 phút hay phim đủ, chưa đo hồi quy OCR (không đổi).
+- **Kiểm thử**: `python -m unittest discover -s backend` 132/132; `cargo test` 11/11; `cargo clippy --all-targets` sạch.
+
+## T066: sửa lỗi dịch cloud (2026-12-08)
+
+Dịch trên `asr.json` dựng trước các sửa OCR của T064 (xem T067). Người đọc soát là Claude Sonnet; kết quả thô ở `work/qa-cloud-30` (ngoài Git).
+
+- **Đường dịch local** (llama.cpp) đã xóa theo yêu cầu.
+- **Nguyên nhân của 236 lỗi trên 4.357 câu**: không phải do ngữ cảnh ngắn. Model dịch sát chữ, quy tắc xưng hô, chữ nguồn OCR/ASR sai, đoán sai người nói, câu tách hai dòng, Film Bible thiếu mục, một lỗi bộ đọc câu trả lời. Sau khi sửa (tắt suy nghĩ): 181 lỗi, lỗi nặng 44 → 24.
+- **Cỡ lô** (Lưu Dân, đọc mù): 40 dòng 11,2 %, 60 8,0 %, 80 8,0 %, 120 10,4 %, 160 11,2 %. Chọn 80.
+- **Mức suy nghĩ** (Lưu Dân phút 12–22, 325 câu, đọc mù): tắt 11,4 %, `low` 4,5 %, `medium` 4,1 %, `high` 3,2 %; token ra 16k / 37k / 52k / 62k. Tuan chọn `low`.
+- **Thời gian dịch một đoạn 30 phút**: bản local cũ 5–9,5 phút; cloud tắt suy nghĩ 1,5–3 phút; mức `high` 7–16 phút. Chưa đo cả đoạn ở mức `low`.
+- **Lỗi vận hành đã sửa kèm test**: ký hiệu `↪` lọt vào bản dịch, lô lớn chép lại prompt, lượt gắn nhãn thay bản tốt bằng tiếng Trung, proxy trả HTTP 400 `openai_error` làm chết job, suy nghĩ chiếm hết ngân sách câu trả lời.
+
+## T067: transcript tiếng Trung chuẩn (2026-12-08)
+
+Đối chiếu bằng `qa/transcript_check.py` với chữ đọc từ khung hình (`work/qa-ocr-claude/truth`, 4.473 chỗ, 31.323 ký tự), sáu đoạn 30 phút, OCR của T064 (`work/qa-ocr-fix`), ASR chạy lại trên GPU (`work/qa-gold`).
+
+| Bản | Chỗ lệch | Ký tự lệch |
+|---|---|---|
+| Transcript dùng cho T066 (OCR cũ) | 222 | 1,871 % |
+| OCR mới, mã ghép cũ | 206 | 1,781 % |
+| Sửa câu nói lặp | 175 | 1,344 % |
+| Mã cuối của app | 38 | 0,284 % |
+| `qa/gold` (sau sửa tay) | 18 | 0,195 % |
+
+- **Nguyên nhân chính**: (1) thẻ đầu chiếm cả hai lần nói nên câu lặp bị rơi; (2) phụ đề rõ bị bỏ khi ASR nghe sai hoặc không nghe thấy, dù 93–99 % thẻ rõ của cả sáu đoạn khớp lời; (3) `六百五` bị hiểu là 605; (4) thẻ chỉ có số bị lọc vì không có chữ Hán; (5) câu ASR lệch mốc hoặc dài hơn thẻ bị giữ lại thành câu trùng.
+- **Độ chính xác của thẻ thêm vào**: 0 dòng lấy từ phụ đề mà không có chữ tương ứng trên hình. Thử thêm thẻ một chữ chỉ có một khung cho 5 dòng rác nên không áp dụng.
+- **18 chỗ lệch còn lại của `qa/gold` là cố ý**: tiếng ho, cười, la, hò; bộ đếm `1238` và `2`, bảng chỉ số `道行+30` và bảng hệ thống không phải lời thoại.
+- **Sửa tay** (`qa/gold/corrections.json`): chữ gần hình OCR đọc sai (`埋/理`, `己/已`, `白/自`, `粱/梁`, `茧/整`), chữ rớt ở dòng hai, chữ bị che hoặc phụ đề gốc thiếu (`横行`, `加起来`), thán từ chỉ hiện một khung.
+- **Giới hạn**: 44 dòng trên 4.483 chỉ có từ ASR (không có phụ đề), chưa nghe lại bằng tai. Quy tắc mới chỉ đo trên sáu phim có phụ đề cứng. Một biển hiệu đứng trong giới hạn thời gian của thẻ (2 giây + 0,35 giây mỗi chữ) trùm đúng một câu ngắn, dài tương đương, không có thẻ nào khác nhận câu đó thì vẫn có thể bị lấy thay câu thoại; thẻ không có chữ nào được nhận ra bên dưới vẫn được giữ khi giải mã riêng đoạn đó ra bất kỳ âm nào, kể cả `嗯`.
+- **Kiểm chứng độc lập lần 1: FAIL**: khi video được coi là có kịch bản phụ đề, thẻ tiêu đề im lặng, biển hiệu và bảng hệ thống lọt vào transcript, biển đứng lâu thay mất lời thoại; câu không có phụ đề cạnh một thẻ bị bỏ hoặc cắt; prompt dịch có ví dụ lấy từ phim thử; client bỏ qua `HTTPS_PROXY`; kiểm tên tệp vẫn suy nghĩ. Đã sửa và thêm test (`BIBLE_VERSION` v4, `PROMPT_VERSION` v7; chưa đo lại bản dịch với v7, việc đó thuộc vòng dịch trên cloud).
+- **Kiểm chứng độc lập lần 2: PASS**; hai giới hạn nêu trên chỉ tái hiện bằng dữ liệu giả, chưa sửa.
+- **Còn lại ngoài phạm vi**: `qa/meaning_judge.py` và các công cụ `qa/meaning_*`, `qa/asr_bench.py` của phiên khác vẫn gọi đường llama.cpp đã xóa nên không chạy được.
+- **Kiểm thử**: `python -m unittest discover -s backend` 148/148, `cargo test` 11/11, `cargo clippy` sạch. Chạy thử `qa/translate_gold.py` trên 20 câu với API thật: đủ 20 câu.

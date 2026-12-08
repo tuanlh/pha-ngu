@@ -151,7 +151,10 @@ impl Runtime {
             Stage::Translate => {
                 let output = dir.join("translation.json");
                 let mut cmd = self.model("translate", &base.join("asr.json"), &output);
-                cmd.env("DUB_TRANSLATION_PROFILE", job.translation_profile.env_value());
+                cmd.env(
+                    "DUB_TRANSLATION_PROFILE",
+                    job.translation_profile.env_value(),
+                );
                 // Always pass the file name so episodes of one series share names, even when the
                 // title is not used as a translation hint.
                 if let Some(stem) = job.source.file_stem() {

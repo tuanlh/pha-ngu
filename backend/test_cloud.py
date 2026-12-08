@@ -1,0 +1,658 @@
+"""Cloud client and cloud translation tests (fake servers and fake clients, no network).
+
+Run with python -m unittest discover -s backend."""
+
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+BACKEND_DIR = str(Path(__file__).resolve().parent)
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
+
+import cloud  # noqa: E402
+import cloud_translate as ct  # noqa: E402
+from common import read_json, write_json  # noqa: E402
+from profiles import load_profile  # noqa: E402
+
+KEY = "sk-test-secret"
+
+
+class FakeApi(BaseHTTPRequestHandler):
+    """Speaks one format; records requests; can fail the first N chat calls with a status."""
+    server_version = "fake"
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, status, body):
+        data = json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self.server.requests.append(("GET", self.path, dict(self.headers), None))
+        if self.path.endswith("/v1/models"):
+            return self._send(200, {"data": [{"id": "model-b"}, {"id": "model-a"}]})
+        self._send(404, {"error": "no"})
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.requests.append(("POST", self.path, dict(self.headers), body))
+        kind = self.server.kind
+        if self.path.endswith("/v1/chat/completions") and kind == "openai":
+            if self.headers.get("Authorization") != "Bearer " + KEY:
+                return self._send(401, {"error": "bad key"})
+            if self.server.fail_first > 0:
+                self.server.fail_first -= 1
+                return self._send(429, {"error": "slow down"})
+            if self.server.error_400:
+                return self._send(400, {"error": {"message": self.server.error_400}})
+            if "reasoning_effort" in body and self.server.reject_reasoning:
+                return self._send(400, {"error": "unknown field reasoning_effort"})
+            return self._send(200, {"choices": [{"message": {"content": "Xin chào"}, "finish_reason": "stop"}],
+                                    "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+        if self.path.endswith("/v1/messages") and kind == "anthropic":
+            if self.headers.get("x-api-key") != KEY or not self.headers.get("anthropic-version"):
+                return self._send(401, {"error": "bad key"})
+            return self._send(200, {"content": [{"type": "text", "text": "Xin chào"}], "stop_reason": "end_turn",
+                                    "usage": {"input_tokens": 5, "output_tokens": 2}})
+        self._send(404, {"error": "not found"})
+
+
+class FakeServer:
+    def __init__(self, kind, fail_first=0, reject_reasoning=False):
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), FakeApi)
+        self.server.kind = kind
+        self.server.fail_first = fail_first
+        self.server.reject_reasoning = reject_reasoning
+        self.server.error_400 = ""
+        self.server.requests = []
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @property
+    def url(self):
+        return f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def config(url, fmt="auto", **extra):
+    return {"format": fmt, "base_url": url, "api_key": KEY, "model": "model-a", "max_concurrent": 3, **extra}
+
+
+class CloudClientTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.env = patch.dict(os.environ, {"DUB_CLOUD_LOCK_DIR": self.temp.name,
+                                           "DUB_SETTINGS_DB": str(Path(self.temp.name) / "none.sqlite3")})
+        self.env.start()
+        for name in ("DUB_CLOUD_BASE_URL", "DUB_CLOUD_API_KEY", "DUB_CLOUD_MODEL", "DUB_CLOUD_FORMAT",
+                     "DUB_CLOUD_MAX_CONCURRENT", "DUB_CLOUD_REASONING"):
+            os.environ.pop(name, None)
+
+    def tearDown(self):
+        self.env.stop()
+        self.temp.cleanup()
+
+    def test_settings_come_from_the_app_database_and_env_overrides(self):
+        db = Path(self.temp.name) / "pha-ngu.sqlite3"
+        conn = sqlite3.connect(db)
+        conn.execute("CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        conn.execute("INSERT INTO settings VALUES ('cloud_api', ?)", (json.dumps(config("https://x/v1/", "openai")),))
+        conn.commit()
+        conn.close()
+        loaded = cloud.load_config(db)
+        self.assertEqual((loaded["base_url"], loaded["format"], loaded["model"]), ("https://x/v1", "openai", "model-a"))
+        with patch.dict(os.environ, {"DUB_CLOUD_MODEL": "other", "DUB_CLOUD_FORMAT": "auto"}):
+            self.assertEqual(cloud.load_config(db)["model"], "other")
+            self.assertEqual(cloud.load_config(db)["format"], "auto")
+        # Nothing saved: blank settings and a clear Vietnamese error when a client is needed.
+        self.assertEqual(cloud.load_config(Path(self.temp.name) / "missing.sqlite3")["api_key"], "")
+        with self.assertRaises(cloud.CloudError):
+            cloud.Client()
+
+    def test_endpoint_does_not_double_the_version(self):
+        self.assertEqual(cloud.endpoint("https://a.com/v1", "/v1/models"), "https://a.com/v1/models")
+        self.assertEqual(cloud.endpoint("https://a.com/", "/v1/messages"), "https://a.com/v1/messages")
+
+    def test_detects_openai_and_retries_transient_errors(self):
+        with FakeServer("openai", fail_first=1) as server:
+            client = cloud.Client(config(server.url))
+            with patch("cloud.time.sleep"):
+                text, truncated = client.chat("sys", "user", max_tokens=10)
+            self.assertEqual((text, truncated, client.format), ("Xin chào", False, "openai"))
+            post = [r for r in server.server.requests if r[0] == "POST"][-1]
+            self.assertEqual(post[3]["messages"][0], {"role": "system", "content": "sys"})
+            self.assertEqual(post[3]["reasoning_effort"], "low")  # translation thinks by default
+            self.assertGreaterEqual(client.usage["retries"], 1)
+
+    def test_detects_anthropic_messages_format(self):
+        with FakeServer("anthropic") as server:
+            client = cloud.Client(config(server.url))
+            self.assertEqual(client.detect_format(), "anthropic")
+            text, _ = client.chat("sys", "user", max_tokens=10)
+            self.assertEqual(text, "Xin chào")
+            post = [r for r in server.server.requests if r[0] == "POST" and r[1].endswith("/v1/messages")][-1]
+            self.assertEqual(post[3]["system"], "sys")
+            self.assertEqual(post[3]["messages"], [{"role": "user", "content": "user"}])
+            self.assertEqual(post[3]["max_tokens"], 10 + cloud.THINKING_BUDGET["low"])
+            self.assertNotIn("reasoning_effort", post[3])
+
+    def test_thinking_is_on_by_default_and_can_be_turned_off(self):
+        self.assertEqual(cloud.reasoning_effort(), "low")
+        with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_REASONING": "none"}):
+            cloud.Client(config(server.url, "openai")).chat("s", "u", max_tokens=100)
+            body = server.server.requests[-1][3]
+            self.assertEqual((body["reasoning_effort"], body["max_tokens"]), ("none", 100))
+
+    def test_thinking_effort_is_configurable_and_never_used_by_probes(self):
+        with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_REASONING": "medium"}):
+            client = cloud.Client(config(server.url))
+            client.chat("s", "u", max_tokens=100)
+            probe, call = [r[3] for r in server.server.requests if r[0] == "POST"]
+            self.assertEqual((probe["reasoning_effort"], probe["max_tokens"]), ("none", 16))
+            self.assertEqual(call["reasoning_effort"], "medium")
+            self.assertEqual(call["max_tokens"], 100 + cloud.THINKING_BUDGET["medium"])  # room to think and answer
+            client.chat("s", "u", max_tokens=100, reasoning="none")
+            self.assertEqual(server.server.requests[-1][3]["reasoning_effort"], "none")
+        with FakeServer("anthropic") as server, patch.dict(os.environ, {"DUB_CLOUD_REASONING": "low"}):
+            client = cloud.Client(config(server.url, "anthropic"))
+            client.chat("s", "u", max_tokens=100)
+            body = server.server.requests[-1][3]
+            self.assertEqual(body["thinking"], {"type": "enabled", "budget_tokens": cloud.THINKING_BUDGET["low"]})
+            self.assertEqual(body["max_tokens"], 100 + cloud.THINKING_BUDGET["low"])
+            self.assertNotIn("temperature", body)
+        with patch.dict(os.environ, {"DUB_CLOUD_REASONING": "max"}), self.assertRaises(cloud.CloudError):
+            cloud.reasoning_effort()
+
+    def test_drops_an_unsupported_reasoning_field(self):
+        with FakeServer("openai", reject_reasoning=True) as server:
+            client = cloud.Client(config(server.url, "openai"))
+            self.assertEqual(client.chat("s", "u")[0], "Xin chào")
+            self.assertFalse(client.reasoning_param)
+
+    def test_an_upstream_400_is_retried_and_a_real_400_is_not(self):
+        for message, posts in (("openai_error", 3), ("bad request: max_tokens", 1)):
+            with FakeServer("openai") as server, patch("cloud.time.sleep"):
+                server.server.error_400 = message
+                client = cloud.Client(config(server.url, "openai"))
+                with self.assertRaises(cloud.CloudError):
+                    client.chat("s", "u")
+                self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), posts, message)
+
+    def test_bad_key_fails_fast_without_leaking_it(self):
+        with FakeServer("openai") as server:
+            client = cloud.Client({**config(server.url, "openai"), "api_key": "sk-wrong"})
+            with self.assertRaises(cloud.CloudError) as raised:
+                client.chat("s", "u")
+            self.assertIn("API key", str(raised.exception))
+            self.assertNotIn("sk-wrong", str(raised.exception))
+            client = cloud.Client({**config(server.url), "api_key": "sk-wrong"})
+            with self.assertRaises(cloud.CloudError):
+                client.detect_format()
+
+    def test_check_reports_format_and_models(self):
+        with FakeServer("anthropic") as server, TemporaryDirectory() as folder:
+            out = Path(folder) / "check.json"
+            env = {"DUB_CLOUD_BASE_URL": server.url, "DUB_CLOUD_API_KEY": KEY, "DUB_CLOUD_MODEL": "model-a",
+                   "DUB_CLOUD_FORMAT": "auto"}
+            with patch.dict(os.environ, env):
+                cloud.check(out)
+            report = read_json(out)
+            self.assertTrue(report["ok"])
+            self.assertEqual(report["format"], "anthropic")
+            self.assertEqual(report["models"], ["model-a", "model-b"])
+
+    def test_check_with_known_format_sends_one_probe(self):
+        with FakeServer("openai") as server, TemporaryDirectory() as folder:
+            out = Path(folder) / "check.json"
+            env = {"DUB_CLOUD_BASE_URL": server.url, "DUB_CLOUD_API_KEY": KEY, "DUB_CLOUD_MODEL": "model-a",
+                   "DUB_CLOUD_FORMAT": "openai"}
+            with patch.dict(os.environ, env):
+                cloud.check(out)
+            report = read_json(out)
+            self.assertTrue(report["ok"])
+            self.assertEqual(report["format"], "openai")
+            posts = [r for r in server.server.requests if r[0] == "POST"]
+            self.assertEqual(len(posts), 1)
+
+    def test_translate_runs_on_the_cloud_only(self):
+        import translate
+        with patch.object(ct, "run", return_value="cloud") as cloud_run:
+            with patch.dict(os.environ, {"DUB_TRANSLATE_BACKEND": ""}):
+                os.environ.pop("DUB_TRANSLATE_BACKEND")
+                self.assertEqual(translate.run(Path("in.json"), Path("out.json")), "cloud")
+            with patch.dict(os.environ, {"DUB_TRANSLATE_BACKEND": "cloud"}):
+                self.assertEqual(translate.run(Path("in.json"), Path("out.json")), "cloud")
+            self.assertEqual(cloud_run.call_count, 2)
+            with patch.dict(os.environ, {"DUB_TRANSLATE_BACKEND": "local"}):
+                with self.assertRaisesRegex(RuntimeError, "cục bộ"):
+                    translate.run(Path("in.json"), Path("out.json"))
+            self.assertEqual(cloud_run.call_count, 2)
+
+    def test_slot_lock_caps_requests_across_processes(self):
+        # Another process holds the only slot for a moment: this process waits for it.
+        holder = subprocess.Popen([sys.executable, "-c", (
+            "import sys, time; sys.path.insert(0, sys.argv[1]); import cloud\n"
+            "with cloud.SlotLock(1, sys.argv[2]).hold():\n"
+            "    print('held', flush=True); time.sleep(1.5)\n"), BACKEND_DIR, self.temp.name],
+            stdout=subprocess.PIPE, text=True)
+        self.assertEqual(holder.stdout.readline().strip(), "held")
+        started = time.monotonic()
+        with cloud.SlotLock(1, self.temp.name).hold():
+            waited = time.monotonic() - started
+        holder.wait(timeout=10)
+        self.assertGreater(waited, 0.5)
+
+
+def line(start, zh, gender="male", end=None, asr=None):
+    row = {"start_ms": start, "end_ms": end or start + 1500, "zh": zh, "gender": gender}
+    if asr:
+        row["subtitle_asr"] = [asr]
+    return row
+
+
+class FakeCloud:
+    """Answers bible and batch prompts from simple rules, records every prompt."""
+    model = "fake-model"
+    max_concurrent = 3
+
+    def __init__(self, bible, translate, drop_once=(), review=None, labels=True):
+        self.config = {"format": "openai"}
+        self.review = review or (lambda user: "OK")
+        self.labels = labels
+        self.usage = {"requests": 0}
+        self.bible = bible
+        self.translate = translate
+        self.drop_once = set(drop_once)
+        self.prompts = []
+        self.lock = threading.Lock()
+
+    def chat(self, system, user, **kwargs):
+        with self.lock:
+            self.prompts.append((system, user))
+            self.usage["requests"] += 1
+        if "film bible" in user.lower():
+            return json.dumps(self.bible, ensure_ascii=False), False
+        if "Lines to review" in user:
+            return self.review(user), False
+        block = user.split("Translate these lines", 1)[1]
+        out = []
+        for number in [int(n) for n in __import__("re").findall(r"^(\d+)\|", block, __import__("re").M)]:
+            with self.lock:
+                if number in self.drop_once:
+                    self.drop_once.discard(number)
+                    continue
+            out.append(f"{number}|甲>乙|{self.translate(number)}" if self.labels else f"{number}|{self.translate(number)}")
+        return "\n".join(out), False
+
+
+class CloudTranslateTests(unittest.TestCase):
+    def test_batches_cut_at_scene_gaps_and_streams_stay_contiguous(self):
+        lines = [line(i * 2000, "你好") for i in range(60)] + [line(140_000 + i * 2000, "你好") for i in range(140)]
+        batches = ct.plan_batches(lines)
+        self.assertEqual(batches[0], (0, 60))  # the 20 s silence after line 60 ends the first scene
+        self.assertTrue(all(end - start <= ct.BATCH_MAX for start, end in batches))
+        self.assertEqual([b for b in batches], sorted(batches))
+        self.assertEqual(batches[-1][1], 200)
+        streams = ct.plan_streams(batches, 3)
+        self.assertLessEqual(len(streams), 3)
+        self.assertEqual([b for s in streams for b in s], batches)
+
+    def test_parse_batch_reads_speaker_and_plain_formats(self):
+        speakers = {}
+        found = ct.parse_batch("3|蛛儿>二狗|Em tin chàng.\n4|Được thôi\n9|ngoài lô\n3|lặp lại", [2, 3], speakers)
+        self.assertEqual(found, {2: "Em tin chàng.", 3: "Được thôi"})
+        self.assertEqual(speakers, {2: "蛛儿>二狗"})
+
+    def test_line_checks_flag_general_problems(self):
+        bible = {}
+        self.assertTrue(any("Chinese" in p for p in ct.line_problems(line(0, "我不是他"), "Ta không phải 他", bible)))
+        self.assertTrue(any("negation" in p for p in ct.line_problems(line(0, "我不是坏人。"), "Ta là người xấu.", bible)))
+        self.assertTrue(any("Pinyin" in p for p in ct.line_problems(line(0, "张小满来了"), "Zhang Xiaoman tới rồi", bible)))
+        self.assertTrue(any("too long" in p for p in ct.line_problems(
+            line(0, "走", end=500), "Chúng ta phải đi ngay bây giờ trước khi trời tối và mọi người đều biết", bible)))
+        self.assertEqual(ct.line_problems(line(0, "我不是坏人。"), "Ta không phải người xấu.", bible), [])
+        # A sentence copied into the next line although the two Chinese lines share no word.
+        self.assertTrue(ct.repeated_words(line(0, "这几天是我一千多年里"), "trong hơn một ngàn năm của ta",
+                                          line(1, "过得最开心的日子"), "vui nhất trong hơn ngàn năm của ta"))
+        self.assertEqual(ct.repeated_words(line(0, "我不怕她"), "ta không sợ nàng ấy",
+                                           line(1, "我不怕她们"), "ta không sợ nàng ấy đâu"), "")
+
+    def test_bible_fixes_only_near_homophones_and_names_come_from_the_app(self):
+        lines = [line(0, "珠儿你别走"), line(2000, "我是你的珠宝")]
+        fixed = ct.apply_fixes(lines, [{"wrong": "珠儿", "right": "蛛儿"}, {"wrong": "珠宝", "right": "马车"}])
+        self.assertEqual(fixed[0]["zh_corrected"], "蛛儿你别走")
+        self.assertNotIn("zh_corrected", fixed[1])
+        profile = load_profile("tien-hiep")
+        bible = {"summary": "", "relationships": [], "homophone_fixes": [],
+                 "characters": [{"zh": "蛛儿", "vi": "Châu Nhi", "gender": "female"},
+                                {"zh": "大姐", "vi": "Đại tỷ", "gender": "female"}],
+                 "glossary": [{"zh": "京城", "vi": "Kinh Thành"}, {"zh": "蛛丝", "vi": "tơ nhện"}]}
+        text = [line(0, "蛛儿大姐京城蛛丝")]
+        final = ct.finalize(bible, text, profile, {})
+        names = {c["zh"]: c["vi"] for c in final["characters"]}
+        terms = {g["zh"]: g["vi"] for g in final["glossary"]}
+        self.assertEqual(names["蛛儿"], "Chu Nhi")  # the app's Hán-Việt, not the cloud's misreading
+        self.assertNotIn("大姐", names)  # a generic kinship word is not a character
+        # Where the app has no name of its own, the cloud's spelling stays.
+        kept = ct.restore_cloud_names({"characters": [{"zh": "阿Q", "vi": "", "vi_cloud": "A Q"}], "glossary": []})
+        self.assertEqual(kept["characters"][0]["vi"], "A Q")
+        self.assertEqual(terms["京城"], "kinh thành")  # the genre profile's word
+        self.assertEqual(terms["蛛丝"], "tơ nhện")
+        self.assertEqual(ct._glossary_item({"zh": "蛛丝", "vi": "Tơ Nhện", "proper": False})["vi"], "tơ nhện")
+        self.assertEqual(ct._glossary_item({"zh": "陈某", "vi": "mỗ họ Trần", "proper": False})["vi"], "mỗ họ Trần")
+        # A description, not a name: the cloud's wording stays (no "Trấn Ma Tư Đích đại nhân").
+        described = ct.app_names({"characters": [{"zh": "镇魔司的大人", "vi": "đại nhân Trấn Ma Ty"},
+                                                 {"zh": "陈将军", "vi": "Trần Tướng Quân"}], "glossary": []}, profile)
+        self.assertEqual(described["characters"][0]["vi"], "đại nhân Trấn Ma Ty")
+        self.assertEqual(described["characters"][1]["vi"], "")  # the app writes Trần tướng quân itself
+
+    def test_prompt_lists_only_terms_the_batch_says(self):
+        profile = load_profile("tien-hiep")
+        bible = {"characters": [{"zh": "蛛儿", "vi": "Chu Nhi"}, {"zh": "夏明远", "vi": "Hạ Minh Viễn"}],
+                 "glossary": [{"zh": "青州", "vi": "Thanh Châu"}, {"zh": "葫芦", "vi": "hồ lô"}],
+                 "relationships": [{"pair": "蛛儿 → 二狗", "self_vi": "em", "other_vi": "chàng"}], "summary": "S"}
+        lines = [line(0, "蛛儿你去青州"), line(2000, "好")]
+        user = ct.batch_user(lines, 0, 2, {}, bible, profile)
+        self.assertIn("蛛儿 → Chu Nhi", user)
+        self.assertIn("青州 → Thanh Châu", user)
+        self.assertNotIn("夏明远", user)
+        self.assertNotIn("葫芦", user)
+        system = ct.dialogue_system(bible, profile)
+        self.assertIn("蛛儿 → 二狗: self 'em', other 'chàng'", system)
+        self.assertNotIn("夏明远", system)
+
+    def test_run_repairs_missing_lines_and_resumes_from_checkpoint(self):
+        lines = [line(i * 2000, "我不是坏人" if i % 5 == 0 else f"第{i}句话") for i in range(60)]
+        lines[7] = line(14_000, "100")
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: "Ta không phải người xấu." if (n - 1) % 5 == 0 else f"Câu {n}.",
+                         drop_once={3, 45})
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto"}):
+            source = Path(folder) / "asr.json"
+            output = Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            rows = read_json(output)
+            self.assertEqual(len(rows), 60)
+            self.assertEqual(rows[2]["vi"], "Câu 3.")  # dropped once, then repaired
+            self.assertEqual(rows[44]["vi"], "Câu 45.")
+            self.assertEqual(rows[7]["vi"], "100")  # a number-only card needs no model
+            self.assertEqual(rows[0]["speaker_guess"], "甲>乙")
+            self.assertEqual(read_json(Path(folder) / "translation.json.final-bible.json")["bible"]["profile"]["id"],
+                             "co-trang")
+            self.assertTrue(all(r["start_ms"] == l["start_ms"] and r["zh"] == l["zh"] for r, l in zip(rows, lines)))
+            sent = len(fake.prompts)
+            output.unlink()
+            ct.run(source, output, client=fake)  # bible and every batch come from the checkpoint
+            self.assertEqual(len(fake.prompts), sent)
+            self.assertEqual(read_json(output), rows)
+
+
+def run_batch(fake, lines, bible=None, profile="base", start=0, end=None, labels=None):
+    """translate_batch on lines[start:end] with the given fake; returns (vi, speakers, stats)."""
+    bible = bible or {"summary": "", "characters": [], "glossary": [], "relationships": []}
+    chosen = load_profile(profile)
+    stats = {}
+    vi, speakers = ct.translate_batch(fake, lines, start, len(lines) if end is None else end, {}, bible, chosen,
+                                      ct.dialogue_system(bible, chosen), labels, stats)
+    return vi, speakers, stats
+
+
+class RootCauseRegressionTests(unittest.TestCase):
+    """T066: the root causes found on the six 30-minute clips (labels, xưng hô, split sentences, speakers)."""
+
+    def test_speaker_label_never_lands_in_the_vietnamese(self):
+        speakers = {}
+        found = ct.parse_batch("345|?>(?)Tiên sinh, mời.\n12|Đi thôi.|甲>乙\n13|甲>乙 Ta tới rồi", [344, 11, 12], speakers)
+        self.assertEqual(found, {344: "Tiên sinh, mời.", 11: "Đi thôi.", 12: "Ta tới rồi"})
+        self.assertEqual(speakers, {344: "?>(?)", 11: "甲>乙", 12: "甲>乙"})
+        self.assertTrue(any("speaker label" in p for p in ct.line_problems(line(0, "先生请"), "(?) Tiên sinh, mời.", {})))
+        self.assertEqual(ct.line_problems(line(0, "先生请"), "Tiên sinh, mời.", {}), [])
+
+    def test_an_unlabelled_batch_is_asked_once_more(self):
+        lines = [line(i * 2000, f"第{i}句话。") for i in range(10)]
+        fake = FakeCloud({}, lambda n: f"Câu {n}.", labels=False)
+        vi, _, stats = run_batch(fake, lines)
+        self.assertEqual(stats["label_retries"], 1)
+        self.assertEqual(vi[3], "Câu 4.")
+        retries = [u for _, u in fake.prompts if "must be `number|speaker>listener|Vietnamese`" in u]
+        self.assertEqual(len(retries), 1)
+        labelled = FakeCloud({}, lambda n: f"Câu {n}.")
+        self.assertNotIn("label_retries", run_batch(labelled, lines)[2])
+
+    def test_numeral_idioms_are_not_quantities(self):
+        for zh, vi in (("这把剑独一无二。", "Thanh kiếm này là độc nhất."), ("他说一不二。", "Hắn nói là làm."),
+                       ("你别三心二意。", "Ngươi đừng do dự nữa."), ("我略知一二。", "Ta biết sơ sơ.")):
+            self.assertFalse(any("quantity" in p for p in ct.line_problems(line(0, zh), vi, {})), zh)
+        self.assertTrue(any("quantity" in p for p in ct.line_problems(line(0, "我有三个徒弟。"), "Ta có đồ đệ.", {})))
+
+    def test_prompts_reserve_ngươi_for_inferiors_and_enemies(self):
+        system = ct.dialogue_system({}, load_profile("co-trang"))
+        self.assertIn("ngươi", system)
+        self.assertIn("never toward a parent", system)
+        self.assertNotIn("for enemies, rivals, elders", system)
+        self.assertIn("never turn a garbled word into a person's or place's name", system)
+        self.assertIn("老子, 老娘, 老汉", system)
+        self.assertTrue(load_profile("co-trang").version.startswith("co-trang@2"))
+        self.assertIn("only when this speaker addresses this listener",
+                      ct.dialogue_system({"relationships": [{"pair": "甲 → 乙", "self_vi": "ta", "other_vi": "ngươi"}]},
+                                         load_profile("base")))
+
+    def test_mismatched_register_pairs_are_dropped(self):
+        update = ct._bible_update({"address": [
+            {"speaker": "甲", "listener": "师父", "self_vi": "ta", "other_vi": "sư phụ"},
+            {"speaker": "乙", "listener": "师父", "self_vi": "con", "other_vi": "sư phụ"},
+            {"speaker": "师父", "listener": "乙", "self_vi": "ta", "other_vi": "ngươi"}]})
+        self.assertEqual([r["pair"] for r in update["relationships"]], ["乙 → 师父", "师父 → 乙"])
+
+    def test_respectful_hail_with_ngươi_is_flagged(self):
+        self.assertTrue(any("ngươi" in p for p in ct.line_problems(line(0, "师父，你要去哪"), "Sư phụ, ngươi đi đâu?", {})))
+        self.assertFalse(any("ngươi" in p for p in ct.line_problems(line(0, "师父，你要去哪"), "Sư phụ, người đi đâu?", {})))
+        self.assertEqual(ct.respectful_hail("兄弟，你别走"), "")  # a peer, not an elder
+        self.assertEqual(ct.respectful_hail("新娘子你好"), "")
+
+    def test_profile_and_glossary_terms_yield_to_the_address_pairs(self):
+        bible = {"characters": [], "glossary": [{"zh": "婶娘", "vi": "thím"}],
+                 "relationships": [{"pair": "小明 → 婶娘", "self_vi": "con", "other_vi": "dì"}]}
+        terms = ct.batch_terms([line(0, "婶娘你回来了")], 0, 1, bible, load_profile("base"))
+        self.assertIn("婶娘 → dì (as the xưng hô conventions call them)", terms)
+        self.assertFalse(any("thím" in t for t in terms))
+        both = {**bible, "relationships": bible["relationships"] + [
+            {"pair": "小红 → 婶娘", "self_vi": "cháu", "other_vi": "thím"}]}
+        self.assertEqual(ct.address_words(both), {"婶娘": ""})
+        self.assertFalse(any(t.startswith("婶娘") for t in ct.batch_terms([line(0, "婶娘你回来了")], 0, 1, both,
+                                                                          load_profile("base"))))
+
+    def test_aliases_survive_merge_prune_and_reach_the_prompt(self):
+        from refine import _prune_unattested_bible, merge_bible
+
+        merged = merge_bible({"characters": [{"zh": "林动", "vi": "Lâm Động", "aliases": ["动哥"]}]},
+                             {"characters": [{"zh": "林动", "vi": "Lâm Động", "aliases": ["小动", "动哥"]}]})
+        self.assertEqual(merged["characters"][0]["aliases"], ["动哥", "小动"])
+        lines = [line(0, "动哥你来了")]
+        pruned = _prune_unattested_bible(merged, lines)
+        self.assertEqual([(c["zh"], c["aliases"]) for c in pruned["characters"]], [("林动", ["动哥"])])
+        terms = ct.batch_terms(lines, 0, 1, pruned, load_profile("base"))
+        self.assertTrue(any("林动 (also called 动哥) → Lâm Động" in t for t in terms), terms)
+
+    def test_an_alias_claimed_twice_or_generic_is_dropped(self):
+        cleaned = ct.clean_aliases({"characters": [
+            {"zh": "林动", "aliases": ["小少爷", "动哥", "师兄", "林", "青檀"]},
+            {"zh": "林琅天", "aliases": ["小少爷"]},
+            {"zh": "青檀", "aliases": []}]})
+        self.assertEqual(cleaned["characters"][0]["aliases"], ["动哥"])
+        self.assertNotIn("aliases", cleaned["characters"][1])
+
+    def test_speaker_doubts_go_back_once(self):
+        characters = {"林动": {"zh": "林动", "gender": "male"}, "青檀": {"zh": "青檀", "gender": "female"}}
+        self.assertTrue(any("voice is female" in n for n in ct.speaker_notes(line(0, "走吧", "female"), "林动>青檀", characters)))
+        self.assertTrue(any("is the listener" in n for n in ct.speaker_notes(line(0, "林动，你来了"), "林动>青檀", characters)))
+        self.assertEqual(ct.speaker_notes(line(0, "我林动说到做到"), "林动>青檀", characters), [])
+        self.assertEqual(ct.speaker_notes(line(0, "走吧"), "林动>青檀", characters), [])
+        bible = {"summary": "", "characters": [{"zh": "甲", "vi": "Giáp", "gender": "male"}], "glossary": [],
+                 "relationships": []}
+        lines = [line(0, "走吧。", "female"), line(2000, "好的。")]
+        fake = FakeCloud({}, lambda n: f"Câu {n}.")
+        vi, speakers, _ = run_batch(fake, lines, bible)
+        asked = [u for _, u in fake.prompts if "the voice is female" in u]
+        self.assertEqual(len(asked), 1)  # shown to the review once; its answer stands
+        self.assertEqual(vi[0], "Câu 1.")
+        with patch.dict(os.environ, {"DUB_CLOUD_REVIEW": "0"}):
+            fake = FakeCloud({}, lambda n: f"Câu {n}.")
+            run_batch(fake, lines, bible)
+            asked = [u for _, u in fake.prompts if "the voice is female" in u]
+            self.assertEqual(len(asked), 1)  # without a review, one repair round carries it
+            self.assertIn("Translate these lines again", asked[0])
+
+    def test_a_sentence_cut_over_cards_is_marked_and_checked_as_one(self):
+        lines = [line(0, "其实我不是因为", end=1500), line(1600, "怕你才走的。", end=3000), line(5000, "好。")]
+        self.assertTrue(ct.continues(lines, 0))
+        self.assertFalse(ct.continues(lines, 1))
+        self.assertEqual(ct.groups(lines, 0, 3), [(0, 2), (2, 3)])
+        self.assertIn("↪", ct.batch_user(lines, 0, 3, {}, {}, load_profile("base")).split("Translate these lines")[1]
+                      .splitlines()[1])
+        self.assertEqual(ct.line_problems(lines[0], "Thật ra ta", {}, grouped=True), [])
+        best = {0: ("Thật ra ta đi", []), 1: ("vì sợ ngươi.", [])}
+        self.assertTrue(any("lines 1-2" in p and "negation" in p for p in ct.group_problems(lines, 0, 2, best, {})))
+        good = {0: ("Thật ra ta đi không phải", []), 1: ("vì sợ ngươi.", [])}
+        self.assertEqual(ct.group_problems(lines, 0, 2, good, {}), [])
+
+    def test_batches_do_not_cut_inside_a_sentence(self):
+        lines = [line(i * 1600, "你好。") for i in range(130)]
+        cut = ct.BATCH_MAX - 1
+        lines[cut] = line(cut * 1600, "我其实不是因为")
+        lines[cut + 1] = line((cut + 1) * 1600, "要走就走吧。")
+        batches = ct.plan_batches(lines)
+        self.assertEqual(batches[0], (0, ct.BATCH_MAX + 1))
+        self.assertTrue(all(end - start <= ct.BATCH_MAX + 8 for start, end in batches))
+
+    def test_a_term_is_found_without_its_kind_and_an_epithet_is_not_a_name(self):
+        profile = load_profile("base")
+        bible = {"characters": [{"zh": "赵老财", "vi": "Triệu Lão Tài"}],
+                 "glossary": [{"zh": "闻弦境", "vi": "cảnh giới Văn Huyền"}], "relationships": []}
+        self.assertTrue(any("Văn Huyền" in t for t in ct.batch_terms([line(0, "你已是闻弦了")], 0, 1, bible, profile)))
+        # 老财 ("rich man") is a common word, not the given name of 赵老财.
+        self.assertFalse(any("Triệu" in t for t in ct.batch_terms([line(0, "我又不是地主老财")], 0, 1, bible, profile)))
+        self.assertTrue(any("Triệu" in t for t in ct.batch_terms([line(0, "赵老财来了")], 0, 1, bible, profile)))
+
+    def test_a_pronoun_never_replaces_the_word_for_a_creature(self):
+        bible = {"characters": [], "glossary": [{"zh": "大鹅", "vi": "con ngỗng"}],
+                 "relationships": [{"pair": "二狗 → 大鹅", "self_vi": "ta", "other_vi": "ngươi"}]}
+        terms = ct.batch_terms([line(0, "大鹅快走")], 0, 1, bible, load_profile("base"))
+        self.assertIn("大鹅 → con ngỗng", terms)
+
+    def test_words_said_to_anyone_are_not_aliases(self):
+        cleaned = ct.clean_aliases({"characters": [{"zh": "马远", "aliases": ["小子", "马某", "丫头", "马掌柜"]}]})
+        self.assertEqual(cleaned["characters"][0]["aliases"], ["马掌柜"])
+
+    def test_copied_prompt_marks_never_land_in_the_vietnamese(self):
+        speakers = {}
+        found = ct.parse_batch("1|甲>乙|Cái thứ chướng mắt này ↪\n2|[M][李大哥>众人] Toàn doanh già trẻ\n"
+                               "3|[M][0.7s] 第三日入夜 => (甲>乙) Đêm ngày thứ ba\n4|[M][?]|Đi thôi.\n"
+                               "5|(Cười) Được.", range(5), speakers)
+        self.assertEqual(found, {0: "Cái thứ chướng mắt này", 1: "Toàn doanh già trẻ", 2: "Đêm ngày thứ ba",
+                                 3: "Đi thôi.", 4: "(Cười) Được."})
+        self.assertEqual(speakers[1], "李大哥>众人")
+        self.assertEqual(speakers[2], "甲>乙")
+
+    def test_a_label_retry_that_echoes_chinese_is_refused(self):
+        lines = [line(i * 2000, f"第{i}句话。") for i in range(10)]
+        fake = FakeCloud({}, lambda n: f"Câu {n}.", labels=False)
+        plain = fake.chat
+
+        def chat(system, user, **kwargs):
+            if "Every answer line must be" in user:
+                return "\n".join(f"{n}|甲>乙|第{n}句话" for n in range(1, 11)), False
+            return plain(system, user, **kwargs)
+
+        fake.chat = chat
+        with patch.dict(os.environ, {"DUB_CLOUD_REVIEW": "0"}):
+            vi, _, stats = run_batch(fake, lines)
+        self.assertEqual((stats["label_retries"], vi[0]), (1, "Câu 1."))
+
+    def test_an_answer_lost_to_thinking_is_asked_again_with_less(self):
+        lines = [line(0, "你好。"), line(2000, "走吧。")]
+        asked = []
+
+        class Truncating:
+            def chat(self, system, user, **kwargs):
+                asked.append(kwargs.get("reasoning"))
+                if kwargs.get("reasoning") is None:
+                    return "", True  # all tokens went into thinking
+                return "1|甲>乙|Chào.\n2|甲>乙|Đi thôi.", False
+
+        with patch.dict(os.environ, {"DUB_CLOUD_REVIEW": "0"}):
+            vi, _, _ = run_batch(Truncating(), lines)
+        self.assertEqual((vi[0], vi[1], asked), ("Chào.", "Đi thôi.", [None, "low"]))
+        asked.clear()
+        Truncating.reasoning = "none"  # the user turned thinking off: the retry must not turn it on
+        with patch.dict(os.environ, {"DUB_CLOUD_REVIEW": "0"}):
+            run_batch(Truncating(), lines)
+        self.assertEqual(asked, [None, "none"])
+
+    def test_batch_size_can_be_raised_for_comparison(self):
+        lines = [line(i * 1600, "你好。") for i in range(300)]
+        self.assertTrue(all(end - start <= ct.BATCH_MAX for start, end in ct.plan_batches(lines)))
+        with patch.dict(os.environ, {"DUB_CLOUD_BATCH_LINES": "120"}):
+            batches = ct.plan_batches(lines)
+        self.assertEqual(batches[0], (0, 156))  # no scene gap: cut at 1.3 × the target
+        self.assertEqual([b for start, end in batches for b in range(start, end)], list(range(300)))
+        with patch.dict(os.environ, {"DUB_CLOUD_BATCH_LINES": "many"}):
+            self.assertEqual(ct.batch_size(), ct.BATCH_LINES)
+
+    def test_review_corrections_are_kept_only_when_no_worse(self):
+        bible = {"summary": "", "characters": [{"zh": "林动", "vi": "Lâm Động"}], "glossary": [], "relationships": []}
+        lines = [line(0, "林动来了。"), line(2000, "好吧。"), line(4000, "走吧。")]
+        answers = {1: "Lâm Động tới rồi.", 2: "Được thôi.", 3: "Đi."}
+        review = lambda user: "1|甲>乙|Hắn tới rồi.\n2|甲>乙|Ừ, được.\n3|甲>乙|Đi 走."
+        vi, _, stats = run_batch(FakeCloud({}, answers.get, review=review), lines, bible)
+        self.assertEqual(vi, {0: "Lâm Động tới rồi.", 1: "Ừ, được.", 2: "Đi."})  # a lost name or Chinese is refused
+        self.assertEqual((stats["reviews"], stats["review_changes"]), (1, 1))
+
+        def broken(user):
+            raise ct.CloudError("timeout")
+
+        vi, _, _ = run_batch(FakeCloud({}, answers.get, review=broken), lines, bible)
+        self.assertEqual(vi[1], "Được thôi.")
+        with patch.dict(os.environ, {"DUB_CLOUD_REVIEW": "0"}):
+            fake = FakeCloud({}, answers.get)
+            self.assertNotIn("reviews", run_batch(fake, lines, bible)[2])
+            self.assertFalse(any("Lines to review" in u for _, u in fake.prompts))
+
+    def test_bible_cache_follows_the_instruction(self):
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        lines = [line(0, "你好")]
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_TRANSLATION_PROFILE": "auto"}):
+            output = Path(folder) / "translation.json"
+            fake = FakeCloud(bible, str)
+            ct.prepare_bible(fake, lines, output, "")
+            ct.prepare_bible(fake, lines, output, "")
+            self.assertEqual(len(fake.prompts), 1)
+            with patch.object(ct, "BIBLE_INSTRUCTION", ct.BIBLE_INSTRUCTION + "\nOne more rule."):
+                ct.prepare_bible(fake, lines, output, "")
+            self.assertEqual(len(fake.prompts), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

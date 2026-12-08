@@ -1,0 +1,5774 @@
+{
+ "kind": "ocr",
+ "cues": [
+  {
+   "start_ms": 0,
+   "end_ms": 1333,
+   "text": "何方妖孽",
+   "samples": 4,
+   "confidence": 0.9990450143814087
+  },
+  {
+   "start_ms": 1333,
+   "end_ms": 2666,
+   "text": "竟敢冒充本官",
+   "samples": 4,
+   "confidence": 0.9827308555444082
+  },
+  {
+   "start_ms": 3667,
+   "end_ms": 5666,
+   "text": "我我才是鼠参军",
+   "samples": 6,
+   "confidence": 0.9974093536535898
+  },
+  {
+   "start_ms": 6000,
+   "end_ms": 7000,
+   "text": "你是何人",
+   "samples": 3,
+   "confidence": 0.9999903440475464
+  },
+  {
+   "start_ms": 7333,
+   "end_ms": 9000,
+   "text": "我的伪装经不起细查",
+   "samples": 5,
+   "confidence": 0.999864531887902
+  },
+  {
+   "start_ms": 9000,
+   "end_ms": 10333,
+   "text": "只能先声夺人",
+   "samples": 4,
+   "confidence": 0.9999578595161438
+  },
+  {
+   "start_ms": 10667,
+   "end_ms": 13333,
+   "text": "我看你就是大周派来的人族奸细",
+   "samples": 8,
+   "confidence": 0.997590605701719
+  },
+  {
+   "start_ms": 13667,
+   "end_ms": 16000,
+   "text": "胡说本官刚从此处离开",
+   "samples": 7,
+   "confidence": 0.9998888790607452
+  },
+  {
+   "start_ms": 16333,
+   "end_ms": 17333,
+   "text": "守卫都见过",
+   "samples": 3,
+   "confidence": 0.999829089641571
+  },
+  {
+   "start_ms": 17667,
+   "end_ms": 18666,
+   "text": "正因为见过",
+   "samples": 3,
+   "confidence": 0.9998317241668703
+  },
+  {
+   "start_ms": 18667,
+   "end_ms": 21000,
+   "text": "你才敢照着我的模样变化",
+   "samples": 7,
+   "confidence": 0.9997274008664218
+  },
+  {
+   "start_ms": 21333,
+   "end_ms": 24000,
+   "text": "一个人族奸细也敢倒打一耙",
+   "samples": 8,
+   "confidence": 0.9938560724258423
+  },
+  {
+   "start_ms": 27333,
+   "end_ms": 28333,
+   "text": "你们还不动手",
+   "samples": 3,
+   "confidence": 0.999839981396993
+  },
+  {
+   "start_ms": 28333,
+   "end_ms": 29333,
+   "text": "把他抓起来",
+   "samples": 3,
+   "confidence": 0.9997179985046388
+  },
+  {
+   "start_ms": 29667,
+   "end_ms": 31666,
+   "text": "住手一群蠢货",
+   "samples": 6,
+   "confidence": 0.9995786845684052
+  },
+  {
+   "start_ms": 31667,
+   "end_ms": 33000,
+   "text": "连本官都认不出来",
+   "samples": 4,
+   "confidence": 0.9999188780784607
+  },
+  {
+   "start_ms": 34000,
+   "end_ms": 35666,
+   "text": "两位大人长得一模一样",
+   "samples": 5,
+   "confidence": 0.9998366713523865
+  },
+  {
+   "start_ms": 35667,
+   "end_ms": 36666,
+   "text": "我们实在",
+   "samples": 3,
+   "confidence": 0.9997574836015701
+  },
+  {
+   "start_ms": 36667,
+   "end_ms": 39333,
+   "text": "连自己的长官都认不出来",
+   "samples": 8,
+   "confidence": 0.9993929050185464
+  },
+  {
+   "start_ms": 39667,
+   "end_ms": 42000,
+   "text": "还不快先把可疑者拿下",
+   "samples": 7,
+   "confidence": 0.9999374449253082
+  },
+  {
+   "start_ms": 43000,
+   "end_ms": 44333,
+   "text": "我去找熊将军",
+   "samples": 4,
+   "confidence": 0.997854620218277
+  },
+  {
+   "start_ms": 44333,
+   "end_ms": 46333,
+   "text": "他自然一眼便能认出真假",
+   "samples": 6,
+   "confidence": 0.9999466430057179
+  },
+  {
+   "start_ms": 47000,
+   "end_ms": 48000,
+   "text": "别让他跑了",
+   "samples": 3,
+   "confidence": 0.9988473773002623
+  },
+  {
+   "start_ms": 48000,
+   "end_ms": 49333,
+   "text": "他想借机开溜",
+   "samples": 4,
+   "confidence": 0.9998201628526052
+  },
+  {
+   "start_ms": 57000,
+   "end_ms": 59333,
+   "text": "让开本官见到将军之后",
+   "samples": 7,
+   "confidence": 0.9999178349971771
+  },
+  {
+   "start_ms": 59333,
+   "end_ms": 61000,
+   "text": "再回来治你们失察之罪",
+   "samples": 5,
+   "confidence": 0.999893057346344
+  },
+  {
+   "start_ms": 62000,
+   "end_ms": 63000,
+   "text": "听见没有",
+   "samples": 3,
+   "confidence": 0.9994199573993683
+  },
+  {
+   "start_ms": 63333,
+   "end_ms": 64666,
+   "text": "他不是去辨真假",
+   "samples": 4,
+   "confidence": 0.9987938063485282
+  },
+  {
+   "start_ms": 64667,
+   "end_ms": 65666,
+   "text": "而是要逃",
+   "samples": 3,
+   "confidence": 0.9999662339687347
+  },
+  {
+   "start_ms": 66333,
+   "end_ms": 68000,
+   "text": "抓他他才是假货",
+   "samples": 5,
+   "confidence": 0.9998129691396441
+  },
+  {
+   "start_ms": 68000,
+   "end_ms": 70000,
+   "text": "抓他他才是奸细",
+   "samples": 6,
+   "confidence": 0.9980085917881557
+  },
+  {
+   "start_ms": 70667,
+   "end_ms": 72000,
+   "text": "本官亲自拿下你",
+   "samples": 4,
+   "confidence": 0.9997599039758954
+  },
+  {
+   "start_ms": 75000,
+   "end_ms": 77666,
+   "text": "筑基后期力量却不如我",
+   "samples": 8,
+   "confidence": 0.9972625017166138
+  },
+  {
+   "start_ms": 78333,
+   "end_ms": 79666,
+   "text": "原来也是个草包",
+   "samples": 4,
+   "confidence": 0.9999063270432609
+  },
+  {
+   "start_ms": 80333,
+   "end_ms": 83000,
+   "text": "仅凭力气大就想冒充本官",
+   "samples": 8,
+   "confidence": 0.999671605500308
+  },
+  {
+   "start_ms": 83333,
+   "end_ms": 84666,
+   "text": "等我祭出法器",
+   "samples": 4,
+   "confidence": 0.9999426106611887
+  },
+  {
+   "start_ms": 85000,
+   "end_ms": 86333,
+   "text": "看你还怎么装",
+   "samples": 4,
+   "confidence": 0.9998914003372192
+  },
+  {
+   "start_ms": 86667,
+   "end_ms": 89000,
+   "text": "妖孽还不现出原形",
+   "samples": 7,
+   "confidence": 0.9997697323560715
+  },
+  {
+   "start_ms": 92000,
+   "end_ms": 94000,
+   "text": "我这个冒牌货立刻露馅",
+   "samples": 6,
+   "confidence": 0.9996345221996309
+  },
+  {
+   "start_ms": 94000,
+   "end_ms": 95333,
+   "text": "不能让他出手",
+   "samples": 4,
+   "confidence": 0.9999846418698629
+  },
+  {
+   "start_ms": 99667,
+   "end_ms": 101666,
+   "text": "放开我我是参军",
+   "samples": 6,
+   "confidence": 0.9977134551320758
+  },
+  {
+   "start_ms": 104333,
+   "end_ms": 105333,
+   "text": "等见到将军",
+   "samples": 3,
+   "confidence": 0.9993837714195252
+  },
+  {
+   "start_ms": 106000,
+   "end_ms": 109000,
+   "text": "我一定把你们这些蠢货全部处斩",
+   "samples": 9,
+   "confidence": 0.9998885137694222
+  },
+  {
+   "start_ms": 110000,
+   "end_ms": 112333,
+   "text": "他说活下来便要处斩我们",
+   "samples": 7,
+   "confidence": 0.999048260125247
+  },
+  {
+   "start_ms": 113667,
+   "end_ms": 114666,
+   "text": "无论哪个是真",
+   "samples": 3,
+   "confidence": 0.9998705685138702
+  },
+  {
+   "start_ms": 115000,
+   "end_ms": 116333,
+   "text": "让他们先分出结果",
+   "samples": 4,
+   "confidence": 0.9997649118304253
+  },
+  {
+   "start_ms": 116667,
+   "end_ms": 117666,
+   "text": "我们别靠太近",
+   "samples": 3,
+   "confidence": 0.9988512893517812
+  },
+  {
+   "start_ms": 118333,
+   "end_ms": 119666,
+   "text": "二位大人别打了",
+   "samples": 4,
+   "confidence": 0.9969211220741272
+  },
+  {
+   "start_ms": 124667,
+   "end_ms": 126666,
+   "text": "人族奸细已经伏诛",
+   "samples": 6,
+   "confidence": 0.9972221031785011
+  },
+  {
+   "start_ms": 128333,
+   "end_ms": 129333,
+   "text": "你们看好尸体",
+   "samples": 3,
+   "confidence": 0.9992025097211202
+  },
+  {
+   "start_ms": 129333,
+   "end_ms": 130666,
+   "text": "我去禀告将军",
+   "samples": 4,
+   "confidence": 0.9994575381278992
+  },
+  {
+   "start_ms": 131000,
+   "end_ms": 132000,
+   "text": "参军大人放心",
+   "samples": 3,
+   "confidence": 0.9930313726266226
+  },
+  {
+   "start_ms": 132000,
+   "end_ms": 133000,
+   "text": "我们绝不离开",
+   "samples": 3,
+   "confidence": 0.9998913009961446
+  },
+  {
+   "start_ms": 141333,
+   "end_ms": 143666,
+   "text": "你不能走真假还没查清",
+   "samples": 7,
+   "confidence": 0.9995454251766205
+  },
+  {
+   "start_ms": 146000,
+   "end_ms": 147000,
+   "text": "大胆",
+   "samples": 3,
+   "confidence": 0.999919593334198
+  },
+  {
+   "start_ms": 147667,
+   "end_ms": 149333,
+   "text": "谁给你的胆子敢挡本官",
+   "samples": 5,
+   "confidence": 0.9993425250053406
+  },
+  {
+   "start_ms": 151000,
+   "end_ms": 152000,
+   "text": "参军大人",
+   "samples": 3,
+   "confidence": 0.9806550741195679
+  },
+  {
+   "start_ms": 152000,
+   "end_ms": 154000,
+   "text": "我们只是想等将军来验明身份",
+   "samples": 6,
+   "confidence": 0.9999061501943148
+  },
+  {
+   "start_ms": 154333,
+   "end_ms": 155666,
+   "text": "本官去请将军",
+   "samples": 4,
+   "confidence": 0.9995505412419637
+  },
+  {
+   "start_ms": 155667,
+   "end_ms": 157000,
+   "text": "轮得到你来安排",
+   "samples": 4,
+   "confidence": 0.9996927380561829
+  },
+  {
+   "start_ms": 157667,
+   "end_ms": 158666,
+   "text": "脸上越高傲",
+   "samples": 3,
+   "confidence": 0.9999027609825134
+  },
+  {
+   "start_ms": 159000,
+   "end_ms": 160333,
+   "text": "脚下越不能乱",
+   "samples": 4,
+   "confidence": 0.9723609586556753
+  },
+  {
+   "start_ms": 160667,
+   "end_ms": 162000,
+   "text": "只要这群士兵不敢拦",
+   "samples": 4,
+   "confidence": 0.9968210922347175
+  },
+  {
+   "start_ms": 162333,
+   "end_ms": 163333,
+   "text": "我就能走出去",
+   "samples": 3,
+   "confidence": 0.999974807103475
+  },
+  {
+   "start_ms": 163333,
+   "end_ms": 164666,
+   "text": "参军大人息怒",
+   "samples": 4,
+   "confidence": 0.9884877602259318
+  },
+  {
+   "start_ms": 167667,
+   "end_ms": 168666,
+   "text": "张二苟",
+   "samples": 3,
+   "confidence": 0.9830191532770792
+  },
+  {
+   "start_ms": 170000,
+   "end_ms": 171333,
+   "text": "画像已经传到这里了",
+   "samples": 4,
+   "confidence": 0.9991756081581116
+  },
+  {
+   "start_ms": 171667,
+   "end_ms": 172666,
+   "text": "三阳郡首",
+   "samples": 3,
+   "confidence": 0.999769926071167
+  },
+  {
+   "start_ms": 173000,
+   "end_ms": 174000,
+   "text": "果然是你",
+   "samples": 3,
+   "confidence": 0.9999401718378067
+  },
+  {
+   "start_ms": 174333,
+   "end_ms": 176666,
+   "text": "仓库里的东西也被你搬走了",
+   "samples": 7,
+   "confidence": 0.9999038726091385
+  },
+  {
+   "start_ms": 178000,
+   "end_ms": 179000,
+   "text": "真是人族",
+   "samples": 3,
+   "confidence": 0.9999909996986389
+  },
+  {
+   "start_ms": 179000,
+   "end_ms": 180000,
+   "text": "鼠参军被他杀了",
+   "samples": 3,
+   "confidence": 0.9984178287642343
+  },
+  {
+   "start_ms": 181667,
+   "end_ms": 183666,
+   "text": "再见我还会回来的",
+   "samples": 6,
+   "confidence": 0.9998812973499298
+  },
+  {
+   "start_ms": 188667,
+   "end_ms": 190000,
+   "text": "给我留下",
+   "samples": 4,
+   "confidence": 0.9966708272695541
+  },
+  {
+   "start_ms": 194333,
+   "end_ms": 195333,
+   "text": "方向变了",
+   "samples": 3,
+   "confidence": 0.9911538660526276
+  },
+  {
+   "start_ms": 195333,
+   "end_ms": 196666,
+   "text": "挪移符原本朝大周飞",
+   "samples": 4,
+   "confidence": 0.9998773535092672
+  },
+  {
+   "start_ms": 196667,
+   "end_ms": 198333,
+   "text": "现在又被拍回万妖国了",
+   "samples": 5,
+   "confidence": 0.9998906433582306
+  },
+  {
+   "start_ms": 201333,
+   "end_ms": 205333,
+   "text": "一个人族奸细也敢从本将眼前逃走",
+   "samples": 12,
+   "confidence": 0.9989862163861593
+  },
+  {
+   "start_ms": 209333,
+   "end_ms": 211333,
+   "text": "符箓本来只能挪移一百多里",
+   "samples": 6,
+   "confidence": 0.9954554438591003
+  },
+  {
+   "start_ms": 212667,
+   "end_ms": 214000,
+   "text": "在葫芦里养了几日",
+   "samples": 4,
+   "confidence": 0.9996628388762474
+  },
+  {
+   "start_ms": 214333,
+   "end_ms": 216000,
+   "text": "不知能不能飞得更远",
+   "samples": 5,
+   "confidence": 0.9998026688893636
+  },
+  {
+   "start_ms": 218333,
+   "end_ms": 219666,
+   "text": "青光中的拉扯太强",
+   "samples": 4,
+   "confidence": 0.9982549399137497
+  },
+  {
+   "start_ms": 220333,
+   "end_ms": 221333,
+   "text": "身体几乎要被拧开",
+   "samples": 3,
+   "confidence": 0.9988338723778725
+  },
+  {
+   "start_ms": 224333,
+   "end_ms": 226333,
+   "text": "熊将军那一掌虽然没拍中我",
+   "samples": 6,
+   "confidence": 0.9989589850107828
+  },
+  {
+   "start_ms": 226667,
+   "end_ms": 228000,
+   "text": "余力也已经透了进来",
+   "samples": 4,
+   "confidence": 0.999898738331265
+  },
+  {
+   "start_ms": 228667,
+   "end_ms": 230666,
+   "text": "100多里逃不出金丹追杀",
+   "samples": 6,
+   "confidence": 0.9989377409219742
+  },
+  {
+   "start_ms": 231000,
+   "end_ms": 232666,
+   "text": "再远一些",
+   "samples": 5,
+   "confidence": 0.9999437034130096
+  },
+  {
+   "start_ms": 242000,
+   "end_ms": 243333,
+   "text": "骨头断了许多",
+   "samples": 4,
+   "confidence": 0.9996940791606903
+  },
+  {
+   "start_ms": 243667,
+   "end_ms": 245333,
+   "text": "断骨又刺破血肉和内脏",
+   "samples": 5,
+   "confidence": 0.9985214412212372
+  },
+  {
+   "start_ms": 246333,
+   "end_ms": 247333,
+   "text": "稍微动一下",
+   "samples": 3,
+   "confidence": 0.9996435046195984
+  },
+  {
+   "start_ms": 247667,
+   "end_ms": 249666,
+   "text": "全身都像重新被撕开",
+   "samples": 6,
+   "confidence": 0.9958041840129428
+  },
+  {
+   "start_ms": 249667,
+   "end_ms": 251333,
+   "text": "以后再也不偷东西",
+   "samples": 5,
+   "confidence": 0.9999439492821693
+  },
+  {
+   "start_ms": 252000,
+   "end_ms": 254000,
+   "text": "再偷我就剁手",
+   "samples": 6,
+   "confidence": 0.9991011718908945
+  },
+  {
+   "start_ms": 257667,
+   "end_ms": 259000,
+   "text": "葫芦化成尘埃",
+   "samples": 4,
+   "confidence": 0.999587893486023
+  },
+  {
+   "start_ms": 259333,
+   "end_ms": 261000,
+   "text": "混进满地尘土",
+   "samples": 5,
+   "confidence": 0.998985638221105
+  },
+  {
+   "start_ms": 261333,
+   "end_ms": 263000,
+   "text": "只要熊将军发现不了",
+   "samples": 5,
+   "confidence": 0.9999016655815971
+  },
+  {
+   "start_ms": 263667,
+   "end_ms": 264666,
+   "text": "我便能活",
+   "samples": 3,
+   "confidence": 0.9999626576900482
+  },
+  {
+   "start_ms": 268667,
+   "end_ms": 270000,
+   "text": "应该就落在这里",
+   "samples": 4,
+   "confidence": 0.9998435974121094
+  },
+  {
+   "start_ms": 270000,
+   "end_ms": 271333,
+   "text": "你藏不住",
+   "samples": 4,
+   "confidence": 0.9997276812791824
+  },
+  {
+   "start_ms": 277000,
+   "end_ms": 278000,
+   "text": "没有活物",
+   "samples": 3,
+   "confidence": 0.9982703775167465
+  },
+  {
+   "start_ms": 278000,
+   "end_ms": 279333,
+   "text": "没有遁术痕迹",
+   "samples": 4,
+   "confidence": 0.998448501030604
+  },
+  {
+   "start_ms": 279667,
+   "end_ms": 281666,
+   "text": "他究竟藏到哪里去了",
+   "samples": 6,
+   "confidence": 0.9958852264616226
+  },
+  {
+   "start_ms": 282000,
+   "end_ms": 283333,
+   "text": "何人敢在此撒野",
+   "samples": 4,
+   "confidence": 0.9993127499307904
+  },
+  {
+   "start_ms": 283667,
+   "end_ms": 285000,
+   "text": "还不快滚",
+   "samples": 4,
+   "confidence": 0.9997305274009705
+  },
+  {
+   "start_ms": 287667,
+   "end_ms": 289333,
+   "text": "彩衣娘娘的地盘",
+   "samples": 5,
+   "confidence": 0.9999853372573853
+  },
+  {
+   "start_ms": 289667,
+   "end_ms": 290666,
+   "text": "对不起前辈",
+   "samples": 3,
+   "confidence": 0.993984043598175
+  },
+  {
+   "start_ms": 290667,
+   "end_ms": 292000,
+   "text": "小熊无意冒犯",
+   "samples": 4,
+   "confidence": 0.9995714128017426
+  },
+  {
+   "start_ms": 292333,
+   "end_ms": 294000,
+   "text": "我这就滚这就滚",
+   "samples": 5,
+   "confidence": 0.9995452335902624
+  },
+  {
+   "start_ms": 296333,
+   "end_ms": 297333,
+   "text": "只顾追人",
+   "samples": 3,
+   "confidence": 0.9998425990343094
+  },
+  {
+   "start_ms": 297667,
+   "end_ms": 299666,
+   "text": "竟闯进黑寡妇一族的领地",
+   "samples": 6,
+   "confidence": 0.9898846962235192
+  },
+  {
+   "start_ms": 300333,
+   "end_ms": 302333,
+   "text": "彩衣娘娘这一族全是女子",
+   "samples": 6,
+   "confidence": 0.9998624541542748
+  },
+  {
+   "start_ms": 302333,
+   "end_ms": 303333,
+   "text": "实力强横",
+   "samples": 3,
+   "confidence": 0.982588917016983
+  },
+  {
+   "start_ms": 303667,
+   "end_ms": 305333,
+   "text": "男子若与她们婚配",
+   "samples": 5,
+   "confidence": 0.9998384937644005
+  },
+  {
+   "start_ms": 305333,
+   "end_ms": 306666,
+   "text": "事后还会被吃掉",
+   "samples": 4,
+   "confidence": 0.9999376790864127
+  },
+  {
+   "start_ms": 307667,
+   "end_ms": 309333,
+   "text": "我若被她们看上",
+   "samples": 5,
+   "confidence": 0.9998807225908551
+  },
+  {
+   "start_ms": 309333,
+   "end_ms": 311000,
+   "text": "恐怕连骨头都剩不下",
+   "samples": 5,
+   "confidence": 0.9994148214658102
+  },
+  {
+   "start_ms": 311000,
+   "end_ms": 312000,
+   "text": "还不滚",
+   "samples": 3,
+   "confidence": 0.9998251597086588
+  },
+  {
+   "start_ms": 312333,
+   "end_ms": 313333,
+   "text": "马上滚",
+   "samples": 3,
+   "confidence": 0.9998721877733866
+  },
+  {
+   "start_ms": 315667,
+   "end_ms": 317333,
+   "text": "这次伤的太重",
+   "samples": 5,
+   "confidence": 0.9999811848004659
+  },
+  {
+   "start_ms": 317667,
+   "end_ms": 319666,
+   "text": "先试试刚炼出的黑玉丹",
+   "samples": 6,
+   "confidence": 0.9998278856277466
+  },
+  {
+   "start_ms": 322000,
+   "end_ms": 324666,
+   "text": "哥你身上的气息稳下来了",
+   "samples": 8,
+   "confidence": 0.9999539472840049
+  },
+  {
+   "start_ms": 326667,
+   "end_ms": 328000,
+   "text": "才躺三天",
+   "samples": 4,
+   "confidence": 0.9990452229976654
+  },
+  {
+   "start_ms": 328333,
+   "end_ms": 329666,
+   "text": "伤势已经好了七八成",
+   "samples": 4,
+   "confidence": 0.9998781151241727
+  },
+  {
+   "start_ms": 330333,
+   "end_ms": 331333,
+   "text": "断骨已经接回",
+   "samples": 3,
+   "confidence": 0.9996244543128544
+  },
+  {
+   "start_ms": 331333,
+   "end_ms": 332666,
+   "text": "破损内脏也在恢复",
+   "samples": 4,
+   "confidence": 0.9997929632663727
+  },
+  {
+   "start_ms": 332667,
+   "end_ms": 334333,
+   "text": "身上的剧痛消退大半",
+   "samples": 5,
+   "confidence": 0.9999350772963631
+  },
+  {
+   "start_ms": 334333,
+   "end_ms": 335333,
+   "text": "下次再受重伤",
+   "samples": 3,
+   "confidence": 0.9997257987658182
+  },
+  {
+   "start_ms": 335333,
+   "end_ms": 336333,
+   "text": "至少有药可救",
+   "samples": 3,
+   "confidence": 0.999967892964681
+  },
+  {
+   "start_ms": 336333,
+   "end_ms": 338666,
+   "text": "你不是说要搬一座房子进来吗",
+   "samples": 7,
+   "confidence": 0.9999367411320026
+  },
+  {
+   "start_ms": 339333,
+   "end_ms": 340333,
+   "text": "只有我一个人住",
+   "samples": 3,
+   "confidence": 0.9999221307890757
+  },
+  {
+   "start_ms": 340333,
+   "end_ms": 341666,
+   "text": "建房太麻烦",
+   "samples": 4,
+   "confidence": 0.9978504538536072
+  },
+  {
+   "start_ms": 341667,
+   "end_ms": 345000,
+   "text": "床桌椅家具露天摆着也一样用",
+   "samples": 10,
+   "confidence": 0.9998891216057999
+  },
+  {
+   "start_ms": 345333,
+   "end_ms": 346333,
+   "text": "白雾隔着",
+   "samples": 3,
+   "confidence": 0.9988768845796585
+  },
+  {
+   "start_ms": 346667,
+   "end_ms": 347333,
+   "text": "没有允许",
+   "samples": 2,
+   "confidence": 0.9994840025901794
+  },
+  {
+   "start_ms": 347333,
+   "end_ms": 348666,
+   "text": "别人也过不来",
+   "samples": 4,
+   "confidence": 0.998116115729014
+  },
+  {
+   "start_ms": 350000,
+   "end_ms": 352333,
+   "text": "糟了物资在葫芦里放了3天",
+   "samples": 7,
+   "confidence": 0.9993706906125659
+  },
+  {
+   "start_ms": 352333,
+   "end_ms": 353666,
+   "text": "灵气全都提升了",
+   "samples": 4,
+   "confidence": 0.9994770629065377
+  },
+  {
+   "start_ms": 354667,
+   "end_ms": 356333,
+   "text": "普通粮食成了灵谷灵米",
+   "samples": 5,
+   "confidence": 0.999680083990097
+  },
+  {
+   "start_ms": 356333,
+   "end_ms": 358333,
+   "text": "行军丸一粒差不多抵一斗灵米",
+   "samples": 6,
+   "confidence": 0.9999114458377546
+  },
+  {
+   "start_ms": 359000,
+   "end_ms": 360333,
+   "text": "这样交给陈将军",
+   "samples": 4,
+   "confidence": 0.9993468523025513
+  },
+  {
+   "start_ms": 361333,
+   "end_ms": 362333,
+   "text": "未免太惊人",
+   "samples": 3,
+   "confidence": 0.9984749078750609
+  },
+  {
+   "start_ms": 365333,
+   "end_ms": 368000,
+   "text": "我原本只想偷些普通物资糊弄差事",
+   "samples": 8,
+   "confidence": 0.9999362428983053
+  },
+  {
+   "start_ms": 368333,
+   "end_ms": 371000,
+   "text": "现在拿出去已经不是勉强交差",
+   "samples": 8,
+   "confidence": 0.9998876314896804
+  },
+  {
+   "start_ms": 371333,
+   "end_ms": 373000,
+   "text": "而是会震动全军",
+   "samples": 5,
+   "confidence": 0.9999302540506635
+  },
+  {
+   "start_ms": 374000,
+   "end_ms": 375666,
+   "text": "再从外面找些普通物资",
+   "samples": 5,
+   "confidence": 0.9999176025390625
+  },
+  {
+   "start_ms": 380667,
+   "end_ms": 381333,
+   "text": "你",
+   "samples": 2,
+   "confidence": 0.9999823570251465
+  },
+  {
+   "start_ms": 381333,
+   "end_ms": 383000,
+   "text": "我刚发誓再也不偷",
+   "samples": 5,
+   "confidence": 0.9997107610106468
+  },
+  {
+   "start_ms": 383667,
+   "end_ms": 384666,
+   "text": "先把这些装起来",
+   "samples": 3,
+   "confidence": 0.9999008519308908
+  },
+  {
+   "start_ms": 384667,
+   "end_ms": 386000,
+   "text": "实在没有办法",
+   "samples": 4,
+   "confidence": 0.9998635550340017
+  },
+  {
+   "start_ms": 386333,
+   "end_ms": 387666,
+   "text": "只能硬着头皮交",
+   "samples": 4,
+   "confidence": 0.9998987913131714
+  },
+  {
+   "start_ms": 388000,
+   "end_ms": 389000,
+   "text": "没准还能立功",
+   "samples": 3,
+   "confidence": 0.9990420242150625
+  },
+  {
+   "start_ms": 390333,
+   "end_ms": 391666,
+   "text": "妖兽肉既有灵气",
+   "samples": 4,
+   "confidence": 0.9998248645237514
+  },
+  {
+   "start_ms": 391667,
+   "end_ms": 393000,
+   "text": "也有气血精华",
+   "samples": 4,
+   "confidence": 0.9999693036079407
+  },
+  {
+   "start_ms": 393000,
+   "end_ms": 394000,
+   "text": "比灵米更好",
+   "samples": 3,
+   "confidence": 0.9999508142471315
+  },
+  {
+   "start_ms": 394000,
+   "end_ms": 395333,
+   "text": "留给自己和小黑",
+   "samples": 4,
+   "confidence": 0.9982151474271502
+  },
+  {
+   "start_ms": 395667,
+   "end_ms": 396666,
+   "text": "它像无底洞一样",
+   "samples": 3,
+   "confidence": 0.9960542236055646
+  },
+  {
+   "start_ms": 396667,
+   "end_ms": 397666,
+   "text": "永远吃不饱",
+   "samples": 3,
+   "confidence": 0.999928331375122
+  },
+  {
+   "start_ms": 399333,
+   "end_ms": 402000,
+   "text": "战死妖兽做成的熏肉腌肉",
+   "samples": 8,
+   "confidence": 0.999875930222598
+  },
+  {
+   "start_ms": 402000,
+   "end_ms": 404000,
+   "text": "腌肉和风干肉也有不少",
+   "samples": 6,
+   "confidence": 0.9996904790401459
+  },
+  {
+   "start_ms": 404667,
+   "end_ms": 406333,
+   "text": "万妖国本就用妖兽",
+   "samples": 5,
+   "confidence": 0.9999504834413528
+  },
+  {
+   "start_ms": 406667,
+   "end_ms": 408666,
+   "text": "耕作作战和供人食用",
+   "samples": 6,
+   "confidence": 0.9999716149436103
+  },
+  {
+   "start_ms": 409000,
+   "end_ms": 410666,
+   "text": "手下2000多人还缺装备",
+   "samples": 5,
+   "confidence": 0.9981090426445007
+  },
+  {
+   "start_ms": 411000,
+   "end_ms": 413000,
+   "text": "这些甲衣改个样式便能用",
+   "samples": 6,
+   "confidence": 0.9999448223547502
+  },
+  {
+   "start_ms": 413333,
+   "end_ms": 414666,
+   "text": "法器也能先补一批",
+   "samples": 4,
+   "confidence": 0.9999621957540512
+  },
+  {
+   "start_ms": 415333,
+   "end_ms": 417333,
+   "text": "几十件虽不够2000人分",
+   "samples": 6,
+   "confidence": 0.9971324113699106
+  },
+  {
+   "start_ms": 417333,
+   "end_ms": 418666,
+   "text": "也比一件没有强",
+   "samples": 4,
+   "confidence": 0.9987337418964931
+  },
+  {
+   "start_ms": 420000,
+   "end_ms": 422000,
+   "text": "丹药灵药多半来自大周",
+   "samples": 6,
+   "confidence": 0.9992374837398529
+  },
+  {
+   "start_ms": 422333,
+   "end_ms": 424000,
+   "text": "瓶盒上还贴着官府标签",
+   "samples": 5,
+   "confidence": 0.9997539699077607
+  },
+  {
+   "start_ms": 425000,
+   "end_ms": 425666,
+   "text": "拿去交差",
+   "samples": 2,
+   "confidence": 0.9998609870672226
+  },
+  {
+   "start_ms": 426000,
+   "end_ms": 428000,
+   "text": "反倒可能被当成盗窃官物",
+   "samples": 6,
+   "confidence": 0.9986416047269647
+  },
+  {
+   "start_ms": 429000,
+   "end_ms": 430333,
+   "text": "既然标签会惹麻烦",
+   "samples": 4,
+   "confidence": 0.9995790347456932
+  },
+  {
+   "start_ms": 430667,
+   "end_ms": 432000,
+   "text": "便先留在葫芦里",
+   "samples": 4,
+   "confidence": 0.9992744411740985
+  },
+  {
+   "start_ms": 432000,
+   "end_ms": 433333,
+   "text": "等需要时再用",
+   "samples": 4,
+   "confidence": 0.9990525643030802
+  },
+  {
+   "start_ms": 435333,
+   "end_ms": 436666,
+   "text": "玄元丹一百八十粒",
+   "samples": 4,
+   "confidence": 0.9997433423995972
+  },
+  {
+   "start_ms": 438333,
+   "end_ms": 440000,
+   "text": "以我两天炼化一粒的速度",
+   "samples": 5,
+   "confidence": 0.9999666647477582
+  },
+  {
+   "start_ms": 440333,
+   "end_ms": 441333,
+   "text": "足够吃一年",
+   "samples": 3,
+   "confidence": 0.9980078816413881
+  },
+  {
+   "start_ms": 442000,
+   "end_ms": 444666,
+   "text": "这些草能炼出近千粒玄元丹",
+   "samples": 8,
+   "confidence": 0.99984044333299
+  },
+  {
+   "start_ms": 444667,
+   "end_ms": 447000,
+   "text": "足够撑到自家灵田的玄元草成熟",
+   "samples": 7,
+   "confidence": 0.999108395406178
+  },
+  {
+   "start_ms": 448667,
+   "end_ms": 450333,
+   "text": "只是丹炉品质太差",
+   "samples": 5,
+   "confidence": 0.99998639523983
+  },
+  {
+   "start_ms": 450333,
+   "end_ms": 452333,
+   "text": "六成出丹率已经到顶",
+   "samples": 6,
+   "confidence": 0.9998756845792135
+  },
+  {
+   "start_ms": 452667,
+   "end_ms": 454666,
+   "text": "以后还得想办法换一只好炉",
+   "samples": 6,
+   "confidence": 0.9998747011025747
+  },
+  {
+   "start_ms": 456667,
+   "end_ms": 459333,
+   "text": "只搬一座仓库便有这么大收获",
+   "samples": 8,
+   "confidence": 0.9997976880807143
+  },
+  {
+   "start_ms": 460000,
+   "end_ms": 463000,
+   "text": "刚压下去的念头怎么又动了",
+   "samples": 9,
+   "confidence": 0.9998408456643423
+  },
+  {
+   "start_ms": 464000,
+   "end_ms": 466000,
+   "text": "不能让贪心迷了本心",
+   "samples": 6,
+   "confidence": 0.9998492002487183
+  },
+  {
+   "start_ms": 467333,
+   "end_ms": 468333,
+   "text": "下一次再偷",
+   "samples": 3,
+   "confidence": 0.9996143460273744
+  },
+  {
+   "start_ms": 469000,
+   "end_ms": 470666,
+   "text": "这一刀就斩我自己的手",
+   "samples": 5,
+   "confidence": 0.9995830416679382
+  },
+  {
+   "start_ms": 471667,
+   "end_ms": 474000,
+   "text": "哥你已经躲了大半年",
+   "samples": 7,
+   "confidence": 0.9999223219023811
+  },
+  {
+   "start_ms": 474000,
+   "end_ms": 475333,
+   "text": "还不出去吗",
+   "samples": 4,
+   "confidence": 0.9999560594558716
+  },
+  {
+   "start_ms": 477333,
+   "end_ms": 479000,
+   "text": "神识和修为又长了一大截",
+   "samples": 5,
+   "confidence": 0.9999132427302275
+  },
+  {
+   "start_ms": 480000,
+   "end_ms": 482000,
+   "text": "神识也许已经越过筑基后期",
+   "samples": 6,
+   "confidence": 0.999945600827535
+  },
+  {
+   "start_ms": 482333,
+   "end_ms": 483666,
+   "text": "能与金丹相比",
+   "samples": 4,
+   "confidence": 0.9998180667559305
+  },
+  {
+   "start_ms": 484667,
+   "end_ms": 486666,
+   "text": "可丹田之海只增加半寸",
+   "samples": 6,
+   "confidence": 0.9992596447467804
+  },
+  {
+   "start_ms": 486667,
+   "end_ms": 487666,
+   "text": "基数越大",
+   "samples": 3,
+   "confidence": 0.9998906999826431
+  },
+  {
+   "start_ms": 488000,
+   "end_ms": 489333,
+   "text": "后面越难增长",
+   "samples": 4,
+   "confidence": 0.9998571674029032
+  },
+  {
+   "start_ms": 494000,
+   "end_ms": 494666,
+   "text": "先看一眼",
+   "samples": 2,
+   "confidence": 0.9996110051870346
+  },
+  {
+   "start_ms": 496000,
+   "end_ms": 496666,
+   "text": "真有危险",
+   "samples": 2,
+   "confidence": 0.9999214857816696
+  },
+  {
+   "start_ms": 496667,
+   "end_ms": 498000,
+   "text": "我立刻收回神识",
+   "samples": 4,
+   "confidence": 0.9999754428863525
+  },
+  {
+   "start_ms": 509000,
+   "end_ms": 511000,
+   "text": "今天的猎物倒是不小",
+   "samples": 6,
+   "confidence": 0.9998867776658799
+  },
+  {
+   "start_ms": 512667,
+   "end_ms": 514666,
+   "text": "刚吃下野兔便落进我的网",
+   "samples": 6,
+   "confidence": 0.9996257424354553
+  },
+  {
+   "start_ms": 515000,
+   "end_ms": 516666,
+   "text": "正好把兔子一起带回来",
+   "samples": 5,
+   "confidence": 0.9999370455741883
+  },
+  {
+   "start_ms": 517333,
+   "end_ms": 519000,
+   "text": "我有绝世容颜",
+   "samples": 5,
+   "confidence": 0.9998574256896973
+  },
+  {
+   "start_ms": 519333,
+   "end_ms": 521000,
+   "text": "活了1000多年",
+   "samples": 5,
+   "confidence": 0.9856187634997898
+  },
+  {
+   "start_ms": 521333,
+   "end_ms": 524333,
+   "text": "却连男人是什么滋味都没尝过",
+   "samples": 9,
+   "confidence": 0.9998118143815261
+  },
+  {
+   "start_ms": 525000,
+   "end_ms": 526333,
+   "text": "别人都有伴侣",
+   "samples": 4,
+   "confidence": 0.9882853527863821
+  },
+  {
+   "start_ms": 526667,
+   "end_ms": 529000,
+   "text": "连同龄的老母牛都嫁了",
+   "samples": 7,
+   "confidence": 0.9997770845890045
+  },
+  {
+   "start_ms": 529333,
+   "end_ms": 531666,
+   "text": "比我小的母老虎也子孙满堂",
+   "samples": 7,
+   "confidence": 0.9999346981445948
+  },
+  {
+   "start_ms": 532000,
+   "end_ms": 534000,
+   "text": "几位姐姐好歹都见过男人",
+   "samples": 6,
+   "confidence": 0.9997119686820289
+  },
+  {
+   "start_ms": 534667,
+   "end_ms": 537000,
+   "text": "只有我每天对着自己这张脸",
+   "samples": 7,
+   "confidence": 0.9994050016005834
+  },
+  {
+   "start_ms": 538000,
+   "end_ms": 540333,
+   "text": "难道天下男人真的全都瞎了",
+   "samples": 7,
+   "confidence": 0.9999807178974152
+  },
+  {
+   "start_ms": 540667,
+   "end_ms": 542666,
+   "text": "我活了一千多年",
+   "samples": 6,
+   "confidence": 0.9997599380356924
+  },
+  {
+   "start_ms": 543000,
+   "end_ms": 544333,
+   "text": "长得这么好看",
+   "samples": 4,
+   "confidence": 0.9999547600746155
+  },
+  {
+   "start_ms": 544667,
+   "end_ms": 546666,
+   "text": "那些男人见到我为什么只会逃",
+   "samples": 6,
+   "confidence": 0.9998831382164588
+  },
+  {
+   "start_ms": 547000,
+   "end_ms": 549000,
+   "text": "我也出去结交过朋友",
+   "samples": 6,
+   "confidence": 0.9998593727747599
+  },
+  {
+   "start_ms": 549333,
+   "end_ms": 551000,
+   "text": "可那些妖人见我便跑",
+   "samples": 5,
+   "confidence": 0.9997115002738106
+  },
+  {
+   "start_ms": 551333,
+   "end_ms": 554000,
+   "text": "根本不肯听我说话别挣扎",
+   "samples": 8,
+   "confidence": 0.9994852217760953
+  },
+  {
+   "start_ms": 558000,
+   "end_ms": 560000,
+   "text": "毒液会把骨肉慢慢化开",
+   "samples": 6,
+   "confidence": 0.9997368037700655
+  },
+  {
+   "start_ms": 560333,
+   "end_ms": 562000,
+   "text": "不会浪费一点",
+   "samples": 5,
+   "confidence": 0.9999411602814993
+  },
+  {
+   "start_ms": 562333,
+   "end_ms": 563666,
+   "text": "再放一段时间",
+   "samples": 4,
+   "confidence": 0.9989375571409861
+  },
+  {
+   "start_ms": 564000,
+   "end_ms": 565333,
+   "text": "骨肉化成汁液",
+   "samples": 4,
+   "confidence": 0.9996402362982432
+  },
+  {
+   "start_ms": 566000,
+   "end_ms": 567333,
+   "text": "味道才最好",
+   "samples": 4,
+   "confidence": 0.9999322056770324
+  },
+  {
+   "start_ms": 573000,
+   "end_ms": 575000,
+   "text": "这一批火候正好",
+   "samples": 6,
+   "confidence": 0.9999158893312726
+  },
+  {
+   "start_ms": 575333,
+   "end_ms": 577000,
+   "text": "剩下的再放几日",
+   "samples": 5,
+   "confidence": 0.9998160004615784
+  },
+  {
+   "start_ms": 577333,
+   "end_ms": 578666,
+   "text": "神识探出去只有液体",
+   "samples": 4,
+   "confidence": 0.9999768601523505
+  },
+  {
+   "start_ms": 579333,
+   "end_ms": 580666,
+   "text": "再往外便被挡住",
+   "samples": 4,
+   "confidence": 0.9996333803449359
+  },
+  {
+   "start_ms": 582000,
+   "end_ms": 584000,
+   "text": "连续观察几天都没有变化",
+   "samples": 6,
+   "confidence": 0.999740335074338
+  },
+  {
+   "start_ms": 584333,
+   "end_ms": 586000,
+   "text": "暂时也感受不到危险",
+   "samples": 5,
+   "confidence": 0.9997547666231791
+  },
+  {
+   "start_ms": 586667,
+   "end_ms": 589333,
+   "text": "液体外面是一层神识穿不过去的东西",
+   "samples": 8,
+   "confidence": 0.9999609366059303
+  },
+  {
+   "start_ms": 590667,
+   "end_ms": 592000,
+   "text": "葫芦究竟落到了哪里",
+   "samples": 4,
+   "confidence": 0.9862197770012749
+  },
+  {
+   "start_ms": 592333,
+   "end_ms": 593333,
+   "text": "不能永远躲着",
+   "samples": 3,
+   "confidence": 0.9999364713827769
+  },
+  {
+   "start_ms": 593667,
+   "end_ms": 594666,
+   "text": "小黑皮厚",
+   "samples": 3,
+   "confidence": 0.9999875426292419
+  },
+  {
+   "start_ms": 594667,
+   "end_ms": 596000,
+   "text": "先让它出去探路",
+   "samples": 4,
+   "confidence": 0.9998947041375297
+  },
+  {
+   "start_ms": 598333,
+   "end_ms": 599666,
+   "text": "醒醒看看外面",
+   "samples": 4,
+   "confidence": 0.9997398257255554
+  },
+  {
+   "start_ms": 601333,
+   "end_ms": 603000,
+   "text": "一茧液体全喝了",
+   "samples": 5,
+   "confidence": 0.9946244444165911
+  },
+  {
+   "start_ms": 603000,
+   "end_ms": 604000,
+   "text": "连眼睛都没睁",
+   "samples": 3,
+   "confidence": 0.9947206775347391
+  },
+  {
+   "start_ms": 604333,
+   "end_ms": 605666,
+   "text": "能吃能睡",
+   "samples": 4,
+   "confidence": 0.9997586160898209
+  },
+  {
+   "start_ms": 606000,
+   "end_ms": 607333,
+   "text": "看样子没毒死",
+   "samples": 4,
+   "confidence": 0.9997556904951731
+  },
+  {
+   "start_ms": 608000,
+   "end_ms": 609333,
+   "text": "小黑出去没有危险",
+   "samples": 4,
+   "confidence": 0.999950684607029
+  },
+  {
+   "start_ms": 609333,
+   "end_ms": 611000,
+   "text": "外面有几天无人靠近",
+   "samples": 5,
+   "confidence": 0.9999051491419474
+  },
+  {
+   "start_ms": 612000,
+   "end_ms": 614333,
+   "text": "再躲下去也看不清真实环境",
+   "samples": 7,
+   "confidence": 0.9999462415774664
+  },
+  {
+   "start_ms": 617667,
+   "end_ms": 619333,
+   "text": "我的身体比小黑大得多",
+   "samples": 5,
+   "confidence": 0.999949324131012
+  },
+  {
+   "start_ms": 620333,
+   "end_ms": 622000,
+   "text": "一出来便把茧子塞满",
+   "samples": 5,
+   "confidence": 0.9989017115698922
+  },
+  {
+   "start_ms": 622333,
+   "end_ms": 623333,
+   "text": "手脚都被压住",
+   "samples": 3,
+   "confidence": 0.9966813623905182
+  },
+  {
+   "start_ms": 623333,
+   "end_ms": 625000,
+   "text": "连发力的空间也没有",
+   "samples": 5,
+   "confidence": 0.999868565135532
+  },
+  {
+   "start_ms": 625333,
+   "end_ms": 626333,
+   "text": "小黑能躺",
+   "samples": 3,
+   "confidence": 0.9999071657657623
+  },
+  {
+   "start_ms": 626333,
+   "end_ms": 627666,
+   "text": "我却被挤得动不了",
+   "samples": 4,
+   "confidence": 0.998643659055233
+  },
+  {
+   "start_ms": 628667,
+   "end_ms": 630333,
+   "text": "这层茧怎么比甲叶还结实",
+   "samples": 5,
+   "confidence": 0.9994357932697643
+  },
+  {
+   "start_ms": 631333,
+   "end_ms": 632333,
+   "text": "飞剑只能一点点磨",
+   "samples": 3,
+   "confidence": 0.9997597485780716
+  },
+  {
+   "start_ms": 633000,
+   "end_ms": 634333,
+   "text": "若直接发力",
+   "samples": 4,
+   "confidence": 0.9998338103294373
+  },
+  {
+   "start_ms": 634333,
+   "end_ms": 635666,
+   "text": "反倒会先割伤自己",
+   "samples": 4,
+   "confidence": 0.9998834878206253
+  },
+  {
+   "start_ms": 637000,
+   "end_ms": 638000,
+   "text": "外面是山洞",
+   "samples": 3,
+   "confidence": 0.9999403357505798
+  },
+  {
+   "start_ms": 638333,
+   "end_ms": 639333,
+   "text": "还有上千只大剑",
+   "samples": 3,
+   "confidence": 0.9998745889890762
+  },
+  {
+   "start_ms": 640000,
+   "end_ms": 641333,
+   "text": "这里绝不是善地",
+   "samples": 4,
+   "confidence": 0.9998044116156442
+  },
+  {
+   "start_ms": 642000,
+   "end_ms": 643000,
+   "text": "再给我一点时间",
+   "samples": 3,
+   "confidence": 0.9991082974842617
+  },
+  {
+   "start_ms": 643333,
+   "end_ms": 644666,
+   "text": "只要把肩膀挤出来",
+   "samples": 4,
+   "confidence": 0.9999436736106873
+  },
+  {
+   "start_ms": 644667,
+   "end_ms": 645666,
+   "text": "我就能脱身",
+   "samples": 3,
+   "confidence": 0.997905170917511
+  },
+  {
+   "start_ms": 645667,
+   "end_ms": 647333,
+   "text": "不好头卡住了",
+   "samples": 5,
+   "confidence": 0.9997982084751129
+  },
+  {
+   "start_ms": 647667,
+   "end_ms": 648666,
+   "text": "回葫芦都来不及",
+   "samples": 3,
+   "confidence": 0.9986907584326609
+  },
+  {
+   "start_ms": 649333,
+   "end_ms": 651000,
+   "text": "咦你是男人",
+   "samples": 5,
+   "confidence": 0.9977310180664063
+  },
+  {
+   "start_ms": 651667,
+   "end_ms": 652666,
+   "text": "我当然是男人",
+   "samples": 3,
+   "confidence": 0.9999920924504598
+  },
+  {
+   "start_ms": 652667,
+   "end_ms": 654666,
+   "text": "啊太好了",
+   "samples": 6,
+   "confidence": 0.9997718185186386
+  },
+  {
+   "start_ms": 654667,
+   "end_ms": 657000,
+   "text": "我还以为这个茧里只有金雕",
+   "samples": 7,
+   "confidence": 0.9984310319026312
+  },
+  {
+   "start_ms": 657333,
+   "end_ms": 660666,
+   "text": "没想到藏着一个活生生的男人",
+   "samples": 10,
+   "confidence": 0.9999239490582392
+  },
+  {
+   "start_ms": 660667,
+   "end_ms": 662000,
+   "text": "进入万妖国后",
+   "samples": 4,
+   "confidence": 0.9999487996101379
+  },
+  {
+   "start_ms": 662000,
+   "end_ms": 665000,
+   "text": "见到的全是鳞片毛发和怪异五官",
+   "samples": 9,
+   "confidence": 0.9994528549058097
+  },
+  {
+   "start_ms": 665333,
+   "end_ms": 667000,
+   "text": "这样干净标致的一张脸",
+   "samples": 5,
+   "confidence": 0.9995633125305176
+  },
+  {
+   "start_ms": 667333,
+   "end_ms": 668333,
+   "text": "还是第一次见",
+   "samples": 3,
+   "confidence": 0.9999078313509623
+  },
+  {
+   "start_ms": 668333,
+   "end_ms": 670000,
+   "text": "你说我美吗",
+   "samples": 5,
+   "confidence": 0.9996572732925415
+  },
+  {
+   "start_ms": 670333,
+   "end_ms": 672000,
+   "text": "这女子气息强的可怕",
+   "samples": 5,
+   "confidence": 0.9998450809054905
+  },
+  {
+   "start_ms": 672000,
+   "end_ms": 673333,
+   "text": "随时能把我撕碎",
+   "samples": 4,
+   "confidence": 0.9996040718896049
+  },
+  {
+   "start_ms": 673667,
+   "end_ms": 674666,
+   "text": "拥有这种力量",
+   "samples": 3,
+   "confidence": 0.9999708533287048
+  },
+  {
+   "start_ms": 674667,
+   "end_ms": 675666,
+   "text": "谁敢说她不美",
+   "samples": 3,
+   "confidence": 0.9996375838915507
+  },
+  {
+   "start_ms": 676333,
+   "end_ms": 677666,
+   "text": "她的脸确实精致",
+   "samples": 4,
+   "confidence": 0.9999421238899231
+  },
+  {
+   "start_ms": 678333,
+   "end_ms": 680333,
+   "text": "8条长腿也修长匀称",
+   "samples": 6,
+   "confidence": 0.9987867408328586
+  },
+  {
+   "start_ms": 681000,
+   "end_ms": 681333,
+   "text": "哼",
+   "samples": 1,
+   "confidence": 0.9981719255447388
+  },
+  {
+   "start_ms": 681333,
+   "end_ms": 682333,
+   "text": "更重要的是",
+   "samples": 3,
+   "confidence": 0.9998913288116457
+  },
+  {
+   "start_ms": 682667,
+   "end_ms": 683666,
+   "text": "每一条腿里",
+   "samples": 3,
+   "confidence": 0.9997800946235657
+  },
+  {
+   "start_ms": 683667,
+   "end_ms": 686000,
+   "text": "都藏着能轻易杀死我的力量",
+   "samples": 7,
+   "confidence": 0.9999181081851324
+  },
+  {
+   "start_ms": 686333,
+   "end_ms": 687666,
+   "text": "美很美",
+   "samples": 4,
+   "confidence": 0.9998356699943542
+  },
+  {
+   "start_ms": 688000,
+   "end_ms": 689666,
+   "text": "你是我见过最美的女子",
+   "samples": 5,
+   "confidence": 0.9998851597309113
+  },
+  {
+   "start_ms": 690000,
+   "end_ms": 690666,
+   "text": "真的",
+   "samples": 2,
+   "confidence": 0.9999943375587463
+  },
+  {
+   "start_ms": 690667,
+   "end_ms": 692000,
+   "text": "当然是真的",
+   "samples": 4,
+   "confidence": 0.999986720085144
+  },
+  {
+   "start_ms": 692000,
+   "end_ms": 694000,
+   "text": "以前见过的所有女子加",
+   "samples": 6,
+   "confidence": 0.9998808205127716
+  },
+  {
+   "start_ms": 694000,
+   "end_ms": 696333,
+   "text": "起来也没有你一条腿漂亮",
+   "samples": 7,
+   "confidence": 0.9998415220867504
+  },
+  {
+   "start_ms": 696667,
+   "end_ms": 698333,
+   "text": "我活了1000多年",
+   "samples": 5,
+   "confidence": 0.9831377863883972
+  },
+  {
+   "start_ms": 699000,
+   "end_ms": 701000,
+   "text": "从来没有男人当面说我漂亮",
+   "samples": 6,
+   "confidence": 0.9998191595077515
+  },
+  {
+   "start_ms": 701000,
+   "end_ms": 702333,
+   "text": "那是他们没有眼光",
+   "samples": 4,
+   "confidence": 0.9998374953866005
+  },
+  {
+   "start_ms": 702667,
+   "end_ms": 703666,
+   "text": "你这样的女子",
+   "samples": 3,
+   "confidence": 0.9999120732148489
+  },
+  {
+   "start_ms": 703667,
+   "end_ms": 705333,
+   "text": "世上很难再找出第二个",
+   "samples": 5,
+   "confidence": 0.9999473929405213
+  },
+  {
+   "start_ms": 706333,
+   "end_ms": 707666,
+   "text": "这位美丽的女子",
+   "samples": 4,
+   "confidence": 0.999931412083762
+  },
+  {
+   "start_ms": 707667,
+   "end_ms": 709333,
+   "text": "能不能先放我出来",
+   "samples": 5,
+   "confidence": 0.9998939707875252
+  },
+  {
+   "start_ms": 709667,
+   "end_ms": 711000,
+   "text": "我差点忘了",
+   "samples": 4,
+   "confidence": 0.9999793529510498
+  },
+  {
+   "start_ms": 714000,
+   "end_ms": 715333,
+   "text": "我用飞剑磨了大半天",
+   "samples": 4,
+   "confidence": 0.9998838239245944
+  },
+  {
+   "start_ms": 715667,
+   "end_ms": 717333,
+   "text": "她一根指甲便能划开",
+   "samples": 5,
+   "confidence": 0.9998556441730923
+  },
+  {
+   "start_ms": 718667,
+   "end_ms": 719666,
+   "text": "正面动手",
+   "samples": 3,
+   "confidence": 0.9999695718288422
+  },
+  {
+   "start_ms": 719667,
+   "end_ms": 720666,
+   "text": "绝无胜算",
+   "samples": 3,
+   "confidence": 0.9999055564403534
+  },
+  {
+   "start_ms": 722000,
+   "end_ms": 723000,
+   "text": "你这么壮实",
+   "samples": 3,
+   "confidence": 0.9998428940773009
+  },
+  {
+   "start_ms": 723333,
+   "end_ms": 724333,
+   "text": "抱起来真沉",
+   "samples": 3,
+   "confidence": 0.9999144434928894
+  },
+  {
+   "start_ms": 724667,
+   "end_ms": 725666,
+   "text": "我能自己站稳",
+   "samples": 3,
+   "confidence": 0.9999455511569977
+  },
+  {
+   "start_ms": 726000,
+   "end_ms": 727333,
+   "text": "不会给姑娘添麻烦",
+   "samples": 4,
+   "confidence": 0.9996337294578552
+  },
+  {
+   "start_ms": 728000,
+   "end_ms": 729666,
+   "text": "这个男人肌肉结实",
+   "samples": 5,
+   "confidence": 0.999913714826107
+  },
+  {
+   "start_ms": 730000,
+   "end_ms": 731666,
+   "text": "肉一定很有嚼劲",
+   "samples": 5,
+   "confidence": 0.9897176623344421
+  },
+  {
+   "start_ms": 732000,
+   "end_ms": 733000,
+   "text": "骨头也会酥脆",
+   "samples": 3,
+   "confidence": 0.999729573726654
+  },
+  {
+   "start_ms": 733667,
+   "end_ms": 735666,
+   "text": "至少能想出几十种吃法",
+   "samples": 6,
+   "confidence": 0.9996396183967592
+  },
+  {
+   "start_ms": 736333,
+   "end_ms": 737666,
+   "text": "她看我的眼神不对",
+   "samples": 4,
+   "confidence": 0.999934583902359
+  },
+  {
+   "start_ms": 737667,
+   "end_ms": 739000,
+   "text": "像是在看珍宝",
+   "samples": 4,
+   "confidence": 0.997908741235733
+  },
+  {
+   "start_ms": 739333,
+   "end_ms": 740666,
+   "text": "也像在想我的肉有多耐嚼",
+   "samples": 4,
+   "confidence": 0.9995932091366161
+  },
+  {
+   "start_ms": 741000,
+   "end_ms": 741666,
+   "text": "骨头有多脆",
+   "samples": 2,
+   "confidence": 0.9997835278511047
+  },
+  {
+   "start_ms": 742667,
+   "end_ms": 745000,
+   "text": "姑娘你一直这样看我",
+   "samples": 7,
+   "confidence": 0.9996793071428934
+  },
+  {
+   "start_ms": 745000,
+   "end_ms": 746666,
+   "text": "是我身上有什么不妥吗",
+   "samples": 5,
+   "confidence": 0.9999461114406586
+  },
+  {
+   "start_ms": 747000,
+   "end_ms": 747666,
+   "text": "没有",
+   "samples": 2,
+   "confidence": 0.9912601262331009
+  },
+  {
+   "start_ms": 748333,
+   "end_ms": 750666,
+   "text": "我只是从未这样近的看过男人",
+   "samples": 7,
+   "confidence": 0.9998964208822984
+  },
+  {
+   "start_ms": 751000,
+   "end_ms": 752000,
+   "text": "美丽的姑娘",
+   "samples": 3,
+   "confidence": 0.9999071717262268
+  },
+  {
+   "start_ms": 752000,
+   "end_ms": 753333,
+   "text": "能不能放我下来",
+   "samples": 4,
+   "confidence": 0.9995305793625968
+  },
+  {
+   "start_ms": 755000,
+   "end_ms": 756333,
+   "text": "我自己会走",
+   "samples": 4,
+   "confidence": 0.9996964573860169
+  },
+  {
+   "start_ms": 756667,
+   "end_ms": 759000,
+   "text": "可以但你不能逃",
+   "samples": 7,
+   "confidence": 0.9999355588640485
+  },
+  {
+   "start_ms": 760333,
+   "end_ms": 761666,
+   "text": "蛛丝刀砍不断",
+   "samples": 4,
+   "confidence": 0.9999102850755056
+  },
+  {
+   "start_ms": 762000,
+   "end_ms": 763333,
+   "text": "真到绝路",
+   "samples": 4,
+   "confidence": 0.9938650578260422
+  },
+  {
+   "start_ms": 763667,
+   "end_ms": 765000,
+   "text": "也许只能断手",
+   "samples": 4,
+   "confidence": 0.9997387727101644
+  },
+  {
+   "start_ms": 765333,
+   "end_ms": 766666,
+   "text": "但现在还有别的办法",
+   "samples": 4,
+   "confidence": 0.9998545779122247
+  },
+  {
+   "start_ms": 767333,
+   "end_ms": 769000,
+   "text": "只要她稍微放松蛛丝",
+   "samples": 5,
+   "confidence": 0.999927951229943
+  },
+  {
+   "start_ms": 769333,
+   "end_ms": 770666,
+   "text": "我还可以逃回葫芦",
+   "samples": 4,
+   "confidence": 0.9994928762316704
+  },
+  {
+   "start_ms": 771667,
+   "end_ms": 773666,
+   "text": "现在绝不能让他看出我要逃",
+   "samples": 6,
+   "confidence": 0.9999352941910425
+  },
+  {
+   "start_ms": 774000,
+   "end_ms": 775000,
+   "text": "此情此景",
+   "samples": 3,
+   "confidence": 0.9999299496412277
+  },
+  {
+   "start_ms": 776000,
+   "end_ms": 778000,
+   "text": "兵书里能用上的只剩美男计",
+   "samples": 6,
+   "confidence": 0.9976224899291992
+  },
+  {
+   "start_ms": 779333,
+   "end_ms": 780666,
+   "text": "攻心为上",
+   "samples": 4,
+   "confidence": 0.9998954832553864
+  },
+  {
+   "start_ms": 780667,
+   "end_ms": 781666,
+   "text": "攻城为下",
+   "samples": 3,
+   "confidence": 0.999808058142662
+  },
+  {
+   "start_ms": 783000,
+   "end_ms": 786000,
+   "text": "当年我也是蛇溪村有名的美男子",
+   "samples": 9,
+   "confidence": 0.999875294310706
+  },
+  {
+   "start_ms": 787000,
+   "end_ms": 788666,
+   "text": "说媒的人都踩破门槛",
+   "samples": 5,
+   "confidence": 0.9997924235132005
+  },
+  {
+   "start_ms": 789667,
+   "end_ms": 792000,
+   "text": "黄老财家二闺女看我的眼神",
+   "samples": 7,
+   "confidence": 0.998213529586792
+  },
+  {
+   "start_ms": 792000,
+   "end_ms": 793000,
+   "text": "到现在还记得",
+   "samples": 3,
+   "confidence": 0.9998530348141988
+  },
+  {
+   "start_ms": 794667,
+   "end_ms": 795666,
+   "text": "你放心",
+   "samples": 3,
+   "confidence": 0.9998712142308553
+  },
+  {
+   "start_ms": 796333,
+   "end_ms": 797000,
+   "text": "我不会逃",
+   "samples": 2,
+   "confidence": 0.9998252689838409
+  },
+  {
+   "start_ms": 797333,
+   "end_ms": 799666,
+   "text": "人生能见到你这样的绝美女子",
+   "samples": 7,
+   "confidence": 0.9997832087370065
+  },
+  {
+   "start_ms": 800000,
+   "end_ms": 801000,
+   "text": "就算你赶我",
+   "samples": 3,
+   "confidence": 0.9998924255371092
+  },
+  {
+   "start_ms": 801000,
+   "end_ms": 802000,
+   "text": "打我骂我",
+   "samples": 3,
+   "confidence": 0.9999145269393921
+  },
+  {
+   "start_ms": 802000,
+   "end_ms": 803000,
+   "text": "我也不会走",
+   "samples": 3,
+   "confidence": 0.9997689485549927
+  },
+  {
+   "start_ms": 803667,
+   "end_ms": 805666,
+   "text": "你说话的时候一直看着我",
+   "samples": 6,
+   "confidence": 0.9996417381546715
+  },
+  {
+   "start_ms": 806000,
+   "end_ms": 808000,
+   "text": "不像那些见面便逃的妖人",
+   "samples": 6,
+   "confidence": 0.9971541383049706
+  },
+  {
+   "start_ms": 808333,
+   "end_ms": 809000,
+   "text": "真的吗",
+   "samples": 2,
+   "confidence": 0.9999191959698995
+  },
+  {
+   "start_ms": 809667,
+   "end_ms": 811000,
+   "text": "如果我要吃你",
+   "samples": 4,
+   "confidence": 0.9998124043146769
+  },
+  {
+   "start_ms": 811000,
+   "end_ms": 812000,
+   "text": "你也不走",
+   "samples": 3,
+   "confidence": 0.999822586774826
+  },
+  {
+   "start_ms": 812000,
+   "end_ms": 814000,
+   "text": "不走第一眼看见你",
+   "samples": 6,
+   "confidence": 0.9997431188821793
+  },
+  {
+   "start_ms": 814000,
+   "end_ms": 815000,
+   "text": "我就已经沦陷",
+   "samples": 3,
+   "confidence": 0.9990712602933248
+  },
+  {
+   "start_ms": 815333,
+   "end_ms": 818000,
+   "text": "我的心肝肉身一切都属于你",
+   "samples": 8,
+   "confidence": 0.999846930305163
+  },
+  {
+   "start_ms": 818000,
+   "end_ms": 821000,
+   "text": "你的心肝和肉身都愿意给我",
+   "samples": 9,
+   "confidence": 0.9997161527474722
+  },
+  {
+   "start_ms": 821000,
+   "end_ms": 822000,
+   "text": "只要是我的",
+   "samples": 3,
+   "confidence": 0.9999917984008789
+  },
+  {
+   "start_ms": 822000,
+   "end_ms": 823000,
+   "text": "自然都属于你",
+   "samples": 3,
+   "confidence": 0.9992677172025045
+  },
+  {
+   "start_ms": 823333,
+   "end_ms": 824333,
+   "text": "为了活命",
+   "samples": 3,
+   "confidence": 0.9999371469020844
+  },
+  {
+   "start_ms": 824333,
+   "end_ms": 825333,
+   "text": "猪食都能吃",
+   "samples": 3,
+   "confidence": 0.9999258399009706
+  },
+  {
+   "start_ms": 825667,
+   "end_ms": 827000,
+   "text": "说几句肉麻话算什么",
+   "samples": 4,
+   "confidence": 0.9996212191051908
+  },
+  {
+   "start_ms": 827000,
+   "end_ms": 828333,
+   "text": "遇人说人话",
+   "samples": 4,
+   "confidence": 0.9996838688850402
+  },
+  {
+   "start_ms": 828667,
+   "end_ms": 830000,
+   "text": "遇妖便说妖话",
+   "samples": 4,
+   "confidence": 0.9997075498104095
+  },
+  {
+   "start_ms": 830333,
+   "end_ms": 832666,
+   "text": "讨厌哪有人这样说话的",
+   "samples": 7,
+   "confidence": 0.9978355944156647
+  },
+  {
+   "start_ms": 833333,
+   "end_ms": 834666,
+   "text": "可你说的每一句",
+   "samples": 4,
+   "confidence": 0.9998736466680255
+  },
+  {
+   "start_ms": 835000,
+   "end_ms": 836000,
+   "text": "我都喜欢听",
+   "samples": 3,
+   "confidence": 0.9999703884124754
+  },
+  {
+   "start_ms": 836667,
+   "end_ms": 838000,
+   "text": "好话说了半天",
+   "samples": 4,
+   "confidence": 0.999850998322169
+  },
+  {
+   "start_ms": 838667,
+   "end_ms": 839666,
+   "text": "蛛丝却没有解",
+   "samples": 3,
+   "confidence": 0.9984317123889923
+  },
+  {
+   "start_ms": 842000,
+   "end_ms": 843666,
+   "text": "她抓我究竟想做什么",
+   "samples": 5,
+   "confidence": 0.9954176545143127
+  },
+  {
+   "start_ms": 844333,
+   "end_ms": 846000,
+   "text": "山洞里至少有上千只蛛茧",
+   "samples": 5,
+   "confidence": 0.9997240846807307
+  },
+  {
+   "start_ms": 847000,
+   "end_ms": 848666,
+   "text": "若她想把我也挂起来",
+   "samples": 5,
+   "confidence": 0.9998600747850206
+  },
+  {
+   "start_ms": 848667,
+   "end_ms": 851000,
+   "text": "我必须在进入深处前寻找机会",
+   "samples": 7,
+   "confidence": 0.9999311337104212
+  },
+  {
+   "start_ms": 851333,
+   "end_ms": 854000,
+   "text": "大姐二姐三姐四姐",
+   "samples": 8,
+   "confidence": 0.9998516067862511
+  },
+  {
+   "start_ms": 855000,
+   "end_ms": 856333,
+   "text": "我找到男人了",
+   "samples": 4,
+   "confidence": 0.9997550745805105
+  },
+  {
+   "start_ms": 856333,
+   "end_ms": 858666,
+   "text": "小五喊的整座山洞都听见了",
+   "samples": 7,
+   "confidence": 0.99985804160436
+  },
+  {
+   "start_ms": 859333,
+   "end_ms": 860666,
+   "text": "先让我们看看",
+   "samples": 4,
+   "confidence": 0.9998636941115061
+  },
+  {
+   "start_ms": 860667,
+   "end_ms": 862000,
+   "text": "小五真有本事",
+   "samples": 4,
+   "confidence": 0.9999893307685852
+  },
+  {
+   "start_ms": 862333,
+   "end_ms": 864000,
+   "text": "还真是一个男人",
+   "samples": 5,
+   "confidence": 0.9999839067459106
+  },
+  {
+   "start_ms": 864000,
+   "end_ms": 864666,
+   "text": "他不是猎物",
+   "samples": 2,
+   "confidence": 0.999877655506134
+  },
+  {
+   "start_ms": 864667,
+   "end_ms": 866333,
+   "text": "是我带回来的男人",
+   "samples": 5,
+   "confidence": 0.9999051243066788
+  },
+  {
+   "start_ms": 866333,
+   "end_ms": 867333,
+   "text": "而且是纯粹人族",
+   "samples": 3,
+   "confidence": 0.9989963940211705
+  },
+  {
+   "start_ms": 867333,
+   "end_ms": 868666,
+   "text": "这可少见",
+   "samples": 4,
+   "confidence": 0.9998804330825806
+  },
+  {
+   "start_ms": 868667,
+   "end_ms": 870000,
+   "text": "看起来倒是结实",
+   "samples": 4,
+   "confidence": 0.9998345289911542
+  },
+  {
+   "start_ms": 870333,
+   "end_ms": 872333,
+   "text": "纯粹人族在万妖国很少见",
+   "samples": 6,
+   "confidence": 0.999656471339139
+  },
+  {
+   "start_ms": 872333,
+   "end_ms": 874000,
+   "text": "小五这次运气不错",
+   "samples": 5,
+   "confidence": 0.9999199360609055
+  },
+  {
+   "start_ms": 874000,
+   "end_ms": 875000,
+   "text": "他喜欢你吗",
+   "samples": 3,
+   "confidence": 0.9997557401657104
+  },
+  {
+   "start_ms": 875000,
+   "end_ms": 876000,
+   "text": "我自然喜欢",
+   "samples": 3,
+   "confidence": 0.9999596118927002
+  },
+  {
+   "start_ms": 876667,
+   "end_ms": 878000,
+   "text": "从看到她的第一眼",
+   "samples": 4,
+   "confidence": 0.9999124780297279
+  },
+  {
+   "start_ms": 878333,
+   "end_ms": 881000,
+   "text": "我就深深喜欢上她了",
+   "samples": 8,
+   "confidence": 0.9997334414058261
+  },
+  {
+   "start_ms": 881333,
+   "end_ms": 882666,
+   "text": "既然喜欢",
+   "samples": 4,
+   "confidence": 0.9999076873064041
+  },
+  {
+   "start_ms": 882667,
+   "end_ms": 883666,
+   "text": "她叫什么",
+   "samples": 3,
+   "confidence": 0.999955803155899
+  },
+  {
+   "start_ms": 883667,
+   "end_ms": 885000,
+   "text": "名字只是称呼",
+   "samples": 4,
+   "confidence": 0.9998853206634521
+  },
+  {
+   "start_ms": 885333,
+   "end_ms": 886333,
+   "text": "无论她叫什么",
+   "samples": 3,
+   "confidence": 0.9999453028043112
+  },
+  {
+   "start_ms": 886667,
+   "end_ms": 888000,
+   "text": "我的心意都不会变",
+   "samples": 4,
+   "confidence": 0.9996111243963242
+  },
+  {
+   "start_ms": 891000,
+   "end_ms": 893333,
+   "text": "糟了我连她叫什么都不知道",
+   "samples": 7,
+   "confidence": 0.9999023824930191
+  },
+  {
+   "start_ms": 893333,
+   "end_ms": 894333,
+   "text": "相互喜欢",
+   "samples": 3,
+   "confidence": 0.9998021274805069
+  },
+  {
+   "start_ms": 894667,
+   "end_ms": 895666,
+   "text": "怎能叫不出名字",
+   "samples": 3,
+   "confidence": 0.9999488081250872
+  },
+  {
+   "start_ms": 896000,
+   "end_ms": 896666,
+   "text": "油嘴滑舌",
+   "samples": 2,
+   "confidence": 0.9999486207962036
+  },
+  {
+   "start_ms": 897000,
+   "end_ms": 898000,
+   "text": "不是好东西",
+   "samples": 3,
+   "confidence": 0.999927234649658
+  },
+  {
+   "start_ms": 898333,
+   "end_ms": 899333,
+   "text": "挂起来吃掉算了",
+   "samples": 3,
+   "confidence": 0.9946906651769366
+  },
+  {
+   "start_ms": 899333,
+   "end_ms": 900333,
+   "text": "大姐说的有理",
+   "samples": 3,
+   "confidence": 0.9998186727364858
+  },
+  {
+   "start_ms": 901000,
+   "end_ms": 902666,
+   "text": "他连小五的名字都不知道",
+   "samples": 5,
+   "confidence": 0.9998822808265686
+  },
+  {
+   "start_ms": 903333,
+   "end_ms": 904333,
+   "text": "话却说的这样满",
+   "samples": 3,
+   "confidence": 0.9994709917477199
+  },
+  {
+   "start_ms": 904333,
+   "end_ms": 905333,
+   "text": "大姐不要",
+   "samples": 3,
+   "confidence": 0.9998959600925446
+  },
+  {
+   "start_ms": 905667,
+   "end_ms": 906333,
+   "text": "他是我的男人",
+   "samples": 2,
+   "confidence": 0.9999805688858032
+  },
+  {
+   "start_ms": 906333,
+   "end_ms": 907000,
+   "text": "我相信他",
+   "samples": 2,
+   "confidence": 0.999971330165863
+  },
+  {
+   "start_ms": 907000,
+   "end_ms": 908666,
+   "text": "你才第一次见男人",
+   "samples": 5,
+   "confidence": 0.9999139159917831
+  },
+  {
+   "start_ms": 908667,
+   "end_ms": 909666,
+   "text": "知道什么真假",
+   "samples": 3,
+   "confidence": 0.999967892964681
+  },
+  {
+   "start_ms": 910000,
+   "end_ms": 911666,
+   "text": "以我两千年的阅历",
+   "samples": 5,
+   "confidence": 0.9999240934848785
+  },
+  {
+   "start_ms": 912000,
+   "end_ms": 913666,
+   "text": "这男人外表憨厚",
+   "samples": 5,
+   "confidence": 0.9998704620770045
+  },
+  {
+   "start_ms": 914333,
+   "end_ms": 915333,
+   "text": "实则奸猾",
+   "samples": 3,
+   "confidence": 0.995455726981163
+  },
+  {
+   "start_ms": 916000,
+   "end_ms": 917666,
+   "text": "留着只会害你",
+   "samples": 5,
+   "confidence": 0.9999045034249624
+  },
+  {
+   "start_ms": 918000,
+   "end_ms": 919666,
+   "text": "不如现在吃掉",
+   "samples": 5,
+   "confidence": 0.999819278717041
+  },
+  {
+   "start_ms": 920333,
+   "end_ms": 921333,
+   "text": "大姐误会了",
+   "samples": 3,
+   "confidence": 0.9996047854423523
+  },
+  {
+   "start_ms": 921667,
+   "end_ms": 923666,
+   "text": "我只是被她的美貌镇住",
+   "samples": 6,
+   "confidence": 0.9998351395130157
+  },
+  {
+   "start_ms": 923667,
+   "end_ms": 925000,
+   "text": "一时忘记问名",
+   "samples": 4,
+   "confidence": 0.9997062385082245
+  },
+  {
+   "start_ms": 925000,
+   "end_ms": 926666,
+   "text": "他说的都是真心话",
+   "samples": 5,
+   "confidence": 0.9998390302062035
+  },
+  {
+   "start_ms": 927000,
+   "end_ms": 928000,
+   "text": "见到他时",
+   "samples": 3,
+   "confidence": 0.9979875534772873
+  },
+  {
+   "start_ms": 928000,
+   "end_ms": 929333,
+   "text": "我的心跳不会骗人",
+   "samples": 4,
+   "confidence": 0.9998971596360207
+  },
+  {
+   "start_ms": 929667,
+   "end_ms": 931666,
+   "text": "小五从没这样护过谁",
+   "samples": 6,
+   "confidence": 0.9995687471495734
+  },
+  {
+   "start_ms": 931667,
+   "end_ms": 933000,
+   "text": "先别急着吃",
+   "samples": 4,
+   "confidence": 0.9978325724601745
+  },
+  {
+   "start_ms": 933000,
+   "end_ms": 934333,
+   "text": "哼好",
+   "samples": 4,
+   "confidence": 0.9916080236434937
+  },
+  {
+   "start_ms": 935000,
+   "end_ms": 936333,
+   "text": "暂且由着你",
+   "samples": 4,
+   "confidence": 0.9992292165756226
+  },
+  {
+   "start_ms": 936333,
+   "end_ms": 937666,
+   "text": "但他若敢骗你",
+   "samples": 4,
+   "confidence": 0.9998995065689087
+  },
+  {
+   "start_ms": 938000,
+   "end_ms": 940000,
+   "text": "我会亲手把他挂到洞顶",
+   "samples": 6,
+   "confidence": 0.9997768938541413
+  },
+  {
+   "start_ms": 942000,
+   "end_ms": 943333,
+   "text": "我会看好他",
+   "samples": 4,
+   "confidence": 0.9999110341072083
+  },
+  {
+   "start_ms": 943333,
+   "end_ms": 944000,
+   "text": "不让他离开",
+   "samples": 2,
+   "confidence": 0.9999454259872437
+  },
+  {
+   "start_ms": 944000,
+   "end_ms": 945000,
+   "text": "这个大姐不好骗",
+   "samples": 3,
+   "confidence": 0.9998803819928851
+  },
+  {
+   "start_ms": 948667,
+   "end_ms": 950000,
+   "text": "只要抓到机会",
+   "samples": 4,
+   "confidence": 0.9999608198801676
+  },
+  {
+   "start_ms": 950000,
+   "end_ms": 951000,
+   "text": "她一定会弄死我",
+   "samples": 3,
+   "confidence": 0.9999637944357737
+  },
+  {
+   "start_ms": 952667,
+   "end_ms": 955000,
+   "text": "看来美男计只对少数人有用",
+   "samples": 7,
+   "confidence": 0.9997852096954981
+  },
+  {
+   "start_ms": 959000,
+   "end_ms": 960333,
+   "text": "强行进葫芦",
+   "samples": 4,
+   "confidence": 0.9948708891868592
+  },
+  {
+   "start_ms": 960667,
+   "end_ms": 962333,
+   "text": "除非连她一起拉进去",
+   "samples": 5,
+   "confidence": 0.9998356170124477
+  },
+  {
+   "start_ms": 962667,
+   "end_ms": 964000,
+   "text": "可只要她反抗",
+   "samples": 4,
+   "confidence": 0.9999216298262278
+  },
+  {
+   "start_ms": 964333,
+   "end_ms": 965666,
+   "text": "我的神识就压不住他",
+   "samples": 4,
+   "confidence": 0.9999221563339233
+  },
+  {
+   "start_ms": 966333,
+   "end_ms": 967000,
+   "text": "蛛儿",
+   "samples": 2,
+   "confidence": 0.9999027252197266
+  },
+  {
+   "start_ms": 967333,
+   "end_ms": 969000,
+   "text": "你是我活了这么多年",
+   "samples": 5,
+   "confidence": 0.9994961619377136
+  },
+  {
+   "start_ms": 969333,
+   "end_ms": 970333,
+   "text": "见过最温柔",
+   "samples": 3,
+   "confidence": 0.9990593791007996
+  },
+  {
+   "start_ms": 970333,
+   "end_ms": 971666,
+   "text": "最好看的女子",
+   "samples": 4,
+   "confidence": 0.9999458392461141
+  },
+  {
+   "start_ms": 972000,
+   "end_ms": 974000,
+   "text": "这句你昨天已经说过了",
+   "samples": 6,
+   "confidence": 0.999655282497406
+  },
+  {
+   "start_ms": 974667,
+   "end_ms": 977000,
+   "text": "真心话说100遍也不会变",
+   "samples": 7,
+   "confidence": 0.9969417502482733
+  },
+  {
+   "start_ms": 977667,
+   "end_ms": 979666,
+   "text": "我以前总觉得日子过得太快",
+   "samples": 6,
+   "confidence": 0.999872679511706
+  },
+  {
+   "start_ms": 980667,
+   "end_ms": 981666,
+   "text": "直到遇见你",
+   "samples": 3,
+   "confidence": 0.9924727320671082
+  },
+  {
+   "start_ms": 982667,
+   "end_ms": 984666,
+   "text": "才希望每一天都再长一点",
+   "samples": 6,
+   "confidence": 0.9999533620747653
+  },
+  {
+   "start_ms": 986000,
+   "end_ms": 987000,
+   "text": "这句我喜欢听",
+   "samples": 3,
+   "confidence": 0.9996323684851328
+  },
+  {
+   "start_ms": 987333,
+   "end_ms": 988333,
+   "text": "你再说一遍",
+   "samples": 3,
+   "confidence": 0.9998911619186401
+  },
+  {
+   "start_ms": 988667,
+   "end_ms": 989666,
+   "text": "别说一遍",
+   "samples": 3,
+   "confidence": 0.9988129734992981
+  },
+  {
+   "start_ms": 990333,
+   "end_ms": 991333,
+   "text": "你想听多少遍",
+   "samples": 3,
+   "confidence": 0.9999861518541971
+  },
+  {
+   "start_ms": 991333,
+   "end_ms": 992333,
+   "text": "我就说多少遍",
+   "samples": 3,
+   "confidence": 0.9999163349469503
+  },
+  {
+   "start_ms": 992667,
+   "end_ms": 995333,
+   "text": "蛛儿我对你的心始终如一",
+   "samples": 8,
+   "confidence": 0.9995517188852484
+  },
+  {
+   "start_ms": 995667,
+   "end_ms": 997000,
+   "text": "可我还有家人",
+   "samples": 4,
+   "confidence": 0.9999861915906271
+  },
+  {
+   "start_ms": 997333,
+   "end_ms": 999000,
+   "text": "能不能先回去看看他们",
+   "samples": 5,
+   "confidence": 0.9999175190925598
+  },
+  {
+   "start_ms": 1000333,
+   "end_ms": 1001666,
+   "text": "有家人正好",
+   "samples": 4,
+   "confidence": 0.9999715328216553
+  },
+  {
+   "start_ms": 1001667,
+   "end_ms": 1004000,
+   "text": "我请大姐把他们都接来",
+   "samples": 7,
+   "confidence": 0.9997464716434479
+  },
+  {
+   "start_ms": 1004000,
+   "end_ms": 1005000,
+   "text": "参加我们的婚礼",
+   "samples": 3,
+   "confidence": 0.9998140845979963
+  },
+  {
+   "start_ms": 1005667,
+   "end_ms": 1006666,
+   "text": "贸然去接",
+   "samples": 3,
+   "confidence": 0.9997306168079376
+  },
+  {
+   "start_ms": 1007000,
+   "end_ms": 1008333,
+   "text": "他们肯定不会来",
+   "samples": 4,
+   "confidence": 0.9998956663267953
+  },
+  {
+   "start_ms": 1008667,
+   "end_ms": 1010000,
+   "text": "最好是我们亲自去",
+   "samples": 4,
+   "confidence": 0.9999500662088394
+  },
+  {
+   "start_ms": 1010333,
+   "end_ms": 1011333,
+   "text": "才显得有诚意",
+   "samples": 3,
+   "confidence": 0.9997193117936453
+  },
+  {
+   "start_ms": 1012000,
+   "end_ms": 1013333,
+   "text": "你的家人叫什么",
+   "samples": 4,
+   "confidence": 0.9999721050262451
+  },
+  {
+   "start_ms": 1013667,
+   "end_ms": 1014666,
+   "text": "住在哪里",
+   "samples": 3,
+   "confidence": 0.9997120350599289
+  },
+  {
+   "start_ms": 1014667,
+   "end_ms": 1017000,
+   "text": "青州边境的陈将军是我大哥",
+   "samples": 7,
+   "confidence": 0.9996078362067541
+  },
+  {
+   "start_ms": 1017333,
+   "end_ms": 1019333,
+   "text": "青州总兵夏明远是我大表哥",
+   "samples": 6,
+   "confidence": 0.9921507835388184
+  },
+  {
+   "start_ms": 1020000,
+   "end_ms": 1021333,
+   "text": "京城还有个姬仓",
+   "samples": 4,
+   "confidence": 0.9984259179660252
+  },
+  {
+   "start_ms": 1021333,
+   "end_ms": 1022333,
+   "text": "我叫他姬哥",
+   "samples": 3,
+   "confidence": 0.9990476489067076
+  },
+  {
+   "start_ms": 1022333,
+   "end_ms": 1023666,
+   "text": "我们是过命的交情",
+   "samples": 4,
+   "confidence": 0.999958299100399
+  },
+  {
+   "start_ms": 1024333,
+   "end_ms": 1025666,
+   "text": "他们都是你的亲人",
+   "samples": 4,
+   "confidence": 0.9999713897705078
+  },
+  {
+   "start_ms": 1026000,
+   "end_ms": 1026666,
+   "text": "当然",
+   "samples": 2,
+   "confidence": 0.9999992251396179
+  },
+  {
+   "start_ms": 1026667,
+   "end_ms": 1028000,
+   "text": "我与他们情比金坚",
+   "samples": 4,
+   "confidence": 0.9999253079295158
+  },
+  {
+   "start_ms": 1028333,
+   "end_ms": 1029666,
+   "text": "只要听说我要成亲",
+   "samples": 4,
+   "confidence": 0.9997240528464317
+  },
+  {
+   "start_ms": 1029667,
+   "end_ms": 1030666,
+   "text": "一定都会过来",
+   "samples": 3,
+   "confidence": 0.9999080896377563
+  },
+  {
+   "start_ms": 1030667,
+   "end_ms": 1031666,
+   "text": "只有这些吗",
+   "samples": 3,
+   "confidence": 0.9999765157699585
+  },
+  {
+   "start_ms": 1031667,
+   "end_ms": 1032666,
+   "text": "就这些",
+   "samples": 3,
+   "confidence": 0.999350885550181
+  },
+  {
+   "start_ms": 1034667,
+   "end_ms": 1035666,
+   "text": "若大姐真去接",
+   "samples": 3,
+   "confidence": 0.9999161163965861
+  },
+  {
+   "start_ms": 1035667,
+   "end_ms": 1037333,
+   "text": "这份名单够她喝一壶了",
+   "samples": 5,
+   "confidence": 0.9994082570075988
+  },
+  {
+   "start_ms": 1039000,
+   "end_ms": 1042000,
+   "text": "老五他纯粹在欺负你没出过门",
+   "samples": 9,
+   "confidence": 0.9999148570574248
+  },
+  {
+   "start_ms": 1042333,
+   "end_ms": 1043666,
+   "text": "大姐不要",
+   "samples": 4,
+   "confidence": 0.9999095648527145
+  },
+  {
+   "start_ms": 1044000,
+   "end_ms": 1045333,
+   "text": "夏明远是青州总兵",
+   "samples": 4,
+   "confidence": 0.9960895106196404
+  },
+  {
+   "start_ms": 1045333,
+   "end_ms": 1046333,
+   "text": "姓姬又住京城",
+   "samples": 3,
+   "confidence": 0.9986637930075327
+  },
+  {
+   "start_ms": 1046333,
+   "end_ms": 1047666,
+   "text": "十有八九是皇族",
+   "samples": 4,
+   "confidence": 0.9999164428029742
+  },
+  {
+   "start_ms": 1047667,
+   "end_ms": 1049000,
+   "text": "大周京城高手如云",
+   "samples": 4,
+   "confidence": 0.9999284967780113
+  },
+  {
+   "start_ms": 1049000,
+   "end_ms": 1050666,
+   "text": "元婴强者至少有七八十个",
+   "samples": 5,
+   "confidence": 0.9992916042154485
+  },
+  {
+   "start_ms": 1050667,
+   "end_ms": 1052000,
+   "text": "他要骗我们去送死",
+   "samples": 4,
+   "confidence": 0.9998717308044434
+  },
+  {
+   "start_ms": 1052333,
+   "end_ms": 1053666,
+   "text": "这个男人不能信",
+   "samples": 4,
+   "confidence": 0.9999282104628426
+  },
+  {
+   "start_ms": 1054000,
+   "end_ms": 1055333,
+   "text": "更不能结成夫妻",
+   "samples": 4,
+   "confidence": 0.999416606766837
+  },
+  {
+   "start_ms": 1056000,
+   "end_ms": 1058666,
+   "text": "我感觉他就是我等了1000年的男人",
+   "samples": 8,
+   "confidence": 0.99310592479176
+  },
+  {
+   "start_ms": 1060000,
+   "end_ms": 1060666,
+   "text": "小子",
+   "samples": 2,
+   "confidence": 0.9999169111251831
+  },
+  {
+   "start_ms": 1060667,
+   "end_ms": 1062333,
+   "text": "你若敢伤老五",
+   "samples": 5,
+   "confidence": 0.9999596476554871
+  },
+  {
+   "start_ms": 1062333,
+   "end_ms": 1064666,
+   "text": "我必定让你求生不得",
+   "samples": 7,
+   "confidence": 0.9999699062771269
+  },
+  {
+   "start_ms": 1065000,
+   "end_ms": 1066000,
+   "text": "求死不能",
+   "samples": 3,
+   "confidence": 0.9999840259552002
+  },
+  {
+   "start_ms": 1066333,
+   "end_ms": 1067333,
+   "text": "大姐放心",
+   "samples": 3,
+   "confidence": 0.9999571740627289
+  },
+  {
+   "start_ms": 1067333,
+   "end_ms": 1069333,
+   "text": "我对珠儿爱都爱不够",
+   "samples": 6,
+   "confidence": 0.9992770089043511
+  },
+  {
+   "start_ms": 1069333,
+   "end_ms": 1071333,
+   "text": "怎么忍心让她受伤",
+   "samples": 6,
+   "confidence": 0.9996280744671822
+  },
+  {
+   "start_ms": 1071667,
+   "end_ms": 1073666,
+   "text": "少在老娘面前油嘴滑舌",
+   "samples": 6,
+   "confidence": 0.9995544254779816
+  },
+  {
+   "start_ms": 1074333,
+   "end_ms": 1076000,
+   "text": "这一套对我没用",
+   "samples": 5,
+   "confidence": 0.9999354311398096
+  },
+  {
+   "start_ms": 1076000,
+   "end_ms": 1077000,
+   "text": "记住我的话",
+   "samples": 3,
+   "confidence": 0.9997815966606142
+  },
+  {
+   "start_ms": 1077333,
+   "end_ms": 1078666,
+   "text": "若不是蛛儿挡在前面",
+   "samples": 4,
+   "confidence": 0.9996438754929436
+  },
+  {
+   "start_ms": 1079000,
+   "end_ms": 1081000,
+   "text": "我今天已经成了洞顶的一只大茧",
+   "samples": 6,
+   "confidence": 0.9993426672049931
+  },
+  {
+   "start_ms": 1081333,
+   "end_ms": 1083000,
+   "text": "二狗你别怕",
+   "samples": 5,
+   "confidence": 0.9985521793365478
+  },
+  {
+   "start_ms": 1083333,
+   "end_ms": 1084666,
+   "text": "只要你不骗我",
+   "samples": 4,
+   "confidence": 0.9999339282512665
+  },
+  {
+   "start_ms": 1084667,
+   "end_ms": 1086333,
+   "text": "大姐不会伤害你",
+   "samples": 5,
+   "confidence": 0.9999645778111048
+  },
+  {
+   "start_ms": 1086333,
+   "end_ms": 1087333,
+   "text": "我不怕她",
+   "samples": 3,
+   "confidence": 0.9999081194400787
+  },
+  {
+   "start_ms": 1087667,
+   "end_ms": 1088666,
+   "text": "只怕她让你为难",
+   "samples": 3,
+   "confidence": 0.9997063875198364
+  },
+  {
+   "start_ms": 1088667,
+   "end_ms": 1090000,
+   "text": "一哭二闹三上吊",
+   "samples": 4,
+   "confidence": 0.999598000730787
+  },
+  {
+   "start_ms": 1090333,
+   "end_ms": 1091666,
+   "text": "再挑拨她们姐妹反目",
+   "samples": 4,
+   "confidence": 0.9995143016179403
+  },
+  {
+   "start_ms": 1092000,
+   "end_ms": 1093000,
+   "text": "也许能脱身",
+   "samples": 3,
+   "confidence": 0.9886145472526552
+  },
+  {
+   "start_ms": 1093667,
+   "end_ms": 1095000,
+   "text": "可惜我不会哭",
+   "samples": 4,
+   "confidence": 0.999743660291036
+  },
+  {
+   "start_ms": 1095000,
+   "end_ms": 1096000,
+   "text": "更不会上吊",
+   "samples": 3,
+   "confidence": 0.9998417615890501
+  },
+  {
+   "start_ms": 1097000,
+   "end_ms": 1099333,
+   "text": "蛛儿大姐误解我也没关系",
+   "samples": 7,
+   "confidence": 0.9995636940002441
+  },
+  {
+   "start_ms": 1099667,
+   "end_ms": 1101000,
+   "text": "只要你愿意信我",
+   "samples": 4,
+   "confidence": 0.9999558925628662
+  },
+  {
+   "start_ms": 1101000,
+   "end_ms": 1102000,
+   "text": "我便心满意足",
+   "samples": 3,
+   "confidence": 0.9999391833941141
+  },
+  {
+   "start_ms": 1102333,
+   "end_ms": 1103666,
+   "text": "我相信你",
+   "samples": 4,
+   "confidence": 0.9999763071537018
+  },
+  {
+   "start_ms": 1104000,
+   "end_ms": 1106000,
+   "text": "这几天是我一千多年里",
+   "samples": 6,
+   "confidence": 0.9999216139316559
+  },
+  {
+   "start_ms": 1106000,
+   "end_ms": 1107666,
+   "text": "过得最开心的日子",
+   "samples": 5,
+   "confidence": 0.9961849302053452
+  },
+  {
+   "start_ms": 1109000,
+   "end_ms": 1110333,
+   "text": "往后的日子会更好",
+   "samples": 4,
+   "confidence": 0.9994796887040138
+  },
+  {
+   "start_ms": 1110667,
+   "end_ms": 1112666,
+   "text": "你若实在不放心家人",
+   "samples": 6,
+   "confidence": 0.9999355011516147
+  },
+  {
+   "start_ms": 1113000,
+   "end_ms": 1114333,
+   "text": "我陪你去找他们",
+   "samples": 4,
+   "confidence": 0.9997362153870719
+  },
+  {
+   "start_ms": 1114333,
+   "end_ms": 1115666,
+   "text": "大姐不会同意",
+   "samples": 4,
+   "confidence": 0.9999364813168844
+  },
+  {
+   "start_ms": 1115667,
+   "end_ms": 1116666,
+   "text": "等她出门",
+   "samples": 3,
+   "confidence": 0.9996172189712524
+  },
+  {
+   "start_ms": 1116667,
+   "end_ms": 1117666,
+   "text": "我们再悄悄走",
+   "samples": 3,
+   "confidence": 0.9995366334915161
+  },
+  {
+   "start_ms": 1118000,
+   "end_ms": 1119000,
+   "text": "路途遥远",
+   "samples": 3,
+   "confidence": 0.9996138215065002
+  },
+  {
+   "start_ms": 1119000,
+   "end_ms": 1120333,
+   "text": "先收拾一下要带的东西",
+   "samples": 4,
+   "confidence": 0.9994660496711731
+  },
+  {
+   "start_ms": 1120667,
+   "end_ms": 1122666,
+   "text": "不用该带的都在我身上",
+   "samples": 6,
+   "confidence": 0.999906325340271
+  },
+  {
+   "start_ms": 1123000,
+   "end_ms": 1124333,
+   "text": "这些都是杂物",
+   "samples": 4,
+   "confidence": 0.9999308884143829
+  },
+  {
+   "start_ms": 1125000,
+   "end_ms": 1126333,
+   "text": "上面留着你的气息",
+   "samples": 4,
+   "confidence": 0.9999037459492683
+  },
+  {
+   "start_ms": 1126667,
+   "end_ms": 1127666,
+   "text": "每次想你",
+   "samples": 3,
+   "confidence": 0.9999168366193771
+  },
+  {
+   "start_ms": 1127667,
+   "end_ms": 1129000,
+   "text": "我便可以拿出来看",
+   "samples": 4,
+   "confidence": 0.9995781630277634
+  },
+  {
+   "start_ms": 1129333,
+   "end_ms": 1130666,
+   "text": "你拿错了",
+   "samples": 4,
+   "confidence": 0.9998681396245956
+  },
+  {
+   "start_ms": 1130667,
+   "end_ms": 1132333,
+   "text": "那是三姐的蛛丝",
+   "samples": 5,
+   "confidence": 0.9998796582221985
+  },
+  {
+   "start_ms": 1133000,
+   "end_ms": 1135000,
+   "text": "咳咳难怪有些不同",
+   "samples": 6,
+   "confidence": 0.9999702274799347
+  },
+  {
+   "start_ms": 1135667,
+   "end_ms": 1138000,
+   "text": "可我仍能从中感受到一点你的气息",
+   "samples": 7,
+   "confidence": 0.9998855034510294
+  },
+  {
+   "start_ms": 1139000,
+   "end_ms": 1140666,
+   "text": "这些蛛丝刀劈不断",
+   "samples": 5,
+   "confidence": 0.9998537674546242
+  },
+  {
+   "start_ms": 1140667,
+   "end_ms": 1141333,
+   "text": "水火不侵",
+   "samples": 2,
+   "confidence": 0.999945878982544
+  },
+  {
+   "start_ms": 1146667,
+   "end_ms": 1148666,
+   "text": "这只大茧也留着你的痕迹",
+   "samples": 6,
+   "confidence": 0.9990376396612688
+  },
+  {
+   "start_ms": 1149333,
+   "end_ms": 1152333,
+   "text": "看到它就像看到我们第一次相遇",
+   "samples": 9,
+   "confidence": 0.9996671889509473
+  },
+  {
+   "start_ms": 1152333,
+   "end_ms": 1153666,
+   "text": "那是我吃剩的空茧",
+   "samples": 4,
+   "confidence": 0.9998063743114471
+  },
+  {
+   "start_ms": 1153667,
+   "end_ms": 1155000,
+   "text": "你若不嫌弃",
+   "samples": 4,
+   "confidence": 0.9999170422554016
+  },
+  {
+   "start_ms": 1155333,
+   "end_ms": 1156333,
+   "text": "也带上吧",
+   "samples": 3,
+   "confidence": 0.9986493140459061
+  },
+  {
+   "start_ms": 1158000,
+   "end_ms": 1159666,
+   "text": "这块石头能照出你的影子",
+   "samples": 5,
+   "confidence": 0.9999129826372319
+  },
+  {
+   "start_ms": 1159667,
+   "end_ms": 1161000,
+   "text": "我要带在身边",
+   "samples": 4,
+   "confidence": 0.9984993835290273
+  },
+  {
+   "start_ms": 1161667,
+   "end_ms": 1163000,
+   "text": "喜欢就拿去",
+   "samples": 4,
+   "confidence": 0.9999407052993774
+  },
+  {
+   "start_ms": 1163667,
+   "end_ms": 1167666,
+   "text": "哈哈只取下一小缕像珍珠光泽的蛛丝",
+   "samples": 12,
+   "confidence": 0.9996628314256668
+  },
+  {
+   "start_ms": 1167667,
+   "end_ms": 1169000,
+   "text": "一块小小的破茧",
+   "samples": 4,
+   "confidence": 0.9997271469661168
+  },
+  {
+   "start_ms": 1172000,
+   "end_ms": 1174000,
+   "text": "这些东西在他眼里只是杂物",
+   "samples": 6,
+   "confidence": 0.9999135981003443
+  },
+  {
+   "start_ms": 1174333,
+   "end_ms": 1176333,
+   "text": "放在我手里却能护身",
+   "samples": 6,
+   "confidence": 0.9979736275143094
+  },
+  {
+   "start_ms": 1177667,
+   "end_ms": 1179333,
+   "text": "每次只拿几样",
+   "samples": 5,
+   "confidence": 0.9992881814638773
+  },
+  {
+   "start_ms": 1179333,
+   "end_ms": 1180333,
+   "text": "他才不会起疑",
+   "samples": 3,
+   "confidence": 0.9998653531074524
+  },
+  {
+   "start_ms": 1180667,
+   "end_ms": 1182000,
+   "text": "大姐已经出门了",
+   "samples": 4,
+   "confidence": 0.998630131993975
+  },
+  {
+   "start_ms": 1182000,
+   "end_ms": 1183333,
+   "text": "我带你回大周找家人",
+   "samples": 4,
+   "confidence": 0.9997233483526442
+  },
+  {
+   "start_ms": 1184000,
+   "end_ms": 1185000,
+   "text": "我们找到家人",
+   "samples": 3,
+   "confidence": 0.9994728267192841
+  },
+  {
+   "start_ms": 1185000,
+   "end_ms": 1186000,
+   "text": "说清成亲的事",
+   "samples": 3,
+   "confidence": 0.9998227457205454
+  },
+  {
+   "start_ms": 1186000,
+   "end_ms": 1186666,
+   "text": "立刻回来",
+   "samples": 2,
+   "confidence": 0.9998947083950043
+  },
+  {
+   "start_ms": 1187000,
+   "end_ms": 1188666,
+   "text": "只要先离开这座洞穴",
+   "samples": 5,
+   "confidence": 0.9998851087358263
+  },
+  {
+   "start_ms": 1189000,
+   "end_ms": 1190666,
+   "text": "总能找到摆脱蛛丝的机会",
+   "samples": 5,
+   "confidence": 0.999818595972928
+  },
+  {
+   "start_ms": 1192000,
+   "end_ms": 1194333,
+   "text": "老五你们要去哪里",
+   "samples": 7,
+   "confidence": 0.999790370464325
+  },
+  {
+   "start_ms": 1194667,
+   "end_ms": 1196000,
+   "text": "三姐让开",
+   "samples": 4,
+   "confidence": 0.9998120665550232
+  },
+  {
+   "start_ms": 1196333,
+   "end_ms": 1198000,
+   "text": "大姐走时亲口交代",
+   "samples": 5,
+   "confidence": 0.999923475086689
+  },
+  {
+   "start_ms": 1198000,
+   "end_ms": 1199333,
+   "text": "不准这个男人把你拐走",
+   "samples": 4,
+   "confidence": 0.9996912777423859
+  },
+  {
+   "start_ms": 1200000,
+   "end_ms": 1202000,
+   "text": "他就是我等了一千年的男人",
+   "samples": 6,
+   "confidence": 0.9999309231837591
+  },
+  {
+   "start_ms": 1202667,
+   "end_ms": 1204333,
+   "text": "就算不是好东西",
+   "samples": 5,
+   "confidence": 0.9999730927603585
+  },
+  {
+   "start_ms": 1205000,
+   "end_ms": 1206000,
+   "text": "我也认了",
+   "samples": 3,
+   "confidence": 0.9999596476554871
+  },
+  {
+   "start_ms": 1206000,
+   "end_ms": 1206666,
+   "text": "不行",
+   "samples": 2,
+   "confidence": 0.999980628490448
+  },
+  {
+   "start_ms": 1206667,
+   "end_ms": 1208000,
+   "text": "我只离开几天",
+   "samples": 4,
+   "confidence": 0.9992914001146952
+  },
+  {
+   "start_ms": 1208000,
+   "end_ms": 1209333,
+   "text": "不会给族中惹祸",
+   "samples": 4,
+   "confidence": 0.999902503831046
+  },
+  {
+   "start_ms": 1209333,
+   "end_ms": 1211333,
+   "text": "三姐你就让我走吧",
+   "samples": 6,
+   "confidence": 0.9999455958604813
+  },
+  {
+   "start_ms": 1211667,
+   "end_ms": 1213000,
+   "text": "你从没出过远门",
+   "samples": 4,
+   "confidence": 0.9999196103640965
+  },
+  {
+   "start_ms": 1213000,
+   "end_ms": 1215333,
+   "text": "根本不知道外面有多少险恶之人",
+   "samples": 7,
+   "confidence": 0.999947726726532
+  },
+  {
+   "start_ms": 1215667,
+   "end_ms": 1216666,
+   "text": "他才来几天",
+   "samples": 3,
+   "confidence": 0.999779224395752
+  },
+  {
+   "start_ms": 1216667,
+   "end_ms": 1219333,
+   "text": "就骗得你连大姐的话都不听了",
+   "samples": 8,
+   "confidence": 0.9998245743604807
+  },
+  {
+   "start_ms": 1220667,
+   "end_ms": 1222333,
+   "text": "老五你疯了",
+   "samples": 5,
+   "confidence": 0.9999506711959839
+  },
+  {
+   "start_ms": 1224333,
+   "end_ms": 1225333,
+   "text": "为了一个男人",
+   "samples": 3,
+   "confidence": 0.9999727408091227
+  },
+  {
+   "start_ms": 1225333,
+   "end_ms": 1226333,
+   "text": "你要跟我动手",
+   "samples": 3,
+   "confidence": 0.9999011754989624
+  },
+  {
+   "start_ms": 1226333,
+   "end_ms": 1227333,
+   "text": "我只是带他回家",
+   "samples": 3,
+   "confidence": 0.9997674141611371
+  },
+  {
+   "start_ms": 1227333,
+   "end_ms": 1229333,
+   "text": "找到人我就回来完婚",
+   "samples": 6,
+   "confidence": 0.9996795720524259
+  },
+  {
+   "start_ms": 1233333,
+   "end_ms": 1234666,
+   "text": "你不是找人",
+   "samples": 4,
+   "confidence": 0.9994797587394715
+  },
+  {
+   "start_ms": 1234667,
+   "end_ms": 1236000,
+   "text": "你是舍不得他",
+   "samples": 4,
+   "confidence": 0.999755342801412
+  },
+  {
+   "start_ms": 1236667,
+   "end_ms": 1237666,
+   "text": "她们继续打下去",
+   "samples": 3,
+   "confidence": 0.9999499150684902
+  },
+  {
+   "start_ms": 1237667,
+   "end_ms": 1239000,
+   "text": "大姐随时可能回来",
+   "samples": 4,
+   "confidence": 0.9995729327201843
+  },
+  {
+   "start_ms": 1239000,
+   "end_ms": 1240000,
+   "text": "我的修为帮不上",
+   "samples": 3,
+   "confidence": 0.9999785593577794
+  },
+  {
+   "start_ms": 1240000,
+   "end_ms": 1241333,
+   "text": "只能借小黑破局",
+   "samples": 4,
+   "confidence": 0.9998745066779
+  },
+  {
+   "start_ms": 1242667,
+   "end_ms": 1244333,
+   "text": "小黑开饭了",
+   "samples": 5,
+   "confidence": 0.9997881388664245
+  },
+  {
+   "start_ms": 1244667,
+   "end_ms": 1245666,
+   "text": "什么鬼东西",
+   "samples": 3,
+   "confidence": 0.99995276927948
+  },
+  {
+   "start_ms": 1247333,
+   "end_ms": 1247666,
+   "text": "完了",
+   "samples": 1,
+   "confidence": 0.9999565482139587
+  },
+  {
+   "start_ms": 1247667,
+   "end_ms": 1248666,
+   "text": "小黑身体不受力",
+   "samples": 3,
+   "confidence": 0.9992861918040684
+  },
+  {
+   "start_ms": 1248667,
+   "end_ms": 1249666,
+   "text": "刀爪斩不开",
+   "samples": 3,
+   "confidence": 0.99935063123703
+  },
+  {
+   "start_ms": 1249667,
+   "end_ms": 1251000,
+   "text": "蛛丝也捆不住",
+   "samples": 4,
+   "confidence": 0.9998555282751719
+  },
+  {
+   "start_ms": 1251333,
+   "end_ms": 1253333,
+   "text": "只要三姐的注意力被吸住",
+   "samples": 6,
+   "confidence": 0.999424322084947
+  },
+  {
+   "start_ms": 1253333,
+   "end_ms": 1255000,
+   "text": "蛛儿就有机会近身",
+   "samples": 5,
+   "confidence": 0.9999499097466469
+  },
+  {
+   "start_ms": 1260000,
+   "end_ms": 1260666,
+   "text": "老五",
+   "samples": 2,
+   "confidence": 0.9999770224094391
+  },
+  {
+   "start_ms": 1261667,
+   "end_ms": 1262333,
+   "text": "你",
+   "samples": 2,
+   "confidence": 0.9999756217002869
+  },
+  {
+   "start_ms": 1263000,
+   "end_ms": 1266000,
+   "text": "三姐你休息一天就会好",
+   "samples": 9,
+   "confidence": 0.999827390909195
+  },
+  {
+   "start_ms": 1266667,
+   "end_ms": 1270000,
+   "text": "我找到二狗的家人就回来和他完婚",
+   "samples": 10,
+   "confidence": 0.9998567899068197
+  },
+  {
+   "start_ms": 1270667,
+   "end_ms": 1272000,
+   "text": "大姐一旦知道",
+   "samples": 4,
+   "confidence": 0.9999787012736002
+  },
+  {
+   "start_ms": 1272333,
+   "end_ms": 1274333,
+   "text": "一定会亲自把你抓回来",
+   "samples": 6,
+   "confidence": 0.9997909201516045
+  },
+  {
+   "start_ms": 1274333,
+   "end_ms": 1276000,
+   "text": "等我把家人都带回来",
+   "samples": 5,
+   "confidence": 0.999963508711921
+  },
+  {
+   "start_ms": 1276000,
+   "end_ms": 1278000,
+   "text": "大姐就会明白二狗没有骗我",
+   "samples": 6,
+   "confidence": 0.9998124788204829
+  },
+  {
+   "start_ms": 1278667,
+   "end_ms": 1280333,
+   "text": "蛛儿趁大姐还没回来走",
+   "samples": 5,
+   "confidence": 0.9998168408870697
+  },
+  {
+   "start_ms": 1280333,
+   "end_ms": 1281666,
+   "text": "老五",
+   "samples": 4,
+   "confidence": 0.9999704360961914
+  },
+  {
+   "start_ms": 1281667,
+   "end_ms": 1283000,
+   "text": "他一定在骗你",
+   "samples": 4,
+   "confidence": 0.9999223550160726
+  },
+  {
+   "start_ms": 1283333,
+   "end_ms": 1284666,
+   "text": "等大姐回来",
+   "samples": 4,
+   "confidence": 0.9999127745628357
+  },
+  {
+   "start_ms": 1284667,
+   "end_ms": 1286000,
+   "text": "一定会去找你",
+   "samples": 4,
+   "confidence": 0.999776820341746
+  },
+  {
+   "start_ms": 1286333,
+   "end_ms": 1288000,
+   "text": "三姐我不会有事",
+   "samples": 5,
+   "confidence": 0.9999381814684186
+  },
+  {
+   "start_ms": 1288333,
+   "end_ms": 1289333,
+   "text": "你好好休息",
+   "samples": 3,
+   "confidence": 0.9999597311019898
+  },
+  {
+   "start_ms": 1289333,
+   "end_ms": 1290666,
+   "text": "我很快就回来",
+   "samples": 4,
+   "confidence": 0.9998973806699117
+  },
+  {
+   "start_ms": 1294000,
+   "end_ms": 1296000,
+   "text": "我们才离开山洞100多里",
+   "samples": 6,
+   "confidence": 0.9611255874236425
+  },
+  {
+   "start_ms": 1296000,
+   "end_ms": 1297666,
+   "text": "已经在这里绕了两三天",
+   "samples": 5,
+   "confidence": 0.9999184012413025
+  },
+  {
+   "start_ms": 1298667,
+   "end_ms": 1300000,
+   "text": "你平时不出门吗",
+   "samples": 4,
+   "confidence": 0.9999352863856724
+  },
+  {
+   "start_ms": 1300333,
+   "end_ms": 1301333,
+   "text": "我从不出门",
+   "samples": 3,
+   "confidence": 0.9995992660522462
+  },
+  {
+   "start_ms": 1301667,
+   "end_ms": 1304000,
+   "text": "有事都是大姐二姐出去办",
+   "samples": 7,
+   "confidence": 0.9996343580159274
+  },
+  {
+   "start_ms": 1304667,
+   "end_ms": 1306333,
+   "text": "附近没有人可以问路",
+   "samples": 5,
+   "confidence": 0.9997849729326036
+  },
+  {
+   "start_ms": 1307000,
+   "end_ms": 1308333,
+   "text": "你先解开蛛丝",
+   "samples": 4,
+   "confidence": 0.9999262789885203
+  },
+  {
+   "start_ms": 1308667,
+   "end_ms": 1310000,
+   "text": "我飞到天上看方向",
+   "samples": 4,
+   "confidence": 0.9999783784151077
+  },
+  {
+   "start_ms": 1311333,
+   "end_ms": 1314333,
+   "text": "对啊从天上看就容易多了",
+   "samples": 9,
+   "confidence": 0.999680752103979
+  },
+  {
+   "start_ms": 1317667,
+   "end_ms": 1319000,
+   "text": "300年没出门",
+   "samples": 4,
+   "confidence": 0.9989786062921796
+  },
+  {
+   "start_ms": 1319000,
+   "end_ms": 1321000,
+   "text": "我都快忘了自己会遁法",
+   "samples": 6,
+   "confidence": 0.9998063445091248
+  },
+  {
+   "start_ms": 1321000,
+   "end_ms": 1322666,
+   "text": "蛛丝还拴在手上",
+   "samples": 5,
+   "confidence": 0.9995712552751813
+  },
+  {
+   "start_ms": 1323000,
+   "end_ms": 1324666,
+   "text": "逃跑的机会又没了",
+   "samples": 5,
+   "confidence": 0.9999080374836922
+  },
+  {
+   "start_ms": 1325667,
+   "end_ms": 1327333,
+   "text": "二狗你真聪明",
+   "samples": 5,
+   "confidence": 0.9986879428227743
+  },
+  {
+   "start_ms": 1327333,
+   "end_ms": 1328333,
+   "text": "一下就想到了",
+   "samples": 3,
+   "confidence": 0.9999300042788187
+  },
+  {
+   "start_ms": 1329000,
+   "end_ms": 1330000,
+   "text": "这是什么遁法",
+   "samples": 3,
+   "confidence": 0.9996163646380106
+  },
+  {
+   "start_ms": 1330333,
+   "end_ms": 1331333,
+   "text": "能不能教我",
+   "samples": 3,
+   "confidence": 0.9999446272850037
+  },
+  {
+   "start_ms": 1331333,
+   "end_ms": 1332333,
+   "text": "蛛丝遁法",
+   "samples": 3,
+   "confidence": 0.9998476654291153
+  },
+  {
+   "start_ms": 1332333,
+   "end_ms": 1333666,
+   "text": "我生下来就会",
+   "samples": 4,
+   "confidence": 0.9999362130959829
+  },
+  {
+   "start_ms": 1334000,
+   "end_ms": 1336000,
+   "text": "要到金丹期才能真正使用",
+   "samples": 6,
+   "confidence": 0.9999245621941307
+  },
+  {
+   "start_ms": 1336000,
+   "end_ms": 1338666,
+   "text": "你想学回去后我替你问大姐",
+   "samples": 8,
+   "confidence": 0.9999062071243922
+  },
+  {
+   "start_ms": 1339333,
+   "end_ms": 1341333,
+   "text": "算了你大姐太凶",
+   "samples": 6,
+   "confidence": 0.9999724626541138
+  },
+  {
+   "start_ms": 1341333,
+   "end_ms": 1342666,
+   "text": "没有你温柔可爱",
+   "samples": 4,
+   "confidence": 0.9985014711107526
+  },
+  {
+   "start_ms": 1342667,
+   "end_ms": 1344000,
+   "text": "其实大姐也很好",
+   "samples": 4,
+   "confidence": 0.9999090092522758
+  },
+  {
+   "start_ms": 1346667,
+   "end_ms": 1348333,
+   "text": "她有千般好也不行",
+   "samples": 5,
+   "confidence": 0.9996050223708153
+  },
+  {
+   "start_ms": 1348333,
+   "end_ms": 1349666,
+   "text": "我心里只有你",
+   "samples": 4,
+   "confidence": 0.9998594224452972
+  },
+  {
+   "start_ms": 1349667,
+   "end_ms": 1351000,
+   "text": "已经装不下别人",
+   "samples": 4,
+   "confidence": 0.998694394315992
+  },
+  {
+   "start_ms": 1351333,
+   "end_ms": 1353333,
+   "text": "讨厌你又乱说",
+   "samples": 6,
+   "confidence": 0.9960552354653677
+  },
+  {
+   "start_ms": 1353333,
+   "end_ms": 1355000,
+   "text": "我大姐有意中人的",
+   "samples": 5,
+   "confidence": 0.999963715672493
+  },
+  {
+   "start_ms": 1355000,
+   "end_ms": 1356000,
+   "text": "那大姐夫人呢",
+   "samples": 3,
+   "confidence": 0.9999571641286215
+  },
+  {
+   "start_ms": 1356333,
+   "end_ms": 1357333,
+   "text": "已经死了",
+   "samples": 3,
+   "confidence": 0.9998154789209366
+  },
+  {
+   "start_ms": 1357333,
+   "end_ms": 1358666,
+   "text": "被仇家杀了",
+   "samples": 4,
+   "confidence": 0.9999581813812256
+  },
+  {
+   "start_ms": 1358667,
+   "end_ms": 1360000,
+   "text": "被大姐吃掉了",
+   "samples": 4,
+   "confidence": 0.9999507466952006
+  },
+  {
+   "start_ms": 1361667,
+   "end_ms": 1363333,
+   "text": "夫妻应该相互扶持",
+   "samples": 5,
+   "confidence": 0.9996345415711403
+  },
+  {
+   "start_ms": 1363333,
+   "end_ms": 1364000,
+   "text": "白头偕老",
+   "samples": 2,
+   "confidence": 0.9997531622648239
+  },
+  {
+   "start_ms": 1364667,
+   "end_ms": 1366000,
+   "text": "怎么能把自己的男人吃掉",
+   "samples": 4,
+   "confidence": 0.9991810538552024
+  },
+  {
+   "start_ms": 1366333,
+   "end_ms": 1368333,
+   "text": "大姐夫既然与她结为夫妻",
+   "samples": 6,
+   "confidence": 0.99986947666515
+  },
+  {
+   "start_ms": 1368667,
+   "end_ms": 1370333,
+   "text": "便是要一起过日子的",
+   "samples": 5,
+   "confidence": 0.9999355541335213
+  },
+  {
+   "start_ms": 1370333,
+   "end_ms": 1371333,
+   "text": "吃了她",
+   "samples": 3,
+   "confidence": 0.9997779329617819
+  },
+  {
+   "start_ms": 1371667,
+   "end_ms": 1373333,
+   "text": "岂不是又只剩下自己",
+   "samples": 5,
+   "confidence": 0.9992323385344613
+  },
+  {
+   "start_ms": 1374667,
+   "end_ms": 1376000,
+   "text": "喜欢一个人",
+   "samples": 4,
+   "confidence": 0.999971866607666
+  },
+  {
+   "start_ms": 1376333,
+   "end_ms": 1378666,
+   "text": "不就应该把它吃进肚子里吗",
+   "samples": 7,
+   "confidence": 0.9998027781645457
+  },
+  {
+   "start_ms": 1378667,
+   "end_ms": 1380666,
+   "text": "喜欢一个男人就要保护他",
+   "samples": 6,
+   "confidence": 0.9999050064520403
+  },
+  {
+   "start_ms": 1380667,
+   "end_ms": 1381666,
+   "text": "不让他受伤",
+   "samples": 3,
+   "confidence": 0.9995478749275207
+  },
+  {
+   "start_ms": 1381667,
+   "end_ms": 1383000,
+   "text": "有好东西都给他",
+   "samples": 4,
+   "confidence": 0.9997636079788208
+  },
+  {
+   "start_ms": 1386000,
+   "end_ms": 1388000,
+   "text": "你不愿意被我吃掉",
+   "samples": 6,
+   "confidence": 0.9999307841062546
+  },
+  {
+   "start_ms": 1388667,
+   "end_ms": 1392000,
+   "text": "你明明说过你整个人都是我的",
+   "samples": 10,
+   "confidence": 0.9999437194604142
+  },
+  {
+   "start_ms": 1393667,
+   "end_ms": 1395000,
+   "text": "你还说过",
+   "samples": 4,
+   "confidence": 0.9999314248561859
+  },
+  {
+   "start_ms": 1395000,
+   "end_ms": 1398666,
+   "text": "心肝和肉身都心甘情愿给我",
+   "samples": 11,
+   "confidence": 0.9781623780727386
+  },
+  {
+   "start_ms": 1399333,
+   "end_ms": 1401333,
+   "text": "难道那些话都是骗我的",
+   "samples": 6,
+   "confidence": 0.9994127571582793
+  },
+  {
+   "start_ms": 1401333,
+   "end_ms": 1402666,
+   "text": "我说过的话",
+   "samples": 4,
+   "confidence": 0.9999613046646119
+  },
+  {
+   "start_ms": 1402667,
+   "end_ms": 1404000,
+   "text": "当然都发自内心",
+   "samples": 4,
+   "confidence": 0.9999089922223773
+  },
+  {
+   "start_ms": 1404667,
+   "end_ms": 1405666,
+   "text": "你若不信",
+   "samples": 3,
+   "confidence": 0.9999544024467468
+  },
+  {
+   "start_ms": 1406333,
+   "end_ms": 1408000,
+   "text": "我现在就把心掏出来给你看",
+   "samples": 5,
+   "confidence": 0.9996882577737173
+  },
+  {
+   "start_ms": 1409000,
+   "end_ms": 1411000,
+   "text": "不用掏我信你",
+   "samples": 6,
+   "confidence": 0.9999281466007233
+  },
+  {
+   "start_ms": 1413667,
+   "end_ms": 1414666,
+   "text": "我饿了",
+   "samples": 3,
+   "confidence": 0.9996265570322672
+  },
+  {
+   "start_ms": 1414667,
+   "end_ms": 1416000,
+   "text": "那就进城找吃的",
+   "samples": 4,
+   "confidence": 0.9997262443814959
+  },
+  {
+   "start_ms": 1416333,
+   "end_ms": 1417666,
+   "text": "城里有很多强者",
+   "samples": 4,
+   "confidence": 0.9996551445552281
+  },
+  {
+   "start_ms": 1418000,
+   "end_ms": 1419333,
+   "text": "你不要离我太远",
+   "samples": 4,
+   "confidence": 0.999823876789638
+  },
+  {
+   "start_ms": 1419667,
+   "end_ms": 1420666,
+   "text": "有你在身边",
+   "samples": 3,
+   "confidence": 0.9997588157653808
+  },
+  {
+   "start_ms": 1420667,
+   "end_ms": 1422000,
+   "text": "我有什么好怕的",
+   "samples": 4,
+   "confidence": 0.9993396912302289
+  },
+  {
+   "start_ms": 1422000,
+   "end_ms": 1423333,
+   "text": "人多才有机会脱身",
+   "samples": 4,
+   "confidence": 0.9999116510152817
+  },
+  {
+   "start_ms": 1423667,
+   "end_ms": 1425000,
+   "text": "可这些妖人全躲着她",
+   "samples": 4,
+   "confidence": 0.9999546872244941
+  },
+  {
+   "start_ms": 1425000,
+   "end_ms": 1426000,
+   "text": "竟没一个敢找事",
+   "samples": 3,
+   "confidence": 0.9694224766322544
+  },
+  {
+   "start_ms": 1426333,
+   "end_ms": 1427666,
+   "text": "是彩衣族的女人",
+   "samples": 4,
+   "confidence": 0.9999845538820539
+  },
+  {
+   "start_ms": 1427667,
+   "end_ms": 1429333,
+   "text": "别看她的眼睛快让开",
+   "samples": 5,
+   "confidence": 0.9977240959803263
+  },
+  {
+   "start_ms": 1430000,
+   "end_ms": 1432000,
+   "text": "她手里怎么还牵着一个人族",
+   "samples": 6,
+   "confidence": 0.9999193797508875
+  },
+  {
+   "start_ms": 1437000,
+   "end_ms": 1438333,
+   "text": "至少金丹修为",
+   "samples": 4,
+   "confidence": 0.9999618132909139
+  },
+  {
+   "start_ms": 1438667,
+   "end_ms": 1440000,
+   "text": "气息与珠儿相近",
+   "samples": 4,
+   "confidence": 0.9999322891235352
+  },
+  {
+   "start_ms": 1440333,
+   "end_ms": 1441333,
+   "text": "就是他了",
+   "samples": 3,
+   "confidence": 0.9999498426914215
+  },
+  {
+   "start_ms": 1444667,
+   "end_ms": 1445666,
+   "text": "看什么看",
+   "samples": 3,
+   "confidence": 0.9999729096889496
+  },
+  {
+   "start_ms": 1446000,
+   "end_ms": 1447333,
+   "text": "人族小子",
+   "samples": 4,
+   "confidence": 0.9999083876609802
+  },
+  {
+   "start_ms": 1447667,
+   "end_ms": 1450666,
+   "text": "别以为傍上高手就敢挑衅老夫",
+   "samples": 9,
+   "confidence": 0.9993079442244309
+  },
+  {
+   "start_ms": 1451000,
+   "end_ms": 1452333,
+   "text": "他敢朝那位吐口水",
+   "samples": 4,
+   "confidence": 0.9998731315135956
+  },
+  {
+   "start_ms": 1452333,
+   "end_ms": 1454000,
+   "text": "那可是城里有名的金丹高手",
+   "samples": 5,
+   "confidence": 0.9999090929826101
+  },
+  {
+   "start_ms": 1454000,
+   "end_ms": 1454666,
+   "text": "看我又怎样",
+   "samples": 2,
+   "confidence": 0.9990680694580079
+  },
+  {
+   "start_ms": 1455000,
+   "end_ms": 1456333,
+   "text": "有本事就过来",
+   "samples": 4,
+   "confidence": 0.9999513924121857
+  },
+  {
+   "start_ms": 1458000,
+   "end_ms": 1458666,
+   "text": "嘿哩",
+   "samples": 2,
+   "confidence": 0.6626332998275757
+  },
+  {
+   "start_ms": 1459333,
+   "end_ms": 1460333,
+   "text": "他是我的人",
+   "samples": 3,
+   "confidence": 0.9999809741973879
+  },
+  {
+   "start_ms": 1460333,
+   "end_ms": 1460666,
+   "text": "你敢碰他",
+   "samples": 1,
+   "confidence": 0.9999153763055801
+  },
+  {
+   "start_ms": 1460667,
+   "end_ms": 1462000,
+   "text": "我就把你包成茧",
+   "samples": 4,
+   "confidence": 0.999839859349387
+  },
+  {
+   "start_ms": 1462333,
+   "end_ms": 1464666,
+   "text": "是这个人族先挑衅老夫",
+   "samples": 7,
+   "confidence": 0.998697704076767
+  },
+  {
+   "start_ms": 1465000,
+   "end_ms": 1467666,
+   "text": "你真以为老夫怕你们彩衣族",
+   "samples": 8,
+   "confidence": 0.9998684227466583
+  },
+  {
+   "start_ms": 1489000,
+   "end_ms": 1490000,
+   "text": "实力不分上下",
+   "samples": 3,
+   "confidence": 0.9999269743760427
+  },
+  {
+   "start_ms": 1490333,
+   "end_ms": 1491333,
+   "text": "我挑对人了",
+   "samples": 3,
+   "confidence": 0.9998624444007872
+  },
+  {
+   "start_ms": 1495667,
+   "end_ms": 1497000,
+   "text": "蛛丝已嵌进肉里",
+   "samples": 4,
+   "confidence": 0.9996946368898664
+  },
+  {
+   "start_ms": 1497000,
+   "end_ms": 1498666,
+   "text": "只能割贴近手腕的位置",
+   "samples": 5,
+   "confidence": 0.9996865212917327
+  },
+  {
+   "start_ms": 1500333,
+   "end_ms": 1501666,
+   "text": "二狗躲远一点",
+   "samples": 4,
+   "confidence": 0.999578982591629
+  },
+  {
+   "start_ms": 1501667,
+   "end_ms": 1503666,
+   "text": "等我收拾了他再带你去吃东西",
+   "samples": 6,
+   "confidence": 0.9988963558123661
+  },
+  {
+   "start_ms": 1503667,
+   "end_ms": 1505333,
+   "text": "谁收拾谁还不一定",
+   "samples": 5,
+   "confidence": 0.9995083883404732
+  },
+  {
+   "start_ms": 1505667,
+   "end_ms": 1506333,
+   "text": "机会难得",
+   "samples": 2,
+   "confidence": 0.9999729096889496
+  },
+  {
+   "start_ms": 1506333,
+   "end_ms": 1506666,
+   "text": "此时不走",
+   "samples": 1,
+   "confidence": 0.9984305500984192
+  },
+  {
+   "start_ms": 1506667,
+   "end_ms": 1507666,
+   "text": "更待何时",
+   "samples": 3,
+   "confidence": 0.9992998540401459
+  },
+  {
+   "start_ms": 1509000,
+   "end_ms": 1510333,
+   "text": "所有人都在看金丹大战",
+   "samples": 4,
+   "confidence": 0.9999806165695191
+  },
+  {
+   "start_ms": 1510333,
+   "end_ms": 1511666,
+   "text": "没人会留意这条小巷",
+   "samples": 4,
+   "confidence": 0.9998014304373
+  },
+  {
+   "start_ms": 1512000,
+   "end_ms": 1513000,
+   "text": "只要进了葫芦",
+   "samples": 3,
+   "confidence": 0.9995502928892771
+  },
+  {
+   "start_ms": 1513000,
+   "end_ms": 1514666,
+   "text": "他把全城翻过来也找不到我",
+   "samples": 5,
+   "confidence": 0.9997958093881607
+  },
+  {
+   "start_ms": 1517333,
+   "end_ms": 1518666,
+   "text": "你们已经打了两天",
+   "samples": 4,
+   "confidence": 0.9999306872487068
+  },
+  {
+   "start_ms": 1518667,
+   "end_ms": 1519666,
+   "text": "再打下去",
+   "samples": 3,
+   "confidence": 0.9999623000621796
+  },
+  {
+   "start_ms": 1519667,
+   "end_ms": 1521000,
+   "text": "这座城都要毁了",
+   "samples": 4,
+   "confidence": 0.9860153794288635
+  },
+  {
+   "start_ms": 1521000,
+   "end_ms": 1522666,
+   "text": "是他先要杀我的男人",
+   "samples": 5,
+   "confidence": 0.9999399714999729
+  },
+  {
+   "start_ms": 1523000,
+   "end_ms": 1525333,
+   "text": "挑事的人族小子已经失踪",
+   "samples": 7,
+   "confidence": 0.9994818514043634
+  },
+  {
+   "start_ms": 1525333,
+   "end_ms": 1527666,
+   "text": "老夫没必要再陪你拼命",
+   "samples": 7,
+   "confidence": 0.9996366262435913
+  },
+  {
+   "start_ms": 1530333,
+   "end_ms": 1532666,
+   "text": "我已经把每一寸地面都找过了",
+   "samples": 7,
+   "confidence": 0.9997414121261011
+  },
+  {
+   "start_ms": 1533333,
+   "end_ms": 1535000,
+   "text": "你不可能凭空不见",
+   "samples": 5,
+   "confidence": 0.9997823014855385
+  },
+  {
+   "start_ms": 1537000,
+   "end_ms": 1539333,
+   "text": "二狗你说过不会逃",
+   "samples": 7,
+   "confidence": 0.9999454170465469
+  },
+  {
+   "start_ms": 1540000,
+   "end_ms": 1541666,
+   "text": "是我没有看好你",
+   "samples": 5,
+   "confidence": 0.9997857213020325
+  },
+  {
+   "start_ms": 1542000,
+   "end_ms": 1543333,
+   "text": "你若回来",
+   "samples": 4,
+   "confidence": 0.9998944699764252
+  },
+  {
+   "start_ms": 1543667,
+   "end_ms": 1545333,
+   "text": "我再也不会让别人靠近你",
+   "samples": 5,
+   "confidence": 0.999225069176067
+  },
+  {
+   "start_ms": 1545667,
+   "end_ms": 1547666,
+   "text": "我等了1000年的男人",
+   "samples": 6,
+   "confidence": 0.994473377863566
+  },
+  {
+   "start_ms": 1548000,
+   "end_ms": 1549666,
+   "text": "被我弄丢了",
+   "samples": 5,
+   "confidence": 0.9948703169822692
+  },
+  {
+   "start_ms": 1554000,
+   "end_ms": 1555333,
+   "text": "他在这里坐了三个月",
+   "samples": 4,
+   "confidence": 0.9999219046698676
+  },
+  {
+   "start_ms": 1555667,
+   "end_ms": 1557333,
+   "text": "不会真的被打傻了吧",
+   "samples": 5,
+   "confidence": 0.9999461703830296
+  },
+  {
+   "start_ms": 1557333,
+   "end_ms": 1560333,
+   "text": "别乱说他好像是在等那个失踪的人族",
+   "samples": 9,
+   "confidence": 0.9994883053004742
+  },
+  {
+   "start_ms": 1563667,
+   "end_ms": 1564666,
+   "text": "二狗不见了",
+   "samples": 3,
+   "confidence": 0.9994570016860962
+  },
+  {
+   "start_ms": 1564667,
+   "end_ms": 1565666,
+   "text": "他还有很多家人",
+   "samples": 3,
+   "confidence": 0.9999002388545445
+  },
+  {
+   "start_ms": 1565667,
+   "end_ms": 1567000,
+   "text": "我去找他的家人",
+   "samples": 4,
+   "confidence": 0.9998157450131008
+  },
+  {
+   "start_ms": 1575667,
+   "end_ms": 1577000,
+   "text": "离开三阳郡后",
+   "samples": 4,
+   "confidence": 0.9990394910176595
+  },
+  {
+   "start_ms": 1577333,
+   "end_ms": 1579000,
+   "text": "接连遇到金丹强者",
+   "samples": 5,
+   "confidence": 0.9952106177806854
+  },
+  {
+   "start_ms": 1579667,
+   "end_ms": 1581000,
+   "text": "正面硬拼是找死",
+   "samples": 4,
+   "confidence": 0.9995818563870021
+  },
+  {
+   "start_ms": 1581333,
+   "end_ms": 1583000,
+   "text": "必须做几样保命的东西",
+   "samples": 5,
+   "confidence": 0.9994942843914032
+  },
+  {
+   "start_ms": 1583333,
+   "end_ms": 1584333,
+   "text": "千机老人说过",
+   "samples": 3,
+   "confidence": 0.9997738202412924
+  },
+  {
+   "start_ms": 1584667,
+   "end_ms": 1586333,
+   "text": "世上没有无法战胜的强敌",
+   "samples": 5,
+   "confidence": 0.9997284574942157
+  },
+  {
+   "start_ms": 1586667,
+   "end_ms": 1588333,
+   "text": "只是还没找到打败他的方法",
+   "samples": 5,
+   "confidence": 0.9999001224835714
+  },
+  {
+   "start_ms": 1588667,
+   "end_ms": 1590666,
+   "text": "三个月终于编成",
+   "samples": 6,
+   "confidence": 0.9999278868947711
+  },
+  {
+   "start_ms": 1591000,
+   "end_ms": 1592333,
+   "text": "第一只试验品",
+   "samples": 4,
+   "confidence": 0.999718983968099
+  },
+  {
+   "start_ms": 1592333,
+   "end_ms": 1593666,
+   "text": "丑是丑了点",
+   "samples": 4,
+   "confidence": 0.9999511003494262
+  },
+  {
+   "start_ms": 1593667,
+   "end_ms": 1595333,
+   "text": "但当炮灰绝对合格",
+   "samples": 5,
+   "confidence": 0.9996638521552086
+  },
+  {
+   "start_ms": 1595333,
+   "end_ms": 1596666,
+   "text": "他体内的灵石",
+   "samples": 4,
+   "confidence": 0.9998599390188853
+  },
+  {
+   "start_ms": 1596667,
+   "end_ms": 1598333,
+   "text": "能在一瞬间全部释放",
+   "samples": 5,
+   "confidence": 0.9998847113715279
+  },
+  {
+   "start_ms": 1598333,
+   "end_ms": 1599333,
+   "text": "就算杀不了金丹",
+   "samples": 3,
+   "confidence": 0.9999401313917978
+  },
+  {
+   "start_ms": 1599333,
+   "end_ms": 1600666,
+   "text": "也能让对方手忙脚乱",
+   "samples": 4,
+   "confidence": 0.9997335076332092
+  },
+  {
+   "start_ms": 1601333,
+   "end_ms": 1602000,
+   "text": "呃",
+   "samples": 2,
+   "confidence": 0.9844242930412292
+  },
+  {
+   "start_ms": 1602333,
+   "end_ms": 1604666,
+   "text": "哎木炭和材料都用完了",
+   "samples": 7,
+   "confidence": 0.9999419271945953
+  },
+  {
+   "start_ms": 1604667,
+   "end_ms": 1606000,
+   "text": "只能做到这里",
+   "samples": 4,
+   "confidence": 0.9998958905537924
+  },
+  {
+   "start_ms": 1608000,
+   "end_ms": 1609333,
+   "text": "白天不能贸然出去",
+   "samples": 4,
+   "confidence": 0.999897338449955
+  },
+  {
+   "start_ms": 1609667,
+   "end_ms": 1612000,
+   "text": "等天黑后再顺点东西离开",
+   "samples": 7,
+   "confidence": 0.9998609640381553
+  },
+  {
+   "start_ms": 1612333,
+   "end_ms": 1614666,
+   "text": "我的神识已不弱于金丹初期",
+   "samples": 7,
+   "confidence": 0.999951129158338
+  },
+  {
+   "start_ms": 1615333,
+   "end_ms": 1616666,
+   "text": "一路向外探查",
+   "samples": 4,
+   "confidence": 0.9999754031499227
+  },
+  {
+   "start_ms": 1617000,
+   "end_ms": 1618333,
+   "text": "商队中无人发现",
+   "samples": 4,
+   "confidence": 0.9999432585069111
+  },
+  {
+   "start_ms": 1618667,
+   "end_ms": 1620666,
+   "text": "连哪些东西值钱都已看清",
+   "samples": 6,
+   "confidence": 0.9998027411374178
+  },
+  {
+   "start_ms": 1621333,
+   "end_ms": 1622666,
+   "text": "不对我发过誓",
+   "samples": 4,
+   "confidence": 0.9999682108561198
+  },
+  {
+   "start_ms": 1623000,
+   "end_ms": 1624000,
+   "text": "以后不再偷",
+   "samples": 3,
+   "confidence": 0.9999358296394348
+  },
+  {
+   "start_ms": 1624333,
+   "end_ms": 1626333,
+   "text": "少量顺一点应该不算偷",
+   "samples": 6,
+   "confidence": 0.9996174812316895
+  },
+  {
+   "start_ms": 1628667,
+   "end_ms": 1630333,
+   "text": "再有两站就到飞羽部落",
+   "samples": 5,
+   "confidence": 0.9998945891857147
+  },
+  {
+   "start_ms": 1630667,
+   "end_ms": 1632666,
+   "text": "那里的姑娘又娇又嫩",
+   "samples": 6,
+   "confidence": 0.9999364217122396
+  },
+  {
+   "start_ms": 1633000,
+   "end_ms": 1634000,
+   "text": "飞羽部落算什么",
+   "samples": 3,
+   "confidence": 0.9999584300177439
+  },
+  {
+   "start_ms": 1634000,
+   "end_ms": 1636000,
+   "text": "我还是喜欢牛头人部落",
+   "samples": 6,
+   "confidence": 0.9999016463756562
+  },
+  {
+   "start_ms": 1636000,
+   "end_ms": 1637000,
+   "text": "少吹两句",
+   "samples": 3,
+   "confidence": 0.9997568130493164
+  },
+  {
+   "start_ms": 1637333,
+   "end_ms": 1638666,
+   "text": "上次在狼人部落",
+   "samples": 4,
+   "confidence": 0.9996123313903809
+  },
+  {
+   "start_ms": 1638667,
+   "end_ms": 1640000,
+   "text": "你差点连命都丢了",
+   "samples": 4,
+   "confidence": 0.9997841641306877
+  },
+  {
+   "start_ms": 1641667,
+   "end_ms": 1642666,
+   "text": "飞羽部落",
+   "samples": 3,
+   "confidence": 0.9999421089887619
+  },
+  {
+   "start_ms": 1643000,
+   "end_ms": 1644666,
+   "text": "这个名字好像听羽山提过",
+   "samples": 5,
+   "confidence": 0.9995757395570928
+  },
+  {
+   "start_ms": 1644667,
+   "end_ms": 1646666,
+   "text": "羽山你以前的部落叫什么",
+   "samples": 6,
+   "confidence": 0.9996571595018561
+  },
+  {
+   "start_ms": 1647000,
+   "end_ms": 1647666,
+   "text": "飞羽部落",
+   "samples": 2,
+   "confidence": 0.9999600648880005
+  },
+  {
+   "start_ms": 1648000,
+   "end_ms": 1649666,
+   "text": "东家为什么突然问这个",
+   "samples": 5,
+   "confidence": 0.999812924861908
+  },
+  {
+   "start_ms": 1649667,
+   "end_ms": 1651000,
+   "text": "想不想回家看看",
+   "samples": 4,
+   "confidence": 0.9999673196247646
+  },
+  {
+   "start_ms": 1651333,
+   "end_ms": 1653666,
+   "text": "不想那地方穷山恶水",
+   "samples": 7,
+   "confidence": 0.9998776117960612
+  },
+  {
+   "start_ms": 1653667,
+   "end_ms": 1655000,
+   "text": "毫无留恋之处",
+   "samples": 4,
+   "confidence": 0.9997603495915731
+  },
+  {
+   "start_ms": 1655000,
+   "end_ms": 1657000,
+   "text": "你以前还天天想着逃回去",
+   "samples": 6,
+   "confidence": 0.9999233050779863
+  },
+  {
+   "start_ms": 1657333,
+   "end_ms": 1659000,
+   "text": "现在真到家门口了",
+   "samples": 5,
+   "confidence": 0.9997982457280159
+  },
+  {
+   "start_ms": 1659000,
+   "end_ms": 1660000,
+   "text": "反而不想",
+   "samples": 3,
+   "confidence": 0.9999719858169556
+  },
+  {
+   "start_ms": 1661333,
+   "end_ms": 1663000,
+   "text": "我只是想起那里的苦日子",
+   "samples": 5,
+   "confidence": 0.999868940223347
+  },
+  {
+   "start_ms": 1663667,
+   "end_ms": 1665000,
+   "text": "东家若无其他事",
+   "samples": 4,
+   "confidence": 0.999900392123631
+  },
+  {
+   "start_ms": 1665000,
+   "end_ms": 1666333,
+   "text": "我还得继续干活",
+   "samples": 4,
+   "confidence": 0.999597430229187
+  },
+  {
+   "start_ms": 1667000,
+   "end_ms": 1668333,
+   "text": "他不想回",
+   "samples": 4,
+   "confidence": 0.9999704957008362
+  },
+  {
+   "start_ms": 1668333,
+   "end_ms": 1669333,
+   "text": "我倒有点好奇",
+   "samples": 3,
+   "confidence": 0.9999318619569143
+  },
+  {
+   "start_ms": 1670000,
+   "end_ms": 1671000,
+   "text": "反正来都来了",
+   "samples": 3,
+   "confidence": 0.9999531110127767
+  },
+  {
+   "start_ms": 1671000,
+   "end_ms": 1672333,
+   "text": "跟着商队去看看",
+   "samples": 4,
+   "confidence": 0.9999718155179705
+  },
+  {
+   "start_ms": 1679667,
+   "end_ms": 1681000,
+   "text": "最强只有筑基修为",
+   "samples": 4,
+   "confidence": 0.9987848848104477
+  },
+  {
+   "start_ms": 1681000,
+   "end_ms": 1682333,
+   "text": "对我构不成危险",
+   "samples": 4,
+   "confidence": 0.9999424389430455
+  },
+  {
+   "start_ms": 1684000,
+   "end_ms": 1686000,
+   "text": "羽山还说家乡穷山恶水",
+   "samples": 6,
+   "confidence": 0.9998860418796539
+  },
+  {
+   "start_ms": 1686000,
+   "end_ms": 1687000,
+   "text": "明明景色很美",
+   "samples": 3,
+   "confidence": 0.999926338593165
+  },
+  {
+   "start_ms": 1689000,
+   "end_ms": 1690333,
+   "text": "羽西等等我",
+   "samples": 4,
+   "confidence": 0.9999132752418518
+  },
+  {
+   "start_ms": 1691667,
+   "end_ms": 1694666,
+   "text": "羽西好像就是羽山日思夜想的妻子",
+   "samples": 9,
+   "confidence": 0.9993526577949523
+  },
+  {
+   "start_ms": 1694667,
+   "end_ms": 1695666,
+   "text": "皱皱巴扎的脸",
+   "samples": 3,
+   "confidence": 0.9993996520837148
+  },
+  {
+   "start_ms": 1695667,
+   "end_ms": 1696666,
+   "text": "大眼大耳",
+   "samples": 3,
+   "confidence": 0.9998600631952286
+  },
+  {
+   "start_ms": 1697000,
+   "end_ms": 1698333,
+   "text": "身子瘦小",
+   "samples": 4,
+   "confidence": 0.9999126642942429
+  },
+  {
+   "start_ms": 1698667,
+   "end_ms": 1701666,
+   "text": "在羽山眼里大概真是部落最美的女子",
+   "samples": 9,
+   "confidence": 0.9999149441719055
+  },
+  {
+   "start_ms": 1702667,
+   "end_ms": 1704000,
+   "text": "原来不同族群眼里",
+   "samples": 4,
+   "confidence": 0.9966233894228935
+  },
+  {
+   "start_ms": 1704000,
+   "end_ms": 1705666,
+   "text": "对美丑的看法也完全不同",
+   "samples": 5,
+   "confidence": 0.9999726035378196
+  },
+  {
+   "start_ms": 1706333,
+   "end_ms": 1708333,
+   "text": "我喜欢的是丰腴修长",
+   "samples": 6,
+   "confidence": 0.9992694391144646
+  },
+  {
+   "start_ms": 1709000,
+   "end_ms": 1711000,
+   "text": "怎么又想起蛛儿的八条腿了",
+   "samples": 6,
+   "confidence": 0.9998480180899302
+  },
+  {
+   "start_ms": 1711667,
+   "end_ms": 1712666,
+   "text": "人妖有别",
+   "samples": 3,
+   "confidence": 0.9984630942344666
+  },
+  {
+   "start_ms": 1712667,
+   "end_ms": 1713666,
+   "text": "不能乱想",
+   "samples": 3,
+   "confidence": 0.9999254494905472
+  },
+  {
+   "start_ms": 1717333,
+   "end_ms": 1719666,
+   "text": "羽山我看见你媳妇了",
+   "samples": 7,
+   "confidence": 0.9996960957845052
+  },
+  {
+   "start_ms": 1719667,
+   "end_ms": 1720666,
+   "text": "你要不要见她",
+   "samples": 3,
+   "confidence": 0.9997353752454122
+  },
+  {
+   "start_ms": 1721000,
+   "end_ms": 1722666,
+   "text": "真的她叫羽西",
+   "samples": 5,
+   "confidence": 0.9999710520108541
+  },
+  {
+   "start_ms": 1723000,
+   "end_ms": 1724666,
+   "text": "是部落里最漂亮的女子",
+   "samples": 5,
+   "confidence": 0.9998839497566223
+  },
+  {
+   "start_ms": 1725000,
+   "end_ms": 1726000,
+   "text": "名字是羽西",
+   "samples": 3,
+   "confidence": 0.9998642444610596
+  },
+  {
+   "start_ms": 1726000,
+   "end_ms": 1728000,
+   "text": "是不是最漂亮我就不清楚了",
+   "samples": 6,
+   "confidence": 0.999935602148374
+  },
+  {
+   "start_ms": 1728000,
+   "end_ms": 1728666,
+   "text": "想不想见",
+   "samples": 2,
+   "confidence": 0.9991967529058456
+  },
+  {
+   "start_ms": 1728667,
+   "end_ms": 1729666,
+   "text": "不想我走了",
+   "samples": 3,
+   "confidence": 0.9999831199645998
+  },
+  {
+   "start_ms": 1730000,
+   "end_ms": 1731666,
+   "text": "想想",
+   "samples": 5,
+   "confidence": 0.9999983549118042
+  },
+  {
+   "start_ms": 1731667,
+   "end_ms": 1734666,
+   "text": "小时候我和羽西常坐在这棵树上聊天",
+   "samples": 9,
+   "confidence": 0.9997400343418121
+  },
+  {
+   "start_ms": 1735000,
+   "end_ms": 1736000,
+   "text": "这么多年",
+   "samples": 3,
+   "confidence": 0.9999336004257202
+  },
+  {
+   "start_ms": 1736333,
+   "end_ms": 1737333,
+   "text": "它一点没变",
+   "samples": 3,
+   "confidence": 0.9987217068672182
+  },
+  {
+   "start_ms": 1737333,
+   "end_ms": 1739000,
+   "text": "这块石头也还在",
+   "samples": 5,
+   "confidence": 0.9997740983963013
+  },
+  {
+   "start_ms": 1739000,
+   "end_ms": 1742000,
+   "text": "我们当年一下工就会来这里坐着说话",
+   "samples": 9,
+   "confidence": 0.9998624287545681
+  },
+  {
+   "start_ms": 1742000,
+   "end_ms": 1743000,
+   "text": "记得这么清楚",
+   "samples": 3,
+   "confidence": 0.999953051408132
+  },
+  {
+   "start_ms": 1743000,
+   "end_ms": 1744333,
+   "text": "还说一点都不留恋",
+   "samples": 4,
+   "confidence": 0.9999666064977646
+  },
+  {
+   "start_ms": 1746667,
+   "end_ms": 1748666,
+   "text": "当年我还是部落里最帅的小伙",
+   "samples": 6,
+   "confidence": 0.9998617997536292
+  },
+  {
+   "start_ms": 1748667,
+   "end_ms": 1751666,
+   "text": "在葫芦里好歹还能借点灵气撑出一对翅膀",
+   "samples": 9,
+   "confidence": 0.9993599421448178
+  },
+  {
+   "start_ms": 1751667,
+   "end_ms": 1753666,
+   "text": "这一出来果然就散了",
+   "samples": 6,
+   "confidence": 0.999866995546553
+  },
+  {
+   "start_ms": 1753667,
+   "end_ms": 1756000,
+   "text": "羽西见了我这副样子还肯认我吗",
+   "samples": 7,
+   "confidence": 0.9999028486864907
+  },
+  {
+   "start_ms": 1756000,
+   "end_ms": 1757000,
+   "text": "现在双翼已失",
+   "samples": 3,
+   "confidence": 0.9995877941449484
+  },
+  {
+   "start_ms": 1757000,
+   "end_ms": 1758000,
+   "text": "手上都是老茧",
+   "samples": 3,
+   "confidence": 0.9998599588871002
+  },
+  {
+   "start_ms": 1758000,
+   "end_ms": 1760000,
+   "text": "身上只有一件不合身的破衣",
+   "samples": 6,
+   "confidence": 0.9999627619981766
+  },
+  {
+   "start_ms": 1760333,
+   "end_ms": 1762333,
+   "text": "东家我突然不想回家了",
+   "samples": 6,
+   "confidence": 0.9999577820301054
+  },
+  {
+   "start_ms": 1762333,
+   "end_ms": 1763333,
+   "text": "地里还有很多活没干",
+   "samples": 3,
+   "confidence": 0.9994245436456467
+  },
+  {
+   "start_ms": 1763667,
+   "end_ms": 1765333,
+   "text": "那个女子不就是你媳妇",
+   "samples": 5,
+   "confidence": 0.9998925626277924
+  },
+  {
+   "start_ms": 1766000,
+   "end_ms": 1767666,
+   "text": "平时说梦话都喊羽西",
+   "samples": 5,
+   "confidence": 0.9998941156599257
+  },
+  {
+   "start_ms": 1767667,
+   "end_ms": 1769000,
+   "text": "现在人在面前",
+   "samples": 4,
+   "confidence": 0.9997948507467905
+  },
+  {
+   "start_ms": 1769000,
+   "end_ms": 1770000,
+   "text": "你反而要走",
+   "samples": 3,
+   "confidence": 0.9999531984329225
+  },
+  {
+   "start_ms": 1770667,
+   "end_ms": 1772333,
+   "text": "羽西我回来看你了",
+   "samples": 5,
+   "confidence": 0.9998908787965775
+  },
+  {
+   "start_ms": 1772667,
+   "end_ms": 1774000,
+   "text": "你这些年过得好吗",
+   "samples": 4,
+   "confidence": 0.9999603927135468
+  },
+  {
+   "start_ms": 1774333,
+   "end_ms": 1775333,
+   "text": "我们的孩子呢",
+   "samples": 3,
+   "confidence": 0.9998673597971598
+  },
+  {
+   "start_ms": 1775333,
+   "end_ms": 1776666,
+   "text": "娘他是谁",
+   "samples": 4,
+   "confidence": 0.9998137503862381
+  },
+  {
+   "start_ms": 1776667,
+   "end_ms": 1778333,
+   "text": "孩子我是你爹",
+   "samples": 5,
+   "confidence": 0.999977171421051
+  },
+  {
+   "start_ms": 1778333,
+   "end_ms": 1779666,
+   "text": "我不认识你",
+   "samples": 4,
+   "confidence": 0.9999534606933593
+  },
+  {
+   "start_ms": 1780000,
+   "end_ms": 1782000,
+   "text": "我离开时你还很小",
+   "samples": 6,
+   "confidence": 0.9998868033289909
+  },
+  {
+   "start_ms": 1782000,
+   "end_ms": 1783666,
+   "text": "不记得我不怪你",
+   "samples": 5,
+   "confidence": 0.9999566418784005
+  },
+  {
+   "start_ms": 1783667,
+   "end_ms": 1785000,
+   "text": "别跟孩子说这些",
+   "samples": 4,
+   "confidence": 0.9994757175445557
+  },
+  {
+   "start_ms": 1785000,
+   "end_ms": 1788000,
+   "text": "你真的跟少族长在一起了那孩子",
+   "samples": 9,
+   "confidence": 0.9999645011765617
+  },
+  {
+   "start_ms": 1788333,
+   "end_ms": 1789333,
+   "text": "忘了我吧",
+   "samples": 3,
+   "confidence": 0.9998930096626282
+  },
+  {
+   "start_ms": 1789333,
+   "end_ms": 1791333,
+   "text": "孩子跟着你又能有什么前途",
+   "samples": 6,
+   "confidence": 0.9996626128753027
+  },
+  {
+   "start_ms": 1792333,
+   "end_ms": 1793333,
+   "text": "我现在是落魄",
+   "samples": 3,
+   "confidence": 0.9998808801174164
+  },
+  {
+   "start_ms": 1793667,
+   "end_ms": 1794666,
+   "text": "可我会干活",
+   "samples": 3,
+   "confidence": 0.9995257019996643
+  },
+  {
+   "start_ms": 1794667,
+   "end_ms": 1796333,
+   "text": "也会想办法养活你们",
+   "samples": 5,
+   "confidence": 0.9997864696714613
+  },
+  {
+   "start_ms": 1796333,
+   "end_ms": 1798666,
+   "text": "你连自己都要依附别人才能回来",
+   "samples": 7,
+   "confidence": 0.9976963017668042
+  },
+  {
+   "start_ms": 1799000,
+   "end_ms": 1800000,
+   "text": "怎么养活我们",
+   "samples": 3,
+   "confidence": 0.9998700817426046
+  }
+ ],
+ "elapsed_ms": 338390
+}

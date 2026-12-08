@@ -1,0 +1,6793 @@
+[
+ {
+  "start_ms": 2333,
+  "end_ms": 3333,
+  "zh": "我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "我。",
+  "zh_punctuated": "我。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 4000,
+  "end_ms": 5333,
+  "zh": "穿越了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "穿越了。"
+  ],
+  "zh_punctuated": "穿越了。",
+  "gender": "female",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 7000,
+  "end_ms": 8666,
+  "zh": "穿到了妖魔横行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "穿到了妖魔横行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 9000,
+  "end_ms": 11000,
+  "zh": "人命如草芥的大唐王朝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "而人命如草芥的大唐王朝。"
+  ],
+  "zh_punctuated": "人命如草芥的大唐王朝。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 15000,
+  "end_ms": 16000,
+  "zh": "而且",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "而且。"
+  ],
+  "zh_punctuated": "而且。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 18333,
+  "end_ms": 20666,
+  "zh": "一上来就遇到顶级大妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一上来就遇到顶级大妖"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 21333,
+  "end_ms": 24000,
+  "zh": "还好看样子是死的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还好",
+   "看样子是死的。"
+  ],
+  "zh_punctuated": "还好，看样子是死的。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 29000,
+  "end_ms": 29666,
+  "zh": "不管怎样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 30000,
+  "end_ms": 31333,
+  "zh": "先离开这儿再说",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 41000,
+  "end_ms": 44000,
+  "zh": "过来扶我起来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "扶我起来。",
+  "zh_punctuated": "过来扶我起来。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 47667,
+  "end_ms": 49000,
+  "zh": "我想起来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我想起来了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 49667,
+  "end_ms": 51000,
+  "zh": "我叫姜月初",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "家江月初"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 51667,
+  "end_ms": 53333,
+  "zh": "本是京城高官独女",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本是京城高官独女"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 54000,
+  "end_ms": 55666,
+  "zh": "奈何父亲一朝获罪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "奈何父亲一朝获罪"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 55667,
+  "end_ms": 57000,
+  "zh": "满门牵连",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "满门牵连"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 57000,
+  "end_ms": 59000,
+  "zh": "全家上下打入贱籍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全家上下打入贱籍"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 59667,
+  "end_ms": 61000,
+  "zh": "发配边疆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "发配边疆。"
+  ],
+  "zh_punctuated": "发配边疆。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 62000,
+  "end_ms": 63666,
+  "zh": "而押送我们的官差",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "而押送我们的官差"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 64333,
+  "end_ms": 67000,
+  "zh": "正是眼前这个半死不活的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正是眼前这个半死不活的男人。"
+  ],
+  "zh_punctuated": "正是眼前这个半死不活的男人。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 69333,
+  "end_ms": 71666,
+  "zh": "在下裴长青",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李长青。"
+  ],
+  "zh_punctuated": "在下裴长青。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 73000,
+  "end_ms": 76000,
+  "zh": "陇右道镇魔都司队正",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一道镇魔毒丝",
+   "对症。"
+  ],
+  "zh_punctuated": "陇右道镇魔都司，队正。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 79000,
+  "end_ms": 80333,
+  "zh": "我知道你想跑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我知道你想跑"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 81000,
+  "end_ms": 82666,
+  "zh": "可你跑的掉么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可你跑得掉吗？"
+  ],
+  "zh_punctuated": "可你跑的掉么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 83667,
+  "end_ms": 86666,
+  "zh": "一个没有户籍路引的贱籍逃犯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一个没有户籍录影的贱籍逃犯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 87000,
+  "end_ms": 89333,
+  "zh": "就算侥幸活到下一座城镇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就算侥幸活到下座城镇"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 89333,
+  "end_ms": 90666,
+  "zh": "又能如何",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "又如何？"
+  ],
+  "zh_punctuated": "又能如何？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 91333,
+  "end_ms": 92000,
+  "zh": "是了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 93000,
+  "end_ms": 95666,
+  "zh": "户籍路引在大唐相当于身份证",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "户籍录影在大唐相当于身份证"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 96333,
+  "end_ms": 99333,
+  "zh": "没有连城门都进不去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连城门进不去。"
+  ],
+  "zh_punctuated": "没有连城门都进不去。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 100667,
+  "end_ms": 102666,
+  "zh": "若是你按我说的去做",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若是你按我说的去做。"
+  ],
+  "zh_punctuated": "若是你按我说的去做。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 105000,
+  "end_ms": 108666,
+  "zh": "事后我保你脱了贱籍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "脱了剑指。"
+  ],
+  "zh_punctuated": "事后我保你脱了贱籍。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 110000,
+  "end_ms": 111333,
+  "zh": "还你自由身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还你自由身。"
+  ],
+  "zh_punctuated": "还你自由身。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 114667,
+  "end_ms": 117333,
+  "zh": "算了原主手无缚鸡之力",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "原主手无缚鸡之力"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 117667,
+  "end_ms": 119333,
+  "zh": "就算逃出去也是死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就算逃出去也是死。"
+  ],
+  "zh_punctuated": "就算逃出去也是死。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 120000,
+  "end_ms": 122333,
+  "zh": "不如先听他的再做打算",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "先听他的，再做打算。",
+  "zh_punctuated": "不如先听他的，再做打算。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 125333,
+  "end_ms": 126333,
+  "zh": "好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "好。",
+  "zh_punctuated": "好。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 135000,
+  "end_ms": 137000,
+  "zh": "往往哪儿走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "往哪走？"
+  ],
+  "zh_punctuated": "往往哪儿走？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 140000,
+  "end_ms": 140666,
+  "zh": "往南",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "难。",
+  "zh_punctuated": "往南。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 147000,
+  "end_ms": 148666,
+  "zh": "别跑了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别跑了！"
+  ],
+  "zh_punctuated": "别跑了！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 155000,
+  "end_ms": 156666,
+  "zh": "这荒郊野岭的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "荒郊野岭的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 157000,
+  "end_ms": 158333,
+  "zh": "你们要跑哪儿去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们要跑哪儿去？"
+  ],
+  "zh_punctuated": "你们要跑哪儿去？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 160667,
+  "end_ms": 162000,
+  "zh": "很意外么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哼，意外吗？"
+  ],
+  "zh_punctuated": "很，意外么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 162333,
+  "end_ms": 163333,
+  "zh": "当真以为",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当真以为就凭几个不入流的镇魔卫"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 163333,
+  "end_ms": 166000,
+  "zh": "就凭几个不入流的镇魔卫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当真以为就凭几个不入流的镇魔卫"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 166000,
+  "end_ms": 168333,
+  "zh": "加上你一个区区队正",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "加上你一个区区对证"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 168333,
+  "end_ms": 169666,
+  "zh": "便能杀了我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便能杀我？"
+  ],
+  "zh_punctuated": "便能杀了我？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 170333,
+  "end_ms": 172333,
+  "zh": "不不可能",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "不，不可能。",
+  "zh_punctuated": "不，不可能。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 172667,
+  "end_ms": 174000,
+  "zh": "方才那一刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "方才一刀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 174000,
+  "end_ms": 176333,
+  "zh": "分明已经捅穿了这虎妖的心脏",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "分明已经捅穿了这狐妖的心脏。"
+  ],
+  "zh_punctuated": "分明已经捅穿了这虎妖的心脏。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 178000,
+  "end_ms": 179000,
+  "zh": "除非",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "除非的药。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 179000,
+  "end_ms": 179333,
+  "zh": "此妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "只要一半。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 179333,
+  "end_ms": 181666,
+  "zh": "已半只脚踏入了鸣骨之境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "以半只脚踏入了冥谷之境。",
+  "zh_punctuated": "已半只脚踏入了鸣骨之境。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 203667,
+  "end_ms": 206000,
+  "zh": "人身多苦厄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身多苦厄"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 206667,
+  "end_ms": 208333,
+  "zh": "早些解脱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "早些解脱岂不美哉？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 208333,
+  "end_ms": 210000,
+  "zh": "岂不美哉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "早些解脱岂不美哉？"
+  ],
+  "zh_punctuated": "岂不美哉？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 210333,
+  "end_ms": 212000,
+  "zh": "不不不不要",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不要！"
+  ],
+  "zh_punctuated": "不不不不要！",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 212000,
+  "end_ms": 213666,
+  "zh": "这才穿过来几分钟啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这才穿过来几分钟啊"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 213667,
+  "end_ms": 215666,
+  "zh": "我这绝对是最拉胯的穿越者",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这绝对是最拉胯的穿越者"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 216000,
+  "end_ms": 217333,
+  "zh": "不要啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不要啊！"
+  ],
+  "zh_punctuated": "不要啊！",
+  "gender": "female",
+  "gender_confidence": 0.962
+ },
+ {
+  "start_ms": 217667,
+  "end_ms": 220000,
+  "zh": "检测到宿主强烈求生欲望",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "检测到宿主强烈求生欲望"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 220000,
+  "end_ms": 222000,
+  "zh": "万妖图录系统绑定成功",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "万妖屠戮系统绑定成功。"
+  ],
+  "zh_punctuated": "万妖图录系统绑定成功。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 222000,
+  "end_ms": 223666,
+  "zh": "宿主姜月初",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "宿主江月初"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.979
+ },
+ {
+  "start_ms": 223667,
+  "end_ms": 225000,
+  "zh": "境界凡境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "境界凡境。"
+  ],
+  "zh_punctuated": "境界凡境。",
+  "gender": "female",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 225333,
+  "end_ms": 226666,
+  "zh": "系统核心功能",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "系统核心功能",
+   "斩杀生"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 226667,
+  "end_ms": 228666,
+  "zh": "斩杀生物可获得道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可获得道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 229000,
+  "end_ms": 231333,
+  "zh": "消耗道行可夺取妖魔神通",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "消耗道行",
+   "可夺取妖魔神通。"
+  ],
+  "zh_punctuated": "消耗道行，可夺取妖魔神通。",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 236333,
+  "end_ms": 238333,
+  "zh": "这这是金手指",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是金手指。"
+  ],
+  "zh_punctuated": "这这是金手指。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 238667,
+  "end_ms": 240333,
+  "zh": "可现在这金手指有何用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "现在这金手指有何用？",
+  "zh_punctuated": "可现在这金手指有何用？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 240667,
+  "end_ms": 243000,
+  "zh": "斩杀生物获得道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "斩杀生物，获得道行。",
+  "zh_punctuated": "斩杀生物，获得道行。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 248333,
+  "end_ms": 251000,
+  "zh": "我一个手无缚鸡之力的凡人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一个手无缚鸡之力的凡人。"
+  ],
+  "zh_punctuated": "我一个手无缚鸡之力的凡人。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 253000,
+  "end_ms": 255333,
+  "zh": "难道要去斩杀那头虎妖吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "道要去斩杀那头狐妖吗？"
+  ],
+  "zh_punctuated": "难道要去斩杀那头虎妖吗？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 257333,
+  "end_ms": 258333,
+  "zh": "等等",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "等等。",
+  "zh_punctuated": "等等。",
+  "gender": "male",
+  "gender_confidence": 0.999,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 259000,
+  "end_ms": 260333,
+  "zh": "斩杀生物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀生"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 261000,
+  "end_ms": 262333,
+  "zh": "获得道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得道行。"
+  ],
+  "zh_punctuated": "获得道行。",
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 263667,
+  "end_ms": 265666,
+  "zh": "蝼蚁尚且贪生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蝼蚁尚且贪生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 266000,
+  "end_ms": 268333,
+  "zh": "你莫不是还想反抗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你莫不是还想反抗？"
+  ],
+  "zh_punctuated": "你莫不是还想反抗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 276000,
+  "end_ms": 279000,
+  "zh": "螳臂当车",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "当兵，当车。",
+  "zh_punctuated": "螳臂，当车。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 280000,
+  "end_ms": 281000,
+  "zh": "抱歉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "抱歉。",
+  "zh_punctuated": "抱歉。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 282333,
+  "end_ms": 283000,
+  "zh": "什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "什么？",
+  "zh_punctuated": "什么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 288000,
+  "end_ms": 289000,
+  "zh": "什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "什么？",
+  "zh_punctuated": "什么？",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 296333,
+  "end_ms": 297333,
+  "zh": "手在抖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "手在抖。"
+  ],
+  "zh_punctuated": "手在抖。",
+  "gender": "female",
+  "gender_confidence": 0.976
+ },
+ {
+  "start_ms": 298667,
+  "end_ms": 302333,
+  "zh": "身体还不适应杀人吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身体还不适应。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 304333,
+  "end_ms": 305666,
+  "zh": "给我停下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给我停下！"
+  ],
+  "zh_punctuated": "给我停下！",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 312333,
+  "end_ms": 315000,
+  "zh": "本以为人族还有几分同袍之义",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本以为人族还有几分同袍之意"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 315667,
+  "end_ms": 316333,
+  "zh": "倒不想",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "倒不想竟是这般凉薄。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 316333,
+  "end_ms": 318000,
+  "zh": "竟是这般凉薄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "倒不想竟是这般凉薄。"
+  ],
+  "zh_punctuated": "竟是这般凉薄。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 318667,
+  "end_ms": 320333,
+  "zh": "杀个将死之人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀个将死之人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 321000,
+  "end_ms": 322333,
+  "zh": "你以为这样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你为这样"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 322333,
+  "end_ms": 324333,
+  "zh": "本座就会放过你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本座就会放过你？"
+  ],
+  "zh_punctuated": "本座就会放过你？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 325667,
+  "end_ms": 327333,
+  "zh": "击杀闻弦境生物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀贤境生物"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.987
+ },
+ {
+  "start_ms": 328000,
+  "end_ms": 329666,
+  "zh": "获得其道行二十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得其道行二十年。"
+  ],
+  "zh_punctuated": "获得其道行二十年。",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 333678,
+  "end_ms": 335198,
+  "zh": "道德、良知",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 335667,
+  "end_ms": 337333,
+  "zh": "死人才讲那些东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "死人才讲那些东西。"
+  ],
+  "zh_punctuated": "死人才讲那些东西。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 337667,
+  "end_ms": 339333,
+  "zh": "我没有任何罪恶感",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有任何罪恶"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.978
+ },
+ {
+  "start_ms": 340000,
+  "end_ms": 342000,
+  "zh": "这是我唯一的生机",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是我唯一的生机。"
+  ],
+  "zh_punctuated": "这是我唯一的生机。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 346667,
+  "end_ms": 348666,
+  "zh": "二十年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "二十年道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 349000,
+  "end_ms": 351000,
+  "zh": "全部灌入",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全部幻"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.969
+ },
+ {
+  "start_ms": 355333,
+  "end_ms": 356666,
+  "zh": "找死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "死。"
+  ],
+  "zh_punctuated": "找死。",
+  "gender": "male",
+  "gender_confidence": 0.942
+ },
+ {
+  "start_ms": 361667,
+  "end_ms": 363000,
+  "zh": "我不懂刀法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等刀吧"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.871
+ },
+ {
+  "start_ms": 363333,
+  "end_ms": 365333,
+  "zh": "但我有二十年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还有二十连刀",
+   "我"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.966
+ },
+ {
+  "start_ms": 367333,
+  "end_ms": 368333,
+  "zh": "给我死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊啊！",
+  "gender": "female",
+  "gender_confidence": 0.954
+ },
+ {
+  "start_ms": 388000,
+  "end_ms": 389666,
+  "zh": "击杀闻弦境生物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀文贤静",
+   "生日"
+  ],
+  "zh_punctuated": "击杀闻弦境，生物",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 389667,
+  "end_ms": 391666,
+  "zh": "获得其道行一百年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得其道行一百"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 391667,
+  "end_ms": 393333,
+  "zh": "检测到未收录妖物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "检测到未收录妖物"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 393333,
+  "end_ms": 395333,
+  "zh": "是否消耗道行收录",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是否消耗道行收录？"
+  ],
+  "zh_punctuated": "是否消耗道行收录？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 395333,
+  "end_ms": 397333,
+  "zh": "检测到未收录妖物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "检测到未收录妖物"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.98
+ },
+ {
+  "start_ms": 397333,
+  "end_ms": 399000,
+  "zh": "是否消耗道行收录",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是否消耗道行收"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 399000,
+  "end_ms": 399666,
+  "zh": "收收录",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "收入。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 402667,
+  "end_ms": 403333,
+  "zh": "收收录",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "嗨。",
+  "gender": "male",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 411000,
+  "end_ms": 412666,
+  "zh": "成功摹影虎山神",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "成功魔引虎山神"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.889
+ },
+ {
+  "start_ms": 413000,
+  "end_ms": 414333,
+  "zh": "获得妖物馈赠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得妖物馈赠。"
+  ],
+  "zh_punctuated": "获得妖物馈赠。",
+  "gender": "male",
+  "gender_confidence": 0.933,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 422000,
+  "end_ms": 423000,
+  "zh": "获得武学",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得学"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 423333,
+  "end_ms": 425333,
+  "zh": "猛虎快刀圆满",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "圆满。"
+  ],
+  "zh_punctuated": "猛虎快刀圆满。",
+  "gender": "female",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 428382,
+  "end_ms": 429342,
+  "zh": "叫我",
+  "gender": "male",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 432862,
+  "end_ms": 433822,
+  "zh": "啊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 441333,
+  "end_ms": 443333,
+  "zh": "这才是金手指的正确用法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这才是金手指的正确用法"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.95
+ },
+ {
+  "start_ms": 443667,
+  "end_ms": 445000,
+  "zh": "不仅伤势全愈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不仅伤势痊愈"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 445000,
+  "end_ms": 447333,
+  "zh": "还白得了一门圆满级刀法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还白得一门圆满级刀法。"
+  ],
+  "zh_punctuated": "还白得了一门圆满级刀法。",
+  "gender": "female",
+  "gender_confidence": 0.983
+ },
+ {
+  "start_ms": 448333,
+  "end_ms": 449666,
+  "zh": "闻弦初境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "文贤出镜"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 450333,
+  "end_ms": 451666,
+  "zh": "这世界的修炼等级么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 456333,
+  "end_ms": 458000,
+  "zh": "算了活下来就好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "算了，下来就好。"
+  ],
+  "zh_punctuated": "算了，活下来就好。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 471000,
+  "end_ms": 471666,
+  "zh": "抱歉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.981
+ },
+ {
+  "start_ms": 472667,
+  "end_ms": 474000,
+  "zh": "借你命一用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "借你命一用。"
+  ],
+  "zh_punctuated": "借你命一用。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 475333,
+  "end_ms": 476333,
+  "zh": "若有来日",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.959,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 477333,
+  "end_ms": 478666,
+  "zh": "我杀够了妖魔",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我杀够了妖魔"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.987
+ },
+ {
+  "start_ms": 479333,
+  "end_ms": 480333,
+  "zh": "攒够了道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "攒够了道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 481667,
+  "end_ms": 483666,
+  "zh": "说不定能想办法为你重塑肉身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说定能想办法为你重塑肉身",
+   "还你一命。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 483667,
+  "end_ms": 484666,
+  "zh": "还你一命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还你一命。"
+  ],
+  "zh_punctuated": "还你一命。",
+  "gender": "female",
+  "gender_confidence": 0.972,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 485000,
+  "end_ms": 485666,
+  "zh": "当然",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.963
+ },
+ {
+  "start_ms": 486333,
+  "end_ms": 488000,
+  "zh": "你也别抱太大希望",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你别抱太大希望"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 488333,
+  "end_ms": 490000,
+  "zh": "毕竟这操蛋的世道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "毕竟这操蛋的世道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 490333,
+  "end_ms": 491333,
+  "zh": "我也只能",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.987
+ },
+ {
+  "start_ms": 491667,
+  "end_ms": 493000,
+  "zh": "先顾好我自己了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先顾好我自己了。"
+  ],
+  "zh_punctuated": "先顾好我自己了。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 506333,
+  "end_ms": 507666,
+  "zh": "这荒郊野岭的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这荒郊野岭的"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 508333,
+  "end_ms": 510333,
+  "zh": "能入土为安不错了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能入土为安",
+   "不错了。"
+  ],
+  "zh_punctuated": "能入土为安，不错了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 512667,
+  "end_ms": 513666,
+  "zh": "不伦不类",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.857
+ },
+ {
+  "start_ms": 514333,
+  "end_ms": 515333,
+  "zh": "但这身皮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "至少能唬人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.959
+ },
+ {
+  "start_ms": 515333,
+  "end_ms": 516333,
+  "zh": "至少能唬人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "至少能唬人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 517000,
+  "end_ms": 519333,
+  "zh": "总比穿着囚服当活靶子强",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "总比穿着囚服当活靶子强。"
+  ],
+  "zh_punctuated": "总比穿着囚服当活靶子强。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 519667,
+  "end_ms": 521333,
+  "zh": "这里是大唐陇右道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这里是大唐陇右道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.948
+ },
+ {
+  "start_ms": 521333,
+  "end_ms": 522666,
+  "zh": "民风彪悍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "民风彪悍"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 523000,
+  "end_ms": 524000,
+  "zh": "妖魔横行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.991,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 524667,
+  "end_ms": 525666,
+  "zh": "我有金手指",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我有金手指"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 526333,
+  "end_ms": 527333,
+  "zh": "杀妖就能变强",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.951
+ },
+ {
+  "start_ms": 528000,
+  "end_ms": 529000,
+  "zh": "生存不是问题",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "生存不是问题。"
+  ],
+  "zh_punctuated": "生存不是问题。",
+  "gender": "female",
+  "gender_confidence": 0.95
+ },
+ {
+  "start_ms": 529667,
+  "end_ms": 531666,
+  "zh": "问题是户籍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "户籍，没有户籍就是黑户"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 531667,
+  "end_ms": 533333,
+  "zh": "没有户籍就是黑户",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "户籍，没有户籍就是黑户"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 533667,
+  "end_ms": 535333,
+  "zh": "没有路引就是流民",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有路就是流民。"
+  ],
+  "zh_punctuated": "没有路引就是流民。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 535667,
+  "end_ms": 536666,
+  "zh": "进不了城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.888
+ },
+ {
+  "start_ms": 536667,
+  "end_ms": 537666,
+  "zh": "住不了店",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "住不了店。"
+  ],
+  "zh_punctuated": "住不了店。",
+  "gender": "female",
+  "gender_confidence": 0.964
+ },
+ {
+  "start_ms": 538667,
+  "end_ms": 540000,
+  "zh": "裴长青死了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "裴长青死"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 540333,
+  "end_ms": 541666,
+  "zh": "谁给我消贱籍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "谁给我削剑器？",
+  "zh_punctuated": "谁给我消贱籍？",
+  "gender": "male",
+  "gender_confidence": 0.917
+ },
+ {
+  "start_ms": 542667,
+  "end_ms": 544666,
+  "zh": "难道我要当一辈子野人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道我要当一辈子野人？"
+  ],
+  "zh_punctuated": "难道我要当一辈子野人？",
+  "gender": "female",
+  "gender_confidence": 0.945
+ },
+ {
+  "start_ms": 555300,
+  "end_ms": 555800,
+  "zh": "吁",
+  "subtitle_primary": "ocr",
+  "gender": "female"
+ },
+ {
+  "start_ms": 564667,
+  "end_ms": 565333,
+  "zh": "敢问",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 565667,
+  "end_ms": 567333,
+  "zh": "可是镇魔司的大人当面",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可是镇魔司的大人当面？"
+  ],
+  "zh_punctuated": "可是镇魔司的大人当面？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 568000,
+  "end_ms": 570333,
+  "zh": "靠怕什么来什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怕什么来什么。"
+  ],
+  "zh_punctuated": "靠怕什么来什么。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 580000,
+  "end_ms": 582666,
+  "zh": "大人您是唯一的希望了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人，您是唯一的希望了。"
+  ],
+  "zh_punctuated": "大人，您是唯一的希望了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 583667,
+  "end_ms": 585333,
+  "zh": "我等若去府城搬兵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等若去府城搬兵"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 585333,
+  "end_ms": 587333,
+  "zh": "少说也要十天半月",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "少说也要十天半月"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 587667,
+  "end_ms": 588333,
+  "zh": "到时候",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "到时候"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 588333,
+  "end_ms": 592000,
+  "zh": "上盘村怕是早已鸡犬不留",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上盘村怕是早已鸡犬不留。"
+  ],
+  "zh_punctuated": "上盘村怕是早已鸡犬不留。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 592000,
+  "end_ms": 593333,
+  "zh": "去吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去？"
+  ],
+  "zh_punctuated": "去吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 593333,
+  "end_ms": 594666,
+  "zh": "去个屁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去个屁！"
+  ],
+  "zh_punctuated": "去个屁！",
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 594667,
+  "end_ms": 596000,
+  "zh": "疯了才会去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "疯了才会去。"
+  ],
+  "zh_punctuated": "疯了才会去。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 602000,
+  "end_ms": 605000,
+  "zh": "是在下唐突了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是在下唐突了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 605000,
+  "end_ms": 606000,
+  "zh": "镇魔司的大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "镇魔司的大人哪怕是路过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 606000,
+  "end_ms": 607000,
+  "zh": "哪怕是路过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "镇魔司的大人哪怕是路过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 607333,
+  "end_ms": 609333,
+  "zh": "也不该为这点小事停留",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也不该为这点小事停留。"
+  ],
+  "zh_punctuated": "也不该为这点小事停留。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 611667,
+  "end_ms": 613666,
+  "zh": "草真他妈烦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真他妈烦！"
+  ],
+  "zh_punctuated": "草真他妈烦！",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 614000,
+  "end_ms": 615000,
+  "zh": "这破世道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这破世道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 615333,
+  "end_ms": 617666,
+  "zh": "连拒绝都让人觉得像是在犯罪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连句句都让人觉得像是在犯罪。"
+  ],
+  "zh_punctuated": "连拒绝都让人觉得像是在犯罪。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 619667,
+  "end_ms": 621000,
+  "zh": "说说情况",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说说情况。"
+  ],
+  "zh_punctuated": "说说情况。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 624000,
+  "end_ms": 627000,
+  "zh": "大人您您答应了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人",
+   "你",
+   "您答应了。"
+  ],
+  "zh_punctuated": "大人，您，您答应了。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 630333,
+  "end_ms": 631666,
+  "zh": "废话那么多做甚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "废话那多做甚？"
+  ],
+  "zh_punctuated": "废话那么多做甚？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 632094,
+  "end_ms": 632494,
+  "zh": "带路。",
+  "gender": "female",
+  "gender_confidence": 0.959
+ },
+ {
+  "start_ms": 641333,
+  "end_ms": 642666,
+  "zh": "狼妖约有七八头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狼妖约有七八头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 642667,
+  "end_ms": 644666,
+  "zh": "为首的自称青面郎君",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "为首的自称青面狼君"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 645000,
+  "end_ms": 647000,
+  "zh": "已开灵智能吐人言",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "已开灵智",
+   "能吐人言"
+  ],
+  "zh_punctuated": "已开灵智，能吐人言",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 647000,
+  "end_ms": 648666,
+  "zh": "寻常刀剑难伤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "寻常刀剑难伤。"
+  ],
+  "zh_punctuated": "寻常刀剑难伤。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 650333,
+  "end_ms": 651333,
+  "zh": "我门中好手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "门中好手"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 651333,
+  "end_ms": 653000,
+  "zh": "一个照面就被撕碎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一个照面就被撕碎"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 653667,
+  "end_ms": 656666,
+  "zh": "怕是已入闻弦境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怕是",
+   "已入文贤境。"
+  ],
+  "zh_punctuated": "怕是，已入闻弦境。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 660000,
+  "end_ms": 661000,
+  "zh": "又是闻弦境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "又是文贤镜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 661667,
+  "end_ms": 663000,
+  "zh": "那虎妖也是闻弦境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "虎妖也是文贤镜。"
+  ],
+  "zh_punctuated": "那虎妖也是闻弦境。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 664333,
+  "end_ms": 666666,
+  "zh": "我有25年道行圆满级刀法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有二十五年道行",
+   "圆满级刀法"
+  ],
+  "zh_punctuated": "我有25年道行，圆满级刀法",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 667000,
+  "end_ms": 668666,
+  "zh": "同境界未必不能一战",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "同境界",
+   "未必不能一战。"
+  ],
+  "zh_punctuated": "同境界，未必不能一战。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 669000,
+  "end_ms": 670666,
+  "zh": "只要不是越级打怪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要不是越级打怪"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 670667,
+  "end_ms": 672000,
+  "zh": "这把稳了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只怕我。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.963
+ },
+ {
+  "start_ms": 685333,
+  "end_ms": 687666,
+  "zh": "这就是妖魔乱世",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这就是妖魔乱世"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 688333,
+  "end_ms": 689666,
+  "zh": "人如草芥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人如草芥"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 690333,
+  "end_ms": 691666,
+  "zh": "命如蝼蚁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "命如蝼蚁。"
+  ],
+  "zh_punctuated": "命如蝼蚁。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 700000,
+  "end_ms": 704333,
+  "zh": "这不是昨天那群丧家之犬吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这不是昨天那群丧家之犬吗？",
+   "怎么"
+  ],
+  "zh_punctuated": "这不是昨天那群丧家之犬吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 704333,
+  "end_ms": 707666,
+  "zh": "怎么嫌命长又回来送死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "嫌命长又回来送死？"
+  ],
+  "zh_punctuated": "怎么嫌命长又回来送死？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 708000,
+  "end_ms": 708666,
+  "zh": "畜生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "畜生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.977
+ },
+ {
+  "start_ms": 709000,
+  "end_ms": 710000,
+  "zh": "屠我乡亲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "屠乡亲"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 710333,
+  "end_ms": 711666,
+  "zh": "今日便与你拼了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今日便与你拼了！"
+  ],
+  "zh_punctuated": "今日便与你拼了！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 712333,
+  "end_ms": 714000,
+  "zh": "畜生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "畜生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 714667,
+  "end_ms": 715333,
+  "zh": "怎么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 716000,
+  "end_ms": 717666,
+  "zh": "怎么人能吃猪羊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人能吃猪羊"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 718000,
+  "end_ms": 719666,
+  "zh": "狼就不能吃人了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狼就不能吃人了？"
+  ],
+  "zh_punctuated": "狼就不能吃人了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 720000,
+  "end_ms": 722333,
+  "zh": "尔等口中所谓的乡亲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "尔等口中所谓的乡亲"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 722333,
+  "end_ms": 723666,
+  "zh": "在我看来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在我看来。"
+  ],
+  "zh_punctuated": "在我看来。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 724000,
+  "end_ms": 726666,
+  "zh": "与那圈里的牲口并无二差",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "与那圈里的牲口并无二产"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 727667,
+  "end_ms": 730333,
+  "zh": "不过是血食罢了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过是血食罢",
+   "了。"
+  ],
+  "zh_punctuated": "不过是血食罢了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 739667,
+  "end_ms": 740333,
+  "zh": "镇魔司",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "摩斯，青面郎君。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 740667,
+  "end_ms": 742000,
+  "zh": "青面郎君",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "冰面郎君。",
+  "zh_punctuated": "青面郎君。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 743333,
+  "end_ms": 744000,
+  "zh": "是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "是。",
+  "zh_punctuated": "是。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 746000,
+  "end_ms": 747000,
+  "zh": "很好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "很好。",
+  "zh_punctuated": "很好。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 747667,
+  "end_ms": 750666,
+  "zh": "杀一头会说人话的畜生算是值了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀一头会说人话的畜生",
+   "算是值了。"
+  ],
+  "zh_punctuated": "杀一头会说人话的畜生，算是值了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 754000,
+  "end_ms": 755666,
+  "zh": "你若不是穿着这身皮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你若不是穿着这身皮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 755667,
+  "end_ms": 756666,
+  "zh": "我也懒得废话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我也懒得废话。"
+  ],
+  "zh_punctuated": "我也懒得废话。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 759333,
+  "end_ms": 760666,
+  "zh": "杀了她",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀了他！"
+  ],
+  "zh_punctuated": "杀了她！",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 785667,
+  "end_ms": 787666,
+  "zh": "好好凶的刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "凶的刀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 788667,
+  "end_ms": 789666,
+  "zh": "好快的刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好快的刀！"
+  ],
+  "zh_punctuated": "好快的刀！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 791000,
+  "end_ms": 793666,
+  "zh": "好一个镇魔司",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "好一个镇魔刺！",
+  "zh_punctuated": "好一个镇魔司！",
+  "gender": "male",
+  "gender_confidence": 0.981
+ },
+ {
+  "start_ms": 809000,
+  "end_ms": 810000,
+  "zh": "你说的对",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你说的对"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 810667,
+  "end_ms": 812666,
+  "zh": "弱肉强食天经地义",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "弱肉强食",
+   "天经地义。"
+  ],
+  "zh_punctuated": "弱肉强食，天经地义。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 813667,
+  "end_ms": 814333,
+  "zh": "只不过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只不过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 815333,
+  "end_ms": 816000,
+  "zh": "今天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.962
+ },
+ {
+  "start_ms": 816333,
+  "end_ms": 818666,
+  "zh": "你才是那头待宰的牲口",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你才是那头待宰的牲口。"
+  ],
+  "zh_punctuated": "你才是那头待宰的牲口。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 818667,
+  "end_ms": 821000,
+  "zh": "我以为你刚刚说的头头是道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我以为你刚刚说的头头是道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 822000,
+  "end_ms": 823333,
+  "zh": "显然很认可这个道理",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "显然很认可这个道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 824667,
+  "end_ms": 825333,
+  "zh": "现在",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在却为何如此恼怒？"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.969
+ },
+ {
+  "start_ms": 825667,
+  "end_ms": 827333,
+  "zh": "却为何如此恼怒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在却为何如此恼怒？"
+  ],
+  "zh_punctuated": "却为何如此恼怒？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 828333,
+  "end_ms": 829666,
+  "zh": "你找死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你找死！"
+  ],
+  "zh_punctuated": "你找死！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 888000,
+  "end_ms": 889000,
+  "zh": "不好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "不好。",
+  "zh_punctuated": "不好。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 918333,
+  "end_ms": 919666,
+  "zh": "大人退后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人退后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 919667,
+  "end_ms": 920333,
+  "zh": "我来拖住他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "来拖住他。"
+  ],
+  "zh_punctuated": "我来拖住他。",
+  "gender": "female",
+  "gender_confidence": 0.968,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 924000,
+  "end_ms": 925000,
+  "zh": "草",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "错。",
+  "zh_punctuated": "草。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 925667,
+  "end_ms": 927666,
+  "zh": "白天刚宰了一头同镜的虎妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白天刚斩了一头铜镜虎"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 928000,
+  "end_ms": 929666,
+  "zh": "身体还没恢复过来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身体还没恢复过"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 930000,
+  "end_ms": 931666,
+  "zh": "这狼妖的力气竟然这么大",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这狼妖的力气竟然这么大"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 931667,
+  "end_ms": 935000,
+  "zh": "老子绝不能死在这",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老子",
+   "绝不能死在这儿。"
+  ],
+  "zh_punctuated": "老子，绝不能死在这",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 943333,
+  "end_ms": 946666,
+  "zh": "宿主姜月初剩余道行一百五十二年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "宿主江月初剩余道行一百五十二年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 947000,
+  "end_ms": 949000,
+  "zh": "一百五十二年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一百五十二年道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 949667,
+  "end_ms": 951333,
+  "zh": "给我全部灌进去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给全部关进去。"
+  ],
+  "zh_punctuated": "给我全部灌进去。",
+  "gender": "female",
+  "gender_confidence": 0.971
+ },
+ {
+  "start_ms": 978000,
+  "end_ms": 978666,
+  "zh": "第一年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.839
+ },
+ {
+  "start_ms": 978667,
+  "end_ms": 980666,
+  "zh": "你只是一只瘦弱的幼虎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你只是一只瘦弱的幼虎"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.975,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 980667,
+  "end_ms": 981666,
+  "zh": "被洪水冲走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "被洪水冲走。"
+  ],
+  "zh_punctuated": "被洪水冲走。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 981667,
+  "end_ms": 982333,
+  "zh": "第十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第十年"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.966
+ },
+ {
+  "start_ms": 982333,
+  "end_ms": 983666,
+  "zh": "你趴在瀑布旁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你趴在瀑布旁"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 983667,
+  "end_ms": 985000,
+  "zh": "看着一只白猿读书",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看着一只白猿读书。"
+  ],
+  "zh_punctuated": "看着一只白猿读书。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 985000,
+  "end_ms": 986000,
+  "zh": "第三十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第三十年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 986000,
+  "end_ms": 987333,
+  "zh": "你已长成猛虎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你长成猛虎"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 987333,
+  "end_ms": 988666,
+  "zh": "手持长刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "手持长刀",
+   "一刀。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 988667,
+  "end_ms": 989666,
+  "zh": "第五十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第五十年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 990000,
+  "end_ms": 991333,
+  "zh": "你提刀杀入财主家",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你提刀杀入财主家。"
+  ],
+  "zh_punctuated": "你提刀杀入财主家。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 991333,
+  "end_ms": 992666,
+  "zh": "第一百年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一百年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.965
+ },
+ {
+  "start_ms": 992667,
+  "end_ms": 994333,
+  "zh": "你站在山巅俯瞰人间",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你站在山巅俯瞰人间"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 994333,
+  "end_ms": 995333,
+  "zh": "风吹过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "风吹过身上。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 998667,
+  "end_ms": 1000000,
+  "zh": "虎山神染朱成功",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "虎山神染珠成功"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1000000,
+  "end_ms": 1001333,
+  "zh": "获得神通虎煞血沸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得神通护煞血肺"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1001333,
+  "end_ms": 1002974,
+  "zh": "消耗气血瞬息回血",
+  "gender": "male",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1003667,
+  "end_ms": 1004333,
+  "zh": "获得天赋寅法天授",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得天赋引法天烧法威力大增"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1004333,
+  "end_ms": 1005666,
+  "zh": "刀法威力大增",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得天赋引法天烧法威力大增",
+   "护"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1005667,
+  "end_ms": 1007000,
+  "zh": "虎煞血沸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "煞血肺。"
+  ],
+  "zh_punctuated": "虎煞血沸。",
+  "gender": "female",
+  "gender_confidence": 0.876
+ },
+ {
+  "start_ms": 1012667,
+  "end_ms": 1013333,
+  "zh": "你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1013667,
+  "end_ms": 1015333,
+  "zh": "你究竟是人是妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "究竟是人是妖？"
+  ],
+  "zh_punctuated": "你究竟是人是妖？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1015333,
+  "end_ms": 1017000,
+  "zh": "怎么可能瞬间恢复",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么可能瞬间恢复？"
+  ],
+  "zh_punctuated": "怎么可能瞬间恢复？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1022667,
+  "end_ms": 1024333,
+  "zh": "这一刀比刚才还凶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这一刀比刚才还凶"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1024333,
+  "end_ms": 1025666,
+  "zh": "你特么玩我呢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你他妈玩呢！"
+  ],
+  "zh_punctuated": "你特么玩我呢！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1037333,
+  "end_ms": 1040333,
+  "zh": "击杀闻弦境生物获得道行七十五年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀文贤境生物",
+   "获得道行七十五年。"
+  ],
+  "zh_punctuated": "击杀闻弦境生物，获得道行七十五年。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1040333,
+  "end_ms": 1041666,
+  "zh": "差点把你们忘了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "差点把你们忘"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 1042667,
+  "end_ms": 1043333,
+  "zh": "击杀小妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀小妖"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1044333,
+  "end_ms": 1045333,
+  "zh": "击杀小妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀小妖"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1045422,
+  "end_ms": 1046462,
+  "zh": "获得三十年道行。",
+  "gender": "male",
+  "gender_confidence": 0.877
+ },
+ {
+  "start_ms": 1047000,
+  "end_ms": 1048000,
+  "zh": "击杀小妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀小妖"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1048062,
+  "end_ms": 1049102,
+  "zh": "获得三十年道行。",
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1050333,
+  "end_ms": 1051000,
+  "zh": "境界提升了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "生了，还多了一门身法类的拳法"
+  ],
+  "subtitle_retry": "生了，还多了。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1051000,
+  "end_ms": 1053000,
+  "zh": "还多了一门身法类的拳法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "生了，还多了一门身法类的拳法"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1053000,
+  "end_ms": 1054000,
+  "zh": "二百年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两百年道行。"
+  ],
+  "zh_punctuated": "二百年道行。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1054000,
+  "end_ms": 1055666,
+  "zh": "不过那些小妖没掉落技能",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过那些小妖没掉落技能"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1055667,
+  "end_ms": 1057000,
+  "zh": "看来金手指也挑食",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看来金手指挑食。"
+  ],
+  "zh_punctuated": "看来金手指也挑食。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1057000,
+  "end_ms": 1058333,
+  "zh": "大人再生之恩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人再生之恩"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1058333,
+  "end_ms": 1060333,
+  "zh": "广武县百姓没齿难忘",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "广武县百姓没齿难忘。"
+  ],
+  "zh_punctuated": "广武县百姓没齿难忘。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1060667,
+  "end_ms": 1061666,
+  "zh": "不知大人接下来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不知大人接下来？"
+  ],
+  "zh_punctuated": "不知大人接下来？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1061667,
+  "end_ms": 1062666,
+  "zh": "走了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "走了。"
+  ],
+  "zh_punctuated": "走了。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1063000,
+  "end_ms": 1064000,
+  "zh": "大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1064333,
+  "end_ms": 1066333,
+  "zh": "不如回县城休整一番",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不如回县城休整一番。"
+  ],
+  "zh_punctuated": "不如回县城休整一番。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1066667,
+  "end_ms": 1067666,
+  "zh": "您这衣衫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "您这衣衫"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1069667,
+  "end_ms": 1071666,
+  "zh": "上辈子打球光膀子习惯了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上辈子光膀子打球习惯了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1071667,
+  "end_ms": 1073000,
+  "zh": "忘了现在是女的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "了现在是女的。"
+  ],
+  "zh_punctuated": "忘了现在是女的。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1073333,
+  "end_ms": 1074666,
+  "zh": "去县城能打探消息",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去县城能打探消息"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1074667,
+  "end_ms": 1076000,
+  "zh": "还能换身衣服",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还能换身衣服。"
+  ],
+  "zh_punctuated": "还能换身衣服。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1076333,
+  "end_ms": 1077666,
+  "zh": "我现在实力大涨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在实力大涨"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1077667,
+  "end_ms": 1079333,
+  "zh": "区区县城能奈我何",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "区区县城能奈何？",
+   "带路。"
+  ],
+  "zh_punctuated": "区区县城能奈我何？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1079333,
+  "end_ms": 1080000,
+  "zh": "带路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1088000,
+  "end_ms": 1090333,
+  "zh": "这就是妖魔乱世下的县城么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这就是妖魔乱世下的县城吗？"
+  ],
+  "zh_punctuated": "这就是妖魔乱世下的县城么？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1091667,
+  "end_ms": 1094333,
+  "zh": "连空气里都透着一股绝望的味道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连空气里都透露着一股绝望的味道。"
+  ],
+  "zh_punctuated": "连空气里都透着一股绝望的味道。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1101000,
+  "end_ms": 1102000,
+  "zh": "备好热水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "备好热水",
+   "干净衣物"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1102000,
+  "end_ms": 1103333,
+  "zh": "干净衣物酒菜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "酒菜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1103333,
+  "end_ms": 1104666,
+  "zh": "这就是自家小姐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这就是自家小姐",
+   "好生伺候"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1104667,
+  "end_ms": 1105333,
+  "zh": "好生伺候",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好生伺候"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1105333,
+  "end_ms": 1106333,
+  "zh": "不得怠慢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不得怠慢。"
+  ],
+  "zh_punctuated": "不得怠慢。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1106667,
+  "end_ms": 1107666,
+  "zh": "是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.937
+ },
+ {
+  "start_ms": 1110333,
+  "end_ms": 1113000,
+  "zh": "在下还要去县尊那里复命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下还要去县尊那里复命"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1113333,
+  "end_ms": 1115000,
+  "zh": "大人且在此歇息",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人且在此歇息"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1115000,
+  "end_ms": 1117333,
+  "zh": "有任何需要尽管吩咐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有任何需要尽管吩咐。"
+  ],
+  "zh_punctuated": "有任何需要尽管吩咐。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1118333,
+  "end_ms": 1119333,
+  "zh": "嗯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "嗯。"
+  ],
+  "zh_punctuated": "嗯。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1120800,
+  "end_ms": 1121300,
+  "zh": "哦",
+  "subtitle_primary": "ocr",
+  "gender": "male"
+ },
+ {
+  "start_ms": 1122333,
+  "end_ms": 1123000,
+  "zh": "爽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "说。",
+  "zh_punctuated": "爽。",
+  "gender": "male",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 1123667,
+  "end_ms": 1125333,
+  "zh": "这张脸倒是长得不错",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这张脸长得不错"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1125333,
+  "end_ms": 1126666,
+  "zh": "就是这身材",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就是这身材平平无奇"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1126667,
+  "end_ms": 1127666,
+  "zh": "啧平平无奇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就是这身材平平无奇"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1128333,
+  "end_ms": 1130000,
+  "zh": "也就是个包子大小",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也就是个包子大小"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1130000,
+  "end_ms": 1131666,
+  "zh": "跑跳起来倒是方便",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跑跳起来倒是方便。"
+  ],
+  "zh_punctuated": "跑跳起来倒是方便。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1132000,
+  "end_ms": 1133000,
+  "zh": "不过这腿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过这腿好像比记里长了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1133000,
+  "end_ms": 1134666,
+  "zh": "好像比记忆里长了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过这腿好像比记里长了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1134667,
+  "end_ms": 1136000,
+  "zh": "练武还能长高",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "练还能长高？"
+  ],
+  "zh_punctuated": "练武还能长高？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1137667,
+  "end_ms": 1139333,
+  "zh": "户籍是个大问题",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "户籍是个大问题。"
+  ],
+  "zh_punctuated": "户籍是个大问题。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1140000,
+  "end_ms": 1140666,
+  "zh": "还有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "还有。",
+  "zh_punctuated": "还有。",
+  "gender": "male",
+  "gender_confidence": 0.933,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 1142667,
+  "end_ms": 1144333,
+  "zh": "我爹到底犯了什么罪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "爹到底犯了什么罪？"
+  ],
+  "zh_punctuated": "我爹到底犯了什么罪？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1152000,
+  "end_ms": 1153333,
+  "zh": "若是普通流放",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若是普通流放"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1153333,
+  "end_ms": 1155000,
+  "zh": "该由刑部差役押送",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "该由刑部差役押送"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1155333,
+  "end_ms": 1156333,
+  "zh": "若是重犯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若是重犯"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1156667,
+  "end_ms": 1157666,
+  "zh": "该由兵部接手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "该由兵部接手。"
+  ],
+  "zh_punctuated": "该由兵部接手。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1158333,
+  "end_ms": 1160666,
+  "zh": "为什么偏偏是镇魔司",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "为什么偏偏是镇魔司？"
+  ],
+  "zh_punctuated": "为什么偏偏是镇魔司？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1161000,
+  "end_ms": 1163333,
+  "zh": "镇魔司的人手什么时候这么宽裕了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "镇魔司的人手什么时候这么宽裕了？"
+  ],
+  "zh_punctuated": "镇魔司的人手什么时候这么宽裕了？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1164000,
+  "end_ms": 1166333,
+  "zh": "难道说",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道说……",
+   "妈的！"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1166333,
+  "end_ms": 1167000,
+  "zh": "妈的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妈的！"
+  ],
+  "zh_punctuated": "妈的！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1167333,
+  "end_ms": 1169000,
+  "zh": "本以为只是简单的生存游戏",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本以为只是简单的生存游戏",
+   "现在看来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1169000,
+  "end_ms": 1170000,
+  "zh": "现在看来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在看来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1170000,
+  "end_ms": 1171666,
+  "zh": "这原身的背景全是坑啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这原生的背景全是坑啊！"
+  ],
+  "zh_punctuated": "这原身的背景全是坑啊！",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1172000,
+  "end_ms": 1174000,
+  "zh": "这开局真难",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这开局真难。"
+  ],
+  "zh_punctuated": "这开局真难。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1174670,
+  "end_ms": 1175150,
+  "zh": "唉。",
+  "gender": "female",
+  "gender_confidence": 0.96
+ },
+ {
+  "start_ms": 1177667,
+  "end_ms": 1178333,
+  "zh": "大将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.871
+ },
+ {
+  "start_ms": 1178667,
+  "end_ms": 1179666,
+  "zh": "兰州急报",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "兰州急报"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1179667,
+  "end_ms": 1180333,
+  "zh": "半月前",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "半月前"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1180333,
+  "end_ms": 1182000,
+  "zh": "金城县六村被屠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "金城县六村被屠"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1182000,
+  "end_ms": 1183000,
+  "zh": "无一活口",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "无一活口。"
+  ],
+  "zh_punctuated": "无一活口。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1185000,
+  "end_ms": 1186333,
+  "zh": "妖气如何",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖气如何？"
+  ],
+  "zh_punctuated": "妖气如何？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1186333,
+  "end_ms": 1187000,
+  "zh": "妖气冲霄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖气冲霄"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1187000,
+  "end_ms": 1188000,
+  "zh": "三日不散",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三日不散。"
+  ],
+  "zh_punctuated": "三日不散。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1189000,
+  "end_ms": 1190333,
+  "zh": "幸存兵士回报",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "幸存兵士回报"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1190667,
+  "end_ms": 1192000,
+  "zh": "那妖物剑气纵横",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那妖物剑气纵横"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1192333,
+  "end_ms": 1193000,
+  "zh": "自称",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自称黑衣剑仙。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1193000,
+  "end_ms": 1194000,
+  "zh": "黑衣剑仙",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自称黑衣剑仙。"
+  ],
+  "zh_punctuated": "黑衣剑仙。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1194667,
+  "end_ms": 1195666,
+  "zh": "剑仙",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "剑仙"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1196000,
+  "end_ms": 1197000,
+  "zh": "呵这年头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哼，这年头妖魔的口气"
+  ],
+  "zh_punctuated": "呵，这年头",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1197000,
+  "end_ms": 1200666,
+  "zh": "妖魔的口气倒是越来越大了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哼，这年头妖魔的口气",
+   "倒是越来越大"
+  ],
+  "zh_punctuated": "妖魔的口气，倒是越来越大了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1201333,
+  "end_ms": 1202666,
+  "zh": "三日不散",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三日不散"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1203000,
+  "end_ms": 1204333,
+  "zh": "已入鸣骨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "已入冥谷。"
+  ],
+  "zh_punctuated": "已入鸣骨。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1204333,
+  "end_ms": 1205333,
+  "zh": "鸣骨境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "冥谷境"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1206000,
+  "end_ms": 1207333,
+  "zh": "筋骨齐鸣",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "千古奇名",
+   "神通自盛。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1207333,
+  "end_ms": 1208333,
+  "zh": "神通自生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "神通自盛。"
+  ],
+  "zh_punctuated": "神通自生。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1209000,
+  "end_ms": 1210333,
+  "zh": "那可是大妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可是大药"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1211000,
+  "end_ms": 1212000,
+  "zh": "点一队人马",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "点一队人马"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1213000,
+  "end_ms": 1215333,
+  "zh": "你与许年亲自去一趟",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你与许年亲自去取趟。"
+  ],
+  "zh_punctuated": "你与许年亲自去一趟。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1217000,
+  "end_ms": 1217666,
+  "zh": "遵命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1218000,
+  "end_ms": 1218666,
+  "zh": "对了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1219333,
+  "end_ms": 1221333,
+  "zh": "裴长青押送的那批犯人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "裴长青押送的那批犯人",
+   "到哪儿了？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1221333,
+  "end_ms": 1222000,
+  "zh": "到哪了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1222000,
+  "end_ms": 1223000,
+  "zh": "按脚程",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "安角城"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1223000,
+  "end_ms": 1224333,
+  "zh": "昨日便该到广武县了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "昨日便该到广武县"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1225000,
+  "end_ms": 1227000,
+  "zh": "广武离金城县不远",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "广武离金城县不远"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1228000,
+  "end_ms": 1230333,
+  "zh": "希望裴长青那小子运气好点",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "希望裴长青那小子运气好点儿"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1230667,
+  "end_ms": 1232000,
+  "zh": "别一头撞上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别一头撞上。"
+  ],
+  "zh_punctuated": "别一头撞上。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1233333,
+  "end_ms": 1234000,
+  "zh": "大将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1234667,
+  "end_ms": 1235666,
+  "zh": "属下有一事不明",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "属下有一事不明"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1236667,
+  "end_ms": 1238333,
+  "zh": "姜家一案早已定性",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "江家一案早已定性"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1238667,
+  "end_ms": 1240666,
+  "zh": "为何要动用镇魔司亲自押送",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "为何要动用镇魔司亲自押送？"
+  ],
+  "zh_punctuated": "为何要动用镇魔司亲自押送？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1240667,
+  "end_ms": 1242333,
+  "zh": "你觉得是为什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你觉得是为什么？"
+  ],
+  "zh_punctuated": "你觉得是为什么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1243333,
+  "end_ms": 1244000,
+  "zh": "属下不知",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1244333,
+  "end_ms": 1245333,
+  "zh": "那就不要问",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那就不要问。"
+  ],
+  "zh_punctuated": "那就不要问。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1261333,
+  "end_ms": 1262666,
+  "zh": "姜月初啊姜月初",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "江月初",
+   "你想个屁呀！"
+  ],
+  "zh_punctuated": "姜月初，啊姜月初",
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1262667,
+  "end_ms": 1263666,
+  "zh": "你想个屁啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你想个屁呀！"
+  ],
+  "zh_punctuated": "你想个屁啊！",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1263667,
+  "end_ms": 1265000,
+  "zh": "想东想西能想出花来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想东想西能想出花来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.962
+ },
+ {
+  "start_ms": 1265102,
+  "end_ms": 1266333,
+  "zh": "不如加点",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1266333,
+  "end_ms": 1267333,
+  "zh": "宿主姜月初",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不如加点宿主江月初已收虎山神染珠青面狼君魔影"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1267800,
+  "end_ms": 1268300,
+  "zh": "已收录虎山神染朱",
+  "subtitle_primary": "ocr",
+  "gender": "female"
+ },
+ {
+  "start_ms": 1269000,
+  "end_ms": 1270000,
+  "zh": "青面郎君摹影",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不如加点宿主江月初已收虎山神染珠青面狼君魔影"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1270000,
+  "end_ms": 1271000,
+  "zh": "剩余道行二百年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "剩余道行二百年。"
+  ],
+  "zh_punctuated": "剩余道行二百年。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1272000,
+  "end_ms": 1273666,
+  "zh": "两百年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两百年道行怎么花？"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1274000,
+  "end_ms": 1274666,
+  "zh": "怎么花",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "花，继续。",
+  "gender": "female",
+  "gender_confidence": 0.988
+ },
+ {
+  "start_ms": 1275000,
+  "end_ms": 1276000,
+  "zh": "继续怼虎山神",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "继续怼虎山神"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1276000,
+  "end_ms": 1278333,
+  "zh": "万一是个无底洞卡在半路咋办",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "万是个无底洞卡在半路咋办？"
+  ],
+  "zh_punctuated": "万一是个无底洞卡在半路咋办？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1278667,
+  "end_ms": 1279666,
+  "zh": "还是雨露均沾",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还是雨露均沾"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1279667,
+  "end_ms": 1280666,
+  "zh": "把狼妖也升上去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把狼妖也升上去。"
+  ],
+  "zh_punctuated": "把狼妖也升上去。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1280667,
+  "end_ms": 1281333,
+  "zh": "狼妖底子薄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狼妖底子薄"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1281333,
+  "end_ms": 1282333,
+  "zh": "升级肯定便宜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "升级肯定便宜。"
+  ],
+  "zh_punctuated": "升级肯定便宜。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1283333,
+  "end_ms": 1284333,
+  "zh": "多一个技能多条路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "多个技能多条路。"
+  ],
+  "zh_punctuated": "多一个技能多条路。",
+  "gender": "female",
+  "gender_confidence": 0.987
+ },
+ {
+  "start_ms": 1285333,
+  "end_ms": 1286000,
+  "zh": "稳妥起见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "稳妥起见"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1286000,
+  "end_ms": 1287000,
+  "zh": "求广",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "裘广。"
+  ],
+  "zh_punctuated": "求广。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1288000,
+  "end_ms": 1289000,
+  "zh": "青面郎君",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "青面郎君"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1289000,
+  "end_ms": 1290000,
+  "zh": "给我加点",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给加点。"
+  ],
+  "zh_punctuated": "给我加点。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1290333,
+  "end_ms": 1292333,
+  "zh": "第一年你被兄弟欺负",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一年",
+   "你被兄弟欺负",
+   "第十年"
+  ],
+  "zh_punctuated": "第一年，你被兄弟欺负",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1292333,
+  "end_ms": 1294333,
+  "zh": "第十年你发现吃人能变强",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你发现吃人能够变强"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1294667,
+  "end_ms": 1296333,
+  "zh": "第四十年你弑父上位",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你师傅上位"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1296333,
+  "end_ms": 1297666,
+  "zh": "自封青面郎君",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自封青面郎君"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1298000,
+  "end_ms": 1298666,
+  "zh": "第七十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.945
+ },
+ {
+  "start_ms": 1299000,
+  "end_ms": 1300000,
+  "zh": "你遇到了瓶颈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你遇到了瓶颈"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1300000,
+  "end_ms": 1301000,
+  "zh": "寻找突破",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "寻找突破。"
+  ],
+  "zh_punctuated": "寻找突破。",
+  "gender": "female",
+  "gender_confidence": 0.864
+ },
+ {
+  "start_ms": 1305333,
+  "end_ms": 1306666,
+  "zh": "消耗八十年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "消耗八十年道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1306667,
+  "end_ms": 1308333,
+  "zh": "青面郎君染朱成功",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "青叶郎君染珠成功"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1308333,
+  "end_ms": 1311000,
+  "zh": "获得武学青崖回影无上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得武学青牙回无上"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1311000,
+  "end_ms": 1312000,
+  "zh": "获得天赋",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得天赋"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1312000,
+  "end_ms": 1314666,
+  "zh": "狼行千里身法速度大幅提升",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狼行千里",
+   "身法速度大幅提升。"
+  ],
+  "zh_punctuated": "狼行千里，身法速度大幅提升。",
+  "gender": "female",
+  "gender_confidence": 0.856
+ },
+ {
+  "start_ms": 1314667,
+  "end_ms": 1317000,
+  "zh": "剩余道行一百二十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "剩余道行",
+   "一百二十年"
+  ],
+  "zh_punctuated": "剩余道行，一百二十年",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1317000,
+  "end_ms": 1318000,
+  "zh": "嗯境界没动",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么还在行后进？"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1318000,
+  "end_ms": 1320333,
+  "zh": "我还以为收录升级就能涨经验呢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还以为收入升级就能涨经验呢"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.955
+ },
+ {
+  "start_ms": 1320333,
+  "end_ms": 1322000,
+  "zh": "这破系统到底怎么算的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这不系统到底怎么算的？"
+  ],
+  "zh_punctuated": "这破系统到底怎么算的？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1322000,
+  "end_ms": 1324000,
+  "zh": "原身的记忆里全是诗词歌赋",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "原生的记忆里全是诗词歌赋"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1324333,
+  "end_ms": 1325333,
+  "zh": "对武道一窍不通",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "对道窍不通"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1325667,
+  "end_ms": 1326666,
+  "zh": "烦死了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "烦死了。"
+  ],
+  "zh_punctuated": "烦死了。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1327333,
+  "end_ms": 1328666,
+  "zh": "明天问问陈青源吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明天问问陈清源吧"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1329000,
+  "end_ms": 1331666,
+  "zh": "那个老小子看着挺懂行的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那个老小子看着挺懂行的。"
+  ],
+  "zh_punctuated": "那个老小子看着挺懂行的。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1333333,
+  "end_ms": 1334333,
+  "zh": "睡觉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "睡觉。"
+  ],
+  "zh_punctuated": "睡觉。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1336667,
+  "end_ms": 1338333,
+  "zh": "大人昨夜休息可好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人昨夜休息可好？"
+  ],
+  "zh_punctuated": "大人昨夜休息可好？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1340667,
+  "end_ms": 1341666,
+  "zh": "还行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1342333,
+  "end_ms": 1344666,
+  "zh": "上盘村之事已向县尊禀明",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上盘村之事向县尊禀明"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1345000,
+  "end_ms": 1347000,
+  "zh": "只说是飞鹰门侥幸剿灭",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只说是飞鹰门侥幸剿灭"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1347000,
+  "end_ms": 1348333,
+  "zh": "并未提及大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "并未提及大人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1349000,
+  "end_ms": 1349666,
+  "zh": "上道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上当。"
+  ],
+  "zh_punctuated": "上道。",
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1357000,
+  "end_ms": 1359000,
+  "zh": "大人这就要走了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这就走了。"
+  ],
+  "zh_punctuated": "大人这就要走了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1361333,
+  "end_ms": 1362333,
+  "zh": "公务在身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "公在身"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1362333,
+  "end_ms": 1363333,
+  "zh": "耽搁不了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "耽搁不了。"
+  ],
+  "zh_punctuated": "耽搁不了。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1365333,
+  "end_ms": 1366333,
+  "zh": "还有一事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还有一事。"
+  ],
+  "zh_punctuated": "还有一事。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1367667,
+  "end_ms": 1368666,
+  "zh": "大人请讲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人，请讲。"
+  ],
+  "zh_punctuated": "大人，请讲。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1368894,
+  "end_ms": 1369333,
+  "zh": "你这儿",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1369333,
+  "end_ms": 1371000,
+  "zh": "有没有什么关于武道的书",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你这儿有没有什么关于武道的书？"
+  ],
+  "zh_punctuated": "有没有什么关于武道的书？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1372333,
+  "end_ms": 1373666,
+  "zh": "武道的书",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "武道的书？"
+  ],
+  "zh_punctuated": "武道的书？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1373667,
+  "end_ms": 1375666,
+  "zh": "难道大人要看我飞鹰门的绝学",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道大人要看我飞鹰门的绝学？"
+  ],
+  "zh_punctuated": "难道大人要看我飞鹰门的绝学？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1376000,
+  "end_ms": 1378666,
+  "zh": "可是那些庄稼把式哪入得了镇魔司的眼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可是那些庄家把式哪入得了镇魔司眼？"
+  ],
+  "zh_punctuated": "可是那些庄稼把式哪入得了镇魔司的眼？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1379333,
+  "end_ms": 1381333,
+  "zh": "难道是想参考民间武学",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道是想参考民间武学？"
+  ],
+  "zh_punctuated": "难道是想参考民间武学？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1381333,
+  "end_ms": 1382666,
+  "zh": "大人说笑了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人说笑了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1383000,
+  "end_ms": 1385000,
+  "zh": "我门中只有些粗浅功夫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "门中只有些粗浅功夫"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1385333,
+  "end_ms": 1386333,
+  "zh": "飞鹰十三爪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "飞鹰十三爪"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1386333,
+  "end_ms": 1387666,
+  "zh": "迎风刀法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "迎风刀法"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1387667,
+  "end_ms": 1390333,
+  "zh": "都是些难登大雅之堂的玩意儿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都是些难登大雅之堂的玩意儿。"
+  ],
+  "zh_punctuated": "都是些难登大雅之堂的玩意儿。",
+  "gender": "male",
+  "gender_confidence": 0.955
+ },
+ {
+  "start_ms": 1390333,
+  "end_ms": 1390666,
+  "zh": "大哥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大哥，你想多了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.988
+ },
+ {
+  "start_ms": 1390667,
+  "end_ms": 1391666,
+  "zh": "你想多了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大哥，你想多了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1392333,
+  "end_ms": 1393333,
+  "zh": "我是真菜鸟",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是真菜鸟"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1393333,
+  "end_ms": 1395333,
+  "zh": "连境界咋划分都不知道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连境界咋划分都不知道。"
+  ],
+  "zh_punctuated": "连境界咋划分都不知道。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1395667,
+  "end_ms": 1397000,
+  "zh": "但我不能明说啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但不能明说呀"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1397000,
+  "end_ms": 1398666,
+  "zh": "这一说不就露馅了吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这一说不就露馅了吗？"
+  ],
+  "zh_punctuated": "这一说不就露馅了吗？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1398667,
+  "end_ms": 1400333,
+  "zh": "得编个高大上的理由",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "得编个高大上的理"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1400333,
+  "end_ms": 1401000,
+  "zh": "我最近",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最近隐隐觉得要破镜了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1401000,
+  "end_ms": 1403000,
+  "zh": "隐隐觉得要破境了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最近隐隐觉得要破镜了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1403333,
+  "end_ms": 1403666,
+  "zh": "我最近",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "隐隐觉得要破镜了。"
+  ],
+  "subtitle_retry": "隐隐觉。",
+  "zh_punctuated": "我最近。",
+  "gender": "female",
+  "gender_confidence": 0.969
+ },
+ {
+  "start_ms": 1403667,
+  "end_ms": 1405666,
+  "zh": "隐隐觉得要破境了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "隐隐觉得要破镜了。"
+  ],
+  "zh_punctuated": "隐隐觉得要破境了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1409333,
+  "end_ms": 1410000,
+  "zh": "破境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1410667,
+  "end_ms": 1412666,
+  "zh": "这么年轻就要再次破境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "年轻就要再次破境"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1413000,
+  "end_ms": 1415000,
+  "zh": "这修为得有多深不可测",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这修为得有多深不可测？"
+  ],
+  "zh_punctuated": "这修为得有多深不可测？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1415333,
+  "end_ms": 1417000,
+  "zh": "只是根基打得太快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是根基打得太快"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1417333,
+  "end_ms": 1418333,
+  "zh": "恐有疏漏",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1418667,
+  "end_ms": 1420000,
+  "zh": "万丈高楼平地起",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "万丈高楼平地起"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1420333,
+  "end_ms": 1421333,
+  "zh": "地基不稳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "地基不稳"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1421333,
+  "end_ms": 1422333,
+  "zh": "楼塌得快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "楼塌得快。"
+  ],
+  "zh_punctuated": "楼塌得快。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1422667,
+  "end_ms": 1425000,
+  "zh": "我需要一些最粗浅的武学总纲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "需要一些最粗浅的武学总纲"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1425000,
+  "end_ms": 1426000,
+  "zh": "查漏补缺",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "查漏补缺"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1426333,
+  "end_ms": 1427333,
+  "zh": "返璞归真",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1428667,
+  "end_ms": 1429333,
+  "zh": "你可明白",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.983
+ },
+ {
+  "start_ms": 1430000,
+  "end_ms": 1430333,
+  "zh": "原来如此",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不愧是镇漠司的大人"
+  ],
+  "subtitle_retry": "不愧是。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1430333,
+  "end_ms": 1432000,
+  "zh": "不愧是镇魔司的大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不愧是镇漠司的大人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1432333,
+  "end_ms": 1434666,
+  "zh": "只有真正有望登顶的强者",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只有真正有望登顶的强者才会如此重视根基"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1434667,
+  "end_ms": 1436333,
+  "zh": "才会如此重视根基",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只有真正有望登顶的强者才会如此重视根基"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1436333,
+  "end_ms": 1437666,
+  "zh": "返璞归真",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "返璞归真"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1438333,
+  "end_ms": 1440666,
+  "zh": "高实在是高",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "高，实在是高。",
+   "明白"
+  ],
+  "zh_punctuated": "高，实在是高。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1440667,
+  "end_ms": 1441666,
+  "zh": "明白",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明白"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1441667,
+  "end_ms": 1443000,
+  "zh": "在下明白了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下明白了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1443333,
+  "end_ms": 1444000,
+  "zh": "大人稍待",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.952
+ },
+ {
+  "start_ms": 1444000,
+  "end_ms": 1445333,
+  "zh": "在下这就去取",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下这就去取。"
+  ],
+  "zh_punctuated": "在下这就去取。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1446667,
+  "end_ms": 1447333,
+  "zh": "大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1447333,
+  "end_ms": 1450666,
+  "zh": "此书乃兵部与国子监编撰",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "此书乃兵部与国子监编纂。"
+  ],
+  "zh_punctuated": "此书乃兵部与国子监编撰。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1450667,
+  "end_ms": 1453333,
+  "zh": "从凡境到闻弦鸣骨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从凡境到文贤名古"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1453333,
+  "end_ms": 1455333,
+  "zh": "详尽阐述气血搬运",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "详尽阐述气血搬运"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1455333,
+  "end_ms": 1456333,
+  "zh": "妖物辨识",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖物变。"
+  ],
+  "zh_punctuated": "妖物辨识。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1456333,
+  "end_ms": 1458000,
+  "zh": "新手指导手册",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "新手指导手册还是官方正版的"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1458000,
+  "end_ms": 1459666,
+  "zh": "还是官方正版的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "新手指导手册还是官方正版的"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.971
+ },
+ {
+  "start_ms": 1460000,
+  "end_ms": 1461333,
+  "zh": "这下终于能看懂说明书了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这下终能看到说明书了。",
+   "多谢"
+  ],
+  "zh_punctuated": "这下终于能看懂说明书了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1461333,
+  "end_ms": 1462000,
+  "zh": "多谢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.974
+ },
+ {
+  "start_ms": 1462333,
+  "end_ms": 1464333,
+  "zh": "能为大人效劳是荣幸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能为大人效劳是荣幸。"
+  ],
+  "zh_punctuated": "能为大人效劳是荣幸。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1466667,
+  "end_ms": 1468000,
+  "zh": "大人此次前来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大人此次前来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1468333,
+  "end_ms": 1470333,
+  "zh": "可是为了金城县的事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可是为了金城县的事儿。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1470333,
+  "end_ms": 1471666,
+  "zh": "金城县",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "金城县？"
+  ],
+  "zh_punctuated": "金城县？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1472333,
+  "end_ms": 1473333,
+  "zh": "什么金城县",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "什么金城县？"
+  ],
+  "zh_punctuated": "什么金城县？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1473667,
+  "end_ms": 1474666,
+  "zh": "但我不能问",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但不能问",
+   "了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.944
+ },
+ {
+  "start_ms": 1475000,
+  "end_ms": 1476000,
+  "zh": "问就是不懂行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就是不行了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1476000,
+  "end_ms": 1477333,
+  "zh": "草昏头了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "昏头了。"
+  ],
+  "zh_punctuated": "草昏头了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1477667,
+  "end_ms": 1479333,
+  "zh": "镇魔司办案可是机密",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这摩斯办案可是机密"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1479667,
+  "end_ms": 1481666,
+  "zh": "乱打听是要掉脑袋的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "乱打听是要掉脑袋的。",
+   "在下多嘴"
+  ],
+  "zh_punctuated": "乱打听是要掉脑袋的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1481667,
+  "end_ms": 1482666,
+  "zh": "在下多嘴",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝无打探之意。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1482667,
+  "end_ms": 1483666,
+  "zh": "绝无打探之意",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝无打探之意。"
+  ],
+  "zh_punctuated": "绝无打探之意。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1483667,
+  "end_ms": 1484333,
+  "zh": "只是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "半月前"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1484333,
+  "end_ms": 1486000,
+  "zh": "半月前金城县六村被屠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "金平县六村被屠"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1486000,
+  "end_ms": 1487000,
+  "zh": "鸡犬不留",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "鸡犬不留"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1487000,
+  "end_ms": 1488333,
+  "zh": "难民逃到广武县",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难民逃到广武县"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1488333,
+  "end_ms": 1489333,
+  "zh": "人心惶惶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人心惶惶啊。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1490333,
+  "end_ms": 1492000,
+  "zh": "都在传镇魔司大人会来查办",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都在传大人会来查办"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1492000,
+  "end_ms": 1493333,
+  "zh": "在下只是随口一问",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下只是随口一问。"
+  ],
+  "zh_punctuated": "在下只是随口一问。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1495333,
+  "end_ms": 1496333,
+  "zh": "六个村子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "六个村子"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1497000,
+  "end_ms": 1498333,
+  "zh": "鸡犬不留",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "鸡犬不留。"
+  ],
+  "zh_punctuated": "鸡犬不留。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1499000,
+  "end_ms": 1500333,
+  "zh": "看来这世道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看来这世道比想象的还要乱。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1500333,
+  "end_ms": 1501666,
+  "zh": "比我想象的还要乱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看来这世道比想象的还要乱。"
+  ],
+  "zh_punctuated": "比我想象的还要乱。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1502667,
+  "end_ms": 1503666,
+  "zh": "金城县",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "青城县离这儿不远"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1504000,
+  "end_ms": 1505000,
+  "zh": "离这不远啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "这儿不远。",
+  "zh_punctuated": "离这不远啊。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1506000,
+  "end_ms": 1507333,
+  "zh": "不该问的别问",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不该问的别问。"
+  ],
+  "zh_punctuated": "不该问的别问。",
+  "gender": "female",
+  "gender_confidence": 0.965
+ },
+ {
+  "start_ms": 1508333,
+  "end_ms": 1509333,
+  "zh": "走了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "走了。"
+  ],
+  "zh_punctuated": "走了。",
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1514667,
+  "end_ms": 1515333,
+  "zh": "好险",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1515667,
+  "end_ms": 1516666,
+  "zh": "这位大人的气场",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这位大人的气场太强了。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1516666,
+  "end_ms": 1517026,
+  "zh": "太强了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1520667,
+  "end_ms": 1522000,
+  "zh": "凡境熬炼筋骨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "凡静熬炼筋骨"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.953
+ },
+ {
+  "start_ms": 1522333,
+  "end_ms": 1524000,
+  "zh": "闻弦搬运气血",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "文贤搬动气血。",
+   "嗯"
+  ],
+  "zh_punctuated": "闻弦搬运气血。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1524766,
+  "end_ms": 1525006,
+  "zh": "最近。",
+  "gender": "female",
+  "gender_confidence": 0.98
+ },
+ {
+  "start_ms": 1525333,
+  "end_ms": 1527333,
+  "zh": "鸣骨淬炼骨骼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "我现在。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1527333,
+  "end_ms": 1529666,
+  "zh": "我现在是闻弦后境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我现在是文贤后进"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1530000,
+  "end_ms": 1531333,
+  "zh": "离鸣骨只差一步",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "离名古只差一步。"
+  ],
+  "zh_punctuated": "离鸣骨只差一步。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1533667,
+  "end_ms": 1535000,
+  "zh": "但这书上说",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但这书上说"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1535333,
+  "end_ms": 1537666,
+  "zh": "突破鸣骨需要海量资源",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "突破冥骨需要海量资源"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1537667,
+  "end_ms": 1539666,
+  "zh": "或者以妖魔血肉为引",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "或者以妖魔血肉为引。"
+  ],
+  "zh_punctuated": "或者以妖魔血肉为引。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1539667,
+  "end_ms": 1541666,
+  "zh": "看来我注定要斩妖除魔了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看来是注定要斩妖除魔了。"
+  ],
+  "zh_punctuated": "看来我注定要斩妖除魔了。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1541667,
+  "end_ms": 1543666,
+  "zh": "要是真能进镇魔司就好了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "要是真能进这魔寺就好了。"
+  ],
+  "zh_punctuated": "要是真能进镇魔司就好了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1544667,
+  "end_ms": 1546000,
+  "zh": "朝廷发俸禄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "朝廷发俸禄"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.977
+ },
+ {
+  "start_ms": 1546000,
+  "end_ms": 1547666,
+  "zh": "天下妖魔任我杀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天下妖魔任我杀。"
+  ],
+  "zh_punctuated": "天下妖魔任我杀。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1548000,
+  "end_ms": 1549333,
+  "zh": "还不用担心黑户问题",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还不用担心黑户问题"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1549667,
+  "end_ms": 1552333,
+  "zh": "可惜啊现在只能当个无证游侠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在只能当个无证游侠。"
+  ],
+  "zh_punctuated": "可惜啊现在只能当个无证游侠。",
+  "gender": "female",
+  "gender_confidence": 0.975
+ },
+ {
+  "start_ms": 1552667,
+  "end_ms": 1554000,
+  "zh": "这姑娘长得俊俏",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这姑娘长得俊俏"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1554000,
+  "end_ms": 1555333,
+  "zh": "可惜脑子不好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可惜脑子不好。"
+  ],
+  "zh_punctuated": "可惜脑子不好。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1555333,
+  "end_ms": 1556333,
+  "zh": "大家都往外跑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大家都往外跑",
+   "她怎么往里冲？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 1556333,
+  "end_ms": 1557333,
+  "zh": "她怎么往里冲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "她怎么往里冲？"
+  ],
+  "zh_punctuated": "她怎么往里冲？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1559054,
+  "end_ms": 1559333,
+  "zh": "老张。",
+  "gender": "male",
+  "gender_confidence": 0.869
+ },
+ {
+  "start_ms": 1559333,
+  "end_ms": 1561333,
+  "zh": "老丈金城还有多远",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "老丈，京城还有多远？",
+  "zh_punctuated": "老丈，金城还有多远？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1562000,
+  "end_ms": 1563333,
+  "zh": "金金城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "金，城"
+  ],
+  "zh_punctuated": "金金，城",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1563667,
+  "end_ms": 1566333,
+  "zh": "不远了再走十几里地就到了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再走十几里路就到了。",
+   "姑娘"
+  ],
+  "zh_punctuated": "不远了再走十几里地就到了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1566333,
+  "end_ms": 1568333,
+  "zh": "姑娘你这是要去金城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你这是去金城？",
+   "嗯。"
+  ],
+  "zh_punctuated": "姑娘你这是要去金城？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1568333,
+  "end_ms": 1569333,
+  "zh": "嗯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "姑娘"
+  ],
+  "subtitle_retry": "嗯，姑娘。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1569333,
+  "end_ms": 1571333,
+  "zh": "姑娘听老汉一句劝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "听老汉一句劝",
+   "去不得。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1571333,
+  "end_ms": 1572666,
+  "zh": "去不得啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去不得。"
+  ],
+  "zh_punctuated": "去不得啊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1572667,
+  "end_ms": 1574000,
+  "zh": "那里有大妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那里有大妖"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1574000,
+  "end_ms": 1576000,
+  "zh": "一夜之间六个村子全没了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一夜之间六个村子全没了",
+   "鸡犬不留"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1576000,
+  "end_ms": 1576666,
+  "zh": "鸡犬不留",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "鸡犬不留"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1576667,
+  "end_ms": 1578666,
+  "zh": "连县太爷都弃了官印",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连县太爷都弃官印"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1578667,
+  "end_ms": 1580000,
+  "zh": "带着家眷跑路了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "带着家眷跑路了。"
+  ],
+  "zh_punctuated": "带着家眷跑路了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1580000,
+  "end_ms": 1581666,
+  "zh": "你这细皮嫩肉的进去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你这细皮嫩肉的进去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1581667,
+  "end_ms": 1583666,
+  "zh": "那是给妖魔送菜啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那是给妖魔送菜呀！"
+  ],
+  "zh_punctuated": "那是给妖魔送菜啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1584000,
+  "end_ms": 1585666,
+  "zh": "连县令都跑了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连县令都跑了。"
+  ],
+  "zh_punctuated": "连县令都跑了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1585667,
+  "end_ms": 1586666,
+  "zh": "大唐律令",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大唐律令"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1587000,
+  "end_ms": 1588666,
+  "zh": "弃官而逃可是死罪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "弃官而逃可是死罪"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1588667,
+  "end_ms": 1590000,
+  "zh": "还要祸及三族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还要祸及三族。"
+  ],
+  "zh_punctuated": "还要祸及三族。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1590333,
+  "end_ms": 1592000,
+  "zh": "这妖物得有多恐怖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这妖物得有多恐怖"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1592000,
+  "end_ms": 1594333,
+  "zh": "能把一个读书人逼到这份上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能把个读书人逼到这份上？"
+  ],
+  "zh_punctuated": "能把一个读书人逼到这份上？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1594333,
+  "end_ms": 1597000,
+  "zh": "这副本难度有点超纲啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这副本难度",
+   "有点超纲啊！"
+  ],
+  "zh_punctuated": "这副本难度，有点超纲啊！",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1597000,
+  "end_ms": 1598333,
+  "zh": "富贵险中求",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "富贵险中求",
+   "来都来了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1598333,
+  "end_ms": 1600333,
+  "zh": "来都来了先去看看情况",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先去看看情况。"
+  ],
+  "zh_punctuated": "来都来了先去看看情况。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1600667,
+  "end_ms": 1602000,
+  "zh": "要是实在打不过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "要是实在打不过"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1602000,
+  "end_ms": 1603666,
+  "zh": "我有狼行千里的天赋",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有狼行千里天赋"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1603667,
+  "end_ms": 1604666,
+  "zh": "跑路应该没问题",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跑路应该没问题。"
+  ],
+  "zh_punctuated": "跑路应该没问题。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1606667,
+  "end_ms": 1607666,
+  "zh": "这是猪妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是猪妖。"
+  ],
+  "zh_punctuated": "这是猪妖。",
+  "gender": "male",
+  "gender_confidence": 0.918
+ },
+ {
+  "start_ms": 1609667,
+  "end_ms": 1611333,
+  "zh": "父亲也太不够意思了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "父亲也太不够意思",
+   "自己烧痛快了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1611333,
+  "end_ms": 1612666,
+  "zh": "自己杀痛快了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1612667,
+  "end_ms": 1614666,
+  "zh": "咱们连块人皮都没沾到",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱们连块人屁都没沾到。",
+   "就是"
+  ],
+  "zh_punctuated": "咱们连块人皮都没沾到。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1614667,
+  "end_ms": 1618666,
+  "zh": "就是那些死掉的两脚羊肉都凉了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那些死掉的两脚羊肉都凉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1618667,
+  "end_ms": 1621000,
+  "zh": "吃活的才叫痛快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "吃活的",
+   "才叫痛快。"
+  ],
+  "zh_punctuated": "吃活的，才叫痛快。",
+  "gender": "male",
+  "gender_confidence": 0.988
+ },
+ {
+  "start_ms": 1625333,
+  "end_ms": 1627000,
+  "zh": "这眼神找死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "眼神，找"
+  ],
+  "zh_punctuated": "这眼神，找死",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1637667,
+  "end_ms": 1638333,
+  "zh": "人呢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "那。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1640000,
+  "end_ms": 1641333,
+  "zh": "在你后面",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在你后面。"
+  ],
+  "zh_punctuated": "在你后面。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1641667,
+  "end_ms": 1642333,
+  "zh": "人呢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1643667,
+  "end_ms": 1645000,
+  "zh": "在你后面",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在你后面。"
+  ],
+  "zh_punctuated": "在你后面。",
+  "gender": "male",
+  "gender_confidence": 0.82
+ },
+ {
+  "start_ms": 1657262,
+  "end_ms": 1657582,
+  "zh": "啊",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1659758,
+  "end_ms": 1660078,
+  "zh": "好吧。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1663333,
+  "end_ms": 1664333,
+  "zh": "跑什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跑什么？"
+  ],
+  "zh_punctuated": "跑什么？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1664667,
+  "end_ms": 1665666,
+  "zh": "你你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "嗯嗯。",
+  "zh_punctuated": "你你。",
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1667000,
+  "end_ms": 1668666,
+  "zh": "现在轮到你了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在轮到你"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1669000,
+  "end_ms": 1672000,
+  "zh": "饶命我爹是鸣骨大妖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你饶命！",
+   "爹是冥谷大妖"
+  ],
+  "zh_punctuated": "饶命！我爹是鸣骨大妖",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1672000,
+  "end_ms": 1674000,
+  "zh": "你杀了我他不会放过你的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你杀了他不会放过你的。"
+  ],
+  "zh_punctuated": "你杀了我他不会放过你的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1674667,
+  "end_ms": 1676000,
+  "zh": "鸣骨啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "冥谷"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1688000,
+  "end_ms": 1689666,
+  "zh": "击杀闻弦境生物2",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "击杀文贤境生物成二"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 1690000,
+  "end_ms": 1691333,
+  "zh": "获得道行六十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得道行六十年。"
+  ],
+  "zh_punctuated": "获得道行六十年。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1691667,
+  "end_ms": 1693333,
+  "zh": "六十年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "六十年道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1693333,
+  "end_ms": 1695000,
+  "zh": "连个技能都不爆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连个技能都不报"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1695333,
+  "end_ms": 1696333,
+  "zh": "果然是废物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "果然是废"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1696333,
+  "end_ms": 1699666,
+  "zh": "不过这种碾压的感觉真爽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过这种碾压的感觉",
+   "真爽。"
+  ],
+  "zh_punctuated": "不过这种碾压的感觉，真爽。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1700333,
+  "end_ms": 1702666,
+  "zh": "多谢女侠救命之恩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "多谢女侠救命之恩。"
+  ],
+  "zh_punctuated": "多谢女侠救命之恩。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1706333,
+  "end_ms": 1707666,
+  "zh": "行了赶紧走吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "行了，赶紧走吧。"
+  ],
+  "zh_punctuated": "行了，赶紧走吧。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1712667,
+  "end_ms": 1715333,
+  "zh": "突破鸣骨需要妖魔血肉为引",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "突破冥骨需要妖魔血肉为引"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1716000,
+  "end_ms": 1719000,
+  "zh": "这玩意儿难道要生吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这玩意儿",
+   "难道要生吃？"
+  ],
+  "zh_punctuated": "这玩意儿，难道要生吃？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1719000,
+  "end_ms": 1720333,
+  "zh": "还是像炼丹一样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还是像炼丹一样？"
+  ],
+  "zh_punctuated": "还是像炼丹一样？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1721000,
+  "end_ms": 1723000,
+  "zh": "不管了本着不浪费的原则",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本着不浪费的原则"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1723000,
+  "end_ms": 1724333,
+  "zh": "先打包带走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先打包带走。"
+  ],
+  "zh_punctuated": "先打包带走。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1724667,
+  "end_ms": 1726666,
+  "zh": "老丈借根绳子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老张",
+   "借根绳子。"
+  ],
+  "zh_punctuated": "老丈，借根绳子。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1732333,
+  "end_ms": 1733666,
+  "zh": "驾",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "这。",
+  "zh_punctuated": "驾。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1743000,
+  "end_ms": 1744666,
+  "zh": "许哥喝点水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "喝点水。"
+  ],
+  "zh_punctuated": "许哥喝点水。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1745000,
+  "end_ms": 1746666,
+  "zh": "这赤瞳驹脚程就是快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这赤铜驹脚程就是快",
+   "再三日就到京城"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1746667,
+  "end_ms": 1748000,
+  "zh": "再有三日就到金城了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再三日就到京城"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1749333,
+  "end_ms": 1750666,
+  "zh": "快有什么用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哼，快有什么用？"
+  ],
+  "zh_punctuated": "快有什么用？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1751333,
+  "end_ms": 1752666,
+  "zh": "妖魔杀人的速度",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖魔杀人的速度可比咱们快多了。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1752667,
+  "end_ms": 1754000,
+  "zh": "可比咱们快多了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖魔杀人的速度可比咱们快多了。"
+  ],
+  "zh_punctuated": "可比咱们快多了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1756333,
+  "end_ms": 1759333,
+  "zh": "走吧早一日到",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "走吧。",
+   "早一日到"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1759667,
+  "end_ms": 1761666,
+  "zh": "兴许还能多救几个人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "兴许还能多救几",
+   "人。"
+  ],
+  "zh_punctuated": "兴许还能多救几，个人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1761667,
+  "end_ms": 1762333,
+  "zh": "驾",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "哟。",
+  "zh_punctuated": "驾。",
+  "gender": "female",
+  "gender_confidence": 0.965
+ },
+ {
+  "start_ms": 1766333,
+  "end_ms": 1767666,
+  "zh": "前面就是金城县了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前面就是金城县"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1767667,
+  "end_ms": 1768666,
+  "zh": "保险起见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "保险起见"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1768667,
+  "end_ms": 1770666,
+  "zh": "今晚先在这破庙歇息一晚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今晚先在这破庙歇息一晚"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1770667,
+  "end_ms": 1772333,
+  "zh": "提升一下实力再进城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "提升下实力",
+   "再前程。"
+  ],
+  "zh_punctuated": "提升一下实力，再进城。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1780333,
+  "end_ms": 1782000,
+  "zh": "宿主姜月初",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "宿主江月初",
+   "剩余道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1782000,
+  "end_ms": 1784333,
+  "zh": "剩余道行一百八十年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "剩余道行",
+   "一百八十年"
+  ],
+  "zh_punctuated": "剩余道行，一百八十年",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1784667,
+  "end_ms": 1786000,
+  "zh": "继续提升虎山神",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "继续提升虎山神"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1786667,
+  "end_ms": 1788666,
+  "zh": "我倒要看看能到什么地步",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "倒要看看能到什么地步。"
+  ],
+  "zh_punctuated": "我倒要看看能到什么地步。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1793333,
+  "end_ms": 1795000,
+  "zh": "消耗一百八十年道行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "消耗一百八十年道行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.988
+ },
+ {
+  "start_ms": 1796667,
+  "end_ms": 1798000,
+  "zh": "虎山神点睛成功",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "虎山神点睛成功"
+  ],
+  "ocr_repairs": [
+   [
+    "晴",
+    "睛"
+   ]
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1798000,
+  "end_ms": 1800000,
+  "zh": "获得神通妖化虎山神",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "获得神通妖化虎山神。"
+  ],
+  "zh_punctuated": "获得神通妖化虎山神。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ }
+]

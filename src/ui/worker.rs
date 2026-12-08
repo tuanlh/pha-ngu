@@ -6,7 +6,10 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::{Job, RunningJob, Runtime, TranslationProfile, Voice, VoicePreferences};
+use thuyet_minh::{
+    CloudCheck, CloudSettings, Job, RunningJob, Runtime, TranslationProfile, Voice,
+    VoicePreferences,
+};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 pub enum Request {
@@ -20,7 +23,12 @@ pub enum Request {
     Resume(String),
     Pause,
     LoadVoices,
-    SaveVoices(VoicePreferences),
+    SaveSettings {
+        /// None when no voice list loaded: the cloud settings can still be saved.
+        voices: Option<VoicePreferences>,
+        cloud: CloudSettings,
+    },
+    CheckCloud(CloudSettings),
     PlayVoice {
         id: String,
         sample: PathBuf,
@@ -43,7 +51,9 @@ pub enum Event {
     TitleChecked { path: PathBuf, use_context: bool },
     ShellError(String),
     VoiceOptions(Result<VoiceOptions, String>),
-    VoiceSaved(Result<VoicePreferences, String>),
+    VoiceSaved(Result<Option<VoicePreferences>, String>),
+    CloudSettings(Result<CloudSettings, String>),
+    CloudChecked(Result<CloudCheck, String>),
     VoicePlayback(String, Result<Duration, String>),
     History(Result<Vec<Job>, String>),
 }
@@ -131,13 +141,47 @@ fn run(
 
     loop {
         match incoming.recv_timeout(POLL) {
-            Ok(Request::LoadVoices) => notify(Event::VoiceOptions(voice_options(runtime))),
-            Ok(Request::SaveVoices(prefs)) => notify(Event::VoiceSaved(
-                runtime
-                    .set_voice_preferences(&prefs.male, &prefs.female)
-                    .map(|()| prefs)
-                    .map_err(|error| error.to_string()),
-            )),
+            Ok(Request::LoadVoices) => {
+                notify(Event::VoiceOptions(voice_options(runtime)));
+                notify(Event::CloudSettings(
+                    runtime
+                        .cloud_settings()
+                        .map_err(|error| format!("{error:#}")),
+                ));
+            }
+            Ok(Request::SaveSettings { voices, cloud }) => {
+                // Checking the API takes seconds: keep the job poll loop running meanwhile.
+                let runtime = runtime.clone();
+                let send = send.clone();
+                let repaint = repaint.clone();
+                std::thread::spawn(move || {
+                    let save = || -> anyhow::Result<Option<VoicePreferences>> {
+                        let stored = runtime.cloud_settings().unwrap_or_default();
+                        if !cloud.is_blank() && !cloud.same_connection(&stored) {
+                            runtime.save_cloud_settings(&cloud)?;
+                        }
+                        if let Some(voices) = &voices {
+                            runtime.set_voice_preferences(&voices.male, &voices.female)?;
+                        }
+                        Ok(voices)
+                    };
+                    let result = save().map_err(|error| format!("{error:#}"));
+                    let _ = send.send(Event::VoiceSaved(result));
+                    repaint.request_repaint();
+                });
+            }
+            Ok(Request::CheckCloud(settings)) => {
+                let runtime = runtime.clone();
+                let send = send.clone();
+                let repaint = repaint.clone();
+                std::thread::spawn(move || {
+                    let result = runtime
+                        .check_cloud(&settings)
+                        .map_err(|error| format!("{error:#}"));
+                    let _ = send.send(Event::CloudChecked(result));
+                    repaint.request_repaint();
+                });
+            }
             Ok(Request::CheckTitle(path)) if active.is_none() => {
                 let runtime = runtime.clone();
                 let send = send.clone();

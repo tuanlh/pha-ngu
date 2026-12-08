@@ -56,3 +56,9 @@ PP-OCRv6-small là ứng viên nhận dạng bổ sung cho cue khó. Giữ crop 
 - **Dịch nhóm mệnh đề & Film Bible sạch**: Giữ Film Bible của Qwen2.5-14B ở dạng Trung–Anh thuần túy (loại bỏ gloss tiếng Việt để tránh nhiễm từ bịa như `cây cổ`, `han độc`, `núi Rắn Miệng`), bật rà soát đồng âm có ngữ cảnh ASR (`refine-v6`, sửa được lỗi đóng sẵn như `老将驴→老犟驴`, `4顿→四吨`, `相控→相抗`). Gộp 2–3 thẻ phụ đề liên tiếp cùng giới tính thành một lượt dịch ` | ` trên Hy-MT2 7B (`dialogue-v20`) rồi tách trả về đúng mốc gốc, loại bỏ hầu hết dấu `?` giả trên mệnh đề điều kiện bị ngắt thẻ mà giữ thời gian dịch ~78–84 giây/clip 10 phút. Không ép đại từ theo dòng bằng Qwen (`annotate_scene_turns`) vì thiếu nhận diện từng người nói cùng giới gây gán sai vai.
 
 Profile thể loại cung cấp cách diễn đạt và thuật ngữ, hồ sơ từng phim vẫn quyết định thực thể và quan hệ. Dùng cặp bản dịch trên cùng nguồn và cùng ngữ cảnh. Ghi lỗi theo Accuracy, Terminology, Style và mức ảnh hưởng trong cảnh. [Freitag et al., TACL 2021](https://aclanthology.org/2021.tacl-1.87/).
+
+## Dịch bằng LLM cloud (2026-12-08)
+
+- **Benchmark** (`work/qa-cloud-mt`, 156 câu phút 15–20 Linh Hồ P2T1, chấm mù bằng cách tự đọc): local hiện tại (Hy-MT2 + Qwen2.5) 21,2 % câu lỗi vừa/nặng, khoảng 76 s chưa tính Qwen; `deepseek-v4.1-flash` gộp 40 câu, tắt suy luận 1,3 % / 29 s; `glm-5.3-flash` gộp câu 3,2 % / 42 s; DeepSeek từng câu theo cách cũ 10,3 % / 191 s. Khi để cloud tự làm cả Film Bible, DeepSeek 5,8 %, hơn nửa do đọc sai một tên (`蛛儿`), nên app tự ghép tên Hán-Việt.
+- **Quyết định của người dùng**: chuyển toàn bộ dịch sang `deepseek-v4.1-flash`, tối đa 3 request đồng thời, cấu hình API trong GUI, tự nhận diện định dạng API, lưu SQLite sau khi kiểm tra API.
+- **Giới hạn**: lời thoại và tên tệp đi qua proxy bên thứ ba; proxy thử nghiệm trả 403 cho Anthropic Messages, nên nhánh Anthropic chỉ được kiểm thử bằng server giả theo tài liệu API.

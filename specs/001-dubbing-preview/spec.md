@@ -42,7 +42,7 @@ Kiểm tra độ chính xác phân biệt Nam/Nữ trên đoạn mẫu 180 giây
 ## Requirements
 
 - **FR-001** — Chỉ nhận MP4 tiếng Trung Quốc (loại bỏ hỗ trợ Nhật/Hàn), giữ nguyên nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt 180 giây chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
-- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và toàn bộ các stage suy luận (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, Hy-MT2, VieNeu).
+- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và toàn bộ các stage suy luận (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, VieNeu). Dịch Trung–Việt, mô tả video và đánh giá tên tệp chạy trên LLM cloud (mặc định `deepseek-v4.1-flash`), không dùng GPU.
 - **FR-003** — Tự động phân biệt giọng Nam/Nữ cho từng câu thoại trên Stem 2 (`vocals.wav`). Dùng 1 giọng nam cố định cho toàn bộ thoại nam và 1 giọng nữ cố định cho toàn bộ thoại nữ xuyên suốt phim; ghi rõ `gender`, `gender_confidence` và `voice_id` trong dữ liệu stage.
 - **FR-004** — Trộn âm theo **Non-destructive 3-Stem Architecture** và **Vocal-Only Ducking**: Stem 1 (M&E) giữ 0 dB (chỉ nén nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng), Stem 2 (Original Vocals) hạ -15 dB đến -18 dB khi TTS đọc, Stem 3 (VN TTS Vocals) cân loudness ngang mức Stem 2. Giữ nguyên stream hình (`-c:v copy`), thời lượng và tốc độ khung hình.
 - **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử riêng **Giọng Nam** và **Giọng Nữ** (lưu SQLite). Trên màn hình chọn video có hộp tích **`Dùng tên tệp video làm ngữ cảnh dịch`** (mặc định tắt, có ghi chú rõ tên tệp sẽ ảnh hưởng đến việc dịch thuật); ngay khi người dùng chọn tệp MP4, ứng dụng chạy LLM nền đánh giá tên tệp và chỉ tự động tích chọn nếu tên tệp chứa tên nhân vật, đồ vật hoặc ngữ cảnh có ích cho dịch thuật (người dùng vẫn có thể bật/tắt thủ công trước khi bắt đầu).
@@ -62,11 +62,11 @@ Job (lưu `male_voice`, `female_voice`, giữ `voice` tương thích cũ), check
 
 ## Assumptions
 
-Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). Suy luận chạy hoàn toàn offline trên GPU NVIDIA CUDA. Tệp mẫu và dữ liệu xử lý nằm ngoài Git.
+Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). Tách stem, ASR, phân biệt giới tính và TTS chạy offline trên GPU NVIDIA CUDA. Dịch, mô tả và đánh giá tên tệp cần mạng tới API cloud người dùng cấu hình; chỉ văn bản rời máy. Tệp mẫu và dữ liệu xử lý nằm ngoài Git.
 
 ## Hỗ trợ dịch bằng phụ đề
 
-- **FR-007** — Người dùng có thể bật phụ đề hỗ trợ dịch theo từng video. Ưu tiên track văn bản tiếng Trung, sau đó đọc chữ trên hình bằng OCR cục bộ. Phụ đề hỗ trợ chọn cách viết khi câu có mốc thời gian và nội dung trùng khớp với ASR. Giữ nguyên thoại gốc, người nói, số lượng, phủ định và đại từ. Job tiếp tục khi phụ đề thiếu hoặc không đọc được.
+- **FR-007** — Người dùng có thể bật phụ đề hỗ trợ dịch theo từng video. Ưu tiên track văn bản tiếng Trung, sau đó đọc chữ trên hình bằng OCR cục bộ. Phụ đề hỗ trợ chọn cách viết khi câu có mốc thời gian và nội dung trùng khớp với ASR. Khi phần lớn thẻ phụ đề rõ của video khớp lời nghe được (ít nhất 20 thẻ, 75 %), phụ đề được coi là kịch bản thoại: thẻ rõ được giữ cả khi ASR nghe sai, hoặc không nhận ra gì nhưng giải mã riêng đoạn âm thanh đó có tiếng nói. Thẻ không thay lời thoại khác đang nói cùng lúc, trừ trường hợp chỉ có một câu ngắn, dài tương đương, nằm trọn trong thời gian thẻ (coi là ASR nghe sai); thẻ im lặng (tiêu đề, bảng hệ thống), biển hiệu đứng lâu, thẻ chủ yếu là chữ số và tiếng ho/cười vẫn không được thêm. Giữ nguyên thoại gốc, người nói, số lượng, phủ định và đại từ. Job tiếp tục khi phụ đề thiếu hoặc không đọc được.
 - **SC-006** — So sánh hai đoạn 10 phút với cấu hình cũ và mới, ghi số chỗ hiệu chỉnh, ví dụ có lợi hoặc gây lỗi và chi phí OCR thực tế. Kiểm tra cả đường lui khi không có dữ liệu phụ đề.
 
 ## Ưu tiên phụ đề
@@ -111,3 +111,10 @@ Mọi bản sửa lỗi cho chuỗi **OCR, ASR và Translate** bắt buộc tuâ
 2. **Rà soát chống hồi quy cho toàn bộ lỗi cũ đã sửa**: Sau mỗi lần sửa lỗi mới, bắt buộc bổ sung unit test tương ứng và rà lại các mốc/trường hợp lỗi cũ đã sửa trên các video đã kiểm thử trước đó (như `coc-vang`, `linh-ho`, `luu-dan`) để bảo đảm bản sửa mới không làm phát sinh lại lỗi cũ hay phá hỏng các ca đã chuẩn.
 
 Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự động hoặc chọn Tiên hiệp / Tu tiên / Cổ trang. Lưu lựa chọn theo job. Thuật ngữ thể loại chỉ gợi ý khi có bằng chứng trong câu và cảnh. QA phân biệt chữ trên hình, lời nói, nguồn sau căn chỉnh và nghĩa tiếng Việt.
+
+## Dịch bằng LLM cloud (2026-12-08)
+
+- **FR-012** — Tab `Dịch bằng cloud` trong Cài đặt nâng cao nhận Base URL, API key, model (mặc định `deepseek-v4.1-flash`, có thể chọn từ danh sách model API trả về) và số request đồng thời (1–8, mặc định 3). Người dùng không chọn định dạng API: app thử OpenAI Chat Completions rồi Anthropic Messages và dùng định dạng trả lời được.
+- **FR-013** — App chỉ lưu cấu hình vào SQLite (`settings.cloud_api`) sau khi API trả lời thử thành công, nạp lại ở lần mở sau, và kiểm tra lại API trước khi chạy stage dịch/mô tả; khi API không dùng được, job dừng trước stage đó với thông báo rõ ràng. Key không xuất hiện trong log, dòng lệnh hay Git.
+- **FR-014** — Dịch dùng ngữ cảnh dài: một request Hồ sơ phim cho cả transcript (tóm tắt, nhân vật, thuật ngữ, xưng hô, thể loại, sửa đồng âm), sau đó các lô khoảng 80 dòng cắt theo khoảng lặng cảnh (không cắt giữa một câu bị tách qua hai dòng phụ đề), mặc định bật suy luận mức low khi dịch và soát (`DUB_CLOUD_REASONING=none` để tắt; Hồ sơ phim, mô tả video và lệnh kiểm tra API không suy luận). Sau lần dịch đầu, mỗi lô có một lượt soát lại; bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không mất tên, thuật ngữ. App tự ghép tên Hán-Việt và thuật ngữ profile; prompt mỗi lô chỉ chứa tên và thuật ngữ được nhắc tới trong lô. Kiểm tra tất định từng dòng (rỗng, chữ Hán, Pinyin, từ ngoại, rớt phủ định, số lượng, quá dài, lặp ý giữa hai dòng) và gửi lại các dòng lỗi. Checkpoint theo lô để tiếp tục khi lỗi mạng.
+

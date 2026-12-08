@@ -1,10 +1,10 @@
 use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Align, Color32, Frame, Layout, Margin, Stroke};
-use thuyet_minh::{Voice, VoiceGender, VoicePreferences};
+use thuyet_minh::{CloudCheck, CloudFormat, CloudSettings, Voice, VoiceGender, VoicePreferences};
 
 use super::copy;
-use super::theme::{ALERT, AMBER, BACKDROP, BORDER, Icon, SURFACE, button, heading};
+use super::theme::{ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, SURFACE, button, heading};
 use super::worker::{Request, Worker};
 
 enum Playback {
@@ -12,8 +12,21 @@ enum Playback {
     Playing { id: String, until: Instant },
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Section {
+    Voices,
+    Cloud,
+}
+
 pub struct VoiceDialog {
     pub loading: bool,
+    /// Cloud translation settings being edited; None until loaded.
+    pub cloud: Option<CloudSettings>,
+    pub cloud_error: Option<String>,
+    pub checking: bool,
+    pub check: Option<Result<CloudCheck, String>>,
+    section: Section,
+    show_key: bool,
     pub saving: bool,
     pub male_selection: Option<String>,
     pub female_selection: Option<String>,
@@ -27,6 +40,12 @@ impl VoiceDialog {
     pub fn new() -> Self {
         Self {
             loading: true,
+            cloud: None,
+            cloud_error: None,
+            checking: false,
+            check: None,
+            section: Section::Voices,
+            show_key: false,
             saving: false,
             male_selection: None,
             female_selection: None,
@@ -74,13 +93,32 @@ impl VoiceDialog {
                 let width = (ctx.content_rect().width() - 84.0).clamp(260.0, 535.0);
                 ui.set_width(width);
                 ui.label(heading("Cài đặt nâng cao", 31.0));
-                ui.label(copy(
-                    "Chọn riêng giọng nam và giọng nữ tiếng Việt cho phim Trung Quốc.",
-                    16.0,
-                ));
-                ui.add_space(11.0);
+                ui.horizontal(|ui| {
+                    for (section, title) in [
+                        (Section::Voices, "Giọng đọc"),
+                        (Section::Cloud, "Dịch bằng cloud"),
+                    ] {
+                        let text = if self.section == section {
+                            heading(title, 17.0).color(AMBER)
+                        } else {
+                            heading(title, 17.0)
+                        };
+                        if ui
+                            .add_enabled(
+                                !self.saving,
+                                egui::Button::selectable(self.section == section, text),
+                            )
+                            .clicked()
+                        {
+                            self.section = section;
+                        }
+                    }
+                });
+                ui.add_space(8.0);
 
-                if self.loading {
+                if self.section == Section::Cloud {
+                    self.cloud_section(ui, worker);
+                } else if self.loading {
                     ui.horizontal(|ui| {
                         ui.spinner();
                         ui.label(copy("Đang tải danh sách giọng…", 15.0));
@@ -88,6 +126,11 @@ impl VoiceDialog {
                 } else if voices.is_empty() && self.error.is_none() {
                     ui.label(copy("Chưa có giọng thuyết minh để chọn.", 15.0));
                 } else {
+                    ui.label(copy(
+                        "Chọn riêng giọng nam và giọng nữ tiếng Việt cho phim Trung Quốc.",
+                        16.0,
+                    ));
+                    ui.add_space(8.0);
                     let male_name = self
                         .male_selection
                         .as_deref()
@@ -141,21 +184,30 @@ impl VoiceDialog {
                 ui.add_space(12.0);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let save = if self.saving {
-                        "Đang lưu…"
+                        "Đang kiểm tra & lưu…"
                     } else {
                         "Lưu cài đặt"
                     };
+                    // Without a voice list (e.g. TTS assets missing) the cloud settings can still be saved.
+                    let chosen = match (&self.male_selection, &self.female_selection) {
+                        (Some(male), Some(female)) => Some(VoicePreferences {
+                            male: male.clone(),
+                            female: female.clone(),
+                        }),
+                        _ => None,
+                    };
                     let enabled = !self.loading
                         && !self.saving
-                        && self.male_selection.is_some()
-                        && self.female_selection.is_some();
+                        && self.cloud.is_some()
+                        && (chosen.is_some() || voices.is_empty());
                     if button(ui, Icon::Check, save, true, enabled)
-                        && let (Some(male), Some(female)) =
-                            (self.male_selection.clone(), self.female_selection.clone())
+                        && let Some(cloud) = self.cloud.clone()
                     {
                         self.error = None;
-                        self.saving =
-                            worker.send(Request::SaveVoices(VoicePreferences { male, female }));
+                        self.saving = worker.send(Request::SaveSettings {
+                            voices: chosen,
+                            cloud,
+                        });
                         if !self.saving {
                             self.error =
                                 Some("Không lưu được cài đặt. Hãy mở lại ứng dụng.".into());
@@ -166,6 +218,128 @@ impl VoiceDialog {
                 .inner
             });
         !self.saving && (modal.inner || modal.should_close())
+    }
+
+    fn cloud_section(&mut self, ui: &mut egui::Ui, worker: &Worker) {
+        ui.label(copy(
+            "Bước dịch, mô tả video và kiểm tra tên tệp chạy trên model cloud. Chỉ lời thoại dạng chữ \
+             (và tên tệp khi bật ngữ cảnh) được gửi đi; video và âm thanh ở lại máy.",
+            15.0,
+        ));
+        ui.add_space(8.0);
+        let Some(cloud) = self.cloud.as_mut() else {
+            if let Some(error) = &self.cloud_error {
+                ui.label(egui::RichText::new(error).size(15.0).color(ALERT));
+            } else {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(copy("Đang đọc cấu hình…", 15.0));
+                });
+            }
+            return;
+        };
+        let editable = !self.saving && !self.checking;
+        egui::Grid::new("cloud_settings")
+            .num_columns(2)
+            .spacing([12.0, 9.0])
+            .show(ui, |ui| {
+                ui.label(heading("Base URL", 15.0));
+                ui.add_enabled(
+                    editable,
+                    egui::TextEdit::singleline(&mut cloud.base_url)
+                        .hint_text("https://api.example.com")
+                        .desired_width(300.0),
+                );
+                ui.end_row();
+
+                ui.label(heading("API key", 15.0));
+                ui.horizontal(|ui| {
+                    ui.add_enabled(
+                        editable,
+                        egui::TextEdit::singleline(&mut cloud.api_key)
+                            .password(!self.show_key)
+                            .desired_width(232.0),
+                    );
+                    ui.checkbox(&mut self.show_key, "Hiện");
+                });
+                ui.end_row();
+
+                ui.label(heading("Model", 15.0));
+                ui.horizontal(|ui| {
+                    ui.add_enabled(
+                        editable,
+                        egui::TextEdit::singleline(&mut cloud.model).desired_width(232.0),
+                    );
+                    let models = match &self.check {
+                        Some(Ok(check)) => check.models.as_slice(),
+                        _ => &[],
+                    };
+                    if !models.is_empty() {
+                        ui.add_enabled_ui(editable, |ui| {
+                            egui::ComboBox::from_id_salt("cloud_models")
+                                .selected_text("Chọn")
+                                .width(60.0)
+                                .show_ui(ui, |ui| {
+                                    for model in models {
+                                        ui.selectable_value(&mut cloud.model, model.clone(), model);
+                                    }
+                                });
+                        });
+                    }
+                });
+                ui.end_row();
+
+                ui.label(heading("Request đồng thời", 15.0));
+                ui.add_enabled(
+                    editable,
+                    egui::DragValue::new(&mut cloud.max_concurrent)
+                        .range(1..=thuyet_minh::cloud::MAX_CONCURRENT_LIMIT),
+                )
+                .on_hover_text("Giới hạn số request gửi cùng lúc trên cả máy.");
+                ui.end_row();
+            });
+        ui.add_space(10.0);
+        ui.horizontal(|ui| {
+            let title = if self.checking {
+                "Đang kiểm tra…"
+            } else {
+                "Kiểm tra kết nối"
+            };
+            if button(ui, Icon::Wave, title, false, editable) {
+                let settings = cloud.normalized();
+                match settings.validate() {
+                    Ok(()) => {
+                        self.checking = worker.send(Request::CheckCloud(settings));
+                        self.check = None;
+                    }
+                    Err(error) => self.check = Some(Err(error.to_string())),
+                }
+            }
+            if self.checking {
+                ui.spinner();
+            }
+        });
+        let format = match &self.check {
+            Some(Ok(check)) if check.ok => CloudFormat::from_detected(&check.format),
+            _ => cloud.format,
+        };
+        ui.label(copy(
+            &format!(
+                "Định dạng API: {} (tự nhận diện khi kiểm tra). Khi lưu, app kiểm tra API trước rồi mới lưu.",
+                format.label()
+            ),
+            13.0,
+        ));
+        match &self.check {
+            Some(Ok(check)) => {
+                let color = if check.ok { GOOD } else { ALERT };
+                ui.label(egui::RichText::new(&check.message).size(14.0).color(color));
+            }
+            Some(Err(error)) => {
+                ui.label(egui::RichText::new(error).size(14.0).color(ALERT));
+            }
+            None => {}
+        }
     }
 
     fn gender_tab(

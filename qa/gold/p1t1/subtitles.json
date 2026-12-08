@@ -1,0 +1,4248 @@
+{
+ "kind": "ocr",
+ "cues": [
+  {
+   "start_ms": 3333,
+   "end_ms": 5333,
+   "text": "谁把破葫芦扔河里了",
+   "samples": 6,
+   "confidence": 0.9981452756457858
+  },
+  {
+   "start_ms": 6333,
+   "end_ms": 7333,
+   "text": "碍事的玩意",
+   "samples": 3,
+   "confidence": 0.999875593185425
+  },
+  {
+   "start_ms": 7333,
+   "end_ms": 8666,
+   "text": "飘来飘去的",
+   "samples": 4,
+   "confidence": 0.9883041858673096
+  },
+  {
+   "start_ms": 8667,
+   "end_ms": 11000,
+   "text": "哼这黄不拉几的破玩意",
+   "samples": 7,
+   "confidence": 0.9973145842552185
+  },
+  {
+   "start_ms": 11000,
+   "end_ms": 12666,
+   "text": "扔粪坑里都嫌占地方",
+   "samples": 5,
+   "confidence": 0.999264657497406
+  },
+  {
+   "start_ms": 14000,
+   "end_ms": 15000,
+   "text": "快点快点",
+   "samples": 3,
+   "confidence": 0.9995965411265691
+  },
+  {
+   "start_ms": 15000,
+   "end_ms": 16333,
+   "text": "回去晚了又要挨打",
+   "samples": 4,
+   "confidence": 0.9997804239392281
+  },
+  {
+   "start_ms": 20667,
+   "end_ms": 21666,
+   "text": "啥东西",
+   "samples": 3,
+   "confidence": 0.9935742616653442
+  },
+  {
+   "start_ms": 26333,
+   "end_ms": 27666,
+   "text": "还以为是啥宝贝",
+   "samples": 4,
+   "confidence": 0.9998212030955723
+  },
+  {
+   "start_ms": 28000,
+   "end_ms": 29000,
+   "text": "就一破葫芦",
+   "samples": 3,
+   "confidence": 0.9997637152671816
+  },
+  {
+   "start_ms": 29000,
+   "end_ms": 30666,
+   "text": "不过拿来装水倒还行",
+   "samples": 5,
+   "confidence": 0.9998671346240574
+  },
+  {
+   "start_ms": 31000,
+   "end_ms": 32333,
+   "text": "每天在地里干活",
+   "samples": 4,
+   "confidence": 0.9993836113384792
+  },
+  {
+   "start_ms": 32333,
+   "end_ms": 33333,
+   "text": "渴得嗓子冒烟",
+   "samples": 3,
+   "confidence": 0.9986283679803213
+  },
+  {
+   "start_ms": 33667,
+   "end_ms": 35333,
+   "text": "婶娘连口水都不让喝",
+   "samples": 5,
+   "confidence": 0.998894731203715
+  },
+  {
+   "start_ms": 40333,
+   "end_ms": 41000,
+   "text": "咋回事",
+   "samples": 2,
+   "confidence": 0.9657038450241089
+  },
+  {
+   "start_ms": 41333,
+   "end_ms": 42000,
+   "text": "漏了",
+   "samples": 2,
+   "confidence": 0.9996797144412994
+  },
+  {
+   "start_ms": 53000,
+   "end_ms": 53666,
+   "text": "这",
+   "samples": 2,
+   "confidence": 0.9991890788078308
+  },
+  {
+   "start_ms": 53667,
+   "end_ms": 55000,
+   "text": "这咋装不满呢",
+   "samples": 4,
+   "confidence": 0.9976069927215576
+  },
+  {
+   "start_ms": 62000,
+   "end_ms": 62666,
+   "text": "啊",
+   "samples": 2,
+   "confidence": 0.9999669790267944
+  },
+  {
+   "start_ms": 63000,
+   "end_ms": 64000,
+   "text": "我的天耶",
+   "samples": 3,
+   "confidence": 0.9998872429132462
+  },
+  {
+   "start_ms": 64333,
+   "end_ms": 65666,
+   "text": "这到底装了多少水进去",
+   "samples": 4,
+   "confidence": 0.9995671927928924
+  },
+  {
+   "start_ms": 67000,
+   "end_ms": 68333,
+   "text": "这是个无底洞啊",
+   "samples": 4,
+   "confidence": 0.9998615384101868
+  },
+  {
+   "start_ms": 69000,
+   "end_ms": 69666,
+   "text": "要是能装粮食",
+   "samples": 2,
+   "confidence": 0.9993652502695719
+  },
+  {
+   "start_ms": 69667,
+   "end_ms": 71000,
+   "text": "那我是不是就饿不死了",
+   "samples": 4,
+   "confidence": 0.9998765289783478
+  },
+  {
+   "start_ms": 72000,
+   "end_ms": 74333,
+   "text": "想啥呢我上哪弄粮食去",
+   "samples": 7,
+   "confidence": 0.9998609721660614
+  },
+  {
+   "start_ms": 77667,
+   "end_ms": 79000,
+   "text": "就是太大了点",
+   "samples": 4,
+   "confidence": 0.9982843299706777
+  },
+  {
+   "start_ms": 79333,
+   "end_ms": 80333,
+   "text": "要是能小点就好",
+   "samples": 3,
+   "confidence": 0.9998779382024493
+  },
+  {
+   "start_ms": 83000,
+   "end_ms": 83333,
+   "text": "啊啊我我眼花了",
+   "samples": 1,
+   "confidence": 0.9999696697507586
+  },
+  {
+   "start_ms": 85667,
+   "end_ms": 86666,
+   "text": "真变小了",
+   "samples": 3,
+   "confidence": 0.9828616827726364
+  },
+  {
+   "start_ms": 87333,
+   "end_ms": 89000,
+   "text": "这破葫芦成精了",
+   "samples": 5,
+   "confidence": 0.9993151341165815
+  },
+  {
+   "start_ms": 91333,
+   "end_ms": 92666,
+   "text": "再小点",
+   "samples": 4,
+   "confidence": 0.9999300837516785
+  },
+  {
+   "start_ms": 94333,
+   "end_ms": 96000,
+   "text": "啊老天爷",
+   "samples": 5,
+   "confidence": 0.9999399214982987
+  },
+  {
+   "start_ms": 96333,
+   "end_ms": 97000,
+   "text": "它听得懂",
+   "samples": 2,
+   "confidence": 0.9999456405639648
+  },
+  {
+   "start_ms": 101667,
+   "end_ms": 102666,
+   "text": "得藏起来",
+   "samples": 3,
+   "confidence": 0.9895006815592448
+  },
+  {
+   "start_ms": 103000,
+   "end_ms": 104333,
+   "text": "要是被婶娘发现",
+   "samples": 4,
+   "confidence": 0.9990928258214679
+  },
+  {
+   "start_ms": 104333,
+   "end_ms": 105333,
+   "text": "肯定给我抢走",
+   "samples": 3,
+   "confidence": 0.9990309079488119
+  },
+  {
+   "start_ms": 105667,
+   "end_ms": 107333,
+   "text": "再小点再小点",
+   "samples": 5,
+   "confidence": 0.9999595483144125
+  },
+  {
+   "start_ms": 110667,
+   "end_ms": 112333,
+   "text": "头头好晕",
+   "samples": 5,
+   "confidence": 0.9998508542776108
+  },
+  {
+   "start_ms": 114667,
+   "end_ms": 115666,
+   "text": "你",
+   "samples": 3,
+   "confidence": 0.9999722639719645
+  },
+  {
+   "start_ms": 117667,
+   "end_ms": 119000,
+   "text": "不能再试了",
+   "samples": 4,
+   "confidence": 0.9993176192045212
+  },
+  {
+   "start_ms": 119333,
+   "end_ms": 121000,
+   "text": "再试怕是要出人命",
+   "samples": 5,
+   "confidence": 0.9998404011130333
+  },
+  {
+   "start_ms": 121000,
+   "end_ms": 122333,
+   "text": "二狗子你死哪去了",
+   "samples": 4,
+   "confidence": 0.9999406859278679
+  },
+  {
+   "start_ms": 122333,
+   "end_ms": 123333,
+   "text": "水还挑不挑了",
+   "samples": 3,
+   "confidence": 0.9996758997440338
+  },
+  {
+   "start_ms": 129000,
+   "end_ms": 130000,
+   "text": "来了来了",
+   "samples": 3,
+   "confidence": 0.9946921616792679
+  },
+  {
+   "start_ms": 135667,
+   "end_ms": 136666,
+   "text": "先藏好",
+   "samples": 3,
+   "confidence": 0.9997823039690653
+  },
+  {
+   "start_ms": 137333,
+   "end_ms": 139000,
+   "text": "千万不能让婶娘看见",
+   "samples": 5,
+   "confidence": 0.9987961186303032
+  },
+  {
+   "start_ms": 144667,
+   "end_ms": 146666,
+   "text": "到家门口了还磨磨蹭蹭",
+   "samples": 6,
+   "confidence": 0.9999028623104097
+  },
+  {
+   "start_ms": 147000,
+   "end_ms": 148333,
+   "text": "还不快把水挑满",
+   "samples": 4,
+   "confidence": 0.9995913335255214
+  },
+  {
+   "start_ms": 148667,
+   "end_ms": 149666,
+   "text": "再去喂猪",
+   "samples": 3,
+   "confidence": 0.9998475015163422
+  },
+  {
+   "start_ms": 150333,
+   "end_ms": 151333,
+   "text": "就知道吃",
+   "samples": 3,
+   "confidence": 0.9999174624681473
+  },
+  {
+   "start_ms": 151667,
+   "end_ms": 152666,
+   "text": "做点事就偷懒",
+   "samples": 3,
+   "confidence": 0.9908610284328461
+  },
+  {
+   "start_ms": 154667,
+   "end_ms": 156666,
+   "text": "你那死鬼爹娘走得早",
+   "samples": 6,
+   "confidence": 0.9999246663517423
+  },
+  {
+   "start_ms": 157000,
+   "end_ms": 159333,
+   "text": "要不是老娘从牙缝里挤出点吃食",
+   "samples": 7,
+   "confidence": 0.9996409714221954
+  },
+  {
+   "start_ms": 159667,
+   "end_ms": 160666,
+   "text": "你早就饿死了",
+   "samples": 3,
+   "confidence": 0.9990703960259756
+  },
+  {
+   "start_ms": 161000,
+   "end_ms": 162666,
+   "text": "整天病殃殃的",
+   "samples": 5,
+   "confidence": 0.9998301466306051
+  },
+  {
+   "start_ms": 162667,
+   "end_ms": 164666,
+   "text": "不知道的还以为老娘怎么虐待你啊",
+   "samples": 6,
+   "confidence": 0.9999813318252565
+  },
+  {
+   "start_ms": 165000,
+   "end_ms": 167000,
+   "text": "是是多谢婶婶救命之恩",
+   "samples": 6,
+   "confidence": 0.9954505205154419
+  },
+  {
+   "start_ms": 179667,
+   "end_ms": 181333,
+   "text": "猪食也能填肚子",
+   "samples": 5,
+   "confidence": 0.9999114615576608
+  },
+  {
+   "start_ms": 182333,
+   "end_ms": 183666,
+   "text": "只要能活下来",
+   "samples": 4,
+   "confidence": 0.9996525446573893
+  },
+  {
+   "start_ms": 184000,
+   "end_ms": 185000,
+   "text": "吃点猪食",
+   "samples": 3,
+   "confidence": 0.9999592900276184
+  },
+  {
+   "start_ms": 185000,
+   "end_ms": 186333,
+   "text": "受点屈辱",
+   "samples": 4,
+   "confidence": 0.9998177140951157
+  },
+  {
+   "start_ms": 187333,
+   "end_ms": 189333,
+   "text": "又算什么",
+   "samples": 6,
+   "confidence": 0.9998814016580582
+  },
+  {
+   "start_ms": 203000,
+   "end_ms": 203666,
+   "text": "这个",
+   "samples": 2,
+   "confidence": 0.9999085664749146
+  },
+  {
+   "start_ms": 203667,
+   "end_ms": 205333,
+   "text": "半碗粥跟没吃一样",
+   "samples": 5,
+   "confidence": 0.9995543584227562
+  },
+  {
+   "start_ms": 205333,
+   "end_ms": 206666,
+   "text": "肚子还是空的",
+   "samples": 4,
+   "confidence": 0.9998645087083181
+  },
+  {
+   "start_ms": 210667,
+   "end_ms": 212333,
+   "text": "喝点水冲冲饥吧",
+   "samples": 5,
+   "confidence": 0.9993516291890826
+  },
+  {
+   "start_ms": 214667,
+   "end_ms": 215333,
+   "text": "啊",
+   "samples": 2,
+   "confidence": 0.999948263168335
+  },
+  {
+   "start_ms": 219000,
+   "end_ms": 220666,
+   "text": "柳溪村的水又苦又涩",
+   "samples": 5,
+   "confidence": 0.9998888704511855
+  },
+  {
+   "start_ms": 220667,
+   "end_ms": 222000,
+   "text": "谁家不是捏着鼻子喝",
+   "samples": 4,
+   "confidence": 0.9997538526852926
+  },
+  {
+   "start_ms": 222000,
+   "end_ms": 223666,
+   "text": "这葫芦里的水怎么变甜了",
+   "samples": 5,
+   "confidence": 0.9996916543353688
+  },
+  {
+   "start_ms": 223667,
+   "end_ms": 226000,
+   "text": "苦水装进去变成甜的了",
+   "samples": 7,
+   "confidence": 0.9995461463928222
+  },
+  {
+   "start_ms": 236000,
+   "end_ms": 236333,
+   "text": "啊",
+   "samples": 1,
+   "confidence": 0.9994896650314331
+  },
+  {
+   "start_ms": 239333,
+   "end_ms": 240333,
+   "text": "这是啥",
+   "samples": 3,
+   "confidence": 0.9998944799105326
+  },
+  {
+   "start_ms": 241333,
+   "end_ms": 242666,
+   "text": "大冬天的",
+   "samples": 4,
+   "confidence": 0.9999708831310272
+  },
+  {
+   "start_ms": 242667,
+   "end_ms": 244000,
+   "text": "外头什么都冻死了",
+   "samples": 4,
+   "confidence": 0.9999095946550369
+  },
+  {
+   "start_ms": 244000,
+   "end_ms": 245666,
+   "text": "这种子怎么发芽了",
+   "samples": 5,
+   "confidence": 0.9999287575483322
+  },
+  {
+   "start_ms": 246000,
+   "end_ms": 247666,
+   "text": "昨晚抱着葫芦喝水",
+   "samples": 5,
+   "confidence": 0.9991969197988511
+  },
+  {
+   "start_ms": 248000,
+   "end_ms": 249333,
+   "text": "好像洒出来一点",
+   "samples": 4,
+   "confidence": 0.9821871093341282
+  },
+  {
+   "start_ms": 249333,
+   "end_ms": 250666,
+   "text": "难道溪水进了葫芦",
+   "samples": 4,
+   "confidence": 0.9993376955389977
+  },
+  {
+   "start_ms": 251000,
+   "end_ms": 252000,
+   "text": "就有了这种神效",
+   "samples": 3,
+   "confidence": 0.9999256219182696
+  },
+  {
+   "start_ms": 256667,
+   "end_ms": 258666,
+   "text": "能找到的种子早被我吃掉了",
+   "samples": 6,
+   "confidence": 0.9998438904682795
+  },
+  {
+   "start_ms": 259667,
+   "end_ms": 261000,
+   "text": "最后只剩这三粒",
+   "samples": 4,
+   "confidence": 0.9999812756265913
+  },
+  {
+   "start_ms": 264667,
+   "end_ms": 266333,
+   "text": "二狗子太阳都晒屁股了",
+   "samples": 5,
+   "confidence": 0.9992491185665131
+  },
+  {
+   "start_ms": 266333,
+   "end_ms": 267000,
+   "text": "还在躺尸",
+   "samples": 2,
+   "confidence": 0.9995388239622116
+  },
+  {
+   "start_ms": 267333,
+   "end_ms": 268666,
+   "text": "给老娘滚出来干活",
+   "samples": 4,
+   "confidence": 0.9992490708827972
+  },
+  {
+   "start_ms": 273667,
+   "end_ms": 274333,
+   "text": "磨磨唧唧",
+   "samples": 2,
+   "confidence": 0.9996048808097839
+  },
+  {
+   "start_ms": 274333,
+   "end_ms": 275333,
+   "text": "还不快去喂猪",
+   "samples": 3,
+   "confidence": 0.999909907579422
+  },
+  {
+   "start_ms": 275667,
+   "end_ms": 276666,
+   "text": "多烧这么久",
+   "samples": 3,
+   "confidence": 0.9998684287071228
+  },
+  {
+   "start_ms": 276667,
+   "end_ms": 278000,
+   "text": "得浪费多少柴火",
+   "samples": 4,
+   "confidence": 0.9999423942395619
+  },
+  {
+   "start_ms": 279000,
+   "end_ms": 280666,
+   "text": "吃我的喝我的",
+   "samples": 5,
+   "confidence": 0.9997420509656271
+  },
+  {
+   "start_ms": 280667,
+   "end_ms": 282000,
+   "text": "还浪费我的柴火",
+   "samples": 4,
+   "confidence": 0.9999585492270333
+  },
+  {
+   "start_ms": 293000,
+   "end_ms": 296000,
+   "text": "好啊我说这猪怎么天天养不胖",
+   "samples": 9,
+   "confidence": 0.9998493836476252
+  },
+  {
+   "start_ms": 296000,
+   "end_ms": 298000,
+   "text": "原来是你这畜生跟猪抢食",
+   "samples": 6,
+   "confidence": 0.9995620575818148
+  },
+  {
+   "start_ms": 299333,
+   "end_ms": 301333,
+   "text": "害我的猪瘦的卖不上价钱",
+   "samples": 6,
+   "confidence": 0.9999469897963783
+  },
+  {
+   "start_ms": 301667,
+   "end_ms": 303333,
+   "text": "你说你偷吃了多少",
+   "samples": 5,
+   "confidence": 0.999716229736805
+  },
+  {
+   "start_ms": 306000,
+   "end_ms": 307666,
+   "text": "婶娘我没",
+   "samples": 5,
+   "confidence": 0.9967751801013947
+  },
+  {
+   "start_ms": 309000,
+   "end_ms": 311333,
+   "text": "嘴硬嘴角上沾的啥",
+   "samples": 7,
+   "confidence": 0.999849833548069
+  },
+  {
+   "start_ms": 311667,
+   "end_ms": 312666,
+   "text": "滚去山上砍柴",
+   "samples": 3,
+   "confidence": 0.9997648398081461
+  },
+  {
+   "start_ms": 313000,
+   "end_ms": 314333,
+   "text": "今天挑不回三担",
+   "samples": 4,
+   "confidence": 0.9999354481697083
+  },
+  {
+   "start_ms": 314333,
+   "end_ms": 315333,
+   "text": "晚饭别想吃",
+   "samples": 3,
+   "confidence": 0.9976718783378601
+  },
+  {
+   "start_ms": 318667,
+   "end_ms": 319000,
+   "text": "忍着",
+   "samples": 1,
+   "confidence": 0.994393914937973
+  },
+  {
+   "start_ms": 320000,
+   "end_ms": 322333,
+   "text": "床底下那几粒种子要是能发芽",
+   "samples": 7,
+   "confidence": 0.9991704729887155
+  },
+  {
+   "start_ms": 323333,
+   "end_ms": 325000,
+   "text": "往后就不用再跟猪抢食了",
+   "samples": 5,
+   "confidence": 0.9994553815234791
+  },
+  {
+   "start_ms": 327667,
+   "end_ms": 328666,
+   "text": "啊",
+   "samples": 3,
+   "confidence": 0.9998993873596191
+  },
+  {
+   "start_ms": 336333,
+   "end_ms": 337333,
+   "text": "我的老天爷",
+   "samples": 3,
+   "confidence": 0.9999901771545409
+  },
+  {
+   "start_ms": 337667,
+   "end_ms": 338666,
+   "text": "才几天功夫",
+   "samples": 3,
+   "confidence": 0.997349691390991
+  },
+  {
+   "start_ms": 339000,
+   "end_ms": 340000,
+   "text": "都到膝盖了",
+   "samples": 3,
+   "confidence": 0.9962893724441528
+  },
+  {
+   "start_ms": 340333,
+   "end_ms": 341666,
+   "text": "村里春天插秧",
+   "samples": 4,
+   "confidence": 0.9978810747464498
+  },
+  {
+   "start_ms": 341667,
+   "end_ms": 343333,
+   "text": "长到这么高得两三个月",
+   "samples": 5,
+   "confidence": 0.9998691022396088
+  },
+  {
+   "start_ms": 343333,
+   "end_ms": 344666,
+   "text": "这才几天",
+   "samples": 4,
+   "confidence": 0.9981331005692482
+  },
+  {
+   "start_ms": 345000,
+   "end_ms": 346333,
+   "text": "外头还下着雪呢",
+   "samples": 4,
+   "confidence": 0.9998014398983547
+  },
+  {
+   "start_ms": 346667,
+   "end_ms": 349666,
+   "text": "这葫芦里的水不光能把苦水变甜",
+   "samples": 9,
+   "confidence": 0.9997059319700513
+  },
+  {
+   "start_ms": 349667,
+   "end_ms": 351666,
+   "text": "还能让庄稼不讲道理的疯长",
+   "samples": 6,
+   "confidence": 0.9997109125057856
+  },
+  {
+   "start_ms": 351667,
+   "end_ms": 352666,
+   "text": "不要太阳",
+   "samples": 3,
+   "confidence": 0.9999641180038452
+  },
+  {
+   "start_ms": 352667,
+   "end_ms": 353333,
+   "text": "不要水田",
+   "samples": 2,
+   "confidence": 0.9999414086341858
+  },
+  {
+   "start_ms": 353667,
+   "end_ms": 354666,
+   "text": "大冬天都能活",
+   "samples": 3,
+   "confidence": 0.9997286101182302
+  },
+  {
+   "start_ms": 355333,
+   "end_ms": 356666,
+   "text": "以前想着能租两亩地",
+   "samples": 4,
+   "confidence": 0.9996007614665561
+  },
+  {
+   "start_ms": 356667,
+   "end_ms": 358000,
+   "text": "娶个媳妇就烧高香了",
+   "samples": 4,
+   "confidence": 0.9998432331615024
+  },
+  {
+   "start_ms": 358000,
+   "end_ms": 359666,
+   "text": "现在我要跟赵老财一样",
+   "samples": 5,
+   "confidence": 0.9996947586536408
+  },
+  {
+   "start_ms": 359667,
+   "end_ms": 360666,
+   "text": "亩地娶6个媳妇",
+   "samples": 3,
+   "confidence": 0.9998112916946411
+  },
+  {
+   "start_ms": 360667,
+   "end_ms": 361333,
+   "text": "生12个儿子",
+   "samples": 2,
+   "confidence": 0.9727180898189545
+  },
+  {
+   "start_ms": 361333,
+   "end_ms": 362666,
+   "text": "隔三差五就吃肉",
+   "samples": 4,
+   "confidence": 0.9999036533491952
+  },
+  {
+   "start_ms": 366333,
+   "end_ms": 367333,
+   "text": "得了吧",
+   "samples": 3,
+   "confidence": 0.9999781449635824
+  },
+  {
+   "start_ms": 367333,
+   "end_ms": 369000,
+   "text": "先活过这个冬天再说",
+   "samples": 5,
+   "confidence": 0.9989884429507786
+  },
+  {
+   "start_ms": 369000,
+   "end_ms": 370333,
+   "text": "四株不够",
+   "samples": 4,
+   "confidence": 0.965919241309166
+  },
+  {
+   "start_ms": 370333,
+   "end_ms": 372333,
+   "text": "可这屋里再种就藏不住了",
+   "samples": 6,
+   "confidence": 0.9996474222703413
+  },
+  {
+   "start_ms": 372667,
+   "end_ms": 374000,
+   "text": "婶娘要是进来",
+   "samples": 4,
+   "confidence": 0.9946395655473074
+  },
+  {
+   "start_ms": 374667,
+   "end_ms": 375666,
+   "text": "种到山上去",
+   "samples": 3,
+   "confidence": 0.9999154806137085
+  },
+  {
+   "start_ms": 376000,
+   "end_ms": 377000,
+   "text": "那边没人去",
+   "samples": 3,
+   "confidence": 0.9997568329175314
+  },
+  {
+   "start_ms": 377000,
+   "end_ms": 378000,
+   "text": "种多少都行",
+   "samples": 3,
+   "confidence": 0.9999696890513102
+  },
+  {
+   "start_ms": 378333,
+   "end_ms": 379666,
+   "text": "可我上哪弄种子",
+   "samples": 4,
+   "confidence": 0.9999256730079651
+  },
+  {
+   "start_ms": 380333,
+   "end_ms": 381333,
+   "text": "仓库里有谷子",
+   "samples": 3,
+   "confidence": 0.999720831712087
+  },
+  {
+   "start_ms": 381667,
+   "end_ms": 383000,
+   "text": "婶娘看得紧",
+   "samples": 4,
+   "confidence": 0.9874026417732239
+  },
+  {
+   "start_ms": 383000,
+   "end_ms": 384000,
+   "text": "得找个空档",
+   "samples": 3,
+   "confidence": 0.9998005032539368
+  },
+  {
+   "start_ms": 384000,
+   "end_ms": 386333,
+   "text": "张有信把书放下来吃饭",
+   "samples": 7,
+   "confidence": 0.9999487280845643
+  },
+  {
+   "start_ms": 386667,
+   "end_ms": 387666,
+   "text": "叫几遍了",
+   "samples": 3,
+   "confidence": 0.9994992017745972
+  },
+  {
+   "start_ms": 392667,
+   "end_ms": 394666,
+   "text": "狗蛋死哪去了",
+   "samples": 6,
+   "confidence": 0.999873419602712
+  },
+  {
+   "start_ms": 394667,
+   "end_ms": 396666,
+   "text": "在呢婶娘马上好",
+   "samples": 6,
+   "confidence": 0.9988097974232265
+  },
+  {
+   "start_ms": 397333,
+   "end_ms": 399000,
+   "text": "够了明天进山",
+   "samples": 5,
+   "confidence": 0.9764917393525442
+  },
+  {
+   "start_ms": 404333,
+   "end_ms": 405666,
+   "text": "全是石头渣子",
+   "samples": 4,
+   "confidence": 0.9998465577761332
+  },
+  {
+   "start_ms": 406000,
+   "end_ms": 406666,
+   "text": "土都没有",
+   "samples": 2,
+   "confidence": 0.9894256889820099
+  },
+  {
+   "start_ms": 407667,
+   "end_ms": 408666,
+   "text": "哎",
+   "samples": 3,
+   "confidence": 0.9997904499371847
+  },
+  {
+   "start_ms": 409000,
+   "end_ms": 410666,
+   "text": "管他呢没人来就行",
+   "samples": 5,
+   "confidence": 0.9996486231684685
+  },
+  {
+   "start_ms": 410667,
+   "end_ms": 412666,
+   "text": "房间里那四株也没种在水田里",
+   "samples": 6,
+   "confidence": 0.9998289300845219
+  },
+  {
+   "start_ms": 412667,
+   "end_ms": 413666,
+   "text": "不照样活了",
+   "samples": 3,
+   "confidence": 0.9995232939720152
+  },
+  {
+   "start_ms": 425000,
+   "end_ms": 426000,
+   "text": "葫芦",
+   "samples": 3,
+   "confidence": 0.9995014170805613
+  },
+  {
+   "start_ms": 426000,
+   "end_ms": 427333,
+   "text": "屋里能活",
+   "samples": 4,
+   "confidence": 0.9997531734406948
+  },
+  {
+   "start_ms": 427667,
+   "end_ms": 428666,
+   "text": "这也行吧",
+   "samples": 3,
+   "confidence": 0.9999542136987051
+  },
+  {
+   "start_ms": 432333,
+   "end_ms": 434000,
+   "text": "能不能活看造化了",
+   "samples": 5,
+   "confidence": 0.99981739372015
+  },
+  {
+   "start_ms": 435333,
+   "end_ms": 437000,
+   "text": "要是这些也能长起来",
+   "samples": 5,
+   "confidence": 0.9999686479568481
+  },
+  {
+   "start_ms": 437667,
+   "end_ms": 439333,
+   "text": "我这辈子就翻身了",
+   "samples": 5,
+   "confidence": 0.9915684387087822
+  },
+  {
+   "start_ms": 447333,
+   "end_ms": 449333,
+   "text": "活了真活了",
+   "samples": 6,
+   "confidence": 0.9995048423608144
+  },
+  {
+   "start_ms": 450333,
+   "end_ms": 451000,
+   "text": "烂石头缝里",
+   "samples": 2,
+   "confidence": 0.999471390247345
+  },
+  {
+   "start_ms": 451000,
+   "end_ms": 453333,
+   "text": "冰天雪地居然能发芽",
+   "samples": 7,
+   "confidence": 0.9998961687088013
+  },
+  {
+   "start_ms": 453333,
+   "end_ms": 455333,
+   "text": "这葫芦是老天爷赏我的活路",
+   "samples": 6,
+   "confidence": 0.9987086753050486
+  },
+  {
+   "start_ms": 456000,
+   "end_ms": 457000,
+   "text": "从今天起",
+   "samples": 3,
+   "confidence": 0.9996606707572937
+  },
+  {
+   "start_ms": 457000,
+   "end_ms": 459000,
+   "text": "我二狗子再也不用跟猪抢食了",
+   "samples": 6,
+   "confidence": 0.9997665607012235
+  },
+  {
+   "start_ms": 461333,
+   "end_ms": 463000,
+   "text": "才几天就一尺多高了",
+   "samples": 5,
+   "confidence": 0.9997219377093846
+  },
+  {
+   "start_ms": 463333,
+   "end_ms": 465333,
+   "text": "比正常种价快10倍不止",
+   "samples": 6,
+   "confidence": 0.9725019877607172
+  },
+  {
+   "start_ms": 466000,
+   "end_ms": 467000,
+   "text": "好在现在过年",
+   "samples": 3,
+   "confidence": 0.999862422545751
+  },
+  {
+   "start_ms": 467333,
+   "end_ms": 468333,
+   "text": "又下着大雪",
+   "samples": 3,
+   "confidence": 0.9999254703521728
+  },
+  {
+   "start_ms": 468667,
+   "end_ms": 469666,
+   "text": "没人上山",
+   "samples": 3,
+   "confidence": 0.9995080977678299
+  },
+  {
+   "start_ms": 469667,
+   "end_ms": 471000,
+   "text": "不过这么一大片绿色",
+   "samples": 4,
+   "confidence": 0.9997006257375082
+  },
+  {
+   "start_ms": 471000,
+   "end_ms": 472666,
+   "text": "处在雪地里太扎眼了",
+   "samples": 5,
+   "confidence": 0.9997047517034743
+  },
+  {
+   "start_ms": 473000,
+   "end_ms": 474000,
+   "text": "不能一直种在这",
+   "samples": 3,
+   "confidence": 0.9998896888324192
+  },
+  {
+   "start_ms": 475000,
+   "end_ms": 476666,
+   "text": "再有两天就能收了",
+   "samples": 5,
+   "confidence": 0.9999187812209129
+  },
+  {
+   "start_ms": 476667,
+   "end_ms": 477666,
+   "text": "呸臭死了",
+   "samples": 3,
+   "confidence": 0.9973193109035492
+  },
+  {
+   "start_ms": 477667,
+   "end_ms": 478666,
+   "text": "这小可爱天天捡狗屎",
+   "samples": 3,
+   "confidence": 0.9987344278229607
+  },
+  {
+   "start_ms": 479000,
+   "end_ms": 480000,
+   "text": "跟猫狗有什么两样",
+   "samples": 3,
+   "confidence": 0.999935083091259
+  },
+  {
+   "start_ms": 480000,
+   "end_ms": 480666,
+   "text": "狗屎捡回来",
+   "samples": 2,
+   "confidence": 0.9982367277145385
+  },
+  {
+   "start_ms": 480667,
+   "end_ms": 482000,
+   "text": "搞得满屋子臭烘烘的",
+   "samples": 4,
+   "confidence": 0.9997024138768514
+  },
+  {
+   "start_ms": 482000,
+   "end_ms": 483333,
+   "text": "沈娘连门都不愿靠近",
+   "samples": 4,
+   "confidence": 0.9985116852654351
+  },
+  {
+   "start_ms": 483333,
+   "end_ms": 484666,
+   "text": "这葫芦还有个怪处",
+   "samples": 4,
+   "confidence": 0.9994238242506981
+  },
+  {
+   "start_ms": 484667,
+   "end_ms": 486000,
+   "text": "不管灌多少水进去",
+   "samples": 4,
+   "confidence": 0.9998568817973137
+  },
+  {
+   "start_ms": 486000,
+   "end_ms": 487666,
+   "text": "拿在手里始终一个分量",
+   "samples": 5,
+   "confidence": 0.9999317526817322
+  },
+  {
+   "start_ms": 487667,
+   "end_ms": 488333,
+   "text": "等过完年",
+   "samples": 2,
+   "confidence": 0.999469980597496
+  },
+  {
+   "start_ms": 488333,
+   "end_ms": 489666,
+   "text": "想法子租块地",
+   "samples": 4,
+   "confidence": 0.9999083975950877
+  },
+  {
+   "start_ms": 489667,
+   "end_ms": 491000,
+   "text": "往后日子就不一样了",
+   "samples": 4,
+   "confidence": 0.9996578296025594
+  },
+  {
+   "start_ms": 491000,
+   "end_ms": 492333,
+   "text": "有良从县里一回来",
+   "samples": 4,
+   "confidence": 0.9997249692678452
+  },
+  {
+   "start_ms": 492333,
+   "end_ms": 493333,
+   "text": "家里就热闹了",
+   "samples": 3,
+   "confidence": 0.9992908636728922
+  },
+  {
+   "start_ms": 493333,
+   "end_ms": 494666,
+   "text": "这猪毛重100斤",
+   "samples": 4,
+   "confidence": 0.9770995378494263
+  },
+  {
+   "start_ms": 494667,
+   "end_ms": 495666,
+   "text": "养的够够肥",
+   "samples": 3,
+   "confidence": 0.9724570512771606
+  },
+  {
+   "start_ms": 495667,
+   "end_ms": 497000,
+   "text": "那谁火烧旺点",
+   "samples": 4,
+   "confidence": 0.9997688432534536
+  },
+  {
+   "start_ms": 497000,
+   "end_ms": 497666,
+   "text": "杵着发什么愣",
+   "samples": 2,
+   "confidence": 0.9970682660738627
+  },
+  {
+   "start_ms": 498000,
+   "end_ms": 499666,
+   "text": "这猪是我起早摸黑了两年的",
+   "samples": 5,
+   "confidence": 0.9998411337534586
+  },
+  {
+   "start_ms": 500000,
+   "end_ms": 502000,
+   "text": "煮食清圈全是我一个人干",
+   "samples": 6,
+   "confidence": 0.9992956966161728
+  },
+  {
+   "start_ms": 502000,
+   "end_ms": 503666,
+   "text": "大伯就算不念骨肉亲情",
+   "samples": 5,
+   "confidence": 0.9997168600559234
+  },
+  {
+   "start_ms": 503667,
+   "end_ms": 504666,
+   "text": "看在功劳上",
+   "samples": 3,
+   "confidence": 0.9994069099426269
+  },
+  {
+   "start_ms": 504667,
+   "end_ms": 506000,
+   "text": "多少该分我两块肥肉吧",
+   "samples": 4,
+   "confidence": 0.9998417854309082
+  },
+  {
+   "start_ms": 506000,
+   "end_ms": 507000,
+   "text": "有信多吃",
+   "samples": 3,
+   "confidence": 0.999984622001648
+  },
+  {
+   "start_ms": 507000,
+   "end_ms": 508333,
+   "text": "你们练武的饭量大",
+   "samples": 4,
+   "confidence": 0.9999414458870888
+  },
+  {
+   "start_ms": 508333,
+   "end_ms": 509333,
+   "text": "不吃饱哪来力气",
+   "samples": 3,
+   "confidence": 0.9998860444341388
+  },
+  {
+   "start_ms": 509333,
+   "end_ms": 510000,
+   "text": "不够不够",
+   "samples": 2,
+   "confidence": 0.9982800185680389
+  },
+  {
+   "start_ms": 510000,
+   "end_ms": 510666,
+   "text": "够了够了",
+   "samples": 2,
+   "confidence": 0.9625246822834015
+  },
+  {
+   "start_ms": 510667,
+   "end_ms": 512000,
+   "text": "你跟小文是全家的希望",
+   "samples": 4,
+   "confidence": 0.9999764680862426
+  },
+  {
+   "start_ms": 512000,
+   "end_ms": 512666,
+   "text": "一个考武举",
+   "samples": 2,
+   "confidence": 0.9993849635124207
+  },
+  {
+   "start_ms": 512667,
+   "end_ms": 513333,
+   "text": "一个考秀才",
+   "samples": 2,
+   "confidence": 0.9998821973800659
+  },
+  {
+   "start_ms": 513333,
+   "end_ms": 514666,
+   "text": "咱家可就飞黄腾达了",
+   "samples": 4,
+   "confidence": 0.9980686704317728
+  },
+  {
+   "start_ms": 514667,
+   "end_ms": 516000,
+   "text": "娘我想吃瘦肉",
+   "samples": 4,
+   "confidence": 0.9999343057473501
+  },
+  {
+   "start_ms": 516000,
+   "end_ms": 516666,
+   "text": "小孩子懂什么",
+   "samples": 2,
+   "confidence": 0.9999103198448817
+  },
+  {
+   "start_ms": 516667,
+   "end_ms": 517666,
+   "text": "肥肉又馋又塞牙",
+   "samples": 3,
+   "confidence": 0.9991848298481533
+  },
+  {
+   "start_ms": 517667,
+   "end_ms": 519000,
+   "text": "那是猪身上最最贱的东西",
+   "samples": 4,
+   "confidence": 0.9997866153717041
+  },
+  {
+   "start_ms": 519000,
+   "end_ms": 520000,
+   "text": "你瘦成豆芽了",
+   "samples": 3,
+   "confidence": 0.9998938043912252
+  },
+  {
+   "start_ms": 520000,
+   "end_ms": 521000,
+   "text": "就得多吃肥肉才长膘",
+   "samples": 3,
+   "confidence": 0.9978019528918796
+  },
+  {
+   "start_ms": 521333,
+   "end_ms": 522333,
+   "text": "红烧肉没我的份",
+   "samples": 3,
+   "confidence": 0.9995834571974619
+  },
+  {
+   "start_ms": 522667,
+   "end_ms": 524000,
+   "text": "瘦肉总该有吧",
+   "samples": 4,
+   "confidence": 0.9998064935207367
+  },
+  {
+   "start_ms": 524333,
+   "end_ms": 525333,
+   "text": "啃根骨头也行啊",
+   "samples": 3,
+   "confidence": 0.9998200110026768
+  },
+  {
+   "start_ms": 525333,
+   "end_ms": 528000,
+   "text": "这些骨头瘦肉够我们三口吃了",
+   "samples": 8,
+   "confidence": 0.9996327024239761
+  },
+  {
+   "start_ms": 529333,
+   "end_ms": 530333,
+   "text": "婶娘",
+   "samples": 3,
+   "confidence": 0.9946127831935883
+  },
+  {
+   "start_ms": 530667,
+   "end_ms": 532333,
+   "text": "这猪是我喂了两年的",
+   "samples": 5,
+   "confidence": 0.9999300373925102
+  },
+  {
+   "start_ms": 532333,
+   "end_ms": 533000,
+   "text": "你说什么",
+   "samples": 2,
+   "confidence": 0.9999369233846664
+  },
+  {
+   "start_ms": 533000,
+   "end_ms": 534000,
+   "text": "你再说一遍",
+   "samples": 3,
+   "confidence": 0.9982132434844969
+  },
+  {
+   "start_ms": 534333,
+   "end_ms": 536000,
+   "text": "我就想能不能",
+   "samples": 5,
+   "confidence": 0.9999812444051107
+  },
+  {
+   "start_ms": 536000,
+   "end_ms": 537333,
+   "text": "你吃我家米长大",
+   "samples": 4,
+   "confidence": 0.999888036932264
+  },
+  {
+   "start_ms": 537333,
+   "end_ms": 538000,
+   "text": "住我家房",
+   "samples": 2,
+   "confidence": 0.9998096823692322
+  },
+  {
+   "start_ms": 538000,
+   "end_ms": 539000,
+   "text": "烧我家柴",
+   "samples": 3,
+   "confidence": 0.9999337792396545
+  },
+  {
+   "start_ms": 539000,
+   "end_ms": 540333,
+   "text": "喂头猪就想邀功",
+   "samples": 4,
+   "confidence": 0.9999201042311532
+  },
+  {
+   "start_ms": 540333,
+   "end_ms": 542666,
+   "text": "你把命搭上都还不清欠我家的",
+   "samples": 7,
+   "confidence": 0.9949149993749765
+  },
+  {
+   "start_ms": 543000,
+   "end_ms": 544333,
+   "text": "赶紧滚去干活",
+   "samples": 4,
+   "confidence": 0.999551405509313
+  },
+  {
+   "start_ms": 544333,
+   "end_ms": 545333,
+   "text": "杵在这碍眼",
+   "samples": 3,
+   "confidence": 0.9996553659439087
+  },
+  {
+   "start_ms": 546000,
+   "end_ms": 548666,
+   "text": "锅里兑两瓢水煮一大锅干野菜",
+   "samples": 8,
+   "confidence": 0.9993675763790424
+  },
+  {
+   "start_ms": 548667,
+   "end_ms": 550000,
+   "text": "还有地上的猪粪猪毛",
+   "samples": 4,
+   "confidence": 0.9989311032825046
+  },
+  {
+   "start_ms": 550000,
+   "end_ms": 551000,
+   "text": "不知道去收拾",
+   "samples": 3,
+   "confidence": 0.9973704218864441
+  },
+  {
+   "start_ms": 551333,
+   "end_ms": 553000,
+   "text": "一头100斤的猪",
+   "samples": 5,
+   "confidence": 0.9944032803177834
+  },
+  {
+   "start_ms": 553333,
+   "end_ms": 554333,
+   "text": "养了两年",
+   "samples": 3,
+   "confidence": 0.9994938224554062
+  },
+  {
+   "start_ms": 554667,
+   "end_ms": 558333,
+   "text": "到头来连根毛都没给我留忍着",
+   "samples": 11,
+   "confidence": 0.9997576475143433
+  },
+  {
+   "start_ms": 559000,
+   "end_ms": 560666,
+   "text": "山上的禾苗一天比一天壮",
+   "samples": 5,
+   "confidence": 0.9988295002417132
+  },
+  {
+   "start_ms": 561000,
+   "end_ms": 562000,
+   "text": "等过完年",
+   "samples": 3,
+   "confidence": 0.9996380507946014
+  },
+  {
+   "start_ms": 562000,
+   "end_ms": 563000,
+   "text": "租了地",
+   "samples": 3,
+   "confidence": 0.9994723002115885
+  },
+  {
+   "start_ms": 563000,
+   "end_ms": 564333,
+   "text": "种出粮",
+   "samples": 4,
+   "confidence": 0.999947706858317
+  },
+  {
+   "start_ms": 564333,
+   "end_ms": 566000,
+   "text": "再不看任何人的脸色",
+   "samples": 5,
+   "confidence": 0.9999305738343132
+  },
+  {
+   "start_ms": 576667,
+   "end_ms": 578333,
+   "text": "一二三",
+   "samples": 5,
+   "confidence": 0.9958025813102722
+  },
+  {
+   "start_ms": 580667,
+   "end_ms": 581333,
+   "text": "十六",
+   "samples": 2,
+   "confidence": 0.9999209046363831
+  },
+  {
+   "start_ms": 582333,
+   "end_ms": 583333,
+   "text": "狗子哥",
+   "samples": 3,
+   "confidence": 0.9998723268508911
+  },
+  {
+   "start_ms": 583333,
+   "end_ms": 584333,
+   "text": "快开门",
+   "samples": 3,
+   "confidence": 0.9988516370455424
+  },
+  {
+   "start_ms": 588667,
+   "end_ms": 590000,
+   "text": "小娥子",
+   "samples": 4,
+   "confidence": 0.9997316797574362
+  },
+  {
+   "start_ms": 590000,
+   "end_ms": 591333,
+   "text": "你这么晚有什么事",
+   "samples": 4,
+   "confidence": 0.999944806098938
+  },
+  {
+   "start_ms": 592333,
+   "end_ms": 593333,
+   "text": "狗子哥",
+   "samples": 3,
+   "confidence": 0.9999064008394877
+  },
+  {
+   "start_ms": 593333,
+   "end_ms": 594000,
+   "text": "你看",
+   "samples": 2,
+   "confidence": 0.9998649656772614
+  },
+  {
+   "start_ms": 596000,
+   "end_ms": 596666,
+   "text": "啊",
+   "samples": 2,
+   "confidence": 0.9999183416366577
+  },
+  {
+   "start_ms": 598333,
+   "end_ms": 599000,
+   "text": "你快点吃吧",
+   "samples": 2,
+   "confidence": 0.9999676465988159
+  },
+  {
+   "start_ms": 599000,
+   "end_ms": 600000,
+   "text": "我要回去睡觉了",
+   "samples": 3,
+   "confidence": 0.9999365551131113
+  },
+  {
+   "start_ms": 600000,
+   "end_ms": 601666,
+   "text": "不要被我娘发现了",
+   "samples": 5,
+   "confidence": 0.9999405071139336
+  },
+  {
+   "start_ms": 601667,
+   "end_ms": 602666,
+   "text": "谢谢你",
+   "samples": 3,
+   "confidence": 0.9628843863805135
+  },
+  {
+   "start_ms": 613667,
+   "end_ms": 614666,
+   "text": "啊",
+   "samples": 3,
+   "confidence": 0.9998107155164083
+  },
+  {
+   "start_ms": 615000,
+   "end_ms": 616333,
+   "text": "你个杀千刀的",
+   "samples": 4,
+   "confidence": 0.9997312327226003
+  },
+  {
+   "start_ms": 616333,
+   "end_ms": 617333,
+   "text": "竟然敢偷吃",
+   "samples": 3,
+   "confidence": 0.9988628983497619
+  },
+  {
+   "start_ms": 617667,
+   "end_ms": 619000,
+   "text": "你个杀千刀的",
+   "samples": 4,
+   "confidence": 0.999759445587794
+  },
+  {
+   "start_ms": 619000,
+   "end_ms": 620000,
+   "text": "把肉还给我",
+   "samples": 3,
+   "confidence": 0.9997015953063965
+  },
+  {
+   "start_ms": 622333,
+   "end_ms": 623666,
+   "text": "你个杀千刀的",
+   "samples": 4,
+   "confidence": 0.9996725718180338
+  },
+  {
+   "start_ms": 623667,
+   "end_ms": 624666,
+   "text": "今天敢偷肉",
+   "samples": 3,
+   "confidence": 0.9999676704406738
+  },
+  {
+   "start_ms": 625000,
+   "end_ms": 626333,
+   "text": "明天就敢偷家里的金银",
+   "samples": 4,
+   "confidence": 0.9997088015079498
+  },
+  {
+   "start_ms": 630000,
+   "end_ms": 630666,
+   "text": "好啊",
+   "samples": 2,
+   "confidence": 0.9999768733978271
+  },
+  {
+   "start_ms": 630667,
+   "end_ms": 632333,
+   "text": "老娘供你吃供你喝",
+   "samples": 5,
+   "confidence": 0.9999082162976265
+  },
+  {
+   "start_ms": 632333,
+   "end_ms": 633666,
+   "text": "养了你十来年",
+   "samples": 4,
+   "confidence": 0.9930809934933981
+  },
+  {
+   "start_ms": 633667,
+   "end_ms": 635666,
+   "text": "到头来还要偷老娘的钱粮",
+   "samples": 6,
+   "confidence": 0.9998837546868757
+  },
+  {
+   "start_ms": 636000,
+   "end_ms": 637666,
+   "text": "竟然养了你这么一只白眼狼",
+   "samples": 5,
+   "confidence": 0.9992060512304306
+  },
+  {
+   "start_ms": 637667,
+   "end_ms": 638666,
+   "text": "这是我自己的",
+   "samples": 3,
+   "confidence": 0.9999536176522573
+  },
+  {
+   "start_ms": 640667,
+   "end_ms": 641666,
+   "text": "打人啦",
+   "samples": 3,
+   "confidence": 0.9999976952870687
+  },
+  {
+   "start_ms": 644667,
+   "end_ms": 645333,
+   "text": "大哥",
+   "samples": 2,
+   "confidence": 0.9999546408653259
+  },
+  {
+   "start_ms": 645333,
+   "end_ms": 646666,
+   "text": "别打了",
+   "samples": 4,
+   "confidence": 0.9453664571046829
+  },
+  {
+   "start_ms": 646667,
+   "end_ms": 648000,
+   "text": "肉是我偷的",
+   "samples": 4,
+   "confidence": 0.9998914003372192
+  },
+  {
+   "start_ms": 648000,
+   "end_ms": 649000,
+   "text": "这个白眼狼",
+   "samples": 3,
+   "confidence": 0.9988667845726015
+  },
+  {
+   "start_ms": 649333,
+   "end_ms": 651000,
+   "text": "要不是老娘当年好心收留",
+   "samples": 5,
+   "confidence": 0.9999639229340985
+  },
+  {
+   "start_ms": 651000,
+   "end_ms": 652333,
+   "text": "你早就饿死了",
+   "samples": 4,
+   "confidence": 0.9988125860691071
+  },
+  {
+   "start_ms": 652333,
+   "end_ms": 654000,
+   "text": "你个忘恩负义的东西",
+   "samples": 5,
+   "confidence": 0.9998498956362406
+  },
+  {
+   "start_ms": 657333,
+   "end_ms": 659000,
+   "text": "忘恩负义的是你们",
+   "samples": 5,
+   "confidence": 0.9995610192418098
+  },
+  {
+   "start_ms": 659667,
+   "end_ms": 662000,
+   "text": "是你们霸占了我父母的遗产",
+   "samples": 7,
+   "confidence": 0.9998550415039062
+  },
+  {
+   "start_ms": 663333,
+   "end_ms": 665000,
+   "text": "没良心的白眼狼",
+   "samples": 5,
+   "confidence": 0.999591248376029
+  },
+  {
+   "start_ms": 665333,
+   "end_ms": 666333,
+   "text": "养了你10年",
+   "samples": 3,
+   "confidence": 0.9950503408908844
+  },
+  {
+   "start_ms": 666333,
+   "end_ms": 668000,
+   "text": "你竟恩将仇报",
+   "samples": 5,
+   "confidence": 0.9613211552302042
+  },
+  {
+   "start_ms": 668000,
+   "end_ms": 671000,
+   "text": "这一次大概真要被他们打死了",
+   "samples": 9,
+   "confidence": 0.9999453838054949
+  },
+  {
+   "start_ms": 674000,
+   "end_ms": 675000,
+   "text": "你们住手",
+   "samples": 3,
+   "confidence": 0.9978011151154836
+  },
+  {
+   "start_ms": 675000,
+   "end_ms": 676333,
+   "text": "再打就要出人命了",
+   "samples": 4,
+   "confidence": 0.9999804347753525
+  },
+  {
+   "start_ms": 677000,
+   "end_ms": 678000,
+   "text": "都是一家人",
+   "samples": 3,
+   "confidence": 0.999988269805908
+  },
+  {
+   "start_ms": 678667,
+   "end_ms": 680666,
+   "text": "出了人命传出去难免被人嚼舌根",
+   "samples": 6,
+   "confidence": 0.9996360795838491
+  },
+  {
+   "start_ms": 681667,
+   "end_ms": 683333,
+   "text": "乡里乡亲的颜面上不好看",
+   "samples": 5,
+   "confidence": 0.9999163963577964
+  },
+  {
+   "start_ms": 683333,
+   "end_ms": 684666,
+   "text": "少不了还要吃官司",
+   "samples": 4,
+   "confidence": 0.9998911544680595
+  },
+  {
+   "start_ms": 684667,
+   "end_ms": 685333,
+   "text": "二狗子",
+   "samples": 2,
+   "confidence": 0.9998410940170288
+  },
+  {
+   "start_ms": 686333,
+   "end_ms": 689333,
+   "text": "我把你从7岁养至今年20岁",
+   "samples": 9,
+   "confidence": 0.9999737189366267
+  },
+  {
+   "start_ms": 689333,
+   "end_ms": 691333,
+   "text": "已经足足13个年头",
+   "samples": 6,
+   "confidence": 0.979888167646196
+  },
+  {
+   "start_ms": 691667,
+   "end_ms": 692666,
+   "text": "作为你的大伯",
+   "samples": 3,
+   "confidence": 0.9996861517429352
+  },
+  {
+   "start_ms": 692667,
+   "end_ms": 694333,
+   "text": "我已仁至义尽",
+   "samples": 5,
+   "confidence": 0.9997451285521188
+  },
+  {
+   "start_ms": 694667,
+   "end_ms": 697000,
+   "text": "爹现在外面冰天雪地",
+   "samples": 7,
+   "confidence": 0.9999091208927214
+  },
+  {
+   "start_ms": 697333,
+   "end_ms": 699000,
+   "text": "狗子一个人到外面",
+   "samples": 5,
+   "confidence": 0.9999352246522903
+  },
+  {
+   "start_ms": 699000,
+   "end_ms": 700333,
+   "text": "冻也冻死了",
+   "samples": 4,
+   "confidence": 0.9999483823776245
+  },
+  {
+   "start_ms": 700333,
+   "end_ms": 700666,
+   "text": "家里的事",
+   "samples": 1,
+   "confidence": 0.9999021887779236
+  },
+  {
+   "start_ms": 700667,
+   "end_ms": 702333,
+   "text": "自有你爹爹和兄长做主",
+   "samples": 5,
+   "confidence": 0.9998964309692383
+  },
+  {
+   "start_ms": 702667,
+   "end_ms": 704000,
+   "text": "什么时候轮到你个女子说话了",
+   "samples": 4,
+   "confidence": 0.9998388015306913
+  },
+  {
+   "start_ms": 706000,
+   "end_ms": 708000,
+   "text": "二狗子从今以后",
+   "samples": 6,
+   "confidence": 0.9997201221329824
+  },
+  {
+   "start_ms": 708000,
+   "end_ms": 709000,
+   "text": "你走你的阳光道",
+   "samples": 3,
+   "confidence": 0.9999252387455532
+  },
+  {
+   "start_ms": 709000,
+   "end_ms": 710000,
+   "text": "你的死活",
+   "samples": 3,
+   "confidence": 0.9999173432588577
+  },
+  {
+   "start_ms": 710000,
+   "end_ms": 710666,
+   "text": "和我家无关",
+   "samples": 2,
+   "confidence": 0.9998939514160157
+  },
+  {
+   "start_ms": 717667,
+   "end_ms": 720000,
+   "text": "他们不想担上打死亲侄的名声",
+   "samples": 7,
+   "confidence": 0.9994327013309185
+  },
+  {
+   "start_ms": 720667,
+   "end_ms": 722333,
+   "text": "就把我扔出来冻死",
+   "samples": 5,
+   "confidence": 0.999868594110012
+  },
+  {
+   "start_ms": 725000,
+   "end_ms": 727000,
+   "text": "明天假装掉两滴眼泪",
+   "samples": 6,
+   "confidence": 0.9996889895863004
+  },
+  {
+   "start_ms": 727667,
+   "end_ms": 729333,
+   "text": "再挖个坑埋了",
+   "samples": 5,
+   "confidence": 0.9991644521554311
+  },
+  {
+   "start_ms": 730000,
+   "end_ms": 731333,
+   "text": "什么麻烦都没了",
+   "samples": 4,
+   "confidence": 0.9995918359075274
+  },
+  {
+   "start_ms": 732333,
+   "end_ms": 734333,
+   "text": "给大伯家当了13年的狗",
+   "samples": 6,
+   "confidence": 0.9959815361283043
+  },
+  {
+   "start_ms": 734667,
+   "end_ms": 737000,
+   "text": "难道还要像条狗一样死在门外",
+   "samples": 7,
+   "confidence": 0.999500403037438
+  },
+  {
+   "start_ms": 740333,
+   "end_ms": 743333,
+   "text": "山上的稻谷是唯一的生路",
+   "samples": 9,
+   "confidence": 0.9999286586588079
+  },
+  {
+   "start_ms": 752333,
+   "end_ms": 753666,
+   "text": "我不想死",
+   "samples": 4,
+   "confidence": 0.9999935925006866
+  },
+  {
+   "start_ms": 771333,
+   "end_ms": 773333,
+   "text": "原来这些谷子吃不了几天",
+   "samples": 6,
+   "confidence": 0.999800980091095
+  },
+  {
+   "start_ms": 773667,
+   "end_ms": 775000,
+   "text": "现在不种更多",
+   "samples": 4,
+   "confidence": 0.9998638729254404
+  },
+  {
+   "start_ms": 775333,
+   "end_ms": 777000,
+   "text": "过几天还是要饿死",
+   "samples": 5,
+   "confidence": 0.9995874121785164
+  },
+  {
+   "start_ms": 785000,
+   "end_ms": 786666,
+   "text": "听说断骨扎进心肺",
+   "samples": 5,
+   "confidence": 0.9826005473732948
+  },
+  {
+   "start_ms": 787000,
+   "end_ms": 788333,
+   "text": "人很快就会死",
+   "samples": 4,
+   "confidence": 0.999785304069519
+  },
+  {
+   "start_ms": 789000,
+   "end_ms": 790333,
+   "text": "我还能喘气",
+   "samples": 4,
+   "confidence": 0.9999605894088746
+  },
+  {
+   "start_ms": 790667,
+   "end_ms": 792000,
+   "text": "应该没到那一步",
+   "samples": 4,
+   "confidence": 0.9980971898351397
+  },
+  {
+   "start_ms": 797667,
+   "end_ms": 798333,
+   "text": "哎",
+   "samples": 2,
+   "confidence": 0.9931609630584717
+  },
+  {
+   "start_ms": 863333,
+   "end_ms": 864333,
+   "text": "太败家了",
+   "samples": 3,
+   "confidence": 0.9996774693330129
+  },
+  {
+   "start_ms": 864667,
+   "end_ms": 866333,
+   "text": "大伯家几十亩地",
+   "samples": 5,
+   "confidence": 0.9994019678660802
+  },
+  {
+   "start_ms": 867000,
+   "end_ms": 868333,
+   "text": "除了练武的堂兄",
+   "samples": 4,
+   "confidence": 0.9997298887797764
+  },
+  {
+   "start_ms": 869000,
+   "end_ms": 871000,
+   "text": "其他人也只喝稀粥配咸菜",
+   "samples": 6,
+   "confidence": 0.9995294267481024
+  },
+  {
+   "start_ms": 871333,
+   "end_ms": 872666,
+   "text": "我连佃户都不是",
+   "samples": 4,
+   "confidence": 0.9996091957603181
+  },
+  {
+   "start_ms": 873333,
+   "end_ms": 874666,
+   "text": "哪能顿顿吃干饭",
+   "samples": 4,
+   "confidence": 0.9994168771164758
+  },
+  {
+   "start_ms": 874667,
+   "end_ms": 876000,
+   "text": "哈哈哈",
+   "samples": 4,
+   "confidence": 0.999703029791514
+  },
+  {
+   "start_ms": 885333,
+   "end_ms": 886333,
+   "text": "浇过葫芦水",
+   "samples": 3,
+   "confidence": 0.9996960083643596
+  },
+  {
+   "start_ms": 886333,
+   "end_ms": 887666,
+   "text": "喝茶也能重新长苗",
+   "samples": 4,
+   "confidence": 0.9995312690734863
+  },
+  {
+   "start_ms": 888333,
+   "end_ms": 890000,
+   "text": "以后连重新播种都省了",
+   "samples": 5,
+   "confidence": 0.9998238146305084
+  },
+  {
+   "start_ms": 900667,
+   "end_ms": 902333,
+   "text": "这些荒山看似没人要",
+   "samples": 5,
+   "confidence": 0.9999100234773424
+  },
+  {
+   "start_ms": 902333,
+   "end_ms": 903333,
+   "text": "其实也有主人",
+   "samples": 3,
+   "confidence": 0.9999935229619344
+  },
+  {
+   "start_ms": 904000,
+   "end_ms": 906333,
+   "text": "若被人发现我能在冰雪乱石里种稻",
+   "samples": 7,
+   "confidence": 0.9998863617579142
+  },
+  {
+   "start_ms": 907000,
+   "end_ms": 908000,
+   "text": "谁都不会放过我",
+   "samples": 3,
+   "confidence": 0.9998946700777326
+  },
+  {
+   "start_ms": 923333,
+   "end_ms": 924666,
+   "text": "卖包子啦",
+   "samples": 4,
+   "confidence": 0.9999762326478958
+  },
+  {
+   "start_ms": 925000,
+   "end_ms": 927000,
+   "text": "又大又圆的肉包子啦",
+   "samples": 6,
+   "confidence": 0.9997300836775039
+  },
+  {
+   "start_ms": 927333,
+   "end_ms": 929000,
+   "text": "咬一口就冒油的肉包子",
+   "samples": 5,
+   "confidence": 0.9999272584915161
+  },
+  {
+   "start_ms": 929000,
+   "end_ms": 930333,
+   "text": "卖糖葫芦喽",
+   "samples": 4,
+   "confidence": 0.9991031676530838
+  },
+  {
+   "start_ms": 930667,
+   "end_ms": 931666,
+   "text": "卖炊饼喽",
+   "samples": 3,
+   "confidence": 0.9997965842485428
+  },
+  {
+   "start_ms": 932667,
+   "end_ms": 933666,
+   "text": "卖炊饼喽",
+   "samples": 3,
+   "confidence": 0.9996944963932037
+  },
+  {
+   "start_ms": 943667,
+   "end_ms": 945666,
+   "text": "小伙子你这稻谷怎么卖",
+   "samples": 6,
+   "confidence": 0.9999042451381683
+  },
+  {
+   "start_ms": 945667,
+   "end_ms": 946666,
+   "text": "这些稻谷不错",
+   "samples": 3,
+   "confidence": 0.9998806317647299
+  },
+  {
+   "start_ms": 946667,
+   "end_ms": 947333,
+   "text": "可以做种子",
+   "samples": 2,
+   "confidence": 0.9999729633331299
+  },
+  {
+   "start_ms": 949333,
+   "end_ms": 950666,
+   "text": "25文一升",
+   "samples": 4,
+   "confidence": 0.999952495098114
+  },
+  {
+   "start_ms": 956333,
+   "end_ms": 958666,
+   "text": "775文一文不少",
+   "samples": 7,
+   "confidence": 0.999937147966453
+  },
+  {
+   "start_ms": 959333,
+   "end_ms": 961666,
+   "text": "放在谁手里都是一笔巨款",
+   "samples": 7,
+   "confidence": 0.9998767863620411
+  },
+  {
+   "start_ms": 969000,
+   "end_ms": 970000,
+   "text": "锄头生粮",
+   "samples": 3,
+   "confidence": 0.999459316333135
+  },
+  {
+   "start_ms": 970333,
+   "end_ms": 971666,
+   "text": "柴刀能砍柴防身",
+   "samples": 4,
+   "confidence": 0.9997961435999189
+  },
+  {
+   "start_ms": 972000,
+   "end_ms": 972666,
+   "text": "盐不能断",
+   "samples": 2,
+   "confidence": 0.9978853613138199
+  },
+  {
+   "start_ms": 974333,
+   "end_ms": 975333,
+   "text": "包子吃完就没了",
+   "samples": 3,
+   "confidence": 0.9998113002095904
+  },
+  {
+   "start_ms": 975667,
+   "end_ms": 977666,
+   "text": "这些东西能让我以后一直有饭吃",
+   "samples": 6,
+   "confidence": 0.9999134497983114
+  },
+  {
+   "start_ms": 978667,
+   "end_ms": 979666,
+   "text": "肉都拎来了",
+   "samples": 3,
+   "confidence": 0.99761483669281
+  },
+  {
+   "start_ms": 980000,
+   "end_ms": 981333,
+   "text": "今天租不到地",
+   "samples": 4,
+   "confidence": 0.9999325573444366
+  },
+  {
+   "start_ms": 981667,
+   "end_ms": 983666,
+   "text": "钱锄头和葫芦都没处落脚",
+   "samples": 6,
+   "confidence": 0.9994885921478271
+  },
+  {
+   "start_ms": 988000,
+   "end_ms": 989333,
+   "text": "听你大伯说",
+   "samples": 4,
+   "confidence": 0.9995364308357239
+  },
+  {
+   "start_ms": 989333,
+   "end_ms": 991333,
+   "text": "你一直闹着要分家单干",
+   "samples": 6,
+   "confidence": 0.9994526922702788
+  },
+  {
+   "start_ms": 991333,
+   "end_ms": 993000,
+   "text": "一气之下离家出走了",
+   "samples": 5,
+   "confidence": 0.9999265207184684
+  },
+  {
+   "start_ms": 993000,
+   "end_ms": 993333,
+   "text": "你",
+   "samples": 1,
+   "confidence": 0.999985933303833
+  },
+  {
+   "start_ms": 993333,
+   "end_ms": 994666,
+   "text": "你说你来就来呗",
+   "samples": 4,
+   "confidence": 0.9990282910210746
+  },
+  {
+   "start_ms": 994667,
+   "end_ms": 996333,
+   "text": "还给我带什么什么猪肉",
+   "samples": 5,
+   "confidence": 0.9996515214443207
+  },
+  {
+   "start_ms": 996333,
+   "end_ms": 997666,
+   "text": "外面冷快进屋坐",
+   "samples": 4,
+   "confidence": 0.9998403787612915
+  },
+  {
+   "start_ms": 999000,
+   "end_ms": 1002000,
+   "text": "黄老爷我想从你这这里定租几亩地",
+   "samples": 9,
+   "confidence": 0.9996240576108296
+  },
+  {
+   "start_ms": 1002333,
+   "end_ms": 1004666,
+   "text": "哦你今年几岁了",
+   "samples": 7,
+   "confidence": 0.9998223270688739
+  },
+  {
+   "start_ms": 1004667,
+   "end_ms": 1006000,
+   "text": "黄老爷你放心",
+   "samples": 4,
+   "confidence": 0.9976044297218323
+  },
+  {
+   "start_ms": 1006333,
+   "end_ms": 1008000,
+   "text": "我这些年每天都在地里干活",
+   "samples": 5,
+   "confidence": 0.9998618264993032
+  },
+  {
+   "start_ms": 1008000,
+   "end_ms": 1009000,
+   "text": "对于种地",
+   "samples": 3,
+   "confidence": 0.999875620007515
+  },
+  {
+   "start_ms": 1009000,
+   "end_ms": 1010333,
+   "text": "我早就门清",
+   "samples": 4,
+   "confidence": 0.9993569254875183
+  },
+  {
+   "start_ms": 1011333,
+   "end_ms": 1012333,
+   "text": "你来的不巧",
+   "samples": 3,
+   "confidence": 0.9999595403671263
+  },
+  {
+   "start_ms": 1013000,
+   "end_ms": 1014666,
+   "text": "去年大家退回来的地",
+   "samples": 5,
+   "confidence": 0.9999708003467983
+  },
+  {
+   "start_ms": 1014667,
+   "end_ms": 1016666,
+   "text": "这几天都已经租出去了",
+   "samples": 6,
+   "confidence": 0.9996016383171081
+  },
+  {
+   "start_ms": 1017000,
+   "end_ms": 1018000,
+   "text": "一点也没有了吗",
+   "samples": 3,
+   "confidence": 0.9997157199042185
+  },
+  {
+   "start_ms": 1018333,
+   "end_ms": 1019333,
+   "text": "有一亩也行啊",
+   "samples": 3,
+   "confidence": 0.9999035795529684
+  },
+  {
+   "start_ms": 1021667,
+   "end_ms": 1022666,
+   "text": "租不到地",
+   "samples": 3,
+   "confidence": 0.9998950809240341
+  },
+  {
+   "start_ms": 1023000,
+   "end_ms": 1024666,
+   "text": "这块肥肉就亏大了",
+   "samples": 5,
+   "confidence": 0.9999372661113739
+  },
+  {
+   "start_ms": 1025000,
+   "end_ms": 1026666,
+   "text": "能不能找个借口要回来",
+   "samples": 5,
+   "confidence": 0.9999261677265168
+  },
+  {
+   "start_ms": 1028000,
+   "end_ms": 1029333,
+   "text": "瞧我这记性",
+   "samples": 4,
+   "confidence": 0.9998655200004578
+  },
+  {
+   "start_ms": 1029333,
+   "end_ms": 1030333,
+   "text": "我想起来了",
+   "samples": 3,
+   "confidence": 0.9995490550994873
+  },
+  {
+   "start_ms": 1030667,
+   "end_ms": 1031666,
+   "text": "确实还有一块地",
+   "samples": 3,
+   "confidence": 0.9999903781073435
+  },
+  {
+   "start_ms": 1032000,
+   "end_ms": 1032666,
+   "text": "不过",
+   "samples": 2,
+   "confidence": 0.9999012351036072
+  },
+  {
+   "start_ms": 1032667,
+   "end_ms": 1034666,
+   "text": "这块地比较贫瘠",
+   "samples": 6,
+   "confidence": 0.9993596843310765
+  },
+  {
+   "start_ms": 1034667,
+   "end_ms": 1036666,
+   "text": "是刚刚开荒出来的生地",
+   "samples": 6,
+   "confidence": 0.9999698162078857
+  },
+  {
+   "start_ms": 1036667,
+   "end_ms": 1038333,
+   "text": "而且位置也比较偏远",
+   "samples": 5,
+   "confidence": 0.9996681941880119
+  },
+  {
+   "start_ms": 1038333,
+   "end_ms": 1039000,
+   "text": "你要不要",
+   "samples": 2,
+   "confidence": 0.9999197870492935
+  },
+  {
+   "start_ms": 1040333,
+   "end_ms": 1041666,
+   "text": "只要有一块地就行",
+   "samples": 4,
+   "confidence": 0.9999833256006241
+  },
+  {
+   "start_ms": 1041667,
+   "end_ms": 1043000,
+   "text": "不知道在什么地方",
+   "samples": 4,
+   "confidence": 0.9999615475535393
+  },
+  {
+   "start_ms": 1044000,
+   "end_ms": 1047000,
+   "text": "蛇口山老犟驴前几天死了",
+   "samples": 9,
+   "confidence": 0.9978330863846673
+  },
+  {
+   "start_ms": 1054667,
+   "end_ms": 1057000,
+   "text": "老将驴一共开垦了一亩荒地",
+   "samples": 7,
+   "confidence": 0.9997879515091578
+  },
+  {
+   "start_ms": 1057000,
+   "end_ms": 1058333,
+   "text": "还没来得及播种",
+   "samples": 4,
+   "confidence": 0.9999314631734576
+  },
+  {
+   "start_ms": 1058667,
+   "end_ms": 1059666,
+   "text": "现在租给你",
+   "samples": 3,
+   "confidence": 0.9997399687767029
+  },
+  {
+   "start_ms": 1059667,
+   "end_ms": 1061666,
+   "text": "头三年只要五斗粮食一年",
+   "samples": 6,
+   "confidence": 0.9997814189304005
+  },
+  {
+   "start_ms": 1062000,
+   "end_ms": 1065000,
+   "text": "如果你能在蛇口山上开垦出新的荒地",
+   "samples": 9,
+   "confidence": 0.9997845461799039
+  },
+  {
+   "start_ms": 1065000,
+   "end_ms": 1066666,
+   "text": "头3年免租金",
+   "samples": 5,
+   "confidence": 0.9853215714295706
+  },
+  {
+   "start_ms": 1067000,
+   "end_ms": 1068333,
+   "text": "山越偏越好",
+   "samples": 4,
+   "confidence": 0.9999101758003235
+  },
+  {
+   "start_ms": 1069000,
+   "end_ms": 1070333,
+   "text": "没人上去",
+   "samples": 4,
+   "confidence": 0.9998172074556351
+  },
+  {
+   "start_ms": 1070667,
+   "end_ms": 1072333,
+   "text": "葫芦的秘密就越安全",
+   "samples": 5,
+   "confidence": 0.9997053543726603
+  },
+  {
+   "start_ms": 1085667,
+   "end_ms": 1088000,
+   "text": "775文一文不少",
+   "samples": 7,
+   "confidence": 0.999957486987114
+  },
+  {
+   "start_ms": 1088667,
+   "end_ms": 1091000,
+   "text": "放在谁手里都是一笔巨款",
+   "samples": 7,
+   "confidence": 0.9999065670100126
+  },
+  {
+   "start_ms": 1094000,
+   "end_ms": 1094666,
+   "text": "啊",
+   "samples": 2,
+   "confidence": 0.9999634027481079
+  },
+  {
+   "start_ms": 1094667,
+   "end_ms": 1095333,
+   "text": "你",
+   "samples": 2,
+   "confidence": 0.9999798536300659
+  },
+  {
+   "start_ms": 1095667,
+   "end_ms": 1096333,
+   "text": "我怎么了",
+   "samples": 2,
+   "confidence": 0.9999070018529892
+  },
+  {
+   "start_ms": 1097333,
+   "end_ms": 1098000,
+   "text": "很好奇我没有死",
+   "samples": 2,
+   "confidence": 0.9984707747186933
+  },
+  {
+   "start_ms": 1098333,
+   "end_ms": 1100666,
+   "text": "拿过来",
+   "samples": 7,
+   "confidence": 0.9981387257575989
+  },
+  {
+   "start_ms": 1165000,
+   "end_ms": 1165666,
+   "text": "土这么肥",
+   "samples": 2,
+   "confidence": 0.9999327957630157
+  },
+  {
+   "start_ms": 1166333,
+   "end_ms": 1168000,
+   "text": "难怪老江鱼会看上",
+   "samples": 5,
+   "confidence": 0.9998234286904335
+  },
+  {
+   "start_ms": 1183000,
+   "end_ms": 1183666,
+   "text": "哎",
+   "samples": 2,
+   "confidence": 0.9998670816421509
+  },
+  {
+   "start_ms": 1186000,
+   "end_ms": 1187333,
+   "text": "一天吃一升",
+   "samples": 4,
+   "confidence": 0.9999143242835998
+  },
+  {
+   "start_ms": 1187667,
+   "end_ms": 1189333,
+   "text": "这些够我吃小半年",
+   "samples": 5,
+   "confidence": 0.997071348130703
+  },
+  {
+   "start_ms": 1190333,
+   "end_ms": 1192333,
+   "text": "蛇口山这一亩也快熟了",
+   "samples": 6,
+   "confidence": 0.9997637510299683
+  },
+  {
+   "start_ms": 1192667,
+   "end_ms": 1194000,
+   "text": "至少还能收4顿",
+   "samples": 4,
+   "confidence": 0.9999026315552848
+  },
+  {
+   "start_ms": 1194333,
+   "end_ms": 1195666,
+   "text": "今年的口粮够了",
+   "samples": 4,
+   "confidence": 0.9945768543652126
+  },
+  {
+   "start_ms": 1208000,
+   "end_ms": 1209666,
+   "text": "才吃两顿饱饭",
+   "samples": 5,
+   "confidence": 0.9998023311297098
+  },
+  {
+   "start_ms": 1209667,
+   "end_ms": 1211000,
+   "text": "就不知道自己是谁了",
+   "samples": 4,
+   "confidence": 0.9998074041472541
+  },
+  {
+   "start_ms": 1211000,
+   "end_ms": 1213333,
+   "text": "还想顿顿有肉败家",
+   "samples": 7,
+   "confidence": 0.9996142536401749
+  },
+  {
+   "start_ms": 1233000,
+   "end_ms": 1235000,
+   "text": "水和谷子能混在一起",
+   "samples": 6,
+   "confidence": 0.9999199509620667
+  },
+  {
+   "start_ms": 1235000,
+   "end_ms": 1237333,
+   "text": "我想倒什么它就出什么",
+   "samples": 7,
+   "confidence": 0.9999650597572327
+  },
+  {
+   "start_ms": 1239000,
+   "end_ms": 1239666,
+   "text": "啊",
+   "samples": 2,
+   "confidence": 0.9991845488548279
+  },
+  {
+   "start_ms": 1258333,
+   "end_ms": 1259000,
+   "text": "2",
+   "samples": 2,
+   "confidence": 0.9999865293502808
+  },
+  {
+   "start_ms": 1259000,
+   "end_ms": 1259666,
+   "text": "以后有钱了",
+   "samples": 2,
+   "confidence": 0.9999547243118286
+  },
+  {
+   "start_ms": 1259667,
+   "end_ms": 1261333,
+   "text": "也买个壮实姑娘当媳妇",
+   "samples": 5,
+   "confidence": 0.9996293783187866
+  },
+  {
+   "start_ms": 1261333,
+   "end_ms": 1262333,
+   "text": "晚上生娃",
+   "samples": 3,
+   "confidence": 0.9995506256818771
+  },
+  {
+   "start_ms": 1262667,
+   "end_ms": 1265000,
+   "text": "白天下地洗衣煮饭",
+   "samples": 7,
+   "confidence": 0.9999807732445853
+  },
+  {
+   "start_ms": 1266667,
+   "end_ms": 1268666,
+   "text": "啊新谷子",
+   "samples": 6,
+   "confidence": 0.999821183582147
+  },
+  {
+   "start_ms": 1269000,
+   "end_ms": 1270666,
+   "text": "开了春谁家还有新谷子",
+   "samples": 5,
+   "confidence": 0.9998297393321991
+  },
+  {
+   "start_ms": 1270667,
+   "end_ms": 1272000,
+   "text": "小伙子多少钱一升",
+   "samples": 4,
+   "confidence": 0.9999029636383057
+  },
+  {
+   "start_ms": 1272000,
+   "end_ms": 1274000,
+   "text": "我家米缸三天前就见底了",
+   "samples": 6,
+   "confidence": 0.9993423656983809
+  },
+  {
+   "start_ms": 1274000,
+   "end_ms": 1274666,
+   "text": "我先看见的",
+   "samples": 2,
+   "confidence": 0.9986451029777527
+  },
+  {
+   "start_ms": 1274667,
+   "end_ms": 1275666,
+   "text": "先卖给我",
+   "samples": 3,
+   "confidence": 0.9990472942590714
+  },
+  {
+   "start_ms": 1278000,
+   "end_ms": 1278666,
+   "text": "别抢都有",
+   "samples": 2,
+   "confidence": 0.9739287793636322
+  },
+  {
+   "start_ms": 1278667,
+   "end_ms": 1280333,
+   "text": "排队28文一升",
+   "samples": 5,
+   "confidence": 0.9999111209596906
+  },
+  {
+   "start_ms": 1280333,
+   "end_ms": 1281333,
+   "text": "10升我全要",
+   "samples": 3,
+   "confidence": 0.9925638635953268
+  },
+  {
+   "start_ms": 1281333,
+   "end_ms": 1282333,
+   "text": "孩子三天没吃饭了",
+   "samples": 3,
+   "confidence": 0.9998622536659241
+  },
+  {
+   "start_ms": 1282333,
+   "end_ms": 1283333,
+   "text": "20升做种子",
+   "samples": 3,
+   "confidence": 0.9998730719089508
+  },
+  {
+   "start_ms": 1283333,
+   "end_ms": 1285000,
+   "text": "开春全指望这批谷了",
+   "samples": 5,
+   "confidence": 0.9997455014122856
+  },
+  {
+   "start_ms": 1286333,
+   "end_ms": 1289333,
+   "text": "2800文上回一麻袋才800多文",
+   "samples": 9,
+   "confidence": 0.9998111163868624
+  },
+  {
+   "start_ms": 1289333,
+   "end_ms": 1291333,
+   "text": "这回两袋子2800",
+   "samples": 6,
+   "confidence": 0.999779337644577
+  },
+  {
+   "start_ms": 1291333,
+   "end_ms": 1292666,
+   "text": "压的衣服都快撑破了",
+   "samples": 4,
+   "confidence": 0.9997193548414443
+  },
+  {
+   "start_ms": 1297000,
+   "end_ms": 1298333,
+   "text": "你要缝衣服吗",
+   "samples": 4,
+   "confidence": 0.9993856648604075
+  },
+  {
+   "start_ms": 1304000,
+   "end_ms": 1306333,
+   "text": "我想缝一件棉衣和一条棉裤",
+   "samples": 7,
+   "confidence": 0.9991374909877777
+  },
+  {
+   "start_ms": 1307000,
+   "end_ms": 1307666,
+   "text": "需要多少钱",
+   "samples": 2,
+   "confidence": 0.9999594449996948
+  },
+  {
+   "start_ms": 1308000,
+   "end_ms": 1309666,
+   "text": "手工费一共15文",
+   "samples": 5,
+   "confidence": 0.9962147086858749
+  },
+  {
+   "start_ms": 1310000,
+   "end_ms": 1311333,
+   "text": "棉花100文一斤",
+   "samples": 4,
+   "confidence": 0.9666327219456434
+  },
+  {
+   "start_ms": 1311333,
+   "end_ms": 1313000,
+   "text": "布料要看你选哪一种",
+   "samples": 5,
+   "confidence": 0.9999249047703213
+  },
+  {
+   "start_ms": 1313333,
+   "end_ms": 1315666,
+   "text": "葛布麻布最便宜",
+   "samples": 7,
+   "confidence": 0.9998465606144497
+  },
+  {
+   "start_ms": 1315667,
+   "end_ms": 1316666,
+   "text": "30文一纸",
+   "samples": 3,
+   "confidence": 0.9996469140052794
+  },
+  {
+   "start_ms": 1317000,
+   "end_ms": 1318000,
+   "text": "棉布40文",
+   "samples": 3,
+   "confidence": 0.9999779939651491
+  },
+  {
+   "start_ms": 1318000,
+   "end_ms": 1319000,
+   "text": "要是印染过",
+   "samples": 3,
+   "confidence": 0.9999343037605287
+  },
+  {
+   "start_ms": 1319000,
+   "end_ms": 1320000,
+   "text": "还得再加一二十文",
+   "samples": 3,
+   "confidence": 0.9991967380046844
+  },
+  {
+   "start_ms": 1323000,
+   "end_ms": 1324000,
+   "text": "我就用麻布吧",
+   "samples": 3,
+   "confidence": 0.9999714096387228
+  },
+  {
+   "start_ms": 1331000,
+   "end_ms": 1333000,
+   "text": "一共9尺布3斤棉",
+   "samples": 6,
+   "confidence": 0.9999121874570847
+  },
+  {
+   "start_ms": 1333333,
+   "end_ms": 1334666,
+   "text": "加上手工费",
+   "samples": 4,
+   "confidence": 0.9998870491981506
+  },
+  {
+   "start_ms": 1334667,
+   "end_ms": 1336000,
+   "text": "总共585文",
+   "samples": 4,
+   "confidence": 0.9999903241793314
+  },
+  {
+   "start_ms": 1337000,
+   "end_ms": 1338000,
+   "text": "你数数",
+   "samples": 3,
+   "confidence": 0.999706506729126
+  },
+  {
+   "start_ms": 1338667,
+   "end_ms": 1341666,
+   "text": "刚好我跟姐姐娘一起做半天就好",
+   "samples": 9,
+   "confidence": 0.9998889437743596
+  },
+  {
+   "start_ms": 1341667,
+   "end_ms": 1343000,
+   "text": "行晚点来取",
+   "samples": 4,
+   "confidence": 0.9999216318130493
+  },
+  {
+   "start_ms": 1346667,
+   "end_ms": 1347666,
+   "text": "这锅多少",
+   "samples": 3,
+   "confidence": 0.9996941983699799
+  },
+  {
+   "start_ms": 1347667,
+   "end_ms": 1348666,
+   "text": "650",
+   "samples": 3,
+   "confidence": 0.9999958541658188
+  },
+  {
+   "start_ms": 1349000,
+   "end_ms": 1349666,
+   "text": "刀呢",
+   "samples": 2,
+   "confidence": 0.9987083375453949
+  },
+  {
+   "start_ms": 1349667,
+   "end_ms": 1350333,
+   "text": "220少",
+   "samples": 2,
+   "confidence": 0.9999894797801971
+  },
+  {
+   "start_ms": 1350667,
+   "end_ms": 1352000,
+   "text": "少一文不卖",
+   "samples": 4,
+   "confidence": 0.9992410659790039
+  },
+  {
+   "start_ms": 1356333,
+   "end_ms": 1357666,
+   "text": "花了870文",
+   "samples": 4,
+   "confidence": 0.9999544123808543
+  },
+  {
+   "start_ms": 1358000,
+   "end_ms": 1359333,
+   "text": "还剩1300多文",
+   "samples": 4,
+   "confidence": 0.9688508245680068
+  },
+  {
+   "start_ms": 1359667,
+   "end_ms": 1360666,
+   "text": "有锅了",
+   "samples": 3,
+   "confidence": 0.9998412330945333
+  },
+  {
+   "start_ms": 1360667,
+   "end_ms": 1362666,
+   "text": "以后能吃上热饭了",
+   "samples": 6,
+   "confidence": 0.9996944119532903
+  },
+  {
+   "start_ms": 1367667,
+   "end_ms": 1369666,
+   "text": "买不买不买别挡道",
+   "samples": 6,
+   "confidence": 0.9992862070600191
+  },
+  {
+   "start_ms": 1369667,
+   "end_ms": 1371000,
+   "text": "切6两肥膘",
+   "samples": 4,
+   "confidence": 0.9818871736526489
+  },
+  {
+   "start_ms": 1371667,
+   "end_ms": 1372333,
+   "text": "55文",
+   "samples": 2,
+   "confidence": 0.9998838504155476
+  },
+  {
+   "start_ms": 1373000,
+   "end_ms": 1374333,
+   "text": "喂了两年猪",
+   "samples": 4,
+   "confidence": 0.9997611522674561
+  },
+  {
+   "start_ms": 1374333,
+   "end_ms": 1375666,
+   "text": "没落着一根骨头",
+   "samples": 4,
+   "confidence": 0.9998594245740345
+  },
+  {
+   "start_ms": 1376000,
+   "end_ms": 1377333,
+   "text": "今天老子自己买肉",
+   "samples": 4,
+   "confidence": 0.9911783840507269
+  },
+  {
+   "start_ms": 1388333,
+   "end_ms": 1389666,
+   "text": "等新衣裳做好",
+   "samples": 4,
+   "confidence": 0.9999684890111288
+  },
+  {
+   "start_ms": 1390000,
+   "end_ms": 1392333,
+   "text": "我二稿子就不是要饭的命了",
+   "samples": 7,
+   "confidence": 0.9999019056558609
+  },
+  {
+   "start_ms": 1395000,
+   "end_ms": 1396000,
+   "text": "木半山",
+   "samples": 3,
+   "confidence": 0.9997809926668803
+  },
+  {
+   "start_ms": 1396333,
+   "end_ms": 1398666,
+   "text": "小伙子老夫观你根骨不凡",
+   "samples": 7,
+   "confidence": 0.9997889724644747
+  },
+  {
+   "start_ms": 1399000,
+   "end_ms": 1400000,
+   "text": "将来必成大器",
+   "samples": 3,
+   "confidence": 0.9998395972781711
+  },
+  {
+   "start_ms": 1400667,
+   "end_ms": 1401666,
+   "text": "先生是在跟我说话吗",
+   "samples": 3,
+   "confidence": 0.9999418059984843
+  },
+  {
+   "start_ms": 1401667,
+   "end_ms": 1403000,
+   "text": "当然是你",
+   "samples": 4,
+   "confidence": 0.9999946355819702
+  },
+  {
+   "start_ms": 1403667,
+   "end_ms": 1405333,
+   "text": "不过你虽根骨不凡",
+   "samples": 5,
+   "confidence": 0.9998941943049431
+  },
+  {
+   "start_ms": 1405333,
+   "end_ms": 1407000,
+   "text": "终究缺少高人指点",
+   "samples": 5,
+   "confidence": 0.9997418969869614
+  },
+  {
+   "start_ms": 1407333,
+   "end_ms": 1409333,
+   "text": "恐怕将一事无成",
+   "samples": 6,
+   "confidence": 0.9996913501194545
+  },
+  {
+   "start_ms": 1410000,
+   "end_ms": 1411000,
+   "text": "请老先生指点",
+   "samples": 3,
+   "confidence": 0.9993530909220377
+  },
+  {
+   "start_ms": 1411333,
+   "end_ms": 1414000,
+   "text": "老夫今日先指点你认两个字",
+   "samples": 8,
+   "confidence": 0.9999473641316096
+  },
+  {
+   "start_ms": 1414333,
+   "end_ms": 1418000,
+   "text": "第一个木下有子念作李",
+   "samples": 11,
+   "confidence": 0.9998942196369172
+  },
+  {
+   "start_ms": 1418667,
+   "end_ms": 1422000,
+   "text": "最后一个人在山上念作仙",
+   "samples": 10,
+   "confidence": 0.9999086965214122
+  },
+  {
+   "start_ms": 1423000,
+   "end_ms": 1424000,
+   "text": "李半仙",
+   "samples": 3,
+   "confidence": 0.9998568031522962
+  },
+  {
+   "start_ms": 1424333,
+   "end_ms": 1426333,
+   "text": "原来您老人家就是大名鼎鼎的李半仙",
+   "samples": 6,
+   "confidence": 0.9999288618564606
+  },
+  {
+   "start_ms": 1426333,
+   "end_ms": 1427333,
+   "text": "区区虚名",
+   "samples": 3,
+   "confidence": 0.9981993734836578
+  },
+  {
+   "start_ms": 1427667,
+   "end_ms": 1428666,
+   "text": "不足挂齿",
+   "samples": 3,
+   "confidence": 0.9960156629482905
+  },
+  {
+   "start_ms": 1429667,
+   "end_ms": 1431000,
+   "text": "你天庭饱满",
+   "samples": 4,
+   "confidence": 0.9999633073806763
+  },
+  {
+   "start_ms": 1431000,
+   "end_ms": 1432000,
+   "text": "地界方圆",
+   "samples": 3,
+   "confidence": 0.9959174543619156
+  },
+  {
+   "start_ms": 1432333,
+   "end_ms": 1435333,
+   "text": "原本是大富大贵之命奈何",
+   "samples": 9,
+   "confidence": 0.9999606771902605
+  },
+  {
+   "start_ms": 1437000,
+   "end_ms": 1438000,
+   "text": "算的真准",
+   "samples": 3,
+   "confidence": 0.9971584379673004
+  },
+  {
+   "start_ms": 1438667,
+   "end_ms": 1440000,
+   "text": "若不是父母暴亡",
+   "samples": 4,
+   "confidence": 0.9999703339168003
+  },
+  {
+   "start_ms": 1440000,
+   "end_ms": 1441666,
+   "text": "家里那几十亩地还在",
+   "samples": 5,
+   "confidence": 0.9998013575871786
+  },
+  {
+   "start_ms": 1442000,
+   "end_ms": 1443666,
+   "text": "我至少也是小富之家",
+   "samples": 5,
+   "confidence": 0.9999033874935573
+  },
+  {
+   "start_ms": 1447333,
+   "end_ms": 1449333,
+   "text": "不知道谁家祖坟冒青烟",
+   "samples": 6,
+   "confidence": 0.9995949804782868
+  },
+  {
+   "start_ms": 1449333,
+   "end_ms": 1450666,
+   "text": "考上秀才老爷了",
+   "samples": 4,
+   "confidence": 0.9999202745301383
+  },
+  {
+   "start_ms": 1450667,
+   "end_ms": 1452000,
+   "text": "秀才见官不跪",
+   "samples": 4,
+   "confidence": 0.9995643099149069
+  },
+  {
+   "start_ms": 1452000,
+   "end_ms": 1453333,
+   "text": "免徭役减赋税",
+   "samples": 4,
+   "confidence": 0.9854228496551514
+  },
+  {
+   "start_ms": 1453333,
+   "end_ms": 1454666,
+   "text": "还能光宗耀祖",
+   "samples": 4,
+   "confidence": 0.9999049504597982
+  },
+  {
+   "start_ms": 1455000,
+   "end_ms": 1456666,
+   "text": "我也要学武也要考",
+   "samples": 5,
+   "confidence": 0.9998290985822678
+  },
+  {
+   "start_ms": 1459000,
+   "end_ms": 1460333,
+   "text": "做你的春秋大梦",
+   "samples": 4,
+   "confidence": 0.9998939463070461
+  },
+  {
+   "start_ms": 1460667,
+   "end_ms": 1463666,
+   "text": "武秀才考试第一项必须举起500斤巨石",
+   "samples": 9,
+   "confidence": 0.9979728559652964
+  },
+  {
+   "start_ms": 1463667,
+   "end_ms": 1465000,
+   "text": "你有这天赋吗",
+   "samples": 4,
+   "confidence": 0.9932420750459036
+  },
+  {
+   "start_ms": 1467000,
+   "end_ms": 1469666,
+   "text": "我扛一石捣鼓都累得像条死狗",
+   "samples": 8,
+   "confidence": 0.9978616237640381
+  },
+  {
+   "start_ms": 1470000,
+   "end_ms": 1471333,
+   "text": "什么人能有这么大力气",
+   "samples": 4,
+   "confidence": 0.9999078691005707
+  },
+  {
+   "start_ms": 1479667,
+   "end_ms": 1481000,
+   "text": "他现在是武秀才",
+   "samples": 4,
+   "confidence": 0.9999441759926933
+  },
+  {
+   "start_ms": 1482000,
+   "end_ms": 1484666,
+   "text": "我只是个喂猪砍柴种地的佃户",
+   "samples": 8,
+   "confidence": 0.9998296224153959
+  },
+  {
+   "start_ms": 1485667,
+   "end_ms": 1487000,
+   "text": "可他考的",
+   "samples": 4,
+   "confidence": 0.9999403804540634
+  },
+  {
+   "start_ms": 1487333,
+   "end_ms": 1488666,
+   "text": "我为什么考不得",
+   "samples": 4,
+   "confidence": 0.9999565056392125
+  },
+  {
+   "start_ms": 1491667,
+   "end_ms": 1493666,
+   "text": "李先生我也想考武秀才",
+   "samples": 6,
+   "confidence": 0.99994016289711
+  },
+  {
+   "start_ms": 1493667,
+   "end_ms": 1494666,
+   "text": "有办法吗",
+   "samples": 3,
+   "confidence": 0.9999233931303024
+  },
+  {
+   "start_ms": 1495333,
+   "end_ms": 1498000,
+   "text": "官府每年都会举行一次考试",
+   "samples": 8,
+   "confidence": 0.9996354033549627
+  },
+  {
+   "start_ms": 1498000,
+   "end_ms": 1500000,
+   "text": "交一笔钱便能参加",
+   "samples": 6,
+   "confidence": 0.9998838528990746
+  },
+  {
+   "start_ms": 1500333,
+   "end_ms": 1502000,
+   "text": "不过想考武秀才",
+   "samples": 5,
+   "confidence": 0.9999489954539709
+  },
+  {
+   "start_ms": 1502333,
+   "end_ms": 1503666,
+   "text": "必须先学武",
+   "samples": 4,
+   "confidence": 0.9998049974441529
+  },
+  {
+   "start_ms": 1504000,
+   "end_ms": 1505666,
+   "text": "可我没有学武的门路",
+   "samples": 5,
+   "confidence": 0.9998324778344896
+  },
+  {
+   "start_ms": 1506000,
+   "end_ms": 1507333,
+   "text": "张有良能进政务堂",
+   "samples": 4,
+   "confidence": 0.9999751001596451
+  },
+  {
+   "start_ms": 1507333,
+   "end_ms": 1508666,
+   "text": "是花了大价钱",
+   "samples": 4,
+   "confidence": 0.9998481571674347
+  },
+  {
+   "start_ms": 1508667,
+   "end_ms": 1510000,
+   "text": "还得有人推荐",
+   "samples": 4,
+   "confidence": 0.9999882578849792
+  },
+  {
+   "start_ms": 1511667,
+   "end_ms": 1513666,
+   "text": "老夫今日便冒一次风险",
+   "samples": 6,
+   "confidence": 0.9995737493038176
+  },
+  {
+   "start_ms": 1513667,
+   "end_ms": 1515666,
+   "text": "做个违背祖训的决定",
+   "samples": 6,
+   "confidence": 0.9994875457551743
+  },
+  {
+   "start_ms": 1515667,
+   "end_ms": 1517333,
+   "text": "向你泄露少许天机",
+   "samples": 5,
+   "confidence": 0.9999434426426888
+  },
+  {
+   "start_ms": 1518000,
+   "end_ms": 1520000,
+   "text": "你只要得名师指点",
+   "samples": 6,
+   "confidence": 0.9999762326478958
+  },
+  {
+   "start_ms": 1520000,
+   "end_ms": 1521666,
+   "text": "前途不可限量",
+   "samples": 5,
+   "confidence": 0.9999237259229025
+  },
+  {
+   "start_ms": 1522000,
+   "end_ms": 1524333,
+   "text": "远非区区一个武秀才可比",
+   "samples": 7,
+   "confidence": 0.9999099482189525
+  },
+  {
+   "start_ms": 1524333,
+   "end_ms": 1526333,
+   "text": "还请先生为我指条路",
+   "samples": 6,
+   "confidence": 0.9998993145094978
+  },
+  {
+   "start_ms": 1528667,
+   "end_ms": 1530666,
+   "text": "老夫连仙家法术都会",
+   "samples": 6,
+   "confidence": 0.9998942481146919
+  },
+  {
+   "start_ms": 1530667,
+   "end_ms": 1533333,
+   "text": "区区凡人武术自然信手拈来",
+   "samples": 8,
+   "confidence": 0.9986134419838587
+  },
+  {
+   "start_ms": 1533333,
+   "end_ms": 1535000,
+   "text": "只是天机不可泄露",
+   "samples": 5,
+   "confidence": 0.9999771267175674
+  },
+  {
+   "start_ms": 1535333,
+   "end_ms": 1536666,
+   "text": "道不可轻传",
+   "samples": 4,
+   "confidence": 0.9996822237968445
+  },
+  {
+   "start_ms": 1537000,
+   "end_ms": 1538333,
+   "text": "先生怎样才肯教我",
+   "samples": 4,
+   "confidence": 0.9998910278081894
+  },
+  {
+   "start_ms": 1539333,
+   "end_ms": 1541000,
+   "text": "先奉一份拜师礼",
+   "samples": 5,
+   "confidence": 0.9998030321938651
+  },
+  {
+   "start_ms": 1541333,
+   "end_ms": 1542666,
+   "text": "举行拜师仪式",
+   "samples": 4,
+   "confidence": 0.9893942698836327
+  },
+  {
+   "start_ms": 1543000,
+   "end_ms": 1545000,
+   "text": "此后每年白银10两",
+   "samples": 6,
+   "confidence": 0.977650613696487
+  },
+  {
+   "start_ms": 1545333,
+   "end_ms": 1547000,
+   "text": "上好猪肥猫10斤",
+   "samples": 5,
+   "confidence": 0.9632455855607986
+  },
+  {
+   "start_ms": 1547000,
+   "end_ms": 1548000,
+   "text": "美酒两坛",
+   "samples": 3,
+   "confidence": 0.9986964762210846
+  },
+  {
+   "start_ms": 1548333,
+   "end_ms": 1549666,
+   "text": "精白大米一袋",
+   "samples": 4,
+   "confidence": 0.9999258518218994
+  },
+  {
+   "start_ms": 1550000,
+   "end_ms": 1551000,
+   "text": "肥鸡一只",
+   "samples": 3,
+   "confidence": 0.9999857842922211
+  },
+  {
+   "start_ms": 1551333,
+   "end_ms": 1552333,
+   "text": "大鹅一只",
+   "samples": 3,
+   "confidence": 0.9819664806127548
+  },
+  {
+   "start_ms": 1553667,
+   "end_ms": 1556333,
+   "text": "老夫视钱财如粪土",
+   "samples": 8,
+   "confidence": 0.9988794028759003
+  },
+  {
+   "start_ms": 1556667,
+   "end_ms": 1558666,
+   "text": "并非贪图这些东西",
+   "samples": 6,
+   "confidence": 0.9997527375817299
+  },
+  {
+   "start_ms": 1558667,
+   "end_ms": 1561666,
+   "text": "只是要看看你的诚意够不够",
+   "samples": 9,
+   "confidence": 0.9997509519259135
+  },
+  {
+   "start_ms": 1565000,
+   "end_ms": 1566333,
+   "text": "我现在就拿不出来",
+   "samples": 4,
+   "confidence": 0.9999392554163933
+  },
+  {
+   "start_ms": 1567000,
+   "end_ms": 1569000,
+   "text": "学武还得天天吃白米饭",
+   "samples": 6,
+   "confidence": 0.999767518043518
+  },
+  {
+   "start_ms": 1569000,
+   "end_ms": 1570333,
+   "text": "隔三差五吃肉",
+   "samples": 4,
+   "confidence": 0.9999128182729086
+  },
+  {
+   "start_ms": 1570667,
+   "end_ms": 1571666,
+   "text": "没点家底",
+   "samples": 3,
+   "confidence": 0.9996950626373291
+  },
+  {
+   "start_ms": 1572000,
+   "end_ms": 1573333,
+   "text": "身体都养不起",
+   "samples": 4,
+   "confidence": 0.9999438027540842
+  },
+  {
+   "start_ms": 1577667,
+   "end_ms": 1579000,
+   "text": "也许是嫉妒",
+   "samples": 4,
+   "confidence": 0.9996753334999084
+  },
+  {
+   "start_ms": 1579333,
+   "end_ms": 1580666,
+   "text": "也许是仇恨",
+   "samples": 4,
+   "confidence": 0.9996952891349793
+  },
+  {
+   "start_ms": 1581000,
+   "end_ms": 1582666,
+   "text": "大伯占了父母的田产",
+   "samples": 5,
+   "confidence": 0.9992404712571037
+  },
+  {
+   "start_ms": 1583333,
+   "end_ms": 1585000,
+   "text": "大狗子又死得不明不白",
+   "samples": 5,
+   "confidence": 0.9999491155147553
+  },
+  {
+   "start_ms": 1585333,
+   "end_ms": 1587333,
+   "text": "我只能靠吃猪食活下来",
+   "samples": 6,
+   "confidence": 0.9997305661439896
+  },
+  {
+   "start_ms": 1588667,
+   "end_ms": 1590000,
+   "text": "如今张有良成了武秀才",
+   "samples": 4,
+   "confidence": 0.9999188542366028
+  },
+  {
+   "start_ms": 1590667,
+   "end_ms": 1592333,
+   "text": "我更没法与他相比",
+   "samples": 5,
+   "confidence": 0.9999053850769997
+  },
+  {
+   "start_ms": 1592333,
+   "end_ms": 1594333,
+   "text": "不过他考的",
+   "samples": 6,
+   "confidence": 0.9999486804008484
+  },
+  {
+   "start_ms": 1594667,
+   "end_ms": 1596000,
+   "text": "我也未尝不可",
+   "samples": 4,
+   "confidence": 0.9995792557795843
+  },
+  {
+   "start_ms": 1598000,
+   "end_ms": 1599333,
+   "text": "拜师礼拿不出来",
+   "samples": 4,
+   "confidence": 0.9992200136184692
+  },
+  {
+   "start_ms": 1599667,
+   "end_ms": 1601666,
+   "text": "练武的日常开销也不够",
+   "samples": 6,
+   "confidence": 0.9996490001678465
+  },
+  {
+   "start_ms": 1602333,
+   "end_ms": 1603666,
+   "text": "回山后加快开荒",
+   "samples": 4,
+   "confidence": 0.9999264563832965
+  },
+  {
+   "start_ms": 1604000,
+   "end_ms": 1605000,
+   "text": "多种粮食",
+   "samples": 3,
+   "confidence": 0.9999755024909973
+  },
+  {
+   "start_ms": 1605000,
+   "end_ms": 1606666,
+   "text": "再向李白仙表示诚意",
+   "samples": 5,
+   "confidence": 0.9998776316642761
+  },
+  {
+   "start_ms": 1611000,
+   "end_ms": 1612666,
+   "text": "我大概没有吃肉的命",
+   "samples": 5,
+   "confidence": 0.9998211794429356
+  },
+  {
+   "start_ms": 1614667,
+   "end_ms": 1616333,
+   "text": "好不容易舍钱买了一块",
+   "samples": 5,
+   "confidence": 0.9994637727737427
+  },
+  {
+   "start_ms": 1616667,
+   "end_ms": 1618000,
+   "text": "又送给李半仙了",
+   "samples": 4,
+   "confidence": 0.9996159502438137
+  },
+  {
+   "start_ms": 1619000,
+   "end_ms": 1620333,
+   "text": "好在有了铁锅",
+   "samples": 4,
+   "confidence": 0.9998953938484192
+  },
+  {
+   "start_ms": 1620667,
+   "end_ms": 1622333,
+   "text": "总算不用再吃炒稻谷",
+   "samples": 5,
+   "confidence": 0.9998183051745096
+  },
+  {
+   "start_ms": 1625000,
+   "end_ms": 1627666,
+   "text": "这些谷子在葫芦里存了3天多",
+   "samples": 8,
+   "confidence": 0.999437612409775
+  },
+  {
+   "start_ms": 1628000,
+   "end_ms": 1630000,
+   "text": "不知道会不会像水一样发生变化",
+   "samples": 6,
+   "confidence": 0.9989560629640307
+  },
+  {
+   "start_ms": 1635000,
+   "end_ms": 1636000,
+   "text": "又香又软",
+   "samples": 3,
+   "confidence": 0.9992498507102331
+  },
+  {
+   "start_ms": 1636000,
+   "end_ms": 1637333,
+   "text": "比炒谷子好吃多了",
+   "samples": 4,
+   "confidence": 0.9997819662094116
+  },
+  {
+   "start_ms": 1638667,
+   "end_ms": 1639333,
+   "text": "哎",
+   "samples": 2,
+   "confidence": 0.9999591112136841
+  },
+  {
+   "start_ms": 1646000,
+   "end_ms": 1647000,
+   "text": "这么大的力气",
+   "samples": 3,
+   "confidence": 0.9999592767821418
+  },
+  {
+   "start_ms": 1647333,
+   "end_ms": 1649000,
+   "text": "不拿去开荒就可惜了",
+   "samples": 5,
+   "confidence": 0.9998995741208395
+  },
+  {
+   "start_ms": 1653667,
+   "end_ms": 1654666,
+   "text": "呀",
+   "samples": 3,
+   "confidence": 0.9993025064468384
+  },
+  {
+   "start_ms": 1660333,
+   "end_ms": 1663000,
+   "text": "300多斤真被我推动了",
+   "samples": 8,
+   "confidence": 0.9999009370803833
+  },
+  {
+   "start_ms": 1685000,
+   "end_ms": 1686333,
+   "text": "每亩一次约4石",
+   "samples": 4,
+   "confidence": 0.9996847340038845
+  },
+  {
+   "start_ms": 1686667,
+   "end_ms": 1688333,
+   "text": "3亩便是12担",
+   "samples": 5,
+   "confidence": 0.9931096008845739
+  },
+  {
+   "start_ms": 1689000,
+   "end_ms": 1692000,
+   "text": "一月收两次共24担",
+   "samples": 9,
+   "confidence": 0.9997627085741656
+  },
+  {
+   "start_ms": 1693000,
+   "end_ms": 1694333,
+   "text": "粮价最低一升10文",
+   "samples": 4,
+   "confidence": 0.9838016430536906
+  },
+  {
+   "start_ms": 1694667,
+   "end_ms": 1695666,
+   "text": "一石一千文",
+   "samples": 3,
+   "confidence": 0.9996389746665955
+  },
+  {
+   "start_ms": 1696000,
+   "end_ms": 1697333,
+   "text": "贵时能到3000文",
+   "samples": 4,
+   "confidence": 0.9994583845138549
+  },
+  {
+   "start_ms": 1698333,
+   "end_ms": 1700000,
+   "text": "1000文是一贯",
+   "samples": 5,
+   "confidence": 0.9984014047516716
+  },
+  {
+   "start_ms": 1700667,
+   "end_ms": 1701666,
+   "text": "也是一两银",
+   "samples": 3,
+   "confidence": 0.9997543096542358
+  },
+  {
+   "start_ms": 1702667,
+   "end_ms": 1704000,
+   "text": "只按最低价",
+   "samples": 4,
+   "confidence": 0.9999674320220947
+  },
+  {
+   "start_ms": 1704333,
+   "end_ms": 1706000,
+   "text": "每月也能赚24两",
+   "samples": 5,
+   "confidence": 0.9961060211062431
+  },
+  {
+   "start_ms": 1706667,
+   "end_ms": 1708000,
+   "text": "拜师足够了",
+   "samples": 4,
+   "confidence": 0.964660269021988
+  },
+  {
+   "start_ms": 1718000,
+   "end_ms": 1719000,
+   "text": "等攒够钱",
+   "samples": 3,
+   "confidence": 0.9968117028474808
+  },
+  {
+   "start_ms": 1719000,
+   "end_ms": 1721000,
+   "text": "就去找黄有才买下蛇口山",
+   "samples": 6,
+   "confidence": 0.999713350426067
+  },
+  {
+   "start_ms": 1722000,
+   "end_ms": 1723000,
+   "text": "成了我的地",
+   "samples": 3,
+   "confidence": 0.9998659571011861
+  },
+  {
+   "start_ms": 1724000,
+   "end_ms": 1725666,
+   "text": "便能名正言顺为山",
+   "samples": 5,
+   "confidence": 0.9996678605675697
+  },
+  {
+   "start_ms": 1726000,
+   "end_ms": 1727666,
+   "text": "守住葫芦水的秘密",
+   "samples": 5,
+   "confidence": 0.9997686147689819
+  },
+  {
+   "start_ms": 1728667,
+   "end_ms": 1729333,
+   "text": "秋收将近",
+   "samples": 2,
+   "confidence": 0.9996459484100342
+  },
+  {
+   "start_ms": 1729667,
+   "end_ms": 1731333,
+   "text": "今日一石一千六百文",
+   "samples": 5,
+   "confidence": 0.9998950560887655
+  },
+  {
+   "start_ms": 1731333,
+   "end_ms": 1732666,
+   "text": "也就是一升16文",
+   "samples": 4,
+   "confidence": 0.9757169410586357
+  },
+  {
+   "start_ms": 1742000,
+   "end_ms": 1743666,
+   "text": "一贯换一两银",
+   "samples": 5,
+   "confidence": 0.9998877743879954
+  },
+  {
+   "start_ms": 1744333,
+   "end_ms": 1747000,
+   "text": "不过每换一笔还要收火耗",
+   "samples": 8,
+   "confidence": 0.9999608180739663
+  },
+  {
+   "start_ms": 1748333,
+   "end_ms": 1750000,
+   "text": "换一次钱便赚500文",
+   "samples": 5,
+   "confidence": 0.9999010145664216
+  },
+  {
+   "start_ms": 1750333,
+   "end_ms": 1752666,
+   "text": "这生意竟比种种地还赚钱",
+   "samples": 7,
+   "confidence": 0.9962504668669266
+  },
+  {
+   "start_ms": 1760000,
+   "end_ms": 1762000,
+   "text": "拜师一下就花掉十几贯",
+   "samples": 6,
+   "confidence": 0.9997333109378813
+  },
+  {
+   "start_ms": 1762333,
+   "end_ms": 1763000,
+   "text": "以后逢年过节还要送礼孝敬",
+   "samples": 2,
+   "confidence": 0.9998805473248163
+  },
+  {
+   "start_ms": 1766000,
+   "end_ms": 1767333,
+   "text": "师傅为了收我",
+   "samples": 4,
+   "confidence": 0.9997390707333882
+  },
+  {
+   "start_ms": 1767333,
+   "end_ms": 1769000,
+   "text": "连祖宗规矩都破了",
+   "samples": 5,
+   "confidence": 0.9998567625880241
+  },
+  {
+   "start_ms": 1769000,
+   "end_ms": 1770333,
+   "text": "这份恩情不能辜负",
+   "samples": 4,
+   "confidence": 0.9988350346684456
+  },
+  {
+   "start_ms": 1770667,
+   "end_ms": 1771666,
+   "text": "从今天开始",
+   "samples": 3,
+   "confidence": 0.9998799244562785
+  },
+  {
+   "start_ms": 1772000,
+   "end_ms": 1774000,
+   "text": "为师便传你绝世武学",
+   "samples": 6,
+   "confidence": 0.9999487267600166
+  },
+  {
+   "start_ms": 1774000,
+   "end_ms": 1775666,
+   "text": "但为师不喜虚名",
+   "samples": 5,
+   "confidence": 0.9944220781326294
+  },
+  {
+   "start_ms": 1775667,
+   "end_ms": 1778000,
+   "text": "你不得向外泄露跟我学武之事",
+   "samples": 7,
+   "confidence": 0.998959399186648
+  },
+  {
+   "start_ms": 1778000,
+   "end_ms": 1780666,
+   "text": "这是我老李家祖传绝世武学",
+   "samples": 8,
+   "confidence": 0.9999308933814367
+  },
+  {
+   "start_ms": 1780667,
+   "end_ms": 1782666,
+   "text": "便用它做你的识字教材",
+   "samples": 6,
+   "confidence": 0.9999756455421448
+  },
+  {
+   "start_ms": 1782667,
+   "end_ms": 1784666,
+   "text": "今日先教50个字",
+   "samples": 6,
+   "confidence": 0.9999378174543381
+  },
+  {
+   "start_ms": 1784667,
+   "end_ms": 1787333,
+   "text": "彻底掌握后再来学50个",
+   "samples": 8,
+   "confidence": 0.9997603405605663
+  },
+  {
+   "start_ms": 1788000,
+   "end_ms": 1789333,
+   "text": "夫人之一身",
+   "samples": 4,
+   "confidence": 0.9998924851417541
+  },
+  {
+   "start_ms": 1789333,
+   "end_ms": 1790666,
+   "text": "内而五脏六腑",
+   "samples": 4,
+   "confidence": 0.9943063259124756
+  },
+  {
+   "start_ms": 1790667,
+   "end_ms": 1792333,
+   "text": "外而四肢百骸",
+   "samples": 5,
+   "confidence": 0.9624368846416473
+  },
+  {
+   "start_ms": 1792667,
+   "end_ms": 1794333,
+   "text": "内而精气与神",
+   "samples": 5,
+   "confidence": 0.9998412628968557
+  },
+  {
+   "start_ms": 1794333,
+   "end_ms": 1796333,
+   "text": "外而筋骨与肉",
+   "samples": 6,
+   "confidence": 0.9999297774500316
+  }
+ ],
+ "elapsed_ms": 369140
+}

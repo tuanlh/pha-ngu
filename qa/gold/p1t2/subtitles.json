@@ -1,0 +1,6166 @@
+{
+ "kind": "ocr",
+ "cues": [
+  {
+   "start_ms": 0,
+   "end_ms": 1333,
+   "text": "啊我的眼睛",
+   "samples": 4,
+   "confidence": 0.9996268510818481
+  },
+  {
+   "start_ms": 1333,
+   "end_ms": 3000,
+   "text": "放手",
+   "samples": 5,
+   "confidence": 0.9999806880950928
+  },
+  {
+   "start_ms": 3667,
+   "end_ms": 4666,
+   "text": "这是什么招数",
+   "samples": 3,
+   "confidence": 0.9999482764138116
+  },
+  {
+   "start_ms": 4667,
+   "end_ms": 6333,
+   "text": "怎么先把自己的手砍了",
+   "samples": 5,
+   "confidence": 0.9989920604228975
+  },
+  {
+   "start_ms": 7000,
+   "end_ms": 7666,
+   "text": "两个筑基",
+   "samples": 2,
+   "confidence": 0.9999705255031586
+  },
+  {
+   "start_ms": 8000,
+   "end_ms": 9333,
+   "text": "总算全熬死了",
+   "samples": 4,
+   "confidence": 0.9999884764353434
+  },
+  {
+   "start_ms": 9667,
+   "end_ms": 10666,
+   "text": "再多来一个",
+   "samples": 3,
+   "confidence": 0.9814181367556255
+  },
+  {
+   "start_ms": 10667,
+   "end_ms": 12000,
+   "text": "我和大鹅都撑不住",
+   "samples": 4,
+   "confidence": 0.9982407428324223
+  },
+  {
+   "start_ms": 12333,
+   "end_ms": 14333,
+   "text": "司马公子疯了都躲开",
+   "samples": 6,
+   "confidence": 0.9998655054304336
+  },
+  {
+   "start_ms": 14333,
+   "end_ms": 15333,
+   "text": "拦住他",
+   "samples": 3,
+   "confidence": 0.9997943838437399
+  },
+  {
+   "start_ms": 15333,
+   "end_ms": 17000,
+   "text": "十四哥别杀我",
+   "samples": 5,
+   "confidence": 0.9983149568239847
+  },
+  {
+   "start_ms": 17333,
+   "end_ms": 18333,
+   "text": "司马东为了活命",
+   "samples": 3,
+   "confidence": 0.9994563630649022
+  },
+  {
+   "start_ms": 18333,
+   "end_ms": 19000,
+   "text": "害死亲兄",
+   "samples": 2,
+   "confidence": 0.9994397759437561
+  },
+  {
+   "start_ms": 19000,
+   "end_ms": 20333,
+   "text": "又害了全族",
+   "samples": 4,
+   "confidence": 0.9999708652496337
+  },
+  {
+   "start_ms": 20333,
+   "end_ms": 22000,
+   "text": "最后会投靠县令",
+   "samples": 5,
+   "confidence": 0.9997897829328265
+  },
+  {
+   "start_ms": 22000,
+   "end_ms": 23666,
+   "text": "来人快来护驾",
+   "samples": 5,
+   "confidence": 0.9996792078018188
+  },
+  {
+   "start_ms": 24000,
+   "end_ms": 25000,
+   "text": "真到危险关头",
+   "samples": 3,
+   "confidence": 0.9997479021549225
+  },
+  {
+   "start_ms": 25333,
+   "end_ms": 27000,
+   "text": "县令照样拿他当挡箭牌",
+   "samples": 5,
+   "confidence": 0.9996429562568665
+  },
+  {
+   "start_ms": 30667,
+   "end_ms": 31666,
+   "text": "有完没完",
+   "samples": 3,
+   "confidence": 0.9982480555772781
+  },
+  {
+   "start_ms": 32000,
+   "end_ms": 33666,
+   "text": "今天是捅了筑基老窝吗",
+   "samples": 5,
+   "confidence": 0.9983442986011506
+  },
+  {
+   "start_ms": 34333,
+   "end_ms": 35666,
+   "text": "姬仓已经无力再战",
+   "samples": 4,
+   "confidence": 0.9995663911104202
+  },
+  {
+   "start_ms": 36000,
+   "end_ms": 38000,
+   "text": "我和司马义也到了极限",
+   "samples": 6,
+   "confidence": 0.9999278724193573
+  },
+  {
+   "start_ms": 38667,
+   "end_ms": 40333,
+   "text": "20多个筑基一起出手",
+   "samples": 5,
+   "confidence": 0.9999908542633056
+  },
+  {
+   "start_ms": 41000,
+   "end_ms": 42666,
+   "text": "蛇口山没有一个人能活",
+   "samples": 5,
+   "confidence": 0.999702342748642
+  },
+  {
+   "start_ms": 43000,
+   "end_ms": 45000,
+   "text": "大鹅还能冲吗",
+   "samples": 6,
+   "confidence": 0.9989488422870636
+  },
+  {
+   "start_ms": 48000,
+   "end_ms": 49333,
+   "text": "他们在逃命",
+   "samples": 4,
+   "confidence": 0.9998586893081666
+  },
+  {
+   "start_ms": 53667,
+   "end_ms": 55666,
+   "text": "还敢负隅顽抗杀",
+   "samples": 6,
+   "confidence": 0.9830959268978664
+  },
+  {
+   "start_ms": 58000,
+   "end_ms": 59666,
+   "text": "九个人追着二十多个筑基杀",
+   "samples": 5,
+   "confidence": 0.9998972117900848
+  },
+  {
+   "start_ms": 60667,
+   "end_ms": 62000,
+   "text": "朝廷真正的精锐",
+   "samples": 4,
+   "confidence": 0.9997995240347726
+  },
+  {
+   "start_ms": 62333,
+   "end_ms": 64000,
+   "text": "果然不是普通修士能比",
+   "samples": 5,
+   "confidence": 0.9999659955501556
+  },
+  {
+   "start_ms": 64667,
+   "end_ms": 66666,
+   "text": "9个人追着20多个筑基杀",
+   "samples": 6,
+   "confidence": 0.9999804695447286
+  },
+  {
+   "start_ms": 67667,
+   "end_ms": 69666,
+   "text": "这才是朝廷军真正的精锐",
+   "samples": 6,
+   "confidence": 0.9999492818659003
+  },
+  {
+   "start_ms": 70333,
+   "end_ms": 72666,
+   "text": "我们愿降别杀了",
+   "samples": 7,
+   "confidence": 0.9972553168024335
+  },
+  {
+   "start_ms": 72667,
+   "end_ms": 74333,
+   "text": "死的割下首级腌好",
+   "samples": 5,
+   "confidence": 0.999320313334465
+  },
+  {
+   "start_ms": 74333,
+   "end_ms": 75666,
+   "text": "活口押回去请功",
+   "samples": 4,
+   "confidence": 0.9988621388162885
+  },
+  {
+   "start_ms": 76000,
+   "end_ms": 77000,
+   "text": "叛军头目已经控制",
+   "samples": 3,
+   "confidence": 0.9990120455622673
+  },
+  {
+   "start_ms": 77000,
+   "end_ms": 78000,
+   "text": "请队长示下",
+   "samples": 3,
+   "confidence": 0.9999434947967529
+  },
+  {
+   "start_ms": 78000,
+   "end_ms": 79000,
+   "text": "是",
+   "samples": 3,
+   "confidence": 0.9999909400939941
+  },
+  {
+   "start_ms": 81667,
+   "end_ms": 83000,
+   "text": "这一群是什么人",
+   "samples": 4,
+   "confidence": 0.9999757323946271
+  },
+  {
+   "start_ms": 83000,
+   "end_ms": 84666,
+   "text": "来时便见他们在交战",
+   "samples": 5,
+   "confidence": 0.999869810210334
+  },
+  {
+   "start_ms": 84667,
+   "end_ms": 85333,
+   "text": "身份不明",
+   "samples": 2,
+   "confidence": 0.999866247177124
+  },
+  {
+   "start_ms": 85667,
+   "end_ms": 87333,
+   "text": "全部抓起来审问",
+   "samples": 5,
+   "confidence": 0.9996588826179504
+  },
+  {
+   "start_ms": 91000,
+   "end_ms": 92666,
+   "text": "我是朝廷命官",
+   "samples": 5,
+   "confidence": 0.999915619691213
+  },
+  {
+   "start_ms": 92667,
+   "end_ms": 94666,
+   "text": "后面这个邪修要杀我",
+   "samples": 6,
+   "confidence": 0.9997435278362699
+  },
+  {
+   "start_ms": 96333,
+   "end_ms": 97666,
+   "text": "各位军爷救我",
+   "samples": 4,
+   "confidence": 0.9999144772688547
+  },
+  {
+   "start_ms": 97667,
+   "end_ms": 99333,
+   "text": "我是安昌县令",
+   "samples": 5,
+   "confidence": 0.999480793873469
+  },
+  {
+   "start_ms": 103000,
+   "end_ms": 106000,
+   "text": "邢队长我是青州府夏家的人",
+   "samples": 9,
+   "confidence": 0.9997559487819672
+  },
+  {
+   "start_ms": 106000,
+   "end_ms": 107333,
+   "text": "现任安昌县令",
+   "samples": 4,
+   "confidence": 0.9968576927979788
+  },
+  {
+   "start_ms": 109333,
+   "end_ms": 110666,
+   "text": "夏家的人",
+   "samples": 4,
+   "confidence": 0.9999937117099762
+  },
+  {
+   "start_ms": 115667,
+   "end_ms": 118000,
+   "text": "剩下这些又是什么人",
+   "samples": 7,
+   "confidence": 0.999950236744351
+  },
+  {
+   "start_ms": 118000,
+   "end_ms": 119000,
+   "text": "除了县衙兵卒",
+   "samples": 3,
+   "confidence": 0.9954019784927368
+  },
+  {
+   "start_ms": 119000,
+   "end_ms": 120333,
+   "text": "还有蛇口山的队伍",
+   "samples": 4,
+   "confidence": 0.999961219727993
+  },
+  {
+   "start_ms": 120333,
+   "end_ms": 122000,
+   "text": "也有那名坐在石上的青年",
+   "samples": 5,
+   "confidence": 0.9999352910301902
+  },
+  {
+   "start_ms": 122667,
+   "end_ms": 124666,
+   "text": "这群人私聚三千兵马",
+   "samples": 6,
+   "confidence": 0.9950181356182805
+  },
+  {
+   "start_ms": 125000,
+   "end_ms": 126666,
+   "text": "还养了大批灵兽",
+   "samples": 5,
+   "confidence": 0.9999624882425581
+  },
+  {
+   "start_ms": 126667,
+   "end_ms": 130000,
+   "text": "方才更当众施展邪法杀害朝廷命官",
+   "samples": 10,
+   "confidence": 0.9996834635734558
+  },
+  {
+   "start_ms": 130333,
+   "end_ms": 132000,
+   "text": "他们全是乱臣贼子",
+   "samples": 5,
+   "confidence": 0.9998272806406021
+  },
+  {
+   "start_ms": 132000,
+   "end_ms": 133000,
+   "text": "都是叛军",
+   "samples": 3,
+   "confidence": 0.9997056672970454
+  },
+  {
+   "start_ms": 133333,
+   "end_ms": 135000,
+   "text": "明明是你们把叛军引来",
+   "samples": 5,
+   "confidence": 0.9998495042324066
+  },
+  {
+   "start_ms": 135667,
+   "end_ms": 137000,
+   "text": "我们替你挡下敌人",
+   "samples": 4,
+   "confidence": 0.9997431635856628
+  },
+  {
+   "start_ms": 137333,
+   "end_ms": 138666,
+   "text": "现在反倒成了叛军",
+   "samples": 4,
+   "confidence": 0.9998321831226349
+  },
+  {
+   "start_ms": 139333,
+   "end_ms": 140666,
+   "text": "任你实力高强",
+   "samples": 4,
+   "confidence": 0.9969999194145203
+  },
+  {
+   "start_ms": 140667,
+   "end_ms": 143666,
+   "text": "在朝廷大军面前也是土鸡瓦狗",
+   "samples": 9,
+   "confidence": 0.9999255262888396
+  },
+  {
+   "start_ms": 144333,
+   "end_ms": 148000,
+   "text": "正好趁这个机会把你们全杀干净",
+   "samples": 11,
+   "confidence": 0.9999303732599532
+  },
+  {
+   "start_ms": 148333,
+   "end_ms": 150666,
+   "text": "将军我们都是守法良民",
+   "samples": 7,
+   "confidence": 0.9994445204734802
+  },
+  {
+   "start_ms": 151333,
+   "end_ms": 152666,
+   "text": "县太爷在公报私仇",
+   "samples": 4,
+   "confidence": 0.9999575093388557
+  },
+  {
+   "start_ms": 153000,
+   "end_ms": 154333,
+   "text": "故意诬陷我们",
+   "samples": 4,
+   "confidence": 0.9933878580729166
+  },
+  {
+   "start_ms": 154667,
+   "end_ms": 155333,
+   "text": "胡说",
+   "samples": 2,
+   "confidence": 0.9994039237499237
+  },
+  {
+   "start_ms": 155667,
+   "end_ms": 157000,
+   "text": "本官爱民如子",
+   "samples": 4,
+   "confidence": 0.9995272358258566
+  },
+  {
+   "start_ms": 157000,
+   "end_ms": 158000,
+   "text": "一心为公",
+   "samples": 3,
+   "confidence": 0.9990876019001007
+  },
+  {
+   "start_ms": 158000,
+   "end_ms": 159000,
+   "text": "只有公敌",
+   "samples": 3,
+   "confidence": 0.999932125210762
+  },
+  {
+   "start_ms": 159000,
+   "end_ms": 160000,
+   "text": "哪有私仇",
+   "samples": 3,
+   "confidence": 0.9999517500400543
+  },
+  {
+   "start_ms": 160333,
+   "end_ms": 163000,
+   "text": "你说本官平日官风如何",
+   "samples": 8,
+   "confidence": 0.9998083233833313
+  },
+  {
+   "start_ms": 164333,
+   "end_ms": 166333,
+   "text": "县太爷是安昌县的青天老爷",
+   "samples": 6,
+   "confidence": 0.9999661246935526
+  },
+  {
+   "start_ms": 166667,
+   "end_ms": 168000,
+   "text": "谁敢污蔑父母官",
+   "samples": 4,
+   "confidence": 0.9994715111596244
+  },
+  {
+   "start_ms": 168000,
+   "end_ms": 169333,
+   "text": "我第一个不答应",
+   "samples": 4,
+   "confidence": 0.9999062418937683
+  },
+  {
+   "start_ms": 170333,
+   "end_ms": 172000,
+   "text": "县城被贼军围困一年",
+   "samples": 5,
+   "confidence": 0.9998013575871786
+  },
+  {
+   "start_ms": 172333,
+   "end_ms": 174333,
+   "text": "县尊大人与百姓同甘共苦",
+   "samples": 6,
+   "confidence": 0.9998555779457092
+  },
+  {
+   "start_ms": 174667,
+   "end_ms": 176333,
+   "text": "为全县生计操碎了心",
+   "samples": 5,
+   "confidence": 0.9999258451991612
+  },
+  {
+   "start_ms": 176667,
+   "end_ms": 178000,
+   "text": "人都饿瘦了一圈",
+   "samples": 4,
+   "confidence": 0.9660137551171439
+  },
+  {
+   "start_ms": 178000,
+   "end_ms": 179000,
+   "text": "不必再说",
+   "samples": 3,
+   "confidence": 0.9998241662979126
+  },
+  {
+   "start_ms": 179333,
+   "end_ms": 180666,
+   "text": "本官做这些",
+   "samples": 4,
+   "confidence": 0.9999527931213379
+  },
+  {
+   "start_ms": 181000,
+   "end_ms": 182666,
+   "text": "从未想过让百姓知道",
+   "samples": 5,
+   "confidence": 0.9999537467956543
+  },
+  {
+   "start_ms": 183333,
+   "end_ms": 185000,
+   "text": "县尊大人苦啊",
+   "samples": 5,
+   "confidence": 0.9998179078102112
+  },
+  {
+   "start_ms": 185000,
+   "end_ms": 186666,
+   "text": "我们不能替大人分忧",
+   "samples": 5,
+   "confidence": 0.9997163878546822
+  },
+  {
+   "start_ms": 186667,
+   "end_ms": 187666,
+   "text": "时常夜不能寐",
+   "samples": 3,
+   "confidence": 0.9997758766015371
+  },
+  {
+   "start_ms": 188000,
+   "end_ms": 190000,
+   "text": "可司马家私吞赈灾粮",
+   "samples": 6,
+   "confidence": 0.9950555298063491
+  },
+  {
+   "start_ms": 190333,
+   "end_ms": 191333,
+   "text": "勾结叛军",
+   "samples": 3,
+   "confidence": 0.9944370687007904
+  },
+  {
+   "start_ms": 191333,
+   "end_ms": 192666,
+   "text": "还修炼邪法",
+   "samples": 4,
+   "confidence": 0.9998691797256469
+  },
+  {
+   "start_ms": 193000,
+   "end_ms": 196000,
+   "text": "这个司马义更是里应外合打伤衙役",
+   "samples": 9,
+   "confidence": 0.9975541353225706
+  },
+  {
+   "start_ms": 196333,
+   "end_ms": 198666,
+   "text": "邢队长事实俱在",
+   "samples": 7,
+   "confidence": 0.9998094865253994
+  },
+  {
+   "start_ms": 199000,
+   "end_ms": 201333,
+   "text": "绝不能让这种邪修逃脱法网",
+   "samples": 7,
+   "confidence": 0.9995226711034775
+  },
+  {
+   "start_ms": 201667,
+   "end_ms": 203666,
+   "text": "司马义只是看起来凶",
+   "samples": 6,
+   "confidence": 0.9999140103658041
+  },
+  {
+   "start_ms": 203667,
+   "end_ms": 205333,
+   "text": "他施粥免费看病",
+   "samples": 5,
+   "confidence": 0.9984900270189557
+  },
+  {
+   "start_ms": 205333,
+   "end_ms": 208333,
+   "text": "救过无数人才是真正的大善人",
+   "samples": 9,
+   "confidence": 0.999044234936054
+  },
+  {
+   "start_ms": 210000,
+   "end_ms": 211666,
+   "text": "你跟着司马义救过灾",
+   "samples": 5,
+   "confidence": 0.9996394647492302
+  },
+  {
+   "start_ms": 212000,
+   "end_ms": 214000,
+   "text": "把你亲眼见过的事告诉他们",
+   "samples": 6,
+   "confidence": 0.9999376138051351
+  },
+  {
+   "start_ms": 215667,
+   "end_ms": 218666,
+   "text": "司马公子给流民施粥治病",
+   "samples": 9,
+   "confidence": 0.9997512156313115
+  },
+  {
+   "start_ms": 219000,
+   "end_ms": 220333,
+   "text": "还把自己的粮食",
+   "samples": 4,
+   "confidence": 0.99995904309409
+  },
+  {
+   "start_ms": 220333,
+   "end_ms": 221333,
+   "text": "够了",
+   "samples": 3,
+   "confidence": 0.9411346713701884
+  },
+  {
+   "start_ms": 223333,
+   "end_ms": 224666,
+   "text": "县令一句话你便信",
+   "samples": 4,
+   "confidence": 0.9998392909765244
+  },
+  {
+   "start_ms": 224667,
+   "end_ms": 226333,
+   "text": "我们的人连话都不许说",
+   "samples": 5,
+   "confidence": 0.9997361898422241
+  },
+  {
+   "start_ms": 226333,
+   "end_ms": 227666,
+   "text": "县令是朝廷命官",
+   "samples": 4,
+   "confidence": 0.9995778799057007
+  },
+  {
+   "start_ms": 227667,
+   "end_ms": 229000,
+   "text": "又有夏家做保",
+   "samples": 4,
+   "confidence": 0.9999506970246633
+  },
+  {
+   "start_ms": 229333,
+   "end_ms": 230666,
+   "text": "我只负责拿人",
+   "samples": 4,
+   "confidence": 0.9999463160832723
+  },
+  {
+   "start_ms": 230667,
+   "end_ms": 233000,
+   "text": "是否冤枉押回去再审",
+   "samples": 7,
+   "confidence": 0.9986022313435873
+  },
+  {
+   "start_ms": 233000,
+   "end_ms": 234000,
+   "text": "证据确凿",
+   "samples": 3,
+   "confidence": 0.9980069398880005
+  },
+  {
+   "start_ms": 234000,
+   "end_ms": 235000,
+   "text": "还敢狡辩",
+   "samples": 3,
+   "confidence": 0.9986767172813416
+  },
+  {
+   "start_ms": 235333,
+   "end_ms": 236333,
+   "text": "刁民反贼",
+   "samples": 3,
+   "confidence": 0.9950514882802963
+  },
+  {
+   "start_ms": 236333,
+   "end_ms": 237333,
+   "text": "统统跪下",
+   "samples": 3,
+   "confidence": 0.9962346106767654
+  },
+  {
+   "start_ms": 237333,
+   "end_ms": 238333,
+   "text": "违者杀无赦",
+   "samples": 3,
+   "confidence": 0.9998549103736879
+  },
+  {
+   "start_ms": 238333,
+   "end_ms": 239000,
+   "text": "都别动",
+   "samples": 2,
+   "confidence": 0.9971325596173605
+  },
+  {
+   "start_ms": 239000,
+   "end_ms": 240000,
+   "text": "先保住性命",
+   "samples": 3,
+   "confidence": 0.9999457716941832
+  },
+  {
+   "start_ms": 240000,
+   "end_ms": 240666,
+   "text": "放下兵器",
+   "samples": 2,
+   "confidence": 0.9989851713180542
+  },
+  {
+   "start_ms": 240667,
+   "end_ms": 241333,
+   "text": "跪",
+   "samples": 2,
+   "confidence": 0.9998063445091248
+  },
+  {
+   "start_ms": 241667,
+   "end_ms": 242333,
+   "text": "二狗子",
+   "samples": 2,
+   "confidence": 0.9998477300008138
+  },
+  {
+   "start_ms": 243333,
+   "end_ms": 244333,
+   "text": "还不跪下认罪",
+   "samples": 3,
+   "confidence": 0.9999634424845377
+  },
+  {
+   "start_ms": 244333,
+   "end_ms": 245666,
+   "text": "再敢顽抗",
+   "samples": 4,
+   "confidence": 0.9985485523939133
+  },
+  {
+   "start_ms": 245667,
+   "end_ms": 247333,
+   "text": "便是与朝廷为敌",
+   "samples": 5,
+   "confidence": 0.9998989020075116
+  },
+  {
+   "start_ms": 247667,
+   "end_ms": 249000,
+   "text": "你把敌人引来",
+   "samples": 4,
+   "confidence": 0.9997328122456869
+  },
+  {
+   "start_ms": 249000,
+   "end_ms": 250000,
+   "text": "躲到我们身后",
+   "samples": 3,
+   "confidence": 0.9972725113232931
+  },
+  {
+   "start_ms": 250333,
+   "end_ms": 251666,
+   "text": "现在敌人死了",
+   "samples": 4,
+   "confidence": 0.9993164638678232
+  },
+  {
+   "start_ms": 251667,
+   "end_ms": 253000,
+   "text": "你倒先威风起来了",
+   "samples": 4,
+   "confidence": 0.9998657256364822
+  },
+  {
+   "start_ms": 253333,
+   "end_ms": 255333,
+   "text": "畜生不懂规矩也就罢了",
+   "samples": 6,
+   "confidence": 0.9998652388652166
+  },
+  {
+   "start_ms": 255667,
+   "end_ms": 256666,
+   "text": "你为何不跪",
+   "samples": 3,
+   "confidence": 0.9999515295028688
+  },
+  {
+   "start_ms": 257000,
+   "end_ms": 258000,
+   "text": "此人最为可疑",
+   "samples": 3,
+   "confidence": 0.9999798933664957
+  },
+  {
+   "start_ms": 258333,
+   "end_ms": 260333,
+   "text": "方才就是他杀了三名筑基修士",
+   "samples": 6,
+   "confidence": 0.9998962649932275
+  },
+  {
+   "start_ms": 261000,
+   "end_ms": 263666,
+   "text": "我生下来只跪过天跪过地",
+   "samples": 8,
+   "confidence": 0.9999031532894481
+  },
+  {
+   "start_ms": 264333,
+   "end_ms": 267333,
+   "text": "跪过当今龙兴圣皇帝你配吗",
+   "samples": 9,
+   "confidence": 0.9999638199806213
+  },
+  {
+   "start_ms": 267667,
+   "end_ms": 268333,
+   "text": "慢着",
+   "samples": 2,
+   "confidence": 0.9970574378967285
+  },
+  {
+   "start_ms": 271667,
+   "end_ms": 272333,
+   "text": "嗯",
+   "samples": 2,
+   "confidence": 0.9995193481445312
+  },
+  {
+   "start_ms": 272333,
+   "end_ms": 274333,
+   "text": "普通叛军哪有这种气度",
+   "samples": 6,
+   "confidence": 0.9999502956867218
+  },
+  {
+   "start_ms": 274333,
+   "end_ms": 276000,
+   "text": "富贵人家有官有粮",
+   "samples": 5,
+   "confidence": 0.9999129772186279
+  },
+  {
+   "start_ms": 276000,
+   "end_ms": 277666,
+   "text": "没必要跟泥腿子造反",
+   "samples": 5,
+   "confidence": 0.9998210271199545
+  },
+  {
+   "start_ms": 278000,
+   "end_ms": 279000,
+   "text": "你是什么人",
+   "samples": 3,
+   "confidence": 0.9999834299087524
+  },
+  {
+   "start_ms": 279333,
+   "end_ms": 280666,
+   "text": "你是人字部哪一支",
+   "samples": 4,
+   "confidence": 0.9998348131775856
+  },
+  {
+   "start_ms": 281333,
+   "end_ms": 283333,
+   "text": "镇国军人部丙字队",
+   "samples": 6,
+   "confidence": 0.9994126632809639
+  },
+  {
+   "start_ms": 283333,
+   "end_ms": 285000,
+   "text": "原来是陈胖子的队伍",
+   "samples": 5,
+   "confidence": 0.9997098512119716
+  },
+  {
+   "start_ms": 285333,
+   "end_ms": 286333,
+   "text": "他在哪里",
+   "samples": 3,
+   "confidence": 0.9999257773160934
+  },
+  {
+   "start_ms": 286333,
+   "end_ms": 287666,
+   "text": "让他来见我",
+   "samples": 4,
+   "confidence": 0.999863576889038
+  },
+  {
+   "start_ms": 288333,
+   "end_ms": 289333,
+   "text": "他见了这块玉佩",
+   "samples": 3,
+   "confidence": 0.9998818039894104
+  },
+  {
+   "start_ms": 289667,
+   "end_ms": 291000,
+   "text": "自然知道该怎么做",
+   "samples": 4,
+   "confidence": 0.9999555572867393
+  },
+  {
+   "start_ms": 291333,
+   "end_ms": 293666,
+   "text": "邢队长这玉佩会不会是反贼伪造的",
+   "samples": 7,
+   "confidence": 0.9990297436714173
+  },
+  {
+   "start_ms": 293667,
+   "end_ms": 294666,
+   "text": "闭嘴",
+   "samples": 3,
+   "confidence": 0.9987184703350067
+  },
+  {
+   "start_ms": 295667,
+   "end_ms": 297000,
+   "text": "我去去就来",
+   "samples": 4,
+   "confidence": 0.9997347712516784
+  },
+  {
+   "start_ms": 297000,
+   "end_ms": 298333,
+   "text": "你们不得轻举妄动",
+   "samples": 4,
+   "confidence": 0.9983195904642344
+  },
+  {
+   "start_ms": 298667,
+   "end_ms": 300000,
+   "text": "若他真是什么大人物",
+   "samples": 4,
+   "confidence": 0.9999616808361478
+  },
+  {
+   "start_ms": 300333,
+   "end_ms": 302000,
+   "text": "今日便是打蛇不死",
+   "samples": 5,
+   "confidence": 0.9999560192227364
+  },
+  {
+   "start_ms": 302000,
+   "end_ms": 303000,
+   "text": "反被蛇咬",
+   "samples": 3,
+   "confidence": 0.9986266791820526
+  },
+  {
+   "start_ms": 303333,
+   "end_ms": 305666,
+   "text": "姬哥你若是虚张声势",
+   "samples": 7,
+   "confidence": 0.9988487164179484
+  },
+  {
+   "start_ms": 305667,
+   "end_ms": 308000,
+   "text": "现在骑大鹅逃还来得及",
+   "samples": 7,
+   "confidence": 0.9999000787734985
+  },
+  {
+   "start_ms": 308667,
+   "end_ms": 309333,
+   "text": "无妨",
+   "samples": 2,
+   "confidence": 0.9996308088302612
+  },
+  {
+   "start_ms": 309333,
+   "end_ms": 310666,
+   "text": "安心等着",
+   "samples": 4,
+   "confidence": 0.9997151792049408
+  },
+  {
+   "start_ms": 316333,
+   "end_ms": 318333,
+   "text": "你那块玉佩我以前还玩过",
+   "samples": 6,
+   "confidence": 0.9998815601522272
+  },
+  {
+   "start_ms": 318667,
+   "end_ms": 319333,
+   "text": "平平无奇",
+   "samples": 2,
+   "confidence": 0.9998163133859634
+  },
+  {
+   "start_ms": 320000,
+   "end_ms": 322000,
+   "text": "还不如你身上的法袍值钱",
+   "samples": 6,
+   "confidence": 0.9999041828242216
+  },
+  {
+   "start_ms": 322000,
+   "end_ms": 324000,
+   "text": "所以你当时没拿辣椒跟我换",
+   "samples": 6,
+   "confidence": 0.999869222442309
+  },
+  {
+   "start_ms": 324333,
+   "end_ms": 325666,
+   "text": "现在后悔还来得及吗",
+   "samples": 4,
+   "confidence": 0.9996213912963867
+  },
+  {
+   "start_ms": 327667,
+   "end_ms": 328666,
+   "text": "等着便是",
+   "samples": 3,
+   "confidence": 0.9998236000537872
+  },
+  {
+   "start_ms": 329333,
+   "end_ms": 331333,
+   "text": "司马义能听到我说话吗",
+   "samples": 6,
+   "confidence": 0.9998478531837464
+  },
+  {
+   "start_ms": 331667,
+   "end_ms": 332333,
+   "text": "能",
+   "samples": 2,
+   "confidence": 0.9996308088302612
+  },
+  {
+   "start_ms": 333000,
+   "end_ms": 333666,
+   "text": "明白",
+   "samples": 2,
+   "confidence": 0.9999815821647644
+  },
+  {
+   "start_ms": 338000,
+   "end_ms": 339000,
+   "text": "明明能飞",
+   "samples": 3,
+   "confidence": 0.9997436851263046
+  },
+  {
+   "start_ms": 339000,
+   "end_ms": 340333,
+   "text": "为何隔这么远便落地",
+   "samples": 4,
+   "confidence": 0.9999598264694214
+  },
+  {
+   "start_ms": 340667,
+   "end_ms": 341333,
+   "text": "未经允许",
+   "samples": 2,
+   "confidence": 0.9994300156831741
+  },
+  {
+   "start_ms": 341667,
+   "end_ms": 344000,
+   "text": "军中无人敢御剑越过本王头顶",
+   "samples": 7,
+   "confidence": 0.9996955486444327
+  },
+  {
+   "start_ms": 344333,
+   "end_ms": 345666,
+   "text": "陈将军亲自来了",
+   "samples": 4,
+   "confidence": 0.9997510739735195
+  },
+  {
+   "start_ms": 347000,
+   "end_ms": 349666,
+   "text": "陈将军竟然真是他",
+   "samples": 8,
+   "confidence": 0.9952254593372345
+  },
+  {
+   "start_ms": 350333,
+   "end_ms": 351666,
+   "text": "十名铠甲士兵就能像",
+   "samples": 4,
+   "confidence": 0.9952078527874417
+  },
+  {
+   "start_ms": 351667,
+   "end_ms": 353666,
+   "text": "砍瓜切菜一样杀二十多个筑基",
+   "samples": 6,
+   "confidence": 0.9996085946376508
+  },
+  {
+   "start_ms": 354667,
+   "end_ms": 356333,
+   "text": "现在竟然来了一百多人",
+   "samples": 5,
+   "confidence": 0.9978127717971802
+  },
+  {
+   "start_ms": 359333,
+   "end_ms": 361000,
+   "text": "姬哥我是不是也该跪回去",
+   "samples": 5,
+   "confidence": 0.9994216994805768
+  },
+  {
+   "start_ms": 361000,
+   "end_ms": 362000,
+   "text": "站好便是",
+   "samples": 3,
+   "confidence": 0.999981552362442
+  },
+  {
+   "start_ms": 362333,
+   "end_ms": 364000,
+   "text": "我站在前面浑身不自在",
+   "samples": 5,
+   "confidence": 0.9997934699058533
+  },
+  {
+   "start_ms": 364000,
+   "end_ms": 365000,
+   "text": "还是你后面舒服",
+   "samples": 3,
+   "confidence": 0.9999745913914272
+  },
+  {
+   "start_ms": 367000,
+   "end_ms": 368000,
+   "text": "这种场面",
+   "samples": 3,
+   "confidence": 0.9999302923679352
+  },
+  {
+   "start_ms": 368000,
+   "end_ms": 369666,
+   "text": "大鹅都能淡定自如",
+   "samples": 5,
+   "confidence": 0.999631367623806
+  },
+  {
+   "start_ms": 370000,
+   "end_ms": 371333,
+   "text": "我活了二十年",
+   "samples": 4,
+   "confidence": 0.9996307690938314
+  },
+  {
+   "start_ms": 371667,
+   "end_ms": 372666,
+   "text": "终究不如大鹅",
+   "samples": 3,
+   "confidence": 0.9992905159791311
+  },
+  {
+   "start_ms": 373333,
+   "end_ms": 375000,
+   "text": "镇国卫队人字部丙队",
+   "samples": 5,
+   "confidence": 0.9961103929413688
+  },
+  {
+   "start_ms": 375000,
+   "end_ms": 376333,
+   "text": "拜见齐王殿下",
+   "samples": 4,
+   "confidence": 0.9995904068152109
+  },
+  {
+   "start_ms": 376333,
+   "end_ms": 377333,
+   "text": "起来说话",
+   "samples": 3,
+   "confidence": 0.9997253119945526
+  },
+  {
+   "start_ms": 377667,
+   "end_ms": 378333,
+   "text": "属下来迟",
+   "samples": 2,
+   "confidence": 0.9983011037111282
+  },
+  {
+   "start_ms": 378333,
+   "end_ms": 379666,
+   "text": "请殿下恕罪",
+   "samples": 4,
+   "confidence": 0.9979033410549164
+  },
+  {
+   "start_ms": 379667,
+   "end_ms": 382000,
+   "text": "无妨是本王不想暴露身份",
+   "samples": 7,
+   "confidence": 0.999869704246521
+  },
+  {
+   "start_ms": 383000,
+   "end_ms": 385000,
+   "text": "齐王姬仓是皇子",
+   "samples": 6,
+   "confidence": 0.9985608085989952
+  },
+  {
+   "start_ms": 385000,
+   "end_ms": 386666,
+   "text": "我怀里那一堆欠条",
+   "samples": 5,
+   "confidence": 0.9967325404286385
+  },
+  {
+   "start_ms": 386667,
+   "end_ms": 388000,
+   "text": "怎么突然有些烫手",
+   "samples": 4,
+   "confidence": 0.9999811202287674
+  },
+  {
+   "start_ms": 388333,
+   "end_ms": 391333,
+   "text": "我以前还总拿辣椒酒肉逼他写欠条",
+   "samples": 9,
+   "confidence": 0.9955522576967876
+  },
+  {
+   "start_ms": 392333,
+   "end_ms": 394333,
+   "text": "他不会现在跟我算账吧",
+   "samples": 6,
+   "confidence": 0.9999541938304901
+  },
+  {
+   "start_ms": 394667,
+   "end_ms": 396000,
+   "text": "青州叛乱平息了吗",
+   "samples": 4,
+   "confidence": 0.9998878091573715
+  },
+  {
+   "start_ms": 396667,
+   "end_ms": 397666,
+   "text": "叛乱已被肃清",
+   "samples": 3,
+   "confidence": 0.9996586938699087
+  },
+  {
+   "start_ms": 398000,
+   "end_ms": 399333,
+   "text": "只余少数贼首在逃",
+   "samples": 4,
+   "confidence": 0.9999534338712692
+  },
+  {
+   "start_ms": 399667,
+   "end_ms": 401333,
+   "text": "尽快把逃散的人处理干净",
+   "samples": 5,
+   "confidence": 0.9997107928449458
+  },
+  {
+   "start_ms": 401333,
+   "end_ms": 402666,
+   "text": "别再扰乱各县春耕",
+   "samples": 4,
+   "confidence": 0.9934597089886665
+  },
+  {
+   "start_ms": 402667,
+   "end_ms": 403333,
+   "text": "是",
+   "samples": 2,
+   "confidence": 0.9999696612358093
+  },
+  {
+   "start_ms": 403333,
+   "end_ms": 404666,
+   "text": "我这里没事了",
+   "samples": 4,
+   "confidence": 0.9996350904305776
+  },
+  {
+   "start_ms": 405000,
+   "end_ms": 406000,
+   "text": "别耽误正事",
+   "samples": 3,
+   "confidence": 0.980191969871521
+  },
+  {
+   "start_ms": 406000,
+   "end_ms": 407333,
+   "text": "该做什么便去做",
+   "samples": 4,
+   "confidence": 0.9998246346201215
+  },
+  {
+   "start_ms": 409667,
+   "end_ms": 410333,
+   "text": "属下遵命",
+   "samples": 2,
+   "confidence": 0.9976796358823776
+  },
+  {
+   "start_ms": 410333,
+   "end_ms": 411333,
+   "text": "齐王殿下饶命",
+   "samples": 3,
+   "confidence": 0.9995916883150736
+  },
+  {
+   "start_ms": 411333,
+   "end_ms": 412333,
+   "text": "全是误会",
+   "samples": 3,
+   "confidence": 0.9995186477899551
+  },
+  {
+   "start_ms": 412333,
+   "end_ms": 413666,
+   "text": "小人受奸人蒙蔽",
+   "samples": 4,
+   "confidence": 0.9934250371796745
+  },
+  {
+   "start_ms": 413667,
+   "end_ms": 414333,
+   "text": "误听谗言",
+   "samples": 2,
+   "confidence": 0.9977422058582306
+  },
+  {
+   "start_ms": 414667,
+   "end_ms": 416000,
+   "text": "小人有眼不识泰山",
+   "samples": 4,
+   "confidence": 0.9998240023851395
+  },
+  {
+   "start_ms": 416000,
+   "end_ms": 418000,
+   "text": "求殿下把小人当个屁放了吧",
+   "samples": 6,
+   "confidence": 0.9999381378293037
+  },
+  {
+   "start_ms": 418333,
+   "end_ms": 421000,
+   "text": "方才你不是说只有公敌",
+   "samples": 8,
+   "confidence": 0.999887828528881
+  },
+  {
+   "start_ms": 421000,
+   "end_ms": 422333,
+   "text": "没有私仇吗",
+   "samples": 4,
+   "confidence": 0.9997417956590653
+  },
+  {
+   "start_ms": 422333,
+   "end_ms": 423333,
+   "text": "小人一时糊涂",
+   "samples": 3,
+   "confidence": 0.999302496512731
+  },
+  {
+   "start_ms": 423333,
+   "end_ms": 424333,
+   "text": "小人该死",
+   "samples": 3,
+   "confidence": 0.9994244426488876
+  },
+  {
+   "start_ms": 425000,
+   "end_ms": 425666,
+   "text": "都是他说的",
+   "samples": 2,
+   "confidence": 0.9990835428237915
+  },
+  {
+   "start_ms": 426000,
+   "end_ms": 427333,
+   "text": "小人就是被他蒙蔽",
+   "samples": 4,
+   "confidence": 0.999960146844387
+  },
+  {
+   "start_ms": 427333,
+   "end_ms": 429666,
+   "text": "才把齐王殿下误认成反贼",
+   "samples": 7,
+   "confidence": 0.999497429891066
+  },
+  {
+   "start_ms": 430000,
+   "end_ms": 432333,
+   "text": "大人我我都是按您的意思",
+   "samples": 7,
+   "confidence": 0.9484703365494224
+  },
+  {
+   "start_ms": 432333,
+   "end_ms": 435000,
+   "text": "住口分明是你搬弄是非",
+   "samples": 8,
+   "confidence": 0.9998650848865509
+  },
+  {
+   "start_ms": 435333,
+   "end_ms": 437333,
+   "text": "都给我抓起来带走",
+   "samples": 6,
+   "confidence": 0.9995518922805786
+  },
+  {
+   "start_ms": 437333,
+   "end_ms": 438000,
+   "text": "是",
+   "samples": 2,
+   "confidence": 0.9999854564666748
+  },
+  {
+   "start_ms": 445333,
+   "end_ms": 447000,
+   "text": "书上总写镇国军如何厉害",
+   "samples": 5,
+   "confidence": 0.999860796061429
+  },
+  {
+   "start_ms": 447333,
+   "end_ms": 449000,
+   "text": "今日算是亲眼见到了",
+   "samples": 5,
+   "confidence": 0.9998187091615465
+  },
+  {
+   "start_ms": 449333,
+   "end_ms": 452333,
+   "text": "那位陈将军还留下两支小队护卫齐王",
+   "samples": 9,
+   "confidence": 0.9995160102844238
+  },
+  {
+   "start_ms": 453000,
+   "end_ms": 454333,
+   "text": "就驻扎在远处",
+   "samples": 4,
+   "confidence": 0.9997823635737101
+  },
+  {
+   "start_ms": 454333,
+   "end_ms": 455333,
+   "text": "不敢靠近打扰",
+   "samples": 3,
+   "confidence": 0.9996942381064097
+  },
+  {
+   "start_ms": 456333,
+   "end_ms": 457666,
+   "text": "他们不是来管我们的",
+   "samples": 4,
+   "confidence": 0.9998298088709513
+  },
+  {
+   "start_ms": 457667,
+   "end_ms": 458666,
+   "text": "先救自己人",
+   "samples": 3,
+   "confidence": 0.9960720658302306
+  },
+  {
+   "start_ms": 460000,
+   "end_ms": 461333,
+   "text": "三千多人",
+   "samples": 4,
+   "confidence": 0.9998505637049675
+  },
+  {
+   "start_ms": 461333,
+   "end_ms": 462333,
+   "text": "战死数百",
+   "samples": 3,
+   "confidence": 0.9998692522446314
+  },
+  {
+   "start_ms": 462333,
+   "end_ms": 463333,
+   "text": "伤了一千多",
+   "samples": 3,
+   "confidence": 0.9996110200881958
+  },
+  {
+   "start_ms": 464000,
+   "end_ms": 466666,
+   "text": "剩下的人身上也几乎都带伤",
+   "samples": 8,
+   "confidence": 0.9999230057001114
+  },
+  {
+   "start_ms": 468667,
+   "end_ms": 471333,
+   "text": "扫平整个安昌县都没折损几个",
+   "samples": 8,
+   "confidence": 0.999717538173382
+  },
+  {
+   "start_ms": 471333,
+   "end_ms": 473333,
+   "text": "这一战却伤亡近半",
+   "samples": 6,
+   "confidence": 0.9996463134884834
+  },
+  {
+   "start_ms": 474667,
+   "end_ms": 476333,
+   "text": "四十二只大鹅",
+   "samples": 5,
+   "confidence": 0.9979160030682882
+  },
+  {
+   "start_ms": 476333,
+   "end_ms": 477333,
+   "text": "只剩八只",
+   "samples": 3,
+   "confidence": 0.9993178397417068
+  },
+  {
+   "start_ms": 478000,
+   "end_ms": 479000,
+   "text": "先安置伤员",
+   "samples": 3,
+   "confidence": 0.9996218562126161
+  },
+  {
+   "start_ms": 479000,
+   "end_ms": 480333,
+   "text": "我带大鹅回山休息",
+   "samples": 4,
+   "confidence": 0.9927067458629608
+  },
+  {
+   "start_ms": 493000,
+   "end_ms": 495000,
+   "text": "主人你终于平安回来了",
+   "samples": 6,
+   "confidence": 0.9999106168746948
+  },
+  {
+   "start_ms": 495000,
+   "end_ms": 496666,
+   "text": "我在山上看的提心吊胆",
+   "samples": 5,
+   "confidence": 0.9996475338935852
+  },
+  {
+   "start_ms": 497667,
+   "end_ms": 499000,
+   "text": "这次居然没趁乱逃跑",
+   "samples": 4,
+   "confidence": 0.9999122752083672
+  },
+  {
+   "start_ms": 499333,
+   "end_ms": 500666,
+   "text": "你看我搓了条长绳",
+   "samples": 4,
+   "confidence": 0.9999502599239349
+  },
+  {
+   "start_ms": 500667,
+   "end_ms": 501666,
+   "text": "正好晾衣服",
+   "samples": 3,
+   "confidence": 0.999971866607666
+  },
+  {
+   "start_ms": 502000,
+   "end_ms": 503000,
+   "text": "主人待我这么好",
+   "samples": 3,
+   "confidence": 0.9999130822363353
+  },
+  {
+   "start_ms": 503000,
+   "end_ms": 504000,
+   "text": "我只担心你回不来",
+   "samples": 3,
+   "confidence": 0.9999435544013977
+  },
+  {
+   "start_ms": 504000,
+   "end_ms": 505000,
+   "text": "怎么会逃",
+   "samples": 3,
+   "confidence": 0.9999184012413025
+  },
+  {
+   "start_ms": 505000,
+   "end_ms": 506666,
+   "text": "不错就是粗了点",
+   "samples": 5,
+   "confidence": 0.9999436054910932
+  },
+  {
+   "start_ms": 506667,
+   "end_ms": 507666,
+   "text": "也长了点",
+   "samples": 3,
+   "confidence": 0.9998904019594193
+  },
+  {
+   "start_ms": 507667,
+   "end_ms": 509000,
+   "text": "山上晾衣绳已经够用",
+   "samples": 4,
+   "confidence": 0.9982758561770121
+  },
+  {
+   "start_ms": 509000,
+   "end_ms": 509666,
+   "text": "不必再搓",
+   "samples": 2,
+   "confidence": 0.9996909946203232
+  },
+  {
+   "start_ms": 510000,
+   "end_ms": 510666,
+   "text": "好的",
+   "samples": 2,
+   "confidence": 0.9999864399433136
+  },
+  {
+   "start_ms": 510667,
+   "end_ms": 513000,
+   "text": "火灵草是筑基丹五行主药之一",
+   "samples": 7,
+   "confidence": 0.999933646275447
+  },
+  {
+   "start_ms": 513333,
+   "end_ms": 514666,
+   "text": "现在姬仓在山下",
+   "samples": 4,
+   "confidence": 0.9983295840876443
+  },
+  {
+   "start_ms": 515000,
+   "end_ms": 516666,
+   "text": "镇国军无人敢飞跃蛇口山",
+   "samples": 5,
+   "confidence": 0.9997715137221597
+  },
+  {
+   "start_ms": 517000,
+   "end_ms": 518000,
+   "text": "他走以后",
+   "samples": 3,
+   "confidence": 0.9999794960021973
+  },
+  {
+   "start_ms": 518000,
+   "end_ms": 519666,
+   "text": "这株灵药便太显眼了",
+   "samples": 5,
+   "confidence": 0.9997107836935255
+  },
+  {
+   "start_ms": 520000,
+   "end_ms": 522333,
+   "text": "木火土金水五种主药集齐",
+   "samples": 7,
+   "confidence": 0.999939279122786
+  },
+  {
+   "start_ms": 522667,
+   "end_ms": 524000,
+   "text": "便能炼筑基丹",
+   "samples": 4,
+   "confidence": 0.9998664682110151
+  },
+  {
+   "start_ms": 525333,
+   "end_ms": 527333,
+   "text": "火灵草绝不能落入别人手里",
+   "samples": 6,
+   "confidence": 0.9995541870594025
+  },
+  {
+   "start_ms": 528000,
+   "end_ms": 529000,
+   "text": "地方虽小",
+   "samples": 3,
+   "confidence": 0.9996571689844131
+  },
+  {
+   "start_ms": 529667,
+   "end_ms": 531000,
+   "text": "先将就住着",
+   "samples": 4,
+   "confidence": 0.998943316936493
+  },
+  {
+   "start_ms": 532000,
+   "end_ms": 534666,
+   "text": "连土带石一起搬进葫芦才不会伤到根",
+   "samples": 8,
+   "confidence": 0.9996645785868168
+  },
+  {
+   "start_ms": 538333,
+   "end_ms": 539666,
+   "text": "剩下的药还没成熟",
+   "samples": 4,
+   "confidence": 0.9998199865221977
+  },
+  {
+   "start_ms": 539667,
+   "end_ms": 540666,
+   "text": "也没那么珍贵",
+   "samples": 3,
+   "confidence": 0.9995554188887278
+  },
+  {
+   "start_ms": 543000,
+   "end_ms": 543666,
+   "text": "哦",
+   "samples": 2,
+   "confidence": 0.9995921850204468
+  },
+  {
+   "start_ms": 543667,
+   "end_ms": 545000,
+   "text": "真有守不住山的一天",
+   "samples": 4,
+   "confidence": 0.9998314446873136
+  },
+  {
+   "start_ms": 545333,
+   "end_ms": 546666,
+   "text": "损失也能承受",
+   "samples": 4,
+   "confidence": 0.9998272582888603
+  },
+  {
+   "start_ms": 552333,
+   "end_ms": 553000,
+   "text": "伤员太多",
+   "samples": 2,
+   "confidence": 0.9998200833797455
+  },
+  {
+   "start_ms": 553000,
+   "end_ms": 554000,
+   "text": "实在顾不过来",
+   "samples": 3,
+   "confidence": 0.9999454120794932
+  },
+  {
+   "start_ms": 554000,
+   "end_ms": 556333,
+   "text": "我的腿先救救我的腿",
+   "samples": 7,
+   "confidence": 0.9999753766589693
+  },
+  {
+   "start_ms": 561000,
+   "end_ms": 562000,
+   "text": "让我来",
+   "samples": 3,
+   "confidence": 0.998909076054891
+  },
+  {
+   "start_ms": 562000,
+   "end_ms": 563000,
+   "text": "啊",
+   "samples": 3,
+   "confidence": 0.9998934666315714
+  },
+  {
+   "start_ms": 565333,
+   "end_ms": 566333,
+   "text": "你没事吧",
+   "samples": 3,
+   "confidence": 0.99788798391819
+  },
+  {
+   "start_ms": 567000,
+   "end_ms": 568000,
+   "text": "没事",
+   "samples": 3,
+   "confidence": 0.9812701940536499
+  },
+  {
+   "start_ms": 571333,
+   "end_ms": 573333,
+   "text": "烧水剪开伤口周围的衣物",
+   "samples": 6,
+   "confidence": 0.9999733513051813
+  },
+  {
+   "start_ms": 573667,
+   "end_ms": 575000,
+   "text": "先救失血最多的人",
+   "samples": 4,
+   "confidence": 0.9999811947345734
+  },
+  {
+   "start_ms": 575667,
+   "end_ms": 577000,
+   "text": "他的神智恢复了",
+   "samples": 4,
+   "confidence": 0.9999574933733258
+  },
+  {
+   "start_ms": 577333,
+   "end_ms": 579666,
+   "text": "这里交给他比交给我稳妥",
+   "samples": 7,
+   "confidence": 0.9997519092126327
+  },
+  {
+   "start_ms": 580667,
+   "end_ms": 581333,
+   "text": "五名筑基",
+   "samples": 2,
+   "confidence": 0.9999915063381195
+  },
+  {
+   "start_ms": 581667,
+   "end_ms": 583000,
+   "text": "三个是姬仓杀的",
+   "samples": 4,
+   "confidence": 0.9992622967277254
+  },
+  {
+   "start_ms": 583000,
+   "end_ms": 584666,
+   "text": "一个死在我剑下",
+   "samples": 5,
+   "confidence": 0.9998812930924552
+  },
+  {
+   "start_ms": 584667,
+   "end_ms": 586333,
+   "text": "一个被司马义吸干",
+   "samples": 5,
+   "confidence": 0.9994900032877923
+  },
+  {
+   "start_ms": 587000,
+   "end_ms": 588333,
+   "text": "除了飞剑和血魄丹",
+   "samples": 4,
+   "confidence": 0.9999419450759888
+  },
+  {
+   "start_ms": 589000,
+   "end_ms": 590333,
+   "text": "也没搜出多少好东西",
+   "samples": 4,
+   "confidence": 0.9987430638737149
+  },
+  {
+   "start_ms": 591333,
+   "end_ms": 592333,
+   "text": "姬哥",
+   "samples": 3,
+   "confidence": 0.9891117910544077
+  },
+  {
+   "start_ms": 593333,
+   "end_ms": 594000,
+   "text": "齐王殿下",
+   "samples": 2,
+   "confidence": 0.999876543879509
+  },
+  {
+   "start_ms": 594667,
+   "end_ms": 596666,
+   "text": "装什么以前怎么称呼",
+   "samples": 6,
+   "confidence": 0.9995402230156792
+  },
+  {
+   "start_ms": 596667,
+   "end_ms": 598000,
+   "text": "现在还怎么称呼",
+   "samples": 4,
+   "confidence": 0.9999067102159772
+  },
+  {
+   "start_ms": 598000,
+   "end_ms": 598666,
+   "text": "草民不敢",
+   "samples": 2,
+   "confidence": 0.9998995810747147
+  },
+  {
+   "start_ms": 599333,
+   "end_ms": 600000,
+   "text": "以前有眼无珠",
+   "samples": 2,
+   "confidence": 0.9997362395127615
+  },
+  {
+   "start_ms": 600000,
+   "end_ms": 601333,
+   "text": "不知天高地厚",
+   "samples": 4,
+   "confidence": 0.9999784429868063
+  },
+  {
+   "start_ms": 601333,
+   "end_ms": 602333,
+   "text": "还请齐王恕罪",
+   "samples": 3,
+   "confidence": 0.9991888105869293
+  },
+  {
+   "start_ms": 602667,
+   "end_ms": 603666,
+   "text": "你是不敢",
+   "samples": 3,
+   "confidence": 0.9999823272228241
+  },
+  {
+   "start_ms": 604000,
+   "end_ms": 605333,
+   "text": "还是不愿意",
+   "samples": 4,
+   "confidence": 0.9999452859163285
+  },
+  {
+   "start_ms": 606000,
+   "end_ms": 607333,
+   "text": "草民身份卑贱",
+   "samples": 4,
+   "confidence": 0.9997950866818428
+  },
+  {
+   "start_ms": 607667,
+   "end_ms": 609333,
+   "text": "不敢与齐王称兄道弟",
+   "samples": 5,
+   "confidence": 0.999659134282006
+  },
+  {
+   "start_ms": 609333,
+   "end_ms": 610666,
+   "text": "以前把他当肥羊",
+   "samples": 4,
+   "confidence": 0.9999471817697797
+  },
+  {
+   "start_ms": 611000,
+   "end_ms": 612666,
+   "text": "送坛酒都要逼他写欠条",
+   "samples": 5,
+   "confidence": 0.9936613619327546
+  },
+  {
+   "start_ms": 612667,
+   "end_ms": 614000,
+   "text": "早知道是皇子",
+   "samples": 4,
+   "confidence": 0.9999592900276184
+  },
+  {
+   "start_ms": 614000,
+   "end_ms": 615333,
+   "text": "就该每天好吃好喝供着",
+   "samples": 4,
+   "confidence": 0.999785715341568
+  },
+  {
+   "start_ms": 615333,
+   "end_ms": 616666,
+   "text": "早晚磕头烧香",
+   "samples": 4,
+   "confidence": 0.999208981792132
+  },
+  {
+   "start_ms": 617667,
+   "end_ms": 619000,
+   "text": "大周开国以来",
+   "samples": 4,
+   "confidence": 0.9986104518175125
+  },
+  {
+   "start_ms": 619667,
+   "end_ms": 622333,
+   "text": "你是第二个敢让皇族写欠条的人",
+   "samples": 8,
+   "confidence": 0.9697937411921365
+  },
+  {
+   "start_ms": 623000,
+   "end_ms": 624333,
+   "text": "你的勇气哪去了",
+   "samples": 4,
+   "confidence": 0.9999422686440604
+  },
+  {
+   "start_ms": 626333,
+   "end_ms": 627666,
+   "text": "那第一个是谁",
+   "samples": 4,
+   "confidence": 0.9998509387175242
+  },
+  {
+   "start_ms": 628000,
+   "end_ms": 628666,
+   "text": "许峰",
+   "samples": 2,
+   "confidence": 0.9982507526874542
+  },
+  {
+   "start_ms": 629000,
+   "end_ms": 631000,
+   "text": "死了死的很惨",
+   "samples": 6,
+   "confidence": 0.9970536231994629
+  },
+  {
+   "start_ms": 631667,
+   "end_ms": 632666,
+   "text": "你猜",
+   "samples": 3,
+   "confidence": 0.9990238547325134
+  },
+  {
+   "start_ms": 633000,
+   "end_ms": 634000,
+   "text": "啊啊啊",
+   "samples": 3,
+   "confidence": 0.9982657167646619
+  },
+  {
+   "start_ms": 635333,
+   "end_ms": 636333,
+   "text": "以前都是玩笑",
+   "samples": 3,
+   "confidence": 0.9999442001183828
+  },
+  {
+   "start_ms": 636667,
+   "end_ms": 638000,
+   "text": "这些欠条当不得数",
+   "samples": 4,
+   "confidence": 0.9968476518988609
+  },
+  {
+   "start_ms": 638333,
+   "end_ms": 639333,
+   "text": "现在全还给你",
+   "samples": 3,
+   "confidence": 0.9998429119586945
+  },
+  {
+   "start_ms": 639667,
+   "end_ms": 641000,
+   "text": "君无戏言",
+   "samples": 4,
+   "confidence": 0.9996521174907684
+  },
+  {
+   "start_ms": 641333,
+   "end_ms": 642666,
+   "text": "怎么能不算数",
+   "samples": 4,
+   "confidence": 0.9999660054842631
+  },
+  {
+   "start_ms": 643333,
+   "end_ms": 645666,
+   "text": "难得还有人敢让皇族开欠条",
+   "samples": 7,
+   "confidence": 0.9898863583803177
+  },
+  {
+   "start_ms": 646333,
+   "end_ms": 647333,
+   "text": "都留着吧",
+   "samples": 3,
+   "confidence": 0.9994800388813019
+  },
+  {
+   "start_ms": 647333,
+   "end_ms": 649666,
+   "text": "一粒丹药也不会少你的",
+   "samples": 7,
+   "confidence": 0.9999782774183485
+  },
+  {
+   "start_ms": 654667,
+   "end_ms": 656000,
+   "text": "战利品也归你",
+   "samples": 4,
+   "confidence": 0.9999716083208721
+  },
+  {
+   "start_ms": 656000,
+   "end_ms": 657333,
+   "text": "我一件不要",
+   "samples": 4,
+   "confidence": 0.9999376654624939
+  },
+  {
+   "start_ms": 658000,
+   "end_ms": 659000,
+   "text": "姬哥够意思",
+   "samples": 3,
+   "confidence": 0.985732913017273
+  },
+  {
+   "start_ms": 662333,
+   "end_ms": 664666,
+   "text": "刚摘的朝天贡辣椒送你下酒",
+   "samples": 7,
+   "confidence": 0.999858558177948
+  },
+  {
+   "start_ms": 665333,
+   "end_ms": 666666,
+   "text": "这回不要欠条",
+   "samples": 4,
+   "confidence": 0.9984805285930634
+  },
+  {
+   "start_ms": 667333,
+   "end_ms": 668333,
+   "text": "朋友之间送点东西",
+   "samples": 3,
+   "confidence": 0.9984939098358154
+  },
+  {
+   "start_ms": 668667,
+   "end_ms": 669666,
+   "text": "写什么欠条",
+   "samples": 3,
+   "confidence": 0.997890341281891
+  },
+  {
+   "start_ms": 670333,
+   "end_ms": 672333,
+   "text": "安昌县令在狱里胡乱攀咬",
+   "samples": 6,
+   "confidence": 0.9996461814100092
+  },
+  {
+   "start_ms": 672667,
+   "end_ms": 674333,
+   "text": "仍说你们两个是罪民",
+   "samples": 5,
+   "confidence": 0.999920580122206
+  },
+  {
+   "start_ms": 674667,
+   "end_ms": 677333,
+   "text": "我那些事不至于杀头吧",
+   "samples": 8,
+   "confidence": 0.9996774613857269
+  },
+  {
+   "start_ms": 677667,
+   "end_ms": 679000,
+   "text": "你的只是小事",
+   "samples": 4,
+   "confidence": 0.9999815374612808
+  },
+  {
+   "start_ms": 680333,
+   "end_ms": 682666,
+   "text": "司马义的罪名却已成了铁案",
+   "samples": 7,
+   "confidence": 0.9992936849594116
+  },
+  {
+   "start_ms": 684667,
+   "end_ms": 686333,
+   "text": "司马家私吞赈灾粮",
+   "samples": 5,
+   "confidence": 0.9986807629466057
+  },
+  {
+   "start_ms": 686667,
+   "end_ms": 687333,
+   "text": "引发民变",
+   "samples": 2,
+   "confidence": 0.9986882507801056
+  },
+  {
+   "start_ms": 688000,
+   "end_ms": 688666,
+   "text": "罪证确凿",
+   "samples": 2,
+   "confidence": 0.9998316764831543
+  },
+  {
+   "start_ms": 689333,
+   "end_ms": 691000,
+   "text": "我自知罪大恶极",
+   "samples": 5,
+   "confidence": 0.9995930790901184
+  },
+  {
+   "start_ms": 691667,
+   "end_ms": 692666,
+   "text": "甘愿凌死",
+   "samples": 3,
+   "confidence": 0.9998044669628143
+  },
+  {
+   "start_ms": 692667,
+   "end_ms": 694000,
+   "text": "那些事又不是你做的",
+   "samples": 4,
+   "confidence": 0.9999935097164578
+  },
+  {
+   "start_ms": 694333,
+   "end_ms": 696333,
+   "text": "你后来施粥治病",
+   "samples": 6,
+   "confidence": 0.9999002899442401
+  },
+  {
+   "start_ms": 696333,
+   "end_ms": 697666,
+   "text": "救了那么多人",
+   "samples": 4,
+   "confidence": 0.9999629259109497
+  },
+  {
+   "start_ms": 700000,
+   "end_ms": 701000,
+   "text": "叛乱已经平息",
+   "samples": 3,
+   "confidence": 0.999974528948466
+  },
+  {
+   "start_ms": 701667,
+   "end_ms": 703666,
+   "text": "明面上必须按规矩法度办",
+   "samples": 6,
+   "confidence": 0.9998782602223483
+  },
+  {
+   "start_ms": 704333,
+   "end_ms": 706000,
+   "text": "县令是朝廷命官",
+   "samples": 5,
+   "confidence": 0.9996453864233834
+  },
+  {
+   "start_ms": 706333,
+   "end_ms": 707666,
+   "text": "背后又有夏家",
+   "samples": 4,
+   "confidence": 0.9999783436457316
+  },
+  {
+   "start_ms": 708333,
+   "end_ms": 709333,
+   "text": "要定他的罪",
+   "samples": 3,
+   "confidence": 0.9999826431274416
+  },
+  {
+   "start_ms": 709667,
+   "end_ms": 711666,
+   "text": "他便会拖司马义下水",
+   "samples": 6,
+   "confidence": 0.9999079969194199
+  },
+  {
+   "start_ms": 712000,
+   "end_ms": 713333,
+   "text": "县令都被抓了",
+   "samples": 4,
+   "confidence": 0.9989280700683594
+  },
+  {
+   "start_ms": 713333,
+   "end_ms": 714666,
+   "text": "还能反咬别人",
+   "samples": 4,
+   "confidence": 0.9855955640474955
+  },
+  {
+   "start_ms": 715000,
+   "end_ms": 716666,
+   "text": "官员不能不审便杀",
+   "samples": 5,
+   "confidence": 0.9999068975448608
+  },
+  {
+   "start_ms": 717000,
+   "end_ms": 719666,
+   "text": "县令想活便会咬死司马家",
+   "samples": 8,
+   "confidence": 0.9994275624101813
+  },
+  {
+   "start_ms": 719667,
+   "end_ms": 721333,
+   "text": "贪粮引发民变这桩大罪",
+   "samples": 5,
+   "confidence": 0.9997694015502929
+  },
+  {
+   "start_ms": 722333,
+   "end_ms": 723333,
+   "text": "家族的污点",
+   "samples": 3,
+   "confidence": 0.9999960184097288
+  },
+  {
+   "start_ms": 723667,
+   "end_ms": 724666,
+   "text": "我洗不掉",
+   "samples": 3,
+   "confidence": 0.999961256980896
+  },
+  {
+   "start_ms": 725000,
+   "end_ms": 726333,
+   "text": "你顶多算从犯",
+   "samples": 4,
+   "confidence": 0.9998367677132288
+  },
+  {
+   "start_ms": 726667,
+   "end_ms": 728333,
+   "text": "我请师傅在朝中走动",
+   "samples": 5,
+   "confidence": 0.9995256132549709
+  },
+  {
+   "start_ms": 728333,
+   "end_ms": 729333,
+   "text": "保住你不难",
+   "samples": 3,
+   "confidence": 0.9998307108879091
+  },
+  {
+   "start_ms": 730000,
+   "end_ms": 731333,
+   "text": "齐王为何救我",
+   "samples": 4,
+   "confidence": 0.9999424318472544
+  },
+  {
+   "start_ms": 731667,
+   "end_ms": 732666,
+   "text": "你有良知",
+   "samples": 3,
+   "confidence": 0.9999874532222748
+  },
+  {
+   "start_ms": 733000,
+   "end_ms": 733666,
+   "text": "也有抱负",
+   "samples": 2,
+   "confidence": 0.999727874994278
+  },
+  {
+   "start_ms": 734000,
+   "end_ms": 737000,
+   "text": "大周若连真正想救百姓的人都容不下",
+   "samples": 9,
+   "confidence": 0.9999077916145325
+  },
+  {
+   "start_ms": 738000,
+   "end_ms": 739333,
+   "text": "亡了也是活该",
+   "samples": 4,
+   "confidence": 0.9995417892932892
+  },
+  {
+   "start_ms": 740000,
+   "end_ms": 741000,
+   "text": "不为别的",
+   "samples": 3,
+   "confidence": 0.9978025555610657
+  },
+  {
+   "start_ms": 741667,
+   "end_ms": 743000,
+   "text": "就冲你这份人品",
+   "samples": 4,
+   "confidence": 0.9999300496918815
+  },
+  {
+   "start_ms": 743000,
+   "end_ms": 744666,
+   "text": "我也会全力保住你的命",
+   "samples": 5,
+   "confidence": 0.999942010641098
+  },
+  {
+   "start_ms": 745000,
+   "end_ms": 748333,
+   "text": "圣祖当年也是凭一腔热血平定天下",
+   "samples": 10,
+   "confidence": 0.9998451630274456
+  },
+  {
+   "start_ms": 748333,
+   "end_ms": 749666,
+   "text": "为苍生立国",
+   "samples": 4,
+   "confidence": 0.9999042510986328
+  },
+  {
+   "start_ms": 750333,
+   "end_ms": 753000,
+   "text": "朝廷不该埋没真正想救百姓的人",
+   "samples": 8,
+   "confidence": 0.9996412481580462
+  },
+  {
+   "start_ms": 753333,
+   "end_ms": 754666,
+   "text": "若你能被朝廷重用",
+   "samples": 4,
+   "confidence": 0.9999378770589828
+  },
+  {
+   "start_ms": 755333,
+   "end_ms": 757000,
+   "text": "至少还有人肯替百姓做事",
+   "samples": 5,
+   "confidence": 0.9999276031147349
+  },
+  {
+   "start_ms": 757333,
+   "end_ms": 758333,
+   "text": "这样的人不用",
+   "samples": 3,
+   "confidence": 0.9999381403128306
+  },
+  {
+   "start_ms": 758333,
+   "end_ms": 759666,
+   "text": "朝廷还能用谁",
+   "samples": 4,
+   "confidence": 0.9999183913071951
+  },
+  {
+   "start_ms": 761000,
+   "end_ms": 762666,
+   "text": "我这两天要回京师",
+   "samples": 5,
+   "confidence": 0.999976709485054
+  },
+  {
+   "start_ms": 763000,
+   "end_ms": 764000,
+   "text": "相识一场",
+   "samples": 3,
+   "confidence": 0.9999457895755768
+  },
+  {
+   "start_ms": 764333,
+   "end_ms": 766000,
+   "text": "你们愿不愿跟我一起走",
+   "samples": 5,
+   "confidence": 0.9998483657836914
+  },
+  {
+   "start_ms": 766000,
+   "end_ms": 767666,
+   "text": "我愿随齐王殿下进京",
+   "samples": 5,
+   "confidence": 0.999654491742452
+  },
+  {
+   "start_ms": 768000,
+   "end_ms": 769000,
+   "text": "想清楚了",
+   "samples": 3,
+   "confidence": 0.9999137371778488
+  },
+  {
+   "start_ms": 769000,
+   "end_ms": 770333,
+   "text": "我是戴罪之人",
+   "samples": 4,
+   "confidence": 0.9999805887540182
+  },
+  {
+   "start_ms": 770333,
+   "end_ms": 772000,
+   "text": "再走科举已经很难",
+   "samples": 5,
+   "confidence": 0.9820322021842003
+  },
+  {
+   "start_ms": 772000,
+   "end_ms": 774666,
+   "text": "跟殿下进京才有机会实现抱负",
+   "samples": 8,
+   "confidence": 0.9999352143361018
+  },
+  {
+   "start_ms": 775000,
+   "end_ms": 776000,
+   "text": "家破人亡",
+   "samples": 3,
+   "confidence": 0.9999836981296539
+  },
+  {
+   "start_ms": 776000,
+   "end_ms": 777666,
+   "text": "我也变得人不人鬼不鬼",
+   "samples": 5,
+   "confidence": 0.9994043469429016
+  },
+  {
+   "start_ms": 778333,
+   "end_ms": 780000,
+   "text": "但最初想做的事不能丢",
+   "samples": 5,
+   "confidence": 0.9915108561515809
+  },
+  {
+   "start_ms": 780333,
+   "end_ms": 782333,
+   "text": "我学医先想救人",
+   "samples": 6,
+   "confidence": 0.9999412979398455
+  },
+  {
+   "start_ms": 782333,
+   "end_ms": 783333,
+   "text": "后来才明白",
+   "samples": 3,
+   "confidence": 0.9967432379722595
+  },
+  {
+   "start_ms": 783333,
+   "end_ms": 784333,
+   "text": "上医医国",
+   "samples": 3,
+   "confidence": 0.9999201446771622
+  },
+  {
+   "start_ms": 784667,
+   "end_ms": 785666,
+   "text": "这个重病的大周",
+   "samples": 3,
+   "confidence": 0.999976634979248
+  },
+  {
+   "start_ms": 785667,
+   "end_ms": 786666,
+   "text": "要么被治活",
+   "samples": 3,
+   "confidence": 0.9995967149734497
+  },
+  {
+   "start_ms": 786667,
+   "end_ms": 787666,
+   "text": "要么我先死",
+   "samples": 3,
+   "confidence": 0.9999431610107422
+  },
+  {
+   "start_ms": 787667,
+   "end_ms": 788333,
+   "text": "你呢",
+   "samples": 2,
+   "confidence": 0.999947726726532
+  },
+  {
+   "start_ms": 788667,
+   "end_ms": 789666,
+   "text": "跟齐王进京",
+   "samples": 3,
+   "confidence": 0.9998380422592165
+  },
+  {
+   "start_ms": 790000,
+   "end_ms": 791333,
+   "text": "哪怕只看大门",
+   "samples": 4,
+   "confidence": 0.9979856610298157
+  },
+  {
+   "start_ms": 791333,
+   "end_ms": 792666,
+   "text": "也比普通小官威风",
+   "samples": 4,
+   "confidence": 0.9998956471681595
+  },
+  {
+   "start_ms": 793000,
+   "end_ms": 794333,
+   "text": "吃好的穿好的",
+   "samples": 4,
+   "confidence": 0.999966045220693
+  },
+  {
+   "start_ms": 794333,
+   "end_ms": 795333,
+   "text": "再娶个漂亮媳妇",
+   "samples": 3,
+   "confidence": 0.9998454281261989
+  },
+  {
+   "start_ms": 795667,
+   "end_ms": 797333,
+   "text": "正是我做梦都想要的日子",
+   "samples": 5,
+   "confidence": 0.999831053343686
+  },
+  {
+   "start_ms": 798000,
+   "end_ms": 798333,
+   "text": "姬哥",
+   "samples": 1,
+   "confidence": 0.992115318775177
+  },
+  {
+   "start_ms": 798333,
+   "end_ms": 799666,
+   "text": "我先问一件事",
+   "samples": 4,
+   "confidence": 0.9998432397842407
+  },
+  {
+   "start_ms": 799667,
+   "end_ms": 801666,
+   "text": "你以后会继承皇位吗",
+   "samples": 6,
+   "confidence": 0.9999829332033793
+  },
+  {
+   "start_ms": 801667,
+   "end_ms": 803666,
+   "text": "我父皇才1800多岁",
+   "samples": 6,
+   "confidence": 0.9719231110630613
+  },
+  {
+   "start_ms": 803667,
+   "end_ms": 804666,
+   "text": "正值壮年",
+   "samples": 3,
+   "confidence": 0.9878634512424469
+  },
+  {
+   "start_ms": 804667,
+   "end_ms": 805666,
+   "text": "传位还早",
+   "samples": 3,
+   "confidence": 0.9996985346078873
+  },
+  {
+   "start_ms": 806333,
+   "end_ms": 808000,
+   "text": "父皇有99个儿子",
+   "samples": 5,
+   "confidence": 0.9999459370970726
+  },
+  {
+   "start_ms": 808000,
+   "end_ms": 809333,
+   "text": "最大的已经1000多岁",
+   "samples": 4,
+   "confidence": 0.9868409633636475
+  },
+  {
+   "start_ms": 809667,
+   "end_ms": 811000,
+   "text": "我排行99",
+   "samples": 4,
+   "confidence": 0.9999472856521606
+  },
+  {
+   "start_ms": 811000,
+   "end_ms": 812000,
+   "text": "才20多岁",
+   "samples": 3,
+   "confidence": 0.9995981693267822
+  },
+  {
+   "start_ms": 812333,
+   "end_ms": 814000,
+   "text": "前面有98位兄长",
+   "samples": 5,
+   "confidence": 0.9996253699064255
+  },
+  {
+   "start_ms": 814333,
+   "end_ms": 815666,
+   "text": "无论如何也轮不到我",
+   "samples": 4,
+   "confidence": 0.9999069174130758
+  },
+  {
+   "start_ms": 815667,
+   "end_ms": 817000,
+   "text": "98个都排在你前面",
+   "samples": 4,
+   "confidence": 0.9999342163403829
+  },
+  {
+   "start_ms": 817333,
+   "end_ms": 818333,
+   "text": "不错",
+   "samples": 3,
+   "confidence": 0.9987578690052032
+  },
+  {
+   "start_ms": 818333,
+   "end_ms": 819666,
+   "text": "那确实轮不到你",
+   "samples": 4,
+   "confidence": 0.9999555775097438
+  },
+  {
+   "start_ms": 819667,
+   "end_ms": 821666,
+   "text": "皇上没有你想的那么好",
+   "samples": 6,
+   "confidence": 0.9999482750892638
+  },
+  {
+   "start_ms": 822000,
+   "end_ms": 825666,
+   "text": "父母兄弟夫妻为了利益都可能反目",
+   "samples": 11,
+   "confidence": 0.9998307466506958
+  },
+  {
+   "start_ms": 825667,
+   "end_ms": 827333,
+   "text": "你是父皇最疼的小儿子",
+   "samples": 5,
+   "confidence": 0.9999364161491394
+  },
+  {
+   "start_ms": 827333,
+   "end_ms": 828666,
+   "text": "也有人敢动你",
+   "samples": 4,
+   "confidence": 0.9999624987443287
+  },
+  {
+   "start_ms": 829000,
+   "end_ms": 830666,
+   "text": "正因为父皇多疼我几分",
+   "samples": 5,
+   "confidence": 0.9998867094516755
+  },
+  {
+   "start_ms": 831000,
+   "end_ms": 832333,
+   "text": "才有人担心我争位",
+   "samples": 4,
+   "confidence": 0.9995296820998192
+  },
+  {
+   "start_ms": 833000,
+   "end_ms": 834666,
+   "text": "我和师傅半路遇刺",
+   "samples": 5,
+   "confidence": 0.9962452054023743
+  },
+  {
+   "start_ms": 835000,
+   "end_ms": 836000,
+   "text": "虽无实证",
+   "samples": 3,
+   "confidence": 0.9999464452266693
+  },
+  {
+   "start_ms": 836333,
+   "end_ms": 838000,
+   "text": "多半也与某位兄长有关",
+   "samples": 5,
+   "confidence": 0.9987153887748719
+  },
+  {
+   "start_ms": 838333,
+   "end_ms": 840666,
+   "text": "你敢骑鹅闯进邪教洞府救司马义",
+   "samples": 7,
+   "confidence": 0.9998231189591544
+  },
+  {
+   "start_ms": 841000,
+   "end_ms": 842666,
+   "text": "这种不掺利益的交情",
+   "samples": 5,
+   "confidence": 0.9975624018245274
+  },
+  {
+   "start_ms": 842667,
+   "end_ms": 844333,
+   "text": "在皇族里很难见到",
+   "samples": 5,
+   "confidence": 0.9997825771570206
+  },
+  {
+   "start_ms": 845000,
+   "end_ms": 846000,
+   "text": "京师高手太多",
+   "samples": 3,
+   "confidence": 0.9999660849571228
+  },
+  {
+   "start_ms": 846667,
+   "end_ms": 848000,
+   "text": "关老爷全身都是心眼",
+   "samples": 4,
+   "confidence": 0.9999435808923509
+  },
+  {
+   "start_ms": 848333,
+   "end_ms": 850000,
+   "text": "我随便一句话都猜不明白",
+   "samples": 5,
+   "confidence": 0.9994965574958108
+  },
+  {
+   "start_ms": 850000,
+   "end_ms": 852000,
+   "text": "去了只会被人玩的头破血流",
+   "samples": 6,
+   "confidence": 0.9999258617560068
+  },
+  {
+   "start_ms": 852667,
+   "end_ms": 854333,
+   "text": "葫芦在京师也容易暴露",
+   "samples": 5,
+   "confidence": 0.9997131407260895
+  },
+  {
+   "start_ms": 855333,
+   "end_ms": 856333,
+   "text": "蛇口山偏僻",
+   "samples": 3,
+   "confidence": 0.9998960494995117
+  },
+  {
+   "start_ms": 856667,
+   "end_ms": 858000,
+   "text": "平日连筑基都见不到",
+   "samples": 4,
+   "confidence": 0.9998886916372511
+  },
+  {
+   "start_ms": 858333,
+   "end_ms": 859333,
+   "text": "反而最安全",
+   "samples": 3,
+   "confidence": 0.9999650716781616
+  },
+  {
+   "start_ms": 860000,
+   "end_ms": 861666,
+   "text": "算了我不去了",
+   "samples": 5,
+   "confidence": 0.9999546090761819
+  },
+  {
+   "start_ms": 861667,
+   "end_ms": 862666,
+   "text": "你不去",
+   "samples": 3,
+   "confidence": 0.9151216745376587
+  },
+  {
+   "start_ms": 862667,
+   "end_ms": 865000,
+   "text": "这是多少人求都求不到的机会",
+   "samples": 7,
+   "confidence": 0.999967675942641
+  },
+  {
+   "start_ms": 865000,
+   "end_ms": 866000,
+   "text": "蛇溪村这么多人",
+   "samples": 3,
+   "confidence": 0.9997548375810895
+  },
+  {
+   "start_ms": 866000,
+   "end_ms": 867000,
+   "text": "这么多田地",
+   "samples": 3,
+   "confidence": 0.9998793840408325
+  },
+  {
+   "start_ms": 867000,
+   "end_ms": 868000,
+   "text": "我舍不得",
+   "samples": 3,
+   "confidence": 0.9997391253709793
+  },
+  {
+   "start_ms": 868667,
+   "end_ms": 869666,
+   "text": "马上春耕",
+   "samples": 3,
+   "confidence": 0.999911348025004
+  },
+  {
+   "start_ms": 870000,
+   "end_ms": 871333,
+   "text": "现在播下种子",
+   "samples": 4,
+   "confidence": 0.9997360308965048
+  },
+  {
+   "start_ms": 871333,
+   "end_ms": 873000,
+   "text": "秋天至少能收几千石粮食",
+   "samples": 5,
+   "confidence": 0.9995750134641475
+  },
+  {
+   "start_ms": 873333,
+   "end_ms": 874666,
+   "text": "人总要吃饭",
+   "samples": 4,
+   "confidence": 0.9999219179153442
+  },
+  {
+   "start_ms": 874667,
+   "end_ms": 876000,
+   "text": "种粮食才是正道",
+   "samples": 4,
+   "confidence": 0.9999593326023647
+  },
+  {
+   "start_ms": 876667,
+   "end_ms": 878000,
+   "text": "这不是借口",
+   "samples": 4,
+   "confidence": 0.9998913675546646
+  },
+  {
+   "start_ms": 878000,
+   "end_ms": 879666,
+   "text": "我确实也是这么想的",
+   "samples": 5,
+   "confidence": 0.9999785555733574
+  },
+  {
+   "start_ms": 880333,
+   "end_ms": 881333,
+   "text": "县令被抓",
+   "samples": 3,
+   "confidence": 0.9995330572128296
+  },
+  {
+   "start_ms": 881667,
+   "end_ms": 884000,
+   "text": "他名下的良田荒山和城西镇灵田",
+   "samples": 7,
+   "confidence": 0.9998816464628492
+  },
+  {
+   "start_ms": 884000,
+   "end_ms": 886333,
+   "text": "一两银子全打包给你",
+   "samples": 7,
+   "confidence": 0.9987806923805721
+  },
+  {
+   "start_ms": 886667,
+   "end_ms": 888666,
+   "text": "这么多地只要一两",
+   "samples": 6,
+   "confidence": 0.999957948923111
+  },
+  {
+   "start_ms": 888667,
+   "end_ms": 889666,
+   "text": "明码实价",
+   "samples": 3,
+   "confidence": 0.9999812543392181
+  },
+  {
+   "start_ms": 889667,
+   "end_ms": 891333,
+   "text": "一手交钱一手交货",
+   "samples": 5,
+   "confidence": 0.9999610334634781
+  },
+  {
+   "start_ms": 891333,
+   "end_ms": 892333,
+   "text": "要不要",
+   "samples": 3,
+   "confidence": 0.9999869267145792
+  },
+  {
+   "start_ms": 895667,
+   "end_ms": 896333,
+   "text": "成交",
+   "samples": 2,
+   "confidence": 0.9999426603317261
+  },
+  {
+   "start_ms": 896667,
+   "end_ms": 897666,
+   "text": "地契齐全",
+   "samples": 3,
+   "confidence": 0.9999888837337494
+  },
+  {
+   "start_ms": 897667,
+   "end_ms": 898666,
+   "text": "第二件礼物",
+   "samples": 3,
+   "confidence": 0.9998113512992859
+  },
+  {
+   "start_ms": 899000,
+   "end_ms": 900333,
+   "text": "是这门九重筑基",
+   "samples": 4,
+   "confidence": 0.9999132667269025
+  },
+  {
+   "start_ms": 901333,
+   "end_ms": 904000,
+   "text": "就是你三下弹死三个筑基的本事",
+   "samples": 8,
+   "confidence": 0.9995730945042202
+  },
+  {
+   "start_ms": 904333,
+   "end_ms": 905666,
+   "text": "实力不止看境界",
+   "samples": 4,
+   "confidence": 0.9999577488218035
+  },
+  {
+   "start_ms": 906000,
+   "end_ms": 908333,
+   "text": "还看功法法器和根基",
+   "samples": 7,
+   "confidence": 0.9999158581097921
+  },
+  {
+   "start_ms": 909333,
+   "end_ms": 911333,
+   "text": "叛军靠大血魄丹强提修为",
+   "samples": 6,
+   "confidence": 0.9997857050462202
+  },
+  {
+   "start_ms": 911667,
+   "end_ms": 912666,
+   "text": "法力不纯",
+   "samples": 3,
+   "confidence": 0.9997482597827911
+  },
+  {
+   "start_ms": 912667,
+   "end_ms": 914000,
+   "text": "同阶也比别人弱",
+   "samples": 4,
+   "confidence": 0.993925622531346
+  },
+  {
+   "start_ms": 914667,
+   "end_ms": 916333,
+   "text": "九重筑基能提纯法力",
+   "samples": 5,
+   "confidence": 0.9996240191989475
+  },
+  {
+   "start_ms": 916333,
+   "end_ms": 917000,
+   "text": "扩大气海",
+   "samples": 2,
+   "confidence": 0.9990219622850418
+  },
+  {
+   "start_ms": 917667,
+   "end_ms": 918666,
+   "text": "练到极致",
+   "samples": 3,
+   "confidence": 0.9999095598856608
+  },
+  {
+   "start_ms": 918667,
+   "end_ms": 920333,
+   "text": "一人可抵9名同阶",
+   "samples": 5,
+   "confidence": 0.9998986765742301
+  },
+  {
+   "start_ms": 921333,
+   "end_ms": 922333,
+   "text": "同样是筑基",
+   "samples": 3,
+   "confidence": 0.9989526867866516
+  },
+  {
+   "start_ms": 923000,
+   "end_ms": 924000,
+   "text": "差距真能这么大",
+   "samples": 3,
+   "confidence": 0.9997391189847674
+  },
+  {
+   "start_ms": 924333,
+   "end_ms": 926000,
+   "text": "若我只追求境界",
+   "samples": 5,
+   "confidence": 0.9999482410294668
+  },
+  {
+   "start_ms": 926333,
+   "end_ms": 928000,
+   "text": "20多岁结丹也不难",
+   "samples": 5,
+   "confidence": 0.9999299579196507
+  },
+  {
+   "start_ms": 928333,
+   "end_ms": 929666,
+   "text": "但基础不稳",
+   "samples": 4,
+   "confidence": 0.9999677658081054
+  },
+  {
+   "start_ms": 930000,
+   "end_ms": 931333,
+   "text": "往后每一步都更难",
+   "samples": 4,
+   "confidence": 0.999812051653862
+  },
+  {
+   "start_ms": 931667,
+   "end_ms": 933666,
+   "text": "你全胜时能打几个同阶",
+   "samples": 6,
+   "confidence": 0.9997589886188507
+  },
+  {
+   "start_ms": 937333,
+   "end_ms": 938333,
+   "text": "十个",
+   "samples": 3,
+   "confidence": 0.9997487366199493
+  },
+  {
+   "start_ms": 938333,
+   "end_ms": 940000,
+   "text": "若亮出齐王身份",
+   "samples": 5,
+   "confidence": 0.9997445736612592
+  },
+  {
+   "start_ms": 940000,
+   "end_ms": 941333,
+   "text": "金丹见我也得先讲道理",
+   "samples": 4,
+   "confidence": 0.9998946651816368
+  },
+  {
+   "start_ms": 941333,
+   "end_ms": 942333,
+   "text": "那我以后练九重",
+   "samples": 3,
+   "confidence": 0.9994314540000189
+  },
+  {
+   "start_ms": 942333,
+   "end_ms": 943333,
+   "text": "别好大喜功",
+   "samples": 3,
+   "confidence": 0.9870727221171061
+  },
+  {
+   "start_ms": 943333,
+   "end_ms": 945333,
+   "text": "能练到五六重已经不错",
+   "samples": 6,
+   "confidence": 0.9998740315437317
+  },
+  {
+   "start_ms": 946667,
+   "end_ms": 948333,
+   "text": "他耗费大量时间和资源",
+   "samples": 5,
+   "confidence": 0.9998620748519897
+  },
+  {
+   "start_ms": 949000,
+   "end_ms": 950666,
+   "text": "筑基寿元只有200多年",
+   "samples": 5,
+   "confidence": 0.9999805905602195
+  },
+  {
+   "start_ms": 950667,
+   "end_ms": 953000,
+   "text": "若把一生都耗在提纯法力上",
+   "samples": 7,
+   "confidence": 0.9997982283433279
+  },
+  {
+   "start_ms": 953000,
+   "end_ms": 954333,
+   "text": "可能寿尽也无法进阶",
+   "samples": 4,
+   "confidence": 0.9997870624065399
+  },
+  {
+   "start_ms": 956667,
+   "end_ms": 958000,
+   "text": "我才炼气7层",
+   "samples": 4,
+   "confidence": 0.9998422861099243
+  },
+  {
+   "start_ms": 958333,
+   "end_ms": 960333,
+   "text": "先收着等筑基再说",
+   "samples": 6,
+   "confidence": 0.9999490529298782
+  },
+  {
+   "start_ms": 963000,
+   "end_ms": 964333,
+   "text": "房子飞到天上了",
+   "samples": 4,
+   "confidence": 0.9999184438160488
+  },
+  {
+   "start_ms": 964333,
+   "end_ms": 966333,
+   "text": "连屋瓦都像黄金做的",
+   "samples": 6,
+   "confidence": 0.9984114744045116
+  },
+  {
+   "start_ms": 966333,
+   "end_ms": 969000,
+   "text": "二狗哥我愿意随司马先生进京",
+   "samples": 8,
+   "confidence": 0.9999211315925305
+  },
+  {
+   "start_ms": 969333,
+   "end_ms": 971333,
+   "text": "你放心我会照顾好自己",
+   "samples": 6,
+   "confidence": 0.9998931050300598
+  },
+  {
+   "start_ms": 971333,
+   "end_ms": 972333,
+   "text": "一路平安",
+   "samples": 3,
+   "confidence": 0.9999546259641647
+  },
+  {
+   "start_ms": 972333,
+   "end_ms": 974333,
+   "text": "到了京城记得给我报信",
+   "samples": 6,
+   "confidence": 0.9998700320720673
+  },
+  {
+   "start_ms": 977000,
+   "end_ms": 978000,
+   "text": "别忘了修炼",
+   "samples": 3,
+   "confidence": 0.9955555399258932
+  },
+  {
+   "start_ms": 978000,
+   "end_ms": 979666,
+   "text": "也别把欠条弄丢",
+   "samples": 5,
+   "confidence": 0.9971663594245911
+  },
+  {
+   "start_ms": 979667,
+   "end_ms": 980333,
+   "text": "姬哥放心",
+   "samples": 2,
+   "confidence": 0.9988875389099121
+  },
+  {
+   "start_ms": 980667,
+   "end_ms": 981666,
+   "text": "少一张都不可能",
+   "samples": 3,
+   "confidence": 0.9998826469693866
+  },
+  {
+   "start_ms": 983000,
+   "end_ms": 984000,
+   "text": "金甲是法器",
+   "samples": 3,
+   "confidence": 0.999982476234436
+  },
+  {
+   "start_ms": 984333,
+   "end_ms": 985333,
+   "text": "武器是法器",
+   "samples": 3,
+   "confidence": 0.9999922752380371
+  },
+  {
+   "start_ms": 985333,
+   "end_ms": 986666,
+   "text": "连裤鞋帽都是法器",
+   "samples": 4,
+   "confidence": 0.9997575134038925
+  },
+  {
+   "start_ms": 987000,
+   "end_ms": 989666,
+   "text": "卖掉整个安昌县也未必换得来一套",
+   "samples": 8,
+   "confidence": 0.9998862822850545
+  },
+  {
+   "start_ms": 991667,
+   "end_ms": 994333,
+   "text": "筑基高手站在船边只是装点门面",
+   "samples": 8,
+   "confidence": 0.9999139479228428
+  },
+  {
+   "start_ms": 995000,
+   "end_ms": 996333,
+   "text": "我若去了齐王府",
+   "samples": 4,
+   "confidence": 0.9999079959733146
+  },
+  {
+   "start_ms": 996333,
+   "end_ms": 998666,
+   "text": "恐怕只能扫地喂猪劈柴",
+   "samples": 7,
+   "confidence": 0.9998483955860138
+  },
+  {
+   "start_ms": 1003667,
+   "end_ms": 1005666,
+   "text": "还是当齐王的债主自在",
+   "samples": 6,
+   "confidence": 0.9998553276062013
+  },
+  {
+   "start_ms": 1005667,
+   "end_ms": 1007000,
+   "text": "以前想租好田",
+   "samples": 4,
+   "confidence": 0.9988836348056793
+  },
+  {
+   "start_ms": 1007000,
+   "end_ms": 1008666,
+   "text": "得给地主送礼说好话",
+   "samples": 5,
+   "confidence": 0.9997059769100612
+  },
+  {
+   "start_ms": 1009000,
+   "end_ms": 1010666,
+   "text": "现在地多的种不过来",
+   "samples": 5,
+   "confidence": 0.99992788500256
+  },
+  {
+   "start_ms": 1011000,
+   "end_ms": 1013000,
+   "text": "差一点的田白送都没人接",
+   "samples": 6,
+   "confidence": 0.9997981949286028
+  },
+  {
+   "start_ms": 1013333,
+   "end_ms": 1014333,
+   "text": "佃租已经降到三成",
+   "samples": 3,
+   "confidence": 0.9986028671264648
+  },
+  {
+   "start_ms": 1014667,
+   "end_ms": 1015666,
+   "text": "还是缺人",
+   "samples": 3,
+   "confidence": 0.9961903572082521
+  },
+  {
+   "start_ms": 1015667,
+   "end_ms": 1017333,
+   "text": "有人死在战乱里",
+   "samples": 5,
+   "confidence": 0.9999185885701861
+  },
+  {
+   "start_ms": 1017333,
+   "end_ms": 1019000,
+   "text": "更多人被邪教害了",
+   "samples": 5,
+   "confidence": 0.9999130070209503
+  },
+  {
+   "start_ms": 1019000,
+   "end_ms": 1021000,
+   "text": "整个青州都是十户九空",
+   "samples": 6,
+   "confidence": 0.9998932123184204
+  },
+  {
+   "start_ms": 1021333,
+   "end_ms": 1023000,
+   "text": "动乱后地多人少",
+   "samples": 5,
+   "confidence": 0.9999422430992126
+  },
+  {
+   "start_ms": 1023667,
+   "end_ms": 1025333,
+   "text": "以前20两也买不到一亩",
+   "samples": 5,
+   "confidence": 0.999922367659482
+  },
+  {
+   "start_ms": 1027000,
+   "end_ms": 1030000,
+   "text": "现在一二两银子一亩都没人接手",
+   "samples": 9,
+   "confidence": 0.9665518019880567
+  },
+  {
+   "start_ms": 1031000,
+   "end_ms": 1033000,
+   "text": "只要有人卖我就买",
+   "samples": 6,
+   "confidence": 0.9999731431404749
+  },
+  {
+   "start_ms": 1033333,
+   "end_ms": 1035000,
+   "text": "我也把积蓄和你每年还",
+   "samples": 5,
+   "confidence": 0.9999286293983459
+  },
+  {
+   "start_ms": 1035000,
+   "end_ms": 1037666,
+   "text": "我的110两全换成土地了",
+   "samples": 8,
+   "confidence": 0.9705206801493963
+  },
+  {
+   "start_ms": 1038000,
+   "end_ms": 1039333,
+   "text": "你有几百亩地",
+   "samples": 4,
+   "confidence": 0.99994229276975
+  },
+  {
+   "start_ms": 1039333,
+   "end_ms": 1040333,
+   "text": "却雇不到佃户",
+   "samples": 3,
+   "confidence": 0.9977371593316396
+  },
+  {
+   "start_ms": 1041000,
+   "end_ms": 1041666,
+   "text": "准备怎么办",
+   "samples": 2,
+   "confidence": 0.9992571830749511
+  },
+  {
+   "start_ms": 1042000,
+   "end_ms": 1043666,
+   "text": "全家老少一起下田",
+   "samples": 5,
+   "confidence": 0.9998253509402275
+  },
+  {
+   "start_ms": 1044000,
+   "end_ms": 1045666,
+   "text": "总不能看着地荒掉",
+   "samples": 5,
+   "confidence": 0.9999312832951546
+  },
+  {
+   "start_ms": 1045667,
+   "end_ms": 1048666,
+   "text": "我现在我是安昌县最大的地主",
+   "samples": 9,
+   "confidence": 0.9999646085959214
+  },
+  {
+   "start_ms": 1049000,
+   "end_ms": 1050333,
+   "text": "可只有武秀才功名",
+   "samples": 4,
+   "confidence": 0.9999469891190529
+  },
+  {
+   "start_ms": 1051000,
+   "end_ms": 1052333,
+   "text": "田地再多也要纳税",
+   "samples": 4,
+   "confidence": 0.9964333027601242
+  },
+  {
+   "start_ms": 1053333,
+   "end_ms": 1056333,
+   "text": "必须考上武举人才能免掉全部税赋",
+   "samples": 9,
+   "confidence": 0.998100205262502
+  },
+  {
+   "start_ms": 1057333,
+   "end_ms": 1059333,
+   "text": "武举考试因动乱推迟数月",
+   "samples": 6,
+   "confidence": 0.9974901134317572
+  },
+  {
+   "start_ms": 1059667,
+   "end_ms": 1061333,
+   "text": "正好先把春耕组织起来",
+   "samples": 5,
+   "confidence": 0.9997816801071167
+  },
+  {
+   "start_ms": 1062333,
+   "end_ms": 1063666,
+   "text": "能种的地",
+   "samples": 4,
+   "confidence": 0.9999560713768005
+  },
+  {
+   "start_ms": 1064000,
+   "end_ms": 1065666,
+   "text": "一块也不能空着",
+   "samples": 5,
+   "confidence": 0.9998952320643835
+  },
+  {
+   "start_ms": 1068333,
+   "end_ms": 1070333,
+   "text": "先保灵田和连成片的好田",
+   "samples": 6,
+   "confidence": 0.9998869625004855
+  },
+  {
+   "start_ms": 1071000,
+   "end_ms": 1072333,
+   "text": "其余能租便租",
+   "samples": 4,
+   "confidence": 0.9999008973439535
+  },
+  {
+   "start_ms": 1072667,
+   "end_ms": 1074000,
+   "text": "暂时无人耕种也不要卖",
+   "samples": 4,
+   "confidence": 0.9997428357601166
+  },
+  {
+   "start_ms": 1075667,
+   "end_ms": 1077666,
+   "text": "这里仍以朝天贡辣椒为主",
+   "samples": 6,
+   "confidence": 0.9999157190322876
+  },
+  {
+   "start_ms": 1077667,
+   "end_ms": 1079666,
+   "text": "再从蛇口山移几株灵药过来",
+   "samples": 6,
+   "confidence": 0.9993745038906733
+  },
+  {
+   "start_ms": 1083000,
+   "end_ms": 1085000,
+   "text": "我们100多人常驻城西镇",
+   "samples": 6,
+   "confidence": 0.9928164929151535
+  },
+  {
+   "start_ms": 1085333,
+   "end_ms": 1086333,
+   "text": "轮班巡守",
+   "samples": 3,
+   "confidence": 0.9997264891862869
+  },
+  {
+   "start_ms": 1086333,
+   "end_ms": 1088333,
+   "text": "你们是姬仓亲手练出来的",
+   "samples": 6,
+   "confidence": 0.9993555003946478
+  },
+  {
+   "start_ms": 1088667,
+   "end_ms": 1089666,
+   "text": "再借我这点名声",
+   "samples": 3,
+   "confidence": 0.9998370409011841
+  },
+  {
+   "start_ms": 1090000,
+   "end_ms": 1091333,
+   "text": "应当守得住灵田",
+   "samples": 4,
+   "confidence": 0.9998315232140678
+  },
+  {
+   "start_ms": 1091333,
+   "end_ms": 1093000,
+   "text": "人在田就在",
+   "samples": 5,
+   "confidence": 0.9999442839622498
+  },
+  {
+   "start_ms": 1093000,
+   "end_ms": 1094000,
+   "text": "是",
+   "samples": 3,
+   "confidence": 0.9999882777531942
+  },
+  {
+   "start_ms": 1097667,
+   "end_ms": 1099333,
+   "text": "羽山辛苦了",
+   "samples": 5,
+   "confidence": 0.9998018145561218
+  },
+  {
+   "start_ms": 1099667,
+   "end_ms": 1102000,
+   "text": "不苦有生之年能给主人干活",
+   "samples": 7,
+   "confidence": 0.998909796277682
+  },
+  {
+   "start_ms": 1102000,
+   "end_ms": 1103000,
+   "text": "是我的荣幸",
+   "samples": 3,
+   "confidence": 0.9989277958869934
+  },
+  {
+   "start_ms": 1103333,
+   "end_ms": 1104333,
+   "text": "别累坏了",
+   "samples": 3,
+   "confidence": 0.9853708148002625
+  },
+  {
+   "start_ms": 1104333,
+   "end_ms": 1105000,
+   "text": "记得休息",
+   "samples": 2,
+   "confidence": 0.9998840689659119
+  },
+  {
+   "start_ms": 1109333,
+   "end_ms": 1110666,
+   "text": "这里的两株灵药呢",
+   "samples": 4,
+   "confidence": 0.9995427131652832
+  },
+  {
+   "start_ms": 1110667,
+   "end_ms": 1112000,
+   "text": "我昨天看时还在",
+   "samples": 4,
+   "confidence": 0.9997410689081464
+  },
+  {
+   "start_ms": 1113000,
+   "end_ms": 1114333,
+   "text": "会不会是大鹅偷吃了",
+   "samples": 4,
+   "confidence": 0.9998759031295776
+  },
+  {
+   "start_ms": 1116333,
+   "end_ms": 1118333,
+   "text": "大鹅只会从田边吃",
+   "samples": 6,
+   "confidence": 0.9996195212006569
+  },
+  {
+   "start_ms": 1118333,
+   "end_ms": 1119333,
+   "text": "还会留下啄痕",
+   "samples": 3,
+   "confidence": 0.9991262952486674
+  },
+  {
+   "start_ms": 1120000,
+   "end_ms": 1121666,
+   "text": "这两株在田中央",
+   "samples": 5,
+   "confidence": 0.9998590861048017
+  },
+  {
+   "start_ms": 1121667,
+   "end_ms": 1123333,
+   "text": "周围一点痕迹都没有",
+   "samples": 5,
+   "confidence": 0.9995840456750658
+  },
+  {
+   "start_ms": 1125000,
+   "end_ms": 1126000,
+   "text": "你有前科",
+   "samples": 3,
+   "confidence": 0.9999459385871887
+  },
+  {
+   "start_ms": 1126333,
+   "end_ms": 1127000,
+   "text": "老实交代",
+   "samples": 2,
+   "confidence": 0.999993234872818
+  },
+  {
+   "start_ms": 1127000,
+   "end_ms": 1128000,
+   "text": "是不是又偷了",
+   "samples": 3,
+   "confidence": 0.9999579389890035
+  },
+  {
+   "start_ms": 1128667,
+   "end_ms": 1130000,
+   "text": "我对主人一片忠心",
+   "samples": 4,
+   "confidence": 0.9999468997120857
+  },
+  {
+   "start_ms": 1130000,
+   "end_ms": 1131000,
+   "text": "绝对不是我",
+   "samples": 3,
+   "confidence": 0.9999072313308716
+  },
+  {
+   "start_ms": 1131333,
+   "end_ms": 1134000,
+   "text": "我说过把这里当成自己家",
+   "samples": 8,
+   "confidence": 0.999915290962566
+  },
+  {
+   "start_ms": 1134667,
+   "end_ms": 1136000,
+   "text": "你为什么总改不了",
+   "samples": 4,
+   "confidence": 0.9999816417694092
+  },
+  {
+   "start_ms": 1137000,
+   "end_ms": 1139000,
+   "text": "我每天除草磨面喂鹅",
+   "samples": 6,
+   "confidence": 0.9994088874922858
+  },
+  {
+   "start_ms": 1139000,
+   "end_ms": 1141000,
+   "text": "从没把山上的东西当外物",
+   "samples": 6,
+   "confidence": 0.9997694709084252
+  },
+  {
+   "start_ms": 1141000,
+   "end_ms": 1142666,
+   "text": "正因为把这里当自己家",
+   "samples": 5,
+   "confidence": 0.9995384573936462
+  },
+  {
+   "start_ms": 1143000,
+   "end_ms": 1144666,
+   "text": "才更不能偷偷拿走灵药",
+   "samples": 5,
+   "confidence": 0.9999130249023438
+  },
+  {
+   "start_ms": 1145000,
+   "end_ms": 1147666,
+   "text": "主人我真的把这里当成自己的家一样",
+   "samples": 8,
+   "confidence": 0.9983653649687767
+  },
+  {
+   "start_ms": 1147667,
+   "end_ms": 1149000,
+   "text": "从来没有小偷小摸",
+   "samples": 4,
+   "confidence": 0.999790795147419
+  },
+  {
+   "start_ms": 1152000,
+   "end_ms": 1153666,
+   "text": "平日里除草磨面喂鹅",
+   "samples": 5,
+   "confidence": 0.9997954633500841
+  },
+  {
+   "start_ms": 1153667,
+   "end_ms": 1154666,
+   "text": "哪一样都没偷懒",
+   "samples": 3,
+   "confidence": 0.9986889958381653
+  },
+  {
+   "start_ms": 1154667,
+   "end_ms": 1156000,
+   "text": "这我都看在眼里",
+   "samples": 4,
+   "confidence": 0.9998931459018162
+  },
+  {
+   "start_ms": 1156000,
+   "end_ms": 1157000,
+   "text": "这回没有赃物",
+   "samples": 3,
+   "confidence": 0.9988952279090881
+  },
+  {
+   "start_ms": 1157000,
+   "end_ms": 1158000,
+   "text": "先不跟你计较",
+   "samples": 3,
+   "confidence": 0.9998778601487478
+  },
+  {
+   "start_ms": 1158333,
+   "end_ms": 1159333,
+   "text": "这次就原谅你了",
+   "samples": 3,
+   "confidence": 0.9992179530007498
+  },
+  {
+   "start_ms": 1159333,
+   "end_ms": 1159666,
+   "text": "下次再犯",
+   "samples": 1,
+   "confidence": 0.9999746978282928
+  },
+  {
+   "start_ms": 1159667,
+   "end_ms": 1160666,
+   "text": "看我怎么收拾你",
+   "samples": 3,
+   "confidence": 0.9959241577557155
+  },
+  {
+   "start_ms": 1160667,
+   "end_ms": 1162666,
+   "text": "谢主人往后再不敢有半点糊涂心思",
+   "samples": 6,
+   "confidence": 0.9997026324272156
+  },
+  {
+   "start_ms": 1162667,
+   "end_ms": 1164000,
+   "text": "灵药的事我还会接着查",
+   "samples": 4,
+   "confidence": 0.9998424053192139
+  },
+  {
+   "start_ms": 1164000,
+   "end_ms": 1165000,
+   "text": "你手脚干净些",
+   "samples": 3,
+   "confidence": 0.9250120520591736
+  },
+  {
+   "start_ms": 1165000,
+   "end_ms": 1166000,
+   "text": "别再叫我抓住把柄",
+   "samples": 3,
+   "confidence": 0.9983694106340408
+  },
+  {
+   "start_ms": 1166000,
+   "end_ms": 1167000,
+   "text": "哎都听主人的",
+   "samples": 3,
+   "confidence": 0.9999162753423055
+  },
+  {
+   "start_ms": 1169000,
+   "end_ms": 1171000,
+   "text": "上次四十二只大鹅参战",
+   "samples": 6,
+   "confidence": 0.9995623171329499
+  },
+  {
+   "start_ms": 1171000,
+   "end_ms": 1172000,
+   "text": "只剩八只",
+   "samples": 3,
+   "confidence": 0.9895099103450775
+  },
+  {
+   "start_ms": 1172667,
+   "end_ms": 1173666,
+   "text": "你们再出事",
+   "samples": 3,
+   "confidence": 0.9758820772171021
+  },
+  {
+   "start_ms": 1174000,
+   "end_ms": 1175333,
+   "text": "蛇口山便无人守了",
+   "samples": 4,
+   "confidence": 0.9996684491634369
+  },
+  {
+   "start_ms": 1176333,
+   "end_ms": 1177666,
+   "text": "还真丹负责疗伤",
+   "samples": 4,
+   "confidence": 0.9999049156904221
+  },
+  {
+   "start_ms": 1177667,
+   "end_ms": 1179000,
+   "text": "培元丹补根基",
+   "samples": 4,
+   "confidence": 0.9999650716781616
+  },
+  {
+   "start_ms": 1179333,
+   "end_ms": 1180666,
+   "text": "伤没有搞好之前",
+   "samples": 4,
+   "confidence": 0.9991551807948521
+  },
+  {
+   "start_ms": 1181000,
+   "end_ms": 1182000,
+   "text": "谁也不许再乱冲",
+   "samples": 3,
+   "confidence": 0.9997431635856628
+  },
+  {
+   "start_ms": 1183333,
+   "end_ms": 1186333,
+   "text": "那瓶变异丹能让鹅王短时间战力暴涨",
+   "samples": 9,
+   "confidence": 0.9995394498109818
+  },
+  {
+   "start_ms": 1186667,
+   "end_ms": 1188666,
+   "text": "药性褪去却会伤经脉",
+   "samples": 6,
+   "confidence": 0.9977345532841153
+  },
+  {
+   "start_ms": 1190000,
+   "end_ms": 1191666,
+   "text": "脾气也比以前更暴躁",
+   "samples": 5,
+   "confidence": 0.9998623331387838
+  },
+  {
+   "start_ms": 1193667,
+   "end_ms": 1194666,
+   "text": "以前它只是傲",
+   "samples": 3,
+   "confidence": 0.9999715321593814
+  },
+  {
+   "start_ms": 1195000,
+   "end_ms": 1197000,
+   "text": "现在谁靠近都想扇一翅膀",
+   "samples": 6,
+   "confidence": 0.9996593702923168
+  },
+  {
+   "start_ms": 1197667,
+   "end_ms": 1199666,
+   "text": "不过八只大鹅伤好以后",
+   "samples": 6,
+   "confidence": 0.9998986423015594
+  },
+  {
+   "start_ms": 1199667,
+   "end_ms": 1201000,
+   "text": "实力都涨了不少",
+   "samples": 4,
+   "confidence": 0.9999030509165355
+  },
+  {
+   "start_ms": 1202000,
+   "end_ms": 1204000,
+   "text": "每只都快赶上练气中期",
+   "samples": 6,
+   "confidence": 0.9999107241630553
+  },
+  {
+   "start_ms": 1204333,
+   "end_ms": 1205666,
+   "text": "现在数量太少",
+   "samples": 4,
+   "confidence": 0.9994908000032107
+  },
+  {
+   "start_ms": 1206000,
+   "end_ms": 1207000,
+   "text": "再不养强一点",
+   "samples": 3,
+   "confidence": 0.9766465557946099
+  },
+  {
+   "start_ms": 1207000,
+   "end_ms": 1208333,
+   "text": "连你都看不住",
+   "samples": 4,
+   "confidence": 0.9999082138140997
+  },
+  {
+   "start_ms": 1209000,
+   "end_ms": 1210666,
+   "text": "我已把蛇口山当家",
+   "samples": 5,
+   "confidence": 0.9998804926872253
+  },
+  {
+   "start_ms": 1211000,
+   "end_ms": 1212000,
+   "text": "不需要他们看",
+   "samples": 3,
+   "confidence": 0.9994061489899954
+  },
+  {
+   "start_ms": 1216000,
+   "end_ms": 1217333,
+   "text": "让你们培养感情",
+   "samples": 4,
+   "confidence": 0.9999413277421678
+  },
+  {
+   "start_ms": 1217333,
+   "end_ms": 1219333,
+   "text": "不是让你们比谁头抬得高",
+   "samples": 6,
+   "confidence": 0.9997707117687572
+  },
+  {
+   "start_ms": 1219667,
+   "end_ms": 1221000,
+   "text": "它们还是不肯下蛋",
+   "samples": 4,
+   "confidence": 0.9999568164348602
+  },
+  {
+   "start_ms": 1221667,
+   "end_ms": 1222333,
+   "text": "哎",
+   "samples": 2,
+   "confidence": 0.9998824596405029
+  },
+  {
+   "start_ms": 1222333,
+   "end_ms": 1223000,
+   "text": "强求不来",
+   "samples": 2,
+   "confidence": 0.9600676745176315
+  },
+  {
+   "start_ms": 1223000,
+   "end_ms": 1224000,
+   "text": "只能慢慢等",
+   "samples": 3,
+   "confidence": 0.9997362375259401
+  },
+  {
+   "start_ms": 1224667,
+   "end_ms": 1227333,
+   "text": "主人铁荆棘的种子成熟了",
+   "samples": 8,
+   "confidence": 0.9855547764084556
+  },
+  {
+   "start_ms": 1231667,
+   "end_ms": 1233333,
+   "text": "练气七层再用缠绕术",
+   "samples": 5,
+   "confidence": 0.9999158051278856
+  },
+  {
+   "start_ms": 1233667,
+   "end_ms": 1234666,
+   "text": "已经不必提前催芽",
+   "samples": 3,
+   "confidence": 0.999660886824131
+  },
+  {
+   "start_ms": 1235667,
+   "end_ms": 1237333,
+   "text": "种子离手便能成型",
+   "samples": 5,
+   "confidence": 0.999933086335659
+  },
+  {
+   "start_ms": 1238667,
+   "end_ms": 1240666,
+   "text": "山顶一圈铁荆棘都开始结籽",
+   "samples": 6,
+   "confidence": 0.9973636468251547
+  },
+  {
+   "start_ms": 1241000,
+   "end_ms": 1242333,
+   "text": "以后能收很多",
+   "samples": 4,
+   "confidence": 0.9998605151971182
+  },
+  {
+   "start_ms": 1243000,
+   "end_ms": 1244666,
+   "text": "这若缠在人身上",
+   "samples": 5,
+   "confidence": 0.9999550240380424
+  },
+  {
+   "start_ms": 1245333,
+   "end_ms": 1246666,
+   "text": "骨头都得扎穿",
+   "samples": 4,
+   "confidence": 0.9994544088840485
+  },
+  {
+   "start_ms": 1246667,
+   "end_ms": 1249000,
+   "text": "别紧张你是我的家人",
+   "samples": 7,
+   "confidence": 0.9990328417883979
+  },
+  {
+   "start_ms": 1250000,
+   "end_ms": 1252000,
+   "text": "铁荆棘只对付外敌",
+   "samples": 6,
+   "confidence": 0.9987500682473183
+  },
+  {
+   "start_ms": 1252667,
+   "end_ms": 1253666,
+   "text": "我不是紧张",
+   "samples": 3,
+   "confidence": 0.9998674988746643
+  },
+  {
+   "start_ms": 1254000,
+   "end_ms": 1255333,
+   "text": "是替主人高兴",
+   "samples": 4,
+   "confidence": 0.9999825755755106
+  },
+  {
+   "start_ms": 1258000,
+   "end_ms": 1260000,
+   "text": "你上回说想回家看亲人",
+   "samples": 6,
+   "confidence": 0.9999147832393648
+  },
+  {
+   "start_ms": 1260333,
+   "end_ms": 1261666,
+   "text": "家里一共几口人",
+   "samples": 4,
+   "confidence": 0.9983284047671727
+  },
+  {
+   "start_ms": 1263333,
+   "end_ms": 1265000,
+   "text": "主人怎么突然问这个",
+   "samples": 5,
+   "confidence": 0.9998956322669983
+  },
+  {
+   "start_ms": 1265667,
+   "end_ms": 1267666,
+   "text": "你替我种了这么久的地",
+   "samples": 6,
+   "confidence": 0.9999501049518585
+  },
+  {
+   "start_ms": 1267667,
+   "end_ms": 1269666,
+   "text": "我却连你家里还有什么人都不知道",
+   "samples": 6,
+   "confidence": 0.9996243238449095
+  },
+  {
+   "start_ms": 1270000,
+   "end_ms": 1271000,
+   "text": "是我疏忽",
+   "samples": 3,
+   "confidence": 0.9998293817043304
+  },
+  {
+   "start_ms": 1272667,
+   "end_ms": 1273666,
+   "text": "想家就告诉我",
+   "samples": 3,
+   "confidence": 0.9999624490737915
+  },
+  {
+   "start_ms": 1273667,
+   "end_ms": 1275000,
+   "text": "我亲自去一趟",
+   "samples": 4,
+   "confidence": 0.9997923274834951
+  },
+  {
+   "start_ms": 1275000,
+   "end_ms": 1275666,
+   "text": "把他们全接来",
+   "samples": 2,
+   "confidence": 0.9994258681933085
+  },
+  {
+   "start_ms": 1275667,
+   "end_ms": 1277000,
+   "text": "一家人住在一起",
+   "samples": 4,
+   "confidence": 0.9999079619135175
+  },
+  {
+   "start_ms": 1278000,
+   "end_ms": 1279000,
+   "text": "多谢主人",
+   "samples": 3,
+   "confidence": 0.9970562011003494
+  },
+  {
+   "start_ms": 1279333,
+   "end_ms": 1280333,
+   "text": "这里很好",
+   "samples": 3,
+   "confidence": 0.9998529255390167
+  },
+  {
+   "start_ms": 1280333,
+   "end_ms": 1281333,
+   "text": "我现在不想家",
+   "samples": 3,
+   "confidence": 0.9998768369356791
+  },
+  {
+   "start_ms": 1281667,
+   "end_ms": 1282666,
+   "text": "那是以前",
+   "samples": 3,
+   "confidence": 0.999952495098114
+  },
+  {
+   "start_ms": 1283000,
+   "end_ms": 1284333,
+   "text": "现在每天给主人干活",
+   "samples": 4,
+   "confidence": 0.9997669988208346
+  },
+  {
+   "start_ms": 1284667,
+   "end_ms": 1285666,
+   "text": "日子很充实",
+   "samples": 3,
+   "confidence": 0.9996703346570333
+  },
+  {
+   "start_ms": 1286000,
+   "end_ms": 1287666,
+   "text": "是我平日关心的不够",
+   "samples": 5,
+   "confidence": 0.9994332896338569
+  },
+  {
+   "start_ms": 1288000,
+   "end_ms": 1289666,
+   "text": "一家人住在一起才好",
+   "samples": 5,
+   "confidence": 0.9999069412549337
+  },
+  {
+   "start_ms": 1289667,
+   "end_ms": 1291000,
+   "text": "男子汉志在四方",
+   "samples": 4,
+   "confidence": 0.9999251450811114
+  },
+  {
+   "start_ms": 1291333,
+   "end_ms": 1292333,
+   "text": "不能总想着家",
+   "samples": 3,
+   "confidence": 0.999941372209125
+  },
+  {
+   "start_ms": 1292333,
+   "end_ms": 1294000,
+   "text": "好吧不勉强你",
+   "samples": 5,
+   "confidence": 0.9995870888233185
+  },
+  {
+   "start_ms": 1294333,
+   "end_ms": 1295333,
+   "text": "我去县城",
+   "samples": 3,
+   "confidence": 0.9999797344207764
+  },
+  {
+   "start_ms": 1295333,
+   "end_ms": 1296000,
+   "text": "你看好家",
+   "samples": 2,
+   "confidence": 0.9999759495258331
+  },
+  {
+   "start_ms": 1296333,
+   "end_ms": 1297000,
+   "text": "主人放心",
+   "samples": 2,
+   "confidence": 0.9999664127826691
+  },
+  {
+   "start_ms": 1297000,
+   "end_ms": 1298000,
+   "text": "人在山在",
+   "samples": 3,
+   "confidence": 0.9998929599920908
+  },
+  {
+   "start_ms": 1302667,
+   "end_ms": 1305000,
+   "text": "这一村原本上百户",
+   "samples": 7,
+   "confidence": 0.9998619109392166
+  },
+  {
+   "start_ms": 1305333,
+   "end_ms": 1307000,
+   "text": "如今只剩我们几家",
+   "samples": 5,
+   "confidence": 0.9995425641536713
+  },
+  {
+   "start_ms": 1307000,
+   "end_ms": 1308000,
+   "text": "其他人都去哪了",
+   "samples": 3,
+   "confidence": 0.9999301689011709
+  },
+  {
+   "start_ms": 1308333,
+   "end_ms": 1309666,
+   "text": "有的死在战乱里",
+   "samples": 4,
+   "confidence": 0.9999424474579948
+  },
+  {
+   "start_ms": 1309667,
+   "end_ms": 1310666,
+   "text": "有的逃了",
+   "samples": 3,
+   "confidence": 0.9999876618385315
+  },
+  {
+   "start_ms": 1310667,
+   "end_ms": 1312666,
+   "text": "许多人连尸骨都没留下",
+   "samples": 6,
+   "confidence": 0.9970859766006471
+  },
+  {
+   "start_ms": 1313000,
+   "end_ms": 1314000,
+   "text": "行",
+   "samples": 3,
+   "confidence": 0.9999243021011353
+  },
+  {
+   "start_ms": 1316333,
+   "end_ms": 1317666,
+   "text": "战乱和邪教之后",
+   "samples": 4,
+   "confidence": 0.9999804326466152
+  },
+  {
+   "start_ms": 1318667,
+   "end_ms": 1320333,
+   "text": "整个青州都没剩多少人",
+   "samples": 5,
+   "confidence": 0.999837452173233
+  },
+  {
+   "start_ms": 1320333,
+   "end_ms": 1322333,
+   "text": "往年春耕时人满田野",
+   "samples": 6,
+   "confidence": 0.9989346530702378
+  },
+  {
+   "start_ms": 1323000,
+   "end_ms": 1324666,
+   "text": "如今野兽都比人多",
+   "samples": 5,
+   "confidence": 0.9997703433036804
+  },
+  {
+   "start_ms": 1329000,
+   "end_ms": 1329666,
+   "text": "二狗兄弟",
+   "samples": 2,
+   "confidence": 0.9999386295676231
+  },
+  {
+   "start_ms": 1330000,
+   "end_ms": 1331333,
+   "text": "刚出笼的大肉包",
+   "samples": 4,
+   "confidence": 0.999951958656311
+  },
+  {
+   "start_ms": 1331667,
+   "end_ms": 1333666,
+   "text": "铺子还开着难得",
+   "samples": 6,
+   "confidence": 0.9998316509383066
+  },
+  {
+   "start_ms": 1334333,
+   "end_ms": 1336333,
+   "text": "人少了生意差",
+   "samples": 6,
+   "confidence": 0.999922494093577
+  },
+  {
+   "start_ms": 1336333,
+   "end_ms": 1338000,
+   "text": "可总有人要吃饭",
+   "samples": 5,
+   "confidence": 0.9999240636825562
+  },
+  {
+   "start_ms": 1339667,
+   "end_ms": 1341333,
+   "text": "以前每次进城都要买",
+   "samples": 5,
+   "confidence": 0.99986684984631
+  },
+  {
+   "start_ms": 1342667,
+   "end_ms": 1344000,
+   "text": "今天不知道为什么",
+   "samples": 4,
+   "confidence": 0.9999547377228737
+  },
+  {
+   "start_ms": 1344333,
+   "end_ms": 1345333,
+   "text": "突然吃不下",
+   "samples": 3,
+   "confidence": 0.9999407768249512
+  },
+  {
+   "start_ms": 1352000,
+   "end_ms": 1353666,
+   "text": "多谢青天大老爷",
+   "samples": 5,
+   "confidence": 0.9995871697153363
+  },
+  {
+   "start_ms": 1354000,
+   "end_ms": 1355666,
+   "text": "丁青天一上任就开仓放粮",
+   "samples": 5,
+   "confidence": 0.9997775717215106
+  },
+  {
+   "start_ms": 1355667,
+   "end_ms": 1357333,
+   "text": "苦日子终于到头了",
+   "samples": 5,
+   "confidence": 0.999539814889431
+  },
+  {
+   "start_ms": 1357333,
+   "end_ms": 1358666,
+   "text": "以前县衙只会收粮",
+   "samples": 4,
+   "confidence": 0.999958261847496
+  },
+  {
+   "start_ms": 1359000,
+   "end_ms": 1361333,
+   "text": "还是头一回见县衙往外发粮",
+   "samples": 7,
+   "confidence": 0.9996675650278727
+  },
+  {
+   "start_ms": 1361333,
+   "end_ms": 1363000,
+   "text": "每户按名册领粮",
+   "samples": 5,
+   "confidence": 0.9996605174882072
+  },
+  {
+   "start_ms": 1363000,
+   "end_ms": 1364000,
+   "text": "不许冒领",
+   "samples": 3,
+   "confidence": 0.9997592866420746
+  },
+  {
+   "start_ms": 1364667,
+   "end_ms": 1365666,
+   "text": "秤再校一次",
+   "samples": 3,
+   "confidence": 0.9997999429702759
+  },
+  {
+   "start_ms": 1366000,
+   "end_ms": 1368666,
+   "text": "救命粮少一两都可能饿死人",
+   "samples": 8,
+   "confidence": 0.9998211959997813
+  },
+  {
+   "start_ms": 1369667,
+   "end_ms": 1371666,
+   "text": "恭喜丁庄主荣升县令",
+   "samples": 6,
+   "confidence": 0.9996018674638535
+  },
+  {
+   "start_ms": 1372333,
+   "end_ms": 1373333,
+   "text": "大乱初定",
+   "samples": 3,
+   "confidence": 0.9996207654476166
+  },
+  {
+   "start_ms": 1373667,
+   "end_ms": 1375000,
+   "text": "满眼都是烂摊子",
+   "samples": 4,
+   "confidence": 0.9997588310922895
+  },
+  {
+   "start_ms": 1375333,
+   "end_ms": 1376333,
+   "text": "谈不上喜",
+   "samples": 3,
+   "confidence": 0.9995979964733124
+  },
+  {
+   "start_ms": 1376667,
+   "end_ms": 1378000,
+   "text": "州府让你暂代县令",
+   "samples": 4,
+   "confidence": 0.9996445327997208
+  },
+  {
+   "start_ms": 1378000,
+   "end_ms": 1379333,
+   "text": "也是众望所归",
+   "samples": 4,
+   "confidence": 0.9999946157137553
+  },
+  {
+   "start_ms": 1379333,
+   "end_ms": 1380666,
+   "text": "你武举人出身",
+   "samples": 4,
+   "confidence": 0.9986548324426016
+  },
+  {
+   "start_ms": 1380667,
+   "end_ms": 1382000,
+   "text": "平叛又立了功",
+   "samples": 4,
+   "confidence": 0.9997569024562836
+  },
+  {
+   "start_ms": 1382000,
+   "end_ms": 1383000,
+   "text": "代理而已",
+   "samples": 3,
+   "confidence": 0.9997587651014328
+  },
+  {
+   "start_ms": 1383333,
+   "end_ms": 1385666,
+   "text": "新县令何时到任还不知道",
+   "samples": 7,
+   "confidence": 0.9998262578790839
+  },
+  {
+   "start_ms": 1386000,
+   "end_ms": 1387666,
+   "text": "二狗兄弟来的正好",
+   "samples": 5,
+   "confidence": 0.9998847246170044
+  },
+  {
+   "start_ms": 1387667,
+   "end_ms": 1390000,
+   "text": "我有要事想请你和县里",
+   "samples": 7,
+   "confidence": 0.9998274147510529
+  },
+  {
+   "start_ms": 1390000,
+   "end_ms": 1391333,
+   "text": "的地主富商一起商议",
+   "samples": 4,
+   "confidence": 0.9999907414118449
+  },
+  {
+   "start_ms": 1391667,
+   "end_ms": 1393333,
+   "text": "诸位父老不必多礼",
+   "samples": 5,
+   "confidence": 0.9989469274878502
+  },
+  {
+   "start_ms": 1393667,
+   "end_ms": 1394666,
+   "text": "今日请大家来",
+   "samples": 3,
+   "confidence": 0.9996222058931986
+  },
+  {
+   "start_ms": 1394667,
+   "end_ms": 1396000,
+   "text": "是有事相求",
+   "samples": 4,
+   "confidence": 0.9999754190444946
+  },
+  {
+   "start_ms": 1396333,
+   "end_ms": 1397333,
+   "text": "丁青天尽管吩咐",
+   "samples": 3,
+   "confidence": 0.9995081509862628
+  },
+  {
+   "start_ms": 1397667,
+   "end_ms": 1399000,
+   "text": "我们一定全力配合",
+   "samples": 4,
+   "confidence": 0.9984722957015038
+  },
+  {
+   "start_ms": 1399333,
+   "end_ms": 1401000,
+   "text": "安城县人口十不存一",
+   "samples": 5,
+   "confidence": 0.9997153189447191
+  },
+  {
+   "start_ms": 1401333,
+   "end_ms": 1402000,
+   "text": "田地荒芜",
+   "samples": 2,
+   "confidence": 0.997815415263176
+  },
+  {
+   "start_ms": 1402667,
+   "end_ms": 1403333,
+   "text": "为官一任",
+   "samples": 2,
+   "confidence": 0.9999352693557739
+  },
+  {
+   "start_ms": 1403333,
+   "end_ms": 1404333,
+   "text": "造福一方",
+   "samples": 3,
+   "confidence": 0.9999732573827108
+  },
+  {
+   "start_ms": 1404667,
+   "end_ms": 1406666,
+   "text": "我想让县里重新恢复人气",
+   "samples": 6,
+   "confidence": 0.9999331886118109
+  },
+  {
+   "start_ms": 1406667,
+   "end_ms": 1408333,
+   "text": "我每日从县衙出来",
+   "samples": 5,
+   "confidence": 0.9993576630949974
+  },
+  {
+   "start_ms": 1408333,
+   "end_ms": 1410333,
+   "text": "看见空屋荒田",
+   "samples": 6,
+   "confidence": 0.9997441470623016
+  },
+  {
+   "start_ms": 1410333,
+   "end_ms": 1411666,
+   "text": "心里都不是滋味",
+   "samples": 4,
+   "confidence": 0.9999059353555951
+  },
+  {
+   "start_ms": 1412000,
+   "end_ms": 1414000,
+   "text": "丁青天真是难得的好官",
+   "samples": 6,
+   "confidence": 0.9993000328540802
+  },
+  {
+   "start_ms": 1414333,
+   "end_ms": 1417333,
+   "text": "有人才有人种地交赋税服徭役",
+   "samples": 9,
+   "confidence": 0.9895008206367493
+  },
+  {
+   "start_ms": 1417333,
+   "end_ms": 1418333,
+   "text": "第一件事",
+   "samples": 3,
+   "confidence": 0.9999872545401255
+  },
+  {
+   "start_ms": 1418667,
+   "end_ms": 1421000,
+   "text": "请各位地主给佃户减租",
+   "samples": 7,
+   "confidence": 0.9990990459918976
+  },
+  {
+   "start_ms": 1421667,
+   "end_ms": 1423333,
+   "text": "如今朝廷免税三年",
+   "samples": 5,
+   "confidence": 0.996637649834156
+  },
+  {
+   "start_ms": 1423667,
+   "end_ms": 1426000,
+   "text": "我们少收一点也能撑得住",
+   "samples": 7,
+   "confidence": 0.9996377717364918
+  },
+  {
+   "start_ms": 1426000,
+   "end_ms": 1427000,
+   "text": "减到多少",
+   "samples": 3,
+   "confidence": 0.9221274256706238
+  },
+  {
+   "start_ms": 1427000,
+   "end_ms": 1429333,
+   "text": "朝廷已经免去青州三年赋税",
+   "samples": 7,
+   "confidence": 0.996089239915212
+  },
+  {
+   "start_ms": 1429333,
+   "end_ms": 1432333,
+   "text": "佃户少交租才能吃饱有余粮",
+   "samples": 9,
+   "confidence": 0.9998100151618322
+  },
+  {
+   "start_ms": 1432333,
+   "end_ms": 1433666,
+   "text": "安稳生儿育女",
+   "samples": 4,
+   "confidence": 0.9962490300337473
+  },
+  {
+   "start_ms": 1434333,
+   "end_ms": 1435000,
+   "text": "10年以后",
+   "samples": 2,
+   "confidence": 0.9999290943145752
+  },
+  {
+   "start_ms": 1435333,
+   "end_ms": 1436666,
+   "text": "人口自然能恢复",
+   "samples": 4,
+   "confidence": 0.9999394246510097
+  },
+  {
+   "start_ms": 1436667,
+   "end_ms": 1439000,
+   "text": "一家若能安稳养活四五个孩子",
+   "samples": 7,
+   "confidence": 0.9998958385907687
+  },
+  {
+   "start_ms": 1439000,
+   "end_ms": 1441333,
+   "text": "几年以后确实会多出不少人",
+   "samples": 7,
+   "confidence": 0.999946062763532
+  },
+  {
+   "start_ms": 1442000,
+   "end_ms": 1443666,
+   "text": "孩子长大还要时间",
+   "samples": 5,
+   "confidence": 0.9999450147151947
+  },
+  {
+   "start_ms": 1444333,
+   "end_ms": 1446666,
+   "text": "所以外地人口也得一起引进",
+   "samples": 7,
+   "confidence": 0.9999642130874452
+  },
+  {
+   "start_ms": 1447000,
+   "end_ms": 1448666,
+   "text": "不能只等十几年后",
+   "samples": 5,
+   "confidence": 0.9999053776264191
+  },
+  {
+   "start_ms": 1448667,
+   "end_ms": 1450333,
+   "text": "百姓先活下来",
+   "samples": 5,
+   "confidence": 0.9996318519115448
+  },
+  {
+   "start_ms": 1450333,
+   "end_ms": 1451666,
+   "text": "县里才有往后",
+   "samples": 4,
+   "confidence": 0.9995393057664236
+  },
+  {
+   "start_ms": 1452000,
+   "end_ms": 1453333,
+   "text": "第二件事",
+   "samples": 4,
+   "confidence": 0.9999239295721054
+  },
+  {
+   "start_ms": 1453667,
+   "end_ms": 1456000,
+   "text": "请各位商人外渡行商时",
+   "samples": 7,
+   "confidence": 0.9995430171489715
+  },
+  {
+   "start_ms": 1456000,
+   "end_ms": 1459666,
+   "text": "将穷人流民和乞丐带回安昌县",
+   "samples": 11,
+   "confidence": 0.9997113026105441
+  },
+  {
+   "start_ms": 1460333,
+   "end_ms": 1461333,
+   "text": "每带来一人",
+   "samples": 3,
+   "confidence": 0.9963889002799989
+  },
+  {
+   "start_ms": 1461667,
+   "end_ms": 1463000,
+   "text": "县衙都有奖励",
+   "samples": 4,
+   "confidence": 0.9998263219992319
+  },
+  {
+   "start_ms": 1464000,
+   "end_ms": 1465000,
+   "text": "只要愿意来",
+   "samples": 3,
+   "confidence": 0.9981924454371134
+  },
+  {
+   "start_ms": 1465333,
+   "end_ms": 1466666,
+   "text": "都能领到田种吗",
+   "samples": 4,
+   "confidence": 0.9998023765427726
+  },
+  {
+   "start_ms": 1466667,
+   "end_ms": 1468666,
+   "text": "县里最不缺的就是荒地",
+   "samples": 6,
+   "confidence": 0.9997768998146057
+  },
+  {
+   "start_ms": 1468667,
+   "end_ms": 1469666,
+   "text": "地主缺佃户",
+   "samples": 3,
+   "confidence": 0.9999017159144085
+  },
+  {
+   "start_ms": 1470000,
+   "end_ms": 1471000,
+   "text": "商队缺伙计",
+   "samples": 3,
+   "confidence": 0.999031937122345
+  },
+  {
+   "start_ms": 1471333,
+   "end_ms": 1472666,
+   "text": "总能找到活路",
+   "samples": 4,
+   "confidence": 0.9998626013596853
+  },
+  {
+   "start_ms": 1472667,
+   "end_ms": 1473666,
+   "text": "既能救人",
+   "samples": 3,
+   "confidence": 0.9999511539936066
+  },
+  {
+   "start_ms": 1473667,
+   "end_ms": 1475000,
+   "text": "又能解决无人种田",
+   "samples": 4,
+   "confidence": 0.9742917418479919
+  },
+  {
+   "start_ms": 1475000,
+   "end_ms": 1476000,
+   "text": "我们回去便办",
+   "samples": 3,
+   "confidence": 0.999866803487142
+  },
+  {
+   "start_ms": 1476000,
+   "end_ms": 1477000,
+   "text": "好",
+   "samples": 3,
+   "confidence": 0.9999815225601196
+  },
+  {
+   "start_ms": 1477333,
+   "end_ms": 1478666,
+   "text": "老汉不懂治县",
+   "samples": 4,
+   "confidence": 0.9996256430943807
+  },
+  {
+   "start_ms": 1478667,
+   "end_ms": 1481666,
+   "text": "只是把安昌县当成一块更大的庄稼地",
+   "samples": 9,
+   "confidence": 0.9998991973698139
+  },
+  {
+   "start_ms": 1482333,
+   "end_ms": 1483333,
+   "text": "以前只种丁家庄",
+   "samples": 3,
+   "confidence": 0.9998270102909633
+  },
+  {
+   "start_ms": 1483667,
+   "end_ms": 1485666,
+   "text": "如今种整个安昌县",
+   "samples": 6,
+   "confidence": 0.9998794049024582
+  },
+  {
+   "start_ms": 1485667,
+   "end_ms": 1487333,
+   "text": "还请诸位一起扶持",
+   "samples": 5,
+   "confidence": 0.9992904365062714
+  },
+  {
+   "start_ms": 1488000,
+   "end_ms": 1489333,
+   "text": "种地先得有种子",
+   "samples": 4,
+   "confidence": 0.9999330554689679
+  },
+  {
+   "start_ms": 1489333,
+   "end_ms": 1491000,
+   "text": "有水也得有人",
+   "samples": 5,
+   "confidence": 0.9999375581741333
+  },
+  {
+   "start_ms": 1491000,
+   "end_ms": 1492000,
+   "text": "你先解决人",
+   "samples": 3,
+   "confidence": 0.9798406481742857
+  },
+  {
+   "start_ms": 1493333,
+   "end_ms": 1494000,
+   "text": "路子没错",
+   "samples": 2,
+   "confidence": 0.998684823513031
+  },
+  {
+   "start_ms": 1494000,
+   "end_ms": 1495000,
+   "text": "是啊",
+   "samples": 3,
+   "confidence": 0.9999886353810629
+  },
+  {
+   "start_ms": 1495000,
+   "end_ms": 1496000,
+   "text": "是是是",
+   "samples": 3,
+   "confidence": 0.9999928209516739
+  },
+  {
+   "start_ms": 1497000,
+   "end_ms": 1499333,
+   "text": "二狗兄弟是安昌县最大的地主",
+   "samples": 7,
+   "confidence": 0.9999218262158908
+  },
+  {
+   "start_ms": 1499333,
+   "end_ms": 1500666,
+   "text": "更要带头减租",
+   "samples": 4,
+   "confidence": 0.9666308363278707
+  },
+  {
+   "start_ms": 1500667,
+   "end_ms": 1501666,
+   "text": "只要田不荒",
+   "samples": 3,
+   "confidence": 0.9998114824295042
+  },
+  {
+   "start_ms": 1502000,
+   "end_ms": 1503000,
+   "text": "租子可以再商量",
+   "samples": 3,
+   "confidence": 0.9998596140316555
+  },
+  {
+   "start_ms": 1503000,
+   "end_ms": 1504333,
+   "text": "哈哈哈",
+   "samples": 4,
+   "confidence": 0.9963449239730835
+  },
+  {
+   "start_ms": 1504333,
+   "end_ms": 1505000,
+   "text": "是是是",
+   "samples": 2,
+   "confidence": 0.9999965031941732
+  },
+  {
+   "start_ms": 1509333,
+   "end_ms": 1511000,
+   "text": "以前黑市人挤人",
+   "samples": 5,
+   "confidence": 0.9996822987283979
+  },
+  {
+   "start_ms": 1511000,
+   "end_ms": 1513000,
+   "text": "现在连摆摊的都凑不齐",
+   "samples": 6,
+   "confidence": 0.9997833907604218
+  },
+  {
+   "start_ms": 1513667,
+   "end_ms": 1515000,
+   "text": "药材不是断在路上",
+   "samples": 4,
+   "confidence": 0.999504491686821
+  },
+  {
+   "start_ms": 1515000,
+   "end_ms": 1516000,
+   "text": "就是没人采",
+   "samples": 3,
+   "confidence": 0.9985407948493957
+  },
+  {
+   "start_ms": 1516667,
+   "end_ms": 1519666,
+   "text": "培元丹的辅助药材就剩这些",
+   "samples": 9,
+   "confidence": 0.9999113778273264
+  },
+  {
+   "start_ms": 1520333,
+   "end_ms": 1521666,
+   "text": "青州商路刚恢复",
+   "samples": 4,
+   "confidence": 0.9998910512242999
+  },
+  {
+   "start_ms": 1522000,
+   "end_ms": 1523666,
+   "text": "能找到这一点已经不容易",
+   "samples": 5,
+   "confidence": 0.9998940879648381
+  },
+  {
+   "start_ms": 1523667,
+   "end_ms": 1526333,
+   "text": "想买齐只能去三阳郡城",
+   "samples": 8,
+   "confidence": 0.9998933307826519
+  },
+  {
+   "start_ms": 1527000,
+   "end_ms": 1529000,
+   "text": "看来下一趟得去郡城看看",
+   "samples": 6,
+   "confidence": 0.9998631477355957
+  },
+  {
+   "start_ms": 1529333,
+   "end_ms": 1530666,
+   "text": "三阳郡城大",
+   "samples": 4,
+   "confidence": 0.9998798668384552
+  },
+  {
+   "start_ms": 1530667,
+   "end_ms": 1532000,
+   "text": "外州商队也多",
+   "samples": 4,
+   "confidence": 0.9999662786722183
+  },
+  {
+   "start_ms": 1532000,
+   "end_ms": 1532666,
+   "text": "你要炼丹",
+   "samples": 2,
+   "confidence": 0.9999282732605934
+  },
+  {
+   "start_ms": 1533000,
+   "end_ms": 1534666,
+   "text": "最好去那里碰碰运气",
+   "samples": 5,
+   "confidence": 0.9998432477315266
+  },
+  {
+   "start_ms": 1538333,
+   "end_ms": 1540000,
+   "text": "里面还有一粒筑基丹",
+   "samples": 5,
+   "confidence": 0.9998703532748753
+  },
+  {
+   "start_ms": 1541667,
+   "end_ms": 1543666,
+   "text": "姬仓临走前已经打过招呼",
+   "samples": 6,
+   "confidence": 0.9996164278550581
+  },
+  {
+   "start_ms": 1545667,
+   "end_ms": 1547333,
+   "text": "但必须由我亲自去领",
+   "samples": 5,
+   "confidence": 0.9999389515982735
+  },
+  {
+   "start_ms": 1549667,
+   "end_ms": 1550666,
+   "text": "登记姓名",
+   "samples": 3,
+   "confidence": 0.9999663929144541
+  },
+  {
+   "start_ms": 1556000,
+   "end_ms": 1557666,
+   "text": "灵药怎么又少了两株",
+   "samples": 5,
+   "confidence": 0.999644915262858
+  },
+  {
+   "start_ms": 1557667,
+   "end_ms": 1558333,
+   "text": "羽山",
+   "samples": 2,
+   "confidence": 0.9997173845767975
+  },
+  {
+   "start_ms": 1558333,
+   "end_ms": 1559666,
+   "text": "主人真的不是我",
+   "samples": 4,
+   "confidence": 0.9999850477491107
+  },
+  {
+   "start_ms": 1559667,
+   "end_ms": 1560666,
+   "text": "不是你还能有谁",
+   "samples": 3,
+   "confidence": 0.9999676091330393
+  },
+  {
+   "start_ms": 1561667,
+   "end_ms": 1563000,
+   "text": "我一直在田里干活",
+   "samples": 4,
+   "confidence": 0.9994770642369986
+  },
+  {
+   "start_ms": 1563000,
+   "end_ms": 1563666,
+   "text": "没碰灵药",
+   "samples": 2,
+   "confidence": 0.9990818873047829
+  },
+  {
+   "start_ms": 1570000,
+   "end_ms": 1571666,
+   "text": "上次你逃过一次",
+   "samples": 5,
+   "confidence": 0.9999666231019158
+  },
+  {
+   "start_ms": 1571667,
+   "end_ms": 1573000,
+   "text": "已经失去我的信任",
+   "samples": 4,
+   "confidence": 0.9999170377850533
+  },
+  {
+   "start_ms": 1573667,
+   "end_ms": 1575000,
+   "text": "如今你说的再好听",
+   "samples": 4,
+   "confidence": 0.9996003061532974
+  },
+  {
+   "start_ms": 1575000,
+   "end_ms": 1576000,
+   "text": "我也不敢轻信",
+   "samples": 3,
+   "confidence": 0.9999584754308065
+  },
+  {
+   "start_ms": 1577333,
+   "end_ms": 1578666,
+   "text": "以前的错我认",
+   "samples": 4,
+   "confidence": 0.999866783618927
+  },
+  {
+   "start_ms": 1578667,
+   "end_ms": 1581666,
+   "text": "这两株灵药我没动就是没动",
+   "samples": 9,
+   "confidence": 0.9990492910146713
+  },
+  {
+   "start_ms": 1581667,
+   "end_ms": 1582666,
+   "text": "从今天起",
+   "samples": 3,
+   "confidence": 0.9998373289903005
+  },
+  {
+   "start_ms": 1582667,
+   "end_ms": 1583666,
+   "text": "大鹅守着药田",
+   "samples": 3,
+   "confidence": 0.9987403849760691
+  },
+  {
+   "start_ms": 1583667,
+   "end_ms": 1584666,
+   "text": "也守着你",
+   "samples": 3,
+   "confidence": 0.999735047419866
+  },
+  {
+   "start_ms": 1584667,
+   "end_ms": 1585666,
+   "text": "谁再动灵药",
+   "samples": 3,
+   "confidence": 0.9993889212608339
+  },
+  {
+   "start_ms": 1585667,
+   "end_ms": 1586666,
+   "text": "我一定查到底",
+   "samples": 3,
+   "confidence": 0.9999488095442454
+  },
+  {
+   "start_ms": 1586667,
+   "end_ms": 1588000,
+   "text": "主人尽管查",
+   "samples": 4,
+   "confidence": 0.9999845027923584
+  },
+  {
+   "start_ms": 1588333,
+   "end_ms": 1591666,
+   "text": "我也想知道是谁把罪名扣在我头上",
+   "samples": 10,
+   "confidence": 0.999754544099172
+  },
+  {
+   "start_ms": 1595000,
+   "end_ms": 1596666,
+   "text": "难道真是看守起了作用",
+   "samples": 5,
+   "confidence": 0.9999164819717408
+  },
+  {
+   "start_ms": 1597000,
+   "end_ms": 1599000,
+   "text": "东家我们练武以后",
+   "samples": 6,
+   "confidence": 0.9999706745147705
+  },
+  {
+   "start_ms": 1599667,
+   "end_ms": 1601333,
+   "text": "拉犁比牛还快",
+   "samples": 5,
+   "confidence": 0.9999145567417145
+  },
+  {
+   "start_ms": 1602000,
+   "end_ms": 1603666,
+   "text": "我手里有1000多顷土地",
+   "samples": 5,
+   "confidence": 0.9960655707579391
+  },
+  {
+   "start_ms": 1604333,
+   "end_ms": 1605333,
+   "text": "一顷100亩",
+   "samples": 3,
+   "confidence": 0.9959640204906464
+  },
+  {
+   "start_ms": 1606000,
+   "end_ms": 1607000,
+   "text": "总共10万多亩",
+   "samples": 3,
+   "confidence": 0.9505208900996617
+  },
+  {
+   "start_ms": 1607667,
+   "end_ms": 1609000,
+   "text": "至少要几千壮劳力",
+   "samples": 4,
+   "confidence": 0.9992176741361618
+  },
+  {
+   "start_ms": 1609667,
+   "end_ms": 1612000,
+   "text": "拖家带口便要养一两万人",
+   "samples": 7,
+   "confidence": 0.9999164342880249
+  },
+  {
+   "start_ms": 1612000,
+   "end_ms": 1613666,
+   "text": "3000多人战死几百",
+   "samples": 5,
+   "confidence": 0.999815588647669
+  },
+  {
+   "start_ms": 1614000,
+   "end_ms": 1615666,
+   "text": "如今还剩2600多人",
+   "samples": 5,
+   "confidence": 0.999501569704576
+  },
+  {
+   "start_ms": 1616333,
+   "end_ms": 1617333,
+   "text": "战时能列阵",
+   "samples": 3,
+   "confidence": 0.9948196768760681
+  },
+  {
+   "start_ms": 1617667,
+   "end_ms": 1619333,
+   "text": "平时一个能顶两三个劳力",
+   "samples": 5,
+   "confidence": 0.9993926557627593
+  },
+  {
+   "start_ms": 1620333,
+   "end_ms": 1621333,
+   "text": "前年我心软",
+   "samples": 3,
+   "confidence": 0.9998268365859987
+  },
+  {
+   "start_ms": 1621667,
+   "end_ms": 1623000,
+   "text": "拿粮养活他们",
+   "samples": 4,
+   "confidence": 0.9994046986103058
+  },
+  {
+   "start_ms": 1624000,
+   "end_ms": 1625000,
+   "text": "现在看来",
+   "samples": 3,
+   "confidence": 0.9995035380125046
+  },
+  {
+   "start_ms": 1625333,
+   "end_ms": 1627000,
+   "text": "这些粮没有白花",
+   "samples": 5,
+   "confidence": 0.9999438098498754
+  },
+  {
+   "start_ms": 1627000,
+   "end_ms": 1628666,
+   "text": "大部分还是一文钱买来的",
+   "samples": 5,
+   "confidence": 0.9998227520422504
+  },
+  {
+   "start_ms": 1628667,
+   "end_ms": 1630000,
+   "text": "不用另付工钱",
+   "samples": 4,
+   "confidence": 0.9998332063357035
+  },
+  {
+   "start_ms": 1630333,
+   "end_ms": 1632000,
+   "text": "东家给饭吃教功法",
+   "samples": 5,
+   "confidence": 0.999783456325531
+  },
+  {
+   "start_ms": 1632333,
+   "end_ms": 1633666,
+   "text": "我们有力气便干活",
+   "samples": 4,
+   "confidence": 0.9997686520218849
+  },
+  {
+   "start_ms": 1634333,
+   "end_ms": 1636000,
+   "text": "就是练武之人饭量大",
+   "samples": 5,
+   "confidence": 0.9998942017555237
+  },
+  {
+   "start_ms": 1636000,
+   "end_ms": 1638000,
+   "text": "能干也能吃",
+   "samples": 6,
+   "confidence": 0.9981034517288206
+  },
+  {
+   "start_ms": 1638333,
+   "end_ms": 1639666,
+   "text": "先种连成片的地",
+   "samples": 4,
+   "confidence": 0.9999478033610752
+  },
+  {
+   "start_ms": 1640000,
+   "end_ms": 1642000,
+   "text": "偏远零散的租给佃户",
+   "samples": 6,
+   "confidence": 0.998937209447225
+  },
+  {
+   "start_ms": 1642333,
+   "end_ms": 1644333,
+   "text": "10万多亩好田全种起来",
+   "samples": 6,
+   "confidence": 0.9991902871565386
+  },
+  {
+   "start_ms": 1644667,
+   "end_ms": 1647666,
+   "text": "还要配种子农具耕牛和口粮",
+   "samples": 9,
+   "confidence": 0.9999090780814489
+  },
+  {
+   "start_ms": 1647667,
+   "end_ms": 1649333,
+   "text": "缺牛便让练武的人拉犁",
+   "samples": 5,
+   "confidence": 0.999904066324234
+  },
+  {
+   "start_ms": 1650000,
+   "end_ms": 1651666,
+   "text": "种子和口粮先从仓里出",
+   "samples": 5,
+   "confidence": 0.9998034358024597
+  },
+  {
+   "start_ms": 1651667,
+   "end_ms": 1653000,
+   "text": "秋收再补回来",
+   "samples": 4,
+   "confidence": 0.999680628379186
+  },
+  {
+   "start_ms": 1653667,
+   "end_ms": 1654666,
+   "text": "去年叛军溃散",
+   "samples": 3,
+   "confidence": 0.9988793929417928
+  },
+  {
+   "start_ms": 1655000,
+   "end_ms": 1657000,
+   "text": "司马义把不少小兵安置到村里",
+   "samples": 6,
+   "confidence": 0.9971507512606107
+  },
+  {
+   "start_ms": 1657000,
+   "end_ms": 1658000,
+   "text": "还送了粮",
+   "samples": 3,
+   "confidence": 0.9999760389328003
+  },
+  {
+   "start_ms": 1659000,
+   "end_ms": 1661333,
+   "text": "如今这些人全成了抢手劳力",
+   "samples": 7,
+   "confidence": 0.9998234808444977
+  },
+  {
+   "start_ms": 1661667,
+   "end_ms": 1662666,
+   "text": "先招到我们这里",
+   "samples": 3,
+   "confidence": 0.9998557312147959
+  },
+  {
+   "start_ms": 1663667,
+   "end_ms": 1664666,
+   "text": "愿意种地",
+   "samples": 3,
+   "confidence": 0.9998665452003479
+  },
+  {
+   "start_ms": 1664667,
+   "end_ms": 1666333,
+   "text": "过去当过什么兵不重要",
+   "samples": 5,
+   "confidence": 0.9996652424335479
+  },
+  {
+   "start_ms": 1666667,
+   "end_ms": 1667666,
+   "text": "地租再降",
+   "samples": 3,
+   "confidence": 0.9996293485164642
+  },
+  {
+   "start_ms": 1668000,
+   "end_ms": 1669333,
+   "text": "统一只收量两成",
+   "samples": 4,
+   "confidence": 0.9986317072595868
+  },
+  {
+   "start_ms": 1669667,
+   "end_ms": 1670666,
+   "text": "有正常收成",
+   "samples": 3,
+   "confidence": 0.9999891757965088
+  },
+  {
+   "start_ms": 1671000,
+   "end_ms": 1672000,
+   "text": "佃户便能吃饱",
+   "samples": 3,
+   "confidence": 0.9965468876891665
+  },
+  {
+   "start_ms": 1672000,
+   "end_ms": 1673333,
+   "text": "还能存下余粮",
+   "samples": 4,
+   "confidence": 0.9999608993530273
+  },
+  {
+   "start_ms": 1673667,
+   "end_ms": 1675000,
+   "text": "别家最低也要三成",
+   "samples": 4,
+   "confidence": 0.9990769177675247
+  },
+  {
+   "start_ms": 1675333,
+   "end_ms": 1676666,
+   "text": "东家只收两成",
+   "samples": 4,
+   "confidence": 0.9999696811040243
+  },
+  {
+   "start_ms": 1676667,
+   "end_ms": 1678666,
+   "text": "我们愿意把偏远的地也种起来",
+   "samples": 6,
+   "confidence": 0.9999096531134385
+  },
+  {
+   "start_ms": 1678667,
+   "end_ms": 1679666,
+   "text": "多谢东家",
+   "samples": 3,
+   "confidence": 0.992142841219902
+  },
+  {
+   "start_ms": 1680000,
+   "end_ms": 1681666,
+   "text": "只要有人卖照价收",
+   "samples": 5,
+   "confidence": 0.9999814927577972
+  },
+  {
+   "start_ms": 1682000,
+   "end_ms": 1683333,
+   "text": "三年免税期一过",
+   "samples": 4,
+   "confidence": 0.9943445920944214
+  },
+  {
+   "start_ms": 1683333,
+   "end_ms": 1684666,
+   "text": "荒地也要交税",
+   "samples": 4,
+   "confidence": 0.9870761136213938
+  },
+  {
+   "start_ms": 1685000,
+   "end_ms": 1685666,
+   "text": "他们留不住",
+   "samples": 2,
+   "confidence": 0.9997992038726806
+  },
+  {
+   "start_ms": 1685667,
+   "end_ms": 1687000,
+   "text": "你却越买越多",
+   "samples": 4,
+   "confidence": 0.9991478323936462
+  },
+  {
+   "start_ms": 1687333,
+   "end_ms": 1688666,
+   "text": "我还要考武举人",
+   "samples": 4,
+   "confidence": 0.9989322423934937
+  },
+  {
+   "start_ms": 1688667,
+   "end_ms": 1689333,
+   "text": "只要考中",
+   "samples": 2,
+   "confidence": 0.9999932050704956
+  },
+  {
+   "start_ms": 1689333,
+   "end_ms": 1691666,
+   "text": "我名下的田契便能免掉税赋",
+   "samples": 7,
+   "confidence": 0.9991873999436697
+  },
+  {
+   "start_ms": 1692000,
+   "end_ms": 1693666,
+   "text": "土地放在那里不会跑",
+   "samples": 5,
+   "confidence": 0.999961237112681
+  },
+  {
+   "start_ms": 1694000,
+   "end_ms": 1695000,
+   "text": "早晚用得上",
+   "samples": 3,
+   "confidence": 0.9998322367668152
+  },
+  {
+   "start_ms": 1695333,
+   "end_ms": 1697666,
+   "text": "其他地主若交不起三年后的税",
+   "samples": 7,
+   "confidence": 0.9996361365685095
+  },
+  {
+   "start_ms": 1697667,
+   "end_ms": 1699333,
+   "text": "只能继续低价卖地",
+   "samples": 5,
+   "confidence": 0.9999813437461853
+  },
+  {
+   "start_ms": 1699667,
+   "end_ms": 1702333,
+   "text": "县衙说带回一个人便有奖励",
+   "samples": 8,
+   "confidence": 0.9993037097156048
+  },
+  {
+   "start_ms": 1702333,
+   "end_ms": 1705000,
+   "text": "外地走投无路的人听见安昌县招人",
+   "samples": 8,
+   "confidence": 0.9997920751571655
+  },
+  {
+   "start_ms": 1705000,
+   "end_ms": 1706000,
+   "text": "都愿意来",
+   "samples": 3,
+   "confidence": 0.9926238805055618
+  },
+  {
+   "start_ms": 1706333,
+   "end_ms": 1707333,
+   "text": "我给房住",
+   "samples": 3,
+   "confidence": 0.9966152310371399
+  },
+  {
+   "start_ms": 1707333,
+   "end_ms": 1708000,
+   "text": "来我这里",
+   "samples": 2,
+   "confidence": 0.9905237480998039
+  },
+  {
+   "start_ms": 1708000,
+   "end_ms": 1709000,
+   "text": "先借种粮",
+   "samples": 3,
+   "confidence": 0.9999539653460184
+  },
+  {
+   "start_ms": 1710000,
+   "end_ms": 1712000,
+   "text": "这里地租只收两三成",
+   "samples": 6,
+   "confidence": 0.9999275273746915
+  },
+  {
+   "start_ms": 1712333,
+   "end_ms": 1713666,
+   "text": "县令也不刁难人",
+   "samples": 4,
+   "confidence": 0.9978393401418414
+  },
+  {
+   "start_ms": 1713667,
+   "end_ms": 1715000,
+   "text": "确实能活下去",
+   "samples": 4,
+   "confidence": 0.9997517367204031
+  },
+  {
+   "start_ms": 1719000,
+   "end_ms": 1721666,
+   "text": "东家我们想留在你这里做事",
+   "samples": 8,
+   "confidence": 0.9999224891265234
+  },
+  {
+   "start_ms": 1722333,
+   "end_ms": 1724000,
+   "text": "你这张脸有些眼熟",
+   "samples": 5,
+   "confidence": 0.9999023675918579
+  },
+  {
+   "start_ms": 1726333,
+   "end_ms": 1728000,
+   "text": "你是阿虎的儿子",
+   "samples": 5,
+   "confidence": 0.9998932991709027
+  },
+  {
+   "start_ms": 1728667,
+   "end_ms": 1730000,
+   "text": "阿虎和几个叔伯呢",
+   "samples": 4,
+   "confidence": 0.999690093100071
+  },
+  {
+   "start_ms": 1732000,
+   "end_ms": 1734666,
+   "text": "阿虎和几个兄弟在战乱中失去消息",
+   "samples": 8,
+   "confidence": 0.9997939348220826
+  },
+  {
+   "start_ms": 1735000,
+   "end_ms": 1737000,
+   "text": "乡亲们一直轮流照看着孩子",
+   "samples": 6,
+   "confidence": 0.9997901022434235
+  },
+  {
+   "start_ms": 1737333,
+   "end_ms": 1738333,
+   "text": "一直没有消息",
+   "samples": 3,
+   "confidence": 0.9996341082784865
+  },
+  {
+   "start_ms": 1738667,
+   "end_ms": 1741666,
+   "text": "没有我想自己学着做事",
+   "samples": 9,
+   "confidence": 0.9988677501678467
+  },
+  {
+   "start_ms": 1742000,
+   "end_ms": 1743333,
+   "text": "不再只靠乡亲接济",
+   "samples": 4,
+   "confidence": 0.9998120814561844
+  },
+  {
+   "start_ms": 1743667,
+   "end_ms": 1747000,
+   "text": "阿贵当年卖身花二十石粮买下一亩地",
+   "samples": 10,
+   "confidence": 0.9999334700405598
+  },
+  {
+   "start_ms": 1747000,
+   "end_ms": 1748666,
+   "text": "阿虎想搏更大的前程",
+   "samples": 5,
+   "confidence": 0.9997980991999308
+  },
+  {
+   "start_ms": 1749333,
+   "end_ms": 1751000,
+   "text": "最后却把家都搏没了",
+   "samples": 5,
+   "confidence": 0.9987048043145073
+  },
+  {
+   "start_ms": 1751333,
+   "end_ms": 1752333,
+   "text": "你叫什么名字",
+   "samples": 3,
+   "confidence": 0.9999544521172842
+  },
+  {
+   "start_ms": 1752667,
+   "end_ms": 1755333,
+   "text": "不知道爹娘都叫我狗剩子",
+   "samples": 8,
+   "confidence": 0.9996116757392883
+  },
+  {
+   "start_ms": 1755333,
+   "end_ms": 1757333,
+   "text": "说这样吉利好养活",
+   "samples": 6,
+   "confidence": 0.9997573792934418
+  },
+  {
+   "start_ms": 1757333,
+   "end_ms": 1758666,
+   "text": "连大名都没有",
+   "samples": 4,
+   "confidence": 0.9994366268316904
+  },
+  {
+   "start_ms": 1758667,
+   "end_ms": 1760666,
+   "text": "就算有我也不会写",
+   "samples": 6,
+   "confidence": 0.9999503120779991
+  },
+  {
+   "start_ms": 1761333,
+   "end_ms": 1762666,
+   "text": "你们几个都想留下",
+   "samples": 4,
+   "confidence": 0.9998475760221481
+  },
+  {
+   "start_ms": 1763000,
+   "end_ms": 1764666,
+   "text": "丁家庄也能安置我们",
+   "samples": 5,
+   "confidence": 0.9999011158943176
+  },
+  {
+   "start_ms": 1765333,
+   "end_ms": 1767000,
+   "text": "可我们在蛇溪村长大",
+   "samples": 5,
+   "confidence": 0.9999012549718221
+  },
+  {
+   "start_ms": 1767333,
+   "end_ms": 1769333,
+   "text": "想留在熟悉的地方",
+   "samples": 6,
+   "confidence": 0.9999805986881256
+  },
+  {
+   "start_ms": 1770000,
+   "end_ms": 1771000,
+   "text": "你们年纪还小",
+   "samples": 3,
+   "confidence": 0.999623974164327
+  },
+  {
+   "start_ms": 1771333,
+   "end_ms": 1772333,
+   "text": "不能当佃户",
+   "samples": 3,
+   "confidence": 0.9996233224868775
+  },
+  {
+   "start_ms": 1772333,
+   "end_ms": 1773666,
+   "text": "也不能做重活",
+   "samples": 4,
+   "confidence": 0.9999281366666158
+  },
+  {
+   "start_ms": 1774000,
+   "end_ms": 1775333,
+   "text": "每人拨一石谷做口粮",
+   "samples": 4,
+   "confidence": 0.9994524584876167
+  },
+  {
+   "start_ms": 1776333,
+   "end_ms": 1777333,
+   "text": "去找秋月登记",
+   "samples": 3,
+   "confidence": 0.9998765687147776
+  },
+  {
+   "start_ms": 1777667,
+   "end_ms": 1779000,
+   "text": "先有饭吃",
+   "samples": 4,
+   "confidence": 0.9999224692583084
+  },
+  {
+   "start_ms": 1779000,
+   "end_ms": 1780666,
+   "text": "再识字学本事",
+   "samples": 5,
+   "confidence": 0.9999357759952545
+  },
+  {
+   "start_ms": 1781000,
+   "end_ms": 1782333,
+   "text": "只做力所能及的小事",
+   "samples": 4,
+   "confidence": 0.9999872975879245
+  },
+  {
+   "start_ms": 1782667,
+   "end_ms": 1784333,
+   "text": "住处和饭食我来安排",
+   "samples": 5,
+   "confidence": 0.999864531887902
+  },
+  {
+   "start_ms": 1784333,
+   "end_ms": 1785666,
+   "text": "不会让他们受委屈",
+   "samples": 4,
+   "confidence": 0.9992817491292953
+  },
+  {
+   "start_ms": 1786000,
+   "end_ms": 1787000,
+   "text": "多谢东家",
+   "samples": 3,
+   "confidence": 0.9979178756475449
+  },
+  {
+   "start_ms": 1789000,
+   "end_ms": 1790666,
+   "text": "每天除草推磨喂鹅",
+   "samples": 5,
+   "confidence": 0.9996889680624008
+  },
+  {
+   "start_ms": 1791000,
+   "end_ms": 1792333,
+   "text": "忙完倒头便睡",
+   "samples": 4,
+   "confidence": 0.9999296367168427
+  },
+  {
+   "start_ms": 1792667,
+   "end_ms": 1794333,
+   "text": "这样的日子最充实",
+   "samples": 5,
+   "confidence": 0.9997626543045044
+  },
+  {
+   "start_ms": 1794667,
+   "end_ms": 1796000,
+   "text": "一点烦恼都没有",
+   "samples": 4,
+   "confidence": 0.999561071395874
+  },
+  {
+   "start_ms": 1799000,
+   "end_ms": 1800000,
+   "text": "灵药会飞",
+   "samples": 3,
+   "confidence": 0.9999044388532639
+  }
+ ],
+ "elapsed_ms": 589844
+}

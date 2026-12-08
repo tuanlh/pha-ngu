@@ -1,4 +1,4 @@
-"""Windows GPU stage worker. Stdout contains only JSON progress events."""
+"""Windows stage worker (GPU models and the cloud translation client). Stdout contains only JSON progress events."""
 
 import argparse
 from contextlib import redirect_stdout
@@ -35,8 +35,10 @@ def main():
     title_stage = stages.add_parser("check-title", help="Evaluate whether a video filename provides useful translation context")
     title_stage.add_argument("--title", required=True)
     title_stage.add_argument("--output", required=True, type=Path)
+    cloud_stage = stages.add_parser("cloud-check", help="List the cloud models and send one tiny request")
+    cloud_stage.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    if args.stage != "check-title" and not args.input.is_file():
+    if args.stage not in ("check-title", "cloud-check") and not args.input.is_file():
         parser.error(f"Input file does not exist: {args.input}")
 
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -48,6 +50,9 @@ def main():
             if args.stage == "check-title":
                 import refine
                 refine.check_filename_context(args.title, args.output)
+            elif args.stage == "cloud-check":
+                import cloud
+                cloud.check(args.output)
             else:
                 implementation = importlib.import_module(args.stage)
                 if args.stage == "separate":

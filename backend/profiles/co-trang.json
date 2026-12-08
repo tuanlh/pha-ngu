@@ -1,6 +1,6 @@
 {
   "id": "co-trang",
-  "version": 1,
+  "version": 2,
   "extends": "base",
   "label": "Cổ trang",
   "setting": "historical",
@@ -322,7 +322,7 @@
     }
   ],
   "prompt_rules": [
-    "Setting register: This is an ancient/historical Chinese drama. Match Vietnamese xưng hô strictly to gender, age, rank, and hostility (e.g. 'ta / ngươi' for enemies, rivals, elders, princes, generals, or immortals; 'nương nương / ngài / đại nhân / điện hạ / tiền bối' when addressing superiors or deities; 'anh / em' ONLY for lovers or younger-to-older siblings). NEVER use modern casual 'cậu' or 'bạn', NEVER address a female superior/deity/lady or younger girl as 'anh', and NEVER mix 'tôi' with 'ngươi' in the same sentence.",
+    "Setting register: This is an ancient/historical Chinese drama. Match Vietnamese xưng hô strictly to gender, age, rank, and hostility (e.g. 'ta / ngươi' only from a superior to an inferior, between enemies or rivals, or in contempt, never toward a parent, an elder relative, a teacher, a master or anyone the speaker respects; 'nương nương / ngài / đại nhân / điện hạ / tiền bối' when addressing superiors or deities; 'anh / em' ONLY for lovers or younger-to-older siblings). NEVER use modern casual 'cậu' or 'bạn', NEVER address a female superior/deity/lady or younger girl as 'anh', and NEVER mix 'tôi' with 'ngươi' in the same sentence.",
     "Distinguish a personal name, place, sect, title and ordinary noun by its role in this scene. Reuse attested Vietnamese names. Preserve the place type and the hierarchy of ranks. Prefer the explicit title in this turn over inferred age or gender."
   ],
   "forbidden_pronouns": [

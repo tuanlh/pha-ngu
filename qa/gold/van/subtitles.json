@@ -1,0 +1,4157 @@
+{
+ "kind": "ocr",
+ "cues": [
+  {
+   "start_ms": 2333,
+   "end_ms": 3333,
+   "text": "我",
+   "samples": 3,
+   "confidence": 0.9999918937683105
+  },
+  {
+   "start_ms": 4000,
+   "end_ms": 5333,
+   "text": "穿越了",
+   "samples": 4,
+   "confidence": 0.9999932448069254
+  },
+  {
+   "start_ms": 7000,
+   "end_ms": 8666,
+   "text": "穿到了妖魔横",
+   "samples": 5,
+   "confidence": 0.9732116262118021
+  },
+  {
+   "start_ms": 9000,
+   "end_ms": 11000,
+   "text": "人命如草芥的大唐王朝",
+   "samples": 6,
+   "confidence": 0.9990987718105316
+  },
+  {
+   "start_ms": 15000,
+   "end_ms": 16000,
+   "text": "而且",
+   "samples": 3,
+   "confidence": 0.9960184097290039
+  },
+  {
+   "start_ms": 18333,
+   "end_ms": 20666,
+   "text": "一上来就遇到顶级大妖",
+   "samples": 7,
+   "confidence": 0.9989849395222136
+  },
+  {
+   "start_ms": 21333,
+   "end_ms": 24000,
+   "text": "还好看样子是死的",
+   "samples": 8,
+   "confidence": 0.9998812228441238
+  },
+  {
+   "start_ms": 29000,
+   "end_ms": 29666,
+   "text": "不管怎样",
+   "samples": 2,
+   "confidence": 0.9983871877193451
+  },
+  {
+   "start_ms": 30000,
+   "end_ms": 31333,
+   "text": "先离开这儿再说",
+   "samples": 4,
+   "confidence": 0.9959394591195243
+  },
+  {
+   "start_ms": 41000,
+   "end_ms": 44000,
+   "text": "过来扶我起来",
+   "samples": 9,
+   "confidence": 0.9997589985529581
+  },
+  {
+   "start_ms": 47667,
+   "end_ms": 49000,
+   "text": "我想起来了",
+   "samples": 4,
+   "confidence": 0.9997945666313172
+  },
+  {
+   "start_ms": 49667,
+   "end_ms": 51000,
+   "text": "我叫姜月初",
+   "samples": 4,
+   "confidence": 0.9999390244483948
+  },
+  {
+   "start_ms": 51667,
+   "end_ms": 53333,
+   "text": "本是京城高官独女",
+   "samples": 5,
+   "confidence": 0.9998829513788223
+  },
+  {
+   "start_ms": 54000,
+   "end_ms": 55666,
+   "text": "奈何父亲一朝获罪",
+   "samples": 5,
+   "confidence": 0.9997292906045914
+  },
+  {
+   "start_ms": 55667,
+   "end_ms": 57000,
+   "text": "满门牵连",
+   "samples": 4,
+   "confidence": 0.9908229112625122
+  },
+  {
+   "start_ms": 57000,
+   "end_ms": 59000,
+   "text": "全家上下打入贱籍",
+   "samples": 6,
+   "confidence": 0.9987878277897835
+  },
+  {
+   "start_ms": 59667,
+   "end_ms": 61000,
+   "text": "发配边疆",
+   "samples": 4,
+   "confidence": 0.9970721006393433
+  },
+  {
+   "start_ms": 62000,
+   "end_ms": 63666,
+   "text": "而押送我们的官差",
+   "samples": 5,
+   "confidence": 0.9994108453392982
+  },
+  {
+   "start_ms": 64333,
+   "end_ms": 67000,
+   "text": "正是眼前这个半死不活的男人",
+   "samples": 8,
+   "confidence": 0.9999232108776386
+  },
+  {
+   "start_ms": 69333,
+   "end_ms": 71666,
+   "text": "在下裴长青",
+   "samples": 7,
+   "confidence": 0.9998067021369934
+  },
+  {
+   "start_ms": 73000,
+   "end_ms": 76000,
+   "text": "陇右道镇魔都司队正",
+   "samples": 9,
+   "confidence": 0.997734354601966
+  },
+  {
+   "start_ms": 79000,
+   "end_ms": 80333,
+   "text": "我知道你想跑",
+   "samples": 4,
+   "confidence": 0.9999883770942688
+  },
+  {
+   "start_ms": 81000,
+   "end_ms": 82666,
+   "text": "可你跑的掉么",
+   "samples": 5,
+   "confidence": 0.9999749461809794
+  },
+  {
+   "start_ms": 83667,
+   "end_ms": 86666,
+   "text": "一个没有户籍路引的贱籍逃犯",
+   "samples": 9,
+   "confidence": 0.9997669183290923
+  },
+  {
+   "start_ms": 87000,
+   "end_ms": 89333,
+   "text": "就算侥幸活到下一座城镇",
+   "samples": 7,
+   "confidence": 0.9935771877115424
+  },
+  {
+   "start_ms": 89333,
+   "end_ms": 90666,
+   "text": "又能如何",
+   "samples": 4,
+   "confidence": 0.9999124556779861
+  },
+  {
+   "start_ms": 91333,
+   "end_ms": 92000,
+   "text": "是了",
+   "samples": 2,
+   "confidence": 0.9994850158691406
+  },
+  {
+   "start_ms": 93000,
+   "end_ms": 95666,
+   "text": "户籍路引在大唐相当于身份证",
+   "samples": 8,
+   "confidence": 0.9998343128424424
+  },
+  {
+   "start_ms": 96333,
+   "end_ms": 99333,
+   "text": "没有连城门都进不去",
+   "samples": 9,
+   "confidence": 0.9999316930770874
+  },
+  {
+   "start_ms": 100667,
+   "end_ms": 102666,
+   "text": "若是你按我说的去做",
+   "samples": 6,
+   "confidence": 0.9998692605230545
+  },
+  {
+   "start_ms": 105000,
+   "end_ms": 108666,
+   "text": "事后我保你脱了贱籍",
+   "samples": 11,
+   "confidence": 0.9870964818530612
+  },
+  {
+   "start_ms": 110000,
+   "end_ms": 111333,
+   "text": "还你自由身",
+   "samples": 4,
+   "confidence": 0.9999502778053284
+  },
+  {
+   "start_ms": 114667,
+   "end_ms": 117333,
+   "text": "算了原主手无缚鸡之力",
+   "samples": 8,
+   "confidence": 0.9979620456695557
+  },
+  {
+   "start_ms": 117667,
+   "end_ms": 119333,
+   "text": "就算逃出去也是死",
+   "samples": 5,
+   "confidence": 0.9998387396335602
+  },
+  {
+   "start_ms": 120000,
+   "end_ms": 122333,
+   "text": "不如先听他的再做打算",
+   "samples": 7,
+   "confidence": 0.9998553156852722
+  },
+  {
+   "start_ms": 125333,
+   "end_ms": 126333,
+   "text": "好",
+   "samples": 3,
+   "confidence": 0.9999667008717855
+  },
+  {
+   "start_ms": 135000,
+   "end_ms": 137000,
+   "text": "往往哪儿走",
+   "samples": 6,
+   "confidence": 0.9872264623641968
+  },
+  {
+   "start_ms": 140000,
+   "end_ms": 140666,
+   "text": "往南",
+   "samples": 2,
+   "confidence": 0.9946836829185486
+  },
+  {
+   "start_ms": 147000,
+   "end_ms": 148666,
+   "text": "别跑了",
+   "samples": 5,
+   "confidence": 0.9744601249694824
+  },
+  {
+   "start_ms": 155000,
+   "end_ms": 156666,
+   "text": "这荒郊野岭的",
+   "samples": 5,
+   "confidence": 0.997511476278305
+  },
+  {
+   "start_ms": 157000,
+   "end_ms": 158333,
+   "text": "你们要跑哪儿去",
+   "samples": 4,
+   "confidence": 0.999069903578077
+  },
+  {
+   "start_ms": 160667,
+   "end_ms": 162000,
+   "text": "很意外么",
+   "samples": 4,
+   "confidence": 0.9998725652694702
+  },
+  {
+   "start_ms": 162333,
+   "end_ms": 163333,
+   "text": "当真以为",
+   "samples": 3,
+   "confidence": 0.999913364648819
+  },
+  {
+   "start_ms": 163333,
+   "end_ms": 166000,
+   "text": "就凭几个不入流的镇魔卫",
+   "samples": 8,
+   "confidence": 0.9997436729344454
+  },
+  {
+   "start_ms": 166000,
+   "end_ms": 168333,
+   "text": "加上你一个区区队正",
+   "samples": 7,
+   "confidence": 0.9998790754212273
+  },
+  {
+   "start_ms": 168333,
+   "end_ms": 169666,
+   "text": "便能杀了我",
+   "samples": 4,
+   "confidence": 0.9999216079711915
+  },
+  {
+   "start_ms": 170333,
+   "end_ms": 172333,
+   "text": "不不可能",
+   "samples": 6,
+   "confidence": 0.9999739527702332
+  },
+  {
+   "start_ms": 172667,
+   "end_ms": 174000,
+   "text": "方才那一刀",
+   "samples": 4,
+   "confidence": 0.9998580574989319
+  },
+  {
+   "start_ms": 174000,
+   "end_ms": 176333,
+   "text": "分明已经捅穿了这虎妖的心脏",
+   "samples": 7,
+   "confidence": 0.9978569379219641
+  },
+  {
+   "start_ms": 178000,
+   "end_ms": 179000,
+   "text": "除非",
+   "samples": 3,
+   "confidence": 0.9897151589393616
+  },
+  {
+   "start_ms": 179000,
+   "end_ms": 179333,
+   "text": "此妖",
+   "samples": 1,
+   "confidence": 0.9997051954269409
+  },
+  {
+   "start_ms": 179333,
+   "end_ms": 181666,
+   "text": "已半只脚踏入了鸣骨之境",
+   "samples": 7,
+   "confidence": 0.9580149813131852
+  },
+  {
+   "start_ms": 203667,
+   "end_ms": 206000,
+   "text": "人身多苦厄",
+   "samples": 7,
+   "confidence": 0.9998521327972412
+  },
+  {
+   "start_ms": 206667,
+   "end_ms": 208333,
+   "text": "早些解脱",
+   "samples": 5,
+   "confidence": 0.9750132858753204
+  },
+  {
+   "start_ms": 208333,
+   "end_ms": 210000,
+   "text": "岂不美哉",
+   "samples": 5,
+   "confidence": 0.99996018409729
+  },
+  {
+   "start_ms": 210333,
+   "end_ms": 212000,
+   "text": "不不不不要",
+   "samples": 5,
+   "confidence": 0.9998857378959656
+  },
+  {
+   "start_ms": 212000,
+   "end_ms": 213666,
+   "text": "这才穿过来几分钟啊",
+   "samples": 5,
+   "confidence": 0.9995568460888332
+  },
+  {
+   "start_ms": 213667,
+   "end_ms": 215666,
+   "text": "我这绝对是最拉胯的穿越者",
+   "samples": 6,
+   "confidence": 0.9981027195851008
+  },
+  {
+   "start_ms": 216000,
+   "end_ms": 217333,
+   "text": "不要啊",
+   "samples": 4,
+   "confidence": 0.9989537596702576
+  },
+  {
+   "start_ms": 217667,
+   "end_ms": 220000,
+   "text": "检测到宿主强烈求生欲望",
+   "samples": 7,
+   "confidence": 0.997745389288122
+  },
+  {
+   "start_ms": 220000,
+   "end_ms": 222000,
+   "text": "万妖图录系统绑定成功",
+   "samples": 6,
+   "confidence": 0.9994914352893828
+  },
+  {
+   "start_ms": 222000,
+   "end_ms": 223666,
+   "text": "宿主姜月初",
+   "samples": 5,
+   "confidence": 0.9996010756492615
+  },
+  {
+   "start_ms": 223667,
+   "end_ms": 225000,
+   "text": "境界凡境",
+   "samples": 4,
+   "confidence": 0.9527643620967865
+  },
+  {
+   "start_ms": 225333,
+   "end_ms": 226666,
+   "text": "系统核心功能",
+   "samples": 4,
+   "confidence": 0.9998026490211487
+  },
+  {
+   "start_ms": 226667,
+   "end_ms": 228666,
+   "text": "斩杀生物可获得道行",
+   "samples": 6,
+   "confidence": 0.9951107170846726
+  },
+  {
+   "start_ms": 229000,
+   "end_ms": 231333,
+   "text": "消耗道行可夺取妖魔神通",
+   "samples": 7,
+   "confidence": 0.9966603138230063
+  },
+  {
+   "start_ms": 236333,
+   "end_ms": 238333,
+   "text": "这这是金手指",
+   "samples": 6,
+   "confidence": 0.9999264379342397
+  },
+  {
+   "start_ms": 238667,
+   "end_ms": 240333,
+   "text": "可现在这金手指有何用",
+   "samples": 5,
+   "confidence": 0.999932712316513
+  },
+  {
+   "start_ms": 240667,
+   "end_ms": 243000,
+   "text": "斩杀生物获得道行",
+   "samples": 6,
+   "confidence": 0.9868100881576538
+  },
+  {
+   "start_ms": 248333,
+   "end_ms": 251000,
+   "text": "我一个手无缚鸡之力的凡人",
+   "samples": 8,
+   "confidence": 0.9994008640448252
+  },
+  {
+   "start_ms": 253000,
+   "end_ms": 255333,
+   "text": "难道要去斩杀那头虎妖吗",
+   "samples": 7,
+   "confidence": 0.9990208040584218
+  },
+  {
+   "start_ms": 257333,
+   "end_ms": 258333,
+   "text": "等等",
+   "samples": 3,
+   "confidence": 0.9998047947883606
+  },
+  {
+   "start_ms": 259000,
+   "end_ms": 260333,
+   "text": "斩杀生物",
+   "samples": 4,
+   "confidence": 0.9971042275428772
+  },
+  {
+   "start_ms": 261000,
+   "end_ms": 262333,
+   "text": "获得道行",
+   "samples": 4,
+   "confidence": 0.9997051954269409
+  },
+  {
+   "start_ms": 263667,
+   "end_ms": 265666,
+   "text": "蝼蚁尚且贪生",
+   "samples": 6,
+   "confidence": 0.9846106966336569
+  },
+  {
+   "start_ms": 266000,
+   "end_ms": 268333,
+   "text": "你莫不是还想反抗",
+   "samples": 7,
+   "confidence": 0.9998476281762123
+  },
+  {
+   "start_ms": 276000,
+   "end_ms": 279000,
+   "text": "螳臂当车",
+   "samples": 9,
+   "confidence": 0.9995754659175873
+  },
+  {
+   "start_ms": 280000,
+   "end_ms": 281000,
+   "text": "抱歉",
+   "samples": 3,
+   "confidence": 0.9995050132274628
+  },
+  {
+   "start_ms": 282333,
+   "end_ms": 283000,
+   "text": "什么",
+   "samples": 2,
+   "confidence": 0.9999512434005737
+  },
+  {
+   "start_ms": 288000,
+   "end_ms": 289000,
+   "text": "什么",
+   "samples": 3,
+   "confidence": 0.999947190284729
+  },
+  {
+   "start_ms": 296333,
+   "end_ms": 297333,
+   "text": "手在抖",
+   "samples": 3,
+   "confidence": 0.9993755022684733
+  },
+  {
+   "start_ms": 298667,
+   "end_ms": 302333,
+   "text": "身体还不适应杀人吗",
+   "samples": 11,
+   "confidence": 0.9999097122086419
+  },
+  {
+   "start_ms": 304333,
+   "end_ms": 305666,
+   "text": "给我停下",
+   "samples": 4,
+   "confidence": 0.9997475147247314
+  },
+  {
+   "start_ms": 312333,
+   "end_ms": 315000,
+   "text": "本以为人族还有几分同袍之义",
+   "samples": 8,
+   "confidence": 0.9998911298238314
+  },
+  {
+   "start_ms": 315667,
+   "end_ms": 316333,
+   "text": "倒不想",
+   "samples": 2,
+   "confidence": 0.9980415503184
+  },
+  {
+   "start_ms": 316333,
+   "end_ms": 318000,
+   "text": "竟是这般凉薄",
+   "samples": 5,
+   "confidence": 0.9924472769101461
+  },
+  {
+   "start_ms": 318667,
+   "end_ms": 320333,
+   "text": "杀个将死之人",
+   "samples": 5,
+   "confidence": 0.9998472034931183
+  },
+  {
+   "start_ms": 321000,
+   "end_ms": 322333,
+   "text": "你以为这样",
+   "samples": 4,
+   "confidence": 0.9999788284301758
+  },
+  {
+   "start_ms": 322333,
+   "end_ms": 324333,
+   "text": "本座就会放过你",
+   "samples": 6,
+   "confidence": 0.9999287128448486
+  },
+  {
+   "start_ms": 325667,
+   "end_ms": 327333,
+   "text": "击杀闻弦境生物",
+   "samples": 5,
+   "confidence": 0.9998458198138647
+  },
+  {
+   "start_ms": 328000,
+   "end_ms": 329666,
+   "text": "获得其道行二十年",
+   "samples": 5,
+   "confidence": 0.9995784312486649
+  },
+  {
+   "start_ms": 335667,
+   "end_ms": 337333,
+   "text": "死人才讲那些东西",
+   "samples": 5,
+   "confidence": 0.9993240907788277
+  },
+  {
+   "start_ms": 337667,
+   "end_ms": 339333,
+   "text": "我没有任何罪恶感",
+   "samples": 5,
+   "confidence": 0.9938447922468185
+  },
+  {
+   "start_ms": 340000,
+   "end_ms": 342000,
+   "text": "这是我唯一的生机",
+   "samples": 6,
+   "confidence": 0.9981907904148102
+  },
+  {
+   "start_ms": 346667,
+   "end_ms": 348666,
+   "text": "二十年道行",
+   "samples": 6,
+   "confidence": 0.999923712015152
+  },
+  {
+   "start_ms": 349000,
+   "end_ms": 351000,
+   "text": "全部灌入",
+   "samples": 6,
+   "confidence": 0.9977622106671333
+  },
+  {
+   "start_ms": 355333,
+   "end_ms": 356666,
+   "text": "找死",
+   "samples": 4,
+   "confidence": 0.9940038621425629
+  },
+  {
+   "start_ms": 361667,
+   "end_ms": 363000,
+   "text": "我不懂刀法",
+   "samples": 4,
+   "confidence": 0.9986519813537598
+  },
+  {
+   "start_ms": 363333,
+   "end_ms": 365333,
+   "text": "但我有二十年道行",
+   "samples": 6,
+   "confidence": 0.9999408312141895
+  },
+  {
+   "start_ms": 367333,
+   "end_ms": 368333,
+   "text": "给我死",
+   "samples": 3,
+   "confidence": 0.9998078412479824
+  },
+  {
+   "start_ms": 388000,
+   "end_ms": 389666,
+   "text": "击杀闻弦境生物",
+   "samples": 5,
+   "confidence": 0.9997818112373352
+  },
+  {
+   "start_ms": 389667,
+   "end_ms": 391666,
+   "text": "获得其道行一百年",
+   "samples": 6,
+   "confidence": 0.9999376771350702
+  },
+  {
+   "start_ms": 391667,
+   "end_ms": 393333,
+   "text": "检测到未收录妖物",
+   "samples": 5,
+   "confidence": 0.9997885227203369
+  },
+  {
+   "start_ms": 393333,
+   "end_ms": 395333,
+   "text": "是否消耗道行收录",
+   "samples": 6,
+   "confidence": 0.9999884963035583
+  },
+  {
+   "start_ms": 395333,
+   "end_ms": 397333,
+   "text": "检测到未收录妖物",
+   "samples": 6,
+   "confidence": 0.9949765652418137
+  },
+  {
+   "start_ms": 397333,
+   "end_ms": 399000,
+   "text": "是否消耗道行收录",
+   "samples": 5,
+   "confidence": 0.9999604672193527
+  },
+  {
+   "start_ms": 399000,
+   "end_ms": 399666,
+   "text": "收收录",
+   "samples": 2,
+   "confidence": 0.9999730189641317
+  },
+  {
+   "start_ms": 402667,
+   "end_ms": 403333,
+   "text": "收收录",
+   "samples": 2,
+   "confidence": 0.9999707937240601
+  },
+  {
+   "start_ms": 411000,
+   "end_ms": 412666,
+   "text": "成功摹影虎山神",
+   "samples": 5,
+   "confidence": 0.9921915531158447
+  },
+  {
+   "start_ms": 413000,
+   "end_ms": 414333,
+   "text": "获得妖物馈赠",
+   "samples": 4,
+   "confidence": 0.9983280698458353
+  },
+  {
+   "start_ms": 422000,
+   "end_ms": 423000,
+   "text": "获得武学",
+   "samples": 3,
+   "confidence": 0.999182865023613
+  },
+  {
+   "start_ms": 423333,
+   "end_ms": 425333,
+   "text": "猛虎快刀圆满",
+   "samples": 6,
+   "confidence": 0.957760316275415
+  },
+  {
+   "start_ms": 441333,
+   "end_ms": 443333,
+   "text": "这才是金手指的正确用法",
+   "samples": 6,
+   "confidence": 0.9999839609319513
+  },
+  {
+   "start_ms": 443667,
+   "end_ms": 445000,
+   "text": "不仅伤势全愈",
+   "samples": 4,
+   "confidence": 0.9987444480260214
+  },
+  {
+   "start_ms": 445000,
+   "end_ms": 447333,
+   "text": "还白得了一门圆满级刀法",
+   "samples": 7,
+   "confidence": 0.9918615492907438
+  },
+  {
+   "start_ms": 448333,
+   "end_ms": 449666,
+   "text": "闻弦初境",
+   "samples": 4,
+   "confidence": 0.9993399530649185
+  },
+  {
+   "start_ms": 450333,
+   "end_ms": 451666,
+   "text": "这世界的修炼等级么",
+   "samples": 4,
+   "confidence": 0.9999644425180223
+  },
+  {
+   "start_ms": 456333,
+   "end_ms": 458000,
+   "text": "算了活下来就好",
+   "samples": 5,
+   "confidence": 0.94874607026577
+  },
+  {
+   "start_ms": 471000,
+   "end_ms": 471666,
+   "text": "抱歉",
+   "samples": 2,
+   "confidence": 0.9998659789562225
+  },
+  {
+   "start_ms": 472667,
+   "end_ms": 474000,
+   "text": "借你命一用",
+   "samples": 4,
+   "confidence": 0.9997973918914795
+  },
+  {
+   "start_ms": 475333,
+   "end_ms": 476333,
+   "text": "若有来日",
+   "samples": 3,
+   "confidence": 0.9992774277925491
+  },
+  {
+   "start_ms": 477333,
+   "end_ms": 478666,
+   "text": "我杀够了妖魔",
+   "samples": 4,
+   "confidence": 0.981032927831014
+  },
+  {
+   "start_ms": 479333,
+   "end_ms": 480333,
+   "text": "攒够了道行",
+   "samples": 3,
+   "confidence": 0.9728679180145262
+  },
+  {
+   "start_ms": 481667,
+   "end_ms": 483666,
+   "text": "说不定能想办法为你重塑肉身",
+   "samples": 6,
+   "confidence": 0.9999207716721755
+  },
+  {
+   "start_ms": 483667,
+   "end_ms": 484666,
+   "text": "还你一命",
+   "samples": 3,
+   "confidence": 0.9999870657920837
+  },
+  {
+   "start_ms": 485000,
+   "end_ms": 485666,
+   "text": "当然",
+   "samples": 2,
+   "confidence": 0.9999989867210388
+  },
+  {
+   "start_ms": 486333,
+   "end_ms": 488000,
+   "text": "你也别抱太大希望",
+   "samples": 5,
+   "confidence": 0.9668121263384819
+  },
+  {
+   "start_ms": 488333,
+   "end_ms": 490000,
+   "text": "毕竟这操蛋的世道",
+   "samples": 5,
+   "confidence": 0.9969763308763504
+  },
+  {
+   "start_ms": 490333,
+   "end_ms": 491333,
+   "text": "我也只能",
+   "samples": 3,
+   "confidence": 0.9998652338981628
+  },
+  {
+   "start_ms": 491667,
+   "end_ms": 493000,
+   "text": "先顾好我自己了",
+   "samples": 4,
+   "confidence": 0.9997058766228812
+  },
+  {
+   "start_ms": 506333,
+   "end_ms": 507666,
+   "text": "这荒郊野岭的",
+   "samples": 4,
+   "confidence": 0.9980349242687225
+  },
+  {
+   "start_ms": 508333,
+   "end_ms": 510333,
+   "text": "能入土为安不错了",
+   "samples": 6,
+   "confidence": 0.998537465929985
+  },
+  {
+   "start_ms": 512667,
+   "end_ms": 513666,
+   "text": "不伦不类",
+   "samples": 3,
+   "confidence": 0.9995861947536469
+  },
+  {
+   "start_ms": 514333,
+   "end_ms": 515333,
+   "text": "但这身皮",
+   "samples": 3,
+   "confidence": 0.9999657273292542
+  },
+  {
+   "start_ms": 515333,
+   "end_ms": 516333,
+   "text": "至少能唬人",
+   "samples": 3,
+   "confidence": 0.9970090746879577
+  },
+  {
+   "start_ms": 517000,
+   "end_ms": 519333,
+   "text": "总比穿着囚服当活靶子强",
+   "samples": 7,
+   "confidence": 0.9949819337237965
+  },
+  {
+   "start_ms": 519667,
+   "end_ms": 521333,
+   "text": "这里是大唐陇右道",
+   "samples": 5,
+   "confidence": 0.9999111667275429
+  },
+  {
+   "start_ms": 521333,
+   "end_ms": 522666,
+   "text": "民风彪悍",
+   "samples": 4,
+   "confidence": 0.9962237328290939
+  },
+  {
+   "start_ms": 523000,
+   "end_ms": 524000,
+   "text": "妖魔横行",
+   "samples": 3,
+   "confidence": 0.9649291932582855
+  },
+  {
+   "start_ms": 524667,
+   "end_ms": 525666,
+   "text": "我有金手指",
+   "samples": 3,
+   "confidence": 0.9999715328216553
+  },
+  {
+   "start_ms": 526333,
+   "end_ms": 527333,
+   "text": "杀妖就能变强",
+   "samples": 3,
+   "confidence": 0.9986960093180338
+  },
+  {
+   "start_ms": 528000,
+   "end_ms": 529000,
+   "text": "生存不是问题",
+   "samples": 3,
+   "confidence": 0.98831707239151
+  },
+  {
+   "start_ms": 529667,
+   "end_ms": 531666,
+   "text": "问题是户籍",
+   "samples": 6,
+   "confidence": 0.9953905701637268
+  },
+  {
+   "start_ms": 531667,
+   "end_ms": 533333,
+   "text": "没有户籍就是黑户",
+   "samples": 5,
+   "confidence": 0.999336764216423
+  },
+  {
+   "start_ms": 533667,
+   "end_ms": 535333,
+   "text": "没有路引就是流民",
+   "samples": 5,
+   "confidence": 0.9997967779636383
+  },
+  {
+   "start_ms": 535667,
+   "end_ms": 536666,
+   "text": "进不了城",
+   "samples": 3,
+   "confidence": 0.9999129623174667
+  },
+  {
+   "start_ms": 536667,
+   "end_ms": 537666,
+   "text": "住不了店",
+   "samples": 3,
+   "confidence": 0.9999163895845413
+  },
+  {
+   "start_ms": 538667,
+   "end_ms": 540000,
+   "text": "裴长青死了",
+   "samples": 4,
+   "confidence": 0.9996571063995361
+  },
+  {
+   "start_ms": 540333,
+   "end_ms": 541666,
+   "text": "谁给我消贱籍",
+   "samples": 4,
+   "confidence": 0.9993459482987722
+  },
+  {
+   "start_ms": 542667,
+   "end_ms": 544666,
+   "text": "难道我要当一辈子野人",
+   "samples": 6,
+   "confidence": 0.999829012155533
+  },
+  {
+   "start_ms": 555000,
+   "end_ms": 556000,
+   "text": "吁",
+   "samples": 3,
+   "confidence": 0.9199627637863159
+  },
+  {
+   "start_ms": 564667,
+   "end_ms": 565333,
+   "text": "敢问",
+   "samples": 2,
+   "confidence": 0.9976806640625
+  },
+  {
+   "start_ms": 565667,
+   "end_ms": 567333,
+   "text": "可是镇魔司的大人当面",
+   "samples": 5,
+   "confidence": 0.9994866073131561
+  },
+  {
+   "start_ms": 568000,
+   "end_ms": 570333,
+   "text": "靠怕什么来什么",
+   "samples": 7,
+   "confidence": 0.9999436395508903
+  },
+  {
+   "start_ms": 580000,
+   "end_ms": 582666,
+   "text": "大人您是唯一的希望了",
+   "samples": 8,
+   "confidence": 0.9998290181159973
+  },
+  {
+   "start_ms": 583667,
+   "end_ms": 585333,
+   "text": "我等若去府城搬兵",
+   "samples": 5,
+   "confidence": 0.999877505004406
+  },
+  {
+   "start_ms": 585333,
+   "end_ms": 587333,
+   "text": "少说也要十天半月",
+   "samples": 6,
+   "confidence": 0.9986170157790184
+  },
+  {
+   "start_ms": 587667,
+   "end_ms": 588333,
+   "text": "到时候",
+   "samples": 2,
+   "confidence": 0.997927169005076
+  },
+  {
+   "start_ms": 588333,
+   "end_ms": 592000,
+   "text": "上盘村怕是早已鸡犬不留",
+   "samples": 11,
+   "confidence": 0.9992462179877541
+  },
+  {
+   "start_ms": 592000,
+   "end_ms": 593333,
+   "text": "去吗",
+   "samples": 4,
+   "confidence": 0.9974104762077332
+  },
+  {
+   "start_ms": 593333,
+   "end_ms": 594666,
+   "text": "去个屁",
+   "samples": 4,
+   "confidence": 0.9998754461606344
+  },
+  {
+   "start_ms": 594667,
+   "end_ms": 596000,
+   "text": "疯了才会去",
+   "samples": 4,
+   "confidence": 0.9989794015884399
+  },
+  {
+   "start_ms": 602000,
+   "end_ms": 605000,
+   "text": "是在下唐突了",
+   "samples": 9,
+   "confidence": 0.9998991092046102
+  },
+  {
+   "start_ms": 605000,
+   "end_ms": 606000,
+   "text": "镇魔司的大人",
+   "samples": 3,
+   "confidence": 0.9968635141849518
+  },
+  {
+   "start_ms": 606000,
+   "end_ms": 607000,
+   "text": "哪怕是路过",
+   "samples": 3,
+   "confidence": 0.9991530656814577
+  },
+  {
+   "start_ms": 607333,
+   "end_ms": 609333,
+   "text": "也不该为这点小事停留",
+   "samples": 6,
+   "confidence": 0.999738383293152
+  },
+  {
+   "start_ms": 611667,
+   "end_ms": 613666,
+   "text": "草真他妈烦",
+   "samples": 6,
+   "confidence": 0.9971338152885437
+  },
+  {
+   "start_ms": 614000,
+   "end_ms": 615000,
+   "text": "这破世道",
+   "samples": 3,
+   "confidence": 0.9999769926071167
+  },
+  {
+   "start_ms": 615333,
+   "end_ms": 617666,
+   "text": "连拒绝都让人觉得像是在犯罪",
+   "samples": 7,
+   "confidence": 0.9998141985673171
+  },
+  {
+   "start_ms": 619667,
+   "end_ms": 621000,
+   "text": "说说情况",
+   "samples": 4,
+   "confidence": 0.9946811944246292
+  },
+  {
+   "start_ms": 624000,
+   "end_ms": 627000,
+   "text": "大人您您答应了",
+   "samples": 9,
+   "confidence": 0.9998069661004203
+  },
+  {
+   "start_ms": 630333,
+   "end_ms": 631666,
+   "text": "废话那么多做甚",
+   "samples": 4,
+   "confidence": 0.9998787556375776
+  },
+  {
+   "start_ms": 632000,
+   "end_ms": 632666,
+   "text": "带路",
+   "samples": 2,
+   "confidence": 0.8991911113262177
+  },
+  {
+   "start_ms": 641333,
+   "end_ms": 642666,
+   "text": "狼妖约有七八头",
+   "samples": 4,
+   "confidence": 0.9991386107036045
+  },
+  {
+   "start_ms": 642667,
+   "end_ms": 644666,
+   "text": "为首的自称青面郎君",
+   "samples": 6,
+   "confidence": 0.9998948772748312
+  },
+  {
+   "start_ms": 645000,
+   "end_ms": 647000,
+   "text": "已开灵智能吐人言",
+   "samples": 6,
+   "confidence": 0.999352864921093
+  },
+  {
+   "start_ms": 647000,
+   "end_ms": 648666,
+   "text": "寻常刀剑难伤",
+   "samples": 5,
+   "confidence": 0.9994304676850637
+  },
+  {
+   "start_ms": 650333,
+   "end_ms": 651333,
+   "text": "我门中好手",
+   "samples": 3,
+   "confidence": 0.9999439477920532
+  },
+  {
+   "start_ms": 651333,
+   "end_ms": 653000,
+   "text": "一个照面就被撕碎",
+   "samples": 5,
+   "confidence": 0.9998335923467364
+  },
+  {
+   "start_ms": 653667,
+   "end_ms": 656666,
+   "text": "怕是已入闻弦境",
+   "samples": 9,
+   "confidence": 0.9995220814432416
+  },
+  {
+   "start_ms": 660000,
+   "end_ms": 661000,
+   "text": "又是闻弦境",
+   "samples": 3,
+   "confidence": 0.9998693585395811
+  },
+  {
+   "start_ms": 661667,
+   "end_ms": 663000,
+   "text": "那虎妖也是闻弦境",
+   "samples": 4,
+   "confidence": 0.999686673283577
+  },
+  {
+   "start_ms": 664333,
+   "end_ms": 666666,
+   "text": "我有25年道行圆满级刀法",
+   "samples": 7,
+   "confidence": 0.9981360385815302
+  },
+  {
+   "start_ms": 667000,
+   "end_ms": 668666,
+   "text": "同境界未必不能一战",
+   "samples": 5,
+   "confidence": 0.9999679194556343
+  },
+  {
+   "start_ms": 669000,
+   "end_ms": 670666,
+   "text": "只要不是越级打怪",
+   "samples": 5,
+   "confidence": 0.9998211413621902
+  },
+  {
+   "start_ms": 670667,
+   "end_ms": 672000,
+   "text": "这把稳了",
+   "samples": 4,
+   "confidence": 0.9998355656862259
+  },
+  {
+   "start_ms": 685333,
+   "end_ms": 687666,
+   "text": "这就是妖魔乱世",
+   "samples": 7,
+   "confidence": 0.9999786104474749
+  },
+  {
+   "start_ms": 688333,
+   "end_ms": 689666,
+   "text": "人如草芥",
+   "samples": 4,
+   "confidence": 0.9997653961181641
+  },
+  {
+   "start_ms": 690333,
+   "end_ms": 691666,
+   "text": "命如蝼蚁",
+   "samples": 4,
+   "confidence": 0.974128395318985
+  },
+  {
+   "start_ms": 700000,
+   "end_ms": 704333,
+   "text": "这不是昨天那群丧家之犬吗",
+   "samples": 13,
+   "confidence": 0.9980684220790863
+  },
+  {
+   "start_ms": 704333,
+   "end_ms": 707666,
+   "text": "怎么嫌命长又回来送死",
+   "samples": 10,
+   "confidence": 0.9999160528182983
+  },
+  {
+   "start_ms": 708000,
+   "end_ms": 708666,
+   "text": "畜生",
+   "samples": 2,
+   "confidence": 0.9999074935913086
+  },
+  {
+   "start_ms": 709000,
+   "end_ms": 710000,
+   "text": "屠我乡亲",
+   "samples": 3,
+   "confidence": 0.9998977333307266
+  },
+  {
+   "start_ms": 710333,
+   "end_ms": 711666,
+   "text": "今日便与你拼了",
+   "samples": 4,
+   "confidence": 0.9999524695532662
+  },
+  {
+   "start_ms": 712333,
+   "end_ms": 714000,
+   "text": "畜生",
+   "samples": 5,
+   "confidence": 0.9998743236064911
+  },
+  {
+   "start_ms": 714667,
+   "end_ms": 715333,
+   "text": "怎么",
+   "samples": 2,
+   "confidence": 0.9999130368232727
+  },
+  {
+   "start_ms": 716000,
+   "end_ms": 717666,
+   "text": "怎么人能吃猪羊",
+   "samples": 5,
+   "confidence": 0.9993678416524615
+  },
+  {
+   "start_ms": 718000,
+   "end_ms": 719666,
+   "text": "狼就不能吃人了",
+   "samples": 5,
+   "confidence": 0.9619672468730383
+  },
+  {
+   "start_ms": 720000,
+   "end_ms": 722333,
+   "text": "尔等口中所谓的乡亲",
+   "samples": 7,
+   "confidence": 0.9997856285836961
+  },
+  {
+   "start_ms": 722333,
+   "end_ms": 723666,
+   "text": "在我看来",
+   "samples": 4,
+   "confidence": 0.9999238401651382
+  },
+  {
+   "start_ms": 724000,
+   "end_ms": 726666,
+   "text": "与那圈里的牲口并无二差",
+   "samples": 8,
+   "confidence": 0.9996811964295127
+  },
+  {
+   "start_ms": 727667,
+   "end_ms": 730333,
+   "text": "不过是血食罢了",
+   "samples": 8,
+   "confidence": 0.9999690226146153
+  },
+  {
+   "start_ms": 739667,
+   "end_ms": 740333,
+   "text": "镇魔司",
+   "samples": 2,
+   "confidence": 0.9950793186823527
+  },
+  {
+   "start_ms": 740667,
+   "end_ms": 742000,
+   "text": "青面郎君",
+   "samples": 4,
+   "confidence": 0.9993492960929871
+  },
+  {
+   "start_ms": 743333,
+   "end_ms": 744000,
+   "text": "是",
+   "samples": 2,
+   "confidence": 0.9999966621398926
+  },
+  {
+   "start_ms": 746000,
+   "end_ms": 747000,
+   "text": "很好",
+   "samples": 3,
+   "confidence": 0.999927818775177
+  },
+  {
+   "start_ms": 747667,
+   "end_ms": 750666,
+   "text": "杀一头会说人话的畜生算是值了",
+   "samples": 9,
+   "confidence": 0.9998103976249695
+  },
+  {
+   "start_ms": 754000,
+   "end_ms": 755666,
+   "text": "你若不是穿着这身皮",
+   "samples": 5,
+   "confidence": 0.9999511308140224
+  },
+  {
+   "start_ms": 755667,
+   "end_ms": 756666,
+   "text": "我也懒得废话",
+   "samples": 3,
+   "confidence": 0.9962268173694611
+  },
+  {
+   "start_ms": 759333,
+   "end_ms": 760666,
+   "text": "杀了她",
+   "samples": 4,
+   "confidence": 0.9999431769053141
+  },
+  {
+   "start_ms": 785667,
+   "end_ms": 787666,
+   "text": "好好凶的刀",
+   "samples": 6,
+   "confidence": 0.999833834171295
+  },
+  {
+   "start_ms": 788667,
+   "end_ms": 789666,
+   "text": "好快的刀",
+   "samples": 3,
+   "confidence": 0.9998585283756256
+  },
+  {
+   "start_ms": 791000,
+   "end_ms": 793666,
+   "text": "好一个镇魔司",
+   "samples": 8,
+   "confidence": 0.9992623229821523
+  },
+  {
+   "start_ms": 809000,
+   "end_ms": 810000,
+   "text": "你说的对",
+   "samples": 3,
+   "confidence": 0.9997594058513641
+  },
+  {
+   "start_ms": 810667,
+   "end_ms": 812666,
+   "text": "弱肉强食天经地义",
+   "samples": 6,
+   "confidence": 0.9924978986382484
+  },
+  {
+   "start_ms": 813667,
+   "end_ms": 814333,
+   "text": "只不过",
+   "samples": 2,
+   "confidence": 0.9998661279678345
+  },
+  {
+   "start_ms": 815333,
+   "end_ms": 816000,
+   "text": "今天",
+   "samples": 2,
+   "confidence": 0.999756395816803
+  },
+  {
+   "start_ms": 816333,
+   "end_ms": 818666,
+   "text": "你才是那头待宰的牲口",
+   "samples": 7,
+   "confidence": 0.9995080590248108
+  },
+  {
+   "start_ms": 818667,
+   "end_ms": 821000,
+   "text": "我以为你刚刚说的头头是道",
+   "samples": 7,
+   "confidence": 0.9998986969391505
+  },
+  {
+   "start_ms": 822000,
+   "end_ms": 823333,
+   "text": "显然很认可这个道理",
+   "samples": 4,
+   "confidence": 0.9999689526028104
+  },
+  {
+   "start_ms": 824667,
+   "end_ms": 825333,
+   "text": "现在",
+   "samples": 2,
+   "confidence": 0.9992824494838715
+  },
+  {
+   "start_ms": 825667,
+   "end_ms": 827333,
+   "text": "却为何如此恼怒",
+   "samples": 5,
+   "confidence": 0.9984460643359594
+  },
+  {
+   "start_ms": 828333,
+   "end_ms": 829666,
+   "text": "你找死",
+   "samples": 4,
+   "confidence": 0.998557964960734
+  },
+  {
+   "start_ms": 888000,
+   "end_ms": 889000,
+   "text": "不好",
+   "samples": 3,
+   "confidence": 0.9977117776870728
+  },
+  {
+   "start_ms": 918333,
+   "end_ms": 919666,
+   "text": "大人退后",
+   "samples": 4,
+   "confidence": 0.9996539205312729
+  },
+  {
+   "start_ms": 919667,
+   "end_ms": 920333,
+   "text": "我来拖住他",
+   "samples": 2,
+   "confidence": 0.999777865409851
+  },
+  {
+   "start_ms": 924000,
+   "end_ms": 925000,
+   "text": "草",
+   "samples": 3,
+   "confidence": 0.9982941746711731
+  },
+  {
+   "start_ms": 925667,
+   "end_ms": 927666,
+   "text": "白天刚宰了一头同镜的虎妖",
+   "samples": 6,
+   "confidence": 0.995279053846995
+  },
+  {
+   "start_ms": 928000,
+   "end_ms": 929666,
+   "text": "身体还没恢复过来",
+   "samples": 5,
+   "confidence": 0.9998517259955406
+  },
+  {
+   "start_ms": 930000,
+   "end_ms": 931666,
+   "text": "这狼妖的力气竟然这么大",
+   "samples": 5,
+   "confidence": 0.9971148046580229
+  },
+  {
+   "start_ms": 931667,
+   "end_ms": 935000,
+   "text": "老子绝不能死在这",
+   "samples": 10,
+   "confidence": 0.9999017715454102
+  },
+  {
+   "start_ms": 943333,
+   "end_ms": 946666,
+   "text": "宿主姜月初剩余道行一百五十二年",
+   "samples": 10,
+   "confidence": 0.9998497259616851
+  },
+  {
+   "start_ms": 947000,
+   "end_ms": 949000,
+   "text": "一百五十二年道行",
+   "samples": 6,
+   "confidence": 0.9999047262328012
+  },
+  {
+   "start_ms": 949667,
+   "end_ms": 951333,
+   "text": "给我全部灌进去",
+   "samples": 5,
+   "confidence": 0.9995270201138087
+  },
+  {
+   "start_ms": 978000,
+   "end_ms": 978666,
+   "text": "第一年",
+   "samples": 2,
+   "confidence": 0.9999892711639404
+  },
+  {
+   "start_ms": 978667,
+   "end_ms": 980666,
+   "text": "你只是一只瘦弱的幼虎",
+   "samples": 6,
+   "confidence": 0.9999547660350799
+  },
+  {
+   "start_ms": 980667,
+   "end_ms": 981666,
+   "text": "被洪水冲走",
+   "samples": 3,
+   "confidence": 0.99375901222229
+  },
+  {
+   "start_ms": 981667,
+   "end_ms": 982333,
+   "text": "第十年",
+   "samples": 2,
+   "confidence": 0.99997878074646
+  },
+  {
+   "start_ms": 982333,
+   "end_ms": 983666,
+   "text": "你趴在瀑布旁",
+   "samples": 4,
+   "confidence": 0.9996747374534607
+  },
+  {
+   "start_ms": 983667,
+   "end_ms": 985000,
+   "text": "看着一只白猿读书",
+   "samples": 4,
+   "confidence": 0.9978912994265556
+  },
+  {
+   "start_ms": 985000,
+   "end_ms": 986000,
+   "text": "第三十年",
+   "samples": 3,
+   "confidence": 0.9999651312828064
+  },
+  {
+   "start_ms": 986000,
+   "end_ms": 987333,
+   "text": "你已长成猛虎",
+   "samples": 4,
+   "confidence": 0.9999458392461141
+  },
+  {
+   "start_ms": 987333,
+   "end_ms": 988666,
+   "text": "手持长刀",
+   "samples": 4,
+   "confidence": 0.9991515725851059
+  },
+  {
+   "start_ms": 988667,
+   "end_ms": 989666,
+   "text": "第五十年",
+   "samples": 3,
+   "confidence": 0.9999843239784241
+  },
+  {
+   "start_ms": 990000,
+   "end_ms": 991333,
+   "text": "你提刀杀入财主家",
+   "samples": 4,
+   "confidence": 0.9995773285627365
+  },
+  {
+   "start_ms": 991333,
+   "end_ms": 992666,
+   "text": "第一百年",
+   "samples": 4,
+   "confidence": 0.9999347180128098
+  },
+  {
+   "start_ms": 992667,
+   "end_ms": 994333,
+   "text": "你站在山巅俯瞰人间",
+   "samples": 5,
+   "confidence": 0.9897520144780477
+  },
+  {
+   "start_ms": 994333,
+   "end_ms": 995333,
+   "text": "风吹过",
+   "samples": 3,
+   "confidence": 0.9952064752578735
+  },
+  {
+   "start_ms": 998667,
+   "end_ms": 1000000,
+   "text": "虎山神染朱成功",
+   "samples": 4,
+   "confidence": 0.9945389827092489
+  },
+  {
+   "start_ms": 1000000,
+   "end_ms": 1001333,
+   "text": "获得神通虎煞血沸",
+   "samples": 4,
+   "confidence": 0.9916486144065857
+  },
+  {
+   "start_ms": 1003667,
+   "end_ms": 1004333,
+   "text": "获得天赋寅法天授",
+   "samples": 2,
+   "confidence": 0.9929290901530873
+  },
+  {
+   "start_ms": 1004333,
+   "end_ms": 1005666,
+   "text": "刀法威力大增",
+   "samples": 4,
+   "confidence": 0.9990823169549307
+  },
+  {
+   "start_ms": 1005667,
+   "end_ms": 1007000,
+   "text": "虎煞血沸",
+   "samples": 4,
+   "confidence": 0.9999727010726929
+  },
+  {
+   "start_ms": 1012667,
+   "end_ms": 1013333,
+   "text": "你",
+   "samples": 2,
+   "confidence": 0.9999927282333374
+  },
+  {
+   "start_ms": 1013667,
+   "end_ms": 1015333,
+   "text": "你究竟是人是妖",
+   "samples": 5,
+   "confidence": 0.9978637950760978
+  },
+  {
+   "start_ms": 1015333,
+   "end_ms": 1017000,
+   "text": "怎么可能瞬间恢复",
+   "samples": 5,
+   "confidence": 0.999513790011406
+  },
+  {
+   "start_ms": 1022667,
+   "end_ms": 1024333,
+   "text": "这一刀比刚才还凶",
+   "samples": 5,
+   "confidence": 0.9992031380534172
+  },
+  {
+   "start_ms": 1024333,
+   "end_ms": 1025666,
+   "text": "你特么玩我呢",
+   "samples": 4,
+   "confidence": 0.9998213549455007
+  },
+  {
+   "start_ms": 1037333,
+   "end_ms": 1040333,
+   "text": "击杀闻弦境生物获得道行七十五年",
+   "samples": 9,
+   "confidence": 0.9994987529866834
+  },
+  {
+   "start_ms": 1040333,
+   "end_ms": 1041666,
+   "text": "差点把你们忘了",
+   "samples": 4,
+   "confidence": 0.9998768993786403
+  },
+  {
+   "start_ms": 1042667,
+   "end_ms": 1043333,
+   "text": "击杀小妖",
+   "samples": 2,
+   "confidence": 0.9999167174100876
+  },
+  {
+   "start_ms": 1043667,
+   "end_ms": 1044333,
+   "text": "道行30",
+   "samples": 2,
+   "confidence": 0.9998970627784729
+  },
+  {
+   "start_ms": 1044333,
+   "end_ms": 1045333,
+   "text": "击杀小妖",
+   "samples": 3,
+   "confidence": 0.9999024122953415
+  },
+  {
+   "start_ms": 1045333,
+   "end_ms": 1046333,
+   "text": "道行30",
+   "samples": 3,
+   "confidence": 0.9999243378639221
+  },
+  {
+   "start_ms": 1047000,
+   "end_ms": 1048000,
+   "text": "击杀小妖",
+   "samples": 3,
+   "confidence": 0.99985671043396
+  },
+  {
+   "start_ms": 1048667,
+   "end_ms": 1050333,
+   "text": "道行30",
+   "samples": 5,
+   "confidence": 0.9999428629875183
+  },
+  {
+   "start_ms": 1050333,
+   "end_ms": 1051000,
+   "text": "境界提升了",
+   "samples": 2,
+   "confidence": 0.9999833822250366
+  },
+  {
+   "start_ms": 1051000,
+   "end_ms": 1053000,
+   "text": "还多了一门身法类的拳法",
+   "samples": 6,
+   "confidence": 0.9999630559574474
+  },
+  {
+   "start_ms": 1053000,
+   "end_ms": 1054000,
+   "text": "二百年道行",
+   "samples": 3,
+   "confidence": 0.9786740456308637
+  },
+  {
+   "start_ms": 1054000,
+   "end_ms": 1055666,
+   "text": "不过那些小妖没掉落技能",
+   "samples": 5,
+   "confidence": 0.9998569000851024
+  },
+  {
+   "start_ms": 1055667,
+   "end_ms": 1057000,
+   "text": "看来金手指也挑食",
+   "samples": 4,
+   "confidence": 0.9997768625617027
+  },
+  {
+   "start_ms": 1057000,
+   "end_ms": 1058333,
+   "text": "大人再生之恩",
+   "samples": 4,
+   "confidence": 0.9992914100488027
+  },
+  {
+   "start_ms": 1058333,
+   "end_ms": 1060333,
+   "text": "广武县百姓没齿难忘",
+   "samples": 6,
+   "confidence": 0.9995859464009603
+  },
+  {
+   "start_ms": 1060667,
+   "end_ms": 1061666,
+   "text": "不知大人接下来",
+   "samples": 3,
+   "confidence": 0.9996913501194545
+  },
+  {
+   "start_ms": 1061667,
+   "end_ms": 1062666,
+   "text": "走了",
+   "samples": 3,
+   "confidence": 0.9996571242809296
+  },
+  {
+   "start_ms": 1063000,
+   "end_ms": 1064000,
+   "text": "大人",
+   "samples": 3,
+   "confidence": 0.9999145269393921
+  },
+  {
+   "start_ms": 1064333,
+   "end_ms": 1066333,
+   "text": "不如回县城休整一番",
+   "samples": 6,
+   "confidence": 0.9997665021154617
+  },
+  {
+   "start_ms": 1066667,
+   "end_ms": 1067666,
+   "text": "您这衣衫",
+   "samples": 3,
+   "confidence": 0.9999336004257202
+  },
+  {
+   "start_ms": 1069667,
+   "end_ms": 1071666,
+   "text": "上辈子打球光膀子习惯了",
+   "samples": 6,
+   "confidence": 0.998493102463809
+  },
+  {
+   "start_ms": 1071667,
+   "end_ms": 1073000,
+   "text": "忘了现在是女的",
+   "samples": 4,
+   "confidence": 0.9995754446302142
+  },
+  {
+   "start_ms": 1073333,
+   "end_ms": 1074666,
+   "text": "去县城能打探消息",
+   "samples": 4,
+   "confidence": 0.9993830621242523
+  },
+  {
+   "start_ms": 1074667,
+   "end_ms": 1076000,
+   "text": "还能换身衣服",
+   "samples": 4,
+   "confidence": 0.9999337295691172
+  },
+  {
+   "start_ms": 1076333,
+   "end_ms": 1077666,
+   "text": "我现在实力大涨",
+   "samples": 4,
+   "confidence": 0.9999358483723232
+  },
+  {
+   "start_ms": 1077667,
+   "end_ms": 1079333,
+   "text": "区区县城能奈我何",
+   "samples": 5,
+   "confidence": 0.9999033436179161
+  },
+  {
+   "start_ms": 1079333,
+   "end_ms": 1080000,
+   "text": "带路",
+   "samples": 2,
+   "confidence": 0.9813248515129089
+  },
+  {
+   "start_ms": 1088000,
+   "end_ms": 1090333,
+   "text": "这就是妖魔乱世下的县城么",
+   "samples": 7,
+   "confidence": 0.9999353984991709
+  },
+  {
+   "start_ms": 1091667,
+   "end_ms": 1094333,
+   "text": "连空气里都透着一股绝望的味道",
+   "samples": 8,
+   "confidence": 0.9984639372144427
+  },
+  {
+   "start_ms": 1101000,
+   "end_ms": 1102000,
+   "text": "备好热水",
+   "samples": 3,
+   "confidence": 0.9994797557592392
+  },
+  {
+   "start_ms": 1102000,
+   "end_ms": 1103333,
+   "text": "干净衣物酒菜",
+   "samples": 4,
+   "confidence": 0.9865554968516032
+  },
+  {
+   "start_ms": 1103333,
+   "end_ms": 1104666,
+   "text": "这就是自家小姐",
+   "samples": 4,
+   "confidence": 0.9999479310853141
+  },
+  {
+   "start_ms": 1104667,
+   "end_ms": 1105333,
+   "text": "好生伺候",
+   "samples": 2,
+   "confidence": 0.9990273267030716
+  },
+  {
+   "start_ms": 1105333,
+   "end_ms": 1106333,
+   "text": "不得怠慢",
+   "samples": 3,
+   "confidence": 0.9998550266027451
+  },
+  {
+   "start_ms": 1106667,
+   "end_ms": 1107666,
+   "text": "是",
+   "samples": 3,
+   "confidence": 0.9999895095825195
+  },
+  {
+   "start_ms": 1110333,
+   "end_ms": 1113000,
+   "text": "在下还要去县尊那里复命",
+   "samples": 8,
+   "confidence": 0.9997960166497664
+  },
+  {
+   "start_ms": 1113333,
+   "end_ms": 1115000,
+   "text": "大人且在此歇息",
+   "samples": 5,
+   "confidence": 0.9997860193252563
+  },
+  {
+   "start_ms": 1115000,
+   "end_ms": 1117333,
+   "text": "有任何需要尽管吩咐",
+   "samples": 7,
+   "confidence": 0.9781616065237257
+  },
+  {
+   "start_ms": 1118333,
+   "end_ms": 1119333,
+   "text": "嗯",
+   "samples": 3,
+   "confidence": 0.9999815225601196
+  },
+  {
+   "start_ms": 1122333,
+   "end_ms": 1123000,
+   "text": "爽",
+   "samples": 2,
+   "confidence": 0.9999366998672485
+  },
+  {
+   "start_ms": 1123667,
+   "end_ms": 1125333,
+   "text": "这张脸倒是长得不错",
+   "samples": 5,
+   "confidence": 0.9998153779241774
+  },
+  {
+   "start_ms": 1125333,
+   "end_ms": 1126666,
+   "text": "就是这身材",
+   "samples": 4,
+   "confidence": 0.9995811581611633
+  },
+  {
+   "start_ms": 1126667,
+   "end_ms": 1127666,
+   "text": "啧平平无奇",
+   "samples": 3,
+   "confidence": 0.9955326914787292
+  },
+  {
+   "start_ms": 1128333,
+   "end_ms": 1130000,
+   "text": "也就是个包子大小",
+   "samples": 5,
+   "confidence": 0.9995780885219574
+  },
+  {
+   "start_ms": 1130000,
+   "end_ms": 1131666,
+   "text": "跑跳起来倒是方便",
+   "samples": 5,
+   "confidence": 0.9994747489690781
+  },
+  {
+   "start_ms": 1132000,
+   "end_ms": 1133000,
+   "text": "不过这腿",
+   "samples": 3,
+   "confidence": 0.9999633431434631
+  },
+  {
+   "start_ms": 1133000,
+   "end_ms": 1134666,
+   "text": "好像比记忆里长了",
+   "samples": 5,
+   "confidence": 0.9996080100536346
+  },
+  {
+   "start_ms": 1134667,
+   "end_ms": 1136000,
+   "text": "练武还能长高",
+   "samples": 4,
+   "confidence": 0.9998941123485565
+  },
+  {
+   "start_ms": 1137667,
+   "end_ms": 1139333,
+   "text": "户籍是个大问题",
+   "samples": 5,
+   "confidence": 0.9960889986583166
+  },
+  {
+   "start_ms": 1140000,
+   "end_ms": 1140666,
+   "text": "还有",
+   "samples": 2,
+   "confidence": 0.9998549520969391
+  },
+  {
+   "start_ms": 1142667,
+   "end_ms": 1144333,
+   "text": "我爹到底犯了什么罪",
+   "samples": 5,
+   "confidence": 0.9999565813276503
+  },
+  {
+   "start_ms": 1152000,
+   "end_ms": 1153333,
+   "text": "若是普通流放",
+   "samples": 4,
+   "confidence": 0.9999773899714152
+  },
+  {
+   "start_ms": 1153333,
+   "end_ms": 1155000,
+   "text": "该由刑部差役押送",
+   "samples": 5,
+   "confidence": 0.9995561093091965
+  },
+  {
+   "start_ms": 1155333,
+   "end_ms": 1156333,
+   "text": "若是重犯",
+   "samples": 3,
+   "confidence": 0.9999679625034332
+  },
+  {
+   "start_ms": 1156667,
+   "end_ms": 1157666,
+   "text": "该由兵部接手",
+   "samples": 3,
+   "confidence": 0.9995769957701365
+  },
+  {
+   "start_ms": 1158333,
+   "end_ms": 1160666,
+   "text": "为什么偏偏是镇魔司",
+   "samples": 7,
+   "confidence": 0.9998140931129456
+  },
+  {
+   "start_ms": 1161000,
+   "end_ms": 1163333,
+   "text": "镇魔司的人手什么时候这么宽裕了",
+   "samples": 7,
+   "confidence": 0.9998474001884461
+  },
+  {
+   "start_ms": 1164000,
+   "end_ms": 1166333,
+   "text": "难道说",
+   "samples": 7,
+   "confidence": 0.9999615351359049
+  },
+  {
+   "start_ms": 1166333,
+   "end_ms": 1167000,
+   "text": "妈的",
+   "samples": 2,
+   "confidence": 0.9997722208499908
+  },
+  {
+   "start_ms": 1167333,
+   "end_ms": 1169000,
+   "text": "本以为只是简单的生存游戏",
+   "samples": 5,
+   "confidence": 0.9981368680795034
+  },
+  {
+   "start_ms": 1169000,
+   "end_ms": 1170000,
+   "text": "现在看来",
+   "samples": 3,
+   "confidence": 0.9995814710855484
+  },
+  {
+   "start_ms": 1170000,
+   "end_ms": 1171666,
+   "text": "这原身的背景全是坑啊",
+   "samples": 5,
+   "confidence": 0.9998299658298493
+  },
+  {
+   "start_ms": 1172000,
+   "end_ms": 1174000,
+   "text": "这开局真难",
+   "samples": 6,
+   "confidence": 0.9993286371231079
+  },
+  {
+   "start_ms": 1177667,
+   "end_ms": 1178333,
+   "text": "大将军",
+   "samples": 2,
+   "confidence": 0.999111274878184
+  },
+  {
+   "start_ms": 1178667,
+   "end_ms": 1179666,
+   "text": "兰州急报",
+   "samples": 3,
+   "confidence": 0.9998614639043808
+  },
+  {
+   "start_ms": 1179667,
+   "end_ms": 1180333,
+   "text": "半月前",
+   "samples": 2,
+   "confidence": 0.9999696811040243
+  },
+  {
+   "start_ms": 1180333,
+   "end_ms": 1182000,
+   "text": "金城县六村被屠",
+   "samples": 5,
+   "confidence": 0.9998594522476196
+  },
+  {
+   "start_ms": 1182000,
+   "end_ms": 1183000,
+   "text": "无一活口",
+   "samples": 3,
+   "confidence": 0.9993355721235275
+  },
+  {
+   "start_ms": 1185000,
+   "end_ms": 1186333,
+   "text": "妖气如何",
+   "samples": 4,
+   "confidence": 0.9999280571937561
+  },
+  {
+   "start_ms": 1186333,
+   "end_ms": 1187000,
+   "text": "妖气冲霄",
+   "samples": 2,
+   "confidence": 0.988316148519516
+  },
+  {
+   "start_ms": 1187000,
+   "end_ms": 1188000,
+   "text": "三日不散",
+   "samples": 3,
+   "confidence": 0.9999415278434753
+  },
+  {
+   "start_ms": 1189000,
+   "end_ms": 1190333,
+   "text": "幸存兵士回报",
+   "samples": 4,
+   "confidence": 0.9998705387115479
+  },
+  {
+   "start_ms": 1190667,
+   "end_ms": 1192000,
+   "text": "那妖物剑气纵横",
+   "samples": 4,
+   "confidence": 0.9970315524509975
+  },
+  {
+   "start_ms": 1192333,
+   "end_ms": 1193000,
+   "text": "自称",
+   "samples": 2,
+   "confidence": 0.9998685419559479
+  },
+  {
+   "start_ms": 1193000,
+   "end_ms": 1194000,
+   "text": "黑衣剑仙",
+   "samples": 3,
+   "confidence": 0.9980957955121994
+  },
+  {
+   "start_ms": 1194667,
+   "end_ms": 1195666,
+   "text": "剑仙",
+   "samples": 3,
+   "confidence": 0.9954742193222046
+  },
+  {
+   "start_ms": 1196000,
+   "end_ms": 1197000,
+   "text": "呵这年头",
+   "samples": 3,
+   "confidence": 0.9993851333856583
+  },
+  {
+   "start_ms": 1197000,
+   "end_ms": 1200666,
+   "text": "妖魔的口气倒是越来越大了",
+   "samples": 11,
+   "confidence": 0.9984749903281531
+  },
+  {
+   "start_ms": 1201333,
+   "end_ms": 1202666,
+   "text": "三日不散",
+   "samples": 4,
+   "confidence": 0.9999406933784485
+  },
+  {
+   "start_ms": 1203000,
+   "end_ms": 1204333,
+   "text": "已入鸣骨",
+   "samples": 4,
+   "confidence": 0.971929132938385
+  },
+  {
+   "start_ms": 1204333,
+   "end_ms": 1205333,
+   "text": "鸣骨境",
+   "samples": 3,
+   "confidence": 0.9828178485234579
+  },
+  {
+   "start_ms": 1206000,
+   "end_ms": 1207333,
+   "text": "筋骨齐鸣",
+   "samples": 4,
+   "confidence": 0.9662694483995438
+  },
+  {
+   "start_ms": 1207333,
+   "end_ms": 1208333,
+   "text": "神通自生",
+   "samples": 3,
+   "confidence": 0.9932287037372589
+  },
+  {
+   "start_ms": 1209000,
+   "end_ms": 1210333,
+   "text": "那可是大妖",
+   "samples": 4,
+   "confidence": 0.999961543083191
+  },
+  {
+   "start_ms": 1211000,
+   "end_ms": 1212000,
+   "text": "点一队人马",
+   "samples": 3,
+   "confidence": 0.9998300194740294
+  },
+  {
+   "start_ms": 1213000,
+   "end_ms": 1215333,
+   "text": "你与许年亲自去一趟",
+   "samples": 7,
+   "confidence": 0.9997880789968703
+  },
+  {
+   "start_ms": 1217000,
+   "end_ms": 1217666,
+   "text": "遵命",
+   "samples": 2,
+   "confidence": 0.9999995827674866
+  },
+  {
+   "start_ms": 1218000,
+   "end_ms": 1218666,
+   "text": "对了",
+   "samples": 2,
+   "confidence": 0.9996435046195984
+  },
+  {
+   "start_ms": 1219333,
+   "end_ms": 1221333,
+   "text": "裴长青押送的那批犯人",
+   "samples": 6,
+   "confidence": 0.9998282313346861
+  },
+  {
+   "start_ms": 1221333,
+   "end_ms": 1222000,
+   "text": "到哪了",
+   "samples": 2,
+   "confidence": 0.9984716375668844
+  },
+  {
+   "start_ms": 1222000,
+   "end_ms": 1223000,
+   "text": "按脚程",
+   "samples": 3,
+   "confidence": 0.9777740637461344
+  },
+  {
+   "start_ms": 1223000,
+   "end_ms": 1224333,
+   "text": "昨日便该到广武县了",
+   "samples": 4,
+   "confidence": 0.9994650615586175
+  },
+  {
+   "start_ms": 1225000,
+   "end_ms": 1227000,
+   "text": "广武离金城县不远",
+   "samples": 6,
+   "confidence": 0.9997066408395767
+  },
+  {
+   "start_ms": 1228000,
+   "end_ms": 1230333,
+   "text": "希望裴长青那小子运气好点",
+   "samples": 7,
+   "confidence": 0.9985121637582779
+  },
+  {
+   "start_ms": 1230667,
+   "end_ms": 1232000,
+   "text": "别一头撞上",
+   "samples": 4,
+   "confidence": 0.9833031952381134
+  },
+  {
+   "start_ms": 1233333,
+   "end_ms": 1234000,
+   "text": "大将军",
+   "samples": 2,
+   "confidence": 0.9977503816286722
+  },
+  {
+   "start_ms": 1234667,
+   "end_ms": 1235666,
+   "text": "属下有一事不明",
+   "samples": 3,
+   "confidence": 0.9994947058813913
+  },
+  {
+   "start_ms": 1236667,
+   "end_ms": 1238333,
+   "text": "姜家一案早已定性",
+   "samples": 5,
+   "confidence": 0.9999439641833305
+  },
+  {
+   "start_ms": 1238667,
+   "end_ms": 1240666,
+   "text": "为何要动用镇魔司亲自押送",
+   "samples": 6,
+   "confidence": 0.9998711943626404
+  },
+  {
+   "start_ms": 1240667,
+   "end_ms": 1242333,
+   "text": "你觉得是为什么",
+   "samples": 5,
+   "confidence": 0.9999473180089679
+  },
+  {
+   "start_ms": 1243333,
+   "end_ms": 1244000,
+   "text": "属下不知",
+   "samples": 2,
+   "confidence": 0.9992319345474243
+  },
+  {
+   "start_ms": 1244333,
+   "end_ms": 1245333,
+   "text": "那就不要问",
+   "samples": 3,
+   "confidence": 0.9988789081573485
+  },
+  {
+   "start_ms": 1261333,
+   "end_ms": 1262666,
+   "text": "姜月初啊姜月初",
+   "samples": 4,
+   "confidence": 0.996180168219975
+  },
+  {
+   "start_ms": 1262667,
+   "end_ms": 1263666,
+   "text": "你想个屁啊",
+   "samples": 3,
+   "confidence": 0.9998077392578125
+  },
+  {
+   "start_ms": 1263667,
+   "end_ms": 1265000,
+   "text": "想东想西能想出花来",
+   "samples": 4,
+   "confidence": 0.9998742275767856
+  },
+  {
+   "start_ms": 1265333,
+   "end_ms": 1266333,
+   "text": "不如加点",
+   "samples": 3,
+   "confidence": 0.999926820397377
+  },
+  {
+   "start_ms": 1266333,
+   "end_ms": 1267333,
+   "text": "宿主姜月初",
+   "samples": 3,
+   "confidence": 0.9999262789885203
+  },
+  {
+   "start_ms": 1267333,
+   "end_ms": 1268666,
+   "text": "已收录虎山神染朱",
+   "samples": 4,
+   "confidence": 0.8904576599597931
+  },
+  {
+   "start_ms": 1269000,
+   "end_ms": 1270000,
+   "text": "青面郎君摹影",
+   "samples": 3,
+   "confidence": 0.9709155294630264
+  },
+  {
+   "start_ms": 1270000,
+   "end_ms": 1271000,
+   "text": "剩余道行二百年",
+   "samples": 3,
+   "confidence": 0.9989189803600311
+  },
+  {
+   "start_ms": 1272000,
+   "end_ms": 1273666,
+   "text": "两百年道行",
+   "samples": 5,
+   "confidence": 0.9901487946510314
+  },
+  {
+   "start_ms": 1274000,
+   "end_ms": 1274666,
+   "text": "怎么花",
+   "samples": 2,
+   "confidence": 0.9999690055847168
+  },
+  {
+   "start_ms": 1275000,
+   "end_ms": 1276000,
+   "text": "继续怼虎山神",
+   "samples": 3,
+   "confidence": 0.9965115288893381
+  },
+  {
+   "start_ms": 1276000,
+   "end_ms": 1278333,
+   "text": "万一是个无底洞卡在半路咋办",
+   "samples": 7,
+   "confidence": 0.9941196808448206
+  },
+  {
+   "start_ms": 1278667,
+   "end_ms": 1279666,
+   "text": "还是雨露均沾",
+   "samples": 3,
+   "confidence": 0.9983104964097341
+  },
+  {
+   "start_ms": 1279667,
+   "end_ms": 1280666,
+   "text": "把狼妖也升上去",
+   "samples": 3,
+   "confidence": 0.9996053661618914
+  },
+  {
+   "start_ms": 1280667,
+   "end_ms": 1281333,
+   "text": "狼妖底子薄",
+   "samples": 2,
+   "confidence": 0.9995930671691895
+  },
+  {
+   "start_ms": 1281333,
+   "end_ms": 1282333,
+   "text": "升级肯定便宜",
+   "samples": 3,
+   "confidence": 0.9993137617905935
+  },
+  {
+   "start_ms": 1283333,
+   "end_ms": 1284333,
+   "text": "多一个技能多条路",
+   "samples": 3,
+   "confidence": 0.9997609555721283
+  },
+  {
+   "start_ms": 1285333,
+   "end_ms": 1286000,
+   "text": "稳妥起见",
+   "samples": 2,
+   "confidence": 0.9986028671264648
+  },
+  {
+   "start_ms": 1286000,
+   "end_ms": 1287000,
+   "text": "求广",
+   "samples": 3,
+   "confidence": 0.9997016787528992
+  },
+  {
+   "start_ms": 1288000,
+   "end_ms": 1289000,
+   "text": "青面郎君",
+   "samples": 3,
+   "confidence": 0.9995788931846619
+  },
+  {
+   "start_ms": 1289000,
+   "end_ms": 1290000,
+   "text": "给我加点",
+   "samples": 3,
+   "confidence": 0.9998279511928558
+  },
+  {
+   "start_ms": 1290333,
+   "end_ms": 1292333,
+   "text": "第一年你被兄弟欺负",
+   "samples": 6,
+   "confidence": 0.9999604423840841
+  },
+  {
+   "start_ms": 1292333,
+   "end_ms": 1294333,
+   "text": "第十年你发现吃人能变强",
+   "samples": 6,
+   "confidence": 0.9831912571733649
+  },
+  {
+   "start_ms": 1294667,
+   "end_ms": 1296333,
+   "text": "第四十年你弑父上位",
+   "samples": 5,
+   "confidence": 0.9598314881324768
+  },
+  {
+   "start_ms": 1296333,
+   "end_ms": 1297666,
+   "text": "自封青面郎君",
+   "samples": 4,
+   "confidence": 0.9996033211549123
+  },
+  {
+   "start_ms": 1298000,
+   "end_ms": 1298666,
+   "text": "第七十年",
+   "samples": 2,
+   "confidence": 0.9999957978725433
+  },
+  {
+   "start_ms": 1299000,
+   "end_ms": 1300000,
+   "text": "你遇到了瓶颈",
+   "samples": 3,
+   "confidence": 0.999880721171697
+  },
+  {
+   "start_ms": 1300000,
+   "end_ms": 1301000,
+   "text": "寻找突破",
+   "samples": 3,
+   "confidence": 0.9992735236883163
+  },
+  {
+   "start_ms": 1305333,
+   "end_ms": 1306666,
+   "text": "消耗八十年道行",
+   "samples": 4,
+   "confidence": 0.9999614783695766
+  },
+  {
+   "start_ms": 1306667,
+   "end_ms": 1308333,
+   "text": "青面郎君染朱成功",
+   "samples": 5,
+   "confidence": 0.9929573476314545
+  },
+  {
+   "start_ms": 1308333,
+   "end_ms": 1311000,
+   "text": "获得武学青崖回影无上",
+   "samples": 8,
+   "confidence": 0.9902530184813908
+  },
+  {
+   "start_ms": 1311000,
+   "end_ms": 1312000,
+   "text": "获得天赋",
+   "samples": 3,
+   "confidence": 0.9947938174009323
+  },
+  {
+   "start_ms": 1312000,
+   "end_ms": 1314666,
+   "text": "狼行千里身法速度大幅提升",
+   "samples": 8,
+   "confidence": 0.9632056908948081
+  },
+  {
+   "start_ms": 1314667,
+   "end_ms": 1317000,
+   "text": "剩余道行一百二十年",
+   "samples": 7,
+   "confidence": 0.9885889708995819
+  },
+  {
+   "start_ms": 1317000,
+   "end_ms": 1318000,
+   "text": "嗯境界没动",
+   "samples": 3,
+   "confidence": 0.9966990947723389
+  },
+  {
+   "start_ms": 1318000,
+   "end_ms": 1320333,
+   "text": "我还以为收录升级就能涨经验呢",
+   "samples": 7,
+   "confidence": 0.9997970078672681
+  },
+  {
+   "start_ms": 1320333,
+   "end_ms": 1322000,
+   "text": "这破系统到底怎么算的",
+   "samples": 5,
+   "confidence": 0.9997403144836425
+  },
+  {
+   "start_ms": 1322000,
+   "end_ms": 1324000,
+   "text": "原身的记忆里全是诗词歌赋",
+   "samples": 6,
+   "confidence": 0.9986530691385269
+  },
+  {
+   "start_ms": 1324333,
+   "end_ms": 1325333,
+   "text": "对武道一窍不通",
+   "samples": 3,
+   "confidence": 0.9933280263628278
+  },
+  {
+   "start_ms": 1325667,
+   "end_ms": 1326666,
+   "text": "烦死了",
+   "samples": 3,
+   "confidence": 0.996453066666921
+  },
+  {
+   "start_ms": 1327333,
+   "end_ms": 1328666,
+   "text": "明天问问陈青源吧",
+   "samples": 4,
+   "confidence": 0.9987078234553337
+  },
+  {
+   "start_ms": 1329000,
+   "end_ms": 1331666,
+   "text": "那个老小子看着挺懂行的",
+   "samples": 8,
+   "confidence": 0.9996721961281516
+  },
+  {
+   "start_ms": 1333333,
+   "end_ms": 1334333,
+   "text": "睡觉",
+   "samples": 3,
+   "confidence": 0.9950922727584839
+  },
+  {
+   "start_ms": 1336667,
+   "end_ms": 1338333,
+   "text": "大人昨夜休息可好",
+   "samples": 5,
+   "confidence": 0.9994746223092079
+  },
+  {
+   "start_ms": 1340667,
+   "end_ms": 1341666,
+   "text": "还行",
+   "samples": 3,
+   "confidence": 0.9998655319213867
+  },
+  {
+   "start_ms": 1342333,
+   "end_ms": 1344666,
+   "text": "上盘村之事已向县尊禀明",
+   "samples": 7,
+   "confidence": 0.9965757131576538
+  },
+  {
+   "start_ms": 1345000,
+   "end_ms": 1347000,
+   "text": "只说是飞鹰门侥幸剿灭",
+   "samples": 6,
+   "confidence": 0.9904382526874542
+  },
+  {
+   "start_ms": 1347000,
+   "end_ms": 1348333,
+   "text": "并未提及大人",
+   "samples": 4,
+   "confidence": 0.9982250730196635
+  },
+  {
+   "start_ms": 1349000,
+   "end_ms": 1349666,
+   "text": "上道",
+   "samples": 2,
+   "confidence": 0.9998450875282288
+  },
+  {
+   "start_ms": 1357000,
+   "end_ms": 1359000,
+   "text": "大人这就要走了",
+   "samples": 6,
+   "confidence": 0.9995585680007935
+  },
+  {
+   "start_ms": 1361333,
+   "end_ms": 1362333,
+   "text": "公务在身",
+   "samples": 3,
+   "confidence": 0.999952644109726
+  },
+  {
+   "start_ms": 1362333,
+   "end_ms": 1363333,
+   "text": "耽搁不了",
+   "samples": 3,
+   "confidence": 0.9798340946435928
+  },
+  {
+   "start_ms": 1365333,
+   "end_ms": 1366333,
+   "text": "还有一事",
+   "samples": 3,
+   "confidence": 0.999935194849968
+  },
+  {
+   "start_ms": 1367667,
+   "end_ms": 1368666,
+   "text": "大人请讲",
+   "samples": 3,
+   "confidence": 0.9989552795886993
+  },
+  {
+   "start_ms": 1368667,
+   "end_ms": 1369333,
+   "text": "你这儿",
+   "samples": 2,
+   "confidence": 0.8884743332862854
+  },
+  {
+   "start_ms": 1369333,
+   "end_ms": 1371000,
+   "text": "有没有什么关于武道的书",
+   "samples": 5,
+   "confidence": 0.9998480460860513
+  },
+  {
+   "start_ms": 1372333,
+   "end_ms": 1373666,
+   "text": "武道的书",
+   "samples": 4,
+   "confidence": 0.9999864399433136
+  },
+  {
+   "start_ms": 1373667,
+   "end_ms": 1375666,
+   "text": "难道大人要看我飞鹰门的绝学",
+   "samples": 6,
+   "confidence": 0.9984378952246445
+  },
+  {
+   "start_ms": 1376000,
+   "end_ms": 1378666,
+   "text": "可是那些庄稼把式哪入得了镇魔司的眼",
+   "samples": 8,
+   "confidence": 0.9989350473179537
+  },
+  {
+   "start_ms": 1379333,
+   "end_ms": 1381333,
+   "text": "难道是想参考民间武学",
+   "samples": 6,
+   "confidence": 0.9930670976638792
+  },
+  {
+   "start_ms": 1381333,
+   "end_ms": 1382666,
+   "text": "大人说笑了",
+   "samples": 4,
+   "confidence": 0.9997779130935669
+  },
+  {
+   "start_ms": 1383000,
+   "end_ms": 1385000,
+   "text": "我门中只有些粗浅功夫",
+   "samples": 6,
+   "confidence": 0.9999016225337982
+  },
+  {
+   "start_ms": 1385333,
+   "end_ms": 1386333,
+   "text": "飞鹰十三爪",
+   "samples": 3,
+   "confidence": 0.9830901111875262
+  },
+  {
+   "start_ms": 1386333,
+   "end_ms": 1387666,
+   "text": "迎风刀法",
+   "samples": 4,
+   "confidence": 0.9985301494598389
+  },
+  {
+   "start_ms": 1387667,
+   "end_ms": 1390333,
+   "text": "都是些难登大雅之堂的玩意儿",
+   "samples": 8,
+   "confidence": 0.999859461417565
+  },
+  {
+   "start_ms": 1390333,
+   "end_ms": 1390666,
+   "text": "大哥",
+   "samples": 1,
+   "confidence": 0.9999669790267944
+  },
+  {
+   "start_ms": 1390667,
+   "end_ms": 1391666,
+   "text": "你想多了",
+   "samples": 3,
+   "confidence": 0.9999561607837677
+  },
+  {
+   "start_ms": 1392333,
+   "end_ms": 1393333,
+   "text": "我是真菜鸟",
+   "samples": 3,
+   "confidence": 0.9686049342155455
+  },
+  {
+   "start_ms": 1393333,
+   "end_ms": 1395333,
+   "text": "连境界咋划分都不知道",
+   "samples": 6,
+   "confidence": 0.9947841465473175
+  },
+  {
+   "start_ms": 1395667,
+   "end_ms": 1397000,
+   "text": "但我不能明说啊",
+   "samples": 4,
+   "confidence": 0.9999037640435355
+  },
+  {
+   "start_ms": 1397000,
+   "end_ms": 1398666,
+   "text": "这一说不就露馅了吗",
+   "samples": 5,
+   "confidence": 0.9963883757591248
+  },
+  {
+   "start_ms": 1398667,
+   "end_ms": 1400333,
+   "text": "得编个高大上的理由",
+   "samples": 5,
+   "confidence": 0.9990706443786621
+  },
+  {
+   "start_ms": 1400333,
+   "end_ms": 1401000,
+   "text": "我最近",
+   "samples": 2,
+   "confidence": 0.9999864101409912
+  },
+  {
+   "start_ms": 1401000,
+   "end_ms": 1403000,
+   "text": "隐隐觉得要破境了",
+   "samples": 6,
+   "confidence": 0.9990926161408424
+  },
+  {
+   "start_ms": 1403333,
+   "end_ms": 1403666,
+   "text": "我最近",
+   "samples": 1,
+   "confidence": 0.9999937216440836
+  },
+  {
+   "start_ms": 1403667,
+   "end_ms": 1405666,
+   "text": "隐隐觉得要破境了",
+   "samples": 6,
+   "confidence": 0.9989107772707939
+  },
+  {
+   "start_ms": 1409333,
+   "end_ms": 1410000,
+   "text": "破境",
+   "samples": 2,
+   "confidence": 0.9999842047691345
+  },
+  {
+   "start_ms": 1410667,
+   "end_ms": 1412666,
+   "text": "这么年轻就要再次破境",
+   "samples": 6,
+   "confidence": 0.9999456763267517
+  },
+  {
+   "start_ms": 1413000,
+   "end_ms": 1415000,
+   "text": "这修为得有多深不可测",
+   "samples": 6,
+   "confidence": 0.9999093592166902
+  },
+  {
+   "start_ms": 1415333,
+   "end_ms": 1417000,
+   "text": "只是根基打得太快",
+   "samples": 5,
+   "confidence": 0.9999323561787605
+  },
+  {
+   "start_ms": 1417333,
+   "end_ms": 1418333,
+   "text": "恐有疏漏",
+   "samples": 3,
+   "confidence": 0.9756267219781876
+  },
+  {
+   "start_ms": 1418667,
+   "end_ms": 1420000,
+   "text": "万丈高楼平地起",
+   "samples": 4,
+   "confidence": 0.9978899530002049
+  },
+  {
+   "start_ms": 1420333,
+   "end_ms": 1421333,
+   "text": "地基不稳",
+   "samples": 3,
+   "confidence": 0.9999262541532516
+  },
+  {
+   "start_ms": 1421333,
+   "end_ms": 1422333,
+   "text": "楼塌得快",
+   "samples": 3,
+   "confidence": 0.9892568141222
+  },
+  {
+   "start_ms": 1422667,
+   "end_ms": 1425000,
+   "text": "我需要一些最粗浅的武学总纲",
+   "samples": 7,
+   "confidence": 0.9993364123197702
+  },
+  {
+   "start_ms": 1425000,
+   "end_ms": 1426000,
+   "text": "查漏补缺",
+   "samples": 3,
+   "confidence": 0.9997819364070892
+  },
+  {
+   "start_ms": 1426333,
+   "end_ms": 1427333,
+   "text": "返璞归真",
+   "samples": 3,
+   "confidence": 0.9999077469110489
+  },
+  {
+   "start_ms": 1428667,
+   "end_ms": 1429333,
+   "text": "你可明白",
+   "samples": 2,
+   "confidence": 0.9928088188171387
+  },
+  {
+   "start_ms": 1430000,
+   "end_ms": 1430333,
+   "text": "原来如此",
+   "samples": 1,
+   "confidence": 0.9995907098054886
+  },
+  {
+   "start_ms": 1430333,
+   "end_ms": 1432000,
+   "text": "不愧是镇魔司的大人",
+   "samples": 5,
+   "confidence": 0.9992424779468113
+  },
+  {
+   "start_ms": 1432333,
+   "end_ms": 1434666,
+   "text": "只有真正有望登顶的强者",
+   "samples": 7,
+   "confidence": 0.9616578600623391
+  },
+  {
+   "start_ms": 1434667,
+   "end_ms": 1436333,
+   "text": "才会如此重视根基",
+   "samples": 5,
+   "confidence": 0.9996772333979607
+  },
+  {
+   "start_ms": 1436333,
+   "end_ms": 1437666,
+   "text": "返璞归真",
+   "samples": 4,
+   "confidence": 0.9997497498989105
+  },
+  {
+   "start_ms": 1438333,
+   "end_ms": 1440666,
+   "text": "高实在是高",
+   "samples": 7,
+   "confidence": 0.9999285817146302
+  },
+  {
+   "start_ms": 1440667,
+   "end_ms": 1441666,
+   "text": "明白",
+   "samples": 3,
+   "confidence": 0.9959907531738281
+  },
+  {
+   "start_ms": 1441667,
+   "end_ms": 1443000,
+   "text": "在下明自了",
+   "samples": 4,
+   "confidence": 0.9920177221298218
+  },
+  {
+   "start_ms": 1443333,
+   "end_ms": 1444000,
+   "text": "大人稍待",
+   "samples": 2,
+   "confidence": 0.9969860464334488
+  },
+  {
+   "start_ms": 1444000,
+   "end_ms": 1445333,
+   "text": "在下这就去取",
+   "samples": 4,
+   "confidence": 0.9997262756029764
+  },
+  {
+   "start_ms": 1446667,
+   "end_ms": 1447333,
+   "text": "大人",
+   "samples": 2,
+   "confidence": 0.99979567527771
+  },
+  {
+   "start_ms": 1447333,
+   "end_ms": 1450666,
+   "text": "此书乃兵部与国子监编撰",
+   "samples": 10,
+   "confidence": 0.9989011558619414
+  },
+  {
+   "start_ms": 1450667,
+   "end_ms": 1453333,
+   "text": "从凡境到闻弦鸣骨",
+   "samples": 8,
+   "confidence": 0.9993607774376869
+  },
+  {
+   "start_ms": 1453333,
+   "end_ms": 1455333,
+   "text": "详尽阐述气血搬运",
+   "samples": 6,
+   "confidence": 0.9979938939213753
+  },
+  {
+   "start_ms": 1455333,
+   "end_ms": 1456333,
+   "text": "妖物辨识",
+   "samples": 3,
+   "confidence": 0.9995677024126053
+  },
+  {
+   "start_ms": 1456333,
+   "end_ms": 1458000,
+   "text": "新手指导手册",
+   "samples": 5,
+   "confidence": 0.9999701976776123
+  },
+  {
+   "start_ms": 1458000,
+   "end_ms": 1459666,
+   "text": "还是官方正版的",
+   "samples": 5,
+   "confidence": 0.9998585326331002
+  },
+  {
+   "start_ms": 1460000,
+   "end_ms": 1461333,
+   "text": "这下终于能看懂说明书了",
+   "samples": 4,
+   "confidence": 0.9961775974793867
+  },
+  {
+   "start_ms": 1461333,
+   "end_ms": 1462000,
+   "text": "多谢",
+   "samples": 2,
+   "confidence": 0.9985909461975098
+  },
+  {
+   "start_ms": 1462333,
+   "end_ms": 1464333,
+   "text": "能为大人效劳是荣幸",
+   "samples": 6,
+   "confidence": 0.9987677468193902
+  },
+  {
+   "start_ms": 1466667,
+   "end_ms": 1468000,
+   "text": "大人此次前来",
+   "samples": 4,
+   "confidence": 0.9998133480548859
+  },
+  {
+   "start_ms": 1468333,
+   "end_ms": 1470333,
+   "text": "可是为了金城县的事",
+   "samples": 6,
+   "confidence": 0.9999009304576449
+  },
+  {
+   "start_ms": 1470333,
+   "end_ms": 1471666,
+   "text": "金城县",
+   "samples": 4,
+   "confidence": 0.9998672803243002
+  },
+  {
+   "start_ms": 1472333,
+   "end_ms": 1473333,
+   "text": "什么金城县",
+   "samples": 3,
+   "confidence": 0.9999398589134216
+  },
+  {
+   "start_ms": 1473667,
+   "end_ms": 1474666,
+   "text": "但我不能问",
+   "samples": 3,
+   "confidence": 0.9986369013786316
+  },
+  {
+   "start_ms": 1475000,
+   "end_ms": 1476000,
+   "text": "问就是不懂行",
+   "samples": 3,
+   "confidence": 0.9971867203712463
+  },
+  {
+   "start_ms": 1476000,
+   "end_ms": 1477333,
+   "text": "草昏头了",
+   "samples": 4,
+   "confidence": 0.9998557716608047
+  },
+  {
+   "start_ms": 1477667,
+   "end_ms": 1479333,
+   "text": "镇魔司办案可是机密",
+   "samples": 5,
+   "confidence": 0.9985637863477071
+  },
+  {
+   "start_ms": 1479667,
+   "end_ms": 1481666,
+   "text": "乱打听是要掉脑袋的",
+   "samples": 6,
+   "confidence": 0.9997371567620171
+  },
+  {
+   "start_ms": 1481667,
+   "end_ms": 1482666,
+   "text": "在下多嘴",
+   "samples": 3,
+   "confidence": 0.9998033791780472
+  },
+  {
+   "start_ms": 1482667,
+   "end_ms": 1483666,
+   "text": "绝无打探之意",
+   "samples": 3,
+   "confidence": 0.999675581852595
+  },
+  {
+   "start_ms": 1483667,
+   "end_ms": 1484333,
+   "text": "只是",
+   "samples": 2,
+   "confidence": 0.9999856352806091
+  },
+  {
+   "start_ms": 1484333,
+   "end_ms": 1486000,
+   "text": "半月前金城县六村被屠",
+   "samples": 5,
+   "confidence": 0.9999592542648316
+  },
+  {
+   "start_ms": 1486000,
+   "end_ms": 1487000,
+   "text": "鸡犬不留",
+   "samples": 3,
+   "confidence": 0.9995824992656708
+  },
+  {
+   "start_ms": 1487000,
+   "end_ms": 1488333,
+   "text": "难民逃到广武县",
+   "samples": 4,
+   "confidence": 0.9999189802578518
+  },
+  {
+   "start_ms": 1488333,
+   "end_ms": 1489333,
+   "text": "人心惶惶",
+   "samples": 3,
+   "confidence": 0.9982335865497589
+  },
+  {
+   "start_ms": 1490333,
+   "end_ms": 1492000,
+   "text": "都在传镇魔司大人会来查办",
+   "samples": 5,
+   "confidence": 0.9998982598384222
+  },
+  {
+   "start_ms": 1492000,
+   "end_ms": 1493333,
+   "text": "在下只是随口一问",
+   "samples": 4,
+   "confidence": 0.9981429800391197
+  },
+  {
+   "start_ms": 1495333,
+   "end_ms": 1496333,
+   "text": "六个村子",
+   "samples": 3,
+   "confidence": 0.99949049949646
+  },
+  {
+   "start_ms": 1497000,
+   "end_ms": 1498333,
+   "text": "鸡犬不留",
+   "samples": 4,
+   "confidence": 0.9995127320289612
+  },
+  {
+   "start_ms": 1499000,
+   "end_ms": 1500333,
+   "text": "看来这世道",
+   "samples": 4,
+   "confidence": 0.9992969870567322
+  },
+  {
+   "start_ms": 1500333,
+   "end_ms": 1501666,
+   "text": "比我想象的还要乱",
+   "samples": 4,
+   "confidence": 0.9999370500445366
+  },
+  {
+   "start_ms": 1502667,
+   "end_ms": 1503666,
+   "text": "金城县",
+   "samples": 3,
+   "confidence": 0.99986865123113
+  },
+  {
+   "start_ms": 1504000,
+   "end_ms": 1505000,
+   "text": "离这不远啊",
+   "samples": 3,
+   "confidence": 0.9992941856384278
+  },
+  {
+   "start_ms": 1506000,
+   "end_ms": 1507333,
+   "text": "不该问的别问",
+   "samples": 4,
+   "confidence": 0.9985753993193308
+  },
+  {
+   "start_ms": 1508333,
+   "end_ms": 1509333,
+   "text": "走了",
+   "samples": 3,
+   "confidence": 0.9998138844966888
+  },
+  {
+   "start_ms": 1514667,
+   "end_ms": 1515333,
+   "text": "好险",
+   "samples": 2,
+   "confidence": 0.9998401701450348
+  },
+  {
+   "start_ms": 1515667,
+   "end_ms": 1516666,
+   "text": "这位大人的气场",
+   "samples": 3,
+   "confidence": 0.999930373259953
+  },
+  {
+   "start_ms": 1516667,
+   "end_ms": 1517666,
+   "text": "太强了",
+   "samples": 3,
+   "confidence": 0.9032982389132181
+  },
+  {
+   "start_ms": 1520667,
+   "end_ms": 1522000,
+   "text": "凡境熬炼筋骨",
+   "samples": 4,
+   "confidence": 0.998763253291448
+  },
+  {
+   "start_ms": 1522333,
+   "end_ms": 1524000,
+   "text": "闻弦搬运气血",
+   "samples": 5,
+   "confidence": 0.9997805198033651
+  },
+  {
+   "start_ms": 1525333,
+   "end_ms": 1527333,
+   "text": "鸣骨淬炼骨骼",
+   "samples": 6,
+   "confidence": 0.9866202937232124
+  },
+  {
+   "start_ms": 1527333,
+   "end_ms": 1529666,
+   "text": "我现在是闻弦后境",
+   "samples": 7,
+   "confidence": 0.9996653348207474
+  },
+  {
+   "start_ms": 1530000,
+   "end_ms": 1531333,
+   "text": "离鸣骨只差一步",
+   "samples": 4,
+   "confidence": 0.9922465511730739
+  },
+  {
+   "start_ms": 1533667,
+   "end_ms": 1535000,
+   "text": "但这书上说",
+   "samples": 4,
+   "confidence": 0.9999631404876709
+  },
+  {
+   "start_ms": 1535333,
+   "end_ms": 1537666,
+   "text": "突破鸣骨需要海量资源",
+   "samples": 7,
+   "confidence": 0.9987861335277557
+  },
+  {
+   "start_ms": 1537667,
+   "end_ms": 1539666,
+   "text": "或者以妖魔血肉为引",
+   "samples": 6,
+   "confidence": 0.9996740950478448
+  },
+  {
+   "start_ms": 1539667,
+   "end_ms": 1541666,
+   "text": "看来我注定要斩妖除魔了",
+   "samples": 6,
+   "confidence": 0.9962178848006508
+  },
+  {
+   "start_ms": 1541667,
+   "end_ms": 1543666,
+   "text": "要是真能进镇魔司就好了",
+   "samples": 6,
+   "confidence": 0.9994397542693397
+  },
+  {
+   "start_ms": 1544667,
+   "end_ms": 1546000,
+   "text": "朝廷发俸禄",
+   "samples": 4,
+   "confidence": 0.9981735229492188
+  },
+  {
+   "start_ms": 1546000,
+   "end_ms": 1547666,
+   "text": "天下妖魔任我杀",
+   "samples": 5,
+   "confidence": 0.999898978642055
+  },
+  {
+   "start_ms": 1548000,
+   "end_ms": 1549333,
+   "text": "还不用担心黑户问题",
+   "samples": 4,
+   "confidence": 0.9994187421268887
+  },
+  {
+   "start_ms": 1549667,
+   "end_ms": 1552333,
+   "text": "可惜啊现在只能当个无证游侠",
+   "samples": 8,
+   "confidence": 0.9975033448292658
+  },
+  {
+   "start_ms": 1552667,
+   "end_ms": 1554000,
+   "text": "这姑娘长得俊俏",
+   "samples": 4,
+   "confidence": 0.9995324100766864
+  },
+  {
+   "start_ms": 1554000,
+   "end_ms": 1555333,
+   "text": "可惜脑子不好",
+   "samples": 4,
+   "confidence": 0.9995069205760956
+  },
+  {
+   "start_ms": 1555333,
+   "end_ms": 1556333,
+   "text": "大家都往外跑",
+   "samples": 3,
+   "confidence": 0.999421219031016
+  },
+  {
+   "start_ms": 1556333,
+   "end_ms": 1557333,
+   "text": "她怎么往里冲",
+   "samples": 3,
+   "confidence": 0.9987463355064392
+  },
+  {
+   "start_ms": 1559333,
+   "end_ms": 1561333,
+   "text": "老丈金城还有多远",
+   "samples": 6,
+   "confidence": 0.9990561604499817
+  },
+  {
+   "start_ms": 1562000,
+   "end_ms": 1563333,
+   "text": "金金城",
+   "samples": 4,
+   "confidence": 0.9996481537818909
+  },
+  {
+   "start_ms": 1563667,
+   "end_ms": 1566333,
+   "text": "不远了再走十几里地就到了",
+   "samples": 8,
+   "confidence": 0.9997298171122869
+  },
+  {
+   "start_ms": 1566333,
+   "end_ms": 1568333,
+   "text": "姑娘你这是要去金城",
+   "samples": 6,
+   "confidence": 0.9999147653579712
+  },
+  {
+   "start_ms": 1568333,
+   "end_ms": 1569333,
+   "text": "嗯",
+   "samples": 3,
+   "confidence": 0.9999955892562866
+  },
+  {
+   "start_ms": 1569333,
+   "end_ms": 1571333,
+   "text": "姑娘听老汉一句劝",
+   "samples": 6,
+   "confidence": 0.9998215809464455
+  },
+  {
+   "start_ms": 1571333,
+   "end_ms": 1572666,
+   "text": "去不得啊",
+   "samples": 4,
+   "confidence": 0.9999487698078156
+  },
+  {
+   "start_ms": 1572667,
+   "end_ms": 1574000,
+   "text": "那里有大妖",
+   "samples": 4,
+   "confidence": 0.9999186635017395
+  },
+  {
+   "start_ms": 1574000,
+   "end_ms": 1576000,
+   "text": "一夜之间六个村子全没了",
+   "samples": 6,
+   "confidence": 0.9991546923463995
+  },
+  {
+   "start_ms": 1576000,
+   "end_ms": 1576666,
+   "text": "鸡犬不留",
+   "samples": 2,
+   "confidence": 0.9995235204696655
+  },
+  {
+   "start_ms": 1576667,
+   "end_ms": 1578666,
+   "text": "连县太爷都弃了官印",
+   "samples": 6,
+   "confidence": 0.9990569750467936
+  },
+  {
+   "start_ms": 1578667,
+   "end_ms": 1580000,
+   "text": "带着家眷跑路了",
+   "samples": 4,
+   "confidence": 0.9924697194780622
+  },
+  {
+   "start_ms": 1580000,
+   "end_ms": 1581666,
+   "text": "你这细皮嫩肉的进去",
+   "samples": 5,
+   "confidence": 0.9997992780473497
+  },
+  {
+   "start_ms": 1581667,
+   "end_ms": 1583666,
+   "text": "那是给妖魔送菜啊",
+   "samples": 6,
+   "confidence": 0.9995713606476784
+  },
+  {
+   "start_ms": 1584000,
+   "end_ms": 1585666,
+   "text": "连县令都跑了",
+   "samples": 5,
+   "confidence": 0.9995683332284292
+  },
+  {
+   "start_ms": 1585667,
+   "end_ms": 1586666,
+   "text": "大唐律令",
+   "samples": 3,
+   "confidence": 0.999917134642601
+  },
+  {
+   "start_ms": 1587000,
+   "end_ms": 1588666,
+   "text": "弃官而逃可是死罪",
+   "samples": 5,
+   "confidence": 0.9991772621870041
+  },
+  {
+   "start_ms": 1588667,
+   "end_ms": 1590000,
+   "text": "还要祸及三族",
+   "samples": 4,
+   "confidence": 0.9999529719352722
+  },
+  {
+   "start_ms": 1590333,
+   "end_ms": 1592000,
+   "text": "这妖物得有多恐怖",
+   "samples": 5,
+   "confidence": 0.9999367520213127
+  },
+  {
+   "start_ms": 1592000,
+   "end_ms": 1594333,
+   "text": "能把一个读书人逼到这份上",
+   "samples": 7,
+   "confidence": 0.999945600827535
+  },
+  {
+   "start_ms": 1594333,
+   "end_ms": 1597000,
+   "text": "这副本难度有点超纲啊",
+   "samples": 8,
+   "confidence": 0.9985529363155365
+  },
+  {
+   "start_ms": 1597000,
+   "end_ms": 1598333,
+   "text": "富贵险中求",
+   "samples": 4,
+   "confidence": 0.9739987134933472
+  },
+  {
+   "start_ms": 1598333,
+   "end_ms": 1600333,
+   "text": "来都来了先去看看情况",
+   "samples": 6,
+   "confidence": 0.9981794595718384
+  },
+  {
+   "start_ms": 1600667,
+   "end_ms": 1602000,
+   "text": "要是实在打不过",
+   "samples": 4,
+   "confidence": 0.9999070252690997
+  },
+  {
+   "start_ms": 1602000,
+   "end_ms": 1603666,
+   "text": "我有狼行千里的天赋",
+   "samples": 5,
+   "confidence": 0.9989046785566542
+  },
+  {
+   "start_ms": 1603667,
+   "end_ms": 1604666,
+   "text": "跑路应该没问题",
+   "samples": 3,
+   "confidence": 0.9985633322170803
+  },
+  {
+   "start_ms": 1606667,
+   "end_ms": 1607666,
+   "text": "这是猪妖",
+   "samples": 3,
+   "confidence": 0.9999270439147949
+  },
+  {
+   "start_ms": 1609667,
+   "end_ms": 1611333,
+   "text": "父亲也太不够意思了",
+   "samples": 5,
+   "confidence": 0.9978706306881374
+  },
+  {
+   "start_ms": 1611333,
+   "end_ms": 1612666,
+   "text": "自己杀痛快了",
+   "samples": 4,
+   "confidence": 0.998837411403656
+  },
+  {
+   "start_ms": 1612667,
+   "end_ms": 1614666,
+   "text": "咱们连块人皮都没沾到",
+   "samples": 6,
+   "confidence": 0.9997558176517488
+  },
+  {
+   "start_ms": 1614667,
+   "end_ms": 1618666,
+   "text": "就是那些死掉的两脚羊肉都凉了",
+   "samples": 12,
+   "confidence": 0.993924903018134
+  },
+  {
+   "start_ms": 1618667,
+   "end_ms": 1621000,
+   "text": "吃活的才叫痛快",
+   "samples": 7,
+   "confidence": 0.9995962296213422
+  },
+  {
+   "start_ms": 1625333,
+   "end_ms": 1627000,
+   "text": "这眼神找死",
+   "samples": 5,
+   "confidence": 0.9995084047317505
+  },
+  {
+   "start_ms": 1637667,
+   "end_ms": 1638333,
+   "text": "人呢",
+   "samples": 2,
+   "confidence": 0.9954457581043243
+  },
+  {
+   "start_ms": 1640000,
+   "end_ms": 1641333,
+   "text": "在你后面",
+   "samples": 4,
+   "confidence": 0.9999771118164062
+  },
+  {
+   "start_ms": 1641667,
+   "end_ms": 1642333,
+   "text": "人呢",
+   "samples": 2,
+   "confidence": 0.9971630871295929
+  },
+  {
+   "start_ms": 1643667,
+   "end_ms": 1645000,
+   "text": "在你后面",
+   "samples": 4,
+   "confidence": 0.9999696612358093
+  },
+  {
+   "start_ms": 1663333,
+   "end_ms": 1664333,
+   "text": "跑什么",
+   "samples": 3,
+   "confidence": 0.9999284744262695
+  },
+  {
+   "start_ms": 1664667,
+   "end_ms": 1665666,
+   "text": "你你",
+   "samples": 3,
+   "confidence": 0.9999942183494568
+  },
+  {
+   "start_ms": 1667000,
+   "end_ms": 1668666,
+   "text": "现在轮到你了",
+   "samples": 5,
+   "confidence": 0.9997604091962179
+  },
+  {
+   "start_ms": 1669000,
+   "end_ms": 1672000,
+   "text": "饶命我爹是鸣骨大妖",
+   "samples": 9,
+   "confidence": 0.9993756744596693
+  },
+  {
+   "start_ms": 1672000,
+   "end_ms": 1674000,
+   "text": "你杀了我他不会放过你的",
+   "samples": 6,
+   "confidence": 0.9999757896770131
+  },
+  {
+   "start_ms": 1674667,
+   "end_ms": 1676000,
+   "text": "鸣骨啊",
+   "samples": 4,
+   "confidence": 0.9878316720326742
+  },
+  {
+   "start_ms": 1688000,
+   "end_ms": 1689666,
+   "text": "击杀闻弦境生物2",
+   "samples": 5,
+   "confidence": 0.9955833024448818
+  },
+  {
+   "start_ms": 1690000,
+   "end_ms": 1691333,
+   "text": "获得道行六十年",
+   "samples": 4,
+   "confidence": 0.9996428234236581
+  },
+  {
+   "start_ms": 1691667,
+   "end_ms": 1693333,
+   "text": "六十年道行",
+   "samples": 5,
+   "confidence": 0.9999848365783691
+  },
+  {
+   "start_ms": 1693333,
+   "end_ms": 1695000,
+   "text": "连个技能都不爆",
+   "samples": 5,
+   "confidence": 0.9997430188315255
+  },
+  {
+   "start_ms": 1695333,
+   "end_ms": 1696333,
+   "text": "果然是废物",
+   "samples": 3,
+   "confidence": 0.9917845845222472
+  },
+  {
+   "start_ms": 1696333,
+   "end_ms": 1699666,
+   "text": "不过这种碾压的感觉真爽",
+   "samples": 10,
+   "confidence": 0.9999252503568477
+  },
+  {
+   "start_ms": 1700333,
+   "end_ms": 1702666,
+   "text": "多谢女侠救命之恩",
+   "samples": 7,
+   "confidence": 0.9997813478112221
+  },
+  {
+   "start_ms": 1706333,
+   "end_ms": 1707666,
+   "text": "行了赶紧走吧",
+   "samples": 4,
+   "confidence": 0.9994094967842102
+  },
+  {
+   "start_ms": 1712667,
+   "end_ms": 1715333,
+   "text": "突破鸣骨需要妖魔血肉为引",
+   "samples": 8,
+   "confidence": 0.9981263925631841
+  },
+  {
+   "start_ms": 1716000,
+   "end_ms": 1719000,
+   "text": "这玩意儿难道要生吃",
+   "samples": 9,
+   "confidence": 0.9991681045956082
+  },
+  {
+   "start_ms": 1719000,
+   "end_ms": 1720333,
+   "text": "还是像炼丹一样",
+   "samples": 4,
+   "confidence": 0.9998233658926827
+  },
+  {
+   "start_ms": 1721000,
+   "end_ms": 1723000,
+   "text": "不管了本着不浪费的原则",
+   "samples": 6,
+   "confidence": 0.9997490644454956
+  },
+  {
+   "start_ms": 1723000,
+   "end_ms": 1724333,
+   "text": "先打包带走",
+   "samples": 4,
+   "confidence": 0.9693654894828796
+  },
+  {
+   "start_ms": 1724667,
+   "end_ms": 1726666,
+   "text": "老丈借根绳子",
+   "samples": 6,
+   "confidence": 0.9998537202676138
+  },
+  {
+   "start_ms": 1732333,
+   "end_ms": 1733666,
+   "text": "驾",
+   "samples": 4,
+   "confidence": 0.999442994594574
+  },
+  {
+   "start_ms": 1743000,
+   "end_ms": 1744666,
+   "text": "许哥喝点水",
+   "samples": 5,
+   "confidence": 0.9991368293762207
+  },
+  {
+   "start_ms": 1745000,
+   "end_ms": 1746666,
+   "text": "这赤瞳驹脚程就是快",
+   "samples": 5,
+   "confidence": 0.9815642038981119
+  },
+  {
+   "start_ms": 1746667,
+   "end_ms": 1748000,
+   "text": "再有三日就到金城了",
+   "samples": 4,
+   "confidence": 0.9999722904629178
+  },
+  {
+   "start_ms": 1749333,
+   "end_ms": 1750666,
+   "text": "快有什么用",
+   "samples": 4,
+   "confidence": 0.9999173283576965
+  },
+  {
+   "start_ms": 1751333,
+   "end_ms": 1752666,
+   "text": "妖魔杀人的速度",
+   "samples": 4,
+   "confidence": 0.9999507921082633
+  },
+  {
+   "start_ms": 1752667,
+   "end_ms": 1754000,
+   "text": "可比咱们快多了",
+   "samples": 4,
+   "confidence": 0.9994958128247943
+  },
+  {
+   "start_ms": 1756333,
+   "end_ms": 1759333,
+   "text": "走吧早一日到",
+   "samples": 9,
+   "confidence": 0.9992083410422007
+  },
+  {
+   "start_ms": 1759667,
+   "end_ms": 1761666,
+   "text": "兴许还能多救几个人",
+   "samples": 6,
+   "confidence": 0.9998763137393527
+  },
+  {
+   "start_ms": 1761667,
+   "end_ms": 1762333,
+   "text": "驾",
+   "samples": 2,
+   "confidence": 0.9956325888633728
+  },
+  {
+   "start_ms": 1766333,
+   "end_ms": 1767666,
+   "text": "前面就是金城县了",
+   "samples": 4,
+   "confidence": 0.9997814670205116
+  },
+  {
+   "start_ms": 1767667,
+   "end_ms": 1768666,
+   "text": "保险起见",
+   "samples": 3,
+   "confidence": 0.9998932480812073
+  },
+  {
+   "start_ms": 1768667,
+   "end_ms": 1770666,
+   "text": "今晚先在这破庙歇息一晚",
+   "samples": 6,
+   "confidence": 0.9997544397007335
+  },
+  {
+   "start_ms": 1770667,
+   "end_ms": 1772333,
+   "text": "提升一下实力再进城",
+   "samples": 5,
+   "confidence": 0.9998903870582581
+  },
+  {
+   "start_ms": 1780333,
+   "end_ms": 1782000,
+   "text": "宿主姜月初",
+   "samples": 5,
+   "confidence": 0.9999283242225647
+  },
+  {
+   "start_ms": 1782000,
+   "end_ms": 1784333,
+   "text": "剩余道行一百八十年",
+   "samples": 7,
+   "confidence": 0.9881492190890843
+  },
+  {
+   "start_ms": 1784667,
+   "end_ms": 1786000,
+   "text": "继续提升虎山神",
+   "samples": 4,
+   "confidence": 0.9999616656984601
+  },
+  {
+   "start_ms": 1786667,
+   "end_ms": 1788666,
+   "text": "我倒要看看能到什么地步",
+   "samples": 6,
+   "confidence": 0.9998856241052801
+  },
+  {
+   "start_ms": 1793333,
+   "end_ms": 1795000,
+   "text": "消耗一百八十年道行",
+   "samples": 5,
+   "confidence": 0.9999378522237141
+  },
+  {
+   "start_ms": 1796667,
+   "end_ms": 1798000,
+   "text": "虎山神点晴成功",
+   "samples": 4,
+   "confidence": 0.982977396912045
+  },
+  {
+   "start_ms": 1798000,
+   "end_ms": 1800000,
+   "text": "获得神通妖化虎山神",
+   "samples": 6,
+   "confidence": 0.9994247555732727
+  }
+ ],
+ "elapsed_ms": 457766
+}

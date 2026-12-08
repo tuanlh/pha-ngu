@@ -1,0 +1,60 @@
+# Vòng kiểm thử và sửa lỗi dịch trên transcript chuẩn
+
+Giao cho luồng chạy trên cloud. Không cần GPU, không cần video.
+
+## Yêu cầu của Tuan (2026-12-08)
+
+- Chạy kiểm thử và sửa lỗi dịch liên tục đến khi hết lỗi.
+- Bỏ giới hạn "kiểm chứng độc lập tối đa 2 vòng" cho vòng lặp này: kiểm chứng, sửa và kiểm chứng lại đến khi đạt.
+- Mức suy nghĩ của model là `low` (mặc định trong mã).
+
+## Đầu vào
+
+`qa/gold/<đoạn>/asr.json` và `subtitles.json` của sáu đoạn 30 phút (`p1t1 p1t2 p2t1 coc luu van`), tên video ở `qa/gold/clips.json`. Transcript là kết quả OCR + ASR của app, đã sửa những chỗ khác với khung hình (`qa/gold/corrections.json`).
+
+- Dòng không có `subtitle_primary` chỉ nghe được từ ASR (hình không có phụ đề). Chữ nguồn của các dòng này có thể sai: đừng tính lỗi của chữ nguồn thành lỗi dịch.
+- Không sửa transcript để che lỗi dịch. Nếu transcript sai thật, sửa `asr.json` của đoạn đó, thêm mục tương ứng vào `corrections.json` và ghi lý do.
+
+## Môi trường
+
+Python 3.12. Bước dịch chỉ cần:
+
+```
+pip install pypinyin==0.55.0 opencc-python-reimplemented==0.1.7 pillow numpy==2.2.6
+```
+
+Biến môi trường (đặt trong cấu hình môi trường, không đưa vào Git, dòng lệnh hay log):
+
+| Biến | Giá trị |
+|---|---|
+| `DUB_CLOUD_BASE_URL` | Base URL của proxy đang dùng trong app |
+| `DUB_CLOUD_API_KEY` | Key của Tuan (bí mật) |
+| `DUB_CLOUD_MODEL` | `deepseek-v4.1-flash` |
+| `DUB_CLOUD_MAX_CONCURRENT` | `3`, không tăng (giới hạn để giữ tài khoản) |
+
+Mạng của môi trường phải cho phép truy cập host của proxy. Nếu máy chỉ ra ngoài qua HTTP proxy, client dùng `HTTPS_PROXY`/`NO_PROXY` của môi trường.
+
+## Lệnh
+
+```
+python qa/translate_gold.py work/loop/r1              # cả sáu đoạn, hoặc thêm tên đoạn
+python qa/cloud_review.py sheet work/loop/r1/luu      # bản đọc song ngữ để soát
+python qa/cloud_review.py prompt work/loop/r1/luu 42  # prompt và câu trả lời của dòng 42
+python -m unittest discover -s backend -p "test_cloud.py"
+python -m unittest discover -s backend -p "test_postcheck.py"
+python -m unittest discover -s backend -p "test_profiles.py"
+```
+
+## Một vòng
+
+1. Dịch, rồi đọc soát toàn bộ bản dịch, ghi từng lỗi theo mức nặng / vừa / nhẹ.
+2. Truy nguyên nhân bằng `prompt` trước khi sửa.
+3. Sửa tổng quát cho mọi phim (không ghi cứng tên, câu thoại của một phim), thêm test hồi quy, tăng `PROMPT_VERSION` trong `backend/cloud_translate.py` khi prompt hoặc logic sửa dòng thay đổi.
+4. Chạy lại test và các đoạn bị ảnh hưởng, so với vòng trước (đọc mù khi đánh giá một thay đổi prompt).
+5. Kiểm chứng độc lập, ghi bằng chứng vào `qa.md`.
+
+Tham số đã thử thì không cần đo lại: lô 80 dòng; mức suy nghĩ trên Lưu Dân phút 12–22 cho tỷ lệ lỗi tắt 11,4 %, `low` 4,5 %, `medium` 4,1 %, `high` 3,2 %.
+
+## Điều kiện dừng
+
+Model trả lời khác nhau giữa các lần chạy, nên "0 lỗi ở mọi lần chạy" không bảo đảm được. Dừng khi hai vòng đủ sáu đoạn liên tiếp không còn lỗi nặng và không còn kiểu lỗi vừa nào lặp lại, rồi báo Tuan tỷ lệ lỗi còn lại và loại lỗi.

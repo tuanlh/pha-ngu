@@ -85,3 +85,9 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T062 Profile dịch theo job, thử nghiệm cặp trên năm đoạn 10 phút và ghi bằng chứng hậu kiểm riêng từng stage.
 - [x] T063 Sáu đoạn 30 phút (gồm phim mới Vạn Yêu Đồ Lục): sửa các ca hiếm (số xấp xỉ, đổi tên/địa danh, đảo vai cha mẹ–con, câu cãi/chửi quan), thêm VietPhrase, tăng tốc refine/dịch song song (−24%), bổ sung hậu kiểm và tự sửa OCR; vòng cuối 0 lỗi mức error trên cả 6 đoạn.
 - [x] T064 Prompt dịch chỉ đưa thuật ngữ và nhân vật được nhắc tới (`dialogue-v55`); sửa OCR: chữ trang trí lọt vào, rơi `一`, sót phụ đề rất ngắn, phụ đề bị tách. Sáu đoạn 30 phút: hậu kiểm 0 lỗi mức error, CER OCR 0,43 % → 0,28 %.
+
+## Dịch bằng LLM cloud
+
+- [x] T065 Chuyển dịch, mô tả video và đánh giá tên tệp sang LLM cloud (`backend/cloud.py`, `backend/cloud_translate.py`, `src/cloud.rs`): Film Bible một request, lô ~40 câu tắt suy luận, app ghép tên Hán-Việt, prompt chỉ có tên/thuật ngữ được nhắc, kiểm tra từng dòng và dịch lại, tối đa 3 request đồng thời toàn máy; GUI tab `Dịch bằng cloud`, tự nhận diện OpenAI/Anthropic, chỉ lưu SQLite sau khi API trả lời, kiểm tra lại trước job. Bằng chứng trong `qa.md` (T065). Cỡ lô và mức suy nghĩ đã đổi ở T066.
+- [x] T066 Xóa đường dịch local; truy và sửa nguyên nhân lỗi dịch cloud (nhãn người nói, xưng hô, câu tách dòng, thiếu mục trong Film Bible, bộ đọc câu trả lời); thêm lượt soát, lô ~80 dòng, suy nghĩ mặc định `low`. Bằng chứng trong `qa.md` (T066).
+- [x] T067 Transcript tiếng Trung chuẩn cho sáu đoạn 30 phút (`qa/gold`): sửa ghép OCR + ASR (câu lặp bị rơi, phụ đề là kịch bản thoại, số nói gọn, thẻ chỉ có số), công cụ và hướng dẫn cho vòng dịch trên cloud (`translate-loop.md`). Bằng chứng trong `qa.md` (T067).

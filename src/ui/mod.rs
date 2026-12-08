@@ -189,7 +189,9 @@ impl DubbingApp {
                 },
                 Event::VoiceSaved(result) => match result {
                     Ok(prefs) => {
-                        self.preferred_voices = prefs;
+                        if let Some(prefs) = prefs {
+                            self.preferred_voices = prefs;
+                        }
                         self.close_voice_dialog();
                     }
                     Err(error) => {
@@ -199,6 +201,20 @@ impl DubbingApp {
                         }
                     }
                 },
+                Event::CloudSettings(result) => {
+                    if let Some(dialog) = &mut self.voice_dialog {
+                        match result {
+                            Ok(settings) => dialog.cloud = Some(settings),
+                            Err(error) => dialog.cloud_error = Some(error),
+                        }
+                    }
+                }
+                Event::CloudChecked(result) => {
+                    if let Some(dialog) = &mut self.voice_dialog {
+                        dialog.checking = false;
+                        dialog.check = Some(result);
+                    }
+                }
                 Event::VoicePlayback(id, result) => {
                     if let Some(dialog) = &mut self.voice_dialog {
                         dialog.preview_started(id, result);

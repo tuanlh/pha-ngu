@@ -45,6 +45,10 @@ impl Store {
         Ok(store)
     }
 
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+
     fn connect(&self) -> Result<Connection> {
         let db = Connection::open(&self.0).context("Không thể mở cơ sở dữ liệu Phá Ngữ")?;
         db.busy_timeout(Duration::from_secs(5))?;

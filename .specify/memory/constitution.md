@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+Version 4.0.0 — người dùng chuyển dịch thuật sang LLM cloud (mặc định deepseek-v4.1-flash): dịch, mô tả video và đánh giá tên tệp gọi API OpenAI-compatible hoặc Anthropic Messages do người dùng cấu hình; chỉ văn bản lời thoại và tên tệp rời máy. Bỏ yêu cầu dịch chạy GPU và "dữ liệu chỉ ở trong máy" cho phần văn bản này.
 Version 3.2.0 — bổ sung nhánh đọc phụ đề cục bộ trên CPU theo phương án người dùng duyệt, giữ CUDA/NVENC cho luồng kiểm chứng và xuất video.
 Version 3.1.0 — bỏ yêu cầu điều phối nhiều agent và verifier riêng theo yêu cầu người dùng, giữ kiểm tra có bằng chứng.
 Version 3.0.0 — user redefined product philosophy as intelligent Chinese-only voice-over narration (thuyết minh thông minh): removed Japanese/Korean scope, added male/female speaker gender classification with separate male and female Vietnamese narrator voices, and adopted Non-destructive 3-Stem Architecture (M&E at 0 dB, Original Vocals ducked -15 to -18 dB only during TTS, VN TTS Vocals loudness-matched to Original Vocals).
@@ -23,7 +24,7 @@ App Windows, giao diện, kiểm tra đầu vào, trạng thái và điều ph�
 
 ### III. GPU được kiểm chứng trên phần cứng đích
 
-Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận ASR, dịch, tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
+Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch, mô tả video và đánh giá tên tệp chạy trên LLM cloud người dùng cấu hình (định dạng API tự nhận diện, giới hạn số request đồng thời, mặc định 3); app kiểm tra API khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi API không dùng được. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
 
 ### IV. Giao diện phản hồi và trạng thái phục hồi được
 
@@ -35,7 +36,7 @@ Mỗi task chỉ được tick sau khi ghi bằng chứng kiểm tra. Ghi rõ l�
 
 ## Ràng buộc sản phẩm
 
-Ứng dụng desktop Windows x64, giữ phim và dữ liệu trong máy, chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
+Ứng dụng desktop Windows x64, giữ phim, âm thanh và khung hình trong máy (chỉ văn bản lời thoại, phụ đề đã đọc và tên tệp được gửi tới API dịch cloud; API key lưu trong SQLite của app, không vào Git, không nằm trên dòng lệnh hay log), chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
 - **Phân biệt giọng Nam/Nữ**: Tự động nhận dạng giới tính người nói trên giọng gốc đã tách, dùng một giọng nam cố định cho nhân vật nam và một giọng nữ cố định cho nhân vật nữ xuyên suốt phim; người dùng chọn riêng giọng nam và giọng nữ trong Cài đặt nâng cao.
 - **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture) và Vocal-Only Ducking**:
   - **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Giữ nguyên ở 0 dB xuyên suốt phim; không duck theo thoại, chỉ nén bảo vệ nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng che lấp giọng nói.
@@ -50,4 +51,4 @@ Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồn
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 3.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-03
+**Version**: 4.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-08

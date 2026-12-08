@@ -1,0 +1,10337 @@
+[
+ {
+  "start_ms": 2667,
+  "end_ms": 4333,
+  "zh": "这一顿能换不少饷钱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这一顿能换不少赏钱。"
+  ],
+  "zh_punctuated": "这一顿能换不少饷钱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 8333,
+  "end_ms": 9666,
+  "zh": "我一个理科生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我一个理科生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 9667,
+  "end_ms": 10666,
+  "zh": "怎么穿到明末了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "么穿到明末了？"
+  ],
+  "zh_punctuated": "怎么穿到明末了？",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 11000,
+  "end_ms": 11666,
+  "zh": "死吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "死吧！"
+  ],
+  "zh_punctuated": "死吧！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 12000,
+  "end_ms": 14666,
+  "zh": "我居然能看见刀里的结构拼了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我居然能看见刀里的结构",
+   "拼了"
+  ],
+  "zh_punctuated": "我居然能看见刀里的结构，拼了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 14667,
+  "end_ms": 16000,
+  "zh": "试试能不能把它拆开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "试试能能把它拆开。"
+  ],
+  "zh_punctuated": "试试能不能把它拆开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 19667,
+  "end_ms": 22333,
+  "zh": "这这是什么妖法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这",
+   "这是什么妖法？"
+  ],
+  "zh_punctuated": "这，这是什么妖法？",
+  "gender": "male",
+  "gender_confidence": 0.908
+ },
+ {
+  "start_ms": 22667,
+  "end_ms": 24333,
+  "zh": "丫丫省干饼救活我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "丫丫省肝饼救活我"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 24667,
+  "end_ms": 26666,
+  "zh": "绝不能让这孩子再遭毒手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝不能让这孩子再遭毒手。"
+  ],
+  "zh_punctuated": "绝不能让这孩子再遭毒手。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 27333,
+  "end_ms": 28333,
+  "zh": "尘埃还在",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "尘埃还在。"
+  ],
+  "zh_punctuated": "尘埃还在。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 28667,
+  "end_ms": 30333,
+  "zh": "能拆就能重新排列",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能拆就能重新排列"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 30667,
+  "end_ms": 32000,
+  "zh": "给我聚成短刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给锯成短刀。"
+  ],
+  "zh_punctuated": "给我聚成短刀。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 33333,
+  "end_ms": 34333,
+  "zh": "剑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这。"
+  ],
+  "zh_punctuated": "剑。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 40333,
+  "end_ms": 41666,
+  "zh": "这妖人在流血",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这妖人在流血"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 41667,
+  "end_ms": 42666,
+  "zh": "看来是力竭了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看来是力竭了。"
+  ],
+  "zh_punctuated": "看来是力竭了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 43000,
+  "end_ms": 45333,
+  "zh": "杀了他那妖人手里肯定有宝贝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀了他",
+   "那妖人手里肯定有宝贝。"
+  ],
+  "zh_punctuated": "杀了他，那妖人手里肯定有宝贝。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 47333,
+  "end_ms": 49666,
+  "zh": "狗官军俺跟你们拼了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "武冠军",
+   "俺跟你们拼了！"
+  ],
+  "zh_punctuated": "狗官军，俺跟你们拼了！",
+  "gender": "male",
+  "gender_confidence": 0.959
+ },
+ {
+  "start_ms": 51667,
+  "end_ms": 53333,
+  "zh": "弄死他小兄弟",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "弄死他！",
+   "小兄弟"
+  ],
+  "zh_punctuated": "弄死他！小兄弟",
+  "gender": "male",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 53333,
+  "end_ms": 54000,
+  "zh": "快动手啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "快动手啊！"
+  ],
+  "zh_punctuated": "快动手啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 54667,
+  "end_ms": 56000,
+  "zh": "脑袋疼的快裂了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "脑袋疼得快裂了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 56000,
+  "end_ms": 57000,
+  "zh": "不能硬拼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不能硬拼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 57333,
+  "end_ms": 59000,
+  "zh": "得用地上的碎石破他战马",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "得用地上的碎石破他战马。"
+  ],
+  "zh_punctuated": "得用地上的碎石破他战马。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 61333,
+  "end_ms": 64333,
+  "zh": "啊我的腿断了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "的腿",
+   "断了！"
+  ],
+  "zh_punctuated": "啊我的腿，断了！",
+  "gender": "male",
+  "gender_confidence": 0.937
+ },
+ {
+  "start_ms": 66667,
+  "end_ms": 69000,
+  "zh": "别杀我我是大明官军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别杀我！",
+   "我是大明官军"
+  ],
+  "zh_punctuated": "别杀我！我是大明官军",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 69667,
+  "end_ms": 71333,
+  "zh": "杀官是造反的大罪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀官是造反的大罪。"
+  ],
+  "zh_punctuated": "杀官是造反的大罪。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 71667,
+  "end_ms": 73666,
+  "zh": "官你也配叫官",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "官",
+   "你配叫官？"
+  ],
+  "zh_punctuated": "官，你也配叫官？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 74000,
+  "end_ms": 74666,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊！",
+  "zh_punctuated": "啊！",
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 86333,
+  "end_ms": 89000,
+  "zh": "杀得好这群披官皮的畜生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀得好！",
+   "这群披官皮畜生"
+  ],
+  "zh_punctuated": "杀得好！这群披官皮的畜生",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 89000,
+  "end_ms": 90333,
+  "zh": "早该千刀万剐了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "早该千刀万剐了。"
+  ],
+  "zh_punctuated": "早该千刀万剐了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 90667,
+  "end_ms": 92666,
+  "zh": "救大明就是救吃人的旧世道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "救大明就是救吃人的旧世道"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 93333,
+  "end_ms": 94666,
+  "zh": "既然烂房子要塌",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "既然烂房子要塌"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 95000,
+  "end_ms": 96333,
+  "zh": "我就亲手推倒它",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就亲手推倒它"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 96333,
+  "end_ms": 97666,
+  "zh": "给穷人一条活路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给穷人一条活路。"
+  ],
+  "zh_punctuated": "给穷人一条活路。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 105333,
+  "end_ms": 108333,
+  "zh": "石头带几个后生把三具兵尸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头",
+   "带几个后生把三具兵尸拖去下风处深坑埋严实。"
+  ],
+  "zh_punctuated": "石头，带几个后生把三具兵尸",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 108333,
+  "end_ms": 110000,
+  "zh": "拖去下风处深坑埋严实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "带几个后生把三具兵尸拖去下风处深坑埋严实。"
+  ],
+  "zh_punctuated": "拖去下风处深坑埋严实。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 110000,
+  "end_ms": 112666,
+  "zh": "李大哥不把这三个狗兵烧了泄恨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李大哥",
+   "不把这三个狗兵烧泄恨"
+  ],
+  "zh_punctuated": "李大哥，不把这三个狗兵烧了泄恨",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 113000,
+  "end_ms": 114666,
+  "zh": "活人的事比死人大",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "活人的事比死人大。"
+  ],
+  "zh_punctuated": "活人的事比死人大。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 115000,
+  "end_ms": 116333,
+  "zh": "焦臭味飘起来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "焦臭味飘起来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 116333,
+  "end_ms": 118333,
+  "zh": "大伙求生的念头就散了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大伙求生念头就散了。"
+  ],
+  "zh_punctuated": "大伙求生的念头就散了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 118333,
+  "end_ms": 119000,
+  "zh": "嗯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "操！",
+  "zh_punctuated": "嗯！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 119000,
+  "end_ms": 119666,
+  "zh": "撤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哼。"
+  ],
+  "zh_punctuated": "撤。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 123333,
+  "end_ms": 125000,
+  "zh": "李大哥点清了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李大哥",
+   "点清了"
+  ],
+  "zh_punctuated": "李大哥，点清了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 125333,
+  "end_ms": 127000,
+  "zh": "可这点杂粮不够",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可这点杂粮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 127000,
+  "end_ms": 128333,
+  "zh": "全滩几百号人塞牙缝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不够全滩几百号人塞牙缝。"
+  ],
+  "zh_punctuated": "全滩几百号人塞牙缝。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 128667,
+  "end_ms": 130666,
+  "zh": "白日里你敢拿命堵截官兵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白日里你敢拿命堵截官兵"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 130667,
+  "end_ms": 131666,
+  "zh": "这把刀归你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这把刀归你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 131667,
+  "end_ms": 132666,
+  "zh": "磨平缺口防身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "磨平缺口防身。"
+  ],
+  "zh_punctuated": "磨平缺口防身。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 133000,
+  "end_ms": 134333,
+  "zh": "只要我还有一口气",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要还有一口气"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 134333,
+  "end_ms": 135666,
+  "zh": "谁敢动李大哥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁敢动李大哥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 135667,
+  "end_ms": 136666,
+  "zh": "我就先剁了他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我就先剁了他。"
+  ],
+  "zh_punctuated": "我就先剁了他。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 139667,
+  "end_ms": 140666,
+  "zh": "在下陈时珍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下陈时珍"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 141000,
+  "end_ms": 142666,
+  "zh": "白日若非恩公出手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白日若非恩公出手"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 142667,
+  "end_ms": 144666,
+  "zh": "我等早已沦为刀下冤魂",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等早已沦为刀下冤魂。"
+  ],
+  "zh_punctuated": "我等早已沦为刀下冤魂。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 145000,
+  "end_ms": 146000,
+  "zh": "陈先生不必多礼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生不必多礼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 146333,
+  "end_ms": 147000,
+  "zh": "我不是恩公",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我不是恩公"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 147333,
+  "end_ms": 148333,
+  "zh": "只是想活下去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是想活下去。"
+  ],
+  "zh_punctuated": "只是想活下去。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 149667,
+  "end_ms": 152000,
+  "zh": "乱世活着本就是最难的事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "乱世活着",
+   "本就是最难的事。"
+  ],
+  "zh_punctuated": "乱世活着，本就是最难的事。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 153000,
+  "end_ms": 154333,
+  "zh": "这点碎饼撑不过三天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这点碎饼撑不过三天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 154333,
+  "end_ms": 156000,
+  "zh": "天亮后魏蜀必会搜山",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天亮后魏蜀必会搜山"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 156000,
+  "end_ms": 157333,
+  "zh": "我们何去何从",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们何去何从？"
+  ],
+  "zh_punctuated": "我们何去何从？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 157333,
+  "end_ms": 158333,
+  "zh": "官兵要搜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "官兵要搜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 158667,
+  "end_ms": 159333,
+  "zh": "肚子要填",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "肚子要填"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 159667,
+  "end_ms": 161000,
+  "zh": "两把刀悬在头顶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两把刀悬在头顶"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 161333,
+  "end_ms": 163666,
+  "zh": "枪杆子米袋子都得抓在自己手里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "枪杆子",
+   "米袋子都得抓在自己手里"
+  ],
+  "zh_punctuated": "枪杆子，米袋子都得抓在自己手里",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 164000,
+  "end_ms": 165666,
+  "zh": "肚子今夜就得填饱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "肚子今夜就得填饱。"
+  ],
+  "zh_punctuated": "肚子今夜就得填饱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 166333,
+  "end_ms": 168000,
+  "zh": "陈先生今夜断粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生",
+   "今夜断粮"
+  ],
+  "zh_punctuated": "陈先生，今夜断粮",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 168000,
+  "end_ms": 170000,
+  "zh": "依你看这烧火的枯根可能拿来充饥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "依你看",
+   "烧火的枯根可能拿来充饥"
+  ],
+  "zh_punctuated": "依你看，这烧火的枯根可能拿来充饥",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 170333,
+  "end_ms": 171333,
+  "zh": "它根本又为何物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "它根又为何物？"
+  ],
+  "zh_punctuated": "它根本又为何物？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 171333,
+  "end_ms": 173666,
+  "zh": "哈哈枯根之本是干硬木质",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "枯根之本是干硬木质"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 173667,
+  "end_ms": 174333,
+  "zh": "水分尽失",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水分尽失"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 174667,
+  "end_ms": 176000,
+  "zh": "寻常杂木苦涩坚硬",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "寻常杂木苦涩坚硬"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 176000,
+  "end_ms": 177000,
+  "zh": "自古难以下咽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自古难下咽。"
+  ],
+  "zh_punctuated": "自古难以下咽。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 177000,
+  "end_ms": 178666,
+  "zh": "它与米麦都生自草木",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "它与米麦都生自草木"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 178667,
+  "end_ms": 179666,
+  "zh": "只是长得结实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是长结实"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 180000,
+  "end_ms": 182000,
+  "zh": "只要把里头的筋骨拆散重排",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要把里头的筋骨拆散重排"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 182000,
+  "end_ms": 183333,
+  "zh": "就能做成吃的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就能做成吃的。"
+  ],
+  "zh_punctuated": "就能做成吃的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 183333,
+  "end_ms": 184333,
+  "zh": "柴料当粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "柴料当粮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 184667,
+  "end_ms": 186333,
+  "zh": "恩公莫不是力竭说了胡话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "恩公莫不是力竭说了胡话？"
+  ],
+  "zh_punctuated": "恩公莫不是力竭说了胡话？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 186667,
+  "end_ms": 187333,
+  "zh": "能不能吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能不能吃？"
+  ],
+  "zh_punctuated": "能不能吃？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 187333,
+  "end_ms": 188333,
+  "zh": "看清楚了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看清楚了。"
+  ],
+  "zh_punctuated": "看清楚了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 189667,
+  "end_ms": 192000,
+  "zh": "把枯木里的硬丝拆肯散开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把枯木里的硬丝拆开",
+   "散开"
+  ],
+  "zh_punctuated": "把枯木里的硬丝拆肯，散开",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 192333,
+  "end_ms": 194666,
+  "zh": "重新排成肚肠能消化的细白面粉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "重新排成肚肠能消化的细白面粉。"
+  ],
+  "zh_punctuated": "重新排成肚肠能消化的细白面粉。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 196000,
+  "end_ms": 197000,
+  "zh": "枯柴出粉了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "枯柴出粉了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 197333,
+  "end_ms": 199333,
+  "zh": "这难道是上等面粉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这难道是上等面粉？"
+  ],
+  "zh_punctuated": "这难道是上等面粉？",
+  "gender": "male",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 199667,
+  "end_ms": 200666,
+  "zh": "这叫淀粉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这叫淀粉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 201000,
+  "end_ms": 201666,
+  "zh": "草木不绝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "草木不绝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 202000,
+  "end_ms": 203333,
+  "zh": "大伙就能活下去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大伙就能活下去。"
+  ],
+  "zh_punctuated": "大伙就能活下去。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 204000,
+  "end_ms": 205666,
+  "zh": "啊是白面",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "啊",
+   "是白面"
+  ],
+  "zh_punctuated": "啊，是白面",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 205667,
+  "end_ms": 207000,
+  "zh": "是白面的味道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是白面味道。"
+  ],
+  "zh_punctuated": "是白面的味道。",
+  "gender": "female",
+  "gender_confidence": 0.959
+ },
+ {
+  "start_ms": 208000,
+  "end_ms": 210666,
+  "zh": "都退后想吃的给我站好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都退后",
+   "想吃给我站好。"
+  ],
+  "zh_punctuated": "都退后，想吃的给我站好。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 210667,
+  "end_ms": 211666,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊。",
+  "zh_punctuated": "啊。",
+  "gender": "male",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 211667,
+  "end_ms": 213000,
+  "zh": "想活命就守规矩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想活命就守规矩"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 213333,
+  "end_ms": 215000,
+  "zh": "白天三个官兵就埋在那",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白天三个官兵就埋在那谁想吃第二遍？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 215000,
+  "end_ms": 216000,
+  "zh": "谁想试第二遍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白天三个官兵就埋在那谁想吃第二遍？"
+  ],
+  "zh_punctuated": "谁想试第二遍？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 216000,
+  "end_ms": 216666,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "呜呜呜。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 217000,
+  "end_ms": 217666,
+  "zh": "陈先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 217667,
+  "end_ms": 219666,
+  "zh": "带6个汉子拿瓦罐去河边打水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "带六个汉子拿瓦罐去河边打水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 219667,
+  "end_ms": 220666,
+  "zh": "其余人搬柴",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "其余人搬柴。"
+  ],
+  "zh_punctuated": "其余人搬柴。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 221000,
+  "end_ms": 221666,
+  "zh": "在下遵命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下遵命。"
+  ],
+  "zh_punctuated": "在下遵命。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 222667,
+  "end_ms": 224000,
+  "zh": "干活的喝第一口热汤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "干活的喝第一口热汤"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 224333,
+  "end_ms": 225333,
+  "zh": "敢抢者立斩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "敢抢者立斩。"
+  ],
+  "zh_punctuated": "敢抢者立斩。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 226000,
+  "end_ms": 228000,
+  "zh": "恩公我找到一个旧锅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "恩公",
+   "我找到一个旧锅"
+  ],
+  "zh_punctuated": "恩公，我找到一个旧锅",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 228000,
+  "end_ms": 229333,
+  "zh": "补锅漏水存不住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过漏水",
+   "存不住。"
+  ],
+  "zh_punctuated": "补锅漏水，存不住。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 230333,
+  "end_ms": 231666,
+  "zh": "先生好生厉害",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，好生厉害。"
+  ],
+  "zh_punctuated": "先生，好生厉害。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 239667,
+  "end_ms": 241666,
+  "zh": "陈先生挑水辛苦你先喝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生挑水辛苦",
+   "你先喝。"
+  ],
+  "zh_punctuated": "陈先生挑水辛苦，你先喝。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 242000,
+  "end_ms": 243000,
+  "zh": "恩公尚未进食",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "恩公尚未进食"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 243000,
+  "end_ms": 244333,
+  "zh": "小生怎敢当先",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小生怎敢当先？"
+  ],
+  "zh_punctuated": "小生怎敢当先？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 244333,
+  "end_ms": 245333,
+  "zh": "出力者先得",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出力者先得"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 245333,
+  "end_ms": 247000,
+  "zh": "这是规矩喝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是规矩。",
+   "喝。"
+  ],
+  "zh_punctuated": "这是规矩喝。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 249000,
+  "end_ms": 251666,
+  "zh": "是真粮身子暖了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是真凉",
+   "身子暖了"
+  ],
+  "zh_punctuated": "是真粮，身子暖了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 252000,
+  "end_ms": 253333,
+  "zh": "真有活路了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真有活路了。"
+  ],
+  "zh_punctuated": "真有活路了。",
+  "gender": "female",
+  "gender_confidence": 0.922,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 258333,
+  "end_ms": 259666,
+  "zh": "嘿嘿呸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "嘿嘿。"
+  ],
+  "zh_punctuated": "嘿嘿呸。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 267000,
+  "end_ms": 268333,
+  "zh": "给老子滚开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "子滚开！"
+  ],
+  "zh_punctuated": "给老子滚开！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 268333,
+  "end_ms": 270000,
+  "zh": "臭要饭的也配吃干粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "臭要饭的也配吃干粮？"
+  ],
+  "zh_punctuated": "臭要饭的也配吃干粮？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 270333,
+  "end_ms": 271000,
+  "zh": "嗯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是。"
+  ],
+  "zh_punctuated": "嗯。",
+  "gender": "male",
+  "gender_confidence": 0.943
+ },
+ {
+  "start_ms": 272333,
+  "end_ms": 274000,
+  "zh": "小白脸手艺不错",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小白脸手艺不错"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 274667,
+  "end_ms": 276000,
+  "zh": "忙活半天辛苦了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "干活半天辛苦了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 276333,
+  "end_ms": 277666,
+  "zh": "这锅归老子了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这锅归老子了。"
+  ],
+  "zh_punctuated": "这锅归老子了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 278000,
+  "end_ms": 279666,
+  "zh": "你没拾柴也没挑水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你没拾柴也没挑水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 280000,
+  "end_ms": 281000,
+  "zh": "凭啥给你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "凭啥给你？"
+  ],
+  "zh_punctuated": "凭啥给你？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 281000,
+  "end_ms": 284333,
+  "zh": "哈哈哈老子能喘气就是天大面子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哈哈哈哈！",
+   "老子能喘气就是天大面子"
+  ],
+  "zh_punctuated": "哈哈哈！老子能喘气就是天大面子",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 284333,
+  "end_ms": 285666,
+  "zh": "不服连你一起办了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不服连你一起办喽！"
+  ],
+  "zh_punctuated": "不服连你一起办了！",
+  "gender": "male",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 285667,
+  "end_ms": 287666,
+  "zh": "狗杂碎老子劈了你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狗杂碎",
+   "老子劈"
+  ],
+  "zh_punctuated": "狗杂碎，老子劈了你",
+  "gender": "female",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 289214,
+  "end_ms": 289854,
+  "zh": "先别拔刀。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 294000,
+  "end_ms": 294666,
+  "zh": "力气见底",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "力气见低"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 295000,
+  "end_ms": 296333,
+  "zh": "不能耗在敌目身上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不能耗在地母身上。"
+  ],
+  "zh_punctuated": "不能耗在敌目身上。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 297000,
+  "end_ms": 299000,
+  "zh": "喝上粥的和等粥的都在看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "喝上周的和等粥的都在看"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 299000,
+  "end_ms": 301000,
+  "zh": "得逼刘明自己动手夺回活路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "得逼刘民自己动手夺回活路。"
+  ],
+  "zh_punctuated": "得逼刘明自己动手夺回活路。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 301333,
+  "end_ms": 302333,
+  "zh": "我问大伙一句",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我问大伙一句"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 302667,
+  "end_ms": 304333,
+  "zh": "是他能让你们天天有粥喝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是他能让你们天天有粥喝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 304333,
+  "end_ms": 305333,
+  "zh": "还是我能",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还是我能？"
+  ],
+  "zh_punctuated": "还是我能？",
+  "gender": "male",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 306667,
+  "end_ms": 307666,
+  "zh": "一群贱骨头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一群贱骨头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 307667,
+  "end_ms": 309333,
+  "zh": "再看把你们的碗全砸了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再看把你们碗全砸了！"
+  ],
+  "zh_punctuated": "再看把你们的碗全砸了！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 309667,
+  "end_ms": 310666,
+  "zh": "今天他抢锅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今天他抢锅"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 310667,
+  "end_ms": 312333,
+  "zh": "明天就抢你们嘴里的饭",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明天就抢你们嘴里的饭。"
+  ],
+  "zh_punctuated": "明天就抢你们嘴里的饭。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 312667,
+  "end_ms": 314333,
+  "zh": "没了规矩全得饿死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没了规矩",
+   "全得饿死。"
+  ],
+  "zh_punctuated": "没了规矩，全得饿死。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 314333,
+  "end_ms": 315666,
+  "zh": "想不想回去等死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想不想回去等死？"
+  ],
+  "zh_punctuated": "想不想回去等死？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 316000,
+  "end_ms": 318333,
+  "zh": "不想不想",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不想",
+   "不"
+  ],
+  "zh_punctuated": "不想，不想",
+  "gender": "male",
+  "gender_confidence": 0.873
+ },
+ {
+  "start_ms": 319000,
+  "end_ms": 321000,
+  "zh": "不能让他砸锅拼了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不能让他砸锅",
+   "拼"
+  ],
+  "zh_punctuated": "不能让他砸锅，拼了",
+  "gender": "male",
+  "gender_confidence": 0.908
+ },
+ {
+  "start_ms": 321333,
+  "end_ms": 322333,
+  "zh": "想活命的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想活命的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.98
+ },
+ {
+  "start_ms": 322333,
+  "end_ms": 324333,
+  "zh": "把这帮抢粮砸锅的畜生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把这帮抢粮砸锅的畜生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 324333,
+  "end_ms": 325333,
+  "zh": "全给我活活打死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全给活活打死！"
+  ],
+  "zh_punctuated": "全给我活活打死！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 325667,
+  "end_ms": 326333,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊。",
+  "zh_punctuated": "啊。",
+  "gender": "male",
+  "gender_confidence": 0.92
+ },
+ {
+  "start_ms": 327000,
+  "end_ms": 328000,
+  "zh": "呀呀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "我去。",
+  "zh_punctuated": "呀呀。",
+  "gender": "male",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 337667,
+  "end_ms": 339000,
+  "zh": "规矩继续",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "规矩继续"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 340333,
+  "end_ms": 341333,
+  "zh": "人心是刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人心是刀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 341667,
+  "end_ms": 343000,
+  "zh": "但挡不住正规军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但挡不住正规军。"
+  ],
+  "zh_punctuated": "但挡不住正规军。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 343333,
+  "end_ms": 344666,
+  "zh": "保住米袋子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "保住米袋子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 345000,
+  "end_ms": 346333,
+  "zh": "必须铸出枪杆子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必须铸出枪杆子。"
+  ],
+  "zh_punctuated": "必须铸出枪杆子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 355333,
+  "end_ms": 356333,
+  "zh": "李大哥快歇歇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李大哥",
+   "快歇歇"
+  ],
+  "zh_punctuated": "李大哥，快歇歇",
+  "gender": "female",
+  "gender_confidence": 0.954
+ },
+ {
+  "start_ms": 356333,
+  "end_ms": 357666,
+  "zh": "你又冒虚汗了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你又冒虚汗了。"
+  ],
+  "zh_punctuated": "你又冒虚汗了。",
+  "gender": "female",
+  "gender_confidence": 0.954
+ },
+ {
+  "start_ms": 358000,
+  "end_ms": 359333,
+  "zh": "丫丫乖我喝过了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "丫乖",
+   "喝过了"
+  ],
+  "zh_punctuated": "丫丫乖，我喝过了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 359333,
+  "end_ms": 360333,
+  "zh": "快把粥喝干净",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "快把粥喝干净。"
+  ],
+  "zh_punctuated": "快把粥喝干净。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 361000,
+  "end_ms": 361666,
+  "zh": "连日耗尽心力",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连日耗尽心力变粉熬粥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 361667,
+  "end_ms": 362666,
+  "zh": "变粉熬粥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连日耗尽心力变粉熬粥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 362667,
+  "end_ms": 363666,
+  "zh": "身子快扛不住了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身子快扛不住了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 363667,
+  "end_ms": 364666,
+  "zh": "不非长久之计",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不费长久之计。"
+  ],
+  "zh_punctuated": "不非长久之计。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 364667,
+  "end_ms": 366666,
+  "zh": "李大哥营边木桩栅栏全立齐了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李大哥",
+   "迎边木桩栅栏全立齐了"
+  ],
+  "zh_punctuated": "李大哥，营边木桩栅栏全立齐了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 366667,
+  "end_ms": 367333,
+  "zh": "没人偷懒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没人偷懒。"
+  ],
+  "zh_punctuated": "没人偷懒。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 367667,
+  "end_ms": 368333,
+  "zh": "战獒合身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "战獒合身"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 368333,
+  "end_ms": 369333,
+  "zh": "矛头也锐利",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "矛头也锐利"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 369667,
+  "end_ms": 371000,
+  "zh": "刀枪是留给恶客的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "刀枪是留给恶客的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 371000,
+  "end_ms": 372000,
+  "zh": "随时准备拼命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "随时准备拼命。"
+  ],
+  "zh_punctuated": "随时准备拼命。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 372333,
+  "end_ms": 373333,
+  "zh": "只要官府恶霸赶来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要官府恶霸敢来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 373333,
+  "end_ms": 374666,
+  "zh": "兄弟们拿命顶上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "兄弟们拿命顶上。"
+  ],
+  "zh_punctuated": "兄弟们拿命顶上。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 376667,
+  "end_ms": 379666,
+  "zh": "啊啊啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊啊啊！",
+  "zh_punctuated": "啊啊啊！",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 380667,
+  "end_ms": 382333,
+  "zh": "李先生大事不好了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李先生",
+   "大事不好了！"
+  ],
+  "zh_punctuated": "李先生，大事不好了！",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 382667,
+  "end_ms": 384666,
+  "zh": "官军官军搜过来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "冠军，冠军搜"
+  ],
+  "zh_punctuated": "官军，官军搜过来了",
+  "gender": "female",
+  "gender_confidence": 0.982
+ },
+ {
+  "start_ms": 391667,
+  "end_ms": 393000,
+  "zh": "仔细说多少人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "仔细说"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 393000,
+  "end_ms": 394000,
+  "zh": "带什么家伙",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "多少人带什家伙"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 394000,
+  "end_ms": 394666,
+  "zh": "走到哪了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "走到哪儿了？"
+  ],
+  "zh_punctuated": "走到哪了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 395000,
+  "end_ms": 396000,
+  "zh": "大概四五个人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大概四五个人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 396000,
+  "end_ms": 397000,
+  "zh": "都拿着马刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都拿马刀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 397000,
+  "end_ms": 398000,
+  "zh": "领头的还端着火铳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "领头的还端着火铳。"
+  ],
+  "zh_punctuated": "领头的还端着火铳。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 398333,
+  "end_ms": 399666,
+  "zh": "最多明早就能搜到这",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最多明早就能搜到这儿。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 399667,
+  "end_ms": 401000,
+  "zh": "是绥德卫的正规边军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是绥德卫的正规边军"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 401000,
+  "end_ms": 402000,
+  "zh": "他们有火铳啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他们有火铳啊"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 402000,
+  "end_ms": 403333,
+  "zh": "咱们挡不住的逃吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱们挡不住逃吧！"
+  ],
+  "zh_punctuated": "咱们挡不住的逃吧！",
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 403333,
+  "end_ms": 404000,
+  "zh": "落在兵爷手里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "落在兵爷手里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 404000,
+  "end_ms": 405000,
+  "zh": "全得被割脑袋充公",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全得被割脑袋充公。"
+  ],
+  "zh_punctuated": "全得被割脑袋充公。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 405000,
+  "end_ms": 406000,
+  "zh": "住口天下大旱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "住口！",
+   "天下大旱"
+  ],
+  "zh_punctuated": "住口！天下大旱",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 406000,
+  "end_ms": 407000,
+  "zh": "到处是兵灾",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "到处是兵灾"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 407000,
+  "end_ms": 407666,
+  "zh": "离了营地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "离营地不出三天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 407667,
+  "end_ms": 408333,
+  "zh": "不出三天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "离营地不出三天"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.962
+ },
+ {
+  "start_ms": 408333,
+  "end_ms": 409666,
+  "zh": "全得渴死饿死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全得渴死饿死。"
+  ],
+  "zh_punctuated": "全得渴死饿死。",
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 410333,
+  "end_ms": 412000,
+  "zh": "没有克制火铳的利器",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有克制火铳的利器"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 412000,
+  "end_ms": 413000,
+  "zh": "今夜营地必溃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今夜营地必溃。"
+  ],
+  "zh_punctuated": "今夜营地必溃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 413333,
+  "end_ms": 414333,
+  "zh": "石头陈时珍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头、陈时珍"
+  ],
+  "zh_punctuated": "石头、陈时珍",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 414333,
+  "end_ms": 415000,
+  "zh": "守死营地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "守死营地"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 415000,
+  "end_ms": 416333,
+  "zh": "有动摇军心者",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有动摇军心者"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 416333,
+  "end_ms": 417000,
+  "zh": "立时捆了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "立时捆了。"
+  ],
+  "zh_punctuated": "立时捆了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 417000,
+  "end_ms": 418333,
+  "zh": "谁敢乱动动摇军心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁敢乱动",
+   "动摇军心"
+  ],
+  "zh_punctuated": "谁敢乱动，动摇军心",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 418333,
+  "end_ms": 420000,
+  "zh": "老子手里的刀不认人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老子手里的刀不认人。"
+  ],
+  "zh_punctuated": "老子手里的刀不认人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 420667,
+  "end_ms": 422000,
+  "zh": "丫丫跟我来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "丫，跟我来。"
+  ],
+  "zh_punctuated": "丫丫，跟我来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 424667,
+  "end_ms": 426000,
+  "zh": "丫丫守在洞口",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "丫丫守在洞口"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 426000,
+  "end_ms": 427333,
+  "zh": "无论听见什么动静",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "无论听见什动静"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 427333,
+  "end_ms": 429000,
+  "zh": "谁都不许放进来懂吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁都不许放进来",
+   "懂吗？"
+  ],
+  "zh_punctuated": "谁都不许放进来，懂吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 429000,
+  "end_ms": 430333,
+  "zh": "大哥哥放心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大放"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.959
+ },
+ {
+  "start_ms": 430333,
+  "end_ms": 432000,
+  "zh": "除非踩着丫丫过去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "除非踩着丫过去。"
+  ],
+  "zh_punctuated": "除非踩着丫丫过去。",
+  "gender": "female",
+  "gender_confidence": 0.95
+ },
+ {
+  "start_ms": 432333,
+  "end_ms": 434666,
+  "zh": "先把烂铁里的生锈杂质拔干净",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先把烂铁里的生锈杂质拔干净"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 435000,
+  "end_ms": 436666,
+  "zh": "再和着炭灰淬火重炼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再合着炭灰淬火重炼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 437000,
+  "end_ms": 439000,
+  "zh": "打出耐磨耐压的百炼硬钢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "打出耐磨耐压的百炼硬钢。"
+  ],
+  "zh_punctuated": "打出耐磨耐压的百炼硬钢。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 439667,
+  "end_ms": 442000,
+  "zh": "枪管里刻出6道转着走的膛线",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "枪管里刻出六道转着走的膛弦"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 443000,
+  "end_ms": 446333,
+  "zh": "转轮击锤扳机严丝合缝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "转轮",
+   "击锤",
+   "扳机",
+   "严丝合缝。"
+  ],
+  "zh_punctuated": "转轮，击锤，扳机，严丝合缝。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 448000,
+  "end_ms": 450333,
+  "zh": "把木炭水和气揉到一块",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把木炭",
+   "水和气揉到一块儿"
+  ],
+  "zh_punctuated": "把木炭，水和气揉到一块",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 450667,
+  "end_ms": 452666,
+  "zh": "化成一沾火星就狂喷的火药",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "化成一沾火星就狂喷的火药"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 453000,
+  "end_ms": 454000,
+  "zh": "包进防潮纸壳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "包进防潮纸壳。"
+  ],
+  "zh_punctuated": "包进防潮纸壳。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 460667,
+  "end_ms": 462333,
+  "zh": "先生您这是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生",
+   "您这是"
+  ],
+  "zh_punctuated": "先生，您这是",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 463000,
+  "end_ms": 464333,
+  "zh": "石头看好了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头",
+   "看好了。"
+  ],
+  "zh_punctuated": "石头，看好了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 468000,
+  "end_ms": 470333,
+  "zh": "啊啊啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 472000,
+  "end_ms": 474333,
+  "zh": "雷掌中发雷先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "雷掌中发雷",
+   "先生"
+  ],
+  "zh_punctuated": "雷掌中发雷，先生",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 474667,
+  "end_ms": 476000,
+  "zh": "您是天神下凡",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "您是天神下凡"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 476333,
+  "end_ms": 477333,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "啊！"
+  ],
+  "zh_punctuated": "啊！",
+  "gender": "male",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 481667,
+  "end_ms": 483666,
+  "zh": "石头二狗栓子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头、二狗",
+   "栓子"
+  ],
+  "zh_punctuated": "石头、二狗，栓子",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 483667,
+  "end_ms": 484666,
+  "zh": "跟我去野狼沟",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跟去野狼沟。"
+  ],
+  "zh_punctuated": "跟我去野狼沟。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 485000,
+  "end_ms": 486000,
+  "zh": "明日破晓",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明日破晓"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 486333,
+  "end_ms": 487000,
+  "zh": "截住他们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "截住他们。"
+  ],
+  "zh_punctuated": "截住他们。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 491667,
+  "end_ms": 492666,
+  "zh": "总旗大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "纪大人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 493000,
+  "end_ms": 494666,
+  "zh": "王五他们失踪整整4天了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "王五他们失踪整整四天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 494667,
+  "end_ms": 496000,
+  "zh": "该不会真栽了吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "该不会真栽了吧？"
+  ],
+  "zh_punctuated": "该不会真栽了吧？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 496667,
+  "end_ms": 499000,
+  "zh": "放屁流民破得开鸳鸯甲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "放屁！",
+   "流民破得开鸳鸯甲"
+  ],
+  "zh_punctuated": "放屁！流民破得开鸳鸯甲",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 499333,
+  "end_ms": 500666,
+  "zh": "守备大人严令活要见人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "守备大人严令",
+   "活要见人"
+  ],
+  "zh_punctuated": "守备大人严令，活要见人",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 500667,
+  "end_ms": 501666,
+  "zh": "死要见尸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "死要见尸"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 501667,
+  "end_ms": 503333,
+  "zh": "招子擦亮有伏兵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "照的擦亮",
+   "有伏兵"
+  ],
+  "zh_punctuated": "招子擦亮，有伏兵",
+  "gender": "female",
+  "gender_confidence": 0.974
+ },
+ {
+  "start_ms": 503333,
+  "end_ms": 504666,
+  "zh": "点火放铳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "点火放炮。"
+  ],
+  "zh_punctuated": "点火放铳。",
+  "gender": "female",
+  "gender_confidence": 0.966
+ },
+ {
+  "start_ms": 507000,
+  "end_ms": 507666,
+  "zh": "动手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "动手。"
+  ],
+  "zh_punctuated": "动手。",
+  "gender": "female",
+  "gender_confidence": 0.953,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 510333,
+  "end_ms": 512333,
+  "zh": "不用火绳妖法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "火绳",
+   "妖法"
+  ],
+  "zh_punctuated": "不用火绳，妖法",
+  "gender": "female",
+  "gender_confidence": 0.969
+ },
+ {
+  "start_ms": 513000,
+  "end_ms": 516333,
+  "zh": "冲上去他是单发火铳装填慢夺碎他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "冲上去！",
+   "他是单发火铳",
+   "装填慢",
+   "躲碎他。"
+  ],
+  "zh_punctuated": "冲上去！他是单发火铳，装填慢，夺碎他。",
+  "gender": "male",
+  "gender_confidence": 0.701
+ },
+ {
+  "start_ms": 518667,
+  "end_ms": 519333,
+  "zh": "哇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "嗯。",
+  "zh_punctuated": "哇。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 520667,
+  "end_ms": 522000,
+  "zh": "石头截马腿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头，解马腿。"
+  ],
+  "zh_punctuated": "石头，截马腿。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 528000,
+  "end_ms": 530333,
+  "zh": "别过来本官乃绥德卫总旗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别过来！",
+   "本官乃绥德卫总旗"
+  ],
+  "zh_punctuated": "别过来！本官乃绥德卫总旗",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 530667,
+  "end_ms": 532000,
+  "zh": "杀官等同造反",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀官等同造反"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 532333,
+  "end_ms": 533666,
+  "zh": "朝廷必诛九族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "朝廷必诛九族。"
+  ],
+  "zh_punctuated": "朝廷必诛九族。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 534000,
+  "end_ms": 535000,
+  "zh": "朝廷在哪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "朝廷在哪？"
+  ],
+  "zh_punctuated": "朝廷在哪？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 535333,
+  "end_ms": 537333,
+  "zh": "在你们杀良冒功的马蹄底下吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在你们杀良冒功的马蹄底下吗？"
+  ],
+  "zh_punctuated": "在你们杀良冒功的马蹄底下吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 539000,
+  "end_ms": 539666,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊。",
+  "zh_punctuated": "啊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 542000,
+  "end_ms": 543000,
+  "zh": "啊先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "先生。",
+  "zh_punctuated": "啊先生。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 543000,
+  "end_ms": 544333,
+  "zh": "这狗官恶贯满盈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，这狗官恶贯满盈"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 544333,
+  "end_ms": 546000,
+  "zh": "俺这就一刀剁了他祭天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "俺这就一刀剁了他祭天。"
+  ],
+  "zh_punctuated": "俺这就一刀剁了他祭天。",
+  "gender": "male",
+  "gender_confidence": 0.979
+ },
+ {
+  "start_ms": 546000,
+  "end_ms": 547000,
+  "zh": "慢着不杀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "慢着"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 547000,
+  "end_ms": 548333,
+  "zh": "不杀先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不杀，不杀！"
+  ],
+  "zh_punctuated": "不杀，先生！",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 548333,
+  "end_ms": 549000,
+  "zh": "放虎归山",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，放虎归山"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 549000,
+  "end_ms": 550000,
+  "zh": "后患无穷啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "后患无穷啊！"
+  ],
+  "zh_punctuated": "后患无穷啊！",
+  "gender": "female",
+  "gender_confidence": 0.966
+ },
+ {
+  "start_ms": 550000,
+  "end_ms": 551000,
+  "zh": "谁说要放了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁说要放了？"
+  ],
+  "zh_punctuated": "谁说要放了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 551000,
+  "end_ms": 552000,
+  "zh": "押回营地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "押回营地。"
+  ],
+  "zh_punctuated": "押回营地。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 552000,
+  "end_ms": 553000,
+  "zh": "押回去做甚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "押回去作甚？"
+  ],
+  "zh_punctuated": "押回去做甚？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 553000,
+  "end_ms": 554333,
+  "zh": "光咱们杀官不够",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "光咱们杀官不够"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 554667,
+  "end_ms": 558000,
+  "zh": "我要让全营几百人都上了这条贼船",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我要让全营几百人",
+   "都上这条贼船。"
+  ],
+  "zh_punctuated": "我要让全营几百人，都上了这条贼船。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 562667,
+  "end_ms": 564000,
+  "zh": "真是边军军官",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真是边军军官"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 564000,
+  "end_ms": 565333,
+  "zh": "总旗大老爷被抓了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "总旗大老爷被抓了。"
+  ],
+  "zh_punctuated": "总旗大老爷被抓了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 565333,
+  "end_ms": 566666,
+  "zh": "这是边军正牌总旗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是边军正牌总旗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 566667,
+  "end_ms": 567666,
+  "zh": "闯下塌天大祸了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "闯下塌天大祸了。"
+  ],
+  "zh_punctuated": "闯下塌天大祸了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 567667,
+  "end_ms": 568666,
+  "zh": "快放人吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "快放人吧！"
+  ],
+  "zh_punctuated": "快放人吧！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 568667,
+  "end_ms": 570000,
+  "zh": "放了他回去带几千",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "放了他回去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 570000,
+  "end_ms": 571333,
+  "zh": "骑兵把我们剁碎喂狗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "带几千骑兵把我们剁碎喂狗。"
+  ],
+  "zh_punctuated": "骑兵把我们剁碎喂狗。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 571333,
+  "end_ms": 572333,
+  "zh": "你再去讲道理",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你再去讲道理。"
+  ],
+  "zh_punctuated": "你再去讲道理。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 573333,
+  "end_ms": 575000,
+  "zh": "千刀万剐的流贼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "千刀万剐的刘贼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.977
+ },
+ {
+  "start_ms": 575333,
+  "end_ms": 577000,
+  "zh": "绥德卫大军一到",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绥德卫大军已到"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.975
+ },
+ {
+  "start_ms": 577000,
+  "end_ms": 578666,
+  "zh": "男的尽数屠尽筑京畿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "男的尽数屠尽驻京嘴"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 579333,
+  "end_ms": 581333,
+  "zh": "女的通通充入军妓营",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "女的统冲入军纪"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.798
+ },
+ {
+  "start_ms": 583000,
+  "end_ms": 584000,
+  "zh": "总旗老爷开恩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "总旗老爷开恩"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 584667,
+  "end_ms": 586000,
+  "zh": "我们是逃荒的良民",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们是逃荒的良民"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 586333,
+  "end_ms": 588666,
+  "zh": "杀官军的事与我们无干啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "杀官军的事与们无干啊！"
+  ],
+  "zh_punctuated": "杀官军的事与我们无干啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 591333,
+  "end_ms": 592333,
+  "zh": "民畏官几千年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "民为官几千年"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 593000,
+  "end_ms": 594333,
+  "zh": "跪下只能等来屠刀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跪下只能等来屠刀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 594667,
+  "end_ms": 597000,
+  "zh": "必须彻底砸碎他们的求饶幻想",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必须彻底砸碎他们的求饶幻想"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 597667,
+  "end_ms": 598666,
+  "zh": "都把头给我抬起来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都把头给我抬起来！"
+  ],
+  "zh_punctuated": "都把头给我抬起来！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 599000,
+  "end_ms": 601333,
+  "zh": "狗官刚才扬言要屠营诛京观",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狗官刚才扬言要屠营驻金豹"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 602667,
+  "end_ms": 603666,
+  "zh": "你们跪下磕头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们跪下磕头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 604000,
+  "end_ms": 605000,
+  "zh": "他就能放过你们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他就能放过你们！"
+  ],
+  "zh_punctuated": "他就能放过你们！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 606000,
+  "end_ms": 607333,
+  "zh": "前几天在河滩上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前几天在河滩上被他们当牲口一样割了脑袋的老汉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 607667,
+  "end_ms": 608000,
+  "zh": "被他们当",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前几天在河滩上被他们当牲口一样割了脑袋的老汉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 608000,
+  "end_ms": 610000,
+  "zh": "牲口一样割了脑袋的老汉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前几天在河滩上被他们当牲口一样割了脑袋的老汉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 610333,
+  "end_ms": 611666,
+  "zh": "难道没给他磕过头吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道没给他磕过头吗？"
+  ],
+  "zh_punctuated": "难道没给他磕过头吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 613667,
+  "end_ms": 615000,
+  "zh": "朝廷把百姓当草芥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "朝廷把百姓当草芥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 615500,
+  "end_ms": 616000,
+  "zh": "跪",
+  "subtitle_primary": "ocr",
+  "gender": "male"
+ },
+ {
+  "start_ms": 616333,
+  "end_ms": 617000,
+  "zh": "换不来活路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "换不来活路"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 617667,
+  "end_ms": 618666,
+  "zh": "想活命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想活命"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 619000,
+  "end_ms": 620333,
+  "zh": "就得自己杀出生路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就得自己杀出生路。"
+  ],
+  "zh_punctuated": "就得自己杀出生路。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 621333,
+  "end_ms": 621666,
+  "zh": "石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 622000,
+  "end_ms": 623333,
+  "zh": "去后头搬个大空陶罐来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去后头搬个大空陶罐来。"
+  ],
+  "zh_punctuated": "去后头搬个大空陶罐来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 623667,
+  "end_ms": 624333,
+  "zh": "是先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是，先生。"
+  ],
+  "zh_punctuated": "是，先生。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 627667,
+  "end_ms": 628666,
+  "zh": "全营老少",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营老少"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 629000,
+  "end_ms": 630666,
+  "zh": "每人去河滩捡一块鹅卵石",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每人去河滩捡一块鹅卵石"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 631000,
+  "end_ms": 631666,
+  "zh": "现在就去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在就去。"
+  ],
+  "zh_punctuated": "现在就去。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 638000,
+  "end_ms": 639666,
+  "zh": "今天摆在所有人面前的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今天摆在所有人面前的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 639667,
+  "end_ms": 640666,
+  "zh": "只有两条路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只有两条路"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 641000,
+  "end_ms": 641333,
+  "zh": "第一条",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第条"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 641667,
+  "end_ms": 643000,
+  "zh": "现在滚出营地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在滚出营地"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 643333,
+  "end_ms": 644666,
+  "zh": "去荒滩上等着活活饿死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去荒滩上等着活活饿死"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 645333,
+  "end_ms": 647666,
+  "zh": "或者等官兵割了你们的脑袋去冒功",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "或者等官兵割了你们的脑袋去冒功。"
+  ],
+  "zh_punctuated": "或者等官兵割了你们的脑袋去冒功。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 648000,
+  "end_ms": 648666,
+  "zh": "第二条",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第二条"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 649000,
+  "end_ms": 650333,
+  "zh": "每人往罐里扔一块石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每人往罐里扔一块石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 651000,
+  "end_ms": 651666,
+  "zh": "罐子扔满了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "罐子扔满了就宰了这个总旗季旗。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 652000,
+  "end_ms": 653333,
+  "zh": "就宰了这个总旗祭旗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "罐子扔满了就宰了这个总旗季旗。"
+  ],
+  "zh_punctuated": "就宰了这个总旗祭旗。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 655000,
+  "end_ms": 656000,
+  "zh": "这叫投名状",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这叫投名状"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 656333,
+  "end_ms": 657000,
+  "zh": "扔了石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "扔石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 657667,
+  "end_ms": 659333,
+  "zh": "往后官府追剿咱们一起扛",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "往后官府追缴咱们一起扛"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 660000,
+  "end_ms": 660666,
+  "zh": "有饭吃了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有饭吃了。"
+  ],
+  "zh_punctuated": "有饭吃了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 661333,
+  "end_ms": 662333,
+  "zh": "咱们一起吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱们一起吃。"
+  ],
+  "zh_punctuated": "咱们一起吃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 665667,
+  "end_ms": 667000,
+  "zh": "都缩着脖子等死吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "缩着脖子等死吗？"
+  ],
+  "zh_punctuated": "都缩着脖子等死吗？",
+  "gender": "male",
+  "gender_confidence": 0.979
+ },
+ {
+  "start_ms": 667333,
+  "end_ms": 668333,
+  "zh": "老子先来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老子先来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 668667,
+  "end_ms": 669666,
+  "zh": "算老子一个",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "算老子"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.957
+ },
+ {
+  "start_ms": 672590,
+  "end_ms": 673150,
+  "zh": "一个。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 678667,
+  "end_ms": 680000,
+  "zh": "朝廷视生民如草芥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "朝廷视生民如草芥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 680667,
+  "end_ms": 682000,
+  "zh": "大汉三年无一粒赈粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大汉三年无一粒振粮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 682398,
+  "end_ms": 683198,
+  "zh": "若再守虚名",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 683667,
+  "end_ms": 685000,
+  "zh": "不过是多添一具饿殍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不过是多添一句恶脚。"
+  ],
+  "zh_punctuated": "不过是多添一具饿殍。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 688667,
+  "end_ms": 689000,
+  "zh": "圣人云",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "圣人云"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 689333,
+  "end_ms": 690333,
+  "zh": "苛政猛如虎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "苛政猛于虎。"
+  ],
+  "zh_punctuated": "苛政猛如虎。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 690667,
+  "end_ms": 691000,
+  "zh": "今日",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今日陈某便做一回乱臣贼子。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 691333,
+  "end_ms": 693333,
+  "zh": "陈某便做一回乱臣贼子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今日陈某便做一回乱臣贼子。"
+  ],
+  "zh_punctuated": "陈某便做一回乱臣贼子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 695667,
+  "end_ms": 698000,
+  "zh": "狗官军杀了我全家",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "狗官军杀了全家"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 698333,
+  "end_ms": 700000,
+  "zh": "老汉跟你们拼了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老汉跟你们拼了！"
+  ],
+  "zh_punctuated": "老汉跟你们拼了！",
+  "gender": "male",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 703667,
+  "end_ms": 704333,
+  "zh": "爷爷饶命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "爷饶命"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.93
+ },
+ {
+  "start_ms": 704667,
+  "end_ms": 705000,
+  "zh": "大爷饶命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大爷饶命"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.908
+ },
+ {
+  "start_ms": 705333,
+  "end_ms": 705666,
+  "zh": "别杀我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别杀我"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 706000,
+  "end_ms": 707000,
+  "zh": "我家里还有老母小儿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "家还有老母小儿"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 707333,
+  "end_ms": 708333,
+  "zh": "求求你们别杀我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "求求你们别杀我！"
+  ],
+  "zh_punctuated": "求求你们别杀我！",
+  "gender": "female",
+  "gender_confidence": 0.985
+ },
+ {
+  "start_ms": 709000,
+  "end_ms": 709333,
+  "zh": "石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 710000,
+  "end_ms": 711000,
+  "zh": "这是大家选的路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是大家选路"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 712000,
+  "end_ms": 712666,
+  "zh": "你来执行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你来执行。"
+  ],
+  "zh_punctuated": "你来执行。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 715333,
+  "end_ms": 716333,
+  "zh": "不",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊！",
+  "zh_punctuated": "不！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 723667,
+  "end_ms": 724333,
+  "zh": "从今夜起",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从今夜起"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 724667,
+  "end_ms": 726000,
+  "zh": "营地正式成立安保队",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "营地正式成立安保队。"
+  ],
+  "zh_punctuated": "营地正式成立安保队。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 726478,
+  "end_ms": 727278,
+  "zh": "啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 727667,
+  "end_ms": 728000,
+  "zh": "没了退路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没了退路"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 728667,
+  "end_ms": 730000,
+  "zh": "就得靠手里的家伙保命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就得靠手里的家伙保命。"
+  ],
+  "zh_punctuated": "就得靠手里的家伙保命。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 730667,
+  "end_ms": 731666,
+  "zh": "愿意拿刀保卫营地的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "愿意拿刀保卫营地的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 732000,
+  "end_ms": 732666,
+  "zh": "上前报名",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上前报名。"
+  ],
+  "zh_punctuated": "上前报名。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 733333,
+  "end_ms": 734000,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 734000,
+  "end_ms": 735000,
+  "zh": "算我一个",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "算我一个。"
+  ],
+  "zh_punctuated": "算我一个。",
+  "gender": "female",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 735333,
+  "end_ms": 737000,
+  "zh": "与其被官军当鸡仔",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "与其被官军当鸡宰"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 737333,
+  "end_ms": 739000,
+  "zh": "不如拿刀跟他们拼了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不如拿刀跟他们拼了。"
+  ],
+  "zh_punctuated": "不如拿刀跟他们拼了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 739333,
+  "end_ms": 740000,
+  "zh": "我也报名",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我也报名"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 740333,
+  "end_ms": 741666,
+  "zh": "保住营地才有饭吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "保住营地才有饭吃。"
+  ],
+  "zh_punctuated": "保住营地才有饭吃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 743333,
+  "end_ms": 745000,
+  "zh": "光靠我变粮难以为继",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "光靠我汴梁难以为继"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 745333,
+  "end_ms": 747000,
+  "zh": "去绥德买粮又无武力护送",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去绥德买粮又无武力护送"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 748000,
+  "end_ms": 749000,
+  "zh": "必须自给自足",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必须自给自足。"
+  ],
+  "zh_punctuated": "必须自给自足。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 750667,
+  "end_ms": 751666,
+  "zh": "去把陈世珍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去把陈时珍",
+   "石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 751667,
+  "end_ms": 752000,
+  "zh": "石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 752333,
+  "end_ms": 753666,
+  "zh": "还有二狗栓子叫来议事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还有二狗栓子叫来议事。"
+  ],
+  "zh_punctuated": "还有二狗栓子叫来议事。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 757333,
+  "end_ms": 758333,
+  "zh": "先生深夜召集",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生深夜召集"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 758667,
+  "end_ms": 759666,
+  "zh": "可是外头出了变故",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可是外头出了变故。"
+  ],
+  "zh_punctuated": "可是外头出了变故。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 760000,
+  "end_ms": 761000,
+  "zh": "我不是神仙",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我不是神仙"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 761333,
+  "end_ms": 762000,
+  "zh": "每日变出口粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每日变出口粮全凭死撑"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 762000,
+  "end_ms": 762666,
+  "zh": "全凭死撑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每日变出口粮全凭死撑"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 763667,
+  "end_ms": 764000,
+  "zh": "如今",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如今"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 764333,
+  "end_ms": 765000,
+  "zh": "我快撑不住了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我快撑不住了。"
+  ],
+  "zh_punctuated": "我快撑不住了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 765667,
+  "end_ms": 766333,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 767000,
+  "end_ms": 768000,
+  "zh": "您要是倒下了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "您您要是倒下了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 768333,
+  "end_ms": 769333,
+  "zh": "大伙可怎么活呀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大伙可怎么活呀？"
+  ],
+  "zh_punctuated": "大伙可怎么活呀？",
+  "gender": "female",
+  "gender_confidence": 0.899
+ },
+ {
+  "start_ms": 770333,
+  "end_ms": 772333,
+  "zh": "授人以鱼不如授人以渔",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "授人以鱼",
+   "不如授人以渔。"
+  ],
+  "zh_punctuated": "授人以鱼，不如授人以渔。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 772667,
+  "end_ms": 774666,
+  "zh": "先生养活全营已是天恩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生养活全营已是天恩"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 775333,
+  "end_ms": 777333,
+  "zh": "我们绝不能再坐等施舍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们绝不能再坐等施舍。"
+  ],
+  "zh_punctuated": "我们绝不能再坐等施舍。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 777667,
+  "end_ms": 779000,
+  "zh": "我们有手有脚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们有手有脚"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 779000,
+  "end_ms": 780333,
+  "zh": "绝不能再拖垮先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝不能再拖垮先生。"
+  ],
+  "zh_punctuated": "绝不能再拖垮先生。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 780667,
+  "end_ms": 782000,
+  "zh": "必须自力更生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必须自力更生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 782000,
+  "end_ms": 783333,
+  "zh": "自己种出粮食",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自己种出粮食。"
+  ],
+  "zh_punctuated": "自己种出粮食。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 783333,
+  "end_ms": 784000,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 784333,
+  "end_ms": 785000,
+  "zh": "俺懂了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "俺懂了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 785000,
+  "end_ms": 786666,
+  "zh": "绝不让先生一人扛着",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝不让先生一人扛着"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 786667,
+  "end_ms": 788333,
+  "zh": "咱们自己动手挣饭吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱们自己动手挣饭吃"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 788333,
+  "end_ms": 790000,
+  "zh": "自己动手种粮活命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自己动手种粮活命。"
+  ],
+  "zh_punctuated": "自己动手种粮活命。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 790000,
+  "end_ms": 791333,
+  "zh": "我们全听先生吩咐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我全听先吩咐。"
+  ],
+  "zh_punctuated": "我们全听先生吩咐。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 791333,
+  "end_ms": 792666,
+  "zh": "很好要种地自救",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "很好，要种地自救"
+  ],
+  "zh_punctuated": "很好，要种地自救",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 792667,
+  "end_ms": 794000,
+  "zh": "头等大事就是水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "头大事就是水。"
+  ],
+  "zh_punctuated": "头等大事就是水。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 794000,
+  "end_ms": 795000,
+  "zh": "大旱之下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大旱之下"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 795000,
+  "end_ms": 796333,
+  "zh": "我们要向地底下要活水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们要向地底下要活水。"
+  ],
+  "zh_punctuated": "我们要向地底下要活水。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 799000,
+  "end_ms": 800333,
+  "zh": "全营老少听清楚了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营老少听清楚了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 800667,
+  "end_ms": 802000,
+  "zh": "从今日起",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从今日起"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 802000,
+  "end_ms": 803666,
+  "zh": "营地每日口粮供应减半",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "营地每日口粮供应减半。"
+  ],
+  "zh_punctuated": "营地每日口粮供应减半。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 805333,
+  "end_ms": 806666,
+  "zh": "减半李先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "减半！",
+   "李先生"
+  ],
+  "zh_punctuated": "减半！李先生",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 806667,
+  "end_ms": 808333,
+  "zh": "这稀粥本就照得见人影",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这西周本就照得见人影"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 808333,
+  "end_ms": 810333,
+  "zh": "再减半大伙都得饿死啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再减半",
+   "大伙儿都得饿死啊！"
+  ],
+  "zh_punctuated": "再减半，大伙都得饿死啊！",
+  "gender": "male",
+  "gender_confidence": 0.981
+ },
+ {
+  "start_ms": 811000,
+  "end_ms": 812333,
+  "zh": "怎么突然不给饱饭了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么突然不给饱饭了？"
+  ],
+  "zh_punctuated": "怎么突然不给饱饭了？",
+  "gender": "female",
+  "gender_confidence": 0.961
+ },
+ {
+  "start_ms": 812667,
+  "end_ms": 814000,
+  "zh": "地里连草根都没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "地里连草根都没有"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 814333,
+  "end_ms": 815333,
+  "zh": "吃什么呀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "吃什么呀？"
+  ],
+  "zh_punctuated": "吃什么呀？",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 815667,
+  "end_ms": 818000,
+  "zh": "减口粮是为了省下气力干大事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "减口粮是了省下气力干大事。"
+  ],
+  "zh_punctuated": "减口粮是为了省下气力干大事。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 818333,
+  "end_ms": 820000,
+  "zh": "我们要在这片荒地上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们要在这片荒地上"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 820000,
+  "end_ms": 821333,
+  "zh": "挖出活命水井",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "挖出活命水井"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 821667,
+  "end_ms": 822666,
+  "zh": "啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "啊！",
+  "zh_punctuated": "啊！",
+  "gender": "female",
+  "gender_confidence": 0.958,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 822667,
+  "end_ms": 823333,
+  "zh": "挖井",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "挖井？"
+  ],
+  "zh_punctuated": "挖井？",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 823667,
+  "end_ms": 824666,
+  "zh": "天旱成这样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天旱成这样"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 824667,
+  "end_ms": 826666,
+  "zh": "这片干地底下哪能挖的出水来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这片干地底下哪能挖得出水来？"
+  ],
+  "zh_punctuated": "这片干地底下哪能挖的出水来？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 827333,
+  "end_ms": 828000,
+  "zh": "是啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哎，是啊"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 828333,
+  "end_ms": 829333,
+  "zh": "老天爷不下雨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老天爷不下雨"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 829333,
+  "end_ms": 831333,
+  "zh": "向泥地要水不是白费力气吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "向泥地要水不是白费力气吗？"
+  ],
+  "zh_punctuated": "向泥地要水不是白费力气吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 831667,
+  "end_ms": 833000,
+  "zh": "就是就是就是就是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "六六六！",
+  "gender": "male",
+  "gender_confidence": 0.879
+ },
+ {
+  "start_ms": 839000,
+  "end_ms": 839666,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 840000,
+  "end_ms": 841333,
+  "zh": "民众的疑虑非一日可解",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "民众的疑虑非一日可解。"
+  ],
+  "zh_punctuated": "民众的疑虑非一日可解。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 842000,
+  "end_ms": 843000,
+  "zh": "前日老农才说过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前日老农才说过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 843333,
+  "end_ms": 845000,
+  "zh": "官府挖了三丈都不见湿土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "官府挖三丈都不见湿土"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 845667,
+  "end_ms": 846666,
+  "zh": "如今骤然减粮强推",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如今骤然减粮强推"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 847000,
+  "end_ms": 848000,
+  "zh": "万一地下无水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "万一地下无水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 848333,
+  "end_ms": 849333,
+  "zh": "人心怕是要散啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人心怕是要散啊！"
+  ],
+  "zh_punctuated": "人心怕是要散啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 850000,
+  "end_ms": 850666,
+  "zh": "他们不信我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他们不信我"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 851333,
+  "end_ms": 852666,
+  "zh": "但会信自己的眼睛",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但会信自己的眼睛。"
+  ],
+  "zh_punctuated": "但会信自己的眼睛。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 858000,
+  "end_ms": 859333,
+  "zh": "这里的杂草根系扎得深",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这里的杂草根系扎得深"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 859667,
+  "end_ms": 860333,
+  "zh": "土色泛暗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "土色泛暗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 861000,
+  "end_ms": 861666,
+  "zh": "就在这里钻",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "井就在这钻。"
+  ],
+  "zh_punctuated": "就在这里钻。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 862667,
+  "end_ms": 863333,
+  "zh": "去铁匠铺",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头，去铁匠铺"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 863667,
+  "end_ms": 864666,
+  "zh": "把营地里所有的废铁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把营地里所的废铁"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 864667,
+  "end_ms": 865666,
+  "zh": "断刀烂锅全收过来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "断刀、烂锅全收过来。"
+  ],
+  "zh_punctuated": "断刀、烂锅全收过来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 866333,
+  "end_ms": 866666,
+  "zh": "俺这就去搬",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是，俺这就去搬。"
+  ],
+  "zh_punctuated": "俺这就去搬。",
+  "gender": "male",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 867667,
+  "end_ms": 868000,
+  "zh": "陈先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 868333,
+  "end_ms": 869333,
+  "zh": "你立刻拟一份告示",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你立刻拟份告示"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 869667,
+  "end_ms": 870666,
+  "zh": "全营青壮并入工程队",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营青壮编入工程队"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 871000,
+  "end_ms": 872333,
+  "zh": "请先生示下章程",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "请先生示下章程"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 872667,
+  "end_ms": 873000,
+  "zh": "按钻井",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "按钻井"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 873333,
+  "end_ms": 873666,
+  "zh": "提土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "提土、物台三班轮换"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 873667,
+  "end_ms": 874666,
+  "zh": "后勤三班轮换",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "提土、物台三班轮换"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 875000,
+  "end_ms": 876000,
+  "zh": "安保队继续负责戒备",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "安保队继续负责戒备。"
+  ],
+  "zh_punctuated": "安保队继续负责戒备。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 876333,
+  "end_ms": 876666,
+  "zh": "在下明白",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下明白"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 877000,
+  "end_ms": 878000,
+  "zh": "这就去拟告示",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这就去拟告示"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 878000,
+  "end_ms": 878333,
+  "zh": "排定名册",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "排定名册。"
+  ],
+  "zh_punctuated": "排定名册。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 880333,
+  "end_ms": 880666,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 881333,
+  "end_ms": 883000,
+  "zh": "您要的废铁烂铜全搁在这了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "您要的废铁烂铜全搁在这儿了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 883333,
+  "end_ms": 884666,
+  "zh": "手头的铁太脆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "手头的铁太脆"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 884667,
+  "end_ms": 886000,
+  "zh": "修农具还凑合",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "修蒙具还凑就"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 886333,
+  "end_ms": 888000,
+  "zh": "真要拿去深井里凿硬石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真要拿去深井里凿硬石头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 888000,
+  "end_ms": 889333,
+  "zh": "三两下就得崩断",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三两下就得崩断。"
+  ],
+  "zh_punctuated": "三两下就得崩断。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 890667,
+  "end_ms": 892333,
+  "zh": "废铁和木炭提供铁与碳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "废铁和木炭提供铁与碳"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 893000,
+  "end_ms": 894000,
+  "zh": "破铜罐里取微量钨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "破铜罐里取微量钨"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 894667,
+  "end_ms": 895666,
+  "zh": "重制成钨碳合金",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "重制成钨碳合金"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 896000,
+  "end_ms": 896666,
+  "zh": "有了硬刃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有了硬刃"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 897667,
+  "end_ms": 899333,
+  "zh": "装上钻杆去啃深井硬岩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "装上钻杆去啃深井硬岩"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 899667,
+  "end_ms": 900333,
+  "zh": "就不怕崩断了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就不怕崩断"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 901000,
+  "end_ms": 902000,
+  "zh": "钨碳合金钻头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "钨碳合金钻头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 902667,
+  "end_ms": 903333,
+  "zh": "硬韧耐磨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "硬刃耐磨"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 903667,
+  "end_ms": 904666,
+  "zh": "专破深层硬岩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "专破深层硬岩。"
+  ],
+  "zh_punctuated": "专破深层硬岩。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 906333,
+  "end_ms": 907000,
+  "zh": "这刃口",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这刃口比俺打了一辈子的鞭铁还硬。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 907333,
+  "end_ms": 909333,
+  "zh": "比俺打了一辈子的镔铁还硬",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这刃口比俺打了一辈子的鞭铁还硬。"
+  ],
+  "zh_punctuated": "比俺打了一辈子的镔铁还硬。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 910000,
+  "end_ms": 911333,
+  "zh": "木炭与黑油出碳氢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "木炭与黑油出炭青"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 911333,
+  "end_ms": 912000,
+  "zh": "粗盐出氯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "粗盐出绿"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 912667,
+  "end_ms": 914666,
+  "zh": "重组成轻便耐烂的聚氯乙烯管",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "重组成轻便耐烂的聚玉灵气长管。"
+  ],
+  "zh_punctuated": "重组成轻便耐烂的聚氯乙烯管。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 915333,
+  "end_ms": 916333,
+  "zh": "十几尺深井",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "十几尺深井"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 916333,
+  "end_ms": 917666,
+  "zh": "靠它撑住井壁防塌",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "靠它撑住井壁防塌"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 918000,
+  "end_ms": 918666,
+  "zh": "引水上来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "引水上来也不怕锈烂。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 918667,
+  "end_ms": 919666,
+  "zh": "也不怕锈烂",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "引水上来也不怕锈烂。"
+  ],
+  "zh_punctuated": "也不怕锈烂。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 919667,
+  "end_ms": 920333,
+  "zh": "王师傅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "王师傅"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 920667,
+  "end_ms": 922000,
+  "zh": "拿铁锤用力敲敲看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "拿铁锤用力敲敲看。"
+  ],
+  "zh_punctuated": "拿铁锤用力敲敲看。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 927000,
+  "end_ms": 928000,
+  "zh": "非木非铁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "非木非铁"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 928333,
+  "end_ms": 930000,
+  "zh": "轻如枯枝却坚如顽石",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "轻如枯枝却坚如顽石"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 930667,
+  "end_ms": 931666,
+  "zh": "这不是凡间家什",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这不是凡间家物"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 931667,
+  "end_ms": 933000,
+  "zh": "分明是仙家法器",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "分明是仙家法器。"
+  ],
+  "zh_punctuated": "分明是仙家法器。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 933000,
+  "end_ms": 933666,
+  "zh": "这是轻管",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是青管"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 934000,
+  "end_ms": 934333,
+  "zh": "便于下井",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便于下井"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 935000,
+  "end_ms": 935666,
+  "zh": "管壁耐腐蚀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "管壁耐腐蚀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 936000,
+  "end_ms": 936666,
+  "zh": "专用来护井壁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "专用来护井壁"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 937000,
+  "end_ms": 937333,
+  "zh": "引井水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "引井水。"
+  ],
+  "zh_punctuated": "引井水。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 937667,
+  "end_ms": 938333,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 939000,
+  "end_ms": 940000,
+  "zh": "这究竟是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这究竟是？"
+  ],
+  "zh_punctuated": "这究竟是？",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 940000,
+  "end_ms": 940666,
+  "zh": "这是科学",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是科学。"
+  ],
+  "zh_punctuated": "这是科学。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 944000,
+  "end_ms": 945333,
+  "zh": "精密部件都在这了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "精密部件都在这儿了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 946000,
+  "end_ms": 947333,
+  "zh": "你带徒弟用最好的木料",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你带徒弟用最好的木料赶制井架与钻杆"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 947333,
+  "end_ms": 948333,
+  "zh": "改制井架与钻杆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你带徒弟用最好的木料赶制井架与钻杆"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 948667,
+  "end_ms": 949333,
+  "zh": "负责整机装配",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "负责整机装配。"
+  ],
+  "zh_punctuated": "负责整机装配。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 954000,
+  "end_ms": 954666,
+  "zh": "这木头架子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这木头架子看着倒真省力气。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 955000,
+  "end_ms": 956000,
+  "zh": "看着倒真省力气",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这木头架子看着倒真省力气。"
+  ],
+  "zh_punctuated": "看着倒真省力气。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 956667,
+  "end_ms": 957666,
+  "zh": "第一班青壮上前",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一班青壮上前推动转杆开关。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 958000,
+  "end_ms": 958666,
+  "zh": "推动转杆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一班青壮上前推动转杆开关。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 959000,
+  "end_ms": 959333,
+  "zh": "开钻",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一班青壮上前推动转杆开关。"
+  ],
+  "zh_punctuated": "开钻。",
+  "gender": "male",
+  "gender_confidence": 0.962
+ },
+ {
+  "start_ms": 964000,
+  "end_ms": 965000,
+  "zh": "第三日入夜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第三日入夜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 965333,
+  "end_ms": 966333,
+  "zh": "进尺整整十尺",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "进尺整整十尺"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 967000,
+  "end_ms": 968333,
+  "zh": "穿透两层大青石了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "穿透两层大青石了。"
+  ],
+  "zh_punctuated": "穿透两层大青石了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 971333,
+  "end_ms": 972333,
+  "zh": "都挖过15尺了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都挖过十五尺了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 972333,
+  "end_ms": 973000,
+  "zh": "还是干石块",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还是干石块"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 973333,
+  "end_ms": 974000,
+  "zh": "再挖得塌方了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再挖得塌方了。"
+  ],
+  "zh_punctuated": "再挖得塌方了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 974333,
+  "end_ms": 975333,
+  "zh": "肚子本来就半饱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "肚子本来就半饱"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 975667,
+  "end_ms": 976666,
+  "zh": "天天拿命刨土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天天拿命刨土"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 976667,
+  "end_ms": 977666,
+  "zh": "到底有没有水啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "到底有没有水啊？"
+  ],
+  "zh_punctuated": "到底有没有水啊？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 978000,
+  "end_ms": 978333,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 978667,
+  "end_ms": 979666,
+  "zh": "兄弟们骨头都快散架了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "兄弟们骨头都快散架了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 980000,
+  "end_ms": 981000,
+  "zh": "还要往下挖多久",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还要往下挖多久？"
+  ],
+  "zh_punctuated": "还要往下挖多久？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 981333,
+  "end_ms": 982333,
+  "zh": "土渣发凉带潮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "土渣发凉带潮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 982667,
+  "end_ms": 983666,
+  "zh": "再往下挖必能见水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再往下挖必能见水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 984000,
+  "end_ms": 984333,
+  "zh": "快了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "快了！"
+  ],
+  "zh_punctuated": "快了！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 984333,
+  "end_ms": 985000,
+  "zh": "传我的话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "传我话"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 985333,
+  "end_ms": 986000,
+  "zh": "让大伙再坚持一天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "让大伙再坚持一天。"
+  ],
+  "zh_punctuated": "让大伙再坚持一天。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 986667,
+  "end_ms": 987666,
+  "zh": "先生说快了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好，先生说快了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 987667,
+  "end_ms": 988666,
+  "zh": "俺就带人顶到底",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "俺就带人顶到底。"
+  ],
+  "zh_punctuated": "俺就带人顶到底。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 992667,
+  "end_ms": 993000,
+  "zh": "水汽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水汽"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.898
+ },
+ {
+  "start_ms": 993333,
+  "end_ms": 994666,
+  "zh": "井底下冒凉水汽了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "底下冒凉水汽"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.954,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 997333,
+  "end_ms": 997666,
+  "zh": "是水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "是鬼。",
+  "zh_punctuated": "是水。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 998000,
+  "end_ms": 1000000,
+  "zh": "地底下真有水啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "地底下真有水呀！"
+  ],
+  "zh_punctuated": "地底下真有水啊！",
+  "gender": "male",
+  "gender_confidence": 0.938
+ },
+ {
+  "start_ms": 1000333,
+  "end_ms": 1001000,
+  "zh": "下井管",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "下井管"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1001333,
+  "end_ms": 1001666,
+  "zh": "装泵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "female",
+  "gender_confidence": 0.964
+ },
+ {
+  "start_ms": 1017000,
+  "end_ms": 1017666,
+  "zh": "水掘出来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水掘出来了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1018333,
+  "end_ms": 1018666,
+  "zh": "下一步",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "下一步让这片荒地长出救命粮。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1019000,
+  "end_ms": 1020666,
+  "zh": "让这片荒地长出救命粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "下一步让这片荒地长出救命粮。"
+  ],
+  "zh_punctuated": "让这片荒地长出救命粮。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1021667,
+  "end_ms": 1023000,
+  "zh": "使不得啊先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "使不得啊",
+   "先生"
+  ],
+  "zh_punctuated": "使不得啊，先生",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1023333,
+  "end_ms": 1024333,
+  "zh": "这白霜是地毒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这白霜是地毒"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1024667,
+  "end_ms": 1025333,
+  "zh": "天生烧苗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天生烧苗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1025667,
+  "end_ms": 1026333,
+  "zh": "种啥死啥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "种啥死啥。"
+  ],
+  "zh_punctuated": "种啥死啥。",
+  "gender": "female",
+  "gender_confidence": 0.973
+ },
+ {
+  "start_ms": 1027000,
+  "end_ms": 1027666,
+  "zh": "回先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "回先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1028000,
+  "end_ms": 1028666,
+  "zh": "小人田耕",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小人田耕种一辈子地。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1029000,
+  "end_ms": 1029666,
+  "zh": "种了一辈子地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小人田耕种一辈子地。"
+  ],
+  "zh_punctuated": "种了一辈子地。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1032333,
+  "end_ms": 1033333,
+  "zh": "这位老哥说的没错",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这位老哥说的没错"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1034000,
+  "end_ms": 1034666,
+  "zh": "盐渗在骨子里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "盐渗在骨子里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1035333,
+  "end_ms": 1037000,
+  "zh": "水浇上去只能溶盐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水浇上去只能溶盐"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1037000,
+  "end_ms": 1037666,
+  "zh": "日头一晒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "日头一晒"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1038000,
+  "end_ms": 1039333,
+  "zh": "反上来的盐霜更毒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "反上来盐霜更毒。"
+  ],
+  "zh_punctuated": "反上来的盐霜更毒。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1039667,
+  "end_ms": 1040333,
+  "zh": "说的在理",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说的在理"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1040667,
+  "end_ms": 1042000,
+  "zh": "若把泥里的盐分统统剥出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若把泥里盐分统统剥出来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1042333,
+  "end_ms": 1042666,
+  "zh": "这能不能活",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这能不能活？"
+  ],
+  "zh_punctuated": "这能不能活？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1043000,
+  "end_ms": 1043666,
+  "zh": "理是这个理",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "理是这个理"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1044000,
+  "end_ms": 1045000,
+  "zh": "可盐混在泥里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可盐混在泥里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1045333,
+  "end_ms": 1047000,
+  "zh": "哪能像淘沙子一样挑出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哪能像淘沙子一样挑出来？"
+  ],
+  "zh_punctuated": "哪能像淘沙子一样挑出来？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1049000,
+  "end_ms": 1050333,
+  "zh": "重组泥土耗神太大",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "重组泥土耗神太大"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1050667,
+  "end_ms": 1051333,
+  "zh": "只做分离",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只做分离。"
+  ],
+  "zh_punctuated": "只做分离。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1053667,
+  "end_ms": 1054666,
+  "zh": "抽离氯化钠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "抽离氯化钠"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1055000,
+  "end_ms": 1056333,
+  "zh": "保留硅酸盐与腐殖土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "保留硅酸盐腐殖土。"
+  ],
+  "zh_punctuated": "保留硅酸盐与腐殖土。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1061000,
+  "end_ms": 1061333,
+  "zh": "老田",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老田，你来看"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1061667,
+  "end_ms": 1062000,
+  "zh": "你来看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老田，你来看"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1062667,
+  "end_ms": 1063666,
+  "zh": "这土现在能不能种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这土现在能不能种？"
+  ],
+  "zh_punctuated": "这土现在能不能种？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1064000,
+  "end_ms": 1065000,
+  "zh": "真把盐提出来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真把盐提出来了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1065000,
+  "end_ms": 1066000,
+  "zh": "又咸又纯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "又咸又纯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1066000,
+  "end_ms": 1067666,
+  "zh": "这是能活苗的肥黑土啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是能活苗的肥黑土啊！"
+  ],
+  "zh_punctuated": "这是能活苗的肥黑土啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1068333,
+  "end_ms": 1068666,
+  "zh": "可先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.956
+ },
+ {
+  "start_ms": 1068667,
+  "end_ms": 1070000,
+  "zh": "咱营地只有裹腹的白粉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在营地只有裹腹的白粉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.985
+ },
+ {
+  "start_ms": 1070000,
+  "end_ms": 1072666,
+  "zh": "连一粒能下地的谷种都没有啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连粒能下地的谷种都没有啊！"
+  ],
+  "zh_punctuated": "连一粒能下地的谷种都没有啊！",
+  "gender": "male",
+  "gender_confidence": 0.896
+ },
+ {
+  "start_ms": 1074000,
+  "end_ms": 1074333,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1074667,
+  "end_ms": 1075333,
+  "zh": "沙子捧来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "沙子捧来了。"
+  ],
+  "zh_punctuated": "沙子捧来了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1075667,
+  "end_ms": 1076666,
+  "zh": "这玩意既不能吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这玩儿既不能吃"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1077000,
+  "end_ms": 1077333,
+  "zh": "又不能种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "又不能种"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1077667,
+  "end_ms": 1078333,
+  "zh": "能顶啥用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能顶啥用？"
+  ],
+  "zh_punctuated": "能顶啥用？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1079667,
+  "end_ms": 1081666,
+  "zh": "变出的粮食不能当下种的活种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "变出的粮食不能当下种的活种"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1082000,
+  "end_ms": 1083000,
+  "zh": "营地没银子买种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "营地没银子买种"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1083333,
+  "end_ms": 1084333,
+  "zh": "但黄沙取之不尽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但黄沙取之不尽。"
+  ],
+  "zh_punctuated": "但黄沙取之不尽。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1084667,
+  "end_ms": 1085666,
+  "zh": "黄沙里的主要成分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "黄沙的主要成分是二氧化硅"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1085667,
+  "end_ms": 1086333,
+  "zh": "是二氧化硅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "黄沙的主要成分是二氧化硅"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1087333,
+  "end_ms": 1088666,
+  "zh": "正是做纯净琉璃的底料",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正是做纯净琉璃的底料。"
+  ],
+  "zh_punctuated": "正是做纯净琉璃的底料。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1089667,
+  "end_ms": 1091333,
+  "zh": "将砂中二氧化碳硅彻底融开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "将沙中二氧化碳硅彻底溶开"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1091667,
+  "end_ms": 1093333,
+  "zh": "排成纯净通透的均匀形体",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "排成纯净通透的均匀形体"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1093667,
+  "end_ms": 1094333,
+  "zh": "凝固定器",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "凝固定器。"
+  ],
+  "zh_punctuated": "凝固定器。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1097667,
+  "end_ms": 1099666,
+  "zh": "毫无瑕疵杂色的绝品琉璃宝盏",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "毫无瑕疵杂色的绝品琉璃宝盏"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1100333,
+  "end_ms": 1101000,
+  "zh": "大内禁宫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大内进宫也无此等神物。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1101000,
+  "end_ms": 1102000,
+  "zh": "也无此等神物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大内进宫也无此等神物。"
+  ],
+  "zh_punctuated": "也无此等神物。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1102667,
+  "end_ms": 1103000,
+  "zh": "可先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1103667,
+  "end_ms": 1104666,
+  "zh": "这等神物流入绥德",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这神水流入绥德"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1105000,
+  "end_ms": 1106333,
+  "zh": "若被官府或恶霸盯上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若被官府或恶霸盯上"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1106667,
+  "end_ms": 1107333,
+  "zh": "便是灭顶之灾",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便是灭顶之灾。"
+  ],
+  "zh_punctuated": "便是灭顶之灾。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1108000,
+  "end_ms": 1108666,
+  "zh": "正因凶险",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正因凶险"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1108667,
+  "end_ms": 1109333,
+  "zh": "才需万分谨慎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "才需万分谨慎。"
+  ],
+  "zh_punctuated": "才需万分谨慎。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1110000,
+  "end_ms": 1110666,
+  "zh": "黄沙不值钱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "黄沙不值钱"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1111000,
+  "end_ms": 1112333,
+  "zh": "做成宝盏能换千亩粮种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "做成宝盏能换千亩良转"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1113000,
+  "end_ms": 1114000,
+  "zh": "这趟险必须冒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这趟险必须冒。"
+  ],
+  "zh_punctuated": "这趟险必须冒。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1115333,
+  "end_ms": 1116666,
+  "zh": "陈先生处事沉稳善言",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生处事沉稳",
+   "善言"
+  ],
+  "zh_punctuated": "陈先生处事沉稳，善言",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1117000,
+  "end_ms": 1117666,
+  "zh": "由你主谈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "由你主谈。"
+  ],
+  "zh_punctuated": "由你主谈。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1118000,
+  "end_ms": 1118333,
+  "zh": "石头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头、三二"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1118667,
+  "end_ms": 1119000,
+  "zh": "三儿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头、三二"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1119333,
+  "end_ms": 1119666,
+  "zh": "刘四",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "刘四换便服随行护卫。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1119667,
+  "end_ms": 1120666,
+  "zh": "换便服随行护卫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "刘四换便服随行护卫。"
+  ],
+  "zh_punctuated": "换便服随行护卫。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1121667,
+  "end_ms": 1122000,
+  "zh": "先生放心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生放心"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1122333,
+  "end_ms": 1123000,
+  "zh": "人在货在",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人在祸在。"
+  ],
+  "zh_punctuated": "人在货在。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1123000,
+  "end_ms": 1123333,
+  "zh": "切记",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "切记，你们身份是行脚商人。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1123667,
+  "end_ms": 1125000,
+  "zh": "你们的身份是行脚商人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "切记，你们身份是行脚商人。"
+  ],
+  "zh_punctuated": "你们的身份是行脚商人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1125000,
+  "end_ms": 1125333,
+  "zh": "第一",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一，用三只杯子换尽可能多耐旱的谷子与高粱粮种。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1125667,
+  "end_ms": 1127666,
+  "zh": "用三只杯子换尽可能多耐旱的谷子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一，用三只杯子换尽可能多耐旱的谷子与高粱粮种。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1127667,
+  "end_ms": 1128000,
+  "zh": "与高粱良种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一，用三只杯子换尽可能多耐旱的谷子与高粱粮种。"
+  ],
+  "zh_punctuated": "与高粱良种。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1128333,
+  "end_ms": 1128666,
+  "zh": "第二",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第二"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1129000,
+  "end_ms": 1130333,
+  "zh": "摸清绥德城里的粮价",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "摸清绥德城里的粮价"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1130333,
+  "end_ms": 1131000,
+  "zh": "铁价与盐价",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "铁价与盐价"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1131333,
+  "end_ms": 1132333,
+  "zh": "查清守军虚实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "查清守军虚实和官府动向。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1132667,
+  "end_ms": 1133333,
+  "zh": "和官府动向",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "查清守军虚实和官府动向。"
+  ],
+  "zh_punctuated": "和官府动向。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1134000,
+  "end_ms": 1134666,
+  "zh": "时祯领命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "时珍领命"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1135000,
+  "end_ms": 1136666,
+  "zh": "明晨城门初开便摸进城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明晨城门初开便摸进城"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1137000,
+  "end_ms": 1137333,
+  "zh": "定不辱命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "定不辱命。"
+  ],
+  "zh_punctuated": "定不辱命。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1141333,
+  "end_ms": 1141666,
+  "zh": "稳住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "稳住"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1142000,
+  "end_ms": 1142333,
+  "zh": "别生事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别生事儿。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1145667,
+  "end_ms": 1146333,
+  "zh": "军爷晨安",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "军爷陈安"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1146667,
+  "end_ms": 1148666,
+  "zh": "小的们从延安府贩些粗货进城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小的们从延安府贩些粗货进城"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1149000,
+  "end_ms": 1150333,
+  "zh": "急着赶东家的开秤时辰",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "急着赶东家的开售时辰。"
+  ],
+  "zh_punctuated": "急着赶东家的开秤时辰。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1152000,
+  "end_ms": 1153000,
+  "zh": "算你们识相",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "算你们识相"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1153333,
+  "end_ms": 1154666,
+  "zh": "打那偏门赶紧滚进去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "打那偏门赶紧滚进去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1154667,
+  "end_ms": 1155333,
+  "zh": "别在正街扎堆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别在正街扎堆。"
+  ],
+  "zh_punctuated": "别在正街扎堆。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1155667,
+  "end_ms": 1156333,
+  "zh": "谢军爷照应",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谢军爷照应。"
+  ],
+  "zh_punctuated": "谢军爷照应。",
+  "gender": "male",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 1166000,
+  "end_ms": 1166666,
+  "zh": "石头刘四",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头刘四"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1167000,
+  "end_ms": 1167666,
+  "zh": "你们速去牲口市",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们速去牲口市雇一辆结实带棚骡车"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1168000,
+  "end_ms": 1169000,
+  "zh": "雇一辆结实带棚的骡车",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们速去牲口市雇一辆结实带棚骡车"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1169667,
+  "end_ms": 1170666,
+  "zh": "在西街口槐树下等",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在西街口槐树下等。"
+  ],
+  "zh_punctuated": "在西街口槐树下等。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1170667,
+  "end_ms": 1171333,
+  "zh": "三儿跟我走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三跟我走"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1172000,
+  "end_ms": 1172333,
+  "zh": "明白",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明白？"
+  ],
+  "zh_punctuated": "明白？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1172667,
+  "end_ms": 1173666,
+  "zh": "半个时辰后准到",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "半个时辰后准到。"
+  ],
+  "zh_punctuated": "半个时辰后准到。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1181333,
+  "end_ms": 1181666,
+  "zh": "老掌柜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老掌柜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1182000,
+  "end_ms": 1183000,
+  "zh": "看一件救急的物件",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看一件救急的物件。"
+  ],
+  "zh_punctuated": "看一件救急的物件。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1188667,
+  "end_ms": 1191000,
+  "zh": "这毫无杂质的通透琉璃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这",
+   "毫无杂质的通透琉璃"
+  ],
+  "zh_punctuated": "这，毫无杂质的通透琉璃",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1191667,
+  "end_ms": 1193000,
+  "zh": "你们从何处得来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们从何处得来？"
+  ],
+  "zh_punctuated": "你们从何处得来？",
+  "gender": "male",
+  "gender_confidence": 0.94
+ },
+ {
+  "start_ms": 1193333,
+  "end_ms": 1194000,
+  "zh": "家道中落",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "家道中落"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1194333,
+  "end_ms": 1195000,
+  "zh": "老辈传下的旧物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老辈传下的旧物"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1195667,
+  "end_ms": 1196666,
+  "zh": "全家逃难快要饿死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全家逃难快要饿死"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1197333,
+  "end_ms": 1198333,
+  "zh": "只求换口救命钱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只求换口救命钱。"
+  ],
+  "zh_punctuated": "只求换口救命钱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1198667,
+  "end_ms": 1200000,
+  "zh": "死当还是活当",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "死当还是活当？"
+  ],
+  "zh_punctuated": "死当还是活当？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1200333,
+  "end_ms": 1200666,
+  "zh": "死当",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "死当"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1201000,
+  "end_ms": 1202333,
+  "zh": "一口价300两现银",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一口价三百两现银"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1202667,
+  "end_ms": 1203666,
+  "zh": "现银不齐立刻走人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现银不齐立刻走人。"
+  ],
+  "zh_punctuated": "现银不齐立刻走人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1205000,
+  "end_ms": 1205333,
+  "zh": "成交",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "成交，取关住大银锭来。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1205667,
+  "end_ms": 1207000,
+  "zh": "取官铸大银锭来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "成交，取关住大银锭来。"
+  ],
+  "zh_punctuated": "取官铸大银锭来。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1217000,
+  "end_ms": 1219333,
+  "zh": "跑了8家小铺子才把这800斤种粮凑齐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跑八家小铺子",
+   "才把这八百斤种粮凑齐。"
+  ],
+  "zh_punctuated": "跑了8家小铺子，才把这800斤种粮凑齐。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1219667,
+  "end_ms": 1220333,
+  "zh": "陈先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陈先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1220667,
+  "end_ms": 1222000,
+  "zh": "城里那些官老爷真要反了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "城那些官老爷真要反了！"
+  ],
+  "zh_punctuated": "城里那些官老爷真要反了！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1223000,
+  "end_ms": 1224000,
+  "zh": "一石陈米要二两银",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一石陈米要二两银"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1224667,
+  "end_ms": 1225333,
+  "zh": "官府加派辽饷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "官府加派粮饷"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1225667,
+  "end_ms": 1227000,
+  "zh": "卫所兵半年没饷银",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "卫所兵半年没饷银"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1227000,
+  "end_ms": 1228000,
+  "zh": "竟在街面敲诈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "竟在街面敲诈"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1228333,
+  "end_ms": 1229333,
+  "zh": "城防烂透了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "城防烂透"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1232000,
+  "end_ms": 1232666,
+  "zh": "好歹出城了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哎，好歹出城了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1233000,
+  "end_ms": 1234666,
+  "zh": "先生交代的大事总算办成了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生交代的大事总算办成了。"
+  ],
+  "zh_punctuated": "先生交代的大事总算办成了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1235000,
+  "end_ms": 1235333,
+  "zh": "还没成",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还没成"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1236000,
+  "end_ms": 1238333,
+  "zh": "800斤粮种没送进营地粮仓之前",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "八百斤粮种没送进营役粮仓之前"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1238333,
+  "end_ms": 1239333,
+  "zh": "谁也不许松这口气",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁也不许松这口气。"
+  ],
+  "zh_punctuated": "谁也不许松这口气。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1246000,
+  "end_ms": 1246666,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1247000,
+  "end_ms": 1249000,
+  "zh": "带回现银与银票110两",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "带回现银与银票一百一十两"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1249667,
+  "end_ms": 1251333,
+  "zh": "两支宝盏完好无损",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两支宝杖完好无损"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1253000,
+  "end_ms": 1253666,
+  "zh": "种子如何",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "种子如何？"
+  ],
+  "zh_punctuated": "种子如何？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1255000,
+  "end_ms": 1255666,
+  "zh": "都在这",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都在这儿"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1256000,
+  "end_ms": 1257666,
+  "zh": "三百斤精选耐旱红谷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三百江精选耐旱红谷"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1258000,
+  "end_ms": 1259000,
+  "zh": "500斤黑高粱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "五百江黑高粱。"
+  ],
+  "zh_punctuated": "500斤黑高粱。",
+  "gender": "male",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1266667,
+  "end_ms": 1267333,
+  "zh": "新种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "新种全是今年的干透新种"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 1267667,
+  "end_ms": 1269333,
+  "zh": "全是今年的干透新种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "新种全是今年的干透新种"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1269667,
+  "end_ms": 1270666,
+  "zh": "无虫无烂",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "无虫无烂"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1271000,
+  "end_ms": 1272333,
+  "zh": "天不亡咱们呐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天不亡咱们呐！"
+  ],
+  "zh_punctuated": "天不亡咱们呐！",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1274000,
+  "end_ms": 1274666,
+  "zh": "种子已至",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "种子已置"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1275000,
+  "end_ms": 1275666,
+  "zh": "水土已备",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水土已备"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1276000,
+  "end_ms": 1276666,
+  "zh": "从今日起",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从今日起"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1277000,
+  "end_ms": 1278333,
+  "zh": "咱们不再是讨饭的流民",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱们不再是讨饭的流民"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1278667,
+  "end_ms": 1280333,
+  "zh": "是替自己垦荒的庄稼汉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是替自己垦荒的庄稼汉。"
+  ],
+  "zh_punctuated": "是替自己垦荒的庄稼汉。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1284333,
+  "end_ms": 1284666,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，大伙初时兴头极高"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1285000,
+  "end_ms": 1286333,
+  "zh": "大伙初时兴头极高",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，大伙初时兴头极高"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1286667,
+  "end_ms": 1287666,
+  "zh": "可连干三天苦力",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可连干三天苦力"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1288000,
+  "end_ms": 1289333,
+  "zh": "眼下已有人开始磨洋工",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "眼下已有人开始磨洋工"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1289333,
+  "end_ms": 1290000,
+  "zh": "称病躲帐了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "称病躲账了。"
+  ],
+  "zh_punctuated": "称病躲帐了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1290667,
+  "end_ms": 1291666,
+  "zh": "大锅煮饭",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大锅煮饭"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1291667,
+  "end_ms": 1293666,
+  "zh": "出工不出力的也能喝饱稀粥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出工不出力也能喝饱稀粥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1294000,
+  "end_ms": 1295333,
+  "zh": "出力多的反倒饿得快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出力多反倒饿得快。"
+  ],
+  "zh_punctuated": "出力多的反倒饿得快。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1296667,
+  "end_ms": 1297333,
+  "zh": "若是强压责打",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "唉，若是强压责打"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1297667,
+  "end_ms": 1298333,
+  "zh": "恐伤人心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "恐伤人心"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1298667,
+  "end_ms": 1299333,
+  "zh": "不打不骂",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不打不骂"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1300000,
+  "end_ms": 1301000,
+  "zh": "大锅饭养懒汉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大锅饭养懒汉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1301667,
+  "end_ms": 1302666,
+  "zh": "是时候立新法队了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是时候立新法队了。"
+  ],
+  "zh_punctuated": "是时候立新法队了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1303333,
+  "end_ms": 1304666,
+  "zh": "召核心主干入账",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "照核心主干入账。"
+  ],
+  "zh_punctuated": "召核心主干入账。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1305333,
+  "end_ms": 1305666,
+  "zh": "周先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "周先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1306000,
+  "end_ms": 1306666,
+  "zh": "按现下底数",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "线下底数"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1307333,
+  "end_ms": 1309000,
+  "zh": "全营人口与粮耗究竟能撑几天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营人口与粮耗究竟能撑几天？"
+  ],
+  "zh_punctuated": "全营人口与粮耗究竟能撑几天？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1309667,
+  "end_ms": 1311000,
+  "zh": "全营631口",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营六百三十一口"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1311000,
+  "end_ms": 1312333,
+  "zh": "稀粥日耗180斤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "西周日耗一百八十斤。"
+  ],
+  "zh_punctuated": "稀粥日耗180斤。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1312667,
+  "end_ms": 1313666,
+  "zh": "若要吃饱干重活",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若要吃饱干重活"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1314000,
+  "end_ms": 1315000,
+  "zh": "日耗需360斤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "日耗需三百六十斤。"
+  ],
+  "zh_punctuated": "日耗需360斤。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1315667,
+  "end_ms": 1317000,
+  "zh": "库内余粮还能支应多久",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "库内余粮还能支应多久？"
+  ],
+  "zh_punctuated": "库内余粮还能支应多久？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1317333,
+  "end_ms": 1318000,
+  "zh": "不足一月",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不足一月。"
+  ],
+  "zh_punctuated": "不足一月。",
+  "gender": "female",
+  "gender_confidence": 0.935
+ },
+ {
+  "start_ms": 1318333,
+  "end_ms": 1319333,
+  "zh": "买种花了大头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "买种花了大头"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1319667,
+  "end_ms": 1321000,
+  "zh": "若秋收前不能倍增功效",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若秋生前不能倍增功效"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1321333,
+  "end_ms": 1322333,
+  "zh": "半月后便要断粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "半月后便要断粮。"
+  ],
+  "zh_punctuated": "半月后便要断粮。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1323667,
+  "end_ms": 1324333,
+  "zh": "全营男女老少",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营男女老少即日起整编为生产建设兵团"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1324667,
+  "end_ms": 1326333,
+  "zh": "即日起整编为生产建设兵团",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营男女老少即日起整编为生产建设兵团"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1326667,
+  "end_ms": 1327333,
+  "zh": "以工记分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "以工叠分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1327667,
+  "end_ms": 1328333,
+  "zh": "以分领粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "以分领粮。"
+  ],
+  "zh_punctuated": "以分领粮。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1328667,
+  "end_ms": 1329000,
+  "zh": "工分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "工分"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1329667,
+  "end_ms": 1330333,
+  "zh": "如何兑取",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如何兑取？"
+  ],
+  "zh_punctuated": "如何兑取？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1330667,
+  "end_ms": 1331666,
+  "zh": "平地记5分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "平地计五分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1332000,
+  "end_ms": 1332666,
+  "zh": "开渠记3分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "开渠计三分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1333000,
+  "end_ms": 1334000,
+  "zh": "巡哨记2分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "巡哨计两分。"
+  ],
+  "zh_punctuated": "巡哨记2分。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1334333,
+  "end_ms": 1335333,
+  "zh": "口粮按分定等",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "口粮按分定等。"
+  ],
+  "zh_punctuated": "口粮按分定等。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1337333,
+  "end_ms": 1338666,
+  "zh": "不挣分给稀粥保命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不正分给西州保命"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1339000,
+  "end_ms": 1340000,
+  "zh": "挣满三分给干粥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正满三分给甘州"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1340333,
+  "end_ms": 1342333,
+  "zh": "挣满5分发带肉奖励粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正满五分发带肉奖励粮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1343000,
+  "end_ms": 1344000,
+  "zh": "多干就能吃上肉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "多干就能吃上肉。"
+  ],
+  "zh_punctuated": "多干就能吃上肉。",
+  "gender": "male",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 1344667,
+  "end_ms": 1345333,
+  "zh": "积攒工分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "积攒工分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1345667,
+  "end_ms": 1346666,
+  "zh": "50换一尺新布",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "五十换一尺新布"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1347000,
+  "end_ms": 1348000,
+  "zh": "两百换生铁大锅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两百换直铁大锅。"
+  ],
+  "zh_punctuated": "两百换生铁大锅。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1348333,
+  "end_ms": 1349666,
+  "zh": "石头带队公正核分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "石头带队公正合分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1350000,
+  "end_ms": 1351000,
+  "zh": "周盘挂牌立总账",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "周盘挂牌立总账"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1351000,
+  "end_ms": 1352333,
+  "zh": "谁敢徇私舞弊磨洋工",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁敢徇私舞弊磨洋工"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1352667,
+  "end_ms": 1353333,
+  "zh": "俺剥了他的皮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "俺剥了他的皮。"
+  ],
+  "zh_punctuated": "俺剥了他的皮。",
+  "gender": "female",
+  "gender_confidence": 0.955
+ },
+ {
+  "start_ms": 1358667,
+  "end_ms": 1359666,
+  "zh": "一连二排",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一连二排王福山"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1360000,
+  "end_ms": 1360666,
+  "zh": "王虎山",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一连二排王福山"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1361333,
+  "end_ms": 1362666,
+  "zh": "今日平地加开渠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今日平地加开渠和七公分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1363333,
+  "end_ms": 1364000,
+  "zh": "核七工分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今日平地加开渠和七公分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1364333,
+  "end_ms": 1366000,
+  "zh": "发五分档奖励粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "发五分党奖励粮。"
+  ],
+  "zh_punctuated": "发五分档奖励粮。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1368862,
+  "end_ms": 1369102,
+  "zh": "香",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1370000,
+  "end_ms": 1370666,
+  "zh": "真给肉吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真给肉吃。"
+  ],
+  "zh_punctuated": "真给肉吃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1371000,
+  "end_ms": 1372666,
+  "zh": "明天老子天不亮就下地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明天老子天不亮就下地。"
+  ],
+  "zh_punctuated": "明天老子天不亮就下地。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1379000,
+  "end_ms": 1379666,
+  "zh": "辛苦了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "辛苦了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1379822,
+  "end_ms": 1380062,
+  "zh": "拿着。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1389333,
+  "end_ms": 1389666,
+  "zh": "师傅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "师傅"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 1390333,
+  "end_ms": 1391666,
+  "zh": "连轴转两班倒了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连轴转两班倒了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.968,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 1392333,
+  "end_ms": 1393000,
+  "zh": "地里挖的太狠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "地里挖的太狠"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1393667,
+  "end_ms": 1395000,
+  "zh": "镐头断的比咱打的快10倍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "镐头断的比咱打快十倍"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.931
+ },
+ {
+  "start_ms": 1395333,
+  "end_ms": 1396333,
+  "zh": "铁料全用光了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "铁料全用光了。"
+  ],
+  "zh_punctuated": "铁料全用光了。",
+  "gender": "female",
+  "gender_confidence": 0.963,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 1402000,
+  "end_ms": 1402333,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1402667,
+  "end_ms": 1403333,
+  "zh": "顶不住了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "顶不住了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.981
+ },
+ {
+  "start_ms": 1403667,
+  "end_ms": 1405000,
+  "zh": "全营都在玩命刨地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营都在玩命刨地"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1405333,
+  "end_ms": 1407000,
+  "zh": "一天干断几十把镐头",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一天干断几十把镐头。"
+  ],
+  "zh_punctuated": "一天干断几十把镐头。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1408000,
+  "end_ms": 1408333,
+  "zh": "铁锤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "铁锤"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1408667,
+  "end_ms": 1409000,
+  "zh": "慢慢说",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "慢慢说。"
+  ],
+  "zh_punctuated": "慢慢说。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1409333,
+  "end_ms": 1410333,
+  "zh": "铁匠铺两班倒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "铁匠铺两班倒"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1410667,
+  "end_ms": 1411666,
+  "zh": "仍赶不上坏的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "仍赶不上坏的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1412000,
+  "end_ms": 1413666,
+  "zh": "最后生铁全下了炉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最后生铁全下了炉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1413667,
+  "end_ms": 1415000,
+  "zh": "明日无铁可打",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明日无铁可打"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1415333,
+  "end_ms": 1416666,
+  "zh": "地里要停工了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "地里要停工了。"
+  ],
+  "zh_punctuated": "地里要停工了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1422000,
+  "end_ms": 1423666,
+  "zh": "光靠几把手锤赶不上损耗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "光靠几把手锤赶不上损耗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1424000,
+  "end_ms": 1425666,
+  "zh": "必须造出大机器替人打铁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必须造出大机器替人打铁。"
+  ],
+  "zh_punctuated": "必须造出大机器替人打铁。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1426000,
+  "end_ms": 1427000,
+  "zh": "人力有穷尽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人力有穷尽"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1427000,
+  "end_ms": 1427666,
+  "zh": "机器没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "机器没有。"
+  ],
+  "zh_punctuated": "机器没有。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1427667,
+  "end_ms": 1429333,
+  "zh": "造一台顶百人打铁的机器",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "造台顶百人打铁的机器"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1430000,
+  "end_ms": 1431000,
+  "zh": "召集最好的木石铁匠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "召集最好的木师"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1431667,
+  "end_ms": 1432333,
+  "zh": "集中所有余铁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "铁匠，集中所有余铁。"
+  ],
+  "zh_punctuated": "集中所有余铁。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1436333,
+  "end_ms": 1436666,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，这大圆轮子莫非是个新式大磨盘？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1437000,
+  "end_ms": 1438000,
+  "zh": "这大圆轮子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，这大圆轮子莫非是个新式大磨盘？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1438000,
+  "end_ms": 1439333,
+  "zh": "莫非是个新式大磨盘",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，这大圆轮子莫非是个新式大磨盘？"
+  ],
+  "zh_punctuated": "莫非是个新式大磨盘？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1439667,
+  "end_ms": 1440333,
+  "zh": "这不是磨盘",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这不是磨盘"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1440667,
+  "end_ms": 1441333,
+  "zh": "叫千斤飞轮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "叫千斤飞轮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1441667,
+  "end_ms": 1442333,
+  "zh": "硬木灌铁造",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "硬木灌铁造"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1442667,
+  "end_ms": 1443666,
+  "zh": "人畜推轮杵力",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人畜推轮储力"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1444000,
+  "end_ms": 1444666,
+  "zh": "搬动离合",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "扳动离合"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1445000,
+  "end_ms": 1445333,
+  "zh": "转动曲轮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "转动曲轮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1445667,
+  "end_ms": 1446666,
+  "zh": "300斤铁锤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三百斤铁锤自会猛砸。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1446667,
+  "end_ms": 1447333,
+  "zh": "自会猛砸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三百斤铁锤自会猛砸。"
+  ],
+  "zh_punctuated": "自会猛砸。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1448333,
+  "end_ms": 1449333,
+  "zh": "圆轮是打转的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，圆轮是打转的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1449667,
+  "end_ms": 1451000,
+  "zh": "如何能让数百斤的铁锤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如何能让数百斤的铁锤往复抬起又重重砸下？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1451000,
+  "end_ms": 1452666,
+  "zh": "往复抬起又重重砸下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如何能让数百斤的铁锤往复抬起又重重砸下？"
+  ],
+  "zh_punctuated": "往复抬起又重重砸下？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1453000,
+  "end_ms": 1453666,
+  "zh": "就靠凸轮轴",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就靠凸轮轴凸峰把锤顶高"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1454000,
+  "end_ms": 1455333,
+  "zh": "凸峰把锤顶高",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就靠凸轮轴凸峰把锤顶高"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1455667,
+  "end_ms": 1456333,
+  "zh": "峰顶一过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "峰顶一过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1457333,
+  "end_ms": 1459000,
+  "zh": "几百斤自重万钧砸下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "几百斤自重万钧砸下。"
+  ],
+  "zh_punctuated": "几百斤自重万钧砸下。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1464000,
+  "end_ms": 1465333,
+  "zh": "王铁锤带人打锤头轴件",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "王铁锤带人打锤头轴件"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1466000,
+  "end_ms": 1467000,
+  "zh": "木匠搭架造飞轮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "木匠搭架造飞轮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1467598,
+  "end_ms": 1468638,
+  "zh": "至于减阻轴承",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1469000,
+  "end_ms": 1469666,
+  "zh": "交给我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "交给"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1473333,
+  "end_ms": 1475000,
+  "zh": "把熟钢的料子炼匀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把熟钢的料子炼匀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1476000,
+  "end_ms": 1477333,
+  "zh": "磨平内外两道套圈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "磨平内外两道套圈"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1478000,
+  "end_ms": 1480000,
+  "zh": "搓出12颗分毫不差的滚珠",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "搓出十二颗分毫不差的滚珠。"
+  ],
+  "zh_punctuated": "搓出12颗分毫不差的滚珠。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1483518,
+  "end_ms": 1483918,
+  "zh": "啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1491667,
+  "end_ms": 1492333,
+  "zh": "神了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "神了，连一点声响都没有。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1492667,
+  "end_ms": 1494000,
+  "zh": "连一点声响都没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "神了，连一点声响都没有。"
+  ],
+  "zh_punctuated": "连一点声响都没有。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1494333,
+  "end_ms": 1495666,
+  "zh": "开荒一队20名青壮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "开荒一队二十名青壮就位推轮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1496000,
+  "end_ms": 1496666,
+  "zh": "就位推轮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "开荒一队二十名青壮就位推轮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1499667,
+  "end_ms": 1500000,
+  "zh": "嘿呦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "啊"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1500333,
+  "end_ms": 1501333,
+  "zh": "走起",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1504000,
+  "end_ms": 1504666,
+  "zh": "接合离合器",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "进离合器。"
+  ],
+  "zh_punctuated": "接合离合器。",
+  "gender": "female",
+  "gender_confidence": 0.841
+ },
+ {
+  "start_ms": 1527667,
+  "end_ms": 1528333,
+  "zh": "推离合",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "推离合"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.956
+ },
+ {
+  "start_ms": 1528667,
+  "end_ms": 1529000,
+  "zh": "停机",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "停机。"
+  ],
+  "zh_punctuated": "停机。",
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1535667,
+  "end_ms": 1536333,
+  "zh": "神物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "神物"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1537000,
+  "end_ms": 1539333,
+  "zh": "这是真正的天降神物啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是真正的天降神物啊！"
+  ],
+  "zh_punctuated": "这是真正的天降神物啊！",
+  "gender": "male",
+  "gender_confidence": 0.978
+ },
+ {
+  "start_ms": 1540667,
+  "end_ms": 1541000,
+  "zh": "往后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "往后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1541667,
+  "end_ms": 1542666,
+  "zh": "咱手艺人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱手艺人不用拿命耗在铁砧上了。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1542667,
+  "end_ms": 1544666,
+  "zh": "不用拿命耗在铁砧上了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咱手艺人不用拿命耗在铁砧上了。"
+  ],
+  "zh_punctuated": "不用拿命耗在铁砧上了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1546000,
+  "end_ms": 1546333,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，平公分吃饱饭传开了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1546667,
+  "end_ms": 1547666,
+  "zh": "凭工分吃饱饭传开了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，平公分吃饱饭传开了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1548000,
+  "end_ms": 1549000,
+  "zh": "逃荒百姓络绎不绝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "逃荒百姓络绎不绝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1549000,
+  "end_ms": 1549333,
+  "zh": "全营已破",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营已破千二百人。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.964
+ },
+ {
+  "start_ms": 1549333,
+  "end_ms": 1550000,
+  "zh": "千二百人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全营已破千二百人。"
+  ],
+  "zh_punctuated": "千二百人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1550667,
+  "end_ms": 1551333,
+  "zh": "窝棚挨着窝棚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "窝棚挨着窝棚"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1551667,
+  "end_ms": 1552000,
+  "zh": "秋雨若至",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "秋若至"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1552000,
+  "end_ms": 1552666,
+  "zh": "必发疫病",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必发疫病"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1553000,
+  "end_ms": 1553666,
+  "zh": "不能再挤了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不能再挤了。"
+  ],
+  "zh_punctuated": "不能再挤了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1554333,
+  "end_ms": 1555000,
+  "zh": "木料尚可伐取",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "唉，木料尚可伐取"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1555000,
+  "end_ms": 1556333,
+  "zh": "遮风挡雨的瓦片与砖石",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "遮风挡雨的瓦片与砖石"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1556333,
+  "end_ms": 1557000,
+  "zh": "营区一块都没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "营区一块都没有"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1557333,
+  "end_ms": 1558333,
+  "zh": "那便自己烧砖建房",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那便自己烧砖建房"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1558667,
+  "end_ms": 1559333,
+  "zh": "安居才能稳心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "安居才能稳心。"
+  ],
+  "zh_punctuated": "安居才能稳心。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1559667,
+  "end_ms": 1560333,
+  "zh": "找各队管事商议",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "找各队管事商议。"
+  ],
+  "zh_punctuated": "找各队管事商议。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1561667,
+  "end_ms": 1563000,
+  "zh": "制完滚珠轴承后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "吃完滚珠轴承后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1563333,
+  "end_ms": 1565000,
+  "zh": "精神力经多次耗空再恢复",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "精神力经多次耗空再恢复"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1565333,
+  "end_ms": 1566333,
+  "zh": "容量大了近倍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "容量大了近倍"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1566667,
+  "end_ms": 1567666,
+  "zh": "恢复也更快了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "恢复更快了。"
+  ],
+  "zh_punctuated": "恢复也更快了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1568667,
+  "end_ms": 1569666,
+  "zh": "这片土层粘性足",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这片土层粘性足"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1570000,
+  "end_ms": 1570333,
+  "zh": "沙石少",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "砂石少"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1570667,
+  "end_ms": 1572000,
+  "zh": "正是烧砖的上好粘土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正是烧砖的上好黏土。"
+  ],
+  "zh_punctuated": "正是烧砖的上好粘土。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1572333,
+  "end_ms": 1572666,
+  "zh": "先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1573000,
+  "end_ms": 1573666,
+  "zh": "就算有粘土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就算有黏土"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1574000,
+  "end_ms": 1575666,
+  "zh": "旧圆土窑一窑才几百块砖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "旧元土窑一窑才几百块砖"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1576000,
+  "end_ms": 1577333,
+  "zh": "烧透放凉要等数日",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "烧透放凉要等数日"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1577333,
+  "end_ms": 1578666,
+  "zh": "哪供得上盖百间房",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哪供上盖百间房？"
+  ],
+  "zh_punctuated": "哪供得上盖百间房？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1578667,
+  "end_ms": 1579333,
+  "zh": "不见圆窑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不见元窑"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1579667,
+  "end_ms": 1580333,
+  "zh": "见长条窑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "见长条窑。"
+  ],
+  "zh_punctuated": "见长条窑。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1581667,
+  "end_ms": 1583000,
+  "zh": "长条窑接续装坯出砖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "长条窑接续装坯出砖"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1583333,
+  "end_ms": 1584000,
+  "zh": "前段余热",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前段余热顺道烘热后段冷坯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1584000,
+  "end_ms": 1584333,
+  "zh": "顺道烘热",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前段余热顺道烘热后段冷坯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1584667,
+  "end_ms": 1585000,
+  "zh": "后段冷坯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前段余热顺道烘热后段冷坯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1585333,
+  "end_ms": 1586000,
+  "zh": "火不灭",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "火不灭"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1586000,
+  "end_ms": 1586666,
+  "zh": "砖不停",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "砖不停"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1586667,
+  "end_ms": 1587333,
+  "zh": "省柴又快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "省柴又快"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1587667,
+  "end_ms": 1588333,
+  "zh": "才跟得上建房",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "才跟得上建房。"
+  ],
+  "zh_punctuated": "才跟得上建房。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1588667,
+  "end_ms": 1590000,
+  "zh": "连着出砖不停火",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连着出砖不停火"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1590000,
+  "end_ms": 1591000,
+  "zh": "余热还能烘冷坯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "余热还能烘冷坯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1591333,
+  "end_ms": 1591666,
+  "zh": "好方子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好方子。"
+  ],
+  "zh_punctuated": "好方子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1592000,
+  "end_ms": 1593333,
+  "zh": "俺这就带匠人打窑架",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "俺这就带匠人打窑架。"
+  ],
+  "zh_punctuated": "俺这就带匠人打窑架。",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1593333,
+  "end_ms": 1594333,
+  "zh": "工程队抽200青壮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "工程队抽两百青壮"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1594667,
+  "end_ms": 1595000,
+  "zh": "由你总揽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "由你总揽。"
+  ],
+  "zh_punctuated": "由你总揽。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1595333,
+  "end_ms": 1596000,
+  "zh": "采土制坯起窑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "采土制坯起窑"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1596333,
+  "end_ms": 1597000,
+  "zh": "在下立下军令状",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在下立下军令状"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1597333,
+  "end_ms": 1597666,
+  "zh": "十日之内",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "十之内必起大窑出砖。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1598000,
+  "end_ms": 1598666,
+  "zh": "必起大窑出砖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "十之内必起大窑出砖。"
+  ],
+  "zh_punctuated": "必起大窑出砖。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1602000,
+  "end_ms": 1602666,
+  "zh": "出红砖了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出红砖了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1603000,
+  "end_ms": 1605000,
+  "zh": "比县城的青砖还硬朗结实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "比县城的青砖还硬朗结实。"
+  ],
+  "zh_punctuated": "比县城的青砖还硬朗结实。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1609333,
+  "end_ms": 1610333,
+  "zh": "水是浇透了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水是浇透了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1610667,
+  "end_ms": 1612333,
+  "zh": "可这荒土太瘦缺肥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可这荒土太瘦缺肥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1613333,
+  "end_ms": 1614666,
+  "zh": "谷苗拔不起节",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哎，谷苗拔不起节"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1615000,
+  "end_ms": 1615666,
+  "zh": "到了秋后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "到秋后怕是要欠产啊。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1615667,
+  "end_ms": 1616666,
+  "zh": "怕是要欠产啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "到秋后怕是要欠产啊。"
+  ],
+  "zh_punctuated": "怕是要欠产啊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1617333,
+  "end_ms": 1618333,
+  "zh": "上千亩地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上千亩地"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1618667,
+  "end_ms": 1620333,
+  "zh": "若靠异能逐株催长耗不起",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若靠异能逐株催长耗不起"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1621000,
+  "end_ms": 1622333,
+  "zh": "把空气里的氮提取出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把空气里的氮提取出来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1622667,
+  "end_ms": 1624333,
+  "zh": "凝成庄稼能吃的氮肥白晶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "凝成庄稼能吃的氮肥白晶"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1624667,
+  "end_ms": 1625666,
+  "zh": "交给老田兑水浇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "交给老田兑水浇"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1626000,
+  "end_ms": 1627000,
+  "zh": "才能省力壮苗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "才能省力壮苗。"
+  ],
+  "zh_punctuated": "才能省力壮苗。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1629000,
+  "end_ms": 1629333,
+  "zh": "老田",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老田"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1629667,
+  "end_ms": 1630333,
+  "zh": "这叫粮精",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这叫粮精"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1630667,
+  "end_ms": 1631666,
+  "zh": "是锯出来的庄稼氮肥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是聚出来的庄稼氮肥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1632000,
+  "end_ms": 1633333,
+  "zh": "给禾苗补足养分最灵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给禾苗补足养分最灵"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1633667,
+  "end_ms": 1634333,
+  "zh": "但肥力太烈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但肥力太烈"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1634667,
+  "end_ms": 1635333,
+  "zh": "绝不可干施入土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝不可干施入土。"
+  ],
+  "zh_punctuated": "绝不可干施入土。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1637000,
+  "end_ms": 1637666,
+  "zh": "一勺粮精",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一勺粮精兑一大桶井水化匀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1637667,
+  "end_ms": 1639000,
+  "zh": "兑一大桶井水化匀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一勺粮精兑一大桶井水化匀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1639000,
+  "end_ms": 1640000,
+  "zh": "浇灌这一畦的根部",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "浇灌这一畦的根部。"
+  ],
+  "zh_punctuated": "浇灌这一畦的根部。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1640667,
+  "end_ms": 1642000,
+  "zh": "旁边那畦半勺都不许放",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "旁边那畦半勺都不许放"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1642333,
+  "end_ms": 1643000,
+  "zh": "留着做对照",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "留着做对照。"
+  ],
+  "zh_punctuated": "留着做对照。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1643000,
+  "end_ms": 1645333,
+  "zh": "这白花花像细盐一样的物件",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这白花花像细盐一样的物件"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1645667,
+  "end_ms": 1647333,
+  "zh": "当真能比农家粪肥还顶用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当真能比农家粪类还顶用？"
+  ],
+  "zh_punctuated": "当真能比农家粪肥还顶用？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1647667,
+  "end_ms": 1648333,
+  "zh": "3天之后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三天之后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1648667,
+  "end_ms": 1649333,
+  "zh": "你亲眼来看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你亲眼来看。"
+  ],
+  "zh_punctuated": "你亲眼来看。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1651000,
+  "end_ms": 1652666,
+  "zh": "老汉种了一辈子地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老汉种了一辈子地"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1653000,
+  "end_ms": 1655333,
+  "zh": "从未见过三天窜出一大截的苗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从未见过三天窜出一大截的苗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1656000,
+  "end_ms": 1657666,
+  "zh": "真给地里添了神气啊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真给地里添了神气呀！"
+  ],
+  "zh_punctuated": "真给地里添了神气啊！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1658667,
+  "end_ms": 1659333,
+  "zh": "都听好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都听好"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1659667,
+  "end_ms": 1660333,
+  "zh": "按先生的规矩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "按先生的规矩"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.985
+ },
+ {
+  "start_ms": 1660667,
+  "end_ms": 1661666,
+  "zh": "一勺兑一桶水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一勺兑一桶水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1662000,
+  "end_ms": 1663000,
+  "zh": "立刻分给各班",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "立刻分给各班"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1663333,
+  "end_ms": 1665000,
+  "zh": "给所有的麦田谷地施肥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "给所有的麦田谷地施肥。"
+  ],
+  "zh_punctuated": "给所有的麦田谷地施肥。",
+  "gender": "male",
+  "gender_confidence": 0.916
+ },
+ {
+  "start_ms": 1668000,
+  "end_ms": 1668666,
+  "zh": "大家加把劲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大家加把劲儿"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1669000,
+  "end_ms": 1670333,
+  "zh": "天黑前再浇完这一垄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "天黑前再浇完这一垄。"
+  ],
+  "zh_punctuated": "天黑前再浇完这一垄。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1674333,
+  "end_ms": 1675666,
+  "zh": "开镰",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连！"
+  ],
+  "zh_punctuated": "开镰！",
+  "gender": "male",
+  "gender_confidence": 0.942
+ },
+ {
+  "start_ms": 1679667,
+  "end_ms": 1680333,
+  "zh": "入仓大计",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "入仓大计"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.952
+ },
+ {
+  "start_ms": 1681000,
+  "end_ms": 1682333,
+  "zh": "得小米1200担",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "得小米一千二百担"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.978
+ },
+ {
+  "start_ms": 1682667,
+  "end_ms": 1684666,
+  "zh": "得黑高粱整整2000担",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "得黑高粱整整两千担。"
+  ],
+  "zh_punctuated": "得黑高粱整整2000担。",
+  "gender": "male",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1689667,
+  "end_ms": 1690000,
+  "zh": "大掌柜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大掌柜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1690667,
+  "end_ms": 1692000,
+  "zh": "这片十年久旱的盐碱绝地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这片十年久旱的盐碱绝地"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1692667,
+  "end_ms": 1694000,
+  "zh": "怎能长出这漫山遍野的粮食",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎能长出这漫山遍的粮食？"
+  ],
+  "zh_punctuated": "怎能长出这漫山遍野的粮食？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1694667,
+  "end_ms": 1695333,
+  "zh": "绝地变粮仓",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝地变粮仓"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1695667,
+  "end_ms": 1697000,
+  "zh": "此地主人绝非寻常草寇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "此地主人绝非寻常草寇"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1697333,
+  "end_ms": 1698000,
+  "zh": "快备厚礼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "快备厚礼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1698000,
+  "end_ms": 1699000,
+  "zh": "递拜帖求见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "递拜帖求见。"
+  ],
+  "zh_punctuated": "递拜帖求见。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1701333,
+  "end_ms": 1702333,
+  "zh": "山右马远商队",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "山右马远商队被厚礼求见营地李先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1702333,
+  "end_ms": 1704000,
+  "zh": "备厚礼求见营地李先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "山右马远商队被厚礼求见营地李先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1704000,
+  "end_ms": 1705000,
+  "zh": "商谈大买卖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "商谈大买卖。"
+  ],
+  "zh_punctuated": "商谈大买卖。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1707333,
+  "end_ms": 1708666,
+  "zh": "李先生真乃神人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李先生真乃神人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1709000,
+  "end_ms": 1709666,
+  "zh": "马某带诚意来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "马某带诚意来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1710000,
+  "end_ms": 1711333,
+  "zh": "愿出大价整仓包圆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "愿出大驾",
+   "整仓包运"
+  ],
+  "zh_punctuated": "愿出大价，整仓包圆",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1711333,
+  "end_ms": 1712000,
+  "zh": "现银交割",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现银交割。"
+  ],
+  "zh_punctuated": "现银交割。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1714000,
+  "end_ms": 1714333,
+  "zh": "粮食",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "粮食"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1715000,
+  "end_ms": 1715333,
+  "zh": "一粒不卖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一粒不卖"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1715667,
+  "end_ms": 1716333,
+  "zh": "李先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1716667,
+  "end_ms": 1717666,
+  "zh": "开荒耗费颇巨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "开荒耗费颇巨"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1718000,
+  "end_ms": 1718666,
+  "zh": "我出的价钱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出的价钱足够跪地在城里换回三倍粗粮。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1718667,
+  "end_ms": 1719666,
+  "zh": "足够贵地在城里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出的价钱足够跪地在城里换回三倍粗粮。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1720000,
+  "end_ms": 1720666,
+  "zh": "换回3倍粗粮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "出的价钱足够跪地在城里换回三倍粗粮。"
+  ],
+  "zh_punctuated": "换回3倍粗粮。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1721000,
+  "end_ms": 1722666,
+  "zh": "我营地千余军民要活命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "营地千余军民要活命"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1722667,
+  "end_ms": 1723666,
+  "zh": "粮食是底线",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "粮食是底线"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1724000,
+  "end_ms": 1725000,
+  "zh": "3倍粗粮也免谈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三倍粗粮也免谈。"
+  ],
+  "zh_punctuated": "3倍粗粮也免谈。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1727333,
+  "end_ms": 1728000,
+  "zh": "李先生",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李先生"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1728333,
+  "end_ms": 1729333,
+  "zh": "在这乱世",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在这乱世"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1729333,
+  "end_ms": 1730333,
+  "zh": "粮食不卖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "粮食不卖"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1730667,
+  "end_ms": 1731666,
+  "zh": "难道我们这买卖",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道们这买卖便做不成了？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1732000,
+  "end_ms": 1732666,
+  "zh": "便做不成了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道们这买卖便做不成了？"
+  ],
+  "zh_punctuated": "便做不成了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1733000,
+  "end_ms": 1734000,
+  "zh": "粮食是命根子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "粮食是命根子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1734667,
+  "end_ms": 1735666,
+  "zh": "但别的值钱物件",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但别的值钱物件"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1736000,
+  "end_ms": 1736666,
+  "zh": "我有的是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我有的是。"
+  ],
+  "zh_punctuated": "我有的是。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1740333,
+  "end_ms": 1740666,
+  "zh": "鸽血红",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如血红"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1741000,
+  "end_ms": 1743333,
+  "zh": "世间安有如此硕大无瑕的宝石",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "世间安有如此硕大无瑕的宝石？"
+  ],
+  "zh_punctuated": "世间安有如此硕大无瑕的宝石？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1744667,
+  "end_ms": 1746333,
+  "zh": "吹毛立断的百炼精钢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "挥毛立断的百炼金刚。"
+  ],
+  "zh_punctuated": "吹毛立断的百炼精钢。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1749000,
+  "end_ms": 1749666,
+  "zh": "这是西洋大镜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是西洋大镜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1750333,
+  "end_ms": 1751333,
+  "zh": "连京城国公府也未必寻",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连京城国公府也未必寻不出这等透亮宝镜。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1751333,
+  "end_ms": 1753000,
+  "zh": "得出这等透亮的宝镜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连京城国公府也未必寻不出这等透亮宝镜。"
+  ],
+  "zh_punctuated": "得出这等透亮的宝镜。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1753000,
+  "end_ms": 1753666,
+  "zh": "马掌柜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "马掌柜"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1754000,
+  "end_ms": 1754666,
+  "zh": "现在看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在看这生意可能做的。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1755000,
+  "end_ms": 1756000,
+  "zh": "我这生意可能做的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在看这生意可能做的。"
+  ],
+  "zh_punctuated": "我这生意可能做的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1756667,
+  "end_ms": 1759000,
+  "zh": "此三样宝物若送入京城或太原",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "此三样宝物若送入京城或太原"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1759333,
+  "end_ms": 1760333,
+  "zh": "利钱何止百倍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "钱何止百倍。"
+  ],
+  "zh_punctuated": "利钱何止百倍。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1761000,
+  "end_ms": 1762333,
+  "zh": "此人深不可测",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "此人深不可测。"
+  ],
+  "zh_punctuated": "此人深不可测。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1763000,
+  "end_ms": 1764000,
+  "zh": "李先生想要什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "李先生想要什么？"
+  ],
+  "zh_punctuated": "李先生想要什么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1764333,
+  "end_ms": 1765000,
+  "zh": "我不要金银",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不要金银"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1765333,
+  "end_ms": 1766666,
+  "zh": "我要5万斤生熟铁锭",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "要五万斤生熟铁锭"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1766667,
+  "end_ms": 1768000,
+  "zh": "10万斤上等好煤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "十万斤上等好煤"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1768000,
+  "end_ms": 1770333,
+  "zh": "还要大批棉花羊毛原油与油脂",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还要大批棉花",
+   "羊毛、原油与油脂。"
+  ],
+  "zh_punctuated": "还要大批棉花，羊毛、原油与油脂。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1770333,
+  "end_ms": 1770666,
+  "zh": "成交",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "成交，三日之内"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1771000,
+  "end_ms": 1771666,
+  "zh": "三日之内",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "成交，三日之内"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1772000,
+  "end_ms": 1772666,
+  "zh": "首批煤铁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "首批煤铁必先运到工坊。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1772667,
+  "end_ms": 1773666,
+  "zh": "必先运到工坊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "首批煤铁必先运到工坊。"
+  ],
+  "zh_punctuated": "必先运到工坊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1773667,
+  "end_ms": 1774000,
+  "zh": "慢着",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "慢着"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1774333,
+  "end_ms": 1775333,
+  "zh": "还有一桩大事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还一桩大事。"
+  ],
+  "zh_punctuated": "还有一桩大事。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1776000,
+  "end_ms": 1777000,
+  "zh": "先生请讲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先生，请讲。"
+  ],
+  "zh_punctuated": "先生，请讲。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1777000,
+  "end_ms": 1778000,
+  "zh": "我要三样种子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "要三样种子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1778333,
+  "end_ms": 1778666,
+  "zh": "红薯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "红薯、玉米和土豆"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1779000,
+  "end_ms": 1779666,
+  "zh": "玉米和土豆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "红薯、玉米和土豆"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1780000,
+  "end_ms": 1781333,
+  "zh": "100斤能发芽的活种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一百斤能发芽的火种"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1781667,
+  "end_ms": 1783000,
+  "zh": "换一面这样的大镜子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "换一面这样大镜子。"
+  ],
+  "zh_punctuated": "换一面这样的大镜子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1783333,
+  "end_ms": 1784333,
+  "zh": "红薯在闽广寻常",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "红薯在闽广寻常"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1784667,
+  "end_ms": 1786333,
+  "zh": "小人立刻遣飞骑南下搜求",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小人立刻遣飞骑南下搜求。"
+  ],
+  "zh_punctuated": "小人立刻遣飞骑南下搜求。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1786333,
+  "end_ms": 1787000,
+  "zh": "另两种",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "另两种必动员全商路打听。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1787000,
+  "end_ms": 1788333,
+  "zh": "必动员全商路打听",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "另两种必动员全商路打听。"
+  ],
+  "zh_punctuated": "必动员全商路打听。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1796667,
+  "end_ms": 1798333,
+  "zh": "好刀好粮养出了骄横",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好刀好粮出了骄横"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1798667,
+  "end_ms": 1800000,
+  "zh": "遇上精锐必溃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "遇上精锐必溃。"
+  ],
+  "zh_punctuated": "遇上精锐必溃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ }
+]

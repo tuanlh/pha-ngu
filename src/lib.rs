@@ -1,10 +1,12 @@
 mod cleanup;
+pub mod cloud;
 mod media;
 mod process;
 mod publish;
 mod store;
 
 use anyhow::{Context, Result, ensure};
+pub use cloud::{CloudCheck, CloudFormat, CloudSettings};
 use process::{Reporter, hidden};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -119,7 +121,13 @@ pub enum TranslationProfile {
 }
 
 impl TranslationProfile {
-    pub const ALL: [Self; 5] = [Self::Auto, Self::Historical, Self::CoTrang, Self::XuyenKhong, Self::HienDai];
+    pub const ALL: [Self; 5] = [
+        Self::Auto,
+        Self::Historical,
+        Self::CoTrang,
+        Self::XuyenKhong,
+        Self::HienDai,
+    ];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -189,6 +197,8 @@ pub struct Runtime {
 #[serde(default, deny_unknown_fields)]
 struct Settings {
     python: Option<PathBuf>,
+    /// Ignored: translation no longer runs on a local llama.cpp server. Kept so older config files still load.
+    #[allow(dead_code)]
     llama_server: Option<PathBuf>,
     separator_models: Option<PathBuf>,
     ffmpeg: Option<PathBuf>,
@@ -424,10 +434,117 @@ impl Runtime {
             .set_setting("use_filename_context", if enabled { "1" } else { "0" })
     }
 
+    /// The saved cloud API settings, or blank defaults.
+    pub fn cloud_settings(&self) -> Result<CloudSettings> {
+        match self.store.setting(cloud::SETTING_NAME)? {
+            Some(value) => {
+                serde_json::from_str(&value).context("Cấu hình dịch cloud đã lưu không hợp lệ")
+            }
+            None => Ok(CloudSettings::default()),
+        }
+    }
+
+    /// Check that the API answers (detecting its format), then save the settings with that format.
+    pub fn save_cloud_settings(&self, settings: &CloudSettings) -> Result<CloudSettings> {
+        let check = self.check_cloud(settings)?;
+        ensure!(check.ok, "API chưa dùng được, chưa lưu: {}", check.message);
+        let saved = CloudSettings {
+            format: CloudFormat::from_detected(&check.format),
+            ..settings.normalized()
+        };
+        self.store
+            .set_setting(cloud::SETTING_NAME, &serde_json::to_string(&saved)?)?;
+        Ok(saved)
+    }
+
+    /// Detect the API format, send one tiny request and list the models, with settings that may not be
+    /// saved yet. The key reaches the worker through its environment, never its command line.
+    pub fn check_cloud(&self, settings: &CloudSettings) -> Result<CloudCheck> {
+        let settings = settings.normalized();
+        settings.validate()?;
+        let out = self.work.join(format!(
+            "cloud-check-{}-{}.json",
+            clock().as_nanos(),
+            std::process::id()
+        ));
+        let python = std::env::var_os("DUB_PYTHON")
+            .map(PathBuf::from)
+            .or_else(|| self.settings.python.clone())
+            .unwrap_or_else(|| self.root.join(".venv/Scripts/python.exe"));
+        let status = hidden(python)
+            .current_dir(&self.root)
+            .args(["-u", "backend/worker.py", "cloud-check", "--output"])
+            .arg(&out)
+            .env("PYTHONUTF8", "1")
+            .env("DUB_SETTINGS_DB", self.store.path())
+            .env("DUB_CLOUD_FORMAT", "auto")
+            .env("DUB_CLOUD_BASE_URL", &settings.base_url)
+            .env("DUB_CLOUD_API_KEY", &settings.api_key)
+            .env("DUB_CLOUD_MODEL", &settings.model)
+            .env(
+                "DUB_CLOUD_MAX_CONCURRENT",
+                settings.max_concurrent.to_string(),
+            )
+            .output();
+        let result = match status {
+            Ok(output) if output.status.success() && out.is_file() => {
+                serde_json::from_reader(File::open(&out)?)
+                    .context("Kết quả kiểm tra cloud không hợp lệ")
+            }
+            Ok(output) => {
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                let detail = stderr
+                    .trim()
+                    .lines()
+                    .last()
+                    .unwrap_or("")
+                    .replace(&settings.api_key, "***");
+                Err(anyhow::anyhow!(
+                    "Không chạy được bước kiểm tra kết nối cloud{}",
+                    if detail.is_empty() {
+                        String::new()
+                    } else {
+                        format!(": {detail}")
+                    }
+                ))
+            }
+            Err(error) => Err(error).context("Không chạy được Python"),
+        };
+        let _ = fs::remove_file(&out);
+        result
+    }
+
+    /// Before a job uses the cloud: settings must exist and the API must answer now.
+    fn ensure_cloud_ready(&self) -> Result<()> {
+        let settings = self.cloud_settings()?;
+        ensure!(
+            settings.is_configured(),
+            "Chưa cấu hình dịch cloud. Mở Cài đặt nâng cao để nhập Base URL, API key và model."
+        );
+        let check = self.check_cloud(&settings)?;
+        ensure!(check.ok, "API dịch cloud chưa dùng được: {}", check.message);
+        let detected = CloudFormat::from_detected(&check.format);
+        if detected != settings.format {
+            let updated = CloudSettings {
+                format: detected,
+                ..settings
+            };
+            self.store
+                .set_setting(cloud::SETTING_NAME, &serde_json::to_string(&updated)?)?;
+        }
+        Ok(())
+    }
+
     pub fn classify_filename_context(&self, source: &Path) -> Result<bool> {
         let Some(title) = media::source_title_hint(source) else {
             return Ok(false);
         };
+        if !self
+            .cloud_settings()
+            .is_ok_and(|settings| settings.is_configured())
+        {
+            return Ok(false);
+        }
         let out = self.work.join(format!(
             "title-check-{}-{}.json",
             clock().as_nanos(),
@@ -445,15 +562,8 @@ impl Runtime {
             .arg("--output")
             .arg(&out)
             .env("PYTHONUTF8", "1")
-            .env("HF_HUB_OFFLINE", "1");
-        if let Some(server) = &self.settings.llama_server {
-            command.env("DUB_LLAMA_SERVER", server);
-        } else {
-            let server = self.root.join("vendor/llama.cpp/llama-server.exe");
-            if server.is_file() && std::env::var_os("DUB_LLAMA_SERVER").is_none() {
-                command.env("DUB_LLAMA_SERVER", server);
-            }
-        }
+            .env("HF_HUB_OFFLINE", "1")
+            .env("DUB_SETTINGS_DB", self.store.path());
         let status = command.status();
         let result = if status.is_ok_and(|s| s.success()) && out.is_file() {
             let parsed: serde_json::Value = serde_json::from_reader(File::open(&out)?)?;
@@ -646,6 +756,10 @@ impl Runtime {
         fs2::FileExt::try_lock_exclusive(&lock).context("Đang có một công việc sử dụng GPU")?;
         let job = self.load(&job.id)?;
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
+        // Translation and the description run on the cloud model: check before hours of GPU work.
+        if job.stage.index() <= Stage::Describe.index() {
+            self.ensure_cloud_ready()?;
+        }
         if job.stage != Stage::Export {
             publish::ensure_available(&job.output)?;
         }
@@ -896,15 +1010,8 @@ impl Runtime {
             .arg("--output")
             .arg(output)
             .env("PYTHONUTF8", "1")
-            .env("HF_HUB_OFFLINE", "1");
-        if let Some(server) = &self.settings.llama_server {
-            command.env("DUB_LLAMA_SERVER", server);
-        } else {
-            let server = self.root.join("vendor/llama.cpp/llama-server.exe");
-            if server.is_file() && std::env::var_os("DUB_LLAMA_SERVER").is_none() {
-                command.env("DUB_LLAMA_SERVER", server);
-            }
-        }
+            .env("HF_HUB_OFFLINE", "1")
+            .env("DUB_SETTINGS_DB", self.store.path());
         if let Some(models) = &self.settings.separator_models {
             command.env("DUB_SEPARATOR_MODELS", models);
         }
@@ -927,7 +1034,11 @@ mod profile_tests {
         job.translation_profile = TranslationProfile::Historical;
         let restored: Job = serde_json::from_str(&serde_json::to_string(&job).unwrap()).unwrap();
         assert_eq!(restored.translation_profile, TranslationProfile::Historical);
-        assert!(serde_json::to_string(&job).unwrap().contains("\"translation_profile\":\"historical\""));
+        assert!(
+            serde_json::to_string(&job)
+                .unwrap()
+                .contains("\"translation_profile\":\"historical\"")
+        );
     }
 
     #[test]
@@ -935,7 +1046,10 @@ mod profile_tests {
         let backend = ["auto", "tien-hiep", "co-trang", "xuyen-khong", "hien-dai"];
         for (profile, expected) in TranslationProfile::ALL.into_iter().zip(backend) {
             let text = serde_json::to_string(&profile).unwrap();
-            assert_eq!(serde_json::from_str::<TranslationProfile>(&text).unwrap(), profile);
+            assert_eq!(
+                serde_json::from_str::<TranslationProfile>(&text).unwrap(),
+                profile
+            );
             assert_eq!(profile.env_value(), expected);
             assert!(!profile.label().is_empty());
         }

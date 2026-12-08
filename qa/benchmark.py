@@ -130,7 +130,7 @@ def run(args):
         "seconds": round(seconds, 3), "exit": code, "job": state.get("job"), "artifact": state.get("artifact"),
         "voice_processes": args.workers,
         "settings": {key: value for key, value in sorted(os.environ.items()) if value and key in
-                     {"DUB_ASR_WORKERS", "DUB_TTS_BATCH", "DUB_SEPARATOR_BATCH", "DUB_TRANSLATE_SLOTS"}},
+                     {"DUB_ASR_WORKERS", "DUB_TTS_BATCH", "DUB_SEPARATOR_BATCH"}},
         "telemetry": summarize(rows),
     }
     if state.get("job"):

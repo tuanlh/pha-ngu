@@ -6,7 +6,7 @@ Rust Windows desktop application (`Phá Ngữ`) for Chinese-only film voice-over
 
 ## Technical Context
 
-Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo) and llama.cpp CUDA (Hy-MT2 7B Q8). Model runs are serial on the single physical GPU. Film content is local.
+Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo). Translation, video description and the file-name check call a cloud LLM (OpenAI-compatible or Anthropic Messages, detected automatically; default `deepseek-v4.1-flash`) with at most 3 concurrent requests machine-wide. GPU model runs are serial on the single physical GPU. Audio and video stay local; only dialogue text and the file name are sent.
 
 ## Constitution Check
 
@@ -23,7 +23,7 @@ Chinese-only scope enforced across spec, ASR (`language="Chinese"`), translation
 
 1. **Prepare & 3-Stem Separation**: Rust extracts 44.1 kHz stereo `original.wav`. BS-RoFormer separates it on CUDA into **Stem 1 (`backing.wav` — M&E)** and **Stem 2 (`vocals.wav` — Original Vocals)**.
 2. **Chinese ASR & Male/Female Gender Classification**: Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B transcribe 16 kHz mono `asr-input.wav` (derived from `vocals.wav`) strictly in Chinese (`language="Chinese"`). Right after ASR deduplication, `backend/gender.py` runs `prithivMLmods/Common-Voice-Geneder-Detection` (Wav2Vec2-base, Apache-2.0) on CUDA over each utterance's isolated vocal slice in `asr-input.wav`, tagging every line with `gender` (`"male"` or `"female"`) and `gender_confidence`. Classify each utterance from its own audio and preserve the classifier label and confidence.
-3. **Chinese → Vietnamese Translation**: Hy-MT2 7B Q8 translates Chinese dialogue to concise spoken Vietnamese, preserving `start_ms`, `end_ms`, `zh`, `gender`, and `gender_confidence` untouched.
+3. **Chinese → Vietnamese Translation**: the cloud LLM (`backend/cloud_translate.py`: film bible, ~80-line batches with one review pass, app-composed Hán-Việt names, per-line checks and repair) translates Chinese dialogue to concise spoken Vietnamese, preserving `start_ms`, `end_ms`, `zh`, `gender`, and `gender_confidence` untouched.
 4. **Dual-Voice Vietnamese TTS (Stem 3)**: VieNeu v3 Turbo loads both the selected Male voice (`DUB_MALE_VOICE_ID`, default `hai-dang`) and Female voice (`DUB_FEMALE_VOICE_ID`, default `truc-ly`), synthesizes each line with its gender-matched voice (batched per gender for GPU throughput while preserving exact timeline order), and records `voice_id` and `gender` in `manifest.json`.
 5. **Non-destructive 3-Stem Mix & Vocal-Only Ducking**:
    - Rust measures active dialogue RMS of Stem 2 (`vocals.wav`) over `[start_ms, end_ms]` and RMS-matches every TTS line in Stem 3 (`narration.pcm`, 48 kHz mono) to Stem 2's speech loudness (with peak protection).
@@ -64,3 +64,8 @@ Thêm xử lý cụm thành ngữ và cue ngắn có audio khớp; xuất mẫu 
 Tạo mô tả sau bước giọng và trước khi xuất MP4. Lưu vào trường tùy chọn của Job qua checkpoint và snapshot SQLite hiện có. GUI trình bày mô tả ở kết quả; lịch sử dùng popup riêng. Cắt chính xác hai video gốc thành mẫu 600 giây, chạy GPU nối tiếp, rà và xuất lại từ lời Việt hiệu đính.
 
 Truyền profile từ GUI qua Job sang worker Translate, đưa lựa chọn vào khóa phục hồi của refine và dịch. So sánh hai chế độ trên năm đoạn mở đầu, tách hậu kiểm nhận dạng khỏi hậu kiểm dịch.
+
+## Dịch bằng LLM cloud (T065)
+
+`backend/cloud.py` là client chung (OpenAI/Anthropic, tự nhận diện, thử lại có backoff, khóa liên tiến trình giới hạn request đồng thời). `backend/cloud_translate.py` thay hẳn đường dịch cục bộ (Hy-MT2, Qwen2.5 và llama.cpp đã gỡ khỏi mã và bootstrap). Rust lưu cấu hình ở `settings.cloud_api` (`src/cloud.rs`), gọi `worker.py cloud-check` trước khi lưu và trước stage dịch; worker đọc key trực tiếp từ SQLite qua `DUB_SETTINGS_DB`.
+

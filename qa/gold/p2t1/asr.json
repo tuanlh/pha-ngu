@@ -1,0 +1,9564 @@
+[
+ {
+  "start_ms": 0,
+  "end_ms": 1333,
+  "zh": "何方妖孽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "何方妖月"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1333,
+  "end_ms": 2666,
+  "zh": "竟敢冒充本官",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "竟敢冒充本官！"
+  ],
+  "zh_punctuated": "竟敢冒充本官！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 3667,
+  "end_ms": 5666,
+  "zh": "我我才是鼠参军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我才是蜀参军"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 6000,
+  "end_ms": 7000,
+  "zh": "你是何人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是何人？"
+  ],
+  "zh_punctuated": "你是何人？",
+  "gender": "female",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 7333,
+  "end_ms": 9000,
+  "zh": "我的伪装经不起细查",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "的伪装经不起细查"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 9000,
+  "end_ms": 10333,
+  "zh": "只能先声夺人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只能先声夺人。"
+  ],
+  "zh_punctuated": "只能先声夺人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 10667,
+  "end_ms": 13333,
+  "zh": "我看你就是大周派来的人族奸细",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看你就是大周派来的人族奸细。"
+  ],
+  "zh_punctuated": "我看你就是大周派来的人族奸细。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 13667,
+  "end_ms": 16000,
+  "zh": "胡说本官刚从此处离开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "胡说！",
+   "本官刚从此处离开"
+  ],
+  "zh_punctuated": "胡说！本官刚从此处离开",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 16333,
+  "end_ms": 17333,
+  "zh": "守卫都见过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "守卫都见过。"
+  ],
+  "zh_punctuated": "守卫都见过。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 17667,
+  "end_ms": 18666,
+  "zh": "正因为见过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正因为见过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 18667,
+  "end_ms": 21000,
+  "zh": "你才敢照着我的模样变化",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你才敢照着我的模样变化。"
+  ],
+  "zh_punctuated": "你才敢照着我的模样变化。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 21333,
+  "end_ms": 24000,
+  "zh": "一个人族奸细也敢倒打一耙",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一个人族奸细也敢倒打一耙。"
+  ],
+  "zh_punctuated": "一个人族奸细也敢倒打一耙。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 27333,
+  "end_ms": 28333,
+  "zh": "你们还不动手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们还不动手"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 28333,
+  "end_ms": 29333,
+  "zh": "把他抓起来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "把他抓起来！"
+  ],
+  "zh_punctuated": "把他抓起来！",
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 29667,
+  "end_ms": 31666,
+  "zh": "住手一群蠢货",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "住手！",
+   "一群蠢货"
+  ],
+  "zh_punctuated": "住手！一群蠢货",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 31667,
+  "end_ms": 33000,
+  "zh": "连本官都认不出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连本官都认不出来。"
+  ],
+  "zh_punctuated": "连本官都认不出来。",
+  "gender": "male",
+  "gender_confidence": 0.921
+ },
+ {
+  "start_ms": 34000,
+  "end_ms": 35666,
+  "zh": "两位大人长得一模一样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两位大人长得一模一样"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 35667,
+  "end_ms": 36666,
+  "zh": "我们实在",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们实在"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 36667,
+  "end_ms": 39333,
+  "zh": "连自己的长官都认不出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连自己的长官都认不出来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 39667,
+  "end_ms": 42000,
+  "zh": "还不快先把可疑者拿下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还不快先把可疑者拿下！"
+  ],
+  "zh_punctuated": "还不快先把可疑者拿下！",
+  "gender": "male",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 43000,
+  "end_ms": 44333,
+  "zh": "我去找熊将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去找熊将军"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 44333,
+  "end_ms": 46333,
+  "zh": "他自然一眼便能认出真假",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他自然眼便能认出真假。"
+  ],
+  "zh_punctuated": "他自然一眼便能认出真假。",
+  "gender": "male",
+  "gender_confidence": 0.919
+ },
+ {
+  "start_ms": 47000,
+  "end_ms": 48000,
+  "zh": "别让他跑了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别让他跑了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 48000,
+  "end_ms": 49333,
+  "zh": "他想借机开溜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他想借机开溜。"
+  ],
+  "zh_punctuated": "他想借机开溜。",
+  "gender": "female",
+  "gender_confidence": 0.977,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 57000,
+  "end_ms": 59333,
+  "zh": "让开本官见到将军之后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本官见到将军之后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 59333,
+  "end_ms": 61000,
+  "zh": "再回来治你们失察之罪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再回来治你们失察之罪。"
+  ],
+  "zh_punctuated": "再回来治你们失察之罪。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 62000,
+  "end_ms": 63000,
+  "zh": "听见没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "听见没有？"
+  ],
+  "zh_punctuated": "听见没有？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 63333,
+  "end_ms": 64666,
+  "zh": "他不是去辨真假",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他不是去辨真假"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 64667,
+  "end_ms": 65666,
+  "zh": "而是要逃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "而是要逃。"
+  ],
+  "zh_punctuated": "而是要逃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 66333,
+  "end_ms": 68000,
+  "zh": "抓他他才是假货",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "抓他，他才是假货。"
+  ],
+  "zh_punctuated": "抓他，他才是假货。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 68000,
+  "end_ms": 70000,
+  "zh": "抓他他才是奸细",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "抓他",
+   "他才是奸细。"
+  ],
+  "zh_punctuated": "抓他，他才是奸细。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 70667,
+  "end_ms": 72000,
+  "zh": "本官亲自拿下你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本官亲自拿下你。"
+  ],
+  "zh_punctuated": "本官亲自拿下你。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 75000,
+  "end_ms": 77666,
+  "zh": "筑基后期力量却不如我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "筑基后期",
+   "力量却不如我"
+  ],
+  "zh_punctuated": "筑基后期，力量却不如我",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 78333,
+  "end_ms": 79666,
+  "zh": "原来也是个草包",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "原来也是个草包。"
+  ],
+  "zh_punctuated": "原来也是个草包。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 80333,
+  "end_ms": 83000,
+  "zh": "仅凭力气大就想冒充本官",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "仅凭力气大就想冒充本官"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 83333,
+  "end_ms": 84666,
+  "zh": "等我祭出法器",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等祭出法器"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 85000,
+  "end_ms": 86333,
+  "zh": "看你还怎么装",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看你还怎么装！"
+  ],
+  "zh_punctuated": "看你还怎么装！",
+  "gender": "male",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 86667,
+  "end_ms": 89000,
+  "zh": "妖孽还不现出原形",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖孽",
+   "还不现出原形！"
+  ],
+  "zh_punctuated": "妖孽，还不现出原形！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 91592,
+  "end_ms": 92000,
+  "zh": "他若祭出招牌法器",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 92000,
+  "end_ms": 94000,
+  "zh": "我这个冒牌货立刻露馅",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他若祭出招牌法器",
+   "这个冒牌货立刻露馅"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 94000,
+  "end_ms": 95333,
+  "zh": "不能让他出手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 99667,
+  "end_ms": 101666,
+  "zh": "放开我我是参军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 104333,
+  "end_ms": 105333,
+  "zh": "等见到将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等见到将军"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.927,
+  "gender_initial": "female"
+ },
+ {
+  "start_ms": 106000,
+  "end_ms": 109000,
+  "zh": "我一定把你们这些蠢货全部处斩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我一定把你们这些蠢货全部处",
+   "斩。"
+  ],
+  "zh_punctuated": "我一定把你们这些蠢货全部处斩。",
+  "gender": "male",
+  "gender_confidence": 0.853
+ },
+ {
+  "start_ms": 110000,
+  "end_ms": 112333,
+  "zh": "他说活下来便要处斩我们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说：活下来",
+   "便要处斩我们。"
+  ],
+  "zh_punctuated": "他说：活下来，便要处斩我们。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 113667,
+  "end_ms": 114666,
+  "zh": "无论哪个是真",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "无论哪个是真"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 115000,
+  "end_ms": 116333,
+  "zh": "让他们先分出结果",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "让他们先分出结果"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 116667,
+  "end_ms": 117666,
+  "zh": "我们别靠太近",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们别靠太近。"
+  ],
+  "zh_punctuated": "我们别靠太近。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 118333,
+  "end_ms": 119666,
+  "zh": "二位大人别打了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "二位大人，别打了。",
+  "zh_punctuated": "二位大人，别打了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 122606,
+  "end_ms": 123486,
+  "zh": "啊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 124667,
+  "end_ms": 126666,
+  "zh": "人族奸细已经伏诛",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人族奸细已经伏诛"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 128333,
+  "end_ms": 129333,
+  "zh": "你们看好尸体",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们看好尸体"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 129333,
+  "end_ms": 130666,
+  "zh": "我去禀告将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我去禀报将军。"
+  ],
+  "zh_punctuated": "我去禀告将军。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 131000,
+  "end_ms": 132000,
+  "zh": "参军大人放心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "参军大人放心"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 132000,
+  "end_ms": 133000,
+  "zh": "我们绝不离开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们绝不离开。"
+  ],
+  "zh_punctuated": "我们绝不离开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 141333,
+  "end_ms": 143666,
+  "zh": "你不能走真假还没查清",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你不能走",
+   "真假还没好清。"
+  ],
+  "zh_punctuated": "你不能走，真假还没查清。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 146000,
+  "end_ms": 147000,
+  "zh": "大胆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大胆！"
+  ],
+  "zh_punctuated": "大胆！",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 147667,
+  "end_ms": 149333,
+  "zh": "谁给你的胆子敢挡本官",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁给你的胆子敢挡本官？"
+  ],
+  "zh_punctuated": "谁给你的胆子敢挡本官？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 151000,
+  "end_ms": 152000,
+  "zh": "参军大人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "参军大人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 152000,
+  "end_ms": 154000,
+  "zh": "我们只是想等将军来验明身份",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们只是想等将军来验明身份。"
+  ],
+  "zh_punctuated": "我们只是想等将军来验明身份。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 154333,
+  "end_ms": 155666,
+  "zh": "本官去请将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "本官去请将军"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 155667,
+  "end_ms": 157000,
+  "zh": "轮得到你来安排",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "轮得到你来安排。"
+  ],
+  "zh_punctuated": "轮得到你来安排。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 157667,
+  "end_ms": 158666,
+  "zh": "脸上越高傲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "脸上越高傲"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 159000,
+  "end_ms": 160333,
+  "zh": "脚下越不能乱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "脚下越不能乱。"
+  ],
+  "zh_punctuated": "脚下越不能乱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 160667,
+  "end_ms": 162000,
+  "zh": "只要这群士兵不敢拦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要这群士兵不敢拦"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 162333,
+  "end_ms": 163333,
+  "zh": "我就能走出去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就能走出去。"
+  ],
+  "zh_punctuated": "我就能走出去。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 163333,
+  "end_ms": 164666,
+  "zh": "参军大人息怒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "参军大人息怒。"
+  ],
+  "zh_punctuated": "参军大人息怒。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 167667,
+  "end_ms": 168666,
+  "zh": "张二苟",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "张二狗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 170000,
+  "end_ms": 171333,
+  "zh": "画像已经传到这里了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "画像经传到这里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 171667,
+  "end_ms": 172666,
+  "zh": "三阳郡首",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三阳郡守果然是你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 173000,
+  "end_ms": 174000,
+  "zh": "果然是你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三阳郡守果然是你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 174333,
+  "end_ms": 176666,
+  "zh": "仓库里的东西也被你搬走了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "仓库里的东西也被你搬走了。"
+  ],
+  "zh_punctuated": "仓库里的东西也被你搬走了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 178000,
+  "end_ms": 179000,
+  "zh": "真是人族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真是人族"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.905,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 179000,
+  "end_ms": 180000,
+  "zh": "鼠参军被他杀了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蜀参军被他杀了。"
+  ],
+  "zh_punctuated": "鼠参军被他杀了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 181667,
+  "end_ms": 183666,
+  "zh": "再见我还会回来的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再见",
+   "我还会回来的。"
+  ],
+  "zh_punctuated": "再见，我还会回来的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 188667,
+  "end_ms": 190000,
+  "zh": "给我留下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "为母留下。"
+  ],
+  "zh_punctuated": "给我留下。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 194333,
+  "end_ms": 195333,
+  "zh": "方向变了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "方向变了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 195333,
+  "end_ms": 196666,
+  "zh": "挪移符原本朝大周飞",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "龙夫原本朝大周飞"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 196667,
+  "end_ms": 198333,
+  "zh": "现在又被拍回万妖国了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在被派回万妖国了。"
+  ],
+  "zh_punctuated": "现在又被拍回万妖国了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 201333,
+  "end_ms": 205333,
+  "zh": "一个人族奸细也敢从本将眼前逃走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一个人族奸细也敢从本将眼前"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 209333,
+  "end_ms": 211333,
+  "zh": "符箓本来只能挪移一百多里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "符箓本来只能挪移百多里。"
+  ],
+  "zh_punctuated": "符箓本来只能挪移一百多里。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 212667,
+  "end_ms": 214000,
+  "zh": "在葫芦里养了几日",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在葫里养了几日"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 214333,
+  "end_ms": 216000,
+  "zh": "不知能不能飞得更远",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不知能不能飞得更"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 218333,
+  "end_ms": 219666,
+  "zh": "青光中的拉扯太强",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "星光中的拉扯太强"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 220333,
+  "end_ms": 221333,
+  "zh": "身体几乎要被拧开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身体几乎要被拧开。"
+  ],
+  "zh_punctuated": "身体几乎要被拧开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 224333,
+  "end_ms": 226333,
+  "zh": "熊将军那一掌虽然没拍中我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "林将军那一掌虽然没拍中我"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 226667,
+  "end_ms": 228000,
+  "zh": "余力也已经透了进来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "力已经透了进来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 228667,
+  "end_ms": 230666,
+  "zh": "100多里逃不出金丹追杀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一百多里逃不出金丹追杀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 231000,
+  "end_ms": 232666,
+  "zh": "再远一些",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再远些",
+   "再远一"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.935
+ },
+ {
+  "start_ms": 242000,
+  "end_ms": 243333,
+  "zh": "骨头断了许多",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "骨头断了许多"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 243667,
+  "end_ms": 245333,
+  "zh": "断骨又刺破血肉和内脏",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "断骨又刺破血肉和内脏"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 246333,
+  "end_ms": 247333,
+  "zh": "稍微动一下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "稍动一下"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 247667,
+  "end_ms": 249666,
+  "zh": "全身都像重新被撕开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "全身都像重新被撕开。"
+  ],
+  "zh_punctuated": "全身都像重新被撕开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 249667,
+  "end_ms": 251333,
+  "zh": "以后再也不偷东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "后再不偷东西"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 252000,
+  "end_ms": 254000,
+  "zh": "再偷我就剁手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再偷",
+   "我就剁手。"
+  ],
+  "zh_punctuated": "再偷，我就剁手。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 257667,
+  "end_ms": 259000,
+  "zh": "葫芦化成尘埃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我若化成尘埃"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 259333,
+  "end_ms": 261000,
+  "zh": "混进满地尘土",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "混进满地尘土"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 261333,
+  "end_ms": 263000,
+  "zh": "只要熊将军发现不了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要熊将军发现不了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 263667,
+  "end_ms": 264666,
+  "zh": "我便能活",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我便能活。"
+  ],
+  "zh_punctuated": "我便能活。",
+  "gender": "female",
+  "gender_confidence": 0.85
+ },
+ {
+  "start_ms": 268667,
+  "end_ms": 270000,
+  "zh": "应该就落在这里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "应该就落在这里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 270000,
+  "end_ms": 271333,
+  "zh": "你藏不住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你藏不住。"
+  ],
+  "zh_punctuated": "你藏不住。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 277000,
+  "end_ms": 278000,
+  "zh": "没有活物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有活物"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 278000,
+  "end_ms": 279333,
+  "zh": "没有遁术痕迹",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有遁术痕迹"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 279667,
+  "end_ms": 281666,
+  "zh": "他究竟藏到哪里去了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他究竟藏到哪里去了？"
+  ],
+  "zh_punctuated": "他究竟藏到哪里去了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 282000,
+  "end_ms": 283333,
+  "zh": "何人敢在此撒野",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "何人敢在此撒野？"
+  ],
+  "zh_punctuated": "何人敢在此撒野？",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 283667,
+  "end_ms": 285000,
+  "zh": "还不快滚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还不快滚！"
+  ],
+  "zh_punctuated": "还不快滚！",
+  "gender": "female",
+  "gender_confidence": 0.982
+ },
+ {
+  "start_ms": 287667,
+  "end_ms": 289333,
+  "zh": "彩衣娘娘的地盘",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "彩衣娘娘的地盘"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 289667,
+  "end_ms": 290666,
+  "zh": "对不起前辈",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "对不起",
+   "前辈，小熊无意冒犯"
+  ],
+  "zh_punctuated": "对不起，前辈",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 290667,
+  "end_ms": 292000,
+  "zh": "小熊无意冒犯",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "前辈，小熊无意冒犯"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 292333,
+  "end_ms": 294000,
+  "zh": "我这就滚这就滚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我这就滚",
+   "这就滚。"
+  ],
+  "zh_punctuated": "我这就滚，这就滚。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 296333,
+  "end_ms": 297333,
+  "zh": "只顾追人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只顾追人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 297667,
+  "end_ms": 299666,
+  "zh": "竟闯进黑寡妇一族的领地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "竟闯进黑寡妇一族的领地。"
+  ],
+  "zh_punctuated": "竟闯进黑寡妇一族的领地。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 300333,
+  "end_ms": 302333,
+  "zh": "彩衣娘娘这一族全是女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "彩衣娘娘这一族全是女子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 302333,
+  "end_ms": 303333,
+  "zh": "实力强横",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "实力强横"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 303667,
+  "end_ms": 305333,
+  "zh": "男子若与她们婚配",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "男子若与他们婚配"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 305333,
+  "end_ms": 306666,
+  "zh": "事后还会被吃掉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "事后还会被吃掉。"
+  ],
+  "zh_punctuated": "事后还会被吃掉。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 307667,
+  "end_ms": 309333,
+  "zh": "我若被她们看上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若被他们看上"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 309333,
+  "end_ms": 311000,
+  "zh": "恐怕连骨头都剩不下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "恐怕连骨头都剩不下。"
+  ],
+  "zh_punctuated": "恐怕连骨头都剩不下。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 311000,
+  "end_ms": 312000,
+  "zh": "还不滚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还不滚！"
+  ],
+  "zh_punctuated": "还不滚！",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 312333,
+  "end_ms": 313333,
+  "zh": "马上滚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "马上滚！"
+  ],
+  "zh_punctuated": "马上滚！",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 315667,
+  "end_ms": 317333,
+  "zh": "这次伤的太重",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这次伤太重"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 317667,
+  "end_ms": 319666,
+  "zh": "先试试刚炼出的黑玉丹",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先试试刚炼出的黑玉丹。"
+  ],
+  "zh_punctuated": "先试试刚炼出的黑玉丹。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 322000,
+  "end_ms": 324666,
+  "zh": "哥你身上的气息稳下来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你身上的气息稳下来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 326667,
+  "end_ms": 328000,
+  "zh": "才躺三天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "躺三天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 328333,
+  "end_ms": 329666,
+  "zh": "伤势已经好了七八成",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "伤势已经好了七八成"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 330333,
+  "end_ms": 331333,
+  "zh": "断骨已经接回",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "断骨已经接回"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 331333,
+  "end_ms": 332666,
+  "zh": "破损内脏也在恢复",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "破损内脏在恢复"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 332667,
+  "end_ms": 334333,
+  "zh": "身上的剧痛消退大半",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身上的剧痛消退大半。"
+  ],
+  "zh_punctuated": "身上的剧痛消退大半。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 334333,
+  "end_ms": 335333,
+  "zh": "下次再受重伤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "下次再受重伤"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 335333,
+  "end_ms": 336333,
+  "zh": "至少有药可救",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "至少也要可救。"
+  ],
+  "zh_punctuated": "至少有药可救。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 336333,
+  "end_ms": 338666,
+  "zh": "你不是说要搬一座房子进来吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你不是说要搬座房子进来吗？"
+  ],
+  "zh_punctuated": "你不是说要搬一座房子进来吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 339333,
+  "end_ms": 340333,
+  "zh": "只有我一个人住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只有一个人住"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 340333,
+  "end_ms": 341666,
+  "zh": "建房太麻烦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "建房太麻烦"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 341667,
+  "end_ms": 345000,
+  "zh": "床桌椅家具露天摆着也一样用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "床、桌椅",
+   "家具，露天摆着也一样用。"
+  ],
+  "zh_punctuated": "床、桌椅，家具，露天摆着也一样用。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 345333,
+  "end_ms": 346333,
+  "zh": "白雾隔着",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白雾隔着"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 346667,
+  "end_ms": 347333,
+  "zh": "没有允许",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有允许"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 347333,
+  "end_ms": 348666,
+  "zh": "别人也过不来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别人也过不来。"
+  ],
+  "zh_punctuated": "别人也过不来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 350000,
+  "end_ms": 352333,
+  "zh": "糟了物资在葫芦里放了3天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "糟了",
+   "物资在葫里放了三天"
+  ],
+  "zh_punctuated": "糟了，物资在葫芦里放了3天",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 352333,
+  "end_ms": 353666,
+  "zh": "灵气全都提升了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "灵气全都提升了。"
+  ],
+  "zh_punctuated": "灵气全都提升了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 354667,
+  "end_ms": 356333,
+  "zh": "普通粮食成了灵谷灵米",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "普通粮食成了灵谷灵米"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 356333,
+  "end_ms": 358333,
+  "zh": "行军丸一粒差不多抵一斗灵米",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "行军丸一粒差多抵一斗灵米"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 359000,
+  "end_ms": 360333,
+  "zh": "这样交给陈将军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这样交给陈将军"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 361333,
+  "end_ms": 362333,
+  "zh": "未免太惊人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "未免太惊人。"
+  ],
+  "zh_punctuated": "未免太惊人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 365333,
+  "end_ms": 368000,
+  "zh": "我原本只想偷些普通物资糊弄差事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "原本只想偷些普通物资糊弄差事"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 368333,
+  "end_ms": 371000,
+  "zh": "现在拿出去已经不是勉强交差",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在拿出去",
+   "已经不是勉强交差"
+  ],
+  "zh_punctuated": "现在拿出去，已经不是勉强交差",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 371333,
+  "end_ms": 373000,
+  "zh": "而是会震动全军",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "而是会震动全军。"
+  ],
+  "zh_punctuated": "而是会震动全军。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 374000,
+  "end_ms": 375666,
+  "zh": "再从外面找些普通物资",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再从外面找些普通物资。"
+  ],
+  "zh_punctuated": "再从外面找些普通物资。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 380667,
+  "end_ms": 381333,
+  "zh": "你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "你。",
+  "zh_punctuated": "你。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 381333,
+  "end_ms": 383000,
+  "zh": "我刚发誓再也不偷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我刚发誓再不偷"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 383667,
+  "end_ms": 384666,
+  "zh": "先把这些装起来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先把这些装起来。"
+  ],
+  "zh_punctuated": "先把这些装起来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 384667,
+  "end_ms": 386000,
+  "zh": "实在没有办法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "实在没有办法"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 386333,
+  "end_ms": 387666,
+  "zh": "只能硬着头皮交",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只能硬着头皮交"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 388000,
+  "end_ms": 389000,
+  "zh": "没准还能立功",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没准还能立功。"
+  ],
+  "zh_punctuated": "没准还能立功。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 390333,
+  "end_ms": 391666,
+  "zh": "妖兽肉既有灵气",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "妖兽肉既有灵气"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 391667,
+  "end_ms": 393000,
+  "zh": "也有气血精华",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也有气血精华"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 393000,
+  "end_ms": 394000,
+  "zh": "比灵米更好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "比灵米更好。"
+  ],
+  "zh_punctuated": "比灵米更好。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 394000,
+  "end_ms": 395333,
+  "zh": "留给自己和小黑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "留给自己和小黑"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 395667,
+  "end_ms": 396666,
+  "zh": "它像无底洞一样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "它像无底洞一样"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 396667,
+  "end_ms": 397666,
+  "zh": "永远吃不饱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "永远吃不饱。"
+  ],
+  "zh_punctuated": "永远吃不饱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 399333,
+  "end_ms": 402000,
+  "zh": "战死妖兽做成的熏肉腌肉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "战死妖兽做成的熏肉"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 402000,
+  "end_ms": 404000,
+  "zh": "腌肉和风干肉也有不少",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "腌肉、腌肉和风干肉也有不少。"
+  ],
+  "zh_punctuated": "腌肉和风干肉也有不少。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 404667,
+  "end_ms": 406333,
+  "zh": "万妖国本就用妖兽",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "万妖国本就用妖兽耕作"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 406667,
+  "end_ms": 408666,
+  "zh": "耕作作战和供人食用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "作战和供人食用"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 409000,
+  "end_ms": 410666,
+  "zh": "手下2000多人还缺装备",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "手下两千多人还缺装备"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 411000,
+  "end_ms": 413000,
+  "zh": "这些甲衣改个样式便能用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这些甲衣改个样式便能用"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 413333,
+  "end_ms": 414666,
+  "zh": "法器也能先补一批",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "法器也能先补一批"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 415333,
+  "end_ms": 417333,
+  "zh": "几十件虽不够2000人分",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "几十件虽不够两千人分"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 417333,
+  "end_ms": 418666,
+  "zh": "也比一件没有强",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也比一件没有强。"
+  ],
+  "zh_punctuated": "也比一件没有强。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 420000,
+  "end_ms": 422000,
+  "zh": "丹药灵药多半来自大周",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "丹药、灵药多半来自大周"
+  ],
+  "zh_punctuated": "丹药、灵药多半来自大周",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 422333,
+  "end_ms": 424000,
+  "zh": "瓶盒上还贴着官府标签",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "瓶盒上还贴着官府标签"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 425000,
+  "end_ms": 425666,
+  "zh": "拿去交差",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "拿去交差"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 426000,
+  "end_ms": 428000,
+  "zh": "反倒可能被当成盗窃官物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "反倒可能被当成盗窃官物。"
+  ],
+  "zh_punctuated": "反倒可能被当成盗窃官物。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 429000,
+  "end_ms": 430333,
+  "zh": "既然标签会惹麻烦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "既然标签会惹麻烦"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 430667,
+  "end_ms": 432000,
+  "zh": "便先留在葫芦里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便先留在葫芦里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 432000,
+  "end_ms": 433333,
+  "zh": "等需要时再用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等需要时再用。"
+  ],
+  "zh_punctuated": "等需要时再用。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 435333,
+  "end_ms": 436666,
+  "zh": "玄元丹一百八十粒",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "玄元丹一百八十粒。"
+  ],
+  "zh_punctuated": "玄元丹一百八十粒。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 438333,
+  "end_ms": 440000,
+  "zh": "以我两天炼化一粒的速度",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "以我两天炼化一粒的速度"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 440333,
+  "end_ms": 441333,
+  "zh": "足够吃一年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "足够吃一年。"
+  ],
+  "zh_punctuated": "足够吃一年。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 442000,
+  "end_ms": 444666,
+  "zh": "这些草能炼出近千粒玄元丹",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这些草能炼出近千粒玄元丹"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 444667,
+  "end_ms": 447000,
+  "zh": "足够撑到自家灵田的玄元草成熟",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "足够撑到自家林田的玄元草成熟。"
+  ],
+  "zh_punctuated": "足够撑到自家灵田的玄元草成熟。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 448667,
+  "end_ms": 450333,
+  "zh": "只是丹炉品质太差",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是丹炉品质太差"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 450333,
+  "end_ms": 452333,
+  "zh": "六成出丹率已经到顶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "六成出丹率已经到顶"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 452667,
+  "end_ms": 454666,
+  "zh": "以后还得想办法换一只好炉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "以后还得想办法换一只好炉。"
+  ],
+  "zh_punctuated": "以后还得想办法换一只好炉。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 456667,
+  "end_ms": 459333,
+  "zh": "只搬一座仓库便有这么大收获",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只搬一座仓库",
+   "便这大收获。"
+  ],
+  "zh_punctuated": "只搬一座仓库，便有这么大收获。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 460000,
+  "end_ms": 463000,
+  "zh": "刚压下去的念头怎么又动了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "刚压下去的念头",
+   "怎么又动了？"
+  ],
+  "zh_punctuated": "刚压下去的念头，怎么又动了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 464000,
+  "end_ms": 466000,
+  "zh": "不能让贪心迷了本心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不能让贪心迷了本心。"
+  ],
+  "zh_punctuated": "不能让贪心迷了本心。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 467333,
+  "end_ms": 468333,
+  "zh": "下一次再偷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "下次再偷"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 469000,
+  "end_ms": 470666,
+  "zh": "这一刀就斩我自己的手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这一刀就斩我自己的手。"
+  ],
+  "zh_punctuated": "这一刀就斩我自己的手。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 471667,
+  "end_ms": 474000,
+  "zh": "哥你已经躲了大半年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哥",
+   "你已经躲了大半年"
+  ],
+  "zh_punctuated": "哥，你已经躲了大半年",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 474000,
+  "end_ms": 475333,
+  "zh": "还不出去吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还不出去吗？"
+  ],
+  "zh_punctuated": "还不出去吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 477333,
+  "end_ms": 479000,
+  "zh": "神识和修为又长了一大截",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "神识和修为又涨了一大截"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 480000,
+  "end_ms": 482000,
+  "zh": "神识也许已经越过筑基后期",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "神识也许经越过筑基后期"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 482333,
+  "end_ms": 483666,
+  "zh": "能与金丹相比",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能与金丹相比"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 484667,
+  "end_ms": 486666,
+  "zh": "可丹田之海只增加半寸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可丹田之海只增加半寸"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 486667,
+  "end_ms": 487666,
+  "zh": "基数越大",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "基数越大"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 488000,
+  "end_ms": 489333,
+  "zh": "后面越难增长",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "后面越难增长。"
+  ],
+  "zh_punctuated": "后面越难增长。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 494000,
+  "end_ms": 494666,
+  "zh": "先看一眼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先看眼。"
+  ],
+  "zh_punctuated": "先看一眼。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 496000,
+  "end_ms": 496666,
+  "zh": "真有危险",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真有危险"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 496667,
+  "end_ms": 498000,
+  "zh": "我立刻收回神识",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我立刻收回身世。"
+  ],
+  "zh_punctuated": "我立刻收回神识。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 509000,
+  "end_ms": 511000,
+  "zh": "今天的猎物倒是不小",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今天的猎物倒是不小"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 512667,
+  "end_ms": 514666,
+  "zh": "刚吃下野兔便落进我的网",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "刚吃下野兔便落进的网"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 515000,
+  "end_ms": 516666,
+  "zh": "正好把兔子一起带回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正好把兔子一起带回来。"
+  ],
+  "zh_punctuated": "正好把兔子一起带回来。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 517333,
+  "end_ms": 519000,
+  "zh": "我有绝世容颜",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我有绝世容颜"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 519333,
+  "end_ms": 521000,
+  "zh": "活了1000多年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "活了一千多年。"
+  ],
+  "zh_punctuated": "活了1000多年。",
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 521333,
+  "end_ms": 524333,
+  "zh": "却连男人是什么滋味都没尝过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "却连男人是什么滋味都没尝过"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 525000,
+  "end_ms": 526333,
+  "zh": "别人都有伴侣",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别人都有伴侣"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.964
+ },
+ {
+  "start_ms": 526667,
+  "end_ms": 529000,
+  "zh": "连同龄的老母牛都嫁了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连同龄的老母牛都嫁了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 529333,
+  "end_ms": 531666,
+  "zh": "比我小的母老虎也子孙满堂",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "比我小的母老虎也子孙满堂。"
+  ],
+  "zh_punctuated": "比我小的母老虎也子孙满堂。",
+  "gender": "female",
+  "gender_confidence": 0.963
+ },
+ {
+  "start_ms": 532000,
+  "end_ms": 534000,
+  "zh": "几位姐姐好歹都见过男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "几位姐姐好歹都见过男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 534667,
+  "end_ms": 537000,
+  "zh": "只有我每天对着自己这张脸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只有",
+   "每天对着自己这张脸。"
+  ],
+  "zh_punctuated": "只有，我每天对着自己这张脸。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 538000,
+  "end_ms": 540333,
+  "zh": "难道天下男人真的全都瞎了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道天下男人真的全都瞎了？"
+  ],
+  "zh_punctuated": "难道天下男人真的全都瞎了？",
+  "gender": "female",
+  "gender_confidence": 0.909
+ },
+ {
+  "start_ms": 540667,
+  "end_ms": 542666,
+  "zh": "我活了一千多年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我活了一千多年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.985
+ },
+ {
+  "start_ms": 543000,
+  "end_ms": 544333,
+  "zh": "长得这么好看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "长这么好看。"
+  ],
+  "zh_punctuated": "长得这么好看。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 544667,
+  "end_ms": 546666,
+  "zh": "那些男人见到我为什么只会逃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那些男人见到我为什么只会逃？"
+  ],
+  "zh_punctuated": "那些男人见到我为什么只会逃？",
+  "gender": "female",
+  "gender_confidence": 0.939
+ },
+ {
+  "start_ms": 547000,
+  "end_ms": 549000,
+  "zh": "我也出去结交过朋友",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也出去结交过朋友"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 549333,
+  "end_ms": 551000,
+  "zh": "可那些妖人见我便跑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可那些妖人见便跑"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 551333,
+  "end_ms": 554000,
+  "zh": "根本不肯听我说话别挣扎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "根本不肯听我说话。",
+   "别挣扎。"
+  ],
+  "zh_punctuated": "根本不肯听我说话别挣扎。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 558000,
+  "end_ms": 560000,
+  "zh": "毒液会把骨肉慢慢化开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "毒液会把骨肉慢慢化开"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.951
+ },
+ {
+  "start_ms": 560333,
+  "end_ms": 562000,
+  "zh": "不会浪费一点",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不会浪费一点。"
+  ],
+  "zh_punctuated": "不会浪费一点。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 562333,
+  "end_ms": 563666,
+  "zh": "再放一段时间",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再放一段时间"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 564000,
+  "end_ms": 565333,
+  "zh": "骨肉化成汁液",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "骨肉化成汁液"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 566000,
+  "end_ms": 567333,
+  "zh": "味道才最好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "味道才最好。"
+  ],
+  "zh_punctuated": "味道才最好。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 573000,
+  "end_ms": 575000,
+  "zh": "这一批火候正好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这批火候正好"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 575333,
+  "end_ms": 577000,
+  "zh": "剩下的再放几日",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "剩下的再放几日。"
+  ],
+  "zh_punctuated": "剩下的再放几日。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 577333,
+  "end_ms": 578666,
+  "zh": "神识探出去只有液体",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "深试探出去只有液体"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 579333,
+  "end_ms": 580666,
+  "zh": "再往外便被挡住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再往外便被挡住。"
+  ],
+  "zh_punctuated": "再往外便被挡住。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 582000,
+  "end_ms": 584000,
+  "zh": "连续观察几天都没有变化",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连续观察几天都没有变化"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 584333,
+  "end_ms": 586000,
+  "zh": "暂时也感受不到危险",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "暂时也感受不到危险。"
+  ],
+  "zh_punctuated": "暂时也感受不到危险。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 586667,
+  "end_ms": 589333,
+  "zh": "液体外面是一层神识穿不过去的东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "液体外面是层神识穿不过去的东西。"
+  ],
+  "zh_punctuated": "液体外面是一层神识穿不过去的东西。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 590667,
+  "end_ms": 592000,
+  "zh": "葫芦究竟落到了哪里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "葫芦究竟落到哪不能永远躲着。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 592333,
+  "end_ms": 593333,
+  "zh": "不能永远躲着",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "葫芦究竟落到哪不能永远躲着。"
+  ],
+  "zh_punctuated": "不能永远躲着。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 593667,
+  "end_ms": 594666,
+  "zh": "小黑皮厚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小黑皮厚"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 594667,
+  "end_ms": 596000,
+  "zh": "先让它出去探路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先让他出去探路。"
+  ],
+  "zh_punctuated": "先让它出去探路。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 598333,
+  "end_ms": 599666,
+  "zh": "醒醒看看外面",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "醒醒，看看外面。"
+  ],
+  "zh_punctuated": "醒醒，看看外面。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 601333,
+  "end_ms": 603000,
+  "zh": "一茧液体全喝了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一整液体全喝了"
+  ],
+  "ocr_repairs": [
+   [
+    "茧",
+    "整"
+   ]
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 603000,
+  "end_ms": 604000,
+  "zh": "连眼睛都没睁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连眼睛都没睁。"
+  ],
+  "zh_punctuated": "连眼睛都没睁。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 604333,
+  "end_ms": 605666,
+  "zh": "能吃能睡",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能吃能睡"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 606000,
+  "end_ms": 607333,
+  "zh": "看样子没毒死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看样子没毒死。"
+  ],
+  "zh_punctuated": "看样子没毒死。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 608000,
+  "end_ms": 609333,
+  "zh": "小黑出去没有危险",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小黑出去没有危险"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 609333,
+  "end_ms": 611000,
+  "zh": "外面有几天无人靠近",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "外面有几天无人靠近。"
+  ],
+  "zh_punctuated": "外面有几天无人靠近。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 612000,
+  "end_ms": 614333,
+  "zh": "再躲下去也看不清真实环境",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再躲下去",
+   "也看不清真实环境。"
+  ],
+  "zh_punctuated": "再躲下去，也看不清真实环境。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 617667,
+  "end_ms": 619333,
+  "zh": "我的身体比小黑大得多",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我的身体比小黑大得多。"
+  ],
+  "zh_punctuated": "我的身体比小黑大得多。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 620333,
+  "end_ms": 622000,
+  "zh": "一出来便把茧子塞满",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一出来便把茧子塞满"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 622333,
+  "end_ms": 623333,
+  "zh": "手脚都被压住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "手脚都被压住"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 623333,
+  "end_ms": 625000,
+  "zh": "连发力的空间也没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连发力的空间也没有。"
+  ],
+  "zh_punctuated": "连发力的空间也没有。",
+  "gender": "male",
+  "gender_confidence": 0.963
+ },
+ {
+  "start_ms": 625333,
+  "end_ms": 626333,
+  "zh": "小黑能躺",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小黑能躺"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 626333,
+  "end_ms": 627666,
+  "zh": "我却被挤得动不了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "却被挤得动不了。"
+  ],
+  "zh_punctuated": "我却被挤得动不了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 628667,
+  "end_ms": 630333,
+  "zh": "这层茧怎么比甲叶还结实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这层茧怎么比甲叶还结实？"
+  ],
+  "zh_punctuated": "这层茧怎么比甲叶还结实？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 631333,
+  "end_ms": 632333,
+  "zh": "飞剑只能一点点磨",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "飞剑只能一点点磨"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 633000,
+  "end_ms": 634333,
+  "zh": "若直接发力",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若直接发力"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 634333,
+  "end_ms": 635666,
+  "zh": "反倒会先割伤自己",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "反倒会先割伤自己。"
+  ],
+  "zh_punctuated": "反倒会先割伤自己。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 637000,
+  "end_ms": 638000,
+  "zh": "外面是山洞",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "外面是山洞"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 638333,
+  "end_ms": 639333,
+  "zh": "还有上千只大剑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还有上千只大箭"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 640000,
+  "end_ms": 641333,
+  "zh": "这里绝不是善地",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这里绝不是山地。"
+  ],
+  "zh_punctuated": "这里绝不是善地。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 642000,
+  "end_ms": 643000,
+  "zh": "再给我一点时间",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再给我一点时间"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 643333,
+  "end_ms": 644666,
+  "zh": "只要把肩膀挤出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要把肩膀挤出来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 644667,
+  "end_ms": 645666,
+  "zh": "我就能脱身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我就能脱身。"
+  ],
+  "zh_punctuated": "我就能脱身。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 645667,
+  "end_ms": 647333,
+  "zh": "不好头卡住了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不好",
+   "头卡住了"
+  ],
+  "zh_punctuated": "不好，头卡住了",
+  "gender": "male",
+  "gender_confidence": 0.951
+ },
+ {
+  "start_ms": 647667,
+  "end_ms": 648666,
+  "zh": "回葫芦都来不及",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "回葫都来及。"
+  ],
+  "zh_punctuated": "回葫芦都来不及。",
+  "gender": "female",
+  "gender_confidence": 0.974
+ },
+ {
+  "start_ms": 649333,
+  "end_ms": 651000,
+  "zh": "咦你是男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "咦",
+   "你是男人？"
+  ],
+  "zh_punctuated": "咦，你是男人？",
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 651667,
+  "end_ms": 652666,
+  "zh": "我当然是男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当然是男人。"
+  ],
+  "zh_punctuated": "我当然是男人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 652667,
+  "end_ms": 654666,
+  "zh": "啊太好了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "太好了！",
+  "zh_punctuated": "啊太好了！",
+  "gender": "female",
+  "gender_confidence": 0.964
+ },
+ {
+  "start_ms": 654667,
+  "end_ms": 657000,
+  "zh": "我还以为这个茧里只有金雕",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我还以为这个茧里只有金雕"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.943
+ },
+ {
+  "start_ms": 657333,
+  "end_ms": 660666,
+  "zh": "没想到藏着一个活生生的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没想到藏着一个活生生的男人。"
+  ],
+  "zh_punctuated": "没想到藏着一个活生生的男人。",
+  "gender": "female",
+  "gender_confidence": 0.953
+ },
+ {
+  "start_ms": 660667,
+  "end_ms": 662000,
+  "zh": "进入万妖国后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "进入万妖国后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 662000,
+  "end_ms": 665000,
+  "zh": "见到的全是鳞片毛发和怪异五官",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "见到的全是鳞片",
+   "毛发和怪异五官"
+  ],
+  "zh_punctuated": "见到的全是鳞片，毛发和怪异五官",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 665333,
+  "end_ms": 667000,
+  "zh": "这样干净标致的一张脸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这样干净标志的一张脸"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 667333,
+  "end_ms": 668333,
+  "zh": "还是第一次见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还是第一次见。"
+  ],
+  "zh_punctuated": "还是第一次见。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 668333,
+  "end_ms": 670000,
+  "zh": "你说我美吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你说",
+   "我美吗？"
+  ],
+  "zh_punctuated": "你说，我美吗？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 670333,
+  "end_ms": 672000,
+  "zh": "这女子气息强的可怕",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这女子气息强得可怕"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 672000,
+  "end_ms": 673333,
+  "zh": "随时能把我撕碎",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "随时能把我撕碎。"
+  ],
+  "zh_punctuated": "随时能把我撕碎。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 673667,
+  "end_ms": 674666,
+  "zh": "拥有这种力量",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "拥有这种力量"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 674667,
+  "end_ms": 675666,
+  "zh": "谁敢说她不美",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁敢说她不美？"
+  ],
+  "zh_punctuated": "谁敢说她不美？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 676333,
+  "end_ms": 677666,
+  "zh": "她的脸确实精致",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "她的脸确实精致。"
+  ],
+  "zh_punctuated": "她的脸确实精致。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 678333,
+  "end_ms": 680333,
+  "zh": "8条长腿也修长匀称",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "八条长腿也修长匀称。"
+  ],
+  "zh_punctuated": "8条长腿也修长匀称。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 680800,
+  "end_ms": 681300,
+  "zh": "哼",
+  "subtitle_primary": "ocr",
+  "gender": "male"
+ },
+ {
+  "start_ms": 681333,
+  "end_ms": 682333,
+  "zh": "更重要的是",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "更重要的是"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 682667,
+  "end_ms": 683666,
+  "zh": "每一条腿里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每一条腿里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 683667,
+  "end_ms": 686000,
+  "zh": "都藏着能轻易杀死我的力量",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "都藏着能轻易杀死我的力量。"
+  ],
+  "zh_punctuated": "都藏着能轻易杀死我的力量。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 686333,
+  "end_ms": 687666,
+  "zh": "美很美",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "美，很美。"
+  ],
+  "zh_punctuated": "美，很美。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 688000,
+  "end_ms": 689666,
+  "zh": "你是我见过最美的女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你是见过最美的女子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 690000,
+  "end_ms": 690666,
+  "zh": "真的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 690667,
+  "end_ms": 692000,
+  "zh": "当然是真的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当然是真的。"
+  ],
+  "zh_punctuated": "当然是真的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 692000,
+  "end_ms": 694000,
+  "zh": "以前见过的所有女子加",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "以前见过的所有女子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 694000,
+  "end_ms": 696333,
+  "zh": "加起来也没有你一条腿漂亮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "加起来也没有你一条腿漂亮。"
+  ],
+  "zh_punctuated": "加起来也没有你一条腿漂亮。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 696667,
+  "end_ms": 698333,
+  "zh": "我活了1000多年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "活了一千多年"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 699000,
+  "end_ms": 701000,
+  "zh": "从来没有男人当面说我漂亮",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从来没有男人当面说漂亮"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 701000,
+  "end_ms": 702333,
+  "zh": "那是他们没有眼光",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那是他们没有眼光。"
+  ],
+  "zh_punctuated": "那是他们没有眼光。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 702667,
+  "end_ms": 703666,
+  "zh": "你这样的女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你这样的女子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 703667,
+  "end_ms": 705333,
+  "zh": "世上很难再找出第二个",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "世上很难再找出第二个。"
+  ],
+  "zh_punctuated": "世上很难再找出第二个。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 706333,
+  "end_ms": 707666,
+  "zh": "这位美丽的女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这位美丽的女子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 707667,
+  "end_ms": 709333,
+  "zh": "能不能先放我出来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能不能先放出来？"
+  ],
+  "zh_punctuated": "能不能先放我出来？",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 709667,
+  "end_ms": 711000,
+  "zh": "我差点忘了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我差点忘了。"
+  ],
+  "zh_punctuated": "我差点忘了。",
+  "gender": "female",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 714000,
+  "end_ms": 715333,
+  "zh": "我用飞剑磨了大半天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "用飞剑磨大半天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 715667,
+  "end_ms": 717333,
+  "zh": "她一根指甲便能划开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他一根指甲都能划开。"
+  ],
+  "zh_punctuated": "她一根指甲便能划开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 718667,
+  "end_ms": 719666,
+  "zh": "正面动手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正面动手"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 719667,
+  "end_ms": 720666,
+  "zh": "绝无胜算",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "绝无胜算。"
+  ],
+  "zh_punctuated": "绝无胜算。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 722000,
+  "end_ms": 723000,
+  "zh": "你这么壮实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你这么壮实"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.944
+ },
+ {
+  "start_ms": 723333,
+  "end_ms": 724333,
+  "zh": "抱起来真沉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "抱起来真沉。"
+  ],
+  "zh_punctuated": "抱起来真沉。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 724667,
+  "end_ms": 725666,
+  "zh": "我能自己站稳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我能自己站稳"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 726000,
+  "end_ms": 727333,
+  "zh": "不会给姑娘添麻烦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不会给姑娘添麻烦。"
+  ],
+  "zh_punctuated": "不会给姑娘添麻烦。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 728000,
+  "end_ms": 729666,
+  "zh": "这个男人肌肉结实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这个男人肌肉结实"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.879
+ },
+ {
+  "start_ms": 730000,
+  "end_ms": 731666,
+  "zh": "肉一定很有嚼劲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "肉一定很有嚼劲"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 732000,
+  "end_ms": 733000,
+  "zh": "骨头也会酥脆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "骨头也会酥脆"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 733667,
+  "end_ms": 735666,
+  "zh": "至少能想出几十种吃法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "至少能想出几十种吃法。"
+  ],
+  "zh_punctuated": "至少能想出几十种吃法。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 736333,
+  "end_ms": 737666,
+  "zh": "她看我的眼神不对",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他看我的眼神不对。"
+  ],
+  "zh_punctuated": "她看我的眼神不对。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 737667,
+  "end_ms": 739000,
+  "zh": "像是在看珍宝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "像是在看珍宝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 739333,
+  "end_ms": 740666,
+  "zh": "也像在想我的肉有多耐嚼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "像在想的肉有多耐嚼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 741000,
+  "end_ms": 741666,
+  "zh": "骨头有多脆",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "骨头多脆。"
+  ],
+  "zh_punctuated": "骨头有多脆。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 742667,
+  "end_ms": 745000,
+  "zh": "姑娘你一直这样看我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "姑娘",
+   "你一直这样看"
+  ],
+  "zh_punctuated": "姑娘，你一直这样看我",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 745000,
+  "end_ms": 746666,
+  "zh": "是我身上有什么不妥吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是身上有什么不妥吗？"
+  ],
+  "zh_punctuated": "是我身上有什么不妥吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 747000,
+  "end_ms": 747666,
+  "zh": "没有",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.954
+ },
+ {
+  "start_ms": 748333,
+  "end_ms": 750666,
+  "zh": "我只是从未这样近的看过男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是从未这样近的看过男人。"
+  ],
+  "zh_punctuated": "我只是从未这样近的看过男人。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 751000,
+  "end_ms": 752000,
+  "zh": "美丽的姑娘",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "美丽的姑娘"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 752000,
+  "end_ms": 753333,
+  "zh": "能不能放我下来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能不能放下来？"
+  ],
+  "zh_punctuated": "能不能放我下来？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 755000,
+  "end_ms": 756333,
+  "zh": "我自己会走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自己会走"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 756667,
+  "end_ms": 759000,
+  "zh": "可以但你不能逃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可以",
+   "但你不能逃。"
+  ],
+  "zh_punctuated": "可以，但你不能逃。",
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 760333,
+  "end_ms": 761666,
+  "zh": "蛛丝刀砍不断",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蛛丝刀砍不断"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 762000,
+  "end_ms": 763333,
+  "zh": "真到绝路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真到绝路"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 763667,
+  "end_ms": 765000,
+  "zh": "也许只能断手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "许只能断手。"
+  ],
+  "zh_punctuated": "也许只能断手。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 765333,
+  "end_ms": 766666,
+  "zh": "但现在还有别的办法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但现在还有别的办法"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 767333,
+  "end_ms": 769000,
+  "zh": "只要她稍微放松蛛丝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要他稍微放松蛛丝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 769333,
+  "end_ms": 770666,
+  "zh": "我还可以逃回葫芦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我还可以逃回葫芦。"
+  ],
+  "zh_punctuated": "我还可以逃回葫芦。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 771667,
+  "end_ms": 773666,
+  "zh": "现在绝不能让他看出我要逃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在绝不能让他看出要逃。"
+  ],
+  "zh_punctuated": "现在绝不能让他看出我要逃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 774000,
+  "end_ms": 775000,
+  "zh": "此情此景",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "此情此景"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 776000,
+  "end_ms": 778000,
+  "zh": "兵书里能用上的只剩美男计",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "兵书里能用上的只剩美男计。"
+  ],
+  "zh_punctuated": "兵书里能用上的只剩美男计。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 779333,
+  "end_ms": 780666,
+  "zh": "攻心为上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "攻心为上"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 780667,
+  "end_ms": 781666,
+  "zh": "攻城为下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "攻城为下。"
+  ],
+  "zh_punctuated": "攻城为下。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 783000,
+  "end_ms": 786000,
+  "zh": "当年我也是蛇溪村有名的美男子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当年我也是蛇溪村有名的美男子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 787000,
+  "end_ms": 788666,
+  "zh": "说媒的人都踩破门槛",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说媒的人都踩破门槛。"
+  ],
+  "zh_punctuated": "说媒的人都踩破门槛。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 789667,
+  "end_ms": 792000,
+  "zh": "黄老财家二闺女看我的眼神",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "黄老财家二闺女看的眼神"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 792000,
+  "end_ms": 793000,
+  "zh": "到现在还记得",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "到现在还记得。"
+  ],
+  "zh_punctuated": "到现在还记得。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 794667,
+  "end_ms": 795666,
+  "zh": "你放心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你放心"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 796333,
+  "end_ms": 797000,
+  "zh": "我不会逃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我不会逃。"
+  ],
+  "zh_punctuated": "我不会逃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 797333,
+  "end_ms": 799666,
+  "zh": "人生能见到你这样的绝美女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人生能见到你这样的绝美女子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 800000,
+  "end_ms": 801000,
+  "zh": "就算你赶我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 801000,
+  "end_ms": 802000,
+  "zh": "打我骂我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "打我、骂"
+  ],
+  "zh_punctuated": "打我、骂我",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 802000,
+  "end_ms": 803000,
+  "zh": "我也不会走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我也不会走。"
+  ],
+  "zh_punctuated": "我也不会走。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 803667,
+  "end_ms": 805666,
+  "zh": "你说话的时候一直看着我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你说话的时候一直看着"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 806000,
+  "end_ms": 808000,
+  "zh": "不像那些见面便逃的妖人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不像那些见面便逃的妖人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 808333,
+  "end_ms": 809000,
+  "zh": "真的吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真的吗？"
+  ],
+  "zh_punctuated": "真的吗？",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 809667,
+  "end_ms": 811000,
+  "zh": "如果我要吃你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "如果我要吃你"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 811000,
+  "end_ms": 812000,
+  "zh": "你也不走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你也不走？"
+  ],
+  "zh_punctuated": "你也不走？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 812000,
+  "end_ms": 814000,
+  "zh": "不走第一眼看见你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "走。",
+   "第眼看见你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 814000,
+  "end_ms": 815000,
+  "zh": "我就已经沦陷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就已经沦陷"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 815333,
+  "end_ms": 818000,
+  "zh": "我的心肝肉身一切都属于你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我心、肝",
+   "肉身，一切都属于你。"
+  ],
+  "zh_punctuated": "我的心、肝，肉身，一切都属于你。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 818000,
+  "end_ms": 821000,
+  "zh": "你的心肝和肉身都愿意给我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你的心",
+   "肝和肉身都愿意给我"
+  ],
+  "zh_punctuated": "你的心，肝和肉身都愿意给我",
+  "gender": "female",
+  "gender_confidence": 0.98
+ },
+ {
+  "start_ms": 821000,
+  "end_ms": 822000,
+  "zh": "只要是我的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要是的"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 822000,
+  "end_ms": 823000,
+  "zh": "自然都属于你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "自然都属于你。"
+  ],
+  "zh_punctuated": "自然都属于你。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 823333,
+  "end_ms": 824333,
+  "zh": "为了活命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "为了活命"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 824333,
+  "end_ms": 825333,
+  "zh": "猪食都能吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "猪食都能吃"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 825667,
+  "end_ms": 827000,
+  "zh": "说几句肉麻话算什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说几句肉麻话算什么？"
+  ],
+  "zh_punctuated": "说几句肉麻话算什么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 827000,
+  "end_ms": 828333,
+  "zh": "遇人说人话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "遇人说人话"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 828667,
+  "end_ms": 830000,
+  "zh": "遇妖便说妖话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "遇妖便说妖话。"
+  ],
+  "zh_punctuated": "遇妖便说妖话。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 830333,
+  "end_ms": 832666,
+  "zh": "讨厌哪有人这样说话的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "哪有人这样说话的？"
+  ],
+  "zh_punctuated": "讨厌哪有人这样说话的？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 833333,
+  "end_ms": 834666,
+  "zh": "可你说的每一句",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可你说的每一句"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 835000,
+  "end_ms": 836000,
+  "zh": "我都喜欢听",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我都喜欢听。"
+  ],
+  "zh_punctuated": "我都喜欢听。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 836667,
+  "end_ms": 838000,
+  "zh": "好话说了半天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好话说了半天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 838667,
+  "end_ms": 839666,
+  "zh": "蛛丝却没有解",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蛛丝却没有解。"
+  ],
+  "zh_punctuated": "蛛丝却没有解。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 842000,
+  "end_ms": 843666,
+  "zh": "她抓我究竟想做什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他抓我究竟想做什"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 844333,
+  "end_ms": 846000,
+  "zh": "山洞里至少有上千只蛛茧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "山洞里至少有上千只竹简"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 847000,
+  "end_ms": 848666,
+  "zh": "若她想把我也挂起来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若他想把我也挂起来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 848667,
+  "end_ms": 851000,
+  "zh": "我必须在进入深处前寻找机会",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我必须在进入深处前寻找机会。"
+  ],
+  "zh_punctuated": "我必须在进入深处前寻找机会。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 851333,
+  "end_ms": 854000,
+  "zh": "大姐二姐三姐四姐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "姐",
+   "姐、三姐",
+   "四姐。"
+  ],
+  "zh_punctuated": "大姐，二姐、三姐，四姐。",
+  "gender": "female",
+  "gender_confidence": 0.944,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 855000,
+  "end_ms": 856333,
+  "zh": "我找到男人了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "找到男"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.918
+ },
+ {
+  "start_ms": 856333,
+  "end_ms": 858666,
+  "zh": "小五喊的整座山洞都听见了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人小五喊的整座山洞都听见了。"
+  ],
+  "zh_punctuated": "小五喊的整座山洞都听见了。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 859333,
+  "end_ms": 860666,
+  "zh": "先让我们看看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先让我们看看"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 860667,
+  "end_ms": 862000,
+  "zh": "小五真有本事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小五真有本事"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 862333,
+  "end_ms": 864000,
+  "zh": "还真是一个男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还真是一个男人。"
+  ],
+  "zh_punctuated": "还真是一个男人。",
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 864000,
+  "end_ms": 864666,
+  "zh": "他不是猎物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他不是猎物"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 864667,
+  "end_ms": 866333,
+  "zh": "是我带回来的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是我带回来的男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.949
+ },
+ {
+  "start_ms": 866333,
+  "end_ms": 867333,
+  "zh": "而且是纯粹人族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "而且是纯粹人族"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 867333,
+  "end_ms": 868666,
+  "zh": "这可少见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这可少见。"
+  ],
+  "zh_punctuated": "这可少见。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 868667,
+  "end_ms": 870000,
+  "zh": "看起来倒是结实",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看起来倒是结实"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 870333,
+  "end_ms": 872333,
+  "zh": "纯粹人族在万妖国很少见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "纯粹人族在万妖国很少见。"
+  ],
+  "zh_punctuated": "纯粹人族在万妖国很少见。",
+  "gender": "female",
+  "gender_confidence": 0.914
+ },
+ {
+  "start_ms": 872333,
+  "end_ms": 874000,
+  "zh": "小五这次运气不错",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小五这次运气不错"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 874000,
+  "end_ms": 875000,
+  "zh": "他喜欢你吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他喜欢你吗？"
+  ],
+  "zh_punctuated": "他喜欢你吗？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 875000,
+  "end_ms": 876000,
+  "zh": "我自然喜欢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我自然喜欢"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 876667,
+  "end_ms": 878000,
+  "zh": "从看到她的第一眼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从看到他的第眼。"
+  ],
+  "zh_punctuated": "从看到她的第一眼。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 878333,
+  "end_ms": 881000,
+  "zh": "我就深深喜欢上她了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就深深喜欢上",
+   "他了。"
+  ],
+  "zh_punctuated": "我就深深喜欢上，她了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 881333,
+  "end_ms": 882666,
+  "zh": "既然喜欢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "既然喜欢"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 882667,
+  "end_ms": 883666,
+  "zh": "她叫什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他叫什么名字？"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 883667,
+  "end_ms": 885000,
+  "zh": "名字只是称呼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是称呼"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 885333,
+  "end_ms": 886333,
+  "zh": "无论她叫什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "无论他叫什么"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 886667,
+  "end_ms": 888000,
+  "zh": "我的心意都不会变",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "的心意都不会变。"
+  ],
+  "zh_punctuated": "我的心意都不会变。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 891000,
+  "end_ms": 893333,
+  "zh": "糟了我连她叫什么都不知道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连他叫什么都不知道"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 893333,
+  "end_ms": 894333,
+  "zh": "相互喜欢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "相互喜欢"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 894667,
+  "end_ms": 895666,
+  "zh": "怎能叫不出名字",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎能叫不出名字？"
+  ],
+  "zh_punctuated": "怎能叫不出名字？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 896000,
+  "end_ms": 896666,
+  "zh": "油嘴滑舌",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "油嘴滑舌不是好东西"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 897000,
+  "end_ms": 898000,
+  "zh": "不是好东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "油嘴滑舌不是好东西"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 898333,
+  "end_ms": 899333,
+  "zh": "挂起来吃掉算了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "挂起来吃掉算大姐说的有理"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 899333,
+  "end_ms": 900333,
+  "zh": "大姐说的有理",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "挂起来吃掉算大姐说的有理"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 901000,
+  "end_ms": 902666,
+  "zh": "他连小五的名字都不知道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他连小五的名字都不知道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 903333,
+  "end_ms": 904333,
+  "zh": "话却说的这样满",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "话却说的这样。"
+  ],
+  "zh_punctuated": "话却说的这样满。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 904333,
+  "end_ms": 905333,
+  "zh": "大姐不要",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐不"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 905667,
+  "end_ms": 906333,
+  "zh": "他是我的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他是的男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.982
+ },
+ {
+  "start_ms": 906333,
+  "end_ms": 907000,
+  "zh": "我相信他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "相信他。"
+  ],
+  "zh_punctuated": "我相信他。",
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 907000,
+  "end_ms": 908666,
+  "zh": "你才第一次见男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你才第一次见男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 908667,
+  "end_ms": 909666,
+  "zh": "知道什么真假",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "知道什么真假？"
+  ],
+  "zh_punctuated": "知道什么真假？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 910000,
+  "end_ms": 911666,
+  "zh": "以我两千年的阅历",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "两千年的阅历"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 912000,
+  "end_ms": 913666,
+  "zh": "这男人外表憨厚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这男人外表憨厚"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 914333,
+  "end_ms": 915333,
+  "zh": "实则奸猾",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "实则奸猾。"
+  ],
+  "zh_punctuated": "实则奸猾。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 916000,
+  "end_ms": 917666,
+  "zh": "留着只会害你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "留着只会害你"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 918000,
+  "end_ms": 919666,
+  "zh": "不如现在吃掉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不如现在吃掉。"
+  ],
+  "zh_punctuated": "不如现在吃掉。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 920333,
+  "end_ms": 921333,
+  "zh": "大姐误会了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐误会了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 921667,
+  "end_ms": 923666,
+  "zh": "我只是被她的美貌镇住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是被她的美貌镇住"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 923667,
+  "end_ms": 925000,
+  "zh": "一时忘记问名",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一时忘记问名。"
+  ],
+  "zh_punctuated": "一时忘记问名。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 925000,
+  "end_ms": 926666,
+  "zh": "他说的都是真心话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "她说的都是真心话"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 927000,
+  "end_ms": 928000,
+  "zh": "见到他时",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "见到她是的心跳不会骗人。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 928000,
+  "end_ms": 929333,
+  "zh": "我的心跳不会骗人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "见到她是的心跳不会骗人。"
+  ],
+  "zh_punctuated": "我的心跳不会骗人。",
+  "gender": "female",
+  "gender_confidence": 0.918
+ },
+ {
+  "start_ms": 929667,
+  "end_ms": 931666,
+  "zh": "小五从没这样护过谁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小五从没这样护过谁"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 931667,
+  "end_ms": 933000,
+  "zh": "先别急着吃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先别急着吃。"
+  ],
+  "zh_punctuated": "先别急着吃。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 933000,
+  "end_ms": 934333,
+  "zh": "哼好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好，暂且由着你"
+  ],
+  "subtitle_retry": "哼，好。",
+  "zh_punctuated": "哼，好。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 935000,
+  "end_ms": 936333,
+  "zh": "暂且由着你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好，暂且由着你"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 936333,
+  "end_ms": 937666,
+  "zh": "但他若敢骗你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但她若敢骗你。"
+  ],
+  "zh_punctuated": "但他若敢骗你。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 938000,
+  "end_ms": 940000,
+  "zh": "我会亲手把他挂到洞顶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我会亲手把他挂到洞顶。"
+  ],
+  "zh_punctuated": "我会亲手把他挂到洞顶。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 942000,
+  "end_ms": 943333,
+  "zh": "我会看好他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "会看好他"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 943333,
+  "end_ms": 944000,
+  "zh": "不让他离开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不让他离开。"
+  ],
+  "zh_punctuated": "不让他离开。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 944000,
+  "end_ms": 945000,
+  "zh": "这个大姐不好骗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这个大姐不好骗。"
+  ],
+  "zh_punctuated": "这个大姐不好骗。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 948667,
+  "end_ms": 950000,
+  "zh": "只要抓到机会",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "抓到机会"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 950000,
+  "end_ms": 951000,
+  "zh": "她一定会弄死我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他定会弄死我。"
+  ],
+  "zh_punctuated": "她一定会弄死我。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 952667,
+  "end_ms": 955000,
+  "zh": "看来美男计只对少数人有用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看来，美男计只对少数人有用。"
+  ],
+  "zh_punctuated": "看来，美男计只对少数人有用。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 959000,
+  "end_ms": 960333,
+  "zh": "强行进葫芦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "强行进葫芦"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 960667,
+  "end_ms": 962333,
+  "zh": "除非连她一起拉进去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "除非连他一起拉进去。"
+  ],
+  "zh_punctuated": "除非连她一起拉进去。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 962667,
+  "end_ms": 964000,
+  "zh": "可只要她反抗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可只要他反抗"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 964333,
+  "end_ms": 965666,
+  "zh": "我的神识就压不住他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我的身世就压不住他。"
+  ],
+  "zh_punctuated": "我的神识就压不住他。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 966333,
+  "end_ms": 967000,
+  "zh": "蛛儿",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "珠儿"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 967333,
+  "end_ms": 969000,
+  "zh": "你是我活了这么多年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你是我活了这么多年"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 969333,
+  "end_ms": 970333,
+  "zh": "见过最温柔",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "见过最温柔"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 970333,
+  "end_ms": 971666,
+  "zh": "最好看的女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最好看的女子。"
+  ],
+  "zh_punctuated": "最好看的女子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 972000,
+  "end_ms": 974000,
+  "zh": "这句你昨天已经说过了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这句你昨天经说过了。"
+  ],
+  "zh_punctuated": "这句你昨天已经说过了。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 974667,
+  "end_ms": 977000,
+  "zh": "真心话说100遍也不会变",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真心话",
+   "说一百遍也不会变。"
+  ],
+  "zh_punctuated": "真心话，说100遍也不会变。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 977667,
+  "end_ms": 979666,
+  "zh": "我以前总觉得日子过得太快",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我以前总觉得日子过得太快"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 980667,
+  "end_ms": 981666,
+  "zh": "直到遇见你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "直到遇见你。"
+  ],
+  "zh_punctuated": "直到遇见你。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 982667,
+  "end_ms": 984666,
+  "zh": "才希望每一天都再长一点",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "才希望每一天都再长一点。"
+  ],
+  "zh_punctuated": "才希望每一天都再长一点。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 986000,
+  "end_ms": 987000,
+  "zh": "这句我喜欢听",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这句喜欢听"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 987333,
+  "end_ms": 988333,
+  "zh": "你再说一遍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你再说一遍。"
+  ],
+  "zh_punctuated": "你再说一遍。",
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 988667,
+  "end_ms": 989666,
+  "zh": "别说一遍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别说一遍"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 990333,
+  "end_ms": 991333,
+  "zh": "你想听多少遍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你想听多少遍"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 991333,
+  "end_ms": 992333,
+  "zh": "我就说多少遍",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就说多少遍。"
+  ],
+  "zh_punctuated": "我就说多少遍。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 992667,
+  "end_ms": 995333,
+  "zh": "蛛儿我对你的心始终如一",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "珠儿",
+   "对你的心始终如一"
+  ],
+  "zh_punctuated": "蛛儿，我对你的心始终如一",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 995667,
+  "end_ms": 997000,
+  "zh": "可我还有家人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可还有家人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 997333,
+  "end_ms": 999000,
+  "zh": "能不能先回去看看他们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能不能先回去看看他们？"
+  ],
+  "zh_punctuated": "能不能先回去看看他们？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1000333,
+  "end_ms": 1001666,
+  "zh": "有家人正好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有家人正好"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.974
+ },
+ {
+  "start_ms": 1001667,
+  "end_ms": 1004000,
+  "zh": "我请大姐把他们都接来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "请大姐把他们都接来参加我们的婚礼。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.903
+ },
+ {
+  "start_ms": 1004000,
+  "end_ms": 1005000,
+  "zh": "参加我们的婚礼",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "请大姐把他们都接来参加我们的婚礼。"
+  ],
+  "zh_punctuated": "参加我们的婚礼。",
+  "gender": "female",
+  "gender_confidence": 0.945
+ },
+ {
+  "start_ms": 1005667,
+  "end_ms": 1006666,
+  "zh": "贸然去接",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "贸然去接"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1007000,
+  "end_ms": 1008333,
+  "zh": "他们肯定不会来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他们肯定不会来。"
+  ],
+  "zh_punctuated": "他们肯定不会来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1008667,
+  "end_ms": 1010000,
+  "zh": "最好是我们亲自去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最好是们亲自去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1010333,
+  "end_ms": 1011333,
+  "zh": "才显得有诚意",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "才显得有诚意。"
+  ],
+  "zh_punctuated": "才显得有诚意。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1012000,
+  "end_ms": 1013333,
+  "zh": "你的家人叫什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你的家人叫什么？"
+  ],
+  "zh_punctuated": "你的家人叫什么？",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1013667,
+  "end_ms": 1014666,
+  "zh": "住在哪里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "住在哪里？"
+  ],
+  "zh_punctuated": "住在哪里？",
+  "gender": "female",
+  "gender_confidence": 0.988
+ },
+ {
+  "start_ms": 1014667,
+  "end_ms": 1017000,
+  "zh": "青州边境的陈将军是我大哥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "青州边境的陈将军是大哥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1017333,
+  "end_ms": 1019333,
+  "zh": "青州总兵夏明远是我大表哥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "青州总兵夏明远是大表哥。"
+  ],
+  "zh_punctuated": "青州总兵夏明远是我大表哥。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1020000,
+  "end_ms": 1021333,
+  "zh": "京城还有个姬仓",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "京城还有个姬苍"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1021333,
+  "end_ms": 1022333,
+  "zh": "我叫他姬哥",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "叫他姬哥"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1022333,
+  "end_ms": 1023666,
+  "zh": "我们是过命的交情",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们是过命的交情。"
+  ],
+  "zh_punctuated": "我们是过命的交情。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1024333,
+  "end_ms": 1025666,
+  "zh": "他们都是你的亲人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他们都是你的亲人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1026000,
+  "end_ms": 1026666,
+  "zh": "当然",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当然"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1026667,
+  "end_ms": 1028000,
+  "zh": "我与他们情比金坚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "与他们情比金坚。"
+  ],
+  "zh_punctuated": "我与他们情比金坚。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1028333,
+  "end_ms": 1029666,
+  "zh": "只要听说我要成亲",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要听说要成亲"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1029667,
+  "end_ms": 1030666,
+  "zh": "一定都会过来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一定都会过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1030667,
+  "end_ms": 1031666,
+  "zh": "只有这些吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只有这些吗？"
+  ],
+  "zh_punctuated": "只有这些吗？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1031667,
+  "end_ms": 1032666,
+  "zh": "就这些",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就这些。"
+  ],
+  "zh_punctuated": "就这些。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1034667,
+  "end_ms": 1035666,
+  "zh": "若大姐真去接",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若大姐真去见"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1035667,
+  "end_ms": 1037333,
+  "zh": "这份名单够她喝一壶了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这份名单够她喝一壶了。"
+  ],
+  "zh_punctuated": "这份名单够她喝一壶了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1039000,
+  "end_ms": 1042000,
+  "zh": "老五他纯粹在欺负你没出过门",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老五",
+   "他纯粹在欺负你没出过门。"
+  ],
+  "zh_punctuated": "老五，他纯粹在欺负你没出过门。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1042333,
+  "end_ms": 1043666,
+  "zh": "大姐不要",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐",
+   "不要！"
+  ],
+  "zh_punctuated": "大姐，不要！",
+  "gender": "female",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 1044000,
+  "end_ms": 1045333,
+  "zh": "夏明远是青州总兵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "夏明远是青州总兵"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1045333,
+  "end_ms": 1046333,
+  "zh": "姓姬又住京城",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "姓姬又住京城"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1046333,
+  "end_ms": 1047666,
+  "zh": "十有八九是皇族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "十有八九是皇族。"
+  ],
+  "zh_punctuated": "十有八九是皇族。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1047667,
+  "end_ms": 1049000,
+  "zh": "大周京城高手如云",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大周京城高手如云"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1049000,
+  "end_ms": 1050666,
+  "zh": "元婴强者至少有七八十个",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "元婴强者至少有七八十个"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.959
+ },
+ {
+  "start_ms": 1050667,
+  "end_ms": 1052000,
+  "zh": "他要骗我们去送死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他骗我们去送"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.961
+ },
+ {
+  "start_ms": 1052333,
+  "end_ms": 1053666,
+  "zh": "这个男人不能信",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这个男人不能信"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1054000,
+  "end_ms": 1055333,
+  "zh": "更不能结成夫妻",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "更不能结成夫妻。"
+  ],
+  "zh_punctuated": "更不能结成夫妻。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1056000,
+  "end_ms": 1058666,
+  "zh": "我感觉他就是我等了1000年的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "感觉他就是等了一千年的男人。"
+  ],
+  "zh_punctuated": "我感觉他就是我等了1000年的男人。",
+  "gender": "female",
+  "gender_confidence": 0.971
+ },
+ {
+  "start_ms": 1060000,
+  "end_ms": 1060666,
+  "zh": "小子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.968
+ },
+ {
+  "start_ms": 1060667,
+  "end_ms": 1062333,
+  "zh": "你若敢伤老五",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你若敢伤老五"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1062333,
+  "end_ms": 1064666,
+  "zh": "我必定让你求生不得",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我必定让你求生不"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1065000,
+  "end_ms": 1066000,
+  "zh": "求死不能",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "求死不能。"
+  ],
+  "zh_punctuated": "求死不能。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1066333,
+  "end_ms": 1067333,
+  "zh": "大姐放心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐放心"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1067333,
+  "end_ms": 1069333,
+  "zh": "我对珠儿爱都爱不够",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "对珠儿爱都爱不够"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1069333,
+  "end_ms": 1071333,
+  "zh": "怎么忍心让她受伤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么忍心让她受伤？"
+  ],
+  "zh_punctuated": "怎么忍心让她受伤？",
+  "gender": "male",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 1071667,
+  "end_ms": 1073666,
+  "zh": "少在老娘面前油嘴滑舌",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "少在老娘面前油嘴滑舌"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1074333,
+  "end_ms": 1076000,
+  "zh": "这一套对我没用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这一套对没用。"
+  ],
+  "zh_punctuated": "这一套对我没用。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1076000,
+  "end_ms": 1077000,
+  "zh": "记住我的话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "记住的话"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1077333,
+  "end_ms": 1078666,
+  "zh": "若不是蛛儿挡在前面",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "若不是珠儿挡在前面"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1079000,
+  "end_ms": 1081000,
+  "zh": "我今天已经成了洞顶的一只大茧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "今天经成了洞顶的一只大茧。"
+  ],
+  "zh_punctuated": "我今天已经成了洞顶的一只大茧。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1081333,
+  "end_ms": 1083000,
+  "zh": "二狗你别怕",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "二狗",
+   "你别怕"
+  ],
+  "zh_punctuated": "二狗，你别怕",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1083333,
+  "end_ms": 1084666,
+  "zh": "只要你不骗我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要你不骗"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1084667,
+  "end_ms": 1086333,
+  "zh": "大姐不会伤害你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐不会伤害你。"
+  ],
+  "zh_punctuated": "大姐不会伤害你。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1086333,
+  "end_ms": 1087333,
+  "zh": "我不怕她",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不怕她"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1087667,
+  "end_ms": 1088666,
+  "zh": "只怕她让你为难",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只怕她让你为难"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1088667,
+  "end_ms": 1090000,
+  "zh": "一哭二闹三上吊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一哭二闹三上吊"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1090333,
+  "end_ms": 1091666,
+  "zh": "再挑拨她们姐妹反目",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再挑拨她们姐妹反目"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1092000,
+  "end_ms": 1093000,
+  "zh": "也许能脱身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "许能脱身。"
+  ],
+  "zh_punctuated": "也许能脱身。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1093667,
+  "end_ms": 1095000,
+  "zh": "可惜我不会哭",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可惜不会哭"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1095000,
+  "end_ms": 1096000,
+  "zh": "更不会上吊",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "更不会上吊。"
+  ],
+  "zh_punctuated": "更不会上吊。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1097000,
+  "end_ms": 1099333,
+  "zh": "蛛儿大姐误解我也没关系",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "珠儿",
+   "大姐误解我也没关系。"
+  ],
+  "zh_punctuated": "蛛儿，大姐误解我也没关系。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1099667,
+  "end_ms": 1101000,
+  "zh": "只要你愿意信我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要你愿意信我"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1101000,
+  "end_ms": 1102000,
+  "zh": "我便心满意足",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便心满意足。"
+  ],
+  "zh_punctuated": "我便心满意足。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1102333,
+  "end_ms": 1103666,
+  "zh": "我相信你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "相信你。"
+  ],
+  "zh_punctuated": "我相信你。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1104000,
+  "end_ms": 1106000,
+  "zh": "这几天是我一千多年里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这几天是一千多年里过得最开心的日子。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1106000,
+  "end_ms": 1107666,
+  "zh": "过得最开心的日子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这几天是一千多年里过得最开心的日子。"
+  ],
+  "zh_punctuated": "过得最开心的日子。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1109000,
+  "end_ms": 1110333,
+  "zh": "往后的日子会更好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "后的日子会更好。"
+  ],
+  "zh_punctuated": "往后的日子会更好。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1110667,
+  "end_ms": 1112666,
+  "zh": "你若实在不放心家人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你若实在不放心家人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1113000,
+  "end_ms": 1114333,
+  "zh": "我陪你去找他们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "陪你去找他们。"
+  ],
+  "zh_punctuated": "我陪你去找他们。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1114333,
+  "end_ms": 1115666,
+  "zh": "大姐不会同意",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐不会同意。"
+  ],
+  "zh_punctuated": "大姐不会同意。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1115667,
+  "end_ms": 1116666,
+  "zh": "等她出门",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等她出门"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1116667,
+  "end_ms": 1117666,
+  "zh": "我们再悄悄走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们再悄悄走。"
+  ],
+  "zh_punctuated": "我们再悄悄走。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1118000,
+  "end_ms": 1119000,
+  "zh": "路途遥远",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "路途遥远"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1119000,
+  "end_ms": 1120333,
+  "zh": "先收拾一下要带的东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "先收拾下要带的东西。"
+  ],
+  "zh_punctuated": "先收拾一下要带的东西。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1120667,
+  "end_ms": 1122666,
+  "zh": "不用该带的都在我身上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不用",
+   "该带的都在身上。"
+  ],
+  "zh_punctuated": "不用，该带的都在我身上。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1123000,
+  "end_ms": 1124333,
+  "zh": "这些都是杂物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这些都是杂物"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1125000,
+  "end_ms": 1126333,
+  "zh": "上面留着你的气息",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上面留着你的气息。"
+  ],
+  "zh_punctuated": "上面留着你的气息。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1126667,
+  "end_ms": 1127666,
+  "zh": "每次想你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每次想你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1127667,
+  "end_ms": 1129000,
+  "zh": "我便可以拿出来看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便可以拿出来看。"
+  ],
+  "zh_punctuated": "我便可以拿出来看。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1129333,
+  "end_ms": 1130666,
+  "zh": "你拿错了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你拿错了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1130667,
+  "end_ms": 1132333,
+  "zh": "那是三姐的蛛丝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那是三姐的蛛丝。"
+  ],
+  "zh_punctuated": "那是三姐的蛛丝。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1133000,
+  "end_ms": 1135000,
+  "zh": "咳咳难怪有些不同",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "嗯",
+   "难怪有些不同。"
+  ],
+  "zh_punctuated": "咳咳难怪有些不同。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1135667,
+  "end_ms": 1138000,
+  "zh": "可我仍能从中感受到一点你的气息",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可仍能从中感受到一点你的气息。"
+  ],
+  "zh_punctuated": "可我仍能从中感受到一点你的气息。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1139000,
+  "end_ms": 1140666,
+  "zh": "这些蛛丝刀劈不断",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这些蛛丝",
+   "刀劈不断"
+  ],
+  "zh_punctuated": "这些蛛丝，刀劈不断",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1140667,
+  "end_ms": 1141333,
+  "zh": "水火不侵",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "水火不侵。"
+  ],
+  "zh_punctuated": "水火不侵。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1146667,
+  "end_ms": 1148666,
+  "zh": "这只大茧也留着你的痕迹",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这只大茧也留着你的痕迹"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1149333,
+  "end_ms": 1152333,
+  "zh": "看到它就像看到我们第一次相遇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看到它",
+   "就像看到我们第一次相遇。"
+  ],
+  "zh_punctuated": "看到它，就像看到我们第一次相遇。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1152333,
+  "end_ms": 1153666,
+  "zh": "那是我吃剩的空茧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那是我吃剩的空茧"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1153667,
+  "end_ms": 1155000,
+  "zh": "你若不嫌弃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你若不嫌弃"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1155333,
+  "end_ms": 1156333,
+  "zh": "也带上吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也带上吧。"
+  ],
+  "zh_punctuated": "也带上吧。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1158000,
+  "end_ms": 1159666,
+  "zh": "这块石头能照出你的影子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这块石头能照出你的影子"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1159667,
+  "end_ms": 1161000,
+  "zh": "我要带在身边",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我要带在身边。"
+  ],
+  "zh_punctuated": "我要带在身边。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1161667,
+  "end_ms": 1163000,
+  "zh": "喜欢就拿去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "喜欢就拿去。"
+  ],
+  "zh_punctuated": "喜欢就拿去。",
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1163667,
+  "end_ms": 1167666,
+  "zh": "哈哈只取下一小缕像珍珠光泽的蛛丝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只取下一小闪珍珠光泽的蛛丝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1167667,
+  "end_ms": 1169000,
+  "zh": "一块小小的破茧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一块小小的破茧。"
+  ],
+  "zh_punctuated": "一块小小的破茧。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1172000,
+  "end_ms": 1174000,
+  "zh": "这些东西在他眼里只是杂物",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这些东西在他眼里只是杂物"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1174333,
+  "end_ms": 1176333,
+  "zh": "放在我手里却能护身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "放在我手里却能护身。"
+  ],
+  "zh_punctuated": "放在我手里却能护身。",
+  "gender": "male",
+  "gender_confidence": 0.997
+ },
+ {
+  "start_ms": 1177667,
+  "end_ms": 1179333,
+  "zh": "每次只拿几样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "每次只拿几样"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1179333,
+  "end_ms": 1180333,
+  "zh": "他才不会起疑",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他才不会起疑。"
+  ],
+  "zh_punctuated": "他才不会起疑。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1180667,
+  "end_ms": 1182000,
+  "zh": "大姐已经出门了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐已经出门了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1182000,
+  "end_ms": 1183333,
+  "zh": "我带你回大周找家人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我带你回大周找家人。"
+  ],
+  "zh_punctuated": "我带你回大周找家人。",
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 1184000,
+  "end_ms": 1185000,
+  "zh": "我们找到家人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们找到家人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1185000,
+  "end_ms": 1186000,
+  "zh": "说清成亲的事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "说清成亲的事"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1186000,
+  "end_ms": 1186666,
+  "zh": "立刻回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "立刻回来。"
+  ],
+  "zh_punctuated": "立刻回来。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1187000,
+  "end_ms": 1188666,
+  "zh": "只要先离开这座洞穴",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只先离开这座洞穴"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1189000,
+  "end_ms": 1190666,
+  "zh": "总能找到摆脱蛛丝的机会",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "总能找到摆脱蛛丝的机会。"
+  ],
+  "zh_punctuated": "总能找到摆脱蛛丝的机会。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1192000,
+  "end_ms": 1194333,
+  "zh": "老五你们要去哪里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老五，你们要去哪里？"
+  ],
+  "zh_punctuated": "老五，你们要去哪里？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1194667,
+  "end_ms": 1196000,
+  "zh": "三姐让开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三姐",
+   "让开！"
+  ],
+  "zh_punctuated": "三姐，让开！",
+  "gender": "female",
+  "gender_confidence": 0.978
+ },
+ {
+  "start_ms": 1196333,
+  "end_ms": 1198000,
+  "zh": "大姐走时亲口交代",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐走时亲口交代"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1198000,
+  "end_ms": 1199333,
+  "zh": "不准这个男人把你拐走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不准这个男人把你拐走。"
+  ],
+  "zh_punctuated": "不准这个男人把你拐走。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1200000,
+  "end_ms": 1202000,
+  "zh": "他就是我等了一千年的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他就是等了一千年的男人。"
+  ],
+  "zh_punctuated": "他就是我等了一千年的男人。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1202667,
+  "end_ms": 1204333,
+  "zh": "就算不是好东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就算不是好东西"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1205000,
+  "end_ms": 1206000,
+  "zh": "我也认了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也认了。"
+  ],
+  "zh_punctuated": "我也认了。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1206000,
+  "end_ms": 1206666,
+  "zh": "不行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不行"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 1206667,
+  "end_ms": 1208000,
+  "zh": "我只离开几天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只离开几天"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1208000,
+  "end_ms": 1209333,
+  "zh": "不会给族中惹祸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不会给族中惹祸。"
+  ],
+  "zh_punctuated": "不会给族中惹祸。",
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 1209333,
+  "end_ms": 1211333,
+  "zh": "三姐你就让我走吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三姐",
+   "你就让走吧。"
+  ],
+  "zh_punctuated": "三姐，你就让我走吧。",
+  "gender": "female",
+  "gender_confidence": 0.972
+ },
+ {
+  "start_ms": 1211667,
+  "end_ms": 1213000,
+  "zh": "你从没出过远门",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你从没出过远门"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1213000,
+  "end_ms": 1215333,
+  "zh": "根本不知道外面有多少险恶之人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "根本不知道外面有多少险恶之人。"
+  ],
+  "zh_punctuated": "根本不知道外面有多少险恶之人。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1215667,
+  "end_ms": 1216666,
+  "zh": "他才来几天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他才来几天"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1216667,
+  "end_ms": 1219333,
+  "zh": "就骗得你连大姐的话都不听了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就骗得你连大姐的话都不听了。"
+  ],
+  "zh_punctuated": "就骗得你连大姐的话都不听了。",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1220667,
+  "end_ms": 1222333,
+  "zh": "老五你疯了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老",
+   "疯了！"
+  ],
+  "zh_punctuated": "老，五你疯了！",
+  "gender": "female",
+  "gender_confidence": 0.967
+ },
+ {
+  "start_ms": 1224333,
+  "end_ms": 1225333,
+  "zh": "为了一个男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "为了一个男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 1225333,
+  "end_ms": 1226333,
+  "zh": "你要跟我动手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你要跟我动手？"
+  ],
+  "zh_punctuated": "你要跟我动手？",
+  "gender": "female",
+  "gender_confidence": 0.949
+ },
+ {
+  "start_ms": 1226333,
+  "end_ms": 1227333,
+  "zh": "我只是带他回家",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我只是带他回家"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.979
+ },
+ {
+  "start_ms": 1227333,
+  "end_ms": 1229333,
+  "zh": "找到人我就回来完婚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "找到人",
+   "我就回",
+   "来"
+  ],
+  "zh_punctuated": "找到人，我就回，来完婚",
+  "gender": "female",
+  "gender_confidence": 0.501
+ },
+ {
+  "start_ms": 1233333,
+  "end_ms": 1234666,
+  "zh": "你不是找人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你你不是找"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1234667,
+  "end_ms": 1236000,
+  "zh": "你是舍不得他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是舍不得他。"
+  ],
+  "zh_punctuated": "你是舍不得他。",
+  "gender": "female",
+  "gender_confidence": 0.99
+ },
+ {
+  "start_ms": 1236667,
+  "end_ms": 1237666,
+  "zh": "她们继续打下去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他继续打下去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1237667,
+  "end_ms": 1239000,
+  "zh": "大姐随时可能回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐随时可能回来"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1239000,
+  "end_ms": 1240000,
+  "zh": "我的修为帮不上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "的修为帮上"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1240000,
+  "end_ms": 1241333,
+  "zh": "只能借小黑破局",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只能借小黑破局。"
+  ],
+  "zh_punctuated": "只能借小黑破局。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1242667,
+  "end_ms": 1244333,
+  "zh": "小黑开饭了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小黑",
+   "开饭了！"
+  ],
+  "zh_punctuated": "小黑，开饭了！",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1244667,
+  "end_ms": 1245666,
+  "zh": "什么鬼东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "什鬼东西？"
+  ],
+  "zh_punctuated": "什么鬼东西？",
+  "gender": "female",
+  "gender_confidence": 0.985
+ },
+ {
+  "start_ms": 1247333,
+  "end_ms": 1247666,
+  "zh": "完了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "完小黑身体不收力"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1247667,
+  "end_ms": 1248666,
+  "zh": "小黑身体不受力",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "完小黑身体不收力"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1248667,
+  "end_ms": 1249666,
+  "zh": "刀爪斩不开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "刀爪斩不开"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1249667,
+  "end_ms": 1251000,
+  "zh": "蛛丝也捆不住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蛛丝也捆不住。"
+  ],
+  "zh_punctuated": "蛛丝也捆不住。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1251333,
+  "end_ms": 1253333,
+  "zh": "只要三姐的注意力被吸住",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只要三姐的注意力被吸住"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1253333,
+  "end_ms": 1255000,
+  "zh": "蛛儿就有机会近身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "珠儿就有机会近身。"
+  ],
+  "zh_punctuated": "蛛儿就有机会近身。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1260000,
+  "end_ms": 1260666,
+  "zh": "老五",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老五"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.951
+ },
+ {
+  "start_ms": 1261667,
+  "end_ms": 1262333,
+  "zh": "你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.972
+ },
+ {
+  "start_ms": 1263000,
+  "end_ms": 1266000,
+  "zh": "三姐你休息一天就会好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三姐",
+   "休息一天就会好。"
+  ],
+  "zh_punctuated": "三姐，你休息一天就会好。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1266667,
+  "end_ms": 1270000,
+  "zh": "我找到二狗的家人就回来和他完婚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "找到二狗的家人",
+   "就回来和他完婚。"
+  ],
+  "zh_punctuated": "我找到二狗的家人，就回来和他完婚。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1270667,
+  "end_ms": 1272000,
+  "zh": "大姐一旦知道",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐旦知道"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1272333,
+  "end_ms": 1274333,
+  "zh": "一定会亲自把你抓回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "定会亲自把你抓回来。"
+  ],
+  "zh_punctuated": "一定会亲自把你抓回来。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1274333,
+  "end_ms": 1276000,
+  "zh": "等我把家人都带回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等把家人都带回来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1276000,
+  "end_ms": 1278000,
+  "zh": "大姐就会明白二狗没有骗我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐就会明白二狗没有骗我。"
+  ],
+  "zh_punctuated": "大姐就会明白二狗没有骗我。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1278667,
+  "end_ms": 1280333,
+  "zh": "蛛儿趁大姐还没回来走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "珠儿，趁大姐还没回来",
+   "走。"
+  ],
+  "zh_punctuated": "蛛儿，趁大姐还没回来走。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1280333,
+  "end_ms": 1281666,
+  "zh": "老五",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老他一定在骗你。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.973
+ },
+ {
+  "start_ms": 1281667,
+  "end_ms": 1283000,
+  "zh": "他一定在骗你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老他一定在骗你。"
+  ],
+  "zh_punctuated": "他一定在骗你。",
+  "gender": "female",
+  "gender_confidence": 0.956
+ },
+ {
+  "start_ms": 1283333,
+  "end_ms": 1284666,
+  "zh": "等大姐回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等大姐回来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.981
+ },
+ {
+  "start_ms": 1284667,
+  "end_ms": 1286000,
+  "zh": "一定会去找你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一去找你。"
+  ],
+  "zh_punctuated": "一定会去找你。",
+  "gender": "female",
+  "gender_confidence": 0.962
+ },
+ {
+  "start_ms": 1286333,
+  "end_ms": 1288000,
+  "zh": "三姐我不会有事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三姐，我不会有事"
+  ],
+  "zh_punctuated": "三姐，我不会有事",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1288333,
+  "end_ms": 1289333,
+  "zh": "你好好休息",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "好好休息"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1289333,
+  "end_ms": 1290666,
+  "zh": "我很快就回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我很快就回来。"
+  ],
+  "zh_punctuated": "我很快就回来。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1294000,
+  "end_ms": 1296000,
+  "zh": "我们才离开山洞100多里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们才离开山洞一百多里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1296000,
+  "end_ms": 1297666,
+  "zh": "已经在这里绕了两三天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "已经在这里绕了两三天。"
+  ],
+  "zh_punctuated": "已经在这里绕了两三天。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1298667,
+  "end_ms": 1300000,
+  "zh": "你平时不出门吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你平时不出门吗？"
+  ],
+  "zh_punctuated": "你平时不出门吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1300333,
+  "end_ms": 1301333,
+  "zh": "我从不出门",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从不出门"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1301667,
+  "end_ms": 1304000,
+  "zh": "有事都是大姐二姐出去办",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有事都是大姐",
+   "二姐出去办。"
+  ],
+  "zh_punctuated": "有事都是大姐，二姐出去办。",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1304667,
+  "end_ms": 1306333,
+  "zh": "附近没有人可以问路",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "附近没有人可问路。"
+  ],
+  "zh_punctuated": "附近没有人可以问路。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1307000,
+  "end_ms": 1308333,
+  "zh": "你先解开蛛丝",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你先解开蛛丝"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1308667,
+  "end_ms": 1310000,
+  "zh": "我飞到天上看方向",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我飞到天上看方向。"
+  ],
+  "zh_punctuated": "我飞到天上看方向。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1311333,
+  "end_ms": 1314333,
+  "zh": "对啊从天上看就容易多了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "从天上看",
+   "就容易多了。"
+  ],
+  "zh_punctuated": "对啊从天上看，就容易多了。",
+  "gender": "female",
+  "gender_confidence": 0.979
+ },
+ {
+  "start_ms": 1317667,
+  "end_ms": 1319000,
+  "zh": "300年没出门",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三百年没出门"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.953
+ },
+ {
+  "start_ms": 1319000,
+  "end_ms": 1321000,
+  "zh": "我都快忘了自己会遁法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我都快自己会遁法。"
+  ],
+  "zh_punctuated": "我都快忘了自己会遁法。",
+  "gender": "female",
+  "gender_confidence": 0.986
+ },
+ {
+  "start_ms": 1321000,
+  "end_ms": 1322666,
+  "zh": "蛛丝还拴在手上",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蛛丝还拴在手上"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1323000,
+  "end_ms": 1324666,
+  "zh": "逃跑的机会又没了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "逃跑的机会又没了。"
+  ],
+  "zh_punctuated": "逃跑的机会又没了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1325667,
+  "end_ms": 1327333,
+  "zh": "二狗你真聪明",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "二狗",
+   "你真聪明"
+  ],
+  "zh_punctuated": "二狗，你真聪明",
+  "gender": "female",
+  "gender_confidence": 0.992
+ },
+ {
+  "start_ms": 1327333,
+  "end_ms": 1328333,
+  "zh": "一下就想到了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一下就想到了。"
+  ],
+  "zh_punctuated": "一下就想到了。",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1329000,
+  "end_ms": 1330000,
+  "zh": "这是什么遁法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这是什么遁法？"
+  ],
+  "zh_punctuated": "这是什么遁法？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1330333,
+  "end_ms": 1331333,
+  "zh": "能不能教我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "能不能教"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1331333,
+  "end_ms": 1332333,
+  "zh": "蛛丝遁法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蛛丝遁法"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1332333,
+  "end_ms": 1333666,
+  "zh": "我生下来就会",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我生下来就会"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1334000,
+  "end_ms": 1336000,
+  "zh": "要到金丹期才能真正使用",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "要到金丹期才能真正使用。"
+  ],
+  "zh_punctuated": "要到金丹期才能真正使用。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1336000,
+  "end_ms": 1338666,
+  "zh": "你想学回去后我替你问大姐",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你想学？",
+   "回去后我替你问大姐。"
+  ],
+  "zh_punctuated": "你想学？回去后我替你问大姐。",
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 1339333,
+  "end_ms": 1341333,
+  "zh": "算了你大姐太凶",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "算了",
+   "你大姐太凶"
+  ],
+  "zh_punctuated": "算了，你大姐太凶",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1341333,
+  "end_ms": 1342666,
+  "zh": "没有你温柔可爱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没有你温柔可爱。"
+  ],
+  "zh_punctuated": "没有你温柔可爱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1342667,
+  "end_ms": 1344000,
+  "zh": "其实大姐也很好",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "其实大姐也很好。"
+  ],
+  "zh_punctuated": "其实大姐也很好。",
+  "gender": "female",
+  "gender_confidence": 0.975
+ },
+ {
+  "start_ms": 1346667,
+  "end_ms": 1348333,
+  "zh": "她有千般好也不行",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他有千般好也行"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1348333,
+  "end_ms": 1349666,
+  "zh": "我心里只有你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "心里只有你"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1349667,
+  "end_ms": 1351000,
+  "zh": "已经装不下别人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "已经装不下别人。"
+  ],
+  "zh_punctuated": "已经装不下别人。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1351333,
+  "end_ms": 1353333,
+  "zh": "讨厌你又乱说",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "讨厌，你又乱说！"
+  ],
+  "zh_punctuated": "讨厌，你又乱说！",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1353333,
+  "end_ms": 1355000,
+  "zh": "我大姐有意中人的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐有意中人的"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.96
+ },
+ {
+  "start_ms": 1355000,
+  "end_ms": 1356000,
+  "zh": "那大姐夫人呢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐夫人呢？"
+  ],
+  "zh_punctuated": "那大姐夫人呢？",
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1356333,
+  "end_ms": 1357333,
+  "zh": "已经死了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "已经死了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1357333,
+  "end_ms": 1358666,
+  "zh": "被仇家杀了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "被仇家杀了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1358667,
+  "end_ms": 1360000,
+  "zh": "被大姐吃掉了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "被大姐吃掉了。"
+  ],
+  "zh_punctuated": "被大姐吃掉了。",
+  "gender": "female",
+  "gender_confidence": 0.993
+ },
+ {
+  "start_ms": 1361667,
+  "end_ms": 1363333,
+  "zh": "夫妻应该相互扶持",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "夫妻应该相互扶持"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1363333,
+  "end_ms": 1364000,
+  "zh": "白头偕老",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白头偕老。"
+  ],
+  "zh_punctuated": "白头偕老。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1364667,
+  "end_ms": 1366000,
+  "zh": "怎么能把自己的男人吃掉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么能把自的男人吃掉？"
+  ],
+  "zh_punctuated": "怎么能把自己的男人吃掉？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1366333,
+  "end_ms": 1368333,
+  "zh": "大姐夫既然与她结为夫妻",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大姐夫既然与他结为夫妻"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1368667,
+  "end_ms": 1370333,
+  "zh": "便是要一起过日子的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "便是要一起过日子的。"
+  ],
+  "zh_punctuated": "便是要一起过日子的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1370333,
+  "end_ms": 1371333,
+  "zh": "吃了她",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "吃了他"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1371667,
+  "end_ms": 1373333,
+  "zh": "岂不是又只剩下自己",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "岂不是又只剩下自己？"
+  ],
+  "zh_punctuated": "岂不是又只剩下自己？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1374667,
+  "end_ms": 1376000,
+  "zh": "喜欢一个人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "喜欢一个人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.524
+ },
+ {
+  "start_ms": 1376333,
+  "end_ms": 1378666,
+  "zh": "不就应该把它吃进肚子里吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不就应该把他吃进肚子里？"
+  ],
+  "zh_punctuated": "不就应该把它吃进肚子里吗？",
+  "gender": "female",
+  "gender_confidence": 0.935,
+  "gender_initial": "male"
+ },
+ {
+  "start_ms": 1378667,
+  "end_ms": 1380666,
+  "zh": "喜欢一个男人就要保护他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "喜欢一个男人",
+   "就保护他"
+  ],
+  "zh_punctuated": "喜欢一个男人，就要保护他",
+  "gender": "male",
+  "gender_confidence": 0.97
+ },
+ {
+  "start_ms": 1380667,
+  "end_ms": 1381666,
+  "zh": "不让他受伤",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不让他受伤"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1381667,
+  "end_ms": 1383000,
+  "zh": "有好东西都给他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有好东西都给他。"
+  ],
+  "zh_punctuated": "有好东西都给他。",
+  "gender": "male",
+  "gender_confidence": 0.977
+ },
+ {
+  "start_ms": 1386000,
+  "end_ms": 1388000,
+  "zh": "你不愿意被我吃掉",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你不愿意被吃掉"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1388667,
+  "end_ms": 1392000,
+  "zh": "你明明说过你整个人都是我的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你明明说过",
+   "你整个人都是我的"
+  ],
+  "zh_punctuated": "你明明说过，你整个人都是我的",
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1393667,
+  "end_ms": 1395000,
+  "zh": "你还说过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还说过"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1395000,
+  "end_ms": 1398666,
+  "zh": "心肝和肉身都心甘情愿给我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "心、肝和肉身都心甘情愿给我"
+  ],
+  "zh_punctuated": "心、肝和肉身都心甘情愿给我",
+  "gender": "female",
+  "gender_confidence": 0.846
+ },
+ {
+  "start_ms": 1399333,
+  "end_ms": 1401333,
+  "zh": "难道那些话都是骗我的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "难道那些话都是？",
+   "骗我的！"
+  ],
+  "zh_punctuated": "难道那些话都是？骗我的！",
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 1401333,
+  "end_ms": 1402666,
+  "zh": "我说过的话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我说过话"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1402667,
+  "end_ms": 1404000,
+  "zh": "当然都发自内心",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当然都发自内心。"
+  ],
+  "zh_punctuated": "当然都发自内心。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1404667,
+  "end_ms": 1405666,
+  "zh": "你若不信",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你若不信"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1406333,
+  "end_ms": 1408000,
+  "zh": "我现在就把心掏出来给你看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在就把心掏出来给你看。"
+  ],
+  "zh_punctuated": "我现在就把心掏出来给你看。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1409000,
+  "end_ms": 1411000,
+  "zh": "不用掏我信你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不用掏",
+   "信你。"
+  ],
+  "zh_punctuated": "不用掏，我信你。",
+  "gender": "female",
+  "gender_confidence": 0.95
+ },
+ {
+  "start_ms": 1413667,
+  "end_ms": 1414666,
+  "zh": "我饿了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我饿了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.991
+ },
+ {
+  "start_ms": 1414667,
+  "end_ms": 1416000,
+  "zh": "那就进城找吃的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那就进城找吃的。"
+  ],
+  "zh_punctuated": "那就进城找吃的。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1416333,
+  "end_ms": 1417666,
+  "zh": "城里有很多强者",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "城里有很多强者"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1418000,
+  "end_ms": 1419333,
+  "zh": "你不要离我太远",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你不要离我太远。"
+  ],
+  "zh_punctuated": "你不要离我太远。",
+  "gender": "female",
+  "gender_confidence": 0.975
+ },
+ {
+  "start_ms": 1419667,
+  "end_ms": 1420666,
+  "zh": "有你在身边",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有你在身边"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1420667,
+  "end_ms": 1422000,
+  "zh": "我有什么好怕的",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还什么好怕的？"
+  ],
+  "zh_punctuated": "我有什么好怕的？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1422000,
+  "end_ms": 1423333,
+  "zh": "人多才有机会脱身",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人多才机会脱身"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1423667,
+  "end_ms": 1425000,
+  "zh": "可这些妖人全躲着她",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可这些妖人全躲着她"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1425000,
+  "end_ms": 1426000,
+  "zh": "竟没一个敢找事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "竟没一个敢招事。"
+  ],
+  "zh_punctuated": "竟没一个敢找事。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1426333,
+  "end_ms": 1427666,
+  "zh": "是彩衣族的女人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是彩衣族的女人"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1427667,
+  "end_ms": 1429333,
+  "zh": "别看她的眼睛快让开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别看她眼睛",
+   "快让开。"
+  ],
+  "zh_punctuated": "别看她的眼睛，快让开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1430000,
+  "end_ms": 1432000,
+  "zh": "她手里怎么还牵着一个人族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "她手里怎么还牵着一个人族？"
+  ],
+  "zh_punctuated": "她手里怎么还牵着一个人族？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1437000,
+  "end_ms": 1438333,
+  "zh": "至少金丹修为",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "至少金丹修为"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1438667,
+  "end_ms": 1440000,
+  "zh": "气息与珠儿相近",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "气息与珠儿相近"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1440333,
+  "end_ms": 1441333,
+  "zh": "就是他了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就是他"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1444667,
+  "end_ms": 1445666,
+  "zh": "看什么看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看什么看"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1446000,
+  "end_ms": 1447333,
+  "zh": "人族小子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人族小子！"
+  ],
+  "zh_punctuated": "人族小子！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1447667,
+  "end_ms": 1450666,
+  "zh": "别以为傍上高手就敢挑衅老夫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别以为傍上高手就敢挑衅老夫！"
+  ],
+  "zh_punctuated": "别以为傍上高手就敢挑衅老夫！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1451000,
+  "end_ms": 1452333,
+  "zh": "他敢朝那位吐口水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他敢朝那位吐口水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1452333,
+  "end_ms": 1454000,
+  "zh": "那可是城里有名的金丹高手",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那可是城里有名的金丹高手。"
+  ],
+  "zh_punctuated": "那可是城里有名的金丹高手。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1454000,
+  "end_ms": 1454666,
+  "zh": "看我又怎样",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "看我又怎样？"
+  ],
+  "zh_punctuated": "看我又怎样？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1455000,
+  "end_ms": 1456333,
+  "zh": "有本事就过来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "有本事就过来！"
+  ],
+  "zh_punctuated": "有本事就过来！",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1459333,
+  "end_ms": 1460333,
+  "zh": "他是我的人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他是我的人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.989
+ },
+ {
+  "start_ms": 1460333,
+  "end_ms": 1460666,
+  "zh": "你敢碰他",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你敢碰他"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.984
+ },
+ {
+  "start_ms": 1460667,
+  "end_ms": 1462000,
+  "zh": "我就把你包成茧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我就把你包成茧。"
+  ],
+  "zh_punctuated": "我就把你包成茧。",
+  "gender": "female",
+  "gender_confidence": 0.983
+ },
+ {
+  "start_ms": 1462333,
+  "end_ms": 1464666,
+  "zh": "是这个人族先挑衅老夫",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是这个人族先挑衅老夫"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1465000,
+  "end_ms": 1467666,
+  "zh": "你真以为老夫怕你们彩衣族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你真以为老夫怕你们彩衣族？"
+  ],
+  "zh_punctuated": "你真以为老夫怕你们彩衣族？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1489000,
+  "end_ms": 1490000,
+  "zh": "实力不分上下",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "实力不分上下"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1490333,
+  "end_ms": 1491333,
+  "zh": "我挑对人了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "挑对人了。"
+  ],
+  "zh_punctuated": "我挑对人了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1495667,
+  "end_ms": 1497000,
+  "zh": "蛛丝已嵌进肉里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "蛛丝牵进肉里"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1497000,
+  "end_ms": 1498666,
+  "zh": "只能割贴近手腕的位置",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只割贴近手腕的位置。"
+  ],
+  "zh_punctuated": "只能割贴近手腕的位置。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1500333,
+  "end_ms": 1501666,
+  "zh": "二狗躲远一点",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "躲远一点"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.963
+ },
+ {
+  "start_ms": 1501667,
+  "end_ms": 1503666,
+  "zh": "等我收拾了他再带你去吃东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等我收拾他",
+   "再带你去吃东西。"
+  ],
+  "zh_punctuated": "等我收拾了他，再带你去吃东西。",
+  "gender": "female",
+  "gender_confidence": 0.945
+ },
+ {
+  "start_ms": 1503667,
+  "end_ms": 1505333,
+  "zh": "谁收拾谁还不一定",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "谁收拾谁还不一定。"
+  ],
+  "zh_punctuated": "谁收拾谁还不一定。",
+  "gender": "male",
+  "gender_confidence": 0.955
+ },
+ {
+  "start_ms": 1505667,
+  "end_ms": 1506333,
+  "zh": "机会难得",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "机会难得"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1506333,
+  "end_ms": 1506666,
+  "zh": "此时不走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "此时不走"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1506667,
+  "end_ms": 1507666,
+  "zh": "更待何时",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "何时？"
+  ],
+  "zh_punctuated": "更待何时？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1509000,
+  "end_ms": 1510333,
+  "zh": "所有人都在看金丹大战",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "所人在看金丹大战"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1510333,
+  "end_ms": 1511666,
+  "zh": "没人会留意这条小巷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "没人会留这小巷。"
+  ],
+  "zh_punctuated": "没人会留意这条小巷。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1512000,
+  "end_ms": 1513000,
+  "zh": "只要进了葫芦",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只进了葫芦"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1513000,
+  "end_ms": 1514666,
+  "zh": "他把全城翻过来也找不到我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他把全城翻过也找到葫"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1517333,
+  "end_ms": 1518666,
+  "zh": "你们已经打了两天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你们已经打了两天"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1518667,
+  "end_ms": 1519666,
+  "zh": "再打下去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再打下去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1519667,
+  "end_ms": 1521000,
+  "zh": "这座城都要毁了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这座城都要毁了。"
+  ],
+  "zh_punctuated": "这座城都要毁了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1521000,
+  "end_ms": 1522666,
+  "zh": "是他先要杀我的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是他先要杀的男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.98
+ },
+ {
+  "start_ms": 1523000,
+  "end_ms": 1525333,
+  "zh": "挑事的人族小子已经失踪",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小氏的人族小子已经失踪"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1525333,
+  "end_ms": 1527666,
+  "zh": "老夫没必要再陪你拼命",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "老夫没必要再陪你拼命。"
+  ],
+  "zh_punctuated": "老夫没必要再陪你拼命。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1530333,
+  "end_ms": 1532666,
+  "zh": "我已经把每一寸地面都找过了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "已经把每一寸地面都找过了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1533333,
+  "end_ms": 1535000,
+  "zh": "你不可能凭空不见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你不可能凭空不见。"
+  ],
+  "zh_punctuated": "你不可能凭空不见。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1537000,
+  "end_ms": 1539333,
+  "zh": "二狗你说过不会逃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "二狗",
+   "说过不会逃"
+  ],
+  "zh_punctuated": "二狗，你说过不会逃",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1540000,
+  "end_ms": 1541666,
+  "zh": "是我没有看好你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是没有看好你。"
+  ],
+  "zh_punctuated": "是我没有看好你。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1542000,
+  "end_ms": 1543333,
+  "zh": "你若回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你若回来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.988
+ },
+ {
+  "start_ms": 1543667,
+  "end_ms": 1545333,
+  "zh": "我再也不会让别人靠近你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再也不会让别人靠近你。"
+  ],
+  "zh_punctuated": "我再也不会让别人靠近你。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1545667,
+  "end_ms": 1547666,
+  "zh": "我等了1000年的男人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我等了一千年的男人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.969
+ },
+ {
+  "start_ms": 1548000,
+  "end_ms": 1549666,
+  "zh": "被我弄丢了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "被我弄丢了。"
+  ],
+  "zh_punctuated": "被我弄丢了。",
+  "gender": "female",
+  "gender_confidence": 0.994
+ },
+ {
+  "start_ms": 1554000,
+  "end_ms": 1555333,
+  "zh": "他在这里坐了三个月",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "他在这里做了三个月，不会。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1555667,
+  "end_ms": 1557333,
+  "zh": "不会真的被打傻了吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不会真被打傻吧？",
+   "别乱说"
+  ],
+  "zh_punctuated": "不会真的被打傻了吧？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1557333,
+  "end_ms": 1560333,
+  "zh": "别乱说他好像是在等那个失踪的人族",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他好像是在等那个失踪的人族。"
+  ],
+  "zh_punctuated": "别乱说他好像是在等那个失踪的人族。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1563667,
+  "end_ms": 1564666,
+  "zh": "二狗不见了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "二狗不见了"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1564667,
+  "end_ms": 1565666,
+  "zh": "他还有很多家人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他还有很多家人"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1565667,
+  "end_ms": 1567000,
+  "zh": "我去找他的家人",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "去找他的家人。"
+  ],
+  "zh_punctuated": "我去找他的家人。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1575667,
+  "end_ms": 1577000,
+  "zh": "离开三阳郡后",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "离开三阳郡后"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1577333,
+  "end_ms": 1579000,
+  "zh": "接连遇到金丹强者",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "接连遇到金丹强者"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1579667,
+  "end_ms": 1581000,
+  "zh": "正面硬拼是找死",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "正面硬拼是找死"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1581333,
+  "end_ms": 1583000,
+  "zh": "必须做几样保命的东西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "必须做几样保命的东西。"
+  ],
+  "zh_punctuated": "必须做几样保命的东西。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1583333,
+  "end_ms": 1584333,
+  "zh": "千机老人说过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "千机老人说过"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1584667,
+  "end_ms": 1586333,
+  "zh": "世上没有无法战胜的强敌",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "世上没有无法战胜的强敌"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1586667,
+  "end_ms": 1588333,
+  "zh": "只是还没找到打败他的方法",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只是还没找到打败他方法。"
+  ],
+  "zh_punctuated": "只是还没找到打败他的方法。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1588667,
+  "end_ms": 1590666,
+  "zh": "三个月终于编成",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "三个月",
+   "终于变成"
+  ],
+  "zh_punctuated": "三个月，终于编成",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1591000,
+  "end_ms": 1592333,
+  "zh": "第一只试验品",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "第一只试验品"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1592333,
+  "end_ms": 1593666,
+  "zh": "丑是丑了点",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "丑是丑了点"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1593667,
+  "end_ms": 1595333,
+  "zh": "但当炮灰绝对合格",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "但当炮灰绝对合格。"
+  ],
+  "zh_punctuated": "但当炮灰绝对合格。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1595333,
+  "end_ms": 1596666,
+  "zh": "他体内的灵石",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他体内的灵石能在一瞬间全部释放"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1596667,
+  "end_ms": 1598333,
+  "zh": "能在一瞬间全部释放",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他体内的灵石能在一瞬间全部释放"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1598333,
+  "end_ms": 1599333,
+  "zh": "就算杀不了金丹",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "就算杀不了金丹"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1599333,
+  "end_ms": 1600666,
+  "zh": "也能让对方手忙脚乱",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也能让对方手忙脚乱。"
+  ],
+  "zh_punctuated": "也能让对方手忙脚乱。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1601333,
+  "end_ms": 1602000,
+  "zh": "呃",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [],
+  "subtitle_retry": "嗯。",
+  "zh_punctuated": "呃。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1602333,
+  "end_ms": 1604666,
+  "zh": "哎木炭和材料都用完了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "木炭和材料都用完了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1604667,
+  "end_ms": 1606000,
+  "zh": "只能做到这里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "只能做到这里。"
+  ],
+  "zh_punctuated": "只能做到这里。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1608000,
+  "end_ms": 1609333,
+  "zh": "白天不能贸然出去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "白天不能贸然出去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1609667,
+  "end_ms": 1612000,
+  "zh": "等天黑后再顺点东西离开",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "等天黑后再顺点东西离开。"
+  ],
+  "zh_punctuated": "等天黑后再顺点东西离开。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1612333,
+  "end_ms": 1614666,
+  "zh": "我的神识已不弱于金丹初期",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "的神识已不弱于金丹初期"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1615333,
+  "end_ms": 1616666,
+  "zh": "一路向外探查",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "一路向外探查"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1617000,
+  "end_ms": 1618333,
+  "zh": "商队中无人发现",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "商队中人发现"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1618667,
+  "end_ms": 1620666,
+  "zh": "连哪些东西值钱都已看清",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "连哪些东西值钱都已看清。"
+  ],
+  "zh_punctuated": "连哪些东西值钱都已看清。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1621333,
+  "end_ms": 1622666,
+  "zh": "不对我发过誓",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不对",
+   "发过誓"
+  ],
+  "zh_punctuated": "不对，我发过誓",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1623000,
+  "end_ms": 1624000,
+  "zh": "以后不再偷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "以后不再偷"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1624333,
+  "end_ms": 1626333,
+  "zh": "少量顺一点应该不算偷",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "少量顺一点",
+   "该不算偷。"
+  ],
+  "zh_punctuated": "少量顺一点，应该不算偷。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1628667,
+  "end_ms": 1630333,
+  "zh": "再有两站就到飞羽部落",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "再有两站就到飞羽部落"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1630667,
+  "end_ms": 1632666,
+  "zh": "那里的姑娘又娇又嫩",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那里的姑娘又娇又嫩。"
+  ],
+  "zh_punctuated": "那里的姑娘又娇又嫩。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1633000,
+  "end_ms": 1634000,
+  "zh": "飞羽部落算什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "飞羽部落算什么？"
+  ],
+  "zh_punctuated": "飞羽部落算什么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1634000,
+  "end_ms": 1636000,
+  "zh": "我还是喜欢牛头人部落",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还是喜欢牛头人部落。"
+  ],
+  "zh_punctuated": "我还是喜欢牛头人部落。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1636000,
+  "end_ms": 1637000,
+  "zh": "少吹两句",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "少吹两句"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1637333,
+  "end_ms": 1638666,
+  "zh": "上次在狼人部落",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "上次在狼人部落"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1638667,
+  "end_ms": 1640000,
+  "zh": "你差点连命都丢了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你差点连命都丢了。"
+  ],
+  "zh_punctuated": "你差点连命都丢了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1641667,
+  "end_ms": 1642666,
+  "zh": "飞羽部落",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "飞羽部落"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1643000,
+  "end_ms": 1644666,
+  "zh": "这个名字好像听羽山提过",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这名字好像听雨山提过。"
+  ],
+  "zh_punctuated": "这个名字好像听羽山提过。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1644667,
+  "end_ms": 1646666,
+  "zh": "羽山你以前的部落叫什么",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "雨山",
+   "你以前的部落叫什么？"
+  ],
+  "zh_punctuated": "羽山，你以前的部落叫什么？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1647000,
+  "end_ms": 1647666,
+  "zh": "飞羽部落",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "飞羽部落。"
+  ],
+  "zh_punctuated": "飞羽部落。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1648000,
+  "end_ms": 1649666,
+  "zh": "东家为什么突然问这个",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "东家为什么突然问这个？"
+  ],
+  "zh_punctuated": "东家为什么突然问这个？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1649667,
+  "end_ms": 1651000,
+  "zh": "想不想回家看看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想不想回家看看？"
+  ],
+  "zh_punctuated": "想不想回家看看？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1651333,
+  "end_ms": 1653666,
+  "zh": "不想那地方穷山恶水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不行。",
+   "那地方穷山恶水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1653667,
+  "end_ms": 1655000,
+  "zh": "毫无留恋之处",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "毫无留恋之处。"
+  ],
+  "zh_punctuated": "毫无留恋之处。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1655000,
+  "end_ms": 1657000,
+  "zh": "你以前还天天想着逃回去",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你前还天天想着逃回去"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1657333,
+  "end_ms": 1659000,
+  "zh": "现在真到家门口了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在真到家门口了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1659000,
+  "end_ms": 1660000,
+  "zh": "反而不想",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "反而不想。"
+  ],
+  "zh_punctuated": "反而不想。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1661333,
+  "end_ms": 1663000,
+  "zh": "我只是想起那里的苦日子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我只是想起那里的苦日子。"
+  ],
+  "zh_punctuated": "我只是想起那里的苦日子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1663667,
+  "end_ms": 1665000,
+  "zh": "东家若无其他事",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "东家若无其他事"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1665000,
+  "end_ms": 1666333,
+  "zh": "我还得继续干活",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还得继续干活。"
+  ],
+  "zh_punctuated": "我还得继续干活。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1667000,
+  "end_ms": 1668333,
+  "zh": "他不想回",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "他不想回"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1668333,
+  "end_ms": 1669333,
+  "zh": "我倒有点好奇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我倒点好奇。"
+  ],
+  "zh_punctuated": "我倒有点好奇。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1670000,
+  "end_ms": 1671000,
+  "zh": "反正来都来了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "反正来都来了"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1671000,
+  "end_ms": 1672333,
+  "zh": "跟着商队去看看",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "跟着商队去看看。"
+  ],
+  "zh_punctuated": "跟着商队去看看。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1679667,
+  "end_ms": 1681000,
+  "zh": "最强只有筑基修为",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "最强只有筑基修"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1681000,
+  "end_ms": 1682333,
+  "zh": "对我构不成危险",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "对不成威胁。"
+  ],
+  "zh_punctuated": "对我构不成危险。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1684000,
+  "end_ms": 1686000,
+  "zh": "羽山还说家乡穷山恶水",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "雨山还说家乡穷山恶水"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1686000,
+  "end_ms": 1687000,
+  "zh": "明明景色很美",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "明明景色很美。"
+  ],
+  "zh_punctuated": "明明景色很美。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1689000,
+  "end_ms": 1690333,
+  "zh": "羽西等等我",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "雨溪。"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.928
+ },
+ {
+  "start_ms": 1691667,
+  "end_ms": 1694666,
+  "zh": "羽西好像就是羽山日思夜想的妻子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "雨熙",
+   "好像就是雨山日思夜想的妻子。"
+  ],
+  "zh_punctuated": "羽西，好像就是羽山日思夜想的妻子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1694667,
+  "end_ms": 1695666,
+  "zh": "皱皱巴扎的脸",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "皱皱巴巴的脸"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1695667,
+  "end_ms": 1696666,
+  "zh": "大眼大耳",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "大眼大耳"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1697000,
+  "end_ms": 1698333,
+  "zh": "身子瘦小",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身子瘦小"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1698667,
+  "end_ms": 1701666,
+  "zh": "在羽山眼里大概真是部落最美的女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在雨山眼里",
+   "大概真是部落最美的女子。"
+  ],
+  "zh_punctuated": "在羽山眼里，大概真是部落最美的女子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1702667,
+  "end_ms": 1704000,
+  "zh": "原来不同族群眼里",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "来不同族群眼里对美丑的看法也完全不同。"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1704000,
+  "end_ms": 1705666,
+  "zh": "对美丑的看法也完全不同",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "来不同族群眼里对美丑的看法也完全不同。"
+  ],
+  "zh_punctuated": "对美丑的看法也完全不同。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1706333,
+  "end_ms": 1708333,
+  "zh": "我喜欢的是丰腴修长",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "喜欢的是丰腴修长"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1709000,
+  "end_ms": 1711000,
+  "zh": "怎么又想起蛛儿的八条腿了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么又想起猪儿八条腿了？"
+  ],
+  "zh_punctuated": "怎么又想起蛛儿的八条腿了？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1711667,
+  "end_ms": 1712666,
+  "zh": "人妖有别",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "人妖有别"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1712667,
+  "end_ms": 1713666,
+  "zh": "不能乱想",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不能想。"
+  ],
+  "zh_punctuated": "不能乱想。",
+  "gender": "male",
+  "gender_confidence": 0.958
+ },
+ {
+  "start_ms": 1717333,
+  "end_ms": 1719666,
+  "zh": "羽山我看见你媳妇了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "山",
+   "我看见你媳妇了"
+  ],
+  "zh_punctuated": "羽山，我看见你媳妇了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1719667,
+  "end_ms": 1720666,
+  "zh": "你要不要见她",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你要要见她？"
+  ],
+  "zh_punctuated": "你要不要见她？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1721000,
+  "end_ms": 1722666,
+  "zh": "真的她叫羽西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "真的",
+   "她叫雨熙"
+  ],
+  "zh_punctuated": "真的，她叫羽西",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1723000,
+  "end_ms": 1724666,
+  "zh": "是部落里最漂亮的女子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是部落里最漂亮的女子。"
+  ],
+  "zh_punctuated": "是部落里最漂亮的女子。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1725000,
+  "end_ms": 1726000,
+  "zh": "名字是羽西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "名字是雨熙"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1726000,
+  "end_ms": 1728000,
+  "zh": "是不是最漂亮我就不清楚了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "是不是最漂亮就不清楚了。"
+  ],
+  "zh_punctuated": "是不是最漂亮我就不清楚了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1728000,
+  "end_ms": 1728666,
+  "zh": "想不想见",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想想见？"
+  ],
+  "zh_punctuated": "想不想见？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1728667,
+  "end_ms": 1729666,
+  "zh": "不想我走了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不想走了。"
+  ],
+  "zh_punctuated": "不想我走了。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1730000,
+  "end_ms": 1731666,
+  "zh": "想想",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "想",
+   "想。"
+  ],
+  "zh_punctuated": "想，想。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1731667,
+  "end_ms": 1734666,
+  "zh": "小时候我和羽西常坐在这棵树上聊天",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "小时候",
+   "我和雨熙常坐在这棵树上聊天"
+  ],
+  "zh_punctuated": "小时候，我和羽西常坐在这棵树上聊天",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1735000,
+  "end_ms": 1736000,
+  "zh": "这么多年",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这多年"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1736333,
+  "end_ms": 1737333,
+  "zh": "它一点没变",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "她点没变。"
+  ],
+  "zh_punctuated": "它一点没变。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1737333,
+  "end_ms": 1739000,
+  "zh": "这块石头也还在",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这块石头还在"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1739000,
+  "end_ms": 1742000,
+  "zh": "我们当年一下工就会来这里坐着说话",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "我们当年一下工就会来这里坐着说话"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1742000,
+  "end_ms": 1743000,
+  "zh": "记得这么清楚",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "记得这清楚"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1743000,
+  "end_ms": 1744333,
+  "zh": "还说一点都不留恋",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "还说一点都不留恋。"
+  ],
+  "zh_punctuated": "还说一点都不留恋。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1746667,
+  "end_ms": 1748666,
+  "zh": "当年我还是部落里最帅的小伙",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "当年我还是部落里最帅的小伙"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1748667,
+  "end_ms": 1751666,
+  "zh": "在葫芦里好歹还能借点灵气撑出一对翅膀",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "在葫芦里好歹还能借点灵气撑出一对翅膀"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1751667,
+  "end_ms": 1753666,
+  "zh": "这一出来果然就散了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "这出来果然就散"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1753667,
+  "end_ms": 1756000,
+  "zh": "羽西见了我这副样子还肯认我吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "西见了这副样子",
+   "还肯认我吗？"
+  ],
+  "zh_punctuated": "羽西见了我这副样子，还肯认我吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1756000,
+  "end_ms": 1757000,
+  "zh": "现在双翼已失",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在双翼已失"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1757000,
+  "end_ms": 1758000,
+  "zh": "手上都是老茧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "手上都是老茧"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1758000,
+  "end_ms": 1760000,
+  "zh": "身上只有一件不合身的破衣",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "身上只有件不合身的破衣。"
+  ],
+  "zh_punctuated": "身上只有一件不合身的破衣。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1760333,
+  "end_ms": 1762333,
+  "zh": "东家我突然不想回家了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "东家",
+   "我突然不想回家了"
+  ],
+  "zh_punctuated": "东家，我突然不想回家了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1762333,
+  "end_ms": 1763333,
+  "zh": "地里还有很多活没干",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "地里还有很多活没干。"
+  ],
+  "zh_punctuated": "地里还有很多活没干。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1763667,
+  "end_ms": 1765333,
+  "zh": "那个女子不就是你媳妇",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "那个女子不就是你媳妇儿？"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1766000,
+  "end_ms": 1767666,
+  "zh": "平时说梦话都喊羽西",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "平时说梦话都喊雨熙"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1767667,
+  "end_ms": 1769000,
+  "zh": "现在人在面前",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在人在面前"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1769000,
+  "end_ms": 1770000,
+  "zh": "你反而要走",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你反而要走？"
+  ],
+  "zh_punctuated": "你反而要走？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1770667,
+  "end_ms": 1772333,
+  "zh": "羽西我回来看你了",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "雨熙，回来看你了"
+  ],
+  "zh_punctuated": "羽西，我回来看你了",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1772667,
+  "end_ms": 1774000,
+  "zh": "你这些年过得好吗",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你这些年过得好吗？"
+  ],
+  "zh_punctuated": "你这些年过得好吗？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1774333,
+  "end_ms": 1775333,
+  "zh": "我们的孩子呢",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "们的孩子呢？"
+  ],
+  "zh_punctuated": "我们的孩子呢？",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1775333,
+  "end_ms": 1776666,
+  "zh": "娘他是谁",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "娘，他是谁？"
+  ],
+  "zh_punctuated": "娘，他是谁？",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1776667,
+  "end_ms": 1778333,
+  "zh": "孩子我是你爹",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "孩子",
+   "是你爹"
+  ],
+  "zh_punctuated": "孩子，我是你爹",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1778333,
+  "end_ms": 1779666,
+  "zh": "我不认识你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不认识你。"
+  ],
+  "zh_punctuated": "我不认识你。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1780000,
+  "end_ms": 1782000,
+  "zh": "我离开时你还很小",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "离开时你还很小"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1782000,
+  "end_ms": 1783666,
+  "zh": "不记得我不怪你",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "不记得我不怪你。"
+  ],
+  "zh_punctuated": "不记得我不怪你。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1783667,
+  "end_ms": 1785000,
+  "zh": "别跟孩子说这些",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "别跟孩子说这些。"
+  ],
+  "zh_punctuated": "别跟孩子说这些。",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1785000,
+  "end_ms": 1788000,
+  "zh": "你真的跟少族长在一起了那孩子",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你真跟少族长在起了？",
+   "那孩子"
+  ],
+  "zh_punctuated": "你真的跟少族长在一起了？那孩子",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1788333,
+  "end_ms": 1789333,
+  "zh": "忘了我吧",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "忘了我吧。"
+  ],
+  "zh_punctuated": "忘了我吧。",
+  "gender": "female",
+  "gender_confidence": 0.995
+ },
+ {
+  "start_ms": 1789333,
+  "end_ms": 1791333,
+  "zh": "孩子跟着你又能有什么前途",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "孩子跟着你",
+   "又能有什前途？"
+  ],
+  "zh_punctuated": "孩子跟着你，又能有什么前途？",
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1792333,
+  "end_ms": 1793333,
+  "zh": "我现在是落魄",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "现在是落魄"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1793667,
+  "end_ms": 1794666,
+  "zh": "可我会干活",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "可我会干活"
+  ],
+  "gender": "male",
+  "gender_confidence": 0.998
+ },
+ {
+  "start_ms": 1794667,
+  "end_ms": 1796333,
+  "zh": "也会想办法养活你们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "也会想办法养活你们。"
+  ],
+  "zh_punctuated": "也会想办法养活你们。",
+  "gender": "male",
+  "gender_confidence": 0.999
+ },
+ {
+  "start_ms": 1796333,
+  "end_ms": 1798666,
+  "zh": "你连自己都要依附别人才能回来",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "你连自己都要依附别人才能回来"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ },
+ {
+  "start_ms": 1799000,
+  "end_ms": 1800000,
+  "zh": "怎么养活我们",
+  "subtitle_primary": "ocr",
+  "subtitle_asr": [
+   "怎么养活"
+  ],
+  "gender": "female",
+  "gender_confidence": 0.996
+ }
+]

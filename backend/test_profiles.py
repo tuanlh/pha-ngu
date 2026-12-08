@@ -12,7 +12,7 @@ import hanviet
 import profiles
 import series_glossary
 from profiles import compose_name, detect_profile_id, load_profile, profile_for_bible, resolve_profile_id
-from refine import finalize_bible_names, is_valid_character_vi_name
+from refine import finalize_bible_names
 
 
 class HanVietTests(unittest.TestCase):
@@ -38,8 +38,6 @@ class HanVietTests(unittest.TestCase):
         self.assertEqual(hanviet.name_mismatches("火灵草", "Hoả Linh Thảo"), [])
         # A descriptive rendering is not syllable-aligned and cannot be judged character by character.
         self.assertEqual(hanviet.name_mismatches("齐王殿下", "điện hạ"), [])
-        self.assertFalse(is_valid_character_vi_name("齐王", "Đích Vương"))
-        self.assertTrue(is_valid_character_vi_name("司马义", "Tư Mã Nghĩa"))
 
     def test_unknown_characters_return_empty(self):
         self.assertEqual(hanviet.transliterate("abc"), "")

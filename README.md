@@ -2,7 +2,7 @@
 
 Phá rào ngôn ngữ, trọn vẹn thước phim
 
-Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. GUI xử lý toàn bộ tệp được chọn và giữ luồng hình của video nguồn. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép giọng tiếng Việt bạn chọn vào khung thời gian thoại. Phim và dữ liệu xử lý nằm trên máy.
+Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. GUI xử lý toàn bộ tệp được chọn và giữ luồng hình của video nguồn. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép giọng tiếng Việt bạn chọn vào khung thời gian thoại. Phim, âm thanh và khung hình nằm trên máy. Phần dịch, mô tả video và đánh giá tên tệp gửi lời thoại dạng văn bản và tên tệp tới API LLM cloud bạn cấu hình.
 
 ## Mở trên máy đã cài runtime
 
@@ -23,7 +23,13 @@ cargo build --release --bins
 .\target\release\pha-ngu.exe
 ```
 
-Bootstrap tạo .venv, tải CUDA llama.cpp và checkpoint mô hình công khai. Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON`, `DUB_LLAMA_SERVER` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định các checkpoint ở `work/<job-id>`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian sau khi đã lưu trạng thái hoàn tất và ghi MP4 cạnh nguồn. Các phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
+Bootstrap tạo .venv và tải checkpoint mô hình công khai (tách stem, ASR, giới tính, OCR, TTS). Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định các checkpoint ở `work/<job-id>`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian sau khi đã lưu trạng thái hoàn tất và ghi MP4 cạnh nguồn. Các phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
+
+## Dịch bằng cloud
+
+Mở **Cài đặt nâng cao → Dịch bằng cloud**, nhập Base URL, API key, model (mặc định `deepseek-v4.1-flash`) và số request đồng thời (mặc định 3), rồi bấm **Kiểm tra kết nối** hoặc lưu. App tự thử định dạng OpenAI Chat Completions, rồi Anthropic Messages, và chỉ lưu vào `work/pha-ngu.sqlite3` (bảng `settings`, dòng `cloud_api`) khi API trả lời được. Lần sau không cần nhập lại. Trước mỗi job, app kiểm tra lại API và dừng với thông báo rõ ràng nếu API không dùng được. Worker đọc key từ SQLite (`DUB_SETTINGS_DB` để đổi đường dẫn), không truyền key qua dòng lệnh. Giới hạn request đồng thời áp dụng cho mọi tiến trình trên máy.
+
+Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biên tập viên đọc cả tiếng Trung lẫn bản dịch, chỉ trả các dòng cần sửa); bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không làm mất tên hay thuật ngữ. Đặt `DUB_CLOUD_REVIEW=0` để tắt lượt soát (nhanh hơn, ít request hơn). Mỗi lô khoảng 80 dòng (`DUB_CLOUD_BATCH_LINES` để đổi). Model suy nghĩ trước khi dịch và soát (mặc định `low`): trong thử nghiệm, lỗi còn dưới một nửa so với khi tắt, chậm hơn vài lần. Đặt `DUB_CLOUD_REASONING=none` để dịch nhanh, hoặc `medium`/`high` để suy nghĩ lâu hơn. Khi kiểm thử, `DUB_CLOUD_TRACE=<tệp.jsonl>` ghi mọi prompt và câu trả lời để truy nguồn gốc một câu dịch sai (`qa/cloud_review.py prompt <thư mục> <số dòng>`); tệp này chứa lời thoại, không chứa key.
 
 ## Kiểm thử và chẩn đoán
 

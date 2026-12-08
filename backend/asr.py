@@ -144,7 +144,9 @@ def deduplicate(lines):
     for line in unique:
         s = max(prior_start, line["start_ms"])
         e = line["end_ms"]
-        if e > s and HAN.search(line["zh"]):
+        # A subtitle card can be digits alone (650): it was said aloud even without a Han character.
+        spoken = HAN.search(line["zh"]) or (line.get("subtitle_primary") and any(c.isdigit() for c in line["zh"]))
+        if e > s and spoken:
             cleaned.append({**line, "start_ms": s, "end_ms": e})
             prior_start = s
     return cleaned
