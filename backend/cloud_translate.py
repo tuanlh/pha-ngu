@@ -33,7 +33,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v4"
-PROMPT_VERSION = "cloud-dialogue-v8"
+PROMPT_VERSION = "cloud-dialogue-v9"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -288,9 +288,10 @@ def apply_fixes(lines, fixes):
 
 
 def history_mode():
-    """Sequential translation with the whole earlier film in the prompt (DUB_CLOUD_HISTORY=1): one stream, and
-    every request starts with the same growing 'earlier lines' block, so the API's prefix cache reuses it."""
-    return (os.environ.get("DUB_CLOUD_HISTORY") or "").strip().lower() in {"1", "true", "yes"}
+    """Sequential translation with the whole earlier film in the prompt (the default; DUB_CLOUD_HISTORY=0 for the
+    old 8-line context in parallel streams): one stream, and every request starts with the same growing
+    'earlier lines' block, so the API's prefix cache reuses it."""
+    return (os.environ.get("DUB_CLOUD_HISTORY") or "1").strip().lower() not in {"0", "false", "no"}
 
 
 def batch_size():
