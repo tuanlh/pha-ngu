@@ -33,7 +33,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v4"
-PROMPT_VERSION = "cloud-dialogue-v7"
+PROMPT_VERSION = "cloud-dialogue-v8"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -56,7 +56,10 @@ LABEL_RE = re.compile(rf"^\s*({LABEL})\s*[>＞]\s*({LABEL})\s*[:：]?\s*(?=\S)")
 ONLY_LABEL_RE = re.compile(rf"^\s*{LABEL}\s*[>＞]\s*{LABEL}\s*$")
 # A deferential "other" term: the speaker who uses it does not call himself 'ta'.
 DEFERENTIAL_OTHER = ("chủ nhân", "lão gia", "thiếu gia", "tiểu thư", "bệ hạ", "điện hạ", "nương nương", "sư phụ",
-                     "sư tôn", "tiền bối", "công tử", "phu nhân", "lão phu nhân", "thiếu chủ", "vương gia")
+                     "sư tôn", "tiền bối", "công tử", "phu nhân", "lão phu nhân", "thiếu chủ", "vương gia", "đông gia", "đại nhân",
+                     "ân công", "ông chủ")
+# The voice tag of the prompt row ([M], [F], [?]) that the model sometimes copies into the speaker label.
+VOICE_TAG_RE = re.compile(r"[\[［][MF?？][\]］]")
 SAY_LOCK = threading.Lock()
 
 
@@ -287,7 +290,7 @@ def apply_fixes(lines, fixes):
 def batch_size():
     """Target lines per batch: BATCH_LINES, or DUB_CLOUD_BATCH_LINES (QA: compare batch sizes)."""
     try:
-        return max(10, min(200, int(os.environ.get("DUB_CLOUD_BATCH_LINES") or BATCH_LINES)))
+        return max(10, min(2000, int(os.environ.get("DUB_CLOUD_BATCH_LINES") or BATCH_LINES)))
     except ValueError:
         return BATCH_LINES
 
@@ -347,7 +350,10 @@ Rules:
 - Names in Sino-Vietnamese (Hán-Việt) as listed; never Pinyin; no Chinese characters, no English words.
 - The Chinese comes from subtitle OCR and speech recognition and may contain a wrong sound-alike or look-alike character (他 and 她 sound the same: choose by who is meant); when the text does not make sense, translate what the context and the ASR hint require, and never turn a garbled word into a person's or place's name.
 - A speaker's own way of saying "I" (老子, 老娘, 老汉, 本座, 在下) is a pronoun: render it as one that fits (ta, ông đây, bà đây, lão, tại hạ), never as a name such as 'Lão Tử' or 'Lão Hán'.
-- A listed name or term applies only when its Chinese word appears in that line.{forbidden}
+- A listed name or term applies only when its Chinese word appears in that line.
+- One person, one name: write a listed name exactly as listed in every line, and keep one Vietnamese form for every way the film calls the same person (小五 and 老五, X哥 and X). A recurring creature, mount, pet, pill, herb or technique (大鹅, 还真丹) also keeps one rendering through the film, and a pill or technique name is one name: never split it into words.
+- Use the self and other words the conventions list for a pair in every line of that pair; do not drift between 'tôi' and 'ta', or between 'huynh' and 'chàng', inside one pair.
+- Old Chinese money and weight: 两 of silver or gold is 'lượng' (một lượng bạc, mười lượng vàng) and 钱 is 'tiền'; 两 of meat, grain or herbs is 'lạng'. 一两 at the end of a clause or before a unit (少一两, 只要一两, 一两银子) is one tael, 'một lượng', never 'một hai'; only 一两个 / 一两天 / 一两句 are 'một hai' or 'vài'.{forbidden}
 Answer with exactly one line per numbered input, formatted `number|speaker>listener|Vietnamese`, where speaker and listener are Chinese names or roles in Chinese characters (? when unknown), and nothing else."""
 
 
@@ -482,6 +488,7 @@ def parse_batch(text, wanted, speakers=None):
             who = who or f"{label.group(1)}>{label.group(2)}"
             vi = vi[label.end():]
         vi = " ".join(vi.split()).strip('"“”')
+        who = VOICE_TAG_RE.sub("", who)
         if index in allowed and index not in found and vi:
             found[index] = vi
             if speakers is not None and who.strip():
@@ -574,6 +581,50 @@ def speaker_notes(line, label, characters):
     return notes
 
 
+# "ta" that is not the speaker's own: chúng ta, người ta, hắn ta, ông ta ...
+NOT_SELF_TA = ("chúng", "bọn", "người", "hắn", "y", "ông", "bà", "anh", "chị", "cô", "nàng", "gã", "lão", "ả", "họ",
+               "nó", "mọi", "ngài", "thị", "bác", "chú", "thím", "cậu", "mợ")
+SELF_TA_RE = re.compile(r"(?<!\w)ta(?!\w)", re.IGNORECASE)
+SELF_TOI_RE = re.compile(r"(?<!\w)tôi(?!\w)", re.IGNORECASE)
+
+
+def self_words(vi):
+    """{'ta', 'tôi'} for the first-person words of a Vietnamese line ('ta' after chúng/người/hắn ... is not one)."""
+    words = set()
+    if SELF_TOI_RE.search(vi):
+        words.add("tôi")
+    for match in SELF_TA_RE.finditer(vi):
+        before = re.findall(r"\w+", vi[:match.start()].lower())
+        if not before or before[-1] not in NOT_SELF_TA:
+            words.add("ta")
+    return words
+
+
+def address_pairs(bible):
+    """{(speaker zh, listener zh): relationship} from the bible's address pairs."""
+    pairs = {}
+    for item in bible.get("relationships") or []:
+        speaker, _, listener = str(item.get("pair", "")).partition("→")
+        if speaker.strip() and listener.strip():
+            pairs[(speaker.strip(), listener.strip())] = item
+    return pairs
+
+
+def address_notes(vi, label, pairs):
+    """Advisory note when a line calls the speaker 'ta' (or 'tôi') where the bible's pair for that speaker and
+    listener says the other word: the pair has to hold for the whole film."""
+    speaker, _, listener = str(label or "").partition(">")
+    pair = pairs.get((speaker.strip(), listener.strip()))
+    wanted = str((pair or {}).get("self_vi", "")).strip().lower()
+    if wanted not in ("ta", "tôi"):
+        return []
+    used = self_words(vi)
+    if used and wanted not in used:
+        return [f"{speaker.strip()} calls themself '{wanted}' when speaking to {listener.strip()}, never "
+                f"'{next(iter(used))}'; keep that pair's xưng hô"]
+    return []
+
+
 def _grams(text, size=4):
     words = re.findall(r"\w+", (text or "").lower())
     return {tuple(words[k:k + size]) for k in range(len(words) - size + 1)}
@@ -603,8 +654,9 @@ def finish_line(line, vi, profile):
     if HAN.search(vi):
         vi = " ".join(HAN.sub("", vi).split())
     # Every line is a separate voice-over card: start it with a capital like the subtitle exports expect.
-    first = next((k for k, ch in enumerate(vi) if ch.isalpha()), None)
-    if first is not None and vi[first].islower():
+    # (A line that opens on a figure, "98 người đều xếp trước ngươi", keeps its lowercase word.)
+    first = next((k for k, ch in enumerate(vi) if not ch.isspace() and not ch in "\"'“”‘’([«-—…"), None)
+    if first is not None and vi[first].isalpha() and vi[first].islower():
         vi = vi[:first] + vi[first].upper() + vi[first + 1:]
     return vi
 
@@ -661,6 +713,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     # Speaker doubts are advisory: a line goes back once with them, and the model's next answer stands
     # (the voice-gender classifier and the vocative check can both be wrong).
     advice, settled = {}, set()
+    pairs = address_pairs(bible)
     numbers = set()
     for i in range(start, end):
         number = numeric_line(mandarin(lines[i]))
@@ -694,7 +747,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                     best[k] = (best[k][0], best[k][1] + [note])
         for i in range(start, end):
             if i in best and i in speakers and i not in advice:
-                found = speaker_notes(lines[i], speakers[i], characters)
+                found = speaker_notes(lines[i], speakers[i], characters) + address_notes(best[i][0], speakers[i], pairs)
                 if found:
                     advice[i] = found
             if i in advice and i not in settled:
@@ -860,13 +913,70 @@ def clean_aliases(bible):
     return {**bible, "characters": cleaned}
 
 
+def _syllable_swaps(bible):
+    """{Han character: {the cloud's syllable: the app's syllable}} from the names where the app rewrote the
+    cloud's Hán-Việt (蛛儿: Châu Nhi -> Chu Nhi gives 蛛: châu -> chu)."""
+    swaps = {}
+    for item in bible.get("characters") or []:
+        zh, cloud, final = str(item.get("zh", "")), str(item.get("vi_cloud", "")).strip(), str(item.get("vi", "")).strip()
+        han = HAN.findall(zh)
+        if not cloud or not final or cloud == final or len(han) != len(cloud.split()) or len(han) != len(final.split()):
+            continue
+        for char, before, after in zip(han, cloud.split(), final.split()):
+            if before.lower() != after.lower():
+                swaps.setdefault(char, {})[before.lower()] = after.lower()
+    return swaps
+
+
+def _same_case(word, model):
+    return word.capitalize() if model[:1].isupper() else word
+
+
+def reconcile_names(bible):
+    """One spelling per name in everything the prompt shows. Where the app rewrote a cloud name, the story
+    summary (which the cloud wrote with its own spelling) and the glossary terms that spell the same Chinese
+    characters follow the app's reading, so the model never sees 'Châu Nhi' beside 'Chu Nhi'."""
+    swaps = _syllable_swaps(bible)
+    summary = str(bible.get("summary") or "")
+    for item in bible.get("characters") or []:
+        cloud, final = str(item.get("vi_cloud", "")).strip(), str(item.get("vi", "")).strip()
+        if cloud and final and cloud != final and len(cloud) >= 3:
+            summary = re.sub(rf"(?<!\w){re.escape(cloud)}(?!\w)", final, summary)
+    glossary = []
+    for item in bible.get("glossary") or []:
+        zh, vi = str(item.get("zh", "")), str(item.get("vi", "")).strip()
+        han, words = HAN.findall(zh), vi.split()
+        if swaps and len(han) == len(words) and item.get("vi_source") not in ("user", "series", "profile"):
+            fixed = [_same_case(swaps[c][w.lower()], w) if c in swaps and w.lower() in swaps[c] else w
+                     for c, w in zip(han, words)]
+            if fixed != words:
+                item = {**item, "vi": " ".join(fixed), "vi_cloud": vi}
+        glossary.append(item)
+    return {**bible, "summary": summary, "glossary": glossary}
+
+
+# What a historical speaker calls a listener he is not respectful to; with 'tôi' it would break the genre's own rule.
+PLAIN_OTHER = frozenset({"ngươi", "mày", "nhà ngươi", "các ngươi"})
+
+
+def historical_register(bible, profile):
+    """A pair the cloud wrote as tôi/ngươi in a historical film becomes ta/ngươi: the genre rules forbid mixing
+    the two, and a pair that contradicts them only makes the model pick a register per line."""
+    if not profile.historical:
+        return bible
+    pairs = [{**r, "self_vi": "ta"} if str(r.get("self_vi", "")).strip().lower() == "tôi"
+             and str(r.get("other_vi", "")).strip().lower() in PLAIN_OTHER else r
+             for r in bible.get("relationships") or []]
+    return {**bible, "relationships": pairs}
+
+
 def finalize(bible, lines, profile, series_entries):
     bible = deduplicate_bible(_prune_unattested_bible(clean_aliases(bible), lines), lines)
     bible = {**bible, "profile": {"id": profile.id, "version": profile.version, "fingerprint": profile.fingerprint},
              "setting": profile.setting}
     bible = restore_cloud_names(finalize_bible_names(app_names(bible, profile), profile))
     transcript = "\n".join(mandarin(row) for row in lines)
-    return series_glossary.apply(bible, series_entries, transcript)
+    return historical_register(reconcile_names(series_glossary.apply(bible, series_entries, transcript)), profile)
 
 
 def run(source, output, client=None):

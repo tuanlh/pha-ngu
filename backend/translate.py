@@ -370,8 +370,12 @@ def scene_bible(bible, focus, nearby):
 
 def quantity_note(source_zh, vi_text, bible=None):
     """A retry hint when a quantity of the Chinese line is missing or changed (20多岁 → 'mười mấy tuổi')."""
-    from postcheck_rules import missing_numbers  # postcheck imports this module: load it lazily
+    from postcheck_rules import ONE_TAEL, missing_numbers  # postcheck imports this module: load it lazily
 
+    if ONE_TAEL.search(source_zh or "") and re.search(r"\bmột,? hai\b|\bvài\b|\bdăm\b|\bhai (?:lạng|lượng)\b",
+                                                   (vi_text or "").lower()):
+        return ("CRITICAL: 一两 here is one tael (a weight or an amount of silver): write 'một lượng' (money) or "
+                "'một lạng' (weight), not 'một hai' or 'vài'.")
     skip = [str(item.get("zh", "")) for group in ("characters", "glossary")
             for item in ((bible or {}).get(group) or []) if isinstance(item, dict) and item.get("zh")]
     skip += [str(alias) for item in ((bible or {}).get("characters") or []) if isinstance(item, dict)
@@ -381,7 +385,7 @@ def quantity_note(source_zh, vi_text, bible=None):
         return ""
     return ("CRITICAL: keep every quantity of the Chinese line exactly: "
             + ", ".join(str(n) for n in missing)
-            + " (X多 = 'hơn X', 一两/两三 = 'một hai'/'vài', 十几 = 'mười mấy', 几十 = 'mấy chục', 数百 = 'hàng trăm').")
+            + " (X多 = 'hơn X', 一两个/一两天 and 两三 = 'một hai'/'vài', but 一两 as a unit (一两银子, 少一两) = 'một lượng', 十几 = 'mười mấy', 几十 = 'mấy chục', 数百 = 'hàng trăm').")
 
 
 def run(source, output):

@@ -33,7 +33,10 @@ ZH_NEGATION_EXEMPT = re.compile(
     r"[没未][^，,。！!？?]{0,8}[之以]前|没了|没错|没少|没命|没齿难忘|不要命|不可测|别家|别处|有别|不是[^，,。！!？?]{0,10}就是|趁[^，,。！!？?]{0,8}还没)"
 )
 # An approximate pair of neighbouring digits (一二十 = 10–20, 一两万 = 10–20 thousand, 三四个 = 3–4).
-ZH_APPROX = re.compile(r"(?<![零〇一二两三四五六七八九十百千万\d])([一二两三四五六七八])([二两三四五六七八九])([十百千万]?)(?![零〇一二两三四五六七八九十\d钱银金斤])")
+# 一两 is "one tael" ("少一两", "只要一两") unless a measure word or a unit follows it ("一两个", "一两天", "一两百").
+TAEL_NOT_APPROX = "个些点天次回句位只条张样口遍件步年月日辈来种下声手眼招把根本双对部块粒颗名人里周夜晚会岁十百千万"
+ONE_TAEL = re.compile(rf"(?<![零〇一二两三四五六七八九十百千万\d])一两(?![零〇一二两三四五六七八九\d{TAEL_NOT_APPROX}])")
+ZH_APPROX = re.compile(r"(?<![零〇一二两三四五六七八九十百千万\d])(?!一两(?![零〇一二两三四五六七八九\d" + TAEL_NOT_APPROX + r"]))([一二两三四五六七八])([二两三四五六七八九])([十百千万]?)(?![零〇一二两三四五六七八九十\d钱银金斤])")
 APPROX_UNIT_VI = {"": "", "十": "(?:chục|mươi)", "百": "trăm", "千": "(?:nghìn|ngàn)", "万": "(?:vạn|chục nghìn|chục ngàn)"}
 # 数百 / 数千 'several hundred / thousand': an order of magnitude, never one exact figure.
 ZH_SEVERAL = re.compile(r"(?<![无人次总分计])数([十百千万])(?![零〇一二两三四五六七八九十百千\d姓])")
