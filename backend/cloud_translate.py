@@ -32,8 +32,8 @@ from translate import (
     quantity_note, scene_bible,
 )
 
-BIBLE_VERSION = "cloud-bible-v6"
-PROMPT_VERSION = "cloud-dialogue-v14"
+BIBLE_VERSION = "cloud-bible-v7"
+PROMPT_VERSION = "cloud-dialogue-v15"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -44,7 +44,7 @@ CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
 REPAIR_ROUNDS = 2
 SYLLABLES_PER_SECOND = 7.0
-# Reading budget (opt-in, DUB_CLOUD_BUDGET=1): VieNeu reads a line in about 0.27 s + 0.20 s per syllable (fitted on
+# Reading budget (on by default, DUB_CLOUD_BUDGET=0 turns it off): VieNeu reads a line in about 0.27 s + 0.20 s per syllable (fitted on
 # 2,795 real lines, R2 0.93) and the export speeds the voice up to fit the slot between the card's start and the next card.
 TTS_BASE_SECONDS = 0.27
 TTS_SECONDS_PER_SYLLABLE = 0.20
@@ -137,7 +137,8 @@ def groups(lines, start, end):
 
 
 def budget_enabled():
-    return os.environ.get("DUB_CLOUD_BUDGET") == "1"
+    """On by default; DUB_CLOUD_BUDGET=0 turns the reading budget off."""
+    return os.environ.get("DUB_CLOUD_BUDGET") != "0"
 
 
 def reading_slots(lines):
@@ -189,7 +190,7 @@ BIBLE_SYSTEM = (
 
 BIBLE_INSTRUCTION = """Build the film bible as JSON with these keys:
 "summary": 4-6 English sentences on the whole story so far: who is who, their relationships, the main events.
-"characters": [{{"zh": name exactly as written in the transcript, "vi": Sino-Vietnamese (Hán-Việt) name, one capitalised syllable per Chinese character, "gender": "male"|"female", "role": short English role and kinship to other characters, "aliases": [other ways the transcript names this same person: nickname, short or given name, name with a title or kinship word such as X哥, 老X, X先生, 阿X; never a bare title or kinship word that could mean someone else (先生, 大人, 哥, 娘)]}}] for named people and speaking beings only (also nicknames such as 小X, X儿, 阿X); not generic words like 娘, 大哥, 师父.
+"characters": [{{"zh": name exactly as written in the transcript, "vi": Sino-Vietnamese (Hán-Việt) name, one capitalised syllable per Chinese character, "gender": "male"|"female", "role": short English role and kinship to other characters, "aliases": [other ways the transcript names this same person: nickname, short or given name, name with a title or kinship word such as X哥, 老X, X先生, 阿X; never a bare title or kinship word that could mean someone else (先生, 大人, 哥, 娘)]}}] for named people and speaking beings only (also nicknames such as 小X, X儿, 阿X); not generic words like 娘, 大哥, 师父. For a person from outside China whose name the Chinese writes by sound (汤姆 = Tom, 海伦 = Helen), add "foreign": true and make "vi" that person's original name in Latin letters, but only when you are sure of the original spelling; never set "foreign" for a Chinese person.
 "glossary": [{{"zh": term as written, "proper": true for a proper name (a named place, sect, technique, artifact, pill, realm) and false for a common noun or title, "vi": the word a Vietnamese translator would write in a sentence (capitalised Hán-Việt for proper names: Thanh Châu, Thanh Vân Tông; lowercase ordinary Vietnamese for common nouns and titles: tơ nhện, hồ lô, kinh thành, tổng binh; never a syllable-by-syllable Hán-Việt calque in Chinese word order that Vietnamese does not say: 巡逻队 is 'đội tuần tra' not 'tuần la đội', 新马车 is 'xe ngựa mới' not 'tân mã xa'), "meaning": short English gloss}}] for places, sects, titles, techniques, artifacts, pills (…丹, …丸), herbs and genre terms that recur or matter, a named pill or herb even when it appears once (还真丹 is one name: never split into 还 and 真丹); skip everyday words. Also list here (proper false) a recurring person or creature that is only called by a title or a common noun (先生 for one teacher, 老黄牛 for a family's ox), with the word to use for them.
 "address": [{{"speaker": zh name, "listener": zh name, "self_vi": how the speaker calls themself in Vietnamese, "other_vi": how the speaker calls the listener}}] for each pair that talks to each other, chosen from their relationship, age, status and the genre (e.g. ta/ngươi, huynh/muội, sư phụ/đệ tử, con/mẹ, tôi/anh, em/anh). Self and other must match in register: whoever calls the listener by a respectful term (chủ nhân, sư phụ, lão gia, tiền bối) calls himself humbly (tiểu nhân, thuộc hạ, đệ tử, con, vãn bối), never 'ta'; 'ngươi' only toward an inferior, an enemy or in contempt.
 "fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names or terms that the OCR/ASR misread (same length, near homophone or look-alike), so names stay consistent. Check every recurring name, item or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
@@ -986,7 +987,7 @@ def app_names(bible, profile):
         zh = str(item.get("zh", "")).strip()
         # Only a real name (2-4 Han characters, no generic suffix) is rebuilt; a description such as
         # 镇魔司的大人 keeps the cloud's wording instead of a syllable-by-syllable reading.
-        if item.get("vi") and item.get("vi_source") not in ("user", "series") and (
+        if item.get("vi") and item.get("vi_source") not in ("user", "series", "foreign") and (
                 profile.term(zh) or (is_named_character_candidate(zh) and compose_name(zh, profile, "person"))):
             item = {**item, "vi": "", "vi_cloud": item["vi"]}
         characters.append(item)
@@ -1086,7 +1087,41 @@ def historical_register(bible, profile):
     return {**bible, "relationships": pairs}
 
 
+LATIN_LETTER = "A-Za-zÀ-ɏ"
+LATIN_NAME_RE = re.compile(rf"^[{LATIN_LETTER}][{LATIN_LETTER}.'\- ]{{0,28}}[{LATIN_LETTER}.]$")
+NAME_DOTS = re.compile(r"\s*[·•・‧]\s*")
+
+
+def hanviet_name(zh, profile):
+    """Hán-Việt reading of a name written with a middle dot (汤姆·史密斯), or "" when any part cannot be composed."""
+    parts = [part for part in NAME_DOTS.split(str(zh).strip()) if part]
+    names = [compose_name(part, profile, "person") for part in parts]
+    return " ".join(names) if parts and all(names) else ""
+
+
+def foreign_names(bible, profile):
+    """A person from outside China keeps the Latin spelling of their name, in the modern-day profile only (Tom, not
+    'Thang Mẫu'). Every other profile drops the flag and, if the cloud wrote the name in Latin letters because the
+    shared instruction allows it, writes the Hán-Việt name as before."""
+    characters = []
+    for item in bible.get("characters") or []:
+        if item.get("foreign"):
+            vi = str(item.get("vi", "")).strip()
+            latin = LATIN_NAME_RE.match(vi) and not HAN.search(vi)
+            if profile.id == "hien-dai" and latin:
+                item = {**item, "vi": vi, "vi_source": "foreign"}
+            else:
+                item = {k: v for k, v in item.items() if k != "foreign"}
+                if latin:
+                    hanviet = hanviet_name(item.get("zh", ""), profile)
+                    if hanviet:
+                        item = {**item, "vi": hanviet}
+        characters.append(item)
+    return {**bible, "characters": characters}
+
+
 def finalize(bible, lines, profile, series_entries):
+    bible = foreign_names(bible, profile)
     bible = deduplicate_bible(_prune_unattested_bible(clean_aliases(bible), lines), lines)
     bible = {**bible, "profile": {"id": profile.id, "version": profile.version, "fingerprint": profile.fingerprint},
              "setting": profile.setting}

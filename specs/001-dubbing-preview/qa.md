@@ -547,3 +547,13 @@ Sáu đoạn 30 phút (p1t1, p1t2, p2t1, coc, luu, van; 618, 880, 825, 654, 904,
 - **Vòng 6 (bible v6, PROMPT_VERSION v14)**: không dòng nào còn chữ Hán hay thẻ `[M]/[F]`, không dòng rỗng; không speaker nào lệch ta/tôi (p1t2 còn 9 dòng không rõ người nói); Chu Nhi nhất quán (19 lần, một chỗ 老五 còn "Lão Ngũ"); 羽山 xưng "tôi" với "đông gia"; 一两 đúng "một lượng"; 还真丹 là "Hoàn Chân Đan".
 - **Chưa đạt tiêu chí dừng**: hai vòng liên tiếp đủ 6 đoạn không còn lỗi lặp lại chưa xong; luu và p1t2 mới có một vòng với bản sửa cuối.
 
+
+## T069: đối chiếu tài liệu Blackwell và ba thay đổi theo quyết định của Tuan (2026-12-09)
+
+Đề xuất đầy đủ ở `specs/001-dubbing-preview/de-xuat-cai-tien.md`. Thử trên Lưu Dân phút 10–20 (326 dòng) và Cóc Vàng phút 10–20 (188 dòng), DeepSeek `deepseek-v4.1-flash`, `reasoning=low`, tối đa 3 request cùng lúc; không lấy video mới. Số liệu thô ở `work/qa-doc-test/` và `work/metricx/` (ngoài Git).
+
+- **Ngân sách âm tiết `[≤N]` (bật mặc định, `DUB_CLOUD_BUDGET=0` để tắt)**: N = floor((khe * 1,15 - 0,27) / 0,20), tối thiểu 2; khe tính như bước xuất (từ max(start, hết khe trước) đến min(end + 650 ms, start dòng sau)); dòng vượt `N * 1,25 + 1` âm tiết bị dịch lại. Lưu Dân (giọng đọc VieNeu thật): dòng bị tăng tốc quá 1,5 lần từ 13,2 % xuống 2,8 %, quá 1,15 lần từ 33,4 % xuống 12,6 %; đọc mù 97 dòng khác nhau không thấy lỗi nặng mới. Cóc Vàng với mã mặc định: quá 1,15 lần 6,4 % (cũ 13,5 %), quá 1,5 lần 0 % (cũ 2,8 %), tối đa 1,47 lần (cũ 1,87), âm tiết trung bình 5,58 (cũ 6,39); Claude đọc cả 188 dòng, không thấy mất nghĩa, mất phủ định hay sai xưng hô do giới hạn.
+- **Tên người phương Tây chỉ trong profile phim hiện đại**: bible đặt `"foreign": true` kèm tên La-tinh; `foreign_names` chỉ giữ khi profile là `hien-dai` và tên khớp `LATIN_NAME_RE`, các profile khác bỏ cờ và giữ Hán–Việt. Thử 16 dòng thoại hiện đại tự viết: Tom, Jack, Helen, James giữ La-tinh, tên người Trung vẫn Hán–Việt, địa danh đúng. Âm thanh thử ở `work/qa-doc-test/modern2/voice/` chờ Tuan nghe; chưa kiểm chứng trên một phim hiện đại thật. Bible của các phim khác có thể lệch nhẹ vì `BIBLE_INSTRUCTION` đổi.
+- **MetricX-24 hybrid-large làm bước tự hậu kiểm**: 4.357 dòng có nhãn lỗi của Claude; AUROC 0,640 (mọi lỗi), 0,654 (vừa trở lên), 0,697 (nặng); đường cơ sở chỉ dùng độ dài khoảng 0,58. Trong 10 % dòng điểm cao nhất, lỗi xưng hô 10 %, phủ định 0 %. Không đề nghị dùng khi chạy.
+- **Không đổi**: Film Bible dựng có suy nghĩ (A/C đọc hết dòng khác, không bên nào rõ ràng hơn), bộ phân loại nam/nữ, ASR, OCR, tách giọng.
+- **Kiểm thử**: `PYTHONUTF8=1 python -m unittest discover -s backend` 166/166 (thêm `ReadingBudgetTests` và `ForeignNameTests`). Chưa chạy lại cả sáu đoạn 30 phút với v15/v7; việc đó thuộc vòng dịch tiếp theo.

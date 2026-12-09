@@ -6,10 +6,12 @@ Người soạn: Claude. Người đọc: Tuan. Tài liệu nguồn là bản đ
 
 1. **Phần lớn tài liệu project đã có rồi**: OCR PP-OCRv5, tách giọng bằng RoFormer, ASR đối chiếu với phụ đề, bộ phân loại nam/nữ, Film Bible, dịch tuần tự với toàn bộ lịch sử, đọc 4 dòng phía sau, vòng soát và sửa dòng. Phần dịch của project còn đi xa hơn tài liệu (giữ cả lịch sử thay vì cắt theo hồi).
 2. **Một ý đáng áp dụng ngay, đã có bằng chứng**: giao cho model ngân sách âm tiết của từng dòng, tính theo khe thời gian mà bước xuất thực sự dành cho dòng đó. Trên đoạn Lưu Dân phút 10–20, với giọng đọc thật của app, tỷ lệ dòng bị tăng tốc quá 1,5 lần giảm từ 13,2 % xuống 2,8 %, quá 1,15 lần từ 33,4 % xuống 12,6 %. Đọc mù 97 dòng khác nhau, không thấy lỗi nặng mới.
-3. **Một ý đáng làm tiếp nhưng chưa có trong mẫu**: phim hiện đại có tên người phương Tây (Tom, Jack) đang bị app phiên Hán–Việt thành "Thang Mẫu", "Kiệt Khắc". Tên địa danh thì đã đúng (New York, Washington).
+3. **Tên người phương Tây trong phim hiện đại**: trước đây bị phiên Hán–Việt thành "Thang Mẫu", "Kiệt Khắc". Đã sửa, chỉ cho profile phim hiện đại (xem mục 3). Tên địa danh vốn đã đúng.
 4. **Show Bible chạy có suy nghĩ**: không thấy lợi ích rõ, đề nghị giữ nguyên.
 5. **Nam/nữ, ASR, OCR, tách giọng, cache**: không có lý do đổi.
-6. **MetricX-24**: chưa chạy được (xem mục 9).
+6. **MetricX-24**: đã chạy trên 4.357 dòng có nhãn lỗi, kết quả yếu (AUROC 0,64), không đề nghị dùng làm bước tự hậu kiểm khi chạy (xem mục 7).
+
+**Đã áp dụng theo quyết định của Tuan**: ngân sách âm tiết bật mặc định (`DUB_CLOUD_BUDGET=0` để tắt, `PROMPT_VERSION` v15); giữ tên Latin chỉ trong profile phim hiện đại (`BIBLE_VERSION` v7).
 
 ## Cách thử
 
@@ -64,7 +66,11 @@ Người soạn: Claude. Người đọc: Tuan. Tài liệu nguồn là bản đ
 
 **Thử** (không phải clip phim, chỉ 16 dòng thoại hiện đại tự viết để dò, vì không có phim hiện đại trong sáu mẫu): app đã giữ đúng địa danh: New York, Washington, Los Angeles, Paris, Disney, iPhone, Thâm Quyến, Trùng Khánh, Luân Đôn (cách viết quen thuộc). **Nhưng tên người bị phiên Hán–Việt**: 汤姆 thành "Thang Mẫu", 杰克 thành "Kiệt Khắc", 詹姆斯 thành "Chiêm Mẫu Tư", 海伦 thành "Hải Luân". Nguyên nhân: chỉ dẫn bible bắt `vi` là "Hán–Việt, một âm tiết viết hoa cho mỗi chữ Hán".
 
-**Đề xuất: LÀM**, vì lỗi này sẽ lộ ra ngay ở phim hiện đại: bible đánh dấu nhân vật phương Tây và ghi tên La-tinh gốc, bước ghép tên của app (`app_names`, `compose_name`) không ghi đè, bộ dò từ ngoại lai (`detect_foreign_words`) cho phép tên đó. Cần hai việc ngoài mã: Tuan nghe thử VieNeu đọc "Tom", "Jack", "James" có chấp nhận được không, và một clip phim hiện đại để kiểm chứng thật (tôi không tự lấy video mới). Chưa cài vào mã.
+**Quyết định của Tuan**: giữ tên Tây (La-tinh) chỉ trong profile phim hiện đại; các phim khác (cổ trang, tiên hiệp, xuyên không...) giữ nguyên cách Hán–Việt đã sửa chuẩn.
+
+**Đã cài**: bible có cờ `"foreign": true` kèm tên La-tinh gốc cho người ngoài Trung Quốc mà chữ Hán ghi theo âm (chỉ đặt khi chắc chính tả). Với profile `hien-dai` và tên La-tinh hợp lệ (`LATIN_NAME_RE`), `foreign_names` đặt `vi_source="foreign"` nên `app_names`, `finalize_bible_names` và `check_bible` không ghi đè hay cảnh báo; với profile khác cờ bị bỏ và tên vẫn Hán–Việt. Profile `hien-dai.json` (version 2) có thêm quy tắc giữ nguyên Tom, Helen, New York, iPhone. Thử lại bằng 16 dòng thoại hiện đại: Tom, Jack, Helen, James giữ La-tinh; tên người Trung vẫn Hán–Việt; địa danh vẫn đúng. Test: `ForeignNameTests` (hiện đại giữ La-tinh, profile khác vẫn Hán–Việt, gộp bible giữ cờ).
+
+**Còn cần Tuan**: nghe thử VieNeu đọc "Tom", "Jack", "Helen", "James" (`work/qa-doc-test/modern2/voice/`) và một clip phim hiện đại thật để kiểm chứng (tôi không tự lấy video mới). Vì chỉ dẫn bible đổi nên bible của các phim khác có thể lệch nhẹ khi dựng lại.
 
 ## 4. Những phần project đã có, không cần đổi
 
@@ -95,29 +101,39 @@ Người soạn: Claude. Người đọc: Tuan. Tài liệu nguồn là bản đ
 
 - **Chơi chữ đồng âm (双关) gắn cờ trong bible**: dễ thêm vào chỉ dẫn bible, nhưng sáu mẫu không có chơi chữ để chứng minh. Chưa đề xuất.
 
-## 7. MetricX-24 làm bộ lọc dòng nghi lỗi (mục 4.5)
+## 7. MetricX-24 làm bước tự hậu kiểm khi chạy (mục 4.5)
 
-Chưa có số liệu. Tôi đã tải mô hình `google/metricx-24-hybrid-large-v2p6-bfloat16`, mã tham chiếu của Google và viết `qa/metricx_flag_test.py` để chấm 4.357 dòng đã có nhãn lỗi của Claude (`work/qa-claude-review/errors.csv`, AUROC và tỷ lệ bắt lỗi), nhưng hệ thống chặn việc chạy mã và mô hình vừa tải về nên tôi dừng và không tìm đường vòng. Các thử nghiệm tương tự trước đó đều kém (LaBSE AUROC 0,58; ghi chú ở `qa.md` dòng 441) và bạn đã quyết định Claude đọc bản dịch thay cho giám khảo cục bộ, nên tôi dự đoán lợi ích thấp. Nếu muốn có số, bạn cho phép chạy lệnh này (khoảng một phút trên GPU):
+**Câu hỏi của Tuan**: bình thường Claude đọc bản dịch lúc phát triển, nhưng MetricX có thể giúp app tự hậu kiểm và tự sửa khi chạy trên phim mới chưa ai đọc. Vậy tiêu chí là: điểm QE (không cần bản tham chiếu) có chỉ ra đúng các dòng lỗi để app dịch lại không?
 
-```powershell
-.venv\Scripts\python.exe qa\metricx_flag_test.py work\metricx\model work\metricx\tokenizer work\metricx\code work\metricx\scores.json
-```
+**Thử**: `google/metricx-24-hybrid-large-v2p6-bfloat16`, chấm nguồn "zh" và bản dịch "vi" cho 4.357 dòng của sáu đoạn 30 phút, đối chiếu với nhãn lỗi do Claude đọc (`work/qa-claude-review/errors.csv`). Mã: `qa/metricx_flag_test.py`; điểm thô: `work/metricx/scores.json` (ngoài Git).
 
-Script này chưa được chạy lần nào, có thể cần sửa.
+**Kết quả** (điểm càng cao càng nghi lỗi):
+
+| Nhãn | AUROC |
+|---|---|
+| Có lỗi (mọi mức) | 0,640 |
+| Lỗi vừa trở lên | 0,654 |
+| Lỗi nặng | 0,697 |
+| Đường cơ sở chỉ dùng độ dài câu | khoảng 0,58 |
+
+- Chỉ hơn đường cơ sở độ dài một chút. Trong 10 % dòng điểm cao nhất, lỗi xưng hô chiếm 10 % và lỗi phủ định chiếm 0 %: đúng hai loại lỗi gây hại nhất cho bản lồng tiếng thì mô hình không thấy.
+- Với 10 % dòng bị gắn cờ, app sẽ dịch lại nhiều dòng đúng mà vẫn bỏ sót phần lớn dòng sai, tốn request cloud mà không cải thiện tin cậy.
+
+**Đề xuất: KHÔNG dùng MetricX làm bước tự hậu kiểm khi chạy.** Bộ hậu kiểm theo luật (`postcheck_rules.py`), kiểm tra từng dòng và vòng soát có sẵn vẫn là lớp bảo vệ chính khi chạy trên phim mới. Nếu sau này muốn thử lại, cần mô hình lớn hơn (MetricX-24 XL/XXL) hoặc huấn luyện thêm bằng nhãn xưng hô và phủ định.
 
 ## 8. Về độ tin cậy của tài liệu
 
 Tài liệu mô tả một phần mềm khác (Linux/WSL2, FireRed, subprocess-per-stage), nhiều số đo là mô phỏng, và đưa ra các con số như hit cache 92 % mà chạy thử của chúng ta không đạt. Ý hay nhất của nó nằm ở mục 4.4 (ngân sách âm tiết) và nhóm lỗi tên phương Tây trong mục 4.3; phần còn lại project đã có hoặc không liên quan đến chất lượng bản dịch.
 
-## Việc cần Tuan quyết định
+## Kết quả theo quyết định của Tuan
 
-1. Nghe thử vài đoạn B so với A, rồi cho biết có bật ngân sách âm tiết làm mặc định không (tôi đề nghị có).
-2. Có làm quy tắc tên phương Tây cho phim hiện đại không, và nghe thử VieNeu đọc "Tom", "Jack".
-3. Có cho chạy thử MetricX không (khả năng ích lợi thấp).
+1. Ngân sách âm tiết: bật mặc định. Chạy lại trên Cóc Vàng phút 10–20 (188 dòng) với mã mới: dòng bị tăng tốc quá 1,15 lần là 6,4 % (bản v3think cũ 13,5 %), quá 1,5 lần là 0 % (cũ 2,8 %), tăng tốc tối đa 1,47 lần (cũ 1,87), số âm tiết trung bình 5,58 (cũ 6,39). Claude đọc cả 188 dòng: không thấy mất nghĩa, mất phủ định hay sai xưng hô do giới hạn.
+2. Tên Tây chỉ cho phim hiện đại: đã cài (mục 3).
+3. MetricX: đã chạy, không đề nghị (mục 7).
 
 ## Thay đổi trên nhánh `claude/project-thread-iaroat`
 
 - Chốt trạng thái cũ: sửa tiền tố `\\?\` trước khi mở cơ sở dữ liệu cài đặt, cùng các công cụ `qa/` đang dở dang.
-- Cờ `DUB_CLOUD_BUDGET=1` (mặc định tắt) và 5 test; `qa/speedup_report.py`, `qa/blind_pairs.py`, `qa/bible_effort.py`.
-- `backend/test_cloud.py` 54/54 và `backend/test_postcheck.py` 19/19 đạt (chạy với `PYTHONUTF8=1`; thiếu biến này một test cũ lỗi mã hóa ký tự Đ trên console Windows, không liên quan đến thay đổi này).
-- Chưa tăng `PROMPT_VERSION` vì cờ mặc định tắt.
+- `backend/cloud_translate.py`: ngân sách âm tiết mặc định bật (`DUB_CLOUD_BUDGET=0` để tắt), `PROMPT_VERSION` v15; cờ `foreign` và `foreign_names`, `BIBLE_VERSION` v7. `backend/refine.py`, `backend/postcheck_rules.py`: cho qua nguồn `foreign`. `backend/profiles/hien-dai.json` version 2.
+- Công cụ `qa/`: `speedup_report.py`, `blind_pairs.py`, `bible_effort.py`, `metricx_flag_test.py`.
+- `python -m unittest discover -s backend` 166/166 đạt (chạy với `PYTHONUTF8=1`).

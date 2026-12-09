@@ -780,13 +780,17 @@ class ReadingBudgetTests(unittest.TestCase):
         self.assertLess(ct.syllable_budget(1.2), ct.syllable_budget(2.4))
         self.assertEqual(ct.syllable_budget(1.65), 8)
 
-    def test_budget_is_off_by_default_and_tags_rows_only_when_on(self):
+    def test_budget_is_on_by_default_and_can_be_switched_off(self):
         line = {**self.LINES[0], "budget": 5}
-        self.assertNotIn("≤", ct.source_row(0, self.LINES[0]))
+        self.assertNotIn("≤", ct.source_row(0, self.LINES[0]))  # a line without a budget has no tag
         self.assertIn("[1.0s][≤5] 你好", ct.source_row(0, line))
-        with patch.dict(os.environ, {"DUB_CLOUD_BUDGET": "1"}):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DUB_CLOUD_BUDGET", None)
+            self.assertTrue(ct.budget_enabled())
             self.assertIn("[≤N]", ct.dialogue_system({}, load_profile("base")))
-        self.assertNotIn("[≤N]", ct.dialogue_system({}, load_profile("base")))
+        with patch.dict(os.environ, {"DUB_CLOUD_BUDGET": "0"}):
+            self.assertFalse(ct.budget_enabled())
+            self.assertNotIn("[≤N]", ct.dialogue_system({}, load_profile("base")))
 
     def test_answer_that_echoes_the_budget_tag_is_cleaned(self):
         self.assertEqual(ct.parse_batch("1|甲>乙|[M][1.0s][≤5] Xin chào", [0]), {0: "Xin chào"})
@@ -796,6 +800,52 @@ class ReadingBudgetTests(unittest.TestCase):
         problems = ct.line_problems(line, "Xin chào các vị huynh đệ tỷ muội ở đây", {})
         self.assertTrue(any("room for 4" in p for p in problems))
         self.assertFalse(any("room for" in p for p in ct.line_problems(line, "Xin chào các vị", {})))
+
+
+class ForeignNameTests(unittest.TestCase):
+    BIBLE = {"characters": [
+        {"zh": "汤姆", "vi": "Tom", "gender": "male", "foreign": True},
+        {"zh": "张伟", "vi": "Trương Vĩ", "gender": "male"},
+        {"zh": "海伦", "vi": "Hải Luân", "gender": "female", "foreign": True},  # not Latin: rejected
+    ]}
+    LINES = [{"start_ms": 0, "end_ms": 1000, "zh": "汤姆和张伟和海伦", "gender": "male"}]
+
+    def test_modern_profile_keeps_the_latin_name_and_the_app_does_not_rebuild_it(self):
+        final = ct.finalize(self.BIBLE, self.LINES, load_profile("hien-dai"), [])
+        names = {c["zh"]: c["vi"] for c in final["characters"]}
+        self.assertEqual(names["汤姆"], "Tom")
+        self.assertEqual(names["张伟"], "Trương Vĩ")
+        helen = next(c for c in final["characters"] if c["zh"] == "海伦")  # flagged but not Latin: flag dropped
+        self.assertNotIn("foreign", helen)
+        self.assertNotEqual(helen.get("vi_source"), "foreign")
+        self.assertEqual(next(c for c in final["characters"] if c["zh"] == "汤姆")["vi_source"], "foreign")
+
+    def test_other_profiles_still_write_the_hanviet_name(self):
+        for profile_id in ("co-trang", "tien-hiep", "xuyen-khong", "base"):
+            final = ct.finalize(self.BIBLE, self.LINES, load_profile(profile_id), [])
+            tom = next(c for c in final["characters"] if c["zh"] == "汤姆")
+            self.assertNotEqual(tom["vi"], "Tom", profile_id)
+            self.assertNotIn("foreign", tom)
+
+    def test_other_profiles_rebuild_a_dotted_latin_name_and_modern_accepts_accents(self):
+        bible = {"characters": [{"zh": "汤姆·史密斯", "vi": "Tom Smith", "gender": "male", "foreign": True},
+                                {"zh": "何塞", "vi": "José", "gender": "male", "foreign": True}]}
+        lines = [{"start_ms": 0, "end_ms": 1000, "zh": "汤姆·史密斯和何塞", "gender": "male"}]
+        for profile_id in ("co-trang", "tien-hiep", "xuyen-khong", "base"):
+            final = ct.finalize(bible, lines, load_profile(profile_id), [])
+            for item in final["characters"]:
+                self.assertNotRegex(item["vi"], r"^[A-Za-zÀ-ɏ .]+$", (profile_id, item))
+                self.assertNotIn("foreign", item)
+        modern = {c["zh"]: c for c in ct.finalize(bible, lines, load_profile("hien-dai"), [])["characters"]}
+        self.assertEqual(modern["何塞"]["vi"], "José")
+        self.assertEqual(modern["汤姆·史密斯"]["vi"], "Tom Smith")
+
+    def test_merge_keeps_the_flag_and_the_modern_prompt_allows_latin_names(self):
+        from refine import merge_bible
+        merged = merge_bible({}, {"characters": self.BIBLE["characters"]})
+        self.assertTrue(next(c for c in merged["characters"] if c["zh"] == "汤姆")["foreign"])
+        self.assertIn("Latin", " ".join(load_profile("hien-dai").prompt_rules))
+        self.assertNotIn("Latin", " ".join(load_profile("co-trang").prompt_rules))
 
 
 if __name__ == "__main__":

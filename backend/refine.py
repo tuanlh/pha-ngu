@@ -160,6 +160,8 @@ def merge_bible(base, update):
         aliases = [str(a).strip() for a in item.get("aliases") or [] if str(a).strip() and str(a).strip() != zh]
         if aliases:
             entry["aliases"] = list(dict.fromkeys(aliases))
+        if item.get("foreign") is True:
+            entry["foreign"] = True
         if zh in seen_chars:
             prev = merged["characters"][seen_chars[zh]]
             merged["characters"][seen_chars[zh]] = {
@@ -169,6 +171,7 @@ def merge_bible(base, update):
                 "role": entry["role"] or prev.get("role", ""),
                 **({"aliases": list(dict.fromkeys(list(prev.get("aliases") or []) + aliases))}
                    if aliases or prev.get("aliases") else {}),
+                **({"foreign": True} if entry.get("foreign") or prev.get("foreign") else {}),
             }
         else:
             seen_chars[zh] = len(merged["characters"])
@@ -305,6 +308,9 @@ def finalize_bible_names(bible, profile):
         vi = str(item.get("vi", "")).strip()
         # A word the genre profile defines as vocabulary (金蟾 → cóc vàng) keeps that rendering, not a Hán-Việt name;
         # the entry stays a character so scene analysis still knows its role and gender.
+        if item.get("vi_source") == "foreign":  # a Western name kept in Latin letters (hien-dai profile)
+            characters.append(item)
+            continue
         term = profile.term(zh)
         if term and term.get("vi") and item.get("vi_source") not in ("user", "series"):
             if vi and vi != term["vi"]:

@@ -295,7 +295,7 @@ def check_bible(bible, profile):
         zh, vi = str(item.get("zh", "")), str(item.get("vi", "")).strip()
         if not zh:
             continue
-        if item.get("vi_source") in ("profile", "user"):  # chosen wording, not a transliteration to check
+        if item.get("vi_source") in ("profile", "user", "foreign"):  # chosen wording, not a transliteration to check
             continue
         expected = compose_name(zh, profile, "person")
         if not vi:

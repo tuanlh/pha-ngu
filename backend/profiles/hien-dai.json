@@ -1,9 +1,13 @@
 {
   "id": "hien-dai",
-  "version": 1,
+  "version": 2,
   "extends": "base",
   "label": "Hiện đại",
   "setting": "general",
+  "prompt_rules": [
+    "Modern-day story: contemporary everyday speech, companies, phones and cities.",
+    "A person from outside China keeps the original Latin spelling of their name when the names list gives it (Tom, Helen); never transliterate it into Sino-Vietnamese. A listed place or brand in Latin letters (New York, iPhone) stays as listed, an exception to the rule against English words."
+  ],
   "detect": {
     "markers": [
       "手机",
