@@ -725,6 +725,17 @@ class TranslateLoopRegressionTests(unittest.TestCase):
         self.assertEqual(ct.self_words("Hắn ta đi rồi, người ta nói thế"), set())
 
 
+class LessonsTests(unittest.TestCase):
+    def test_review_corrections_go_after_the_earlier_lines(self):
+        lines = [{"start_ms": i * 1000, "end_ms": i * 1000 + 800, "zh": f"句{i}", "gender": "male"} for i in range(4)]
+        done = {0: "Một.", 1: "Hai."}
+        lessons = [("老五", "Lão Ngũ", "Chu Nhi")]
+        user = ct.batch_user(lines, 2, 4, done, {}, load_profile("base"), lessons=lessons)
+        self.assertLess(user.index("Earlier lines"), user.index("Corrections the review made"))
+        self.assertIn("老五: Lão Ngũ → Chu Nhi", user)
+        self.assertNotIn("Corrections the review made", ct.batch_user(lines, 2, 4, done, {}, load_profile("base")))
+
+
 class NicknameTests(unittest.TestCase):
     def test_a_nickname_is_written_with_the_characters_name(self):
         profile = load_profile("tien-hiep")

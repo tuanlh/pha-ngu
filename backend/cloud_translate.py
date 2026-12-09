@@ -33,7 +33,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v5"
-PROMPT_VERSION = "cloud-dialogue-v12"
+PROMPT_VERSION = "cloud-dialogue-v13"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -429,7 +429,23 @@ def address_words(bible):
     return {zh: (next(iter(words)) if len(words) == 1 else "") for zh, words in seen.items()}
 
 
-def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None):
+LESSONS_SHOWN = 40
+
+
+def lessons_block(lessons):
+    """What the reviews of the earlier batches changed (Chinese line, wrong rendering, right rendering). It is
+    written after the cached 'earlier lines', so a batch only ever adds to the end of the shared prefix."""
+    if not lessons:
+        return ""
+    rows = [f"- {zh}: {old} → {new}" for zh, old, new in lessons[-LESSONS_SHOWN:]]
+    return "Corrections the review made to earlier lines (keep these choices; do not output):\n" + "\n".join(rows)
+
+
+def _words(text):
+    return re.findall(r"\w+", (text or "").lower())
+
+
+def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None):
     wanted = list(range(start, end)) if wanted is None else wanted
     labels = labels or {}
 
@@ -444,6 +460,8 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
     parts = []
     if history and before:  # first, so every request of the film shares this growing prefix
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
+        if lessons_block(lessons):
+            parts.append(lessons_block(lessons))
     if terms:
         parts.append("Names and terms in these lines:\n" + "\n".join(terms))
     if before and not history:
@@ -708,7 +726,7 @@ def review_enabled():
     return os.environ.get("DUB_CLOUD_REVIEW", "1") != "0"
 
 
-def review_user(lines, start, end, done, bible, profile, labels, notes):
+def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None):
     terms = batch_terms(lines, start, end, bible, profile)
     rows = []
     for i in range(start, end):
@@ -726,6 +744,8 @@ def review_user(lines, start, end, done, bible, profile, labels, notes):
     parts = []
     if history and before:
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
+        if lessons_block(lessons):
+            parts.append(lessons_block(lessons))
     if terms:
         parts.append("Names and terms in these lines:\n" + "\n".join(terms))
     if before and not history:
@@ -742,7 +762,7 @@ def _kept_terms(vi, bible):
             if item.get("vi") and len(str(item["vi"])) >= 3 and str(item["vi"]).lower() in folded}
 
 
-def translate_batch(client, lines, start, end, done, bible, profile, system, labels=None, stats=None):
+def translate_batch(client, lines, start, end, done, bible, profile, system, labels=None, stats=None, lessons=None):
     """({index: Vietnamese}, {index: "speaker>listener"}) for lines[start:end]; `done` and `labels` hold the
     earlier translations of this stream and who the model said spoke them."""
     stats = stats if stats is not None else {}
@@ -807,12 +827,13 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         return text
 
     notes = None
+    review_log = []
     reviewed = not review_enabled()
     for attempt in range(1 + REPAIR_ROUNDS + 1):
         if not wanted:
             break
         user = batch_user(lines, start, end, {**done, **{i: v for i, (v, _) in best.items()}}, bible, profile,
-                          wanted, notes, speakers)
+                          wanted, notes, speakers, lessons)
         said = {}
         answer = parse_batch(ask(user, 0.2 if notes is None else 0.35, len(wanted)), wanted, said)
         if attempt == 0 and len(answer) >= 8 and sum(1 for i in answer if ">" in said.get(i, "")) < len(answer) / 2:
@@ -835,7 +856,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             open_notes = {i: "; ".join(best[i][1]) for i in range(start, end) if best[i][1]}
             try:
                 said = {}
-                text = ask(review_user(lines, start, end, {**done, **current}, bible, profile, speakers, open_notes),
+                text = ask(review_user(lines, start, end, {**done, **current}, bible, profile, speakers, open_notes, lessons),
                            0.2, end - start)
                 fixes = parse_batch(text, [i for i in range(start, end) if not numeric_line(mandarin(lines[i]))], said)
             except CloudError:
@@ -849,6 +870,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 problems = line_problems(lines[i], vi, bible, i in grouped)
                 lost = _kept_terms(best[i][0], bible) - _kept_terms(vi, bible)
                 if _score(problems) <= _score(best[i][1]) and not lost:
+                    if _words(vi) != _words(best[i][0]):
+                        review_log.append((mandarin(lines[i]), best[i][0], vi))
                     best[i] = (vi, problems)
                     settled.add(i)
                     stats["review_changes"] = stats.get("review_changes", 0) + 1
@@ -863,6 +886,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     missing = [i + 1 for i in range(start, end) if i not in best]
     if missing:
         raise CloudError(f"Cloud không trả bản dịch cho các dòng {missing}.")
+    if lessons is not None:
+        lessons.extend(review_log)  # the next batch of this stream sees them, after the cached earlier lines
     return ({i: finish_line(lines[i], unify_nicknames(mandarin(lines[i]), best[i][0], bible, profile), profile)
              for i in range(start, end)},
             {i: who for i, who in speakers.items() if start <= i < end})
@@ -1086,6 +1111,7 @@ def run(source, output, client=None):
 
     def stream(batch_list):
         done, labels = {}, {}
+        lessons = [] if history_mode() else None
         for start, end in batch_list:
             with lock:
                 known = {i: results[i] for i in range(0 if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
@@ -1097,7 +1123,7 @@ def run(source, output, client=None):
                 done.setdefault(i, vi)
             local = {}
             translated, speakers = translate_batch(client, lines, start, end, done, bible, profile, system, labels,
-                                                   local)
+                                                   local, lessons)
             with lock:
                 for name, value in local.items():
                     counts[name] = counts.get(name, 0) + value
