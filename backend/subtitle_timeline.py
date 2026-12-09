@@ -801,4 +801,4 @@ def fuse(lines, evidence, audio_ms, retry):
                 else:
                     continue
         cleaned.append(row)
-    return cleaned
+    return ocr_repair.reconcile_variants(cleaned, _same_syllable) if kind == "ocr" else cleaned

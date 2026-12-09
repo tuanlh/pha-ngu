@@ -13,6 +13,8 @@ import numpy as np
 
 import ocr_repair
 import subtitles
+import subtitle_timeline
+from subtitle_timeline import _same_syllable
 
 
 def box(cx, cy, height, width):
@@ -147,6 +149,87 @@ class MergeTests(unittest.TestCase):
         # The same words said twice with a real pause stay two subtitles.
         repeated = cues_of([("快走", 0.99), ("快走", 0.99), ("", 0), ("", 0), ("", 0), ("快走", 0.99)])
         self.assertEqual(len(repeated), 2)
+
+
+def card(zh, heard, **extra):
+    return {"start_ms": 0, "end_ms": 1000, "zh": zh, "subtitle_primary": "ocr", "subtitle_asr": [heard], **extra}
+
+
+def reconciled(rows):
+    return [row["zh"] for row in ocr_repair.reconcile_variants(rows, _same_syllable)]
+
+
+class ReconcileVariantTests(unittest.TestCase):
+    """One on-screen spelling that differs from the speech by a non-homophone, while another spelling of the
+    same words recurs in the film and sounds like what was heard (玄珠 on screen, 全珠 spoken, 泉珠 elsewhere)."""
+
+    def film(self, extra=()):
+        # The ASR hears 泉 as 全 throughout this film, and the subtitles mostly show 泉珠.
+        return [card("泉珠有什么用", "全珠有什么用"), card("将泉珠放入空碗", "将全珠放入空碗"),
+                card("一颗泉珠便会化成一两白银", "一颗全珠便会化成一两白银"), card("泉珠所化之物是白银", "泉珠所化之物是白银"),
+                *extra]
+
+    def test_the_variant_the_film_shows_often_and_the_audio_supports_wins(self):
+        rows = self.film([card("这是玄珠", "这是全珠。", zh_punctuated="这是玄珠。"),
+                          card("每日清晨会凝出8颗玄珠", "每日清晨会凝出八颗全珠")])
+        out = ocr_repair.reconcile_variants(rows, _same_syllable)
+        self.assertEqual([row["zh"] for row in out[4:]], ["这是泉珠", "每日清晨会凝出8颗泉珠"])
+        self.assertEqual(out[4]["zh_punctuated"], "这是泉珠。")
+        self.assertEqual(out[4]["ocr_variant_repairs"], [["玄", "泉"]])
+        self.assertIn(["玄", "泉"], out[4]["ocr_repairs"])
+        self.assertEqual(rows[4]["zh"], "这是玄珠")  # the input is not modified
+        self.assertEqual(out[:4], rows[:4])
+
+    def test_a_variant_that_recurs_less_than_three_times_is_left_alone(self):
+        rows = self.film()[:2] + [card("这是玄珠", "这是全珠")]
+        self.assertEqual(reconciled(rows)[2], "这是玄珠")
+
+    def test_the_audio_must_be_known_to_hear_the_variant_that_way(self):
+        # 爷有 recurs, 也 is heard where 已 is shown, but this film never showed 爷 where 也 was heard.
+        rows = [card("老爷有话说", "老爷有话说")] * 3 + [card("如今每天已有48两", "如今每天也有四十八两")]
+        self.assertEqual(reconciled(rows)[3], "如今每天已有48两")
+
+    def test_a_spelling_the_speech_confirms_elsewhere_is_a_real_word(self):
+        # The family is 司马家 (said and shown), the person 司马义 (shown) is heard as 司马懿 in this film.
+        rows = [card("我和司马义也到了极限", "我和司马懿也到了极限"), card("这个司马义更是里应外合", "这个司马懿更是里应外合"),
+                card("司马义只是看起来凶", "司马懿只是看起来凶"), card("司马义能听到我说话吗", "司马懿能听到我说话吗"),
+                card("司马家私吞赈灾粮", "司马家私吞赈灾粮"), card("可司马家私吞赈灾粮", "可司马懿私吞赈灾粮")]
+        self.assertEqual(reconciled(rows)[5], "可司马家私吞赈灾粮")
+
+    def test_a_character_inside_dictionary_words_is_a_real_word_even_without_other_lines(self):
+        # A short clip: the only 司马家 line has nothing else to confirm it, but 司马家 is a dictionary word.
+        rows = [card("我和司马义也到了极限", "我和司马懿也到了极限"), card("这个司马义更是里应外合", "这个司马懿更是里应外合"),
+                card("司马义只是看起来凶", "司马懿只是看起来凶"), card("司马义能听到我说话吗", "司马懿能听到我说话吗"),
+                card("可司马家私吞赈灾粮", "可司马懿私吞赈灾粮")]
+        self.assertEqual(reconciled(rows)[4], "可司马家私吞赈灾粮")
+
+    def test_the_heard_character_never_overrules_the_subtitle(self):
+        rows = [card("田地放在那里", "田地放在那里")] * 3 + [card("我名下的田契便能免税", "我名下的田地便能免税")]
+        self.assertEqual(reconciled(rows)[3], "我名下的田契便能免税")
+
+    def test_a_homophone_or_an_equal_reading_is_not_this_passes_business(self):
+        rows = self.film([card("泉珠很多", "泉珠很多"), card("全珠很多", "全珠很多")])
+        self.assertEqual(reconciled(rows), [row["zh"] for row in rows])
+
+    def test_lines_without_both_readings_or_of_another_length_are_kept(self):
+        rows = self.film([{"start_ms": 0, "end_ms": 1, "zh": "这是玄珠"},
+                          card("这是玄珠", ""), card("这是玄珠", "全珠"), card("玄珠", "全珠")])
+        self.assertEqual(reconciled(rows)[4:7], ["这是玄珠"] * 3)
+
+    def test_a_film_without_subtitle_cards_is_untouched(self):
+        rows = [{"start_ms": 0, "end_ms": 1, "zh": "这是玄珠", "subtitle_asr": ["这是全珠"]}]
+        self.assertEqual(reconciled(rows), ["这是玄珠"])
+
+    def test_fuse_applies_the_reconciliation_to_the_finished_timeline(self):
+        pairs = [("泉珠有什么用", "全珠有什么用"), ("将泉珠放入空碗", "将全珠放入空碗"),
+                 ("一颗泉珠便会化成一两白银", "一颗全珠便会化成一两白银"), ("泉珠所化之物是白银", "泉珠所化之物是白银"),
+                 ("这是玄珠", "这是全珠")]
+        cues = [{"start_ms": 3000 * k, "end_ms": 3000 * k + 2000, "text": shown, "confidence": 0.99, "samples": 6}
+                for k, (shown, _) in enumerate(pairs)]
+        lines = [{"start_ms": 3000 * k, "end_ms": 3000 * k + 2000, "zh": heard} for k, (_, heard) in enumerate(pairs)]
+        fused = subtitle_timeline.fuse(lines, {"kind": "ocr", "cues": cues}, 20000, lambda rows: [""] * len(rows))
+        self.assertEqual([row["zh"] for row in fused][-2:], ["泉珠所化之物是白银", "这是泉珠"])
+        self.assertEqual(fused[-1]["subtitle_asr"], ["这是全珠"])
 
 
 if __name__ == "__main__":
