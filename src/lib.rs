@@ -1,12 +1,15 @@
 mod cleanup;
 pub mod cloud;
+pub mod layout;
 mod media;
 mod process;
 mod publish;
+pub mod setup;
 mod store;
 
 use anyhow::{Context, Result, ensure};
 pub use cloud::{CloudCheck, CloudFormat, CloudSettings};
+pub use layout::Layout;
 use process::{Reporter, hidden};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -189,6 +192,7 @@ pub struct Job {
 pub struct Runtime {
     root: PathBuf,
     work: PathBuf,
+    layout: Layout,
     settings: Settings,
     store: store::Store,
 }
@@ -269,20 +273,38 @@ fn fingerprint(source: &Path) -> Result<(u64, u128)> {
     Ok((info.len(), modified))
 }
 
+/// The folder holding `backend/worker.py`: `DUB_ROOT`, or the nearest one above the working directory or the exe.
+pub fn discover_root() -> Result<PathBuf> {
+    let root = if let Some(root) = std::env::var_os("DUB_ROOT") {
+        PathBuf::from(root)
+    } else {
+        let cwd = std::env::current_dir()?;
+        let exe = std::env::current_exe()?;
+        cwd.ancestors()
+            .chain(exe.ancestors())
+            .find(|path| path.join("backend/worker.py").is_file())
+            .map(Path::to_path_buf)
+            .context("Không tìm thấy backend/worker.py trong thư mục ứng dụng")?
+    };
+    Ok(root.canonicalize()?)
+}
+
+/// True when an installed copy has to download its runtime and models before it can run a job.
+pub fn first_run_pending() -> bool {
+    if std::env::var_os("DUB_PYTHON").is_some() {
+        return false;
+    }
+    discover_root().is_ok_and(|root| !setup::is_ready(&root, &Layout::from_environment(&root)))
+}
+
+/// Cleaning finished jobs is the default; only `DUB_CLEANUP_COMPLETED=0` turns it off.
+fn cleanup_enabled(value: Option<&std::ffi::OsStr>) -> bool {
+    value != Some(std::ffi::OsStr::new("0"))
+}
+
 impl Runtime {
     pub fn discover() -> Result<Self> {
-        let root = if let Some(root) = std::env::var_os("DUB_ROOT") {
-            PathBuf::from(root)
-        } else {
-            let cwd = std::env::current_dir()?;
-            let exe = std::env::current_exe()?;
-            cwd.ancestors()
-                .chain(exe.ancestors())
-                .find(|path| path.join("backend/worker.py").is_file())
-                .map(Path::to_path_buf)
-                .context("Không tìm thấy backend/worker.py trong thư mục ứng dụng")?
-        };
-        let root = root.canonicalize()?;
+        let root = discover_root()?;
         let local = root.join("local-runtime.json");
         let settings = if local.is_file() {
             serde_json::from_reader(File::open(&local)?)
@@ -290,15 +312,15 @@ impl Runtime {
         } else {
             Settings::default()
         };
-        let work = std::env::var_os("DUB_WORK_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| root.join("work"));
+        let layout = Layout::from_environment(&root);
+        let work = layout.work.clone();
         fs::create_dir_all(&work)?;
         let work = work.canonicalize()?;
         let store = store::Store::initialize(&work)?;
         let runtime = Self {
             root,
             work,
+            layout,
             settings,
             store,
         };
@@ -467,10 +489,7 @@ impl Runtime {
             clock().as_nanos(),
             std::process::id()
         ));
-        let python = std::env::var_os("DUB_PYTHON")
-            .map(PathBuf::from)
-            .or_else(|| self.settings.python.clone())
-            .unwrap_or_else(|| self.root.join(".venv/Scripts/python.exe"));
+        let python = self.python();
         let status = hidden(python)
             .current_dir(&self.root)
             .args(["-u", "backend/worker.py", "cloud-check", "--output"])
@@ -550,10 +569,7 @@ impl Runtime {
             clock().as_nanos(),
             std::process::id()
         ));
-        let python = std::env::var_os("DUB_PYTHON")
-            .map(PathBuf::from)
-            .or_else(|| self.settings.python.clone())
-            .unwrap_or_else(|| self.root.join(".venv/Scripts/python.exe"));
+        let python = self.python();
         let mut command = hidden(python);
         command
             .current_dir(&self.root)
@@ -844,8 +860,9 @@ impl Runtime {
     }
 
     fn clean_completed(&self, job: &Job) {
-        // Temporarily disabled by default during quality debugging; set DUB_CLEANUP_COMPLETED=1 to enable.
-        if std::env::var_os("DUB_CLEANUP_COMPLETED").as_deref() != Some(std::ffi::OsStr::new("1")) {
+        // Runs only after every stage finished and the MP4 is published: a paused or failed job keeps its
+        // intermediates. Set DUB_CLEANUP_COMPLETED=0 to keep them while debugging quality.
+        if !cleanup_enabled(std::env::var_os("DUB_CLEANUP_COMPLETED").as_deref()) {
             return;
         }
         if job.full_source
@@ -971,12 +988,7 @@ impl Runtime {
     }
 
     fn ffmpeg(&self) -> std::process::Command {
-        let program = self
-            .settings
-            .ffmpeg
-            .clone()
-            .unwrap_or_else(|| PathBuf::from("ffmpeg"));
-        let mut command = hidden(program);
+        let mut command = hidden(self.tool(&self.settings.ffmpeg, "ffmpeg"));
         command.args([
             "-hide_banner",
             "-nostdin",
@@ -989,19 +1001,53 @@ impl Runtime {
     }
 
     fn probe(&self) -> std::process::Command {
-        hidden(
-            self.settings
-                .ffprobe
-                .clone()
-                .unwrap_or_else(|| "ffprobe".into()),
-        )
+        hidden(self.tool(&self.settings.ffprobe, "ffprobe"))
+    }
+
+    /// `DUB_PYTHON`, `local-runtime.json`, the runtime the first-run setup made, then a checkout's `.venv`.
+    fn python(&self) -> PathBuf {
+        std::env::var_os("DUB_PYTHON")
+            .map(PathBuf::from)
+            .or_else(|| self.settings.python.clone())
+            .unwrap_or_else(|| self.layout.python())
+    }
+
+    /// Where an installed copy keeps the models its workers read offline.
+    fn model_environment(&self, command: &mut std::process::Command) {
+        if let Some(home) = self.layout.hf_home() {
+            command.env("HF_HOME", home);
+        }
+        if self.layout.installed {
+            // Everything that grows stays out of the install folder, so an update replaces only code.
+            command.env("DUB_SERIES_DIR", self.work.join("series"));
+            if let Some(models) = &self.layout.models {
+                command.env("DUB_OCR_KEYS_DIR", models.join("ocr-keys"));
+            }
+        }
+        if let Some(models) = self
+            .settings
+            .separator_models
+            .clone()
+            .or_else(|| self.layout.separator_models())
+        {
+            command.env("DUB_SEPARATOR_MODELS", models);
+        }
+    }
+
+    /// A tool named in `local-runtime.json`, else the one the installer put in `bin/`, else the one on PATH.
+    fn tool(&self, configured: &Option<PathBuf>, name: &str) -> PathBuf {
+        configured.clone().unwrap_or_else(|| {
+            let bundled = self.root.join("bin").join(format!("{name}.exe"));
+            if bundled.is_file() {
+                bundled
+            } else {
+                PathBuf::from(name)
+            }
+        })
     }
 
     fn model(&self, mode: &str, input: &Path, output: &Path) -> std::process::Command {
-        let python = std::env::var_os("DUB_PYTHON")
-            .map(PathBuf::from)
-            .or_else(|| self.settings.python.clone())
-            .unwrap_or_else(|| self.root.join(".venv/Scripts/python.exe"));
+        let python = self.python();
         let mut command = hidden(python);
         command
             .current_dir(&self.root)
@@ -1012,10 +1058,21 @@ impl Runtime {
             .env("PYTHONUTF8", "1")
             .env("HF_HUB_OFFLINE", "1")
             .env("DUB_SETTINGS_DB", self.store.path());
-        if let Some(models) = &self.settings.separator_models {
-            command.env("DUB_SEPARATOR_MODELS", models);
-        }
+        self.model_environment(&mut command);
         command
+    }
+}
+#[cfg(test)]
+mod cleanup_default_tests {
+    use super::cleanup_enabled;
+    use std::ffi::OsStr;
+
+    #[test]
+    fn finished_jobs_are_cleaned_unless_switched_off() {
+        assert!(cleanup_enabled(None));
+        assert!(cleanup_enabled(Some(OsStr::new("1"))));
+        assert!(cleanup_enabled(Some(OsStr::new(""))));
+        assert!(!cleanup_enabled(Some(OsStr::new("0"))));
     }
 }
 #[cfg(test)]

@@ -2,7 +2,7 @@
 
 - [x] T021 Bỏ nút mở kết quả gần nhất. Giữ luồng tiếp tục phiên đang dở và xem kết quả qua Lịch sử.
 - [x] T022 Lưu thời gian thực sự xử lý qua các lần chạy trong SQLite. Khi log cũ đủ dữ liệu, tính gần đúng từ sáu công đoạn.
-- [x] T023 Dọn tệp trung gian của công việc thông thường sau khi đã công bố MP4 và lưu trạng thái hoàn tất. *(Tạm tắt tự động dọn từ 2026-12-03 theo yêu cầu người dùng để giữ lại `asr.json`, `translation.json`, `bible.json`, `manifest.json` và 3 stem phục vụ debug; chỉ bật khi đặt `DUB_CLEANUP_COMPLETED=1`, sẽ bật mặc định lại khi chất lượng ổn định.)*
+- [x] T023 Dọn tệp trung gian của công việc thông thường sau khi đã công bố MP4 và lưu trạng thái hoàn tất. *(Tạm tắt từ 2026-12-03 để debug; bật lại mặc định từ 2026-12-09 khi chuẩn bị phát hành: chỉ dọn khi mọi công đoạn đã xong và MP4 đã công bố, giữ nguyên khi tạm dừng hoặc lỗi. Đặt `DUB_CLEANUP_COMPLETED=0` để giữ tệp trung gian khi debug.)*
 - [x] T024 Kiểm tra độc lập các thay đổi và đánh giá khả năng tách người nói, gán giọng. (Ghi chú 2026-12-03: Hỗ trợ phim Nhật/Hàn đã chính thức loại bỏ khỏi phạm vi sản phẩm; ứng dụng chỉ hỗ trợ phim Trung Quốc theo Constitution v3.0.0.)
 
 T021 có thể thực hiện song song với lưu thời gian, dọn dữ liệu và nghiên cứu. Công đoạn thử nghiệm dùng dữ liệu tổng hợp hoặc mẫu đã cắt.

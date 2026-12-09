@@ -1,0 +1,50 @@
+name: Release
+
+# Push a tag such as v0.2.0: builds the thin installer and publishes it on a GitHub Release.
+#   git tag v0.2.0 && git push origin v0.2.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  FFMPEG_VERSION: '9.0.2'   # gyan.dev full build: GPL, h264_nvenc, CUDA
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must match the version in Cargo.toml
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          $cargo = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          if ($tag -ne $cargo) { throw "Tag v$tag does not match Cargo.toml version $cargo. Change version in Cargo.toml and tag again." }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --all-targets
+      - uses: astral-sh/setup-uv@v6
+      - name: FFmpeg (GPL full build)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/GyanD/codexffmpeg/releases/download/$env:FFMPEG_VERSION/ffmpeg-$env:FFMPEG_VERSION-full_build.zip"
+          Invoke-WebRequest $url -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg
+          $bin = (Get-ChildItem ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1).DirectoryName
+          "FFMPEG_DIR=$bin" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+      - name: Build installer
+        shell: pwsh
+        run: .\release\build.ps1 -FfmpegDir $env:FFMPEG_DIR
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            target/installer/PhaNgu-Setup-*.exe
+            target/installer/PhaNgu-Setup-*.exe.sha256
+          generate_release_notes: true

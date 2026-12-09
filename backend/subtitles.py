@@ -199,7 +199,8 @@ def _ensure_keys_file(model_dir, cache_name):
     """Extract PaddleOCR inference.yml character_dict into a cached keys.txt file."""
     import yaml
 
-    cache_dir = ROOT / ".runtime" / "ocr-keys"
+    configured = os.environ.get("DUB_OCR_KEYS_DIR")
+    cache_dir = Path(configured) if configured else ROOT / ".runtime" / "ocr-keys"
     cache_dir.mkdir(parents=True, exist_ok=True)
     keys_path = cache_dir / f"{cache_name}.txt"
     if keys_path.is_file() and keys_path.stat().st_size > 1024:

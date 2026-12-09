@@ -238,6 +238,7 @@ class WorkerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unlisted-voice"):
                 run_tts(None, None)
 
+    @unittest.skipUnless(find_spec("vieneu"), "needs the vieneu package (the full model runtime)")
     def test_voice_catalogue_matches_installed_presets_and_pcm_examples(self):
         import soundfile
 
@@ -330,6 +331,7 @@ class WorkerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "DUB_TEST_SIZE"):
                     bounded_env_int("DUB_TEST_SIZE", 2, 8)
 
+    @unittest.skipUnless(find_spec("faster_whisper"), "needs the faster-whisper package (the full model runtime)")
     def test_vad_overlap_deduplicates_boundary_speech_and_leaves_silence_empty(self):
         import numpy as np
         from asr import SAMPLE_RATE, speech_chunks

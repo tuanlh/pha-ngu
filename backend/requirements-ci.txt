@@ -1,0 +1,9 @@
+# Light set for the unit tests on a CI runner without GPU or models (the tests that need the full
+# runtime, vieneu and faster-whisper, skip themselves). The full runtime is requirements*.txt.
+numpy==2.2.6
+scipy==1.18.1
+soundfile==0.14.0
+opencv-python-headless
+pillow
+pypinyin==0.55.0
+opencc-python-reimplemented==0.1.7

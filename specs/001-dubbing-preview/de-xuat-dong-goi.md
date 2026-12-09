@@ -1,6 +1,6 @@
 # Đề xuất đóng gói và phát hành Phá Ngữ (2026-12-09)
 
-Trạng thái: **đề xuất, chưa làm bộ cài**. Cần Tuan chọn hướng ở mục 5 trước khi viết mã.
+Trạng thái: **đã chốt 2026-12-09 và đã làm** (T071). Tuan chọn: bộ cài mỏng như đề xuất; ký mã để sau; cập nhật thủ công trước; chuyển dữ liệu sang `%LOCALAPPDATA%\PhaNgu`; bật lại dọn file tạm. Khác với bản đề xuất: Python lấy bằng `uv venv --managed-python` (không đóng gói Python embeddable); `work` nằm ở `%LOCALAPPDATA%\PhaNgu\work` (SQLite ở trong đó); màn hình chuẩn bị lần đầu là `pha-ngu-setup.exe` chạy trong cửa sổ dòng lệnh. Cách dựng và phát hành: `release/README.md`.
 
 ## 1. Hiện nay app cài và tìm phụ thuộc thế nào
 

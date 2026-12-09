@@ -13,7 +13,11 @@ cargo build --release --bins
 
 Chọn tệp MP4, nghe và chọn giọng trong **Cài đặt nâng cao**, bấm **Thuyết minh video**, rồi dùng **Phát video** ở màn hình kết quả. MP4 kết quả nằm cạnh nguồn, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`. Đổi tên hoặc di chuyển kết quả đã có nếu muốn chạy lại cùng nguồn. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
 
-## Cài trên Windows
+## Cài bằng bộ cài (người dùng cuối)
+
+Tải `PhaNgu-Setup-<version>.exe` từ trang Releases và chạy. Bộ cài nhỏ (khoảng 150 MB), không cần quyền admin. Lần mở đầu tiên Phá Ngữ tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB, cần trình điều khiển NVIDIA và 25 GB trống) vào `%LOCALAPPDATA%\PhaNgu`; cửa sổ dòng lệnh hiện tiến trình, đứt mạng thì mở lại để tải tiếp. Công việc, lịch sử và API key nằm ở `%LOCALAPPDATA%\PhaNgu\work`. Cập nhật: tải bộ cài mới và chạy đè, dữ liệu được giữ. Cách dựng bộ cài và phát hành: [release/README.md](release/README.md). Thành phần của bên thứ ba: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Cài trên Windows (phát triển từ mã nguồn)
 
 Cần NVIDIA driver, FFmpeg và FFprobe trong PATH, FFmpeg hỗ trợ CUDA và h264_nvenc, Rust stable MSVC và Visual Studio C++ Build Tools, cùng uv. Chạy một lần từ thư mục dự án:
 
@@ -23,7 +27,7 @@ cargo build --release --bins
 .\target\release\pha-ngu.exe
 ```
 
-Bootstrap tạo .venv và tải checkpoint mô hình công khai (tách stem, ASR, giới tính, OCR, TTS). Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Mặc định các checkpoint ở `work/<job-id>`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian sau khi đã lưu trạng thái hoàn tất và ghi MP4 cạnh nguồn. Các phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
+Bootstrap tạo .venv và tải checkpoint mô hình công khai (tách stem, ASR, giới tính, OCR, TTS). Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Bản chạy từ mã nguồn lưu checkpoint ở `work/<job-id>`; bản đã cài lưu ở `%LOCALAPPDATA%\PhaNgu\work`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian sau khi đã lưu trạng thái hoàn tất và ghi MP4 cạnh nguồn. Các phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
 
 ## Dịch bằng cloud
 

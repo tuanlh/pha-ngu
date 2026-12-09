@@ -1,0 +1,57 @@
+# Phát hành Phá Ngữ
+
+Bộ cài mỏng (khoảng 150 MB): chỉ có ứng dụng, `backend/`, FFmpeg và `uv`. Lần chạy đầu `pha-ngu-setup.exe` tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB) vào `%LOCALAPPDATA%\PhaNgu`. Quyết định thiết kế ở `specs/001-dubbing-preview/de-xuat-dong-goi.md`. Chưa ký mã (để sau).
+
+## Nơi lưu dữ liệu
+
+| Bản cài | Mã | Dữ liệu | Runtime | Model |
+|---|---|---|---|---|
+| Đã cài | `%LOCALAPPDATA%\Programs\PhaNgu` | `%LOCALAPPDATA%\PhaNgu\work` (có `pha-ngu.sqlite3`) | `%LOCALAPPDATA%\PhaNgu\runtime` | `%LOCALAPPDATA%\PhaNgu\models` |
+| Checkout mã nguồn (có `Cargo.toml`) | thư mục repo | `work\` | `.venv` | cache Hugging Face mặc định |
+
+`DUB_WORK_DIR` đổi nơi lưu công việc ở cả hai bản. Mã quyết định đường dẫn: `src/layout.rs`.
+
+## Dựng bộ cài (một lần chuẩn bị)
+
+```powershell
+winget install JRSoftware.InnoSetup
+```
+
+Cần FFmpeg bản GPL có `h264_nvenc` (gyan.dev full) và `uv` trong PATH, hoặc truyền `-FfmpegDir`, `-Uv`.
+
+## Mỗi bản phát hành
+
+1. Sửa `version` trong `Cargo.toml`. Cập nhật `specs/001-dubbing-preview/qa.md`.
+2. Kiểm thử:
+   ```powershell
+   cargo fmt --check
+   cargo clippy --all-targets -- -D warnings
+   cargo test --all-targets
+   $env:PYTHONUTF8='1'; .\.venv\Scripts\python.exe -m unittest discover -s backend
+   ```
+3. Dựng bộ cài:
+   ```powershell
+   .\release\build.ps1
+   ```
+   Kết quả: `target\installer\PhaNgu-Setup-<version>.exe` và `.sha256`. `-StageOnly` chỉ dựng thư mục `target\stage` để kiểm.
+4. **Kiểm cài sạch** trên máy (hoặc tài khoản Windows) chưa có `uv`, `ffmpeg`, `cargo` trong PATH và chưa có `%LOCALAPPDATA%\PhaNgu`:
+   - chạy bộ cài, mở Phá Ngữ, bấm OK ở hộp thoại; cửa sổ dòng lệnh tải xong 5 bước và app mở;
+   - chạy một clip 3 phút trong `samples/` đến khi có MP4; xác nhận file trung gian trong `%LOCALAPPDATA%\PhaNgu\work\<job>` được dọn sau khi xong, và còn nguyên khi bấm Tạm dừng giữa chừng;
+   - nhập API dịch trong Cài đặt nâng cao, đóng và mở lại, key còn đó.
+5. Đẩy tag. Workflow `.github/workflows/release.yml` tự kiểm tag khớp `version` trong `Cargo.toml`, dựng bộ cài trên `windows-latest` và đăng GitHub Release kèm `PhaNgu-Setup-<version>.exe` và `.sha256`:
+   ```powershell
+   git tag v<version>; git push origin v<version>
+   ```
+   Không cần dựng ở máy này; bước 3 chỉ để thử trước. Mỗi file đính kèm phải dưới 2 GB (bộ cài mỏng khoảng 150 MB). CI (`.github/workflows/ci.yml`) chạy fmt, clippy, test Rust và test Python không cần GPU cho mỗi push và PR.
+
+## Cập nhật (thủ công)
+
+Người dùng tải bộ cài mới từ trang Releases và chạy đè lên. Bộ cài chỉ thay mã; dữ liệu trong `%LOCALAPPDATA%\PhaNgu` giữ nguyên. Nếu bản mới đổi `backend/requirements*.txt`, `backend/common.py` (revision model) hoặc `backend/prepare_models.py`, lần mở đầu tiên app tự chạy lại bước chuẩn bị (`pha-ngu-setup.exe`), chỉ tải phần thay đổi. Ứng dụng không tự kiểm tra bản mới.
+
+## Gỡ cài
+
+Gỡ qua Settings. Bộ gỡ hỏi có xóa `%LOCALAPPDATA%\PhaNgu` (lịch sử, API key, model đã tải) không; mặc định giữ.
+
+## Việc chưa làm
+
+Ký mã (nếu không ký, Windows SmartScreen cảnh báo ở lần chạy đầu), tự kiểm tra bản mới, VRAM và driver tối thiểu chưa đo.
