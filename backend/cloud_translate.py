@@ -33,7 +33,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v4"
-PROMPT_VERSION = "cloud-dialogue-v11"
+PROMPT_VERSION = "cloud-dialogue-v12"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -716,12 +716,19 @@ def review_user(lines, start, end, done, bible, profile, labels, notes):
         rows.append(f"{source_row(i, lines[i], continues(lines, i))}\n   => {label}{done[i]}")
         if notes.get(i):
             rows.append(f"   problem: {notes[i]}")
-    before = [source_row(i, lines[i], continues(lines, i)) + (f"  => {done[i]}" if i in done else "")
-              for i in range(max(0, start - CONTEXT_BEFORE), start)]
+    history = history_mode()
+
+    def shown(i):  # the same text batch_user writes, so a review shares the cached prefix of the batch requests
+        return f"  => ({labels[i]}) {done[i]}" if labels.get(i) else f"  => {done[i]}"
+
+    before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
+              for i in range(0 if history else max(0, start - CONTEXT_BEFORE), start)]
     parts = []
+    if history and before:
+        parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
     if terms:
         parts.append("Names and terms in these lines:\n" + "\n".join(terms))
-    if before:
+    if before and not history:
         parts.append("Earlier lines (context):\n" + "\n".join(before))
     parts.append("Lines to review (Chinese, then the current Vietnamese):\n" + "\n".join(rows))
     parts.append(REVIEW_REQUEST)
