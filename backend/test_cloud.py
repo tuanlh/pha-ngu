@@ -764,5 +764,39 @@ class NicknameTests(unittest.TestCase):
         self.assertEqual(ct.unify_nicknames("老六你疯了", "Lão Lục, muội điên rồi!", bible, profile), "Lão Lục, muội điên rồi!")
 
 
+class ReadingBudgetTests(unittest.TestCase):
+    LINES = [
+        {"start_ms": 1000, "end_ms": 2000, "zh": "你好", "gender": "male"},
+        {"start_ms": 2200, "end_ms": 3000, "zh": "再见", "gender": "female"},
+        {"start_ms": 9000, "end_ms": 10000, "zh": "走吧", "gender": "male"},
+    ]
+
+    def test_slot_follows_the_exporters_fit_rule(self):
+        # Tail of 0.65 s, cut at the next card, never before the previous voice ended.
+        self.assertEqual([round(s, 2) for s in ct.reading_slots(self.LINES)], [1.2, 1.45, 1.65])
+
+    def test_budget_grows_with_the_slot_and_never_drops_below_two(self):
+        self.assertEqual(ct.syllable_budget(0.1), 2)
+        self.assertLess(ct.syllable_budget(1.2), ct.syllable_budget(2.4))
+        self.assertEqual(ct.syllable_budget(1.65), 8)
+
+    def test_budget_is_off_by_default_and_tags_rows_only_when_on(self):
+        line = {**self.LINES[0], "budget": 5}
+        self.assertNotIn("≤", ct.source_row(0, self.LINES[0]))
+        self.assertIn("[1.0s][≤5] 你好", ct.source_row(0, line))
+        with patch.dict(os.environ, {"DUB_CLOUD_BUDGET": "1"}):
+            self.assertIn("[≤N]", ct.dialogue_system({}, load_profile("base")))
+        self.assertNotIn("[≤N]", ct.dialogue_system({}, load_profile("base")))
+
+    def test_answer_that_echoes_the_budget_tag_is_cleaned(self):
+        self.assertEqual(ct.parse_batch("1|甲>乙|[M][1.0s][≤5] Xin chào", [0]), {0: "Xin chào"})
+
+    def test_over_budget_line_goes_back_with_its_budget(self):
+        line = {**self.LINES[0], "budget": 4}
+        problems = ct.line_problems(line, "Xin chào các vị huynh đệ tỷ muội ở đây", {})
+        self.assertTrue(any("room for 4" in p for p in problems))
+        self.assertFalse(any("room for" in p for p in ct.line_problems(line, "Xin chào các vị", {})))
+
+
 if __name__ == "__main__":
     unittest.main()

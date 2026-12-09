@@ -44,6 +44,12 @@ CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
 REPAIR_ROUNDS = 2
 SYLLABLES_PER_SECOND = 7.0
+# Reading budget (opt-in, DUB_CLOUD_BUDGET=1): VieNeu reads a line in about 0.27 s + 0.20 s per syllable (fitted on
+# 2,795 real lines, R2 0.93) and the export speeds the voice up to fit the slot between the card's start and the next card.
+TTS_BASE_SECONDS = 0.27
+TTS_SECONDS_PER_SYLLABLE = 0.20
+SLOT_TAIL_MS = 650
+SPEEDUP_TARGET = 1.15
 # Two subtitle cards are one spoken sentence when they follow within this gap (and the first does not end it).
 SPLIT_GAP_MS = 300
 TERMINAL = "。！？!?…"
@@ -130,10 +136,33 @@ def groups(lines, start, end):
     return result
 
 
+def budget_enabled():
+    return os.environ.get("DUB_CLOUD_BUDGET") == "1"
+
+
+def reading_slots(lines):
+    """Seconds each card's voice may take in the export: from its start (not before the previous voice ended) to its
+    end plus a short tail, never past the next card's start (the same rule as the exporter's `fit` step)."""
+    slots, last_end = [], 0
+    for i, line in enumerate(lines):
+        start = max(line["start_ms"], last_end)
+        following = lines[i + 1]["start_ms"] if i + 1 < len(lines) else float("inf")
+        end = max(min(line["end_ms"] + SLOT_TAIL_MS, following), start)
+        slots.append(max(0.1, (end - start) / 1000))
+        last_end = end
+    return slots
+
+
+def syllable_budget(slot):
+    """Most Vietnamese syllables that still fit `slot` seconds at the target speed-up."""
+    return max(2, int((slot * SPEEDUP_TARGET - TTS_BASE_SECONDS) / TTS_SECONDS_PER_SYLLABLE))
+
+
 def source_row(index, line, joined=False):
     hint = f"  (ASR heard: {heard(line)})" if heard(line) else ""
     mark = " ↪" if joined else ""
-    return f"{index + 1}|[{voice(line)}][{seconds(line):.1f}s] {mandarin(line)}{mark}{hint}"
+    limit = f"[≤{line['budget']}]" if line.get("budget") else ""
+    return f"{index + 1}|[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
 
 
 def bible_transcript(lines, start=0):
@@ -355,7 +384,7 @@ Rules:
 - Keep the exact meaning, tone and sentence type (question, exclamation, command) and every negation, number and name.
 - Natural, idiomatic spoken Vietnamese, concise enough to be read in the seconds shown for the line (about 5 syllables per second).
 - Translate idioms, chengyu, proverbs, slang and set phrases by their meaning, as a Vietnamese speaker would say it; never word by word, and never a Sino-Vietnamese reading of an everyday word whose Vietnamese sense differs (方便 is convenient, not 'phương tiện'; 紧张 is nervous, not 'khẩn trương').
-- Exactly one Vietnamese line per numbered input line, never empty, never merged with another line.
+- Exactly one Vietnamese line per numbered input line, never empty, never merged with another line.{budget}
 - A line marked ↪ continues into the next line: they are one spoken sentence. Translate the whole sentence first, then cut it into the same number of natural, speakable pieces in Vietnamese word order. Keep every negation, condition and number in the sentence, never repeat content in two lines and never move content outside that sentence.
 - First decide who speaks each line and to whom (from the voice gender, the scene and the story), then use that pair's xưng hô. [M]/[F] is the voice of the speaker; [?] is unknown.
 - A name, title or kinship word the line says to someone (王哥, 爹, 师父, 大人, 李叔) names the listener: address them that way, and the speaker is someone else. It overrides the conventions list.
@@ -373,6 +402,10 @@ Rules:
 Answer with exactly one line per numbered input, formatted `number|speaker>listener|Vietnamese`, where speaker and listener are Chinese names or roles in Chinese characters (? when unknown), and nothing else."""
 
 
+BUDGET_RULE = """
+- A row tagged [≤N] has room for at most N Vietnamese syllables (words as written, separated by spaces): the narrator cannot be sped up much, so keep the line at or under N by saying the same thing more briefly (drop filler words and particles, repeated pronouns and polite padding, merge clauses). Never drop a negation, number, name, question or the point of the line to fit; if it cannot fit without losing meaning, go over N by as few syllables as possible."""
+
+
 def dialogue_system(bible, profile):
     relations = [f"{r['pair']}: self '{r['self_vi']}', other '{r['other_vi']}'"
                  for r in bible.get("relationships") or [] if r.get("pair") and r.get("self_vi")]
@@ -381,8 +414,9 @@ def dialogue_system(bible, profile):
     forbidden = ""
     if profile.forbidden_pronouns:
         forbidden = "\n- Never use these pronouns in this genre: " + ", ".join(profile.forbidden_pronouns) + "."
+    budget = BUDGET_RULE if budget_enabled() else ""
     return DIALOGUE_SYSTEM.format(genre="\n".join(profile.prompt_rules), summary=bible.get("summary") or "(none)",
-                                  address=address, forbidden=forbidden)
+                                  address=address, forbidden=forbidden, budget=budget)
 
 
 def batch_terms(lines, start, end, bible, profile):
@@ -492,7 +526,7 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
 
 
 LINE_RE = re.compile(r"^\s*(\d+)\s*[|｜]\s*(.*?)\s*$", re.M)
-ROW_TAGS_RE = re.compile(r"^\s*(?:\[(?:[MF?]|\d+(?:\.\d+)?s)\]\s*)+")
+ROW_TAGS_RE = re.compile(r"^\s*(?:\[(?:[MF?]|\d+(?:\.\d+)?s|≤\d+)\]\s*)+")
 WRAPPED_LABEL_RE = re.compile(rf"^\s*[\[(（]\s*({LABEL}?)\s*[>＞]\s*({LABEL}?)\s*[\])）]\s*[:：]?\s*(?=\S)")
 
 
@@ -558,7 +592,10 @@ def line_problems(line, vi, bible, grouped=False):
     if hail and re.search(r"\bngươi\b", vi.lower()):
         problems.append(f"the line respectfully addresses {hail}; do not call them 'ngươi'")
     syllables = len(vi.split())
-    if syllables > seconds(line) * SYLLABLES_PER_SECOND + 4:
+    if line.get("budget"):
+        if syllables > line["budget"] * 1.25 + 1:
+            problems.append(f"too long: {syllables} syllables but the narrator has room for {line['budget']}; say it more briefly")
+    elif syllables > seconds(line) * SYLLABLES_PER_SECOND + 4:
         problems.append(f"too long to read in {seconds(line):.1f}s; say it more briefly")
     return problems
 
@@ -1066,6 +1103,8 @@ def run(source, output, client=None):
     evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
     if evidence:
         lines = apply_evidence(lines, evidence)
+    if budget_enabled():
+        lines = [{**line, "budget": syllable_budget(slot)} for line, slot in zip(lines, reading_slots(lines), strict=True)]
     title = os.environ.get("DUB_SOURCE_TITLE", "")
     if not lines:
         write_json(output, [])
@@ -1147,8 +1186,8 @@ def run(source, output, client=None):
         with ThreadPoolExecutor(max_workers=len(streams)) as pool:
             for future in [pool.submit(stream, s) for s in streams]:
                 future.result()
-    rows = [{**line, "vi": results[i], **({"speaker_guess": who[i]} if who.get(i) else {})}
-            for i, line in enumerate(lines)]
+    rows = [{**{k: v for k, v in line.items() if k != "budget"}, "vi": results[i],
+             **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)
     write_json(output.with_name(output.name + ".cloud-stats.json"), {
         "model": client.model, "format": client.config["format"], "lines": len(lines), "batches": len(batches),
