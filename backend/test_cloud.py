@@ -654,5 +654,98 @@ class RootCauseRegressionTests(unittest.TestCase):
             self.assertEqual(len(fake.prompts), 2)
 
 
+class TranslateLoopRegressionTests(unittest.TestCase):
+    """Root causes found by reading the first full round of the six gold clips (specs/001-dubbing-preview/translate-loop.md)."""
+
+    def test_a_line_that_opens_on_a_figure_keeps_its_lowercase_word(self):
+        profile = load_profile("co-trang")
+        self.assertEqual(ct.finish_line(line(0, "98个人"), "98 người đều xếp trước ngươi", profile),
+                         "98 người đều xếp trước ngươi")
+        self.assertEqual(ct.finish_line(line(0, "好"), "“thôi đi”", profile), "“Thôi đi”")
+        self.assertEqual(ct.finish_line(line(0, "好"), "thôi đi", profile), "Thôi đi")
+
+    def test_a_voice_tag_never_stays_in_the_speaker_label(self):
+        said = {}
+        self.assertEqual(ct.parse_batch("5|[F]婶娘>二狗子|Cút đi", [4], said), {4: "Cút đi"})
+        self.assertEqual(said, {4: "婶娘>二狗子"})
+        said = {}
+        ct.parse_batch("5|?[M]>张二苟|Dừng tay", [4], said)
+        self.assertEqual(said, {4: "?>张二苟"})
+
+    def test_one_tael_is_not_one_or_two(self):
+        from postcheck_rules import ONE_TAEL, zh_numbers
+        for zh in ("少一两都可能饿死人", "这么多地只要一两", "一两银子全打包给你"):
+            self.assertTrue(ONE_TAEL.search(zh) or "银" in zh, zh)
+        for zh in ("一两个人", "一两天后", "一两百人"):
+            self.assertFalse(ONE_TAEL.search(zh), zh)
+        self.assertEqual(zh_numbers("少一两都可能饿死人"), set())
+        note = ct.quantity_note("少一两都可能饿死人", "Thiếu một hai lạng cũng có thể chết đói.")
+        self.assertIn("one tael", note)
+        self.assertEqual(ct.quantity_note("少一两都可能饿死人", "Thiếu một lạng cũng có thể chết đói."), "")
+        # 一两 before a measure word stays an approximate count
+        self.assertEqual(ct.quantity_note("过一两天就好", "Một hai ngày nữa là khỏi."), "")
+        self.assertIn("một lượng", ct.DIALOGUE_SYSTEM)
+
+    def test_the_summary_and_glossary_follow_the_apps_spelling_of_a_name(self):
+        bible = {"summary": "A spider demoness named Châu Nhi (Little Five) loves him. Châu Nhi lives in a cave.",
+                 "characters": [{"zh": "蛛儿", "vi": "Chu Nhi", "vi_cloud": "Châu Nhi", "vi_source": "hanviet"}],
+                 "glossary": [{"zh": "蛛丝遁法", "vi": "Châu Ty Độn Pháp"},
+                              {"zh": "蛛丝", "vi": "tơ nhện"},
+                              {"zh": "珠宝", "vi": "Châu Bảo"}]}
+        fixed = ct.reconcile_names(bible)
+        self.assertNotIn("Châu Nhi", fixed["summary"])
+        self.assertEqual(fixed["summary"].count("Chu Nhi"), 2)
+        self.assertEqual([g["vi"] for g in fixed["glossary"]], ["Chu Ty Độn Pháp", "tơ nhện", "Châu Bảo"])
+        self.assertEqual(ct.reconcile_names({"summary": "S", "characters": [], "glossary": []})["summary"], "S")
+
+    def test_a_historical_pair_never_mixes_toi_with_nguoi(self):
+        pairs = [{"pair": "小满 → 金蟾", "self_vi": "tôi", "other_vi": "ngươi"},
+                 {"pair": "小满 → 翁记", "self_vi": "tôi", "other_vi": "ông chủ"},
+                 {"pair": "羽山 → 张二苟", "self_vi": "ta", "other_vi": "đông gia"}]
+        fixed = ct.historical_register({"relationships": pairs}, load_profile("tien-hiep"))["relationships"]
+        self.assertEqual([r["self_vi"] for r in fixed], ["ta", "tôi", "ta"])
+        modern = ct.historical_register({"relationships": pairs}, load_profile("hien-dai"))["relationships"]
+        self.assertEqual([r["self_vi"] for r in modern], ["tôi", "tôi", "ta"])
+        kept = ct._bible_update({"address": [{"speaker": "羽山", "listener": "张二苟", "self_vi": "ta",
+                                               "other_vi": "đông gia"}]})
+        self.assertEqual(kept["relationships"][0]["self_vi"], "tôi")  # ta + a servant's word for the boss becomes tôi
+
+    def test_a_pair_keeps_its_self_word_through_the_film(self):
+        pairs = ct.address_pairs({"relationships": [{"pair": "羽山 → 张二苟", "self_vi": "tôi", "other_vi": "đông gia"}]})
+        self.assertTrue(ct.address_notes("Ta còn phải làm việc.", "羽山>张二苟", pairs))
+        self.assertEqual(ct.address_notes("Tôi còn phải làm việc.", "羽山>张二苟", pairs), [])
+        self.assertEqual(ct.address_notes("Chúng ta còn phải làm việc.", "羽山>张二苟", pairs), [])
+        self.assertEqual(ct.address_notes("Làm việc thôi.", "羽山>张二苟", pairs), [])
+        self.assertEqual(ct.address_notes("Ta còn phải làm việc.", "羽山>别人", pairs), [])
+        # Thinking aloud: a speaker whose every pair says 'tôi' keeps it; one with mixed pairs is left alone.
+        self.assertTrue(ct.address_notes("Ta còn phải làm việc.", "羽山>?", pairs))
+        self.assertEqual(ct.address_notes("Tôi còn phải làm việc.", "羽山>?", pairs), [])
+        mixed = {**pairs, ("羽山", "羽西"): {"self_vi": "ta", "other_vi": "nàng"}}
+        self.assertEqual(ct.address_notes("Ta còn phải làm việc.", "羽山>?", mixed), [])
+        self.assertEqual(ct.self_words("Hắn ta đi rồi, người ta nói thế"), set())
+
+
+class LessonsTests(unittest.TestCase):
+    def test_review_corrections_go_after_the_earlier_lines(self):
+        lines = [{"start_ms": i * 1000, "end_ms": i * 1000 + 800, "zh": f"句{i}", "gender": "male"} for i in range(4)]
+        done = {0: "Một.", 1: "Hai."}
+        lessons = [("老五", "Lão Ngũ", "Chu Nhi")]
+        user = ct.batch_user(lines, 2, 4, done, {}, load_profile("base"), lessons=lessons)
+        self.assertLess(user.index("Earlier lines"), user.index("Corrections the review made"))
+        self.assertIn("老五: Lão Ngũ → Chu Nhi", user)
+        self.assertNotIn("Corrections the review made", ct.batch_user(lines, 2, 4, done, {}, load_profile("base")))
+
+
+class NicknameTests(unittest.TestCase):
+    def test_a_nickname_is_written_with_the_characters_name(self):
+        profile = load_profile("tien-hiep")
+        bible = {"characters": [{"zh": "蛛儿", "vi": "Chu Nhi", "aliases": ["小五", "老五"]}]}
+        self.assertEqual(ct.unify_nicknames("老五你疯了", "Lão Ngũ, muội điên rồi!", bible, profile), "Chu Nhi, muội điên rồi!")
+        self.assertEqual(ct.unify_nicknames("小五真有本事", "tiểu ngũ thật có bản lĩnh", bible, profile), "Chu Nhi thật có bản lĩnh")
+        # The name itself in the line, or a nickname nobody listed, is left alone.
+        self.assertEqual(ct.unify_nicknames("蛛儿老五", "Lão Ngũ", bible, profile), "Lão Ngũ")
+        self.assertEqual(ct.unify_nicknames("老六你疯了", "Lão Lục, muội điên rồi!", bible, profile), "Lão Lục, muội điên rồi!")
+
+
 if __name__ == "__main__":
     unittest.main()
