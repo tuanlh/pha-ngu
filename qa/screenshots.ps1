@@ -1,0 +1,108 @@
+﻿# Re-captures the GUI screenshots used by README.md into docs/images/.
+#
+# Run it after every change to the UI (colours, wording, layout, a new page or dialog), then commit the new images.
+# It drives the real release build against a private work directory, so nothing from your own history,
+# paths or API key reaches the images: the demo clip lives in `C:\PhaNguDemo\Phim` (the app shows real paths,
+# so the folder must not sit under your user profile) and the history page is seeded with made-up entries
+# (qa/screenshots_seed.py). The folder is deleted when the script ends.
+#
+#   cargo build --release
+#   powershell -ExecutionPolicy Bypass -File qa\screenshots.ps1 -Source "<a Chinese .mp4 with hard subtitles>"
+#
+# The run is real (about 3 minutes for the 75 s clip on the RTX GPU), so do not start another GPU job meanwhile.
+# Do not touch the mouse or keyboard while it runs: it clicks through the window. Save as UTF-8 with BOM.
+param(
+    [Parameter(Mandatory = $true)][string]$Source,
+    [string]$Start = '150',
+    [string]$Duration = '75',
+    [int]$ProcessStep = 4,
+    [string]$DemoRoot = 'C:\PhaNguDemo',
+    [string]$Out = (Join-Path $PSScriptRoot '..\docs\images'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\target\release\pha-ngu.exe'),
+    [string]$CloudSettingsDb = (Join-Path $PSScriptRoot '..\work\pha-ngu.sqlite3')
+)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'screenshots-lib.ps1')
+
+$Out = [IO.Path]::GetFullPath($Out)
+$Exe = [IO.Path]::GetFullPath($Exe)
+if ((Split-Path $DemoRoot -Leaf) -ne 'PhaNguDemo') { throw '-DemoRoot phải là thư mục tên PhaNguDemo vì script xóa cả thư mục này' }
+$demo = $DemoRoot
+Remove-Item -Recurse -Force $demo -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force (Join-Path $demo 'Phim') | Out-Null
+$clip = Join-Path $demo 'Phim\Phim mau - Tap 1.mp4'
+& ffmpeg -y -loglevel error -ss $Start -t $Duration -i $Source -c:v libx264 -preset veryfast -crf 20 -c:a aac $clip
+if ($LASTEXITCODE -ne 0) { throw 'ffmpeg không cắt được đoạn mẫu' }
+
+$env:DUB_WORK_DIR = Join-Path $demo 'work'
+$python = Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'
+if (-not (Test-Path $python)) { $python = 'python' }
+New-Item -ItemType Directory -Force $env:DUB_WORK_DIR | Out-Null
+& $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') cloud ([IO.Path]::GetFullPath($CloudSettingsDb)) (Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3')
+if ($LASTEXITCODE -ne 0) { throw 'Không chép được cấu hình dịch cloud' }
+$demoClip = $clip
+$process = $null
+try {
+    $process = Start-Process $Exe -PassThru
+    $null = Wait-Element $process 'Chọn phim tiếng Trung' 'Text' 60
+    Start-Sleep 3
+    Save-Window $process (Join-Path $Out '01-chon-phim.png')
+
+    Click-Element (Wait-Element $process 'Cài đặt nâng cao' 'Button')
+    $null = Wait-Element $process 'Nghe thử' 'Button'
+    Start-Sleep 1
+    Save-Window $process (Join-Path $Out '02-giong-doc.png')
+    Click-Element (Wait-Element $process 'Hủy' 'Button')
+    Start-Sleep 1
+
+    Click-Element (Wait-Element $process 'Chọn video' 'Button')
+    Start-Sleep 2.5
+    [System.Windows.Forms.SendKeys]::SendWait($demoClip)
+    Start-Sleep 0.5
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    $null = Wait-Element $process 'Sẵn sàng thuyết minh' 'Text' 30
+    Start-Sleep 4
+    Save-Window $process (Join-Path $Out '03-san-sang.png')
+
+    Click-Element (Wait-Element $process 'Thuyết minh video' 'Button')
+    $captured = $false
+    $deadline = (Get-Date).AddMinutes(25)
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep 2
+        $root = Get-Root $process
+        if (-not $root) { throw 'Cửa sổ Phá Ngữ đã đóng' }
+        if (Find-Element $root 'Video đã sẵn sàng' 'Text') { break }
+        if (Find-Element $root 'Cần xử lý lỗi' 'Text') { throw 'Lượt thuyết minh mẫu bị lỗi; xem màn hình để biết lý do' }
+        $step = Find-Element $root 'Bước ' 'Text'
+        $percent = Find-Element $root '% hoàn thành' 'Text'
+        if ($step -and $percent -and -not $captured) {
+            $number = [int](($step.Current.Name -replace '\D+', ' ').Trim().Split(' ')[0])
+            $value = [int](($percent.Current.Name -replace '\D+', ' ').Trim().Split(' ')[0])
+            if ($number -eq $ProcessStep -and $value -ge 35 -and $value -le 85) {
+                Save-Window $process (Join-Path $Out '04-dang-xu-ly.png')
+                $captured = $true
+            }
+        }
+    }
+    if (-not $captured) { Write-Warning "Không bắt được trang xử lý ở bước $ProcessStep; chụp tay hoặc đổi -ProcessStep." }
+    $null = Wait-Element $process 'Video đã sẵn sàng' 'Text' 5
+    Start-Sleep 3
+    Save-Window $process (Join-Path $Out '05-ket-qua.png')
+
+    & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') history (Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3')
+    if ($LASTEXITCODE -ne 0) { throw 'screenshots_seed.py lỗi' }
+    Scroll-Down $process  # a long description pushes the buttons below the window
+    Click-Element (Wait-Element $process 'Lịch sử' 'Button')
+    $null = Wait-Element $process 'Lịch sử thuyết minh' 'Text'
+    Start-Sleep 2
+    Save-Window $process (Join-Path $Out '06-lich-su.png')
+}
+catch {
+    if ($process -and -not $process.HasExited) { Save-Window $process (Join-Path $env:TEMP 'pha-ngu-screenshot-failure.png') }
+    throw
+}
+finally {
+    if ($process -and -not $process.HasExited) { $process.Kill() }
+    Start-Sleep 2
+    Remove-Item -Recurse -Force $demo -ErrorAction SilentlyContinue  # also removes the copied API settings
+}

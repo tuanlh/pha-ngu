@@ -1,0 +1,74 @@
+# Phá Ngữ cho người phát triển
+
+Tài liệu cho người dựng, kiểm thử và phát hành Phá Ngữ từ mã nguồn. Người dùng cuối xem [README](../README.md).
+
+## Chạy từ mã nguồn trên Windows
+
+Cần NVIDIA driver, FFmpeg và FFprobe trong PATH (FFmpeg hỗ trợ CUDA và `h264_nvenc`), Rust stable MSVC và Visual Studio C++ Build Tools, cùng uv. Chạy một lần từ thư mục dự án:
+
+```powershell
+.\backend\bootstrap.ps1
+cargo build --release --bins
+.\target\release\pha-ngu.exe
+```
+
+Bootstrap tạo `.venv` và tải checkpoint mô hình công khai (tách stem, ASR, giới tính, OCR, TTS). Sau khi cài, các công việc dùng mô hình đã có trên máy. Có thể đặt `DUB_PYTHON` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có, và `DUB_WORK_DIR` để chọn nơi lưu công việc.
+
+Bản chạy từ mã nguồn lưu checkpoint ở `work/<job-id>`; bản đã cài lưu ở `%LOCALAPPDATA%\PhaNgu\work`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn, cấu hình dịch cloud và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian chỉ khi toàn bộ các bước đã chạy xong và MP4 đã ghi cạnh nguồn; phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
+
+MP4 kết quả nằm cạnh nguồn, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`. Đổi tên hoặc di chuyển kết quả đã có nếu muốn chạy lại cùng nguồn. **Tạm dừng** dừng tiến trình đang chạy; **Tiếp tục** dùng lại các bước đã xác nhận, phần đang chạy được làm lại từ checkpoint gần nhất của bước đó.
+
+## Bộ cài và phát hành
+
+Dựng bộ cài, kiểm cài sạch và đẩy tag phát hành: [release/README.md](../release/README.md). Quyết định đóng gói: [de-xuat-dong-goi.md](../specs/001-dubbing-preview/de-xuat-dong-goi.md). Thành phần của bên thứ ba: [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+## Dịch bằng cloud
+
+Mở **Cài đặt nâng cao → Dịch bằng cloud**, nhập Base URL, API key, model (mặc định `deepseek-v4.1-flash`) và số request đồng thời (mặc định 3), rồi bấm **Kiểm tra kết nối** hoặc lưu. App tự thử định dạng OpenAI Chat Completions, rồi Anthropic Messages, và chỉ lưu vào `work/pha-ngu.sqlite3` (bảng `settings`, dòng `cloud_api`) khi API trả lời được. Lần sau không cần nhập lại. Trước mỗi job, app kiểm tra lại API và dừng với thông báo rõ ràng nếu API không dùng được. Worker đọc key từ SQLite (`DUB_SETTINGS_DB` để đổi đường dẫn), không truyền key qua dòng lệnh. Giới hạn request đồng thời áp dụng cho mọi tiến trình trên máy.
+
+Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biên tập viên đọc cả tiếng Trung lẫn bản dịch, chỉ trả các dòng cần sửa); bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không làm mất tên hay thuật ngữ. Đặt `DUB_CLOUD_REVIEW=0` để tắt lượt soát (nhanh hơn, ít request hơn). Mỗi lô khoảng 80 dòng (`DUB_CLOUD_BATCH_LINES` để đổi). Model suy nghĩ trước khi dịch và soát (mặc định `low`): trong thử nghiệm, lỗi còn dưới một nửa so với khi tắt, chậm hơn vài lần. Đặt `DUB_CLOUD_REASONING=none` để dịch nhanh, hoặc `medium`/`high` để suy nghĩ lâu hơn. Khi kiểm thử, `DUB_CLOUD_TRACE=<tệp.jsonl>` ghi mọi prompt và câu trả lời để truy nguồn gốc một câu dịch sai (`qa/cloud_review.py prompt <thư mục> <số dòng>`); tệp này chứa lời thoại, không chứa key.
+
+### Phụ đề hỗ trợ dịch
+
+**Ưu tiên phụ đề khi dịch** mặc định bật cho job mới. Có thể bỏ chọn sau khi chọn video. App ưu tiên track chữ tiếng Trung, sau đó dùng OCR CPU trên vùng phụ đề. App ưu tiên câu phụ đề khớp âm thanh và dùng lời nhận dạng cho các khoảng thiếu phụ đề. Nếu thiếu phụ đề, luồng dịch tiếp tục từ lời nhận dạng.
+
+## Kiểm thử và chẩn đoán
+
+```powershell
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+.\.venv\Scripts\python.exe -m unittest discover -s backend
+cargo run --release --bin qa -- help
+.\qa\watchdog.ps1 -Build release
+```
+
+QA CLI có chế độ `run` cho toàn bộ tệp đã chọn và `preview` để cắt 180 giây riêng cho kiểm thử. Có thể xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
+
+[Constitution](../.specify/memory/constitution.md) · [Đặc tả](../specs/001-dubbing-preview/spec.md) · [Nghiên cứu](../specs/001-dubbing-preview/research.md) · [Kế hoạch](../specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](../specs/001-dubbing-preview/qa.md) · [Luồng toàn bộ tệp](../specs/001-dubbing-preview/full-input.md)
+
+## Ảnh chụp giao diện trong README
+
+Ảnh ở `docs/images/` là ảnh thật của bản release, dùng trong README. **Mỗi khi đổi giao diện (màu, chữ, bố cục, trang hoặc hộp thoại mới) phải chụp lại và commit ảnh mới cùng thay đổi đó**, nếu không README sẽ cho người dùng thấy một giao diện không còn đúng.
+
+```powershell
+cargo build --release
+powershell -ExecutionPolicy Bypass -File qa\screenshots.ps1 -Source "<MP4 tiếng Trung có phụ đề cứng>"
+```
+
+Script cắt 75 giây từ tệp nguồn, chạy một lượt thuyết minh thật (khoảng 3 phút, chiếm GPU) và chụp cửa sổ qua UI Automation. Cửa sổ được lái bằng chuột và bàn phím, nên đừng đụng vào máy khi script chạy. Thư mục demo là `C:\PhaNguDemo\Phim` (ứng dụng hiện đường dẫn thật, nên thư mục phải nằm ngoài thư mục người dùng; script xóa nó khi kết thúc), dữ liệu lịch sử là dữ liệu giả (`qa/screenshots_seed.py`), nên không lộ tên người dùng, thư mục hay API key. Xem ảnh sau khi chụp và thêm ảnh mới vào README nếu có trang mới.
+
+## Đo hiệu năng trên mẫu 3 phút
+
+Tệp cắt sẵn ở `samples/TaoHoaLinhHo-3min-1080p.mp4` trên máy phát triển. Lưu dữ liệu đo vào một thư mục mới trong `work`. Mỗi lượt GPU chạy riêng, ngoại trừ trường hợp `voice-workers` chủ động chia câu giữa các tiến trình của cùng lượt thử.
+
+```powershell
+.\.venv\Scripts\python.exe qa/benchmark.py preview samples/TaoHoaLinhHo-3min-1080p.mp4 work/perf-local
+$job = (Get-Content work/perf-local/summary.json -Raw | ConvertFrom-Json).job
+$env:DUB_TTS_BATCH = '16'
+.\.venv\Scripts\python.exe qa/benchmark.py stage $job work/perf-local-batch16 --stage Voice
+Remove-Item Env:DUB_TTS_BATCH
+.\.venv\Scripts\python.exe qa/benchmark.py voice-workers $job work/perf-local-two-processes --workers 2
+```
+
+[Phương pháp và kết quả đo](../specs/001-dubbing-preview/performance.md)

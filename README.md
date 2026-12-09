@@ -1,70 +1,110 @@
+<div align="center">
+
 # Phá Ngữ
 
-Phá rào ngôn ngữ, trọn vẹn thước phim
+**Phá rào ngôn ngữ, trọn vẹn thước phim.**
 
-Ứng dụng Windows x64 viết bằng Rust để tạo bản thuyết minh tiếng Việt từ MP4 tiếng Trung. GUI xử lý toàn bộ tệp được chọn và giữ luồng hình của video nguồn. Thoại nguồn được tách khỏi nhạc và hiệu ứng, rồi ghép giọng tiếng Việt bạn chọn vào khung thời gian thoại. Phim, âm thanh và khung hình nằm trên máy. Phần dịch, mô tả video và đánh giá tên tệp gửi lời thoại dạng văn bản và tên tệp tới API LLM cloud bạn cấu hình.
+Biến phim Trung Quốc thành bản thuyết minh tiếng Việt ngay trên máy của bạn: tự dịch, tự phân biệt giọng nam và nữ, giữ nguyên nhạc nền và hiệu ứng của phim.
 
-## Mở trên máy đã cài runtime
+[Tải về](https://github.com/tuanlh/pha-ngu/releases/latest) · [Cách dùng](#cách-dùng-trong-4-bước) · [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
 
-```powershell
-cargo build --release --bins
-.\target\release\pha-ngu.exe
-```
+<img src="docs/images/03-san-sang.png" alt="Màn hình chính của Phá Ngữ: chọn phim, chọn thể loại dịch và bấm Thuyết minh video" width="760">
 
-Chọn tệp MP4, nghe và chọn giọng trong **Cài đặt nâng cao**, bấm **Thuyết minh video**, rồi dùng **Phát video** ở màn hình kết quả. MP4 kết quả nằm cạnh nguồn, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`. Đổi tên hoặc di chuyển kết quả đã có nếu muốn chạy lại cùng nguồn. **Tạm dừng** dừng tiến trình đang chạy. **Tiếp tục** dùng lại các bước đã xác nhận. Phần đang chạy được thực hiện lại từ checkpoint gần nhất của bước đó. Có thể đóng ứng dụng và mở lại để tiếp tục cùng công việc.
+</div>
 
-## Cài bằng bộ cài (người dùng cuối)
+## Vì sao dùng Phá Ngữ
 
-Tải `PhaNgu-Setup-<version>.exe` từ trang Releases và chạy. Bộ cài nhỏ (khoảng 150 MB), không cần quyền admin. Lần mở đầu tiên Phá Ngữ tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB, cần trình điều khiển NVIDIA và 25 GB trống) vào `%LOCALAPPDATA%\PhaNgu`; cửa sổ dòng lệnh hiện tiến trình, đứt mạng thì mở lại để tải tiếp. Công việc, lịch sử và API key nằm ở `%LOCALAPPDATA%\PhaNgu\work`. Cập nhật: tải bộ cài mới và chạy đè, dữ liệu được giữ. Cách dựng bộ cài và phát hành: [release/README.md](release/README.md). Thành phần của bên thứ ba: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Xem phim Trung Quốc mà không biết tiếng Trung thì chỉ còn cách đọc phụ đề và bỏ lỡ hình ảnh. Phá Ngữ làm phần việc của một nhóm thuyết minh: nghe thoại, dịch, đọc lại bằng tiếng Việt và ghép vào phim. Bạn chỉ cần chọn tệp.
 
-## Cài trên Windows (phát triển từ mã nguồn)
+- **Một cú bấm, ra trọn bộ phim.** Chọn tệp MP4, bấm **Thuyết minh video**, nhận lại MP4 có tiếng Việt cùng hình ảnh gốc.
+- **Giữ không khí của phim.** Thoại gốc được tách khỏi nhạc nền và hiệu ứng, rồi giọng Việt được ghép vào đúng khung thời gian của từng câu. Nhạc, tiếng động, tiếng gió vẫn còn nguyên.
+- **Tự phân biệt giọng nam và nữ.** Phá Ngữ nhận ra ai đang nói và đọc bằng giọng nam hay nữ tương ứng, nên người nghe không bị lẫn lộn nhân vật.
+- **Dịch sát nhờ hiểu cả phụ đề trên hình.** Chữ Hán hiện trên màn hình được đọc cùng với lời thoại, nên tên người, địa danh và từ khó đồng âm ít bị nghe nhầm hơn.
+- **Hợp với thể loại.** Chọn *Tiên hiệp / Tu tiên*, *Cổ trang*, *Xuyên không* hoặc *Hiện đại* để lời dịch dùng đúng cách xưng hô và thuật ngữ, hoặc để *Tự động*.
+- **25 giọng đọc tiếng Việt (14 nam, 11 nữ).** Nghe thử từng giọng ngay trong ứng dụng rồi chọn giọng nam và giọng nữ yêu thích.
+- **Phim nằm lại trên máy.** Tách tiếng, nhận dạng, tạo giọng và xuất video đều chạy trên card đồ họa của bạn. Chỉ phần văn bản lời thoại được gửi tới dịch vụ dịch mà bạn tự cấu hình.
+- **Dừng lúc nào cũng được.** Bấm **Tạm dừng**, tắt máy đi ngủ, hôm sau mở lại và **Tiếp tục** từ chỗ đã lưu. Công việc xong rồi mới dọn tệp tạm.
 
-Cần NVIDIA driver, FFmpeg và FFprobe trong PATH, FFmpeg hỗ trợ CUDA và h264_nvenc, Rust stable MSVC và Visual Studio C++ Build Tools, cùng uv. Chạy một lần từ thư mục dự án:
+## Xem Phá Ngữ làm việc
 
-```powershell
-.\backend\bootstrap.ps1
-cargo build --release --bins
-.\target\release\pha-ngu.exe
-```
+<table>
+<tr>
+<td width="50%"><img src="docs/images/01-chon-phim.png" alt="Trang chọn phim"><br><sub><b>1. Chọn phim.</b> Thả hoặc chọn tệp MP4 tiếng Trung.</sub></td>
+<td width="50%"><img src="docs/images/02-giong-doc.png" alt="Hộp thoại chọn giọng đọc"><br><sub><b>Chọn giọng đọc.</b> Nghe thử rồi chọn giọng nam và nữ.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/04-dang-xu-ly.png" alt="Trang xử lý với 7 bước và thanh tiến độ"><br><sub><b>2. Xử lý.</b> Bảy bước hiện rõ, có thanh tiến độ và nút Tạm dừng.</sub></td>
+<td><img src="docs/images/05-ket-qua.png" alt="Trang kết quả với nút Phát video và mô tả video"><br><sub><b>3. Kết quả.</b> Phát video, mở thư mục chứa video và đọc mô tả nội dung.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/images/06-lich-su.png" alt="Trang lịch sử thuyết minh" width="50%"><br><sub><b>Lịch sử.</b> Mở lại video đã xuất, đọc mô tả, xem thời gian xử lý của từng phim.</sub></td>
+</tr>
+</table>
 
-Bootstrap tạo .venv và tải checkpoint mô hình công khai (tách stem, ASR, giới tính, OCR, TTS). Sau khi cài, jobs sử dụng các mô hình đã có trên máy. Có thể đặt `DUB_PYTHON` và `DUB_SEPARATOR_MODELS` để dùng runtime tương thích đã có. Có thể đặt `DUB_WORK_DIR` để chọn nơi lưu công việc. Bản chạy từ mã nguồn lưu checkpoint ở `work/<job-id>`; bản đã cài lưu ở `%LOCALAPPDATA%\PhaNgu\work`. Cơ sở dữ liệu `work/pha-ngu.sqlite3` lưu giọng đã chọn và lịch sử công việc, bao gồm những checkpoint có từ bản cũ. Lịch sử hiển thị tổng thời gian xử lý thực tế qua các lượt chạy, bỏ thời gian tạm dừng. Các phiên cũ có đủ log hiện dấu ≈. App dọn tệp trung gian sau khi đã lưu trạng thái hoàn tất và ghi MP4 cạnh nguồn. Các phiên tạm dừng, phiên lỗi và chế độ QA preview giữ tệp trung gian. Âm thanh nghe thử có sẵn trong `assets/voices`.
+## Phá Ngữ làm gì với phim của bạn
 
-## Dịch bằng cloud
+| Bước | Việc được làm |
+|---|---|
+| 1. Chuẩn bị âm thanh | Đọc tệp MP4 và lấy âm thanh ra |
+| 2. Tách 3-stem âm thanh | Tách thoại gốc khỏi nhạc nền và hiệu ứng |
+| 3. Nhận dạng tiếng Trung & Nam/Nữ | Chép lại lời thoại tiếng Trung, đọc chữ Hán trên hình, nhận ra giọng nam hay nữ |
+| 4. Dịch sang tiếng Việt | Dịch theo ngữ cảnh phim và thể loại, soát lại tên riêng và thuật ngữ |
+| 5. Tạo giọng thuyết minh Nam/Nữ | Đọc lời dịch bằng giọng nam và nữ bạn chọn, vừa khung thời gian của câu thoại |
+| 6. Tạo mô tả video | Viết đoạn mô tả nội dung để bạn dùng khi đăng hoặc lưu trữ |
+| 7. Trộn 3-stem và xuất MP4 | Ghép giọng Việt với nhạc nền và hiệu ứng, giữ nguyên hình, xuất MP4 |
 
-Mở **Cài đặt nâng cao → Dịch bằng cloud**, nhập Base URL, API key, model (mặc định `deepseek-v4.1-flash`) và số request đồng thời (mặc định 3), rồi bấm **Kiểm tra kết nối** hoặc lưu. App tự thử định dạng OpenAI Chat Completions, rồi Anthropic Messages, và chỉ lưu vào `work/pha-ngu.sqlite3` (bảng `settings`, dòng `cloud_api`) khi API trả lời được. Lần sau không cần nhập lại. Trước mỗi job, app kiểm tra lại API và dừng với thông báo rõ ràng nếu API không dùng được. Worker đọc key từ SQLite (`DUB_SETTINGS_DB` để đổi đường dẫn), không truyền key qua dòng lệnh. Giới hạn request đồng thời áp dụng cho mọi tiến trình trên máy.
+## Cần gì để chạy
 
-Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biên tập viên đọc cả tiếng Trung lẫn bản dịch, chỉ trả các dòng cần sửa); bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không làm mất tên hay thuật ngữ. Đặt `DUB_CLOUD_REVIEW=0` để tắt lượt soát (nhanh hơn, ít request hơn). Mỗi lô khoảng 80 dòng (`DUB_CLOUD_BATCH_LINES` để đổi). Model suy nghĩ trước khi dịch và soát (mặc định `low`): trong thử nghiệm, lỗi còn dưới một nửa so với khi tắt, chậm hơn vài lần. Đặt `DUB_CLOUD_REASONING=none` để dịch nhanh, hoặc `medium`/`high` để suy nghĩ lâu hơn. Khi kiểm thử, `DUB_CLOUD_TRACE=<tệp.jsonl>` ghi mọi prompt và câu trả lời để truy nguồn gốc một câu dịch sai (`qa/cloud_review.py prompt <thư mục> <số dòng>`); tệp này chứa lời thoại, không chứa key.
+- Windows 64-bit (đã chạy thử trên Windows 11).
+- Card đồ họa NVIDIA có trình điều khiển hỗ trợ CUDA 12.8 (dòng RTX là phù hợp nhất; mức VRAM tối thiểu chưa được đo).
+- Khoảng 25 GB trống và kết nối mạng cho lần mở đầu tiên (tải khoảng 11 GB thành phần chạy và mô hình).
+- Một dịch vụ dịch kiểu OpenAI hoặc Anthropic: địa chỉ API, API key và tên model. Phá Ngữ gợi ý sẵn `deepseek-v4.1-flash`.
 
-## Kiểm thử và chẩn đoán
+## Cài đặt
 
-```powershell
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
-.\.venv\Scripts\python.exe -m unittest discover -s backend
-cargo run --release --bin qa -- help
-.\qa\watchdog.ps1 -Build release
-```
+1. Vào trang [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) và tải `PhaNgu-Setup-<phiên bản>.exe`. Bộ cài chỉ khoảng 150 MB và không cần quyền quản trị.
+2. Chạy bộ cài rồi mở **Phá Ngữ**. Windows SmartScreen có thể cảnh báo vì ứng dụng chưa được ký mã; chọn **Thông tin thêm → Vẫn chạy**.
+3. Ở lần mở đầu tiên, một cửa sổ dòng lệnh tải Python, PyTorch và các mô hình về `%LOCALAPPDATA%\PhaNgu` (khoảng 11 GB). Nếu mạng đứt, mở lại ứng dụng để tải tiếp phần còn thiếu.
+4. Mở **Cài đặt nâng cao → Dịch bằng cloud**, nhập địa chỉ API, API key và model, bấm **Kiểm tra kết nối**. Chỉ cần làm một lần.
 
-QA CLI có chế độ `run` cho toàn bộ tệp đã chọn và `preview` để cắt 180 giây riêng cho kiểm thử. Có thể xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
+Muốn cập nhật, tải bộ cài mới và chạy đè lên; lịch sử và cài đặt được giữ nguyên.
 
-[Constitution](.specify/memory/constitution.md) · [Đặc tả](specs/001-dubbing-preview/spec.md) · [Nghiên cứu](specs/001-dubbing-preview/research.md) · [Kế hoạch](specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md) · [Luồng toàn bộ tệp](specs/001-dubbing-preview/full-input.md)
+## Cách dùng trong 4 bước
 
-## Đo hiệu năng trên mẫu 3 phút
+1. Bấm **Chọn video** (hoặc thả tệp MP4 vào cửa sổ).
+2. Chọn **Thể loại dịch** nếu biết phim thuộc loại nào. Bật **Dùng tên tệp video làm ngữ cảnh dịch** khi tên tệp có tên phim giúp ích cho việc dịch, và giữ **Ưu tiên phụ đề khi dịch** để dùng cả chữ trên hình.
+3. Bấm **Thuyết minh video** và theo dõi bảy bước. Có thể **Tạm dừng** bất cứ lúc nào.
+4. Khi xong, bấm **Phát video**. Tệp kết quả nằm cạnh phim gốc, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`.
 
-Tệp cắt sẵn ở `samples/TaoHoaLinhHo-3min-1080p.mp4` trên máy phát triển. Lưu dữ liệu đo vào một thư mục mới trong `work`. Mỗi lượt GPU chạy riêng, ngoại trừ trường hợp `voice-workers` chủ động chia câu giữa các tiến trình của cùng lượt thử.
+Muốn đổi giọng, mở **Cài đặt nâng cao → Giọng đọc**, bấm **Nghe thử** rồi chọn giọng nam và giọng nữ.
 
-```powershell
-.\.venv\Scripts\python.exe qa/benchmark.py preview samples/TaoHoaLinhHo-3min-1080p.mp4 work/perf-local
-$job = (Get-Content work/perf-local/summary.json -Raw | ConvertFrom-Json).job
-$env:DUB_TTS_BATCH = '16'
-.\.venv\Scripts\python.exe qa/benchmark.py stage $job work/perf-local-batch16 --stage Voice
-Remove-Item Env:DUB_TTS_BATCH
-.\.venv\Scripts\python.exe qa/benchmark.py voice-workers $job work/perf-local-two-processes --workers 2
-```
+## Câu hỏi thường gặp
 
-[Phương pháp và kết quả đo](specs/001-dubbing-preview/performance.md)
+**Phim của tôi có bị gửi lên mạng không?**
+Không. Video và âm thanh luôn nằm trên máy. Chỉ phần văn bản lời thoại, tên tệp video (để nhận biết ngữ cảnh dịch) và mô tả được gửi tới dịch vụ dịch mà bạn cấu hình. Key của bạn lưu cục bộ, không đi cùng dòng lệnh.
 
-### Phụ đề hỗ trợ dịch
+**Tôi có cần biết tiếng Trung không?**
+Không. Phá Ngữ nhận dạng và dịch lời thoại cho bạn.
 
-**Ưu tiên phụ đề khi dịch** mặc định bật cho job mới. Có thể bỏ chọn sau khi chọn video. App ưu tiên track chữ tiếng Trung, sau đó dùng OCR CPU trên vùng phụ đề. App ưu tiên câu phụ đề khớp âm thanh và dùng lời nhận dạng cho các khoảng thiếu phụ đề. Nếu thiếu phụ đề, luồng dịch tiếp tục từ lời nhận dạng.
+**Một phim dài mất bao lâu?**
+Thời gian tăng theo độ dài phim và phụ thuộc card đồ họa lẫn tốc độ dịch vụ dịch. Trên máy phát triển, đoạn mẫu 75 giây xử lý xong trong khoảng 2 phút (như ảnh ở trên); phim dài hơn lâu hơn tương ứng. Bạn có thể **Tạm dừng** và tiếp tục sau, kể cả sau khi tắt máy.
+
+**Vì sao ứng dụng cần tải 11 GB ở lần đầu?**
+Các mô hình nhận dạng tiếng nói, nhận dạng chữ, tách âm thanh và tạo giọng chạy trên máy bạn nên cần được tải về một lần. Từ lần sau không cần tải nữa.
+
+**Dữ liệu của tôi nằm ở đâu? Gỡ cài thế nào?**
+Mọi thứ nằm trong `%LOCALAPPDATA%\PhaNgu` (công việc, lịch sử, cài đặt, mô hình). Gỡ Phá Ngữ trong Cài đặt của Windows; bộ gỡ hỏi bạn có xóa thư mục dữ liệu này không (mặc định là giữ).
+
+**Có dịch được video không phải MP4 không?**
+Hiện ứng dụng nhận tệp MP4. Nếu phim ở định dạng khác, hãy đổi sang MP4 trước.
+
+**Bản dịch có đúng tuyệt đối không?**
+Không có bản dịch tự động nào hoàn hảo. Phá Ngữ đối chiếu lời thoại với chữ trên hình và soát lại tên riêng để giảm lỗi, nhưng bạn nên nghe thử trước khi đăng phim đi nơi khác.
+
+## Giấy phép và thành phần bên thứ ba
+
+Phá Ngữ là phần mềm tự do theo [GNU GPL v3](LICENSE). Danh sách thành phần và mô hình đi kèm hoặc được tải về, cùng giấy phép của từng thứ, nằm ở [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Dành cho người phát triển
+
+Chạy từ mã nguồn, kiểm thử, dựng bộ cài, phát hành và cách chụp lại ảnh giao diện: [docs/phat-trien.md](docs/phat-trien.md). Tài liệu thiết kế: [Constitution](.specify/memory/constitution.md) · [Đặc tả](specs/001-dubbing-preview/spec.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md).

@@ -579,3 +579,11 @@ Thiết kế ở `de-xuat-dong-goi.md`, cách phát hành ở `release/README.md
 - **CI và release** (`.github/workflows/ci.yml`, `release.yml`): chưa chạy trên GitHub. Phần Python của CI đã thử ở venv nhẹ (`backend/requirements-ci.txt`): 176 test, 2 test cần gói đầy đủ tự bỏ qua.
 - **Kiểm tra độc lập**: PASS. Bắt được series glossary và cache khóa OCR vẫn ghi vào thư mục cài (đã sửa bằng `DUB_SERIES_DIR`, `DUB_OCR_KEYS_DIR`), `is_ready` chưa kiểm thư mục model (đã sửa), `setup.iss` thiếu BOM (đã thêm).
 - **Kiểm thử**: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` 19/19, `python -m unittest discover -s backend` 176/176.
+
+## T072: README cho người dùng cuối và ảnh chụp GUI (2026-12-09)
+
+- `README.md` viết lại cho người dùng cuối: vì sao dùng, 6 ảnh thật (`docs/images/01..06`), 7 bước, yêu cầu máy, cài đặt, cách dùng, FAQ. Nội dung phát triển (chạy từ mã nguồn, cấu hình cloud bằng biến môi trường, kiểm thử, đo hiệu năng) chuyển nguyên văn sang `docs/phat-trien.md`.
+- Ảnh được chụp bằng `qa/screenshots.ps1` trên bản `target\release\pha-ngu.exe`: lượt thuyết minh thật đoạn mẫu 75 giây cắt từ `samples/` (`Phim mau - Tap 1.mp4` trong `C:\PhaNguDemo\Phim`, xử lý 1:54), cửa sổ được lái bằng UI Automation và chuột, chụp qua DWM frame bounds. Cấu hình dịch cloud chép vào CSDL demo bằng `screenshots_seed.py cloud` (không in ra), thư mục demo bị xóa khi script kết thúc; tab "Dịch bằng cloud" không bao giờ được chụp. Lịch sử có 3 dòng giả do `screenshots_seed.py history` thêm.
+- Đã xem từng ảnh: không có tên người dùng, đường dẫn cá nhân hay API key (ảnh kết quả hiện `C:\PhaNguDemo\Phim`).
+- `AGENTS.md` ghi quy tắc: đổi giao diện thì chụp lại `docs/images/` bằng `qa/screenshots.ps1`, xem ảnh, cập nhật README nếu thêm/đổi trang, commit cùng thay đổi UI.
+- Điều chưa kiểm: các liên kết `releases/latest` chỉ hoạt động sau khi có bản phát hành đầu tiên; README mô tả trang Releases của repo `tuanlh/pha-ngu` khi repo public.
