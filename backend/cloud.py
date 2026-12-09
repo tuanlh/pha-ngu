@@ -57,9 +57,20 @@ def settings_db():
     return root / "pha-ngu.sqlite3"
 
 
+def strip_verbatim_prefix(path):
+    """Drop the Windows `\\\\?\\` (verbatim) prefix Rust's canonicalize adds; `file:` URIs cannot carry it."""
+    text = str(path)
+    if text.startswith("\\\\?\\UNC\\"):
+        return Path("\\\\" + text[8:])
+    if text.startswith("\\\\?\\") or text.startswith("//?/"):
+        return Path(text[4:])
+    return Path(text)
+
+
 def stored_settings(path=None):
     """The `cloud_api` JSON the app saved, or {} when there is none."""
     path = Path(path) if path else settings_db()
+    path = strip_verbatim_prefix(path)
     if not path.is_file():
         return {}
     try:

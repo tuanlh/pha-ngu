@@ -129,6 +129,23 @@ class CloudClientTests(unittest.TestCase):
         with self.assertRaises(cloud.CloudError):
             cloud.Client()
 
+    def test_settings_database_path_with_windows_verbatim_prefix(self):
+        # Rust's canonicalize hands the worker `\\?\C:\...`; a file: URI built from it fails with "invalid uri authority".
+        self.assertEqual(str(cloud.strip_verbatim_prefix("\\\\?\\C:\\work\\a.sqlite3")), "C:\\work\\a.sqlite3")
+        self.assertEqual(str(cloud.strip_verbatim_prefix("\\\\?\\UNC\\srv\\share\\a.sqlite3")),
+                         "\\\\srv\\share\\a.sqlite3")
+        plain = Path(self.temp.name) / "plain.sqlite3"
+        self.assertEqual(cloud.strip_verbatim_prefix(plain), plain)
+        db = Path(self.temp.name) / "pha-ngu.sqlite3"
+        conn = sqlite3.connect(db)
+        conn.execute("CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        conn.execute("INSERT INTO settings VALUES ('cloud_api', ?)", (json.dumps(config("https://x/v1/", "openai")),))
+        conn.commit()
+        conn.close()
+        shown = "\\\\?\\" + str(db) if os.name == "nt" else str(db)
+        with patch.dict(os.environ, {"DUB_SETTINGS_DB": shown}):
+            self.assertEqual(cloud.load_config()["base_url"], "https://x/v1")
+
     def test_endpoint_does_not_double_the_version(self):
         self.assertEqual(cloud.endpoint("https://a.com/v1", "/v1/models"), "https://a.com/v1/models")
         self.assertEqual(cloud.endpoint("https://a.com/", "/v1/messages"), "https://a.com/v1/messages")
