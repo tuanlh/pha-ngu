@@ -314,7 +314,9 @@ class Client:
                         with open(trace, "a", encoding="utf-8") as handle:
                             handle.write(json.dumps({"system": system, "user": user, "answer": text,
                                                      "temperature": temperature,
-                                                     "reasoning": reasoning, "output_tokens": usage["output"]},
+                                                     "reasoning": reasoning, "output_tokens": usage["output"],
+                                                     "input_tokens": usage["input"], "cached_tokens": usage["cached"],
+                                                     "seconds": round(time.monotonic() - started, 1)},
                                                     ensure_ascii=False) + "\n")
                 return text, truncated
             with self.lock:
