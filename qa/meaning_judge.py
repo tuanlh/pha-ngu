@@ -8,6 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import os
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +60,7 @@ def judge_server(model_path, log_path, extra=(), context=8192):
     opener = build_opener(ProxyHandler({}))
     key = secrets.token_hex(16)
     opener.addheaders.append(("Authorization", f"Bearer {key}"))
-    command = [str(refine.llama_exe()), "-m", model_path, "--host", "127.0.0.1", "--port", str(port), "-c", str(context),
+    command = [os.environ.get("JUDGE_LLAMA_EXE") or str(refine.llama_exe()), "-m", model_path, "--host", "127.0.0.1", "--port", str(port), "-c", str(context),
                "--device", "CUDA0", "-ngl", "999", "--jinja", "--api-key", key, "-fa", "on", *extra]
     with open(log_path, "wb") as log:
         child = subprocess.Popen(command, stdout=log, stderr=log, stdin=subprocess.DEVNULL,
@@ -139,6 +140,7 @@ def main():
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--out", default="judge")
     parser.add_argument("--think", action="store_true")
+    parser.add_argument("--model-path", default="", help="a local GGUF instead of --model/--file")
     parser.add_argument("--extra", default="", help="extra llama-server arguments, e.g. '--n-cpu-moe 20'")
     args = parser.parse_args()
     if (args.model, args.file) == (refine.REFINE_MODEL, refine.REFINE_FILE) and args.revision is None:
@@ -150,7 +152,7 @@ def main():
     started = time.monotonic()
     THINK["value"] = args.think
     from huggingface_hub import hf_hub_download
-    model_path = hf_hub_download(args.model, args.file, revision=args.revision, local_files_only=True)
+    model_path = args.model_path or hf_hub_download(args.model, args.file, revision=args.revision, local_files_only=True)
     with judge_server(model_path, out_dir / f"{args.out}-llama.log", args.extra.split(),
                       context=16384 if args.think else 8192) as (opener, endpoint):
         for item in sample:
