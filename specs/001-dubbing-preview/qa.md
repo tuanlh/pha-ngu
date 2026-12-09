@@ -587,3 +587,10 @@ Thiết kế ở `de-xuat-dong-goi.md`, cách phát hành ở `release/README.md
 - Đã xem từng ảnh: không có tên người dùng, đường dẫn cá nhân hay API key (ảnh kết quả hiện `C:\PhaNguDemo\Phim`).
 - `AGENTS.md` ghi quy tắc: đổi giao diện thì chụp lại `docs/images/` bằng `qa/screenshots.ps1`, xem ảnh, cập nhật README nếu thêm/đổi trang, commit cùng thay đổi UI.
 - Điều chưa kiểm: các liên kết `releases/latest` chỉ hoạt động sau khi có bản phát hành đầu tiên; README mô tả trang Releases của repo `tuanlh/pha-ngu` khi repo public.
+
+## Chi phí dịch cloud đo thật và README giọng marketing (2026-12-09)
+
+- **Đo**: `qa/translate_gold.py` trên đoạn `van` (602 dòng, 11 khối), `deepseek-v4.1-flash`, `reasoning=low`, dịch tuần tự có toàn bộ lịch sử (mặc định). 26 request, 934 giây. Cộng từ `trace.jsonl`: 405.715 token vào (157.440 trúng cache, 38,8 %), 101.073 token ra.
+- **Giá** (trang giá chính thức `api-docs.deepseek.com/quick_start/pricing`, đọc 2026-12-09, tính theo USD cho một triệu token): giờ cao điểm cache hit 0,006, cache miss 0,30, ra 1,20; giờ thấp điểm 0,003, 0,15, 0,60. Kết quả: **0,197 USD cao điểm, 0,098 USD thấp điểm** cho đoạn 30 phút này (không cache sẽ là 0,243 USD cao điểm). Đây là đoạn ngắn nhất trong sáu đoạn. Chưa đo cả phim dài; lịch sử tăng theo độ dài nên chi phí tăng nhanh hơn tuyến tính. Nhà cung cấp trung gian có thể có giá khác. Chưa đọc soát bản dịch của lượt này (chỉ đo chi phí).
+- **README**: viết lại giọng giới thiệu sản phẩm. Số trong README đối chiếu với `src/media.rs` (`VOCAL_DUCK_GAIN = 0.1496` tức −16,5 dB, attack 30 ms, release 200 ms, nối khoảng nghỉ dưới 250 ms, `acompressor` ngưỡng 0,316 tỉ lệ 1,6, `-c:v copy`), `backend/cloud_translate.py` (Film Bible, tuần tự có lịch sử, kiểm tra và review từng cảnh), `backend/profiles/` (4 thể loại cộng hồ sơ chung), `backend/series_glossary.py` và mục T067 (0,284 %).
+- **Là nhận định của tác giả, chưa có số đo trong repo**: "DeepSeek V4.1 Flash dịch tốt hơn hẳn mô hình cục bộ" và "chưa có mô hình chạy trên 16 GB VRAM đạt mức đó". README ghi rõ là đánh giá của tác giả.
