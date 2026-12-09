@@ -33,7 +33,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v4"
-PROMPT_VERSION = "cloud-dialogue-v10"
+PROMPT_VERSION = "cloud-dialogue-v11"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -666,6 +666,24 @@ def _score(problems):
     return sum(3 if p.startswith(("the line is empty", "it contains Chinese")) else 1 for p in problems)
 
 
+NICKNAME_RE = re.compile(r"^[小老阿][\u4e00-\u9fff]$")
+
+
+def unify_nicknames(source, vi, bible, profile):
+    """A character's 小X / 老X / 阿X nickname (listed as an alias) is written with the character's own name:
+    the model otherwise gives one person three spellings (Chu Nhi, Tiểu Ngũ, Lão Ngũ) over a long film."""
+    for item in bible.get("characters") or []:
+        name, zh = str(item.get("vi", "")).strip(), str(item.get("zh", "")).strip()
+        if not name or not zh or zh in source:
+            continue
+        for alias in item.get("aliases") or []:
+            if alias in source and NICKNAME_RE.match(alias):
+                reading = compose_name(alias, profile, "person")
+                if reading and reading.lower() != name.lower():
+                    vi = re.sub(rf"(?<!\w){re.escape(reading)}(?!\w)", name, vi, flags=re.I)
+    return vi
+
+
 def finish_line(line, vi, profile):
     source = mandarin(line)
     vi = fix_approx_tens(source, vi)
@@ -838,7 +856,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     missing = [i + 1 for i in range(start, end) if i not in best]
     if missing:
         raise CloudError(f"Cloud không trả bản dịch cho các dòng {missing}.")
-    return ({i: finish_line(lines[i], best[i][0], profile) for i in range(start, end)},
+    return ({i: finish_line(lines[i], unify_nicknames(mandarin(lines[i]), best[i][0], bible, profile), profile)
+             for i in range(start, end)},
             {i: who for i, who in speakers.items() if start <= i < end})
 
 

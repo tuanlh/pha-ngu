@@ -725,5 +725,16 @@ class TranslateLoopRegressionTests(unittest.TestCase):
         self.assertEqual(ct.self_words("Hắn ta đi rồi, người ta nói thế"), set())
 
 
+class NicknameTests(unittest.TestCase):
+    def test_a_nickname_is_written_with_the_characters_name(self):
+        profile = load_profile("tien-hiep")
+        bible = {"characters": [{"zh": "蛛儿", "vi": "Chu Nhi", "aliases": ["小五", "老五"]}]}
+        self.assertEqual(ct.unify_nicknames("老五你疯了", "Lão Ngũ, muội điên rồi!", bible, profile), "Chu Nhi, muội điên rồi!")
+        self.assertEqual(ct.unify_nicknames("小五真有本事", "tiểu ngũ thật có bản lĩnh", bible, profile), "Chu Nhi thật có bản lĩnh")
+        # The name itself in the line, or a nickname nobody listed, is left alone.
+        self.assertEqual(ct.unify_nicknames("蛛儿老五", "Lão Ngũ", bible, profile), "Lão Ngũ")
+        self.assertEqual(ct.unify_nicknames("老六你疯了", "Lão Lục, muội điên rồi!", bible, profile), "Lão Lục, muội điên rồi!")
+
+
 if __name__ == "__main__":
     unittest.main()
