@@ -32,8 +32,8 @@ from translate import (
     quantity_note, scene_bible,
 )
 
-BIBLE_VERSION = "cloud-bible-v5"
-PROMPT_VERSION = "cloud-dialogue-v13"
+BIBLE_VERSION = "cloud-bible-v6"
+PROMPT_VERSION = "cloud-dialogue-v14"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -190,6 +190,10 @@ def _glossary_item(item):
     return {**item, "vi": vi}
 
 
+# Words a plain speaker (a servant, a villager) uses for a boss or a benefactor: 'tôi' fits, 'ta' does not.
+TOI_OTHER = frozenset({"đông gia", "ông chủ", "đại nhân", "ân công"})
+
+
 def _register_mismatch(pair):
     """A pair that calls the listener deferentially while the speaker says 'ta'/'tao' is not a convention
     to follow: the model then picks per line instead of copying a mismatched register into every line."""
@@ -212,7 +216,11 @@ def _bible_update(parsed):
          "self_vi": str(item.get("self_vi", "")).strip(), "other_vi": str(item.get("other_vi", "")).strip()}
         for item in parsed.get("address") or [] if isinstance(item, dict)
         and str(item.get("speaker", "")).strip() and str(item.get("listener", "")).strip()
-        and not _register_mismatch(item)]
+        and (not _register_mismatch(item) or str(item.get("other_vi", "")).strip().lower() in TOI_OTHER)]
+    # A speaker who calls the listener 'đông gia' / 'đại nhân' is below them and never says 'ta': 'tôi' is the
+    # self word that fits (dropping the pair instead lets the model write 'Ta ... Đông gia' line by line).
+    update["relationships"] = [
+        {**pair, "self_vi": "tôi"} if _register_mismatch(pair) else pair for pair in update["relationships"]]
     update["homophone_fixes"] = [item for item in parsed.get("fixes") or [] if isinstance(item, dict)]
     return update
 

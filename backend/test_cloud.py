@@ -708,7 +708,7 @@ class TranslateLoopRegressionTests(unittest.TestCase):
         self.assertEqual([r["self_vi"] for r in modern], ["tôi", "tôi", "ta"])
         kept = ct._bible_update({"address": [{"speaker": "羽山", "listener": "张二苟", "self_vi": "ta",
                                                "other_vi": "đông gia"}]})
-        self.assertEqual(kept["relationships"], [])  # ta + a servant's word for the boss is dropped
+        self.assertEqual(kept["relationships"][0]["self_vi"], "tôi")  # ta + a servant's word for the boss becomes tôi
 
     def test_a_pair_keeps_its_self_word_through_the_film(self):
         pairs = ct.address_pairs({"relationships": [{"pair": "羽山 → 张二苟", "self_vi": "tôi", "other_vi": "đông gia"}]})
