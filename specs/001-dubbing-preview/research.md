@@ -62,3 +62,66 @@ Profile thể loại cung cấp cách diễn đạt và thuật ngữ, hồ sơ 
 - **Benchmark** (`work/qa-cloud-mt`, 156 câu phút 15–20 Linh Hồ P2T1, chấm mù bằng cách tự đọc): local hiện tại (Hy-MT2 + Qwen2.5) 21,2 % câu lỗi vừa/nặng, khoảng 76 s chưa tính Qwen; `deepseek-v4.1-flash` gộp 40 câu, tắt suy luận 1,3 % / 29 s; `glm-5.3-flash` gộp câu 3,2 % / 42 s; DeepSeek từng câu theo cách cũ 10,3 % / 191 s. Khi để cloud tự làm cả Film Bible, DeepSeek 5,8 %, hơn nửa do đọc sai một tên (`蛛儿`), nên app tự ghép tên Hán-Việt.
 - **Quyết định của người dùng**: chuyển toàn bộ dịch sang `deepseek-v4.1-flash`, tối đa 3 request đồng thời, cấu hình API trong GUI, tự nhận diện định dạng API, lưu SQLite sau khi kiểm tra API.
 - **Giới hạn**: lời thoại và tên tệp đi qua proxy bên thứ ba; proxy thử nghiệm trả 403 cho Anthropic Messages, nên nhánh Anthropic chỉ được kiểm thử bằng server giả theo tài liệu API.
+
+## Sổ quyết định 2026-12-08 đến 2026-12-11
+
+Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm gì, vì sao, số đo, hướng bị loại). Luồng làm việc mới đọc bảng này trước khi đề xuất lại một hướng đã thử. Quyết định mới hoặc thử nghiệm mới ghi vào đây (và vào `plan.md` nếu đổi thiết kế) trong cùng thay đổi, bằng chứng đo ghi ở `qa.md`.
+
+| Quyết định | Trạng thái | Chi tiết |
+|---|---|---|
+| Dịch, mô tả và đánh giá tên tệp trên cloud `deepseek-v4.1-flash`, tối đa 3 request cùng lúc | Tuan chọn 2026-12-08 | mục "Dịch bằng LLM cloud" ở trên, `qa.md` T065 |
+| Mức suy nghĩ `low` cho dịch, soát và sửa; Film Bible không suy nghĩ | Tuan chọn 2026-12-08 | "Mức suy nghĩ" dưới đây |
+| Dịch tuần tự, mỗi khối thấy toàn bộ lịch sử trước đó | Mặc định | "Dịch tuần tự có lịch sử" dưới đây, `qa.md` T068 |
+| Lô khoảng 80 dòng | Mặc định | "Cỡ lô" dưới đây, `qa.md` T066 |
+| Lô 50 dòng | **Loại** 2026-12-11 | "Cỡ lô" dưới đây |
+| Lượt dịch chính không suy nghĩ (chỉ soát dùng `low`) | **Loại** | "Mức suy nghĩ" dưới đây |
+| Chia phim thành các phần 10 phút dịch song song (`DUB_CLOUD_PART_MINUTES`) | **Loại** (mã còn, tắt mặc định) | "Dịch song song phần 10 phút" dưới đây |
+| Tách đôi khối khi request bị cắt vì hết token (`DUB_CLOUD_SPLIT_CUT`) | Mặc định bật | "Request bị cắt" dưới đây, `plan.md` |
+| Chia song song theo khối cân bằng | **Đề xuất, chưa duyệt** (T081) | "Hướng chưa duyệt" dưới đây |
+| Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
+| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
+| Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
+| Trộn 3 stem thích ứng, M&E ba dải, master -16 LUFS | Đã làm (T074) | `mix.md`, `qa.md` T074 |
+| Khóa cứng việc dọn file trung gian của job đã xong | Đã làm (T075), chỉ chủ dự án đổi được | `plan.md`, `qa.md` T075 |
+| Tự chạy tiếp job báo lỗi, không bao giờ chạy tiếp job người dùng đã dừng | Đã làm (T078) | `plan.md`, `qa.md` T078 |
+| Phát hành bằng bộ cài mỏng, dữ liệu ở `%LOCALAPPDATA%\PhaNgu`, ký mã và tự cập nhật để sau | Tuan chọn 2026-12-09 (T071) | `de-xuat-dong-goi.md`, `qa.md` T071 |
+| Ngân sách âm tiết mặc định bật; tên Latin chỉ ở profile hiện đại; MetricX loại | Tuan chọn 2026-12-09 (T069) | `de-xuat-cai-tien.md`, `qa.md` T069 |
+
+### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
+
+- **Đo**: Lưu Dân phút 12–22, 325 câu, đọc mù (`qa.md` T066). Câu lỗi: tắt 11,4 %, `low` 4,5 %, `medium` 4,1 %, `high` 3,2 %. Token ra: 16 nghìn / 37 nghìn / 52 nghìn / 62 nghìn. Một đoạn 30 phút: tắt 1,5–3 phút, `high` 7–16 phút.
+- **Vì sao `low`**: lỗi giảm hơn hai lần so với tắt; `medium` và `high` chỉ bớt thêm 0,4–1,3 điểm phần trăm nhưng tốn thêm 40–70 % token ra và chậm hơn nhiều.
+- **Đã loại**: tắt hẳn (nhanh nhưng lỗi gấp 2,5 lần); `medium` và `high`.
+- **Phạm vi**: dịch, soát và sửa dòng dùng `low` (`DUB_CLOUD_REASONING` đổi được); Film Bible, mô tả video và `cloud-check` không suy nghĩ. Thử Film Bible có suy nghĩ ở T069: không bên nào rõ ràng hơn nên không đổi.
+- **Proxy có nghe tham số này** (2026-12-11, thử một prompt 40 dòng): `none` 0 token suy nghĩ / 6,7 s, `low` 2,7 nghìn / 23,6 s, `medium` 3,5 nghìn / 30 s. Token suy nghĩ nằm trong `completion_tokens` (tính tiền) và trả riêng ở `reasoning_content`; app chỉ đọc `content` nên không lẫn vào bản dịch.
+- **Lượt dịch chính không suy nghĩ, chỉ soát dùng `low`** (`DUB_CLOUD_MAIN_REASONING=none`, thử trên nhánh `claude/parallel-parts`): lỗi vẫn cao khoảng gấp đôi, nên bị loại; chỗ nhanh hơn không bù lại. Số 11,4 % so với 4,5 % ở trên là số đo đọc mù gốc; số "khoảng gấp đôi" của lượt này lấy từ ghi chú của luồng thử nghiệm, chưa ghi lại bảng thô trong repo.
+
+### Dịch tuần tự có lịch sử (2026-12-09, `qa.md` T068)
+
+- **Làm gì**: mỗi khối 80 dòng được gửi cùng nguyên văn và bản dịch của mọi khối trước (một luồng, `DUB_CLOUD_HISTORY=0` quay về cách cũ chia khối song song với ngữ cảnh 8 dòng).
+- **Vì sao**: tên và xưng hô nhất quán toàn phim. Trên p2t1 tên 蛛儿 nhất quán Chu Nhi 20 lần (trước đó ba cách viết), một chỗ gán nhầm người nói được sửa vì thấy cả đoạn trước. Tốc độ ngang cách chia khối song song (khoảng 1 dòng mỗi giây). Cache trúng 40–76 % token vào (trước đó 10 %).
+- **Đã loại**: dịch cả 825 dòng trong một request (server đóng kết nối sau 6 lần thử, mỗi lần 35–40 phút); chia khối song song với ngữ cảnh ngắn (tên viết khác nhau giữa các khối); giữ bản nháp trong lịch sử để trúng cache (mô hình thấy lại chính lỗi của nó làm tiền lệ).
+- **Giới hạn**: lịch sử tăng theo độ dài phim, nên phim dài dùng `history_from` và dịch theo phần (T073, `plan.md`).
+
+### Cỡ lô (80 dòng, loại 50 dòng)
+
+- **T066** (Lưu Dân, đọc mù): 40 dòng 11,2 %, 60 dòng 8,0 %, 80 dòng 8,0 %, 120 dòng 10,4 %, 160 dòng 11,2 % câu lỗi. Chọn 80.
+- **Thử lại 2026-12-11** (tập 298–327 và 201–237 của Tạo Hóa Linh Hồ, `DUB_CLOUD_BATCH_LINES=50` với `DUB_CLOUD_SPLIT_CUT=1`): chậm hơn, 826 s và 780 s so với khoảng 575–625 s ở 80 dòng (chậm hơn 15–35 %); 11–13 khối thay vì 7–9; token vào +45–70 %, token ra +8–38 %; request bị cắt vì hết token vẫn xảy ra ở khối 38 dòng (`max_tokens` 7.516 dùng hết cho suy nghĩ). Đọc mù: lượt 80 dòng `low` tổng điểm lỗi 10, lượt 50 dòng 24 (thêm lỗi xưng hô).
+- **Quyết định**: giữ khoảng 80 dòng; không đề nghị 50.
+
+### Request bị cắt vì suy nghĩ hết token (khảo sát 2026-12-11)
+
+- **Số đo** (chạy có `DUB_CLOUD_TRACE` trên Linh Hồ tập 201–237, 9 khối): khoảng 85–90 % token ra (89 % trong lượt này) là suy nghĩ; phần trả lời thấy được chỉ khoảng 21 token mỗi dòng. Một khối 80 dòng tốn 5–11 nghìn token suy nghĩ, tức 50–75 giây ở khoảng 160 token/giây.
+- **`max_tokens`** = max(1200, 90 × số dòng) + 4096 cho suy nghĩ, khoảng 11,3 nghìn với khối 80 dòng. Trong lượt đo, 3 trên 13 request dịch chính dùng hết ngân sách mà không trả dòng nào (11,5 nghìn token, 65–75 giây mỗi request, **23 % tổng thời gian request**), 2 request nữa bị cắt giữa câu trả lời. Cách cũ hỏi lại cùng mức `low` nên lần hai y hệt lần một; cùng prompt đó lần sau có khi xong với 4,9–7,8 nghìn token.
+- **Sửa** (mặc định bật, `DUB_CLOUD_SPLIT_CUT=0` để tắt): khi một request dùng hết ngân sách mà không trả dòng nào, và khối có ít nhất 24 dòng (`2 * SPLIT_MIN`), hỏi riêng từng nửa (nửa sau đọc nửa trước) thay vì hỏi lại y hệt. Khối ngắn hơn vẫn hỏi lại như cũ. Chưa đo mức tiết kiệm thời gian trên một phim đủ; số 23 % là mức trần có thể tiết kiệm trong lượt đo.
+- **Đã loại**: bỏ suy nghĩ cho lượt dịch chính (xem trên); chia nhỏ hơn nữa chỉ để tránh bị cắt (lô 50 dòng, xem trên).
+
+### Dịch song song các phần 10 phút (2026-12-11, loại)
+
+- **Làm gì**: `DUB_CLOUD_PART_MINUTES` (mặc định 0 = tắt, nhánh `claude/parallel-parts`, đã gộp vào `main`) cắt phim dài hơn hai phần thành các phần khoảng N phút tại ranh giới khối, dịch cạnh nhau với một Film Bible chung và 40 dòng cuối của phần trước ở dạng chỉ có tiếng Trung (`DUB_CLOUD_PART_TAIL`). Công cụ: `qa/parallel_parts.py` (so tuần tự với song song trên cùng transcript và Film Bible), `qa/parallel_parts_compare.py`, `qa/parallel_parts_blind.py`.
+- **Kết quả**: nhanh hơn 1,1–1,5 lần, token ra tăng 30–60 %, chất lượng ngang nhau trong phạm vi nhiễu (45 % số dòng khác nhau giữa hai lượt chạy bất kỳ của cùng một cấu hình).
+- **Vì sao loại**: tăng tốc 1,1–1,5 lần không đáng với 30–60 % token ra thêm (tiền và quota), chất lượng không tốt hơn, và mỗi phần chỉ thấy lịch sử của riêng nó thay vì cả phim. Mã còn trong repo để thử lại, không bật mặc định.
+
+### Hướng chưa duyệt: chia song song theo khối cân bằng (T081)
+
+Ý tưởng sau khảo sát trên: chia theo số khối đều nhau (không theo phút) để các luồng song song kết thúc cùng lúc, kết hợp sửa request bị cắt trước. Tuan đồng ý thử sau khi có khảo sát về suy nghĩ ở trên, **chưa duyệt làm mặc định**: phải đo tốc độ, token và đọc mù chất lượng so với dịch tuần tự trên cùng phim, rồi hỏi Tuan.
