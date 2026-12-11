@@ -25,10 +25,7 @@ from pcm import PcmAudio, wav_format
 from separate import MODEL_RATE, overlap_vocals, vocals_at_source_rate, write_stems
 from translate import mandarin, normalize_dialogue
 from tts import DEFAULT_BATCH_SIZE, journal_engine, run as run_tts, valid_audio
-from voices import (
-    DEFAULT_FEMALE_VOICE_ID, DEFAULT_MALE_VOICE_ID, DEFAULT_VOICE_ID, VOICE_ASSETS,
-    find_voice, selected_voice, selected_voices, voice_catalog,
-)
+from voices import DEFAULT_VOICE_ID, VOICE_ASSETS, find_voice, selected_voice, voice_catalog
 
 
 SCRIPT = ("今天天气很好", "我们回家吃饭", "他还没有回来", "城门已经关了", "把东西拿过来", "你到底是什么人",
@@ -223,40 +220,26 @@ class WorkerTests(unittest.TestCase):
         self.assertGreaterEqual(min(calls[:3]), 1600)
         self.assertEqual(len(calls), 4)
 
-    def test_voice_selection_preserves_legacy_default_and_separates_checkpoints(self):
+    def test_one_voice_is_selected_and_separates_checkpoints(self):
         with patch.dict(os.environ, {}, clear=True):
             default = selected_voice()
-            defaults = selected_voices()
         self.assertEqual(default["id"], DEFAULT_VOICE_ID)
-        self.assertEqual(defaults["male"]["id"], DEFAULT_MALE_VOICE_ID)
-        self.assertEqual(defaults["female"]["id"], DEFAULT_FEMALE_VOICE_ID)
+        self.assertEqual(default["gender"], "male")
         self.assertEqual(
-            journal_engine(defaults, DEFAULT_BATCH_SIZE),
-            f"{TTS_REVISION}:{CODEC_REVISION}:male={DEFAULT_MALE_VOICE_ID}:female={DEFAULT_FEMALE_VOICE_ID}:v2",
+            journal_engine(default, DEFAULT_BATCH_SIZE),
+            f"{TTS_REVISION}:{CODEC_REVISION}:voice={DEFAULT_VOICE_ID}:v3:t1",
         )
-        self.assertTrue(journal_engine(defaults, DEFAULT_BATCH_SIZE * 2).endswith(":batch=16"))
+        self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE * 2).endswith(":batch=16"))
         with patch.dict(os.environ, {"DUB_VOICE_ID": "mai-anh"}, clear=True):
-            selected = selected_voice()
-            legacy_pair = selected_voices()
-        self.assertEqual(selected["name"], "Mai Anh")
-        self.assertEqual(legacy_pair["male"]["id"], "mai-anh")
-        self.assertEqual(legacy_pair["female"]["id"], DEFAULT_FEMALE_VOICE_ID)
-        self.assertNotEqual(journal_engine(defaults, DEFAULT_BATCH_SIZE), journal_engine(legacy_pair, DEFAULT_BATCH_SIZE))
+            other = selected_voice()
+        self.assertEqual(other["name"], "Mai Anh")
+        self.assertNotEqual(journal_engine(default, DEFAULT_BATCH_SIZE), journal_engine(other, DEFAULT_BATCH_SIZE))
+        with patch.dict(os.environ, {"DUB_TTS_PREPARE": "0"}, clear=True):
+            self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE).endswith(":v3:raw"))
 
-    def test_selected_voices_resolves_male_female_and_rejects_wrong_gender(self):
-        with patch.dict(os.environ, {"DUB_MALE_VOICE_ID": "quang-son", "DUB_FEMALE_VOICE_ID": "mai-anh"}, clear=True):
-            pair = selected_voices()
-        self.assertEqual(pair["male"]["id"], "quang-son")
-        self.assertEqual(pair["female"]["id"], "mai-anh")
-        self.assertEqual(find_voice("quang-son")["gender"], "male")
+    def test_default_voice_is_a_deep_male_preset(self):
+        self.assertEqual(find_voice(DEFAULT_VOICE_ID)["gender"], "male")
         self.assertEqual(find_voice("mai-anh")["gender"], "female")
-
-        with patch.dict(os.environ, {"DUB_MALE_VOICE_ID": "mai-anh"}, clear=True):
-            with self.assertRaisesRegex(ValueError, "mai-anh"):
-                selected_voices()
-        with patch.dict(os.environ, {"DUB_FEMALE_VOICE_ID": "hai-dang"}, clear=True):
-            with self.assertRaisesRegex(ValueError, "hai-dang"):
-                selected_voices()
 
     def test_invalid_voice_fails_before_model_loading(self):
         with patch.dict(os.environ, {"DUB_VOICE_ID": "unlisted-voice"}, clear=True):
@@ -622,7 +605,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(normalized[1]["gender"], "female")
         self.assertEqual(normalized[1]["gender_confidence"], 0.88)
 
-    def test_tts_dual_voice_assigns_gender_presets_and_preserves_order(self):
+    def test_tts_uses_one_voice_for_every_line_and_keeps_the_gender_tag(self):
         import numpy as np
 
         calls = []
@@ -648,7 +631,7 @@ class WorkerTests(unittest.TestCase):
             source = root / "translation.json"
             output = root / "voice"
             write_json(source, lines)
-            with patch.dict(os.environ, {"DUB_MALE_VOICE_ID": "hai-dang", "DUB_FEMALE_VOICE_ID": "truc-ly"}, clear=True), \
+            with patch.dict(os.environ, {"DUB_VOICE_ID": "hai-dang", "DUB_TTS_BATCH": "3"}, clear=True), \
                  patch("tts.require_cuda", return_value=fake_torch), \
                  patch("tts.load_model", return_value=FakeModel()), \
                  patch("tts.progress"):
@@ -656,18 +639,60 @@ class WorkerTests(unittest.TestCase):
 
             manifest = read_json(output / "manifest.json")
             self.assertEqual([row["vi"] for row in manifest], ["Nam một", "Nam hai", "Nữ một", "Di sản"])
-            self.assertEqual([row["gender"] for row in manifest], ["male", "male", "female", "male"])
-            self.assertEqual([row["voice_id"] for row in manifest], ["hai-dang", "hai-dang", "truc-ly", "hai-dang"])
+            self.assertEqual([row.get("gender") for row in manifest], ["male", "male", "female", None])
+            self.assertEqual({row["voice_id"] for row in manifest}, {"hai-dang"})
             self.assertEqual([row["audio"] for row in manifest], ["000001.wav", "000002.wav", "000003.wav", "000004.wav"])
             self.assertEqual([row["audio_ms"] for row in manifest], [100, 100, 100, 100])
             self.assertEqual(
                 calls,
                 [
-                    ("voice:Hải Đăng", ["Nam một", "Nam hai"], DEFAULT_BATCH_SIZE),
-                    ("voice:Trúc Ly", ["Nữ một"], DEFAULT_BATCH_SIZE),
-                    ("voice:Hải Đăng", ["Di sản"], DEFAULT_BATCH_SIZE),
+                    ("voice:Hải Đăng", ["Nam một", "Nam hai", "Nữ một"], 3),
+                    ("voice:Hải Đăng", ["Di sản"], 3),
                 ],
             )
+
+            # Choosing another voice starts the checkpoint over; the same voice resumes without synthesis.
+            calls.clear()
+            with patch.dict(os.environ, {"DUB_VOICE_ID": "hai-dang", "DUB_TTS_BATCH": "3"}, clear=True), \
+                 patch("tts.require_cuda", return_value=fake_torch), \
+                 patch("tts.load_model", return_value=FakeModel()), \
+                 patch("tts.progress"):
+                run_tts(source, output)
+            self.assertEqual(calls, [])
+            with patch.dict(os.environ, {"DUB_VOICE_ID": "quang-son", "DUB_TTS_BATCH": "3"}, clear=True), \
+                 patch("tts.require_cuda", return_value=fake_torch), \
+                 patch("tts.load_model", return_value=FakeModel()), \
+                 patch("tts.progress"):
+                run_tts(source, output)
+            self.assertEqual([call[0] for call in calls], ["voice:Quang Sơn", "voice:Quang Sơn"])
+            self.assertEqual({row["voice_id"] for row in read_json(output / "manifest.json")}, {"quang-son"})
+
+    def test_tts_reads_the_prepared_text_and_records_it(self):
+        import numpy as np
+
+        spoken = []
+
+        class FakeModel:
+            def get_preset_voice(self, name):
+                return name
+
+            def infer_batch(self, texts, *, voice, batch_size):
+                spoken.extend(texts)
+                return [np.full(4800, 0.25, dtype=np.float32) for _ in texts]
+
+        fake_torch = SimpleNamespace(manual_seed=lambda _seed: None)
+        lines = [{"start_ms": 0, "end_ms": 2000, "zh": "甲", "vi": "Ta cứ nghĩ... khí linh còn đó"},
+                 {"start_ms": 2500, "end_ms": 3500, "zh": "乙", "vi": "Thế à"}]
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "translation.json"
+            write_json(source, lines)
+            with patch.dict(os.environ, {}, clear=True), patch("tts.require_cuda", return_value=fake_torch), \
+                 patch("tts.load_model", return_value=FakeModel()), patch("tts.progress"):
+                run_tts(source, Path(folder) / "voice")
+            manifest = read_json(Path(folder) / "voice" / "manifest.json")
+        self.assertEqual(spoken, ["Ta cứ nghĩ, khí linh còn đó", "Thế à?"])
+        self.assertEqual([row["speech"] for row in manifest], spoken)
+        self.assertEqual([row["vi"] for row in manifest], ["Ta cứ nghĩ... khí linh còn đó", "Thế à"])
 
     def test_pinyin_guardrail_allows_homophones_and_blocks_rewrites(self):
         from refine import is_valid_homophone_edit, merge_bible

@@ -18,10 +18,10 @@ Xem phim Trung Quốc mà không biết tiếng Trung thì chỉ còn cách đ�
 
 - **Một cú bấm, ra trọn bộ phim.** Chọn tệp MP4, bấm **Thuyết minh video**, nhận lại MP4 có tiếng Việt cùng hình ảnh gốc.
 - **Giữ không khí của phim.** Thoại gốc được tách khỏi nhạc nền và hiệu ứng, rồi giọng Việt được ghép vào đúng khung thời gian của từng câu. Nhạc, tiếng động, tiếng gió vẫn còn nguyên.
-- **Tự phân biệt giọng nam và nữ.** Phá Ngữ nhận ra ai đang nói và đọc bằng giọng nam hay nữ tương ứng, nên người nghe không bị lẫn lộn nhân vật.
+- **Tự phân biệt giọng nam và nữ khi dịch.** Phá Ngữ nhận ra ai đang nói để dịch đúng cách xưng hô (anh, chị, huynh, muội…). Cả phim được đọc bằng một giọng thuyết minh duy nhất, mặc định là giọng nam trầm ấm.
 - **Dịch sát nhờ hiểu cả phụ đề trên hình.** Chữ Hán hiện trên màn hình được đọc cùng với lời thoại, nên tên người, địa danh và từ khó đồng âm ít bị nghe nhầm hơn.
 - **Hợp với thể loại.** Chọn *Tiên hiệp / Tu tiên*, *Cổ trang*, *Xuyên không* hoặc *Hiện đại* để lời dịch dùng đúng cách xưng hô và thuật ngữ, hoặc để *Tự động*.
-- **25 giọng đọc tiếng Việt (14 nam, 11 nữ).** Nghe thử từng giọng ngay trong ứng dụng rồi chọn giọng nam và giọng nữ yêu thích.
+- **25 giọng đọc tiếng Việt (14 nam, 11 nữ).** Nghe thử từng giọng ngay trong ứng dụng rồi chọn một giọng yêu thích. Xuất xong vẫn đổi giọng được: chỉ bước đọc, trộn và xuất chạy lại, không dịch lại.
 - **Phim nằm lại trên máy.** Tách tiếng, nhận dạng, tạo giọng và xuất video đều chạy trên card đồ họa của bạn. Chỉ phần văn bản lời thoại được gửi tới dịch vụ dịch mà bạn tự cấu hình.
 - **Dừng lúc nào cũng được.** Bấm **Tạm dừng**, tắt máy đi ngủ, hôm sau mở lại và **Tiếp tục** từ chỗ đã lưu. Công việc xong rồi mới dọn tệp tạm.
 
@@ -30,7 +30,7 @@ Xem phim Trung Quốc mà không biết tiếng Trung thì chỉ còn cách đ�
 <table>
 <tr>
 <td width="50%"><img src="docs/images/01-chon-phim.png" alt="Trang chọn phim"><br><sub><b>1. Chọn phim.</b> Thả hoặc chọn tệp MP4 tiếng Trung.</sub></td>
-<td width="50%"><img src="docs/images/02-giong-doc.png" alt="Hộp thoại chọn giọng đọc"><br><sub><b>Chọn giọng đọc.</b> Nghe thử rồi chọn giọng nam và nữ.</sub></td>
+<td width="50%"><img src="docs/images/02-giong-doc.png" alt="Hộp thoại chọn giọng đọc"><br><sub><b>Chọn giọng đọc.</b> Nghe thử rồi chọn một giọng đọc.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/04-dang-xu-ly.png" alt="Trang xử lý với 7 bước và thanh tiến độ"><br><sub><b>2. Xử lý.</b> Bảy bước hiện rõ, có thanh tiến độ và nút Tạm dừng.</sub></td>
@@ -49,7 +49,7 @@ Xem phim Trung Quốc mà không biết tiếng Trung thì chỉ còn cách đ�
 | 2. Tách 3-stem âm thanh | Tách thoại gốc khỏi nhạc nền và hiệu ứng |
 | 3. Nhận dạng tiếng Trung & Nam/Nữ | Chép lại lời thoại tiếng Trung, đọc chữ Hán trên hình, nhận ra giọng nam hay nữ |
 | 4. Dịch sang tiếng Việt | Dịch theo ngữ cảnh phim và thể loại, soát lại tên riêng và thuật ngữ |
-| 5. Tạo giọng thuyết minh Nam/Nữ | Đọc lời dịch bằng giọng nam và nữ bạn chọn, vừa khung thời gian của câu thoại |
+| 5. Tạo giọng thuyết minh | Đọc lời dịch bằng giọng bạn chọn, vừa khung thời gian của câu thoại |
 | 6. Tạo mô tả video | Viết đoạn mô tả nội dung để bạn dùng khi đăng hoặc lưu trữ |
 | 7. Trộn 3-stem và xuất MP4 | Ghép giọng Việt với nhạc nền và hiệu ứng, giữ nguyên hình, xuất MP4 |
 
@@ -76,7 +76,7 @@ Muốn cập nhật, tải bộ cài mới và chạy đè lên; lịch sử và
 3. Bấm **Thuyết minh video** và theo dõi bảy bước. Có thể **Tạm dừng** bất cứ lúc nào.
 4. Khi xong, bấm **Phát video**. Tệp kết quả nằm cạnh phim gốc, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`.
 
-Muốn đổi giọng, mở **Cài đặt nâng cao → Giọng đọc**, bấm **Nghe thử** rồi chọn giọng nam và giọng nữ.
+Muốn đổi giọng, mở **Cài đặt nâng cao → Giọng đọc**, bấm **Nghe thử** rồi chọn một giọng. Với video đã xuất, bấm **Đổi giọng đọc** ở trang kết quả hoặc lịch sử: video mới được tạo cạnh video cũ, video cũ giữ nguyên.
 
 ## Câu hỏi thường gặp
 

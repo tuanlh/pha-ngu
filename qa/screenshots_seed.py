@@ -20,14 +20,14 @@ import sys
 import time
 
 ENTRIES = [
-    # (name, status, hours ago, minutes of processing, male voice, female voice, description)
-    ("Phim mau - Tap 2.mp4", "Complete", 3, 9, "thien-minh", "mai-anh",
+    # (name, status, hours ago, minutes of processing, voice, description)
+    ("Phim mau - Tap 2.mp4", "Complete", 3, 9, "thien-tam-duc",
      "Tập này, nhân vật chính rời làng lên huyện bán lương thực, giữa đường gặp một thương nhân bí ẩn "
      "và nhận được lời đề nghị khiến cả nhà phải tính toán lại kế sinh nhai."),
-    ("Phim mau - Tap 3.mp4", "Complete", 27, 11, "quang-son", "thuy-dung",
+    ("Phim mau - Tap 3.mp4", "Complete", 27, 11, "duc-tri",
      "Mùa đông đến sớm, cả thôn thiếu củi và lương thực. Nhân vật chính nghĩ ra cách tận dụng "
      "những thứ bỏ đi để dựng lò sưởi cho cả xóm, được dân làng nể phục."),
-    ("Phim mau - Tap 4.mp4", "Paused", 52, 4, "hai-dang", "truc-ly", None),
+    ("Phim mau - Tap 4.mp4", "Paused", 52, 4, "quang-son", None),
 ]
 
 
@@ -50,7 +50,7 @@ def seed_history(path: str) -> None:
         raise SystemExit("Chưa có lần thuyết minh nào hoàn tất để làm mẫu.")
     template = json.loads(row[0])
     now = int(time.time())
-    for index, (name, status, hours, minutes, male, female, description) in enumerate(ENTRIES, start=1):
+    for index, (name, status, hours, minutes, voice, description) in enumerate(ENTRIES, start=1):
         job = dict(template)
         stamp, _, suffix = template["id"].partition("-")
         # Ids sort newest first, so the made-up rows get smaller timestamps than the real one.
@@ -62,7 +62,9 @@ def seed_history(path: str) -> None:
         job["checkpoint_at"] = now - hours * 3600
         job["elapsed_ms"] = minutes * 60_000 + 17_000
         job["elapsed_estimated"] = False
-        job["male_voice"], job["female_voice"], job["voice"] = male, female, male
+        job["voice"] = voice
+        job.pop("male_voice", None)
+        job.pop("female_voice", None)
         job["description"] = description
         if status != "Complete":
             job["stage"], job["progress"], job["message"] = "Translate", 0.4, ""

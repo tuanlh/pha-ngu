@@ -7,23 +7,16 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [male_id] [female_id] | qa stage <id> <0..5|describe>"
+            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5|describe>"
         );
         return Ok(());
     }
     let runtime = Runtime::discover()?;
     if mode == "voice" {
-        if let Some(first) = args.next() {
-            let first = first.to_str().context("Invalid voice ID")?;
-            if let Some(second) = args.next() {
-                let second = second.to_str().context("Invalid female voice ID")?;
-                runtime.set_voice_preferences(first, second)?;
-            } else {
-                runtime.set_voice_preference(first)?;
-            }
+        if let Some(id) = args.next() {
+            runtime.set_voice_preference(id.to_str().context("Invalid voice ID")?)?;
         }
-        let prefs = runtime.voice_preferences()?;
-        println!("male={} female={}", prefs.male, prefs.female);
+        println!("voice={}", runtime.voice_preference()?);
         return Ok(());
     }
     let target = args.next().context("Missing input or job ID")?;
@@ -38,6 +31,12 @@ fn main() -> Result<()> {
                 runtime.create(Path::new(&target))?
             };
             follow(&runtime, job, mode == "pause-test" || mode == "pause-run")
+        }
+        Some("revoice") => {
+            let voice = args.next().context("Missing voice ID")?;
+            let job =
+                runtime.restart_with_voice(id?, voice.to_str().context("Invalid voice ID")?)?;
+            follow(&runtime, job, false)
         }
         Some("resume") => follow(&runtime, runtime.load(id?)?, false),
         Some("status") => {

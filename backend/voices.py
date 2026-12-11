@@ -1,4 +1,4 @@
-"""App voice IDs and their canonical VieNeu preset names."""
+"""App voice IDs and their canonical VieNeu preset names. The narration uses one voice for every line."""
 
 import os
 
@@ -6,9 +6,9 @@ from common import ROOT, read_json
 
 
 VOICE_ASSETS = ROOT / "assets" / "voices"
-DEFAULT_MALE_VOICE_ID = "hai-dang"
-DEFAULT_FEMALE_VOICE_ID = "truc-ly"
-DEFAULT_VOICE_ID = DEFAULT_MALE_VOICE_ID
+# Đức Trí: a deep, warm male preset (median pitch 109 Hz, strong low end), chosen by the owner after listening to
+# Thiền Tâm Đức, Đức Trí and Adam. Keep it in step with `default_voice` in src/lib.rs.
+DEFAULT_VOICE_ID = "duc-tri"
 
 
 def voice_catalog():
@@ -23,26 +23,4 @@ def find_voice(voice_id):
 
 
 def selected_voice():
-    return find_voice(os.environ.get("DUB_VOICE_ID", DEFAULT_VOICE_ID))
-
-
-def selected_voices():
-    male_env = os.environ.get("DUB_MALE_VOICE_ID")
-    legacy_env = os.environ.get("DUB_VOICE_ID")
-    female_env = os.environ.get("DUB_FEMALE_VOICE_ID")
-
-    if male_env:
-        male = find_voice(male_env)
-        if male.get("gender") != "male":
-            raise ValueError(f"Giọng '{male_env}' không phải giọng nam.")
-    elif legacy_env:
-        male = find_voice(legacy_env)
-    else:
-        male = find_voice(DEFAULT_MALE_VOICE_ID)
-
-    female_id = female_env or DEFAULT_FEMALE_VOICE_ID
-    female = find_voice(female_id)
-    if female.get("gender") != "female":
-        raise ValueError(f"Giọng '{female_id}' không phải giọng nữ.")
-
-    return {"male": male, "female": female}
+    return find_voice(os.environ.get("DUB_VOICE_ID") or DEFAULT_VOICE_ID)
