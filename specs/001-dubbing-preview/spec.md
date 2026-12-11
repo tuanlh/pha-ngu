@@ -3,7 +3,7 @@
 **Feature Branch**: `001-dubbing-preview`  
 **Created**: 2026-12-02  
 **Updated**: 2026-12-04
-**Status**: Active (Chinese-only, Dual-Voice Male/Female, 3-Stem Vocal-Only Ducking)
+**Status**: Active (Chinese-only, Single narrator voice, Male/Female detection for translation, 3-Stem Vocal-Only Ducking)
 
 ## Phạm vi ngôn ngữ
 
@@ -23,9 +23,9 @@
 
 Người dùng chọn MP4 tiếng Trung, ứng dụng tự động tách 3 stem, nhận dạng thoại tiếng Trung, phân biệt giới tính người nói (Nam/Nữ) cho từng câu thoại, dịch sang tiếng Việt, tổng hợp giọng nam cho nhân vật nam và giọng nữ cho nhân vật nữ xuyên suốt phim, trộn theo cơ chế Vocal-Only Ducking và xuất MP4 cạnh tệp nguồn. Tệp thử 180 giây (`samples/TaoHoaLinhHo-3min-1080p.mp4`) được dùng để kiểm thử thực tế.
 
-### US2 — Chọn riêng giọng Nam và giọng Nữ trong Cài đặt nâng cao (P1)
+### US2 — Chọn một giọng đọc, đổi giọng sau khi xuất (P1)
 
-Người dùng mở `Cài đặt nâng cao`, thấy hai mục tách biệt cho **Giọng Nam** và **Giọng Nữ**, có thể nghe thử từng mẫu giọng, lưu lựa chọn vào SQLite và giữ ổn định qua các lần khởi động lại.
+Người dùng mở `Cài đặt nâng cao`, chọn **một giọng đọc** (mặc định giọng nam trầm ấm Hải Đăng), nghe thử từng mẫu, lưu vào SQLite và giữ ổn định qua các lần khởi động lại. Sau khi xuất xong, trang kết quả và lịch sử có nút **Đổi giọng đọc**: chọn giọng khác thì chỉ chạy lại từ bước giọng đọc (giọng, trộn, xuất), dùng lại bản dịch và mọi bước trước, ra thêm một MP4 mới cạnh bản cũ (`<tên>_thuyetminh_<giọng>.mp4`); bản cũ không bị ghi đè.
 
 ### US3 — Điều khiển và phục hồi (P1)
 
@@ -43,21 +43,21 @@ Kiểm tra độ chính xác phân biệt Nam/Nữ trên đoạn mẫu 180 giây
 
 - **FR-001** — Chỉ nhận MP4 tiếng Trung Quốc (loại bỏ hỗ trợ Nhật/Hàn), giữ nguyên nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt 180 giây chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
 - **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và toàn bộ các stage suy luận (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, VieNeu). Dịch Trung–Việt, mô tả video và đánh giá tên tệp chạy trên LLM cloud (mặc định `deepseek-v4.1-flash`), không dùng GPU.
-- **FR-003** — Tự động phân biệt giọng Nam/Nữ cho từng câu thoại trên Stem 2 (`vocals.wav`). Dùng 1 giọng nam cố định cho toàn bộ thoại nam và 1 giọng nữ cố định cho toàn bộ thoại nữ xuyên suốt phim; ghi rõ `gender`, `gender_confidence` và `voice_id` trong dữ liệu stage.
+- **FR-003** — Tự động phân biệt giọng Nam/Nữ cho từng câu thoại trên Stem 2 (`vocals.wav`). Vẫn ghi `gender` và `gender_confidence` cho từng câu, vì bản dịch dùng chúng để chọn cách xưng hô; nhưng giọng đọc là **một giọng duy nhất** cho mọi câu (`voice_id` trong manifest).
 - **FR-004** — Trộn âm theo **Non-destructive 3-Stem Architecture**: giọng Việt (Stem 3) cân về khoảng -18 LUFS từng câu; giọng gốc (Stem 2) và M&E (Stem 1, ba dải) hạ theo đường bao tất định để giọng Việt trội hơn nền tối thiểu khoảng 12 LU trong phần lớn đoạn thuyết minh; master khoảng -16 LUFS, true peak ≤ -1 dBTP sau AAC (chi tiết trong [mix.md](mix.md)). Giữ nguyên stream hình (`-c:v copy`), thời lượng và tốc độ khung hình.
-- **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử riêng **Giọng Nam** và **Giọng Nữ** (lưu SQLite). Trên màn hình chọn video có hộp tích **`Dùng tên tệp video làm ngữ cảnh dịch`** (mặc định tắt, có ghi chú rõ tên tệp sẽ ảnh hưởng đến việc dịch thuật); ngay khi người dùng chọn tệp MP4, ứng dụng chạy LLM nền đánh giá tên tệp và chỉ tự động tích chọn nếu tên tệp chứa tên nhân vật, đồ vật hoặc ngữ cảnh có ích cho dịch thuật (người dùng vẫn có thể bật/tắt thủ công trước khi bắt đầu).
+- **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử **một giọng đọc** (lưu SQLite), và nút **Đổi giọng đọc** để đọc lại một video đã xuất từ bước giọng đọc. Trên màn hình chọn video có hộp tích **`Dùng tên tệp video làm ngữ cảnh dịch`** (mặc định tắt, có ghi chú rõ tên tệp sẽ ảnh hưởng đến việc dịch thuật); ngay khi người dùng chọn tệp MP4, ứng dụng chạy LLM nền đánh giá tên tệp và chỉ tự động tích chọn nếu tên tệp chứa tên nhân vật, đồ vật hoặc ngữ cảnh có ích cho dịch thuật (người dùng vẫn có thể bật/tắt thủ công trước khi bắt đầu).
 - **FR-006** — Điều phối nền có pause/resume, trạng thái bền vững theo stage và checkpoint tối đa 120 giây. Ghi bằng chứng xác nhận trước khi đánh dấu hoàn tất.
 
 ### Key Entities
 
-Job (lưu `male_voice`, `female_voice`, giữ `voice` tương thích cũ), checkpoint, stage, phát ngôn nguồn (`start_ms`, `end_ms`, `zh`, `gender`, `gender_confidence`), bản dịch (`vi`, `zh_corrected`), manifest giọng (`audio`, `voice_id`, `gender`), 3 stem âm thanh (`backing.wav`, `vocals.wav`, `narration.pcm`), MP4 thành phẩm.
+Job (lưu `voice`, `voice_folder`, `earlier_outputs`; job cũ có `male_voice`/`female_voice` vẫn đọc được, `voice` là giọng nam cũ), checkpoint, stage, phát ngôn nguồn (`start_ms`, `end_ms`, `zh`, `gender`, `gender_confidence`), bản dịch (`vi`, `zh_corrected`), manifest giọng (`audio`, `voice_id`, `speech`, `gender` nếu có), 3 stem âm thanh (`backing.wav`, `vocals.wav`, `narration.pcm`), MP4 thành phẩm.
 
 ## Success Criteria
 
 - **SC-001** — Xuất MP4 phát và giải mã CUDA 0 lỗi, giữ chiều dài, kích thước và tốc độ khung hình của tệp đã chọn.
 - **SC-002** — Phân biệt Nam/Nữ trên 58 câu thoại của mẫu phim Trung Quốc 180 giây đạt độ chính xác cao (≥ 95%), gán đúng giọng nam cho nhân vật nam và giọng nữ cho nhân vật nữ.
 - **SC-003** — Kiểm tra 3-Stem mix xác nhận: Stem 1 (M&E) giữ 0 dB không bị duck theo thoại, Stem 2 (Original Vocals) hạ -15 đến -18 dB khi TTS đang đọc, Stem 3 (VN TTS) cân loudness ngang thoại gốc.
-- **SC-004** — GUI `Cài đặt nâng cao` tách rõ chọn Giọng Nam và Giọng Nữ, nghe thử được cả hai nhóm, lưu SQLite bền vững qua khởi động lại.
+- **SC-004** — GUI `Cài đặt nâng cao` chọn một giọng đọc, nghe thử được cả giọng nam và nữ, lưu SQLite bền vững qua khởi động lại; `Đổi giọng đọc` chỉ chạy lại giọng, trộn và xuất, không chạm bản dịch, không ghi đè MP4 cũ.
 - **SC-005** — Không còn tài liệu hay mã nguồn mở rộng sang phim Nhật/Hàn; ứng dụng chỉ xử lý phim Trung Quốc.
 
 ## Assumptions
