@@ -297,6 +297,15 @@ pub fn first_run_pending() -> bool {
     discover_root().is_ok_and(|root| !setup::is_ready(&root, &Layout::from_environment(&root)))
 }
 
+/// Translation and the description only call the cloud model; every other stage can use the GPU.
+fn stage_uses_gpu(stage: Stage) -> bool {
+    !matches!(stage, Stage::Preview | Stage::Translate | Stage::Describe)
+}
+
+fn gpu_pipeline_enabled(value: Option<&std::ffi::OsStr>) -> bool {
+    value == Some(std::ffi::OsStr::new("1"))
+}
+
 /// Cleaning finished jobs is the default; only `DUB_CLEANUP_COMPLETED=0` turns it off.
 fn cleanup_enabled(value: Option<&std::ffi::OsStr>) -> bool {
     value != Some(std::ffi::OsStr::new("0"))
@@ -762,14 +771,40 @@ impl Runtime {
         self.store.save(job).context("Không thể lưu lịch sử chạy")
     }
 
-    pub fn start(&self, job: Job) -> Result<RunningJob> {
-        let lock = OpenOptions::new()
+    fn open_gpu_lock(&self) -> Result<File> {
+        Ok(OpenOptions::new()
             .create(true)
             .truncate(false)
             .read(true)
             .write(true)
-            .open(self.work.join("gpu.lock"))?;
-        fs2::FileExt::try_lock_exclusive(&lock).context("Đang có một công việc sử dụng GPU")?;
+            .open(self.work.join("gpu.lock"))?)
+    }
+
+    /// With `DUB_GPU_PIPELINE=1` a job holds `gpu.lock` only while a GPU stage runs, so several jobs may be
+    /// started and one can translate on the cloud while another uses the GPU. Without it a job keeps the
+    /// lock from start to finish (the default, and what the GUI relies on).
+    fn gpu_pipeline() -> bool {
+        gpu_pipeline_enabled(std::env::var_os("DUB_GPU_PIPELINE").as_deref())
+    }
+
+    /// Waits for the GPU lock, polling so that a pause request is honoured while queued.
+    fn wait_for_gpu(&self, pause: &AtomicBool) -> Result<File> {
+        let lock = self.open_gpu_lock()?;
+        while fs2::FileExt::try_lock_exclusive(&lock).is_err() {
+            ensure!(!pause.load(Ordering::Acquire), "Đã tạm dừng khi chờ GPU");
+            thread::sleep(Duration::from_millis(500));
+        }
+        Ok(lock)
+    }
+
+    pub fn start(&self, job: Job) -> Result<RunningJob> {
+        let lock = if Self::gpu_pipeline() {
+            None
+        } else {
+            let lock = self.open_gpu_lock()?;
+            fs2::FileExt::try_lock_exclusive(&lock).context("Đang có một công việc sử dụng GPU")?;
+            Some(lock)
+        };
         let job = self.load(&job.id)?;
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
         // Translation and the description run on the cloud model: check before hours of GPU work.
@@ -880,6 +915,13 @@ impl Runtime {
         let dir = self.workspace(&job.id)?;
         for stage in Stage::ALL.into_iter().skip(job.stage.index()) {
             job.stage = stage;
+            let _gpu = if Self::gpu_pipeline() && stage_uses_gpu(stage) {
+                job.message = "Đang chờ GPU".into();
+                self.save(job)?;
+                Some(self.wait_for_gpu(pause)?)
+            } else {
+                None
+            };
             job.status = Status::Running;
             job.progress = stage.index() as f32 / Stage::ALL.len() as f32;
             job.message = stage.label().into();
@@ -1060,6 +1102,27 @@ impl Runtime {
             .env("DUB_SETTINGS_DB", self.store.path());
         self.model_environment(&mut command);
         command
+    }
+}
+#[cfg(test)]
+mod gpu_pipeline_tests {
+    use super::{Stage, gpu_pipeline_enabled, stage_uses_gpu};
+    use std::ffi::OsStr;
+
+    #[test]
+    fn pipeline_is_opt_in() {
+        assert!(!gpu_pipeline_enabled(None));
+        assert!(!gpu_pipeline_enabled(Some(OsStr::new("0"))));
+        assert!(gpu_pipeline_enabled(Some(OsStr::new("1"))));
+    }
+
+    #[test]
+    fn only_cloud_and_light_stages_release_the_gpu() {
+        let cloud: Vec<_> = Stage::ALL
+            .into_iter()
+            .filter(|s| !stage_uses_gpu(*s))
+            .collect();
+        assert_eq!(cloud, [Stage::Preview, Stage::Translate, Stage::Describe]);
     }
 }
 #[cfg(test)]

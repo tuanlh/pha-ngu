@@ -1,5 +1,6 @@
 """Generate a Vietnamese description from the complete dialogue with the configured cloud model."""
 
+import json
 import re
 
 from common import Journal, progress, read_json, write_json
@@ -62,6 +63,18 @@ def limit_words(text, maximum):
     return prefix[:sentences[-1].end()] if sentences else prefix
 
 
+def cut_description(text):
+    """Text of the description field of a JSON reply that was cut off before it closed."""
+    match = re.search(r'"description"\s*:\s*"((?:[^"\\]|\\.)*)', text or "", re.S)
+    if not match:
+        return ""
+    raw = match.group(1)
+    try:
+        return json.loads('"' + raw + '"').strip()
+    except ValueError:
+        return raw.replace("\\n", "\n").replace('\\"', '"').strip()
+
+
 def run(source, output):
     lines = read_json(source)
     if not lines:
@@ -97,12 +110,17 @@ def run(source, output):
         )
         prompt = f"{instruction}\nDữ liệu theo thứ tự:\n{data}"
         for attempt in range(3):
-            text, _ = client.chat(SYSTEM, prompt, max_tokens=2000 if final else 600, temperature=0.1 + 0.15 * attempt,
-                                  json_mode=True, reasoning="none")
+            text, truncated = client.chat(SYSTEM, prompt, max_tokens=2000 if final else 1600,
+                                          temperature=0.1 + 0.15 * attempt, json_mode=True, reasoning="none")
             try:
                 text = str(extract_json_object(text)["description"]).strip()
                 break
             except (ValueError, KeyError, TypeError):
+                partial = cut_description(text) if truncated else ""
+                if len(partial.split()) >= 30:
+                    # A note that overran its token budget is still usable once trimmed to its word limit.
+                    text = partial
+                    break
                 if attempt == 2:
                     raise ValueError("Model không trả mô tả JSON hợp lệ sau 3 lần thử")
         text = limit_words(text, word_limit)

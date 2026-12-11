@@ -32,7 +32,7 @@ from translate import (
     quantity_note, scene_bible,
 )
 
-BIBLE_VERSION = "cloud-bible-v7"
+BIBLE_VERSION = "cloud-bible-v8"
 PROMPT_VERSION = "cloud-dialogue-v15"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
@@ -40,6 +40,10 @@ BATCH_LINES = 80
 BATCH_MIN = 48
 BATCH_MAX = 96
 CONTEXT_BEFORE = 8
+HISTORY_STEP = 1500
+# A film longer than twice this many seconds is translated in parts of this length (see plan_segments).
+SEGMENT_SECONDS = 1800
+SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
 REPAIR_ROUNDS = 2
@@ -201,6 +205,16 @@ Transcript:
 {transcript}"""
 
 
+# Later parts of a long film get the bible so far and answer only with what is new or changed: the app merges
+# the answer into the bible itself. Asking for the full bible back made the answer grow with every part until a
+# six-and-a-half-hour film no longer fit the output limit.
+BIBLE_PRIOR = (
+    "Bible from the earlier part of the film (keep its names and spellings). Answer with only what this part adds "
+    "or changes: new characters, glossary items and address pairs, an existing entry only when this part shows it "
+    "wrong or incomplete (for example a new alias), the fixes first seen here, and the summary of the whole story "
+    "so far. Do not repeat an entry that stays as it is; the app merges your answer into this bible:\n")
+
+
 GENRES = {
     "tien-hiep": "xianxia, cultivation or fantasy with immortals, spirits, demons or magic",
     "co-trang": "historical or ancient-costume drama without cultivation",
@@ -275,8 +289,7 @@ def build_bible(client, lines, profile=None, title=""):
     votes = []
     title_text = f"Video title (a hint for names when the dialogue supports it): {title}\n" if title else ""
     for number, (start, end) in enumerate(parts, 1):
-        prior = ("Bible from the earlier part of the film (keep its names; return the full updated bible):\n"
-                 + json.dumps(bible, ensure_ascii=False) + "\n") if number > 1 else ""
+        prior = (BIBLE_PRIOR + json.dumps(bible, ensure_ascii=False) + "\n") if number > 1 else ""
         user = BIBLE_INSTRUCTION.format(genre=genre, genres=genres, title=title_text, prior=prior,
                                         transcript=bible_transcript(lines[start:end], start))
         label = "Đang phân tích ngữ cảnh toàn phim bằng cloud" + (f" ({number}/{len(parts)})" if len(parts) > 1 else "")
@@ -332,6 +345,25 @@ def history_mode():
     return (os.environ.get("DUB_CLOUD_HISTORY") or "1").strip().lower() not in {"0", "false", "no"}
 
 
+def history_step():
+    """Lines per history block (DUB_CLOUD_HISTORY_STEP; 0 keeps the whole earlier film, however long)."""
+    try:
+        return max(0, int(os.environ.get("DUB_CLOUD_HISTORY_STEP") or HISTORY_STEP))
+    except ValueError:
+        return HISTORY_STEP
+
+
+def history_from(start):
+    """First line of the earlier-lines block of a batch that starts at `start`.
+
+    The whole film up to 2 * HISTORY_STEP lines (every film of up to about three hours: nothing changes for
+    them); after that the block starts at a multiple of the step, so it holds between one and two steps of lines,
+    stays the same for a whole step of batches (the API's prefix cache keeps hitting) and the prompt, its cost and
+    its drift stop growing with a six-hour film. Names, titles and who calls whom live in the bible, not the history."""
+    step = history_step()
+    return 0 if step == 0 or start < 2 * step else (start // step - 1) * step
+
+
 def batch_size():
     """Target lines per batch: BATCH_LINES, or DUB_CLOUD_BATCH_LINES (QA: compare batch sizes)."""
     try:
@@ -359,6 +391,40 @@ def plan_batches(lines, size=None):
             batches.append((start, index))
             start = index
     return batches
+
+
+def segment_seconds():
+    """Length of one translation part (DUB_CLOUD_SEGMENT_SECONDS; 0 translates the film as one sequence)."""
+    try:
+        return max(0, int(os.environ.get("DUB_CLOUD_SEGMENT_SECONDS") or SEGMENT_SECONDS))
+    except ValueError:
+        return SEGMENT_SECONDS
+
+
+def plan_segments(lines, batches):
+    """Parts of a film longer than an hour, as lists of whole batches (None for a shorter film).
+
+    A part runs for about 30 minutes and ends at the first batch boundary past that (batches already end at scene
+    gaps). A last part shorter than 30 minutes joins the part before it, so no part is a few minutes with no
+    context: every part runs 30 to 60 minutes. Parts are translated side by side with the one film bible, each
+    with its own history from its first line, instead of one stream whose history grows with the whole film."""
+    length = segment_seconds()
+    if not lines or not batches or length <= 0:
+        return None
+    if (lines[-1]["end_ms"] - lines[0]["start_ms"]) / 1000 <= 2 * length:
+        return None
+
+    def seconds_of(part):
+        return (lines[part[-1][1] - 1]["end_ms"] - lines[part[0][0]]["start_ms"]) / 1000
+
+    parts = [[]]
+    for batch in batches:
+        parts[-1].append(batch)
+        if seconds_of(parts[-1]) >= length and batch is not batches[-1]:
+            parts.append([])
+    if len(parts) > 1 and seconds_of(parts[-1]) < length:
+        parts[-2].extend(parts.pop())
+    return parts
 
 
 def plan_streams(batches, count):
@@ -488,7 +554,7 @@ def _words(text):
     return re.findall(r"\w+", (text or "").lower())
 
 
-def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None):
+def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None, first=None):
     wanted = list(range(start, end)) if wanted is None else wanted
     labels = labels or {}
 
@@ -498,7 +564,7 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
     terms = batch_terms(lines, start, end, bible, profile)
     history = history_mode()
     before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
-              for i in range(0 if history else max(0, start - CONTEXT_BEFORE), start)]
+              for i in range((history_from(start) if first is None else first) if history else max(0, start - CONTEXT_BEFORE), start)]
     after = [source_row(i, lines[i], continues(lines, i)) for i in range(end, min(len(lines), end + CONTEXT_AFTER))]
     parts = []
     if history and before:  # first, so every request of the film shares this growing prefix
@@ -772,7 +838,7 @@ def review_enabled():
     return os.environ.get("DUB_CLOUD_REVIEW", "1") != "0"
 
 
-def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None):
+def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None, first=None):
     terms = batch_terms(lines, start, end, bible, profile)
     rows = []
     for i in range(start, end):
@@ -786,7 +852,7 @@ def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=
         return f"  => ({labels[i]}) {done[i]}" if labels.get(i) else f"  => {done[i]}"
 
     before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
-              for i in range(0 if history else max(0, start - CONTEXT_BEFORE), start)]
+              for i in range((history_from(start) if first is None else first) if history else max(0, start - CONTEXT_BEFORE), start)]
     parts = []
     if history and before:
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
@@ -808,7 +874,8 @@ def _kept_terms(vi, bible):
             if item.get("vi") and len(str(item["vi"])) >= 3 and str(item["vi"]).lower() in folded}
 
 
-def translate_batch(client, lines, start, end, done, bible, profile, system, labels=None, stats=None, lessons=None):
+def translate_batch(client, lines, start, end, done, bible, profile, system, labels=None, stats=None, lessons=None,
+                    first=None):
     """({index: Vietnamese}, {index: "speaker>listener"}) for lines[start:end]; `done` and `labels` hold the
     earlier translations of this stream and who the model said spoke them."""
     stats = stats if stats is not None else {}
@@ -879,7 +946,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         if not wanted:
             break
         user = batch_user(lines, start, end, {**done, **{i: v for i, (v, _) in best.items()}}, bible, profile,
-                          wanted, notes, speakers, lessons)
+                          wanted, notes, speakers, lessons, first)
         said = {}
         answer = parse_batch(ask(user, 0.2 if notes is None else 0.35, len(wanted)), wanted, said)
         if attempt == 0 and len(answer) >= 8 and sum(1 for i in answer if ">" in said.get(i, "")) < len(answer) / 2:
@@ -902,7 +969,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             open_notes = {i: "; ".join(best[i][1]) for i in range(start, end) if best[i][1]}
             try:
                 said = {}
-                text = ask(review_user(lines, start, end, {**done, **current}, bible, profile, speakers, open_notes, lessons),
+                text = ask(review_user(lines, start, end, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
                            0.2, end - start)
                 fixes = parse_batch(text, [i for i in range(start, end) if not numeric_line(mandarin(lines[i]))], said)
             except CloudError:
@@ -1191,12 +1258,16 @@ def run(source, output, client=None):
             finished[0] += end - start
             progress(0.15 + 0.83 * finished[0] / len(lines), f"Đã dịch {finished[0]}/{len(lines)} đoạn thoại.")
 
-    def stream(batch_list):
+    def stream(batch_list, part=False):
         done, labels = {}, {}
         lessons = [] if history_mode() else None
+        # A part of a long film reads from its own first line (and a source-only tail of the part before it); the
+        # first line stays fixed for the whole part, so every request of the part shares one cached prefix.
+        floor = batch_list[0][0] if part else None
+        first = max(0, floor - SEGMENT_TAIL) if part else None
         for start, end in batch_list:
             with lock:
-                known = {i: results[i] for i in range(0 if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
+                known = {i: results[i] for i in range(floor if part else history_from(start) if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
                 labels.update({i: who[i] for i in known if i in who})
             if all(i in known for i in range(start, end)):
                 done.update(known)
@@ -1205,7 +1276,7 @@ def run(source, output, client=None):
                 done.setdefault(i, vi)
             local = {}
             translated, speakers = translate_batch(client, lines, start, end, done, bible, profile, system, labels,
-                                                   local, lessons)
+                                                   local, lessons, first)
             with lock:
                 for name, value in local.items():
                     counts[name] = counts.get(name, 0) + value
@@ -1217,9 +1288,13 @@ def run(source, output, client=None):
     pending = [b for b in batches if not all(i in results for i in range(*b))]
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
-        streams = plan_streams(batches, 1 if history_mode() else client.max_concurrent)
-        with ThreadPoolExecutor(max_workers=len(streams)) as pool:
-            for future in [pool.submit(stream, s) for s in streams]:
+        parts = plan_segments(lines, batches) if history_mode() else None
+        parts = parts if parts and len(parts) > 1 else None  # a film of 61 minutes has one part: translate it as before
+        streams = parts or plan_streams(batches, 1 if history_mode() else client.max_concurrent)
+        if parts:
+            progress(0.15, f"Phim dài: dịch song song {len(parts)} phần khoảng 30 phút, mỗi phần có lịch sử riêng.")
+        with ThreadPoolExecutor(max_workers=min(len(streams), client.max_concurrent) if parts else len(streams)) as pool:
+            for future in [pool.submit(stream, s, bool(parts)) for s in streams]:
                 future.result()
     rows = [{**{k: v for k, v in line.items() if k != "budget"}, "vi": results[i],
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]

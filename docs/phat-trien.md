@@ -28,6 +28,8 @@ Mở **Cài đặt nâng cao → Dịch bằng cloud**, nhập Base URL, API key
 
 Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biên tập viên đọc cả tiếng Trung lẫn bản dịch, chỉ trả các dòng cần sửa); bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không làm mất tên hay thuật ngữ. Đặt `DUB_CLOUD_REVIEW=0` để tắt lượt soát (nhanh hơn, ít request hơn). Mỗi lô khoảng 80 dòng (`DUB_CLOUD_BATCH_LINES` để đổi). Model suy nghĩ trước khi dịch và soát (mặc định `low`): trong thử nghiệm, lỗi còn dưới một nửa so với khi tắt, chậm hơn vài lần. Đặt `DUB_CLOUD_REASONING=none` để dịch nhanh, hoặc `medium`/`high` để suy nghĩ lâu hơn. Khi kiểm thử, `DUB_CLOUD_TRACE=<tệp.jsonl>` ghi mọi prompt và câu trả lời để truy nguồn gốc một câu dịch sai (`qa/cloud_review.py prompt <thư mục> <số dòng>`); tệp này chứa lời thoại, không chứa key.
 
+**Phim dài.** Phim dài hơn 60 phút được dịch theo các phần 30 đến 60 phút chạy song song (tối đa 3 request cùng lúc), dùng chung một Film Bible dựng trên cả phim; mỗi phần chỉ mang lịch sử của chính nó nên chi phí và độ dài prompt không phình theo độ dài phim (`DUB_CLOUD_SEGMENT_SECONDS=0` để dịch cả phim một luồng, `DUB_CLOUD_HISTORY_STEP` đổi khối lịch sử của đường một luồng). Khi chạy nhiều video liên tiếp bằng `qa run`, đặt `DUB_GPU_PIPELINE=1` để một video dịch trên cloud trong lúc GPU làm việc cho video khác; mặc định tắt (mỗi job giữ GPU từ đầu đến cuối).
+
 ### Phụ đề hỗ trợ dịch
 
 **Ưu tiên phụ đề khi dịch** mặc định bật cho job mới. Có thể bỏ chọn sau khi chọn video. App ưu tiên track chữ tiếng Trung, sau đó dùng OCR CPU trên vùng phụ đề. App ưu tiên câu phụ đề khớp âm thanh và dùng lời nhận dạng cho các khoảng thiếu phụ đề. Nếu thiếu phụ đề, luồng dịch tiếp tục từ lời nhận dạng.

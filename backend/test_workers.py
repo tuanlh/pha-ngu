@@ -198,6 +198,31 @@ class WorkerTests(unittest.TestCase):
                 run_description(source, output)
                 self.assertEqual(len(prompts), 4)
 
+    def test_description_note_cut_by_token_limit_is_salvaged_and_budget_is_larger(self):
+        lines = [{"start_ms": i * 150_000, "zh": "x", "vi": "lời " * 1500} for i in range(3)]
+        long_note = " ".join(["sự kiện"] * 300)
+        calls = []
+
+        class FakeClient:
+            model = "fake-model"
+
+            def chat(self, system, prompt, **kwargs):
+                calls.append(kwargs["max_tokens"])
+                if len(calls) <= 3:
+                    return '{"description": "' + long_note[:900], True  # cut before the JSON closes
+                return json.dumps({"description": "tổng hợp " * 120}), False
+
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "translation.json"
+            output = Path(folder) / "description.json"
+            write_json(source, lines)
+            with patch("describe.Client", FakeClient), patch("describe.progress"), \
+                    patch("describe.INPUT_BYTES", 13_000), patch("describe.WINDOW_MS", 150_000):
+                run_description(source, output)
+            self.assertTrue(output.exists())
+        self.assertGreaterEqual(min(calls[:3]), 1600)
+        self.assertEqual(len(calls), 4)
+
     def test_voice_selection_preserves_legacy_default_and_separates_checkpoints(self):
         with patch.dict(os.environ, {}, clear=True):
             default = selected_voice()

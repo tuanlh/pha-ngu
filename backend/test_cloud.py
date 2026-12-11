@@ -671,6 +671,140 @@ class RootCauseRegressionTests(unittest.TestCase):
             self.assertEqual(len(fake.prompts), 2)
 
 
+class LongFilmBibleTests(unittest.TestCase):
+    """A film that needs several bible requests (a 6.5 hour episode needed six): the answer must not grow with the film."""
+
+    def test_later_parts_ask_only_for_additions_and_keep_earlier_names(self):
+        answers = [
+            {"summary": "A", "genre": "tien-hiep", "characters": [{"zh": "张三", "vi": "Trương Tam", "gender": "male"}],
+             "glossary": [], "address": [], "fixes": []},
+            {"summary": "B", "genre": "tien-hiep", "characters": [{"zh": "李四", "vi": "Lý Tứ", "gender": "male"}],
+             "glossary": [{"zh": "青云宗", "proper": True, "vi": "Thanh Vân Tông", "meaning": "sect"}],
+             "address": [], "fixes": []},
+            {"summary": "C", "genre": "tien-hiep", "characters": [], "glossary": [], "address": [], "fixes": []},
+        ]
+        prompts = []
+
+        class Parts:
+            config = {"format": "openai"}
+            usage = {"requests": 0}
+
+            def chat(self, system, user, **kwargs):
+                prompts.append(user)
+                return json.dumps(answers[len(prompts) - 1], ensure_ascii=False), False
+
+        lines = [line(i * 2000, "你好" * 10) for i in range(30)]
+        with patch.object(ct, "BIBLE_PART_CHARS", 480):
+            bible = ct.build_bible(Parts(), lines)
+        self.assertEqual(len(prompts), 3)
+        self.assertNotIn(ct.BIBLE_PRIOR, prompts[0])
+        self.assertTrue(all(ct.BIBLE_PRIOR in prompt for prompt in prompts[1:]))
+        self.assertNotIn("return the full updated bible", prompts[1])
+        self.assertEqual({c["zh"] for c in bible["characters"]}, {"张三", "李四"})
+        self.assertEqual([g["zh"] for g in bible["glossary"]], ["青云宗"])
+        self.assertEqual(bible["summary"], "C")
+
+
+class LongFilmHistoryTests(unittest.TestCase):
+    """The earlier-lines block of every request grew with the film: a 6.5 hour episode would reach about 600k tokens."""
+
+    def test_short_films_keep_the_whole_history(self):
+        self.assertTrue(all(ct.history_from(start) == 0 for start in (0, 1, 1499, 2999)))
+
+    def test_long_films_keep_one_to_two_steps_and_a_stable_start_for_a_whole_step(self):
+        step = ct.history_step()
+        starts = {start: ct.history_from(start) for start in range(2 * step, 10_000, 40)}
+        for start, first in starts.items():
+            self.assertGreaterEqual(start - first, step)
+            self.assertLess(start - first, 2 * step)
+            self.assertEqual(first % step, 0)
+        self.assertEqual(len({first for start, first in starts.items() if start // step == 4}), 1)  # one cacheable prefix
+        self.assertEqual(ct.history_from(3000), 1500)
+        self.assertEqual(ct.history_from(4499), 1500)
+        self.assertEqual(ct.history_from(4500), 3000)
+
+    def test_the_step_can_be_switched_off(self):
+        with patch.dict(os.environ, {"DUB_CLOUD_HISTORY_STEP": "0"}):
+            self.assertEqual(ct.history_from(9000), 0)
+
+    def test_requests_of_a_long_film_stop_carrying_the_start_of_the_film(self):
+        lines = [line(i * 2000, f"台词{i}") for i in range(3300)]
+        done = {i: f"vi{i}" for i in range(3200)}
+        prompt = ct.batch_user(lines, 3200, 3250, done, {}, load_profile("co-trang"))
+        earlier = prompt.split("Translate these lines:")[0]
+        self.assertNotIn("台词0\n", earlier)
+        self.assertIn("台词1500", earlier)  # 3200 // 1500 - 1 = 1: the block starts at line index 1500
+        self.assertIn("台词3199", earlier)
+
+
+class LongFilmPartsTests(unittest.TestCase):
+    """Films over an hour are translated in parts of 30 to 60 minutes that run side by side."""
+
+    @staticmethod
+    def film(minutes):
+        return [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(minutes * 20)]
+
+    def test_short_films_are_not_split(self):
+        for minutes in (10, 45, 60):
+            lines = self.film(minutes)
+            self.assertIsNone(ct.plan_segments(lines, ct.plan_batches(lines)))
+
+    def test_parts_cover_the_film_in_order_and_none_is_shorter_than_half_an_hour(self):
+        for minutes in (61, 75, 100, 119, 130, 395):
+            lines = self.film(minutes)
+            batches = ct.plan_batches(lines)
+            parts = ct.plan_segments(lines, batches)
+            self.assertEqual([b for part in parts for b in part], batches)
+            for part in parts:
+                seconds = (lines[part[-1][1] - 1]["end_ms"] - lines[part[0][0]]["start_ms"]) / 1000
+                self.assertGreaterEqual(seconds, 1800, minutes)
+                self.assertLess(seconds, 3600 + 300, minutes)  # 30 to 60 minutes, plus one batch
+
+    def test_a_short_last_part_joins_the_one_before(self):
+        lines = self.film(95)  # 33.6 min, then 28 left over: they join the second part
+        parts = ct.plan_segments(lines, ct.plan_batches(lines))
+        self.assertEqual(len(parts), 2)
+
+    def test_parts_can_be_switched_off(self):
+        lines = self.film(120)
+        with patch.dict(os.environ, {"DUB_CLOUD_SEGMENT_SECONDS": "0"}):
+            self.assertIsNone(ct.plan_segments(lines, ct.plan_batches(lines)))
+
+    def test_run_translates_every_part_and_resumes_from_the_checkpoint(self):
+        lines = self.film(100)
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto"}):
+            source = Path(folder) / "asr.json"
+            output = Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            rows = read_json(output)
+            self.assertEqual([r["vi"] for r in rows], [f"Câu {i + 1}." for i in range(len(lines))])
+            parts = ct.plan_segments(ct.normalize_dialogue(lines), ct.plan_batches(ct.normalize_dialogue(lines)))
+            second = parts[1][0][0]
+            # no request of the second part carries a Vietnamese line of the first part
+            later = [u for _, u in fake.prompts if f"{second + 2}|" in u and "Translate these lines" in u]
+            self.assertTrue(later)
+            self.assertTrue(all("=> Câu 1." not in u for u in later))
+            sent = len(fake.prompts)
+            output.unlink()
+            ct.run(source, output, client=fake)
+            self.assertEqual(len(fake.prompts), sent)
+
+    def test_a_part_reads_its_own_history_and_a_source_only_tail(self):
+        lines = self.film(120)
+        first = 1200
+        done = {i: f"vi{i}" for i in range(first, 1250)}
+        user = ct.batch_user(lines, 1250, 1300, done, {}, load_profile("co-trang"), first=first - ct.SEGMENT_TAIL)
+        earlier = user.split("Translate these lines:")[0]
+        self.assertNotIn(f"台词{first - ct.SEGMENT_TAIL - 1}\n", earlier)
+        self.assertIn(f"台词{first - ct.SEGMENT_TAIL}", earlier)
+        self.assertNotIn("vi1199", earlier)  # the tail of the part before is source only
+        self.assertIn("vi1200", earlier)
+
+
 class TranslateLoopRegressionTests(unittest.TestCase):
     """Root causes found by reading the first full round of the six gold clips (specs/001-dubbing-preview/translate-loop.md)."""
 
