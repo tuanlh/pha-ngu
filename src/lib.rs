@@ -2,6 +2,7 @@ mod cleanup;
 pub mod cloud;
 pub mod layout;
 mod media;
+mod mix;
 mod process;
 mod publish;
 pub mod setup;
@@ -306,11 +307,6 @@ fn gpu_pipeline_enabled(value: Option<&std::ffi::OsStr>) -> bool {
     value == Some(std::ffi::OsStr::new("1"))
 }
 
-/// Cleaning finished jobs is the default; only `DUB_CLEANUP_COMPLETED=0` turns it off.
-fn cleanup_enabled(value: Option<&std::ffi::OsStr>) -> bool {
-    value != Some(std::ffi::OsStr::new("0"))
-}
-
 impl Runtime {
     pub fn discover() -> Result<Self> {
         let root = discover_root()?;
@@ -334,11 +330,6 @@ impl Runtime {
             store,
         };
         runtime.import_checkpoints()?;
-        for job in runtime.store.history()? {
-            if job.status == Status::Complete {
-                runtime.clean_completed(&job);
-            }
-        }
         Ok(runtime)
     }
 
@@ -895,9 +886,9 @@ impl Runtime {
     }
 
     fn clean_completed(&self, job: &Job) {
-        // Runs only after every stage finished and the MP4 is published: a paused or failed job keeps its
-        // intermediates. Set DUB_CLEANUP_COMPLETED=0 to keep them while debugging quality.
-        if !cleanup_enabled(std::env::var_os("DUB_CLEANUP_COMPLETED").as_deref()) {
+        // Locked off (see `cleanup::LOCKED`): finished jobs keep every intermediate file, and nothing sweeps old
+        // jobs at start-up. `cleanup::completed` is a no-op while the lock is on.
+        if cleanup::LOCKED {
             return;
         }
         if job.full_source
@@ -1123,19 +1114,6 @@ mod gpu_pipeline_tests {
             .filter(|s| !stage_uses_gpu(*s))
             .collect();
         assert_eq!(cloud, [Stage::Preview, Stage::Translate, Stage::Describe]);
-    }
-}
-#[cfg(test)]
-mod cleanup_default_tests {
-    use super::cleanup_enabled;
-    use std::ffi::OsStr;
-
-    #[test]
-    fn finished_jobs_are_cleaned_unless_switched_off() {
-        assert!(cleanup_enabled(None));
-        assert!(cleanup_enabled(Some(OsStr::new("1"))));
-        assert!(cleanup_enabled(Some(OsStr::new(""))));
-        assert!(!cleanup_enabled(Some(OsStr::new("0"))));
     }
 }
 #[cfg(test)]

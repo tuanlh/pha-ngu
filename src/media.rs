@@ -1,10 +1,16 @@
-use crate::{Job, PREVIEW_SECONDS, Runtime, Stage, process::Reporter, publish::Publication};
+use crate::{
+    Job, PREVIEW_SECONDS, Runtime, Stage,
+    mix::{self, BORROW_MS, Level, Mark, OVERFLOW_MS, Shape, VO_FADE_FRAMES},
+    process::Reporter,
+    publish::Publication,
+};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use std::{
     fs::{self, File},
     io::{BufWriter, Write},
     path::{Component, Path, PathBuf},
+    process::Command,
 };
 
 #[derive(Deserialize)]
@@ -382,102 +388,12 @@ impl Runtime {
         let duration = source_probe.duration()?;
         let end_ms = (duration * 1000.0).round() as u64;
         let lines = read_lines(&voice.join("manifest.json"), Stage::Voice, end_ms)?;
-        let target_rms = measure_vocal_rms(vocals, &lines);
-        let voice_track = dir.join("narration.pcm");
         let frames = (duration * 48_000.0).round() as u64;
-        let mut writer = BufWriter::new(File::create(&voice_track)?);
-        let mut written = 0;
-        let mut last_end = 0;
-        let mut active_spans = Vec::with_capacity(lines.len());
-        for (index, line) in lines.iter().enumerate() {
-            let start = line.start_ms.max(last_end);
-            let next = lines.get(index + 1).map_or(end_ms, |line| line.start_ms);
-            let end = line
-                .end_ms
-                .saturating_add(650)
-                .min(next)
-                .min(end_ms)
-                .max(start);
-            last_end = end;
-            let begin = start.saturating_mul(48).min(frames);
-            let limit = end.saturating_mul(48).min(frames);
-            if limit <= begin {
-                continue;
-            }
-            report.check(
-                Some(0.70 * index as f32 / lines.len() as f32),
-                "Canh thời gian và cân loudness giọng thuyết minh",
-            )?;
-            let slot = ((end - start) as f64 / 1000.0).max(0.10);
-            let source = voice.join(line.audio.as_ref().context("Thiếu tệp giọng")?);
-            let reader = hound::WavReader::open(&source)?;
-            let seconds = reader.duration() as f64 / reader.spec().sample_rate as f64;
-            drop(reader);
-            let tempo = (seconds / slot).clamp(1.0, 4.0);
-            let tempo_filter = if tempo <= 2.0 {
-                format!("atempo={tempo:.5}")
-            } else {
-                format!("atempo=2,atempo={:.5}", tempo / 2.0)
-            };
-            let fit = dir.join("fit-line.wav");
-            report.run(
-                self.ffmpeg()
-                    .arg("-i")
-                    .arg(&source)
-                    .args([
-                        "-af",
-                        &tempo_filter,
-                        "-ar",
-                        "48000",
-                        "-ac",
-                        "1",
-                        "-c:a",
-                        "pcm_f32le",
-                    ])
-                    .arg(&fit),
-                None,
-            )?;
-            let mut samples = hound::WavReader::open(&fit)?;
-            let length = (limit - begin).min(u64::from(samples.duration())) as usize;
-            if length == 0 {
-                continue;
-            }
-            let mut saved = samples
-                .samples::<f32>()
-                .take(length)
-                .collect::<std::result::Result<Vec<_>, _>>()?;
-            let (sum_sq, peak) = saved
-                .iter()
-                .copied()
-                .fold((0.0_f64, 0.0_f32), |(acc, p), s| {
-                    (acc + f64::from(s) * f64::from(s), p.max(s.abs()))
-                });
-            let line_rms = (sum_sq / saved.len() as f64).sqrt() as f32;
-            let mut gain = if line_rms > 0.001 {
-                (target_rms / line_rms).clamp(0.35, 3.0)
-            } else {
-                1.0
-            };
-            if peak > 0.001 && peak * gain > 0.85 {
-                gain = 0.85 / peak;
-            }
-            write_silence(&mut writer, begin - written, report)?;
-            for (offset, sample) in saved.drain(..).enumerate() {
-                let fade = ((offset.min(length - offset - 1) as f32) / 240.0).min(1.0);
-                let sample = ((sample * gain * fade).clamp(-0.87, 0.87) * 32767.0) as i16;
-                writer.write_all(&sample.to_le_bytes())?;
-            }
-            written = begin + length as u64;
-            active_spans.push((begin, written));
-        }
-        write_silence(&mut writer, frames - written, report)?;
-        writer.flush()?;
-        drop(writer);
         let duration_arg = format!("{duration:.6}");
         let draft = &publication.draft;
-        report.check(Some(0.83), "Trộn 3-stem (Vocal-Only Ducking) và xuất MP4")?;
         if lines.is_empty() || !vocals.is_file() {
             let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[mix]";
+            report.check(Some(0.83), "Xuất MP4 với âm thanh gốc")?;
             report.run(
                 self.ffmpeg()
                     .args(["-copyts", "-start_at_zero", "-i"])
@@ -508,49 +424,18 @@ impl Runtime {
                 None,
             )?;
         } else {
-            let duck_env = dir.join("vocal-duck-env.pcm");
-            write_vocal_duck_envelope(&duck_env, frames, &active_spans, report)?;
-            // Non-destructive 3-Stem Architecture + Vocal-Only Ducking:
-            // - Stem 1 (backing.wav / M&E): 0 dB unity gain throughout; gentle protective
-            //   compression (max ~2-3 dB) only when M&E itself exceeds -10 dBFS (0.316).
-            // - Stem 2 (vocals.wav / Original Vocals): 0 dB in silence, smoothly ducked to
-            //   -16.5 dB (0.1496) via vocal-duck-env.pcm while VN TTS is speaking.
-            // - Stem 3 (narration.pcm / VN TTS): RMS-matched to Original Vocals dialogue level.
-            let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,acompressor=threshold=0.316:ratio=1.6:attack=25:release=220:knee=4:makeup=1[me];[2:a]aresample=48000,aformat=channel_layouts=stereo[orig_v];[4:a]aformat=channel_layouts=stereo[duck_env];[orig_v][duck_env]amultiply[ducked_v];[3:a]aformat=channel_layouts=stereo[tts_v];[me][ducked_v][tts_v]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.95:level=0,apad[mix]";
-            report.run(
-                self.ffmpeg()
-                    .args(["-copyts", "-start_at_zero", "-i"])
-                    .arg(video)
-                    .arg("-i")
-                    .arg(backing)
-                    .arg("-i")
-                    .arg(vocals)
-                    .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
-                    .arg(&voice_track)
-                    .args(["-f", "f32le", "-ar", "48000", "-ac", "1", "-i"])
-                    .arg(&duck_env)
-                    .args([
-                        "-filter_complex",
-                        mix,
-                        "-map",
-                        "0:v:0",
-                        "-map",
-                        "[mix]",
-                        "-t",
-                        &duration_arg,
-                        "-c:v",
-                        "copy",
-                        "-c:a",
-                        "aac",
-                        "-b:a",
-                        "224k",
-                        "-metadata:s:a:0",
-                        "language=vie",
-                        "-movflags",
-                        "+faststart",
-                    ])
-                    .arg(draft),
-                None,
+            let narration =
+                self.render_narration(&lines, voice, vocals, dir, end_ms, frames, report)?;
+            self.mix_and_encode(
+                video,
+                backing,
+                vocals,
+                &narration,
+                dir,
+                draft,
+                frames,
+                (&duration_arg, duration),
+                report,
             )?;
         }
         let final_probe = self.read_probe(draft, &dir.join("result-probe.json"), report)?;
@@ -570,7 +455,7 @@ impl Runtime {
         );
         // Decode on NVDEC but let frames come back to system memory: keeping them on the GPU makes ffmpeg fail
         // with "Error reinitializing filters" when the stream changes parameters mid-file (e.g. joined clips).
-        report.check(Some(0.94), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
+        report.check(Some(0.96), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
         report.run(
             self.ffmpeg()
                 .args(["-v", "verbose", "-xerror"])
@@ -582,158 +467,438 @@ impl Runtime {
         )?;
         publication.publish()
     }
+
+    /// Fit every Vietnamese line into its slot, set its loudness and write the narration track (mono s16 at
+    /// 48 kHz, one file for the whole video). Returns where narration is audible, for the ducking plan.
+    #[allow(clippy::too_many_arguments)]
+    fn render_narration(
+        &self,
+        lines: &[Line],
+        voice: &Path,
+        vocals: &Path,
+        dir: &Path,
+        end_ms: u64,
+        frames: u64,
+        report: &mut Reporter<'_>,
+    ) -> Result<Narration> {
+        report.check(Some(0.0), "Đo độ lớn giọng gốc từng câu")?;
+        let intervals: Vec<(u64, u64)> = lines
+            .iter()
+            .map(|l| (l.start_ms.saturating_mul(48), l.end_ms.saturating_mul(48)))
+            .collect();
+        let energies = mix::kweighted_energy(vocals, &intervals, &mut || report.say(""))?;
+        // A reading is only trusted for lines long enough to measure and loud enough to be speech; separation
+        // leaks into silent stretches and short sounds, which would otherwise swing the narration level.
+        let originals: Vec<Option<f64>> = lines
+            .iter()
+            .zip(&energies)
+            .map(|(line, &energy)| {
+                let level = mix::lufs(energy);
+                (line.end_ms - line.start_ms >= 300 && level > -55.0).then_some(level)
+            })
+            .collect();
+        let median = mix::median_loudness(&originals);
+        let track = dir.join("narration.pcm");
+        let mut writer = BufWriter::new(File::create(&track)?);
+        let mut written: u64 = 0;
+        let mut marks = Vec::with_capacity(lines.len());
+        let mut fit_stats = FitStats {
+            lines: lines.len(),
+            ..FitStats::default()
+        };
+        for (index, line) in lines.iter().enumerate() {
+            report.check(
+                Some(0.55 * index as f32 / lines.len() as f32),
+                "Canh thời gian và cân loudness giọng thuyết minh",
+            )?;
+            let begin = line.start_ms.saturating_mul(48).max(written).min(frames);
+            let start_ms = begin / 48;
+            let next = lines.get(index + 1).map_or(end_ms, |line| line.start_ms);
+            let slot_end = line
+                .end_ms
+                .saturating_add(650)
+                .min(next)
+                .min(end_ms)
+                .max(start_ms);
+            let slot = ((slot_end - start_ms) as f64 / 1000.0).max(0.10);
+            // Time may be borrowed from the gap after the line, never past the end of the video.
+            let borrow = BORROW_MS.min(end_ms.saturating_sub(slot_end)) as f64 / 1000.0;
+            let source = voice.join(line.audio.as_ref().context("Thiếu tệp giọng")?);
+            let reader = hound::WavReader::open(&source)?;
+            let seconds = reader.duration() as f64 / reader.spec().sample_rate as f64;
+            drop(reader);
+            let fit = mix::plan_fit(seconds, slot, borrow, OVERFLOW_MS as f64 / 1000.0);
+            fit_stats.over_soft += usize::from(fit.over_soft);
+            fit_stats.over_hard += usize::from(fit.over_hard);
+            fit_stats.tempo_max = fit_stats.tempo_max.max(fit.tempo);
+            let tempo_filter = if fit.tempo <= 2.0 {
+                format!("atempo={:.5}", fit.tempo)
+            } else {
+                format!("atempo=2,atempo={:.5}", fit.tempo / 2.0)
+            };
+            let fitted = dir.join("fit-line.wav");
+            report.run(
+                self.ffmpeg()
+                    .arg("-i")
+                    .arg(&source)
+                    .args([
+                        "-af",
+                        &tempo_filter,
+                        "-ar",
+                        "48000",
+                        "-ac",
+                        "1",
+                        "-c:a",
+                        "pcm_f32le",
+                    ])
+                    .arg(&fitted),
+                None,
+            )?;
+            let mut samples = hound::WavReader::open(&fitted)?;
+            let room = frames - begin;
+            let allowed = ((fit.max_seconds * 48_000.0) as u64).min(room) as usize;
+            let mut saved = samples
+                .samples::<f32>()
+                .take(allowed.saturating_add(1))
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            if saved.len() > allowed {
+                fit_stats.truncated += 1;
+                saved.truncate(allowed);
+            }
+            let length = saved.len();
+            if length == 0 {
+                continue;
+            }
+            let peak = saved.iter().fold(0.0_f32, |p, s| p.max(s.abs()));
+            let own = mix::gated_mean_square(&saved, 48_000.0);
+            // Dual mono: both channels carry the line, so the stereo reading is twice the mono energy.
+            let own_lufs = mix::lufs(2.0 * own);
+            let mut gain = if peak > 0.001 && own_lufs > -70.0 {
+                mix::db_to_gain(mix::narration_gain_db(own_lufs, originals[index], median))
+            } else {
+                1.0
+            };
+            if peak * gain > 0.98 {
+                gain = 0.98 / peak;
+            }
+            write_silence(&mut writer, begin - written, report)?;
+            for (offset, sample) in saved.iter_mut().enumerate() {
+                let fade =
+                    (offset.min(length - offset - 1) as f32 / VO_FADE_FRAMES as f32).min(1.0);
+                *sample *= gain * fade;
+                let pcm = (sample.clamp(-0.98, 0.98) * 32_767.0) as i16;
+                writer.write_all(&pcm.to_le_bytes())?;
+            }
+            written = begin + length as u64;
+            if let Some((first, last)) = mix::speech_extent(&saved) {
+                // The bed follows the original actor as well as the narration: it goes down when the actor starts
+                // (not after the narration's lead-in) and stays down until both have finished.
+                marks.push(Mark {
+                    start: line.start_ms.saturating_mul(48).min(begin),
+                    end: ((begin + last as u64).max(line.end_ms.saturating_mul(48))
+                        + mix::DUCK_HOLD_FRAMES)
+                        .min(frames),
+                    energy: 2.0 * own * f64::from(gain).powi(2) * (last - first) as f64,
+                });
+            }
+        }
+        write_silence(&mut writer, frames.saturating_sub(written), report)?;
+        writer.flush()?;
+        Ok(Narration {
+            track,
+            marks,
+            fit: fit_stats,
+        })
+    }
+
+    /// Plan the ducking from where narration speaks and how loud the music is under it, measure the mix, set the
+    /// master gain, then encode with a true-peak limiter and check the result as a listener's player would see it.
+    #[allow(clippy::too_many_arguments)]
+    fn mix_and_encode(
+        &self,
+        video: &Path,
+        backing: &Path,
+        vocals: &Path,
+        narration: &Narration,
+        dir: &Path,
+        draft: &Path,
+        frames: u64,
+        (duration_arg, duration): (&str, f64),
+        report: &mut Reporter<'_>,
+    ) -> Result<()> {
+        report.check(Some(0.60), "Đo độ lớn nhạc nền dưới giọng thuyết minh")?;
+        let ov_spans = mix::merge_marks(&narration.marks, mix::OV_GAP_MERGE_FRAMES, frames);
+        let me_spans = mix::merge_marks(&narration.marks, mix::ME_GAP_MERGE_FRAMES, frames);
+        let me_ranges: Vec<(u64, u64)> = me_spans.iter().map(|m| (m.start, m.end)).collect();
+        let me_energy = mix::kweighted_energy(backing, &me_ranges, &mut || report.say(""))?;
+        let ov_ranges: Vec<(u64, u64)> = ov_spans.iter().map(|m| (m.start, m.end)).collect();
+        let ov_energy = mix::kweighted_energy(vocals, &ov_ranges, &mut || report.say(""))?;
+        let span_lufs =
+            |span: &Mark| mix::lufs(span.energy / (span.end - span.start).max(1) as f64);
+        let (mut mid, mut edge, mut cuts) = (Vec::new(), Vec::new(), Vec::new());
+        for (span, &me) in me_spans.iter().zip(&me_energy) {
+            let (cut_mid, cut_edge) = mix::music_cut_db(span_lufs(span), mix::lufs(me));
+            cuts.push(cut_mid);
+            mid.push(Level {
+                start: span.start,
+                end: span.end,
+                value: mix::db_to_gain(-cut_mid),
+            });
+            edge.push(Level {
+                start: span.start,
+                end: span.end,
+                value: mix::db_to_gain(-cut_edge),
+            });
+        }
+        let mut ov_cuts = Vec::new();
+        let (mut ov_open, mut ov_bed) = (Vec::new(), Vec::new());
+        for (span, &ov) in ov_spans.iter().zip(&ov_energy) {
+            let cut = mix::original_cut_db(span_lufs(span), mix::lufs(ov));
+            ov_cuts.push(cut);
+            ov_open.push(Level {
+                start: span.start,
+                end: span.end,
+                value: 0.0,
+            });
+            ov_bed.push(Level {
+                start: span.start,
+                end: span.end,
+                value: mix::db_to_gain(-cut),
+            });
+        }
+        report.check(Some(0.63), "Tạo đường bao hạ nhạc nền và giọng gốc")?;
+        let envelopes = Envelopes {
+            ov_open: dir.join("env-ov-open.pcm"),
+            ov_bed: dir.join("env-ov-bed.pcm"),
+            me_mid: dir.join("env-me-mid.pcm"),
+            me_edge: dir.join("env-me-edge.pcm"),
+        };
+        let mut tick = || report.say("");
+        let open_shape = Shape {
+            outside: 1.0,
+            lower: true,
+            attack: mix::DUCK_ATTACK_FRAMES,
+            release: mix::OV_RELEASE_FRAMES,
+        };
+        let bed_shape = Shape {
+            outside: 0.0,
+            lower: false,
+            ..open_shape
+        };
+        let music_shape = Shape {
+            release: mix::ME_RELEASE_FRAMES,
+            ..open_shape
+        };
+        mix::write_envelope(&envelopes.ov_open, frames, &ov_open, open_shape, &mut tick)?;
+        mix::write_envelope(&envelopes.ov_bed, frames, &ov_bed, bed_shape, &mut tick)?;
+        mix::write_envelope(&envelopes.me_mid, frames, &mid, music_shape, &mut tick)?;
+        mix::write_envelope(&envelopes.me_edge, frames, &edge, music_shape, &mut tick)?;
+
+        report.check(Some(0.66), "Đo độ lớn toàn bộ bản trộn")?;
+        let mut measure = self.ffmpeg();
+        add_stems(&mut measure, backing, vocals, narration, &envelopes);
+        measure
+            .args(["-filter_complex", &mix::measure_graph(mix::Inputs::from(0))])
+            .args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
+        report.run(&mut measure, None)?;
+        let measured = mix::parse_loudness(&mix::log_tail(report.log)?)
+            .context("Không đọc được độ lớn bản trộn")?;
+        // The narration alone, through its own chain: its gated loudness is what a listener hears as "the voice".
+        let mut voice = self.ffmpeg();
+        voice
+            .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
+            .arg(&narration.track)
+            .args(["-filter_complex", &mix::narration_measure_graph(0)])
+            .args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
+        report.run(&mut voice, None)?;
+        let narration_level = mix::parse_loudness(&mix::log_tail(report.log)?)
+            .context("Không đọc được độ lớn giọng thuyết minh")?;
+        let mut gain = mix::master_gain_db(
+            mix::ensure_finite(measured.integrated, "độ lớn")?,
+            narration_level.integrated,
+        );
+        let mut limit = mix::LIMIT_DEFAULT;
+
+        let mut result = None;
+        for attempt in 0..2 {
+            report.check(
+                Some(0.72 + 0.10 * attempt as f32),
+                "Trộn 3-stem, chuẩn hóa độ lớn và xuất MP4",
+            )?;
+            let mut encode = self.ffmpeg();
+            encode.args(["-copyts", "-start_at_zero", "-i"]).arg(video);
+            add_stems(&mut encode, backing, vocals, narration, &envelopes);
+            encode
+                .args([
+                    "-filter_complex",
+                    &mix::master_graph(mix::Inputs::from(1), gain, limit),
+                ])
+                .args([
+                    "-map",
+                    "0:v:0",
+                    "-map",
+                    "[mix]",
+                    "-t",
+                    duration_arg,
+                    "-c:v",
+                    "copy",
+                    "-c:a",
+                    "aac",
+                    "-b:a",
+                    "224k",
+                    "-ar",
+                    "48000",
+                    "-ac",
+                    "2",
+                    "-metadata:s:a:0",
+                    "language=vie",
+                    "-movflags",
+                    "+faststart",
+                ])
+                .arg(draft);
+            report.run(&mut encode, None)?;
+            report.check(
+                Some(0.86 + 0.04 * attempt as f32),
+                "Kiểm tra độ lớn và đỉnh thực sau khi nén AAC",
+            )?;
+            let mut qc = self.ffmpeg();
+            qc.arg("-i").arg(draft).args([
+                "-vn",
+                "-af",
+                "ebur128=peak=true:framelog=quiet",
+                "-f",
+                "null",
+                "-",
+            ]);
+            report.run(&mut qc, Some(duration))?;
+            let output = mix::parse_loudness(&mix::log_tail(report.log)?)
+                .context("Không đọc được độ lớn thành phẩm")?;
+            result = Some((gain, limit, output));
+            match mix::correction(gain, limit, output) {
+                Some((new_gain, new_limit)) if attempt == 0 => {
+                    gain = new_gain;
+                    limit = new_limit;
+                }
+                _ => break,
+            }
+        }
+        let (gain, limit, output) = result.context("Chưa mã hóa được âm thanh")?;
+
+        // Mono fold-down (power-preserving sum): a phone speaker or a mono TV adds the channels, so phase trouble
+        // shows up as lost level. Dual-mono narration and centred content read as a gain here, never a loss.
+        let mut mono = self.ffmpeg();
+        mono.arg("-i").arg(draft).args([
+            "-vn",
+            "-af",
+            "pan=mono|c0=0.7071*FL+0.7071*FR,ebur128=peak=true:framelog=quiet",
+            "-f",
+            "null",
+            "-",
+        ]);
+        report.run(&mut mono, Some(duration))?;
+        let folded = mix::parse_loudness(&mix::log_tail(report.log)?);
+
+        if std::env::var_os("DUB_MIX_DIAG").is_some() {
+            report.check(Some(0.94), "Xuất bed và giọng thuyết minh riêng để đo")?;
+            let mut diag = self.ffmpeg();
+            add_stems(&mut diag, backing, vocals, narration, &envelopes);
+            diag.args([
+                "-filter_complex",
+                &mix::diagnostic_graph(mix::Inputs::from(0), gain),
+            ])
+            .args(["-t", duration_arg])
+            .args(["-map", "[bed_o]", "-c:a", "pcm_f32le"])
+            .arg(dir.join("bed.wav"))
+            .args(["-map", "[vo_o]", "-c:a", "pcm_f32le"])
+            .arg(dir.join("vo.wav"));
+            report.run(&mut diag, None)?;
+        }
+
+        let summary = serde_json::json!({
+            "master_gain_db": gain,
+            "limit": limit,
+            "target_lufs": mix::MASTER_TARGET_LUFS,
+            "mix_before_master": { "lufs": measured.integrated, "true_peak_db": measured.true_peak },
+            "narration_before_master_lufs": narration_level.integrated,
+            "output": { "lufs": output.integrated, "true_peak_db": output.true_peak },
+            // Uncorrelated stereo folds 3 dB under its stereo reading by construction; only loss beyond that is phase
+            // cancellation. Centred content (the narration) folds up, so negative values are good.
+            "mono_fold_extra_loss_lu": folded.map(|f| output.integrated - f.integrated - 3.0103),
+            "fit": narration.fit,
+            "music_spans": me_spans.len(),
+            "music_cut_mid_db": { "median": median(&cuts), "max": cuts.iter().copied().fold(0.0, f64::max) },
+            "original_voice_spans": ov_spans.len(),
+            "original_voice_cut_db": { "median": median(&ov_cuts), "max": ov_cuts.iter().copied().fold(0.0, f64::max) },
+        });
+        fs::write(
+            dir.join("mix-report.json"),
+            serde_json::to_vec_pretty(&summary)?,
+        )?;
+        report.say("")?;
+        let mut log = File::options().append(true).create(true).open(report.log)?;
+        writeln!(log, "mix-report {summary}")?;
+        Ok(())
+    }
+}
+
+fn median(values: &[f64]) -> f64 {
+    let mut sorted = values.to_vec();
+    sorted.sort_by(|a, b| a.total_cmp(b));
+    sorted.get(sorted.len() / 2).copied().unwrap_or(0.0)
+}
+
+struct Narration {
+    track: PathBuf,
+    marks: Vec<Mark>,
+    fit: FitStats,
+}
+
+#[derive(Default, serde::Serialize)]
+struct FitStats {
+    lines: usize,
+    over_soft: usize,
+    over_hard: usize,
+    truncated: usize,
+    tempo_max: f64,
+}
+
+struct Envelopes {
+    ov_open: PathBuf,
+    ov_bed: PathBuf,
+    me_mid: PathBuf,
+    me_edge: PathBuf,
+}
+
+/// Add the seven stem inputs in the order `mix::Inputs` numbers them.
+fn add_stems(
+    command: &mut Command,
+    backing: &Path,
+    vocals: &Path,
+    narration: &Narration,
+    envelopes: &Envelopes,
+) {
+    command
+        .arg("-i")
+        .arg(backing)
+        .arg("-i")
+        .arg(vocals)
+        .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
+        .arg(&narration.track);
+    for envelope in [
+        &envelopes.ov_open,
+        &envelopes.ov_bed,
+        &envelopes.me_mid,
+        &envelopes.me_edge,
+    ] {
+        command
+            .args(["-f", "f32le", "-ar", "2000", "-ac", "1", "-i"])
+            .arg(envelope);
+    }
 }
 
 /// NVDEC decode without `-hwaccel_output_format cuda`: frames return to system memory, so a stream that
 /// changes parameters mid-file does not abort the check with "Error reinitializing filters".
 const DECODE_CHECK_HWACCEL: [&str; 2] = ["-hwaccel", "cuda"];
-
-// -16.5 dB linear gain (within the -15 dB to -18 dB Vocal-Only Ducking target).
-const VOCAL_DUCK_GAIN: f32 = 0.1496;
-const DUCK_ATTACK_FRAMES: u64 = 1_440; // 30 ms at 48 kHz
-const DUCK_RELEASE_FRAMES: u64 = 9_600; // 200 ms at 48 kHz
-const DUCK_GAP_MERGE_FRAMES: u64 = 12_000; // 250 ms at 48 kHz
-const DEFAULT_VOCAL_RMS: f32 = 0.14;
-
-fn measure_vocal_rms(vocals: &Path, lines: &[Line]) -> f32 {
-    if lines.is_empty() || !vocals.is_file() {
-        return DEFAULT_VOCAL_RMS;
-    }
-    let Ok(mut reader) = hound::WavReader::open(vocals) else {
-        return DEFAULT_VOCAL_RMS;
-    };
-    let spec = reader.spec();
-    let channels = usize::from(spec.channels.max(1));
-    let rate = u64::from(spec.sample_rate.max(1));
-    let intervals: Vec<(u64, u64)> = lines
-        .iter()
-        .map(|l| {
-            (
-                l.start_ms.saturating_mul(rate) / 1000,
-                l.end_ms.saturating_mul(rate) / 1000,
-            )
-        })
-        .collect();
-    let mut sum_sq = 0.0_f64;
-    let mut count = 0_u64;
-    let mut idx = 0_usize;
-    let mut frame = 0_u64;
-
-    let mut accumulate = |frame: u64, sample_norm: f32| {
-        while idx < intervals.len() && frame >= intervals[idx].1 {
-            idx += 1;
-        }
-        if idx < intervals.len() && frame >= intervals[idx].0 && sample_norm.abs() > 0.002 {
-            sum_sq += f64::from(sample_norm) * f64::from(sample_norm);
-            count += 1;
-        }
-    };
-
-    match spec.sample_format {
-        hound::SampleFormat::Int => {
-            let scale =
-                ((1_i64 << (spec.bits_per_sample.saturating_sub(1).min(30))) as f32).max(1.0);
-            let mut ch = 0_usize;
-            for sample in reader.samples::<i32>().flatten() {
-                accumulate(frame, sample as f32 / scale);
-                ch += 1;
-                if ch == channels {
-                    ch = 0;
-                    frame += 1;
-                }
-            }
-        }
-        hound::SampleFormat::Float => {
-            let mut ch = 0_usize;
-            for sample in reader.samples::<f32>().flatten() {
-                accumulate(frame, sample);
-                ch += 1;
-                if ch == channels {
-                    ch = 0;
-                    frame += 1;
-                }
-            }
-        }
-    }
-
-    if count < 480 {
-        return DEFAULT_VOCAL_RMS;
-    }
-    ((sum_sq / count as f64).sqrt() as f32).clamp(0.06, 0.25)
-}
-
-fn merge_duck_spans(spans: &[(u64, u64)], total_frames: u64) -> Vec<(u64, u64)> {
-    let mut merged: Vec<(u64, u64)> = Vec::new();
-    for &(start, end) in spans {
-        let s = start.min(total_frames);
-        let e = end.min(total_frames);
-        if e <= s {
-            continue;
-        }
-        if let Some(last) = merged.last_mut()
-            && s <= last.1.saturating_add(DUCK_GAP_MERGE_FRAMES)
-        {
-            last.1 = last.1.max(e);
-            continue;
-        }
-        merged.push((s, e));
-    }
-    merged
-}
-
-fn envelope_gain_at(frame: u64, merged: &[(u64, u64)], cursor: &mut usize) -> f32 {
-    while *cursor < merged.len() && frame >= merged[*cursor].1.saturating_add(DUCK_RELEASE_FRAMES) {
-        *cursor += 1;
-    }
-    let mut gain = 1.0_f32;
-    for &(start, end) in merged.iter().skip(*cursor).take(2) {
-        let attack_start = start.saturating_sub(DUCK_ATTACK_FRAMES);
-        let release_end = end.saturating_add(DUCK_RELEASE_FRAMES);
-        let g = if frame < attack_start || frame >= release_end {
-            1.0
-        } else if frame < start {
-            let t = (frame - attack_start) as f32 / (start - attack_start).max(1) as f32;
-            let smooth = 0.5 * (1.0 - (std::f32::consts::PI * t).cos());
-            1.0 + (VOCAL_DUCK_GAIN - 1.0) * smooth
-        } else if frame < end {
-            VOCAL_DUCK_GAIN
-        } else {
-            let t = (frame - end) as f32 / DUCK_RELEASE_FRAMES as f32;
-            let smooth = 0.5 * (1.0 - (std::f32::consts::PI * t).cos());
-            VOCAL_DUCK_GAIN + (1.0 - VOCAL_DUCK_GAIN) * smooth
-        };
-        gain = gain.min(g);
-    }
-    gain
-}
-
-fn write_vocal_duck_envelope(
-    path: &Path,
-    total_frames: u64,
-    spans: &[(u64, u64)],
-    report: &mut Reporter<'_>,
-) -> Result<()> {
-    let merged = merge_duck_spans(spans, total_frames);
-    let mut writer = BufWriter::new(File::create(path)?);
-    let mut cursor = 0_usize;
-    let mut buf = Vec::with_capacity(8_192 * 4);
-    for frame in 0..total_frames {
-        if frame % 65_536 == 0 {
-            report.say("")?;
-        }
-        let gain = envelope_gain_at(frame, &merged, &mut cursor);
-        buf.extend_from_slice(&gain.to_le_bytes());
-        if buf.len() >= 8_192 * 4 {
-            writer.write_all(&buf)?;
-            buf.clear();
-        }
-    }
-    if !buf.is_empty() {
-        writer.write_all(&buf)?;
-    }
-    writer.flush()?;
-    Ok(())
-}
 
 pub(crate) fn source_title_hint(source: &Path) -> Option<String> {
     let mut stem = source.file_stem()?.to_string_lossy().trim().to_owned();
@@ -929,29 +1094,6 @@ mod tests {
         let mut mutated = source.clone();
         mutated.gender = Some("female".into());
         assert!(verify_continuity(&[source], &[mutated]).is_err());
-    }
-
-    #[test]
-    fn vocal_duck_envelope_hits_target_db_and_bridges_short_gaps() {
-        let total = 240_000_u64; // 5 seconds at 48 kHz
-        // Two spans separated by 150 ms (< 250 ms merge threshold)
-        let spans = [(48_000, 96_000), (103_200, 144_000)];
-        let merged = merge_duck_spans(&spans, total);
-        assert_eq!(merged, vec![(48_000, 144_000)]);
-
-        let mut cursor = 0;
-        // Outside speech: exact 0 dB (1.0)
-        assert!((envelope_gain_at(0, &merged, &mut cursor) - 1.0).abs() < 1e-6);
-        // Inside speech: exact -16.5 dB (0.1496)
-        let inside = envelope_gain_at(72_000, &merged, &mut cursor);
-        assert!((inside - VOCAL_DUCK_GAIN).abs() < 1e-6);
-        let db = 20.0 * inside.log10();
-        assert!(
-            (-18.0..=-15.0).contains(&db),
-            "expected -18..-15 dB, got {db}"
-        );
-        // After release ramp: back to 0 dB (1.0)
-        assert!((envelope_gain_at(200_000, &merged, &mut cursor) - 1.0).abs() < 1e-6);
     }
 
     #[test]

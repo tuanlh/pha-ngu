@@ -2,6 +2,7 @@
 
 Run with python -m unittest discover -s backend."""
 
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -215,6 +216,26 @@ class CloudClientTests(unittest.TestCase):
                     client.chat("s", "u")
                 self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), posts, message)
 
+    def test_a_bare_bad_request_is_retried_until_it_goes_through(self):
+        # The proxy answers `Bad Request` with no reason for roughly one request in five; the retry must absorb it.
+        with FakeServer("openai") as server, patch("cloud.time.sleep"):
+            server.server.error_400 = "Bad Request"
+            client = cloud.Client(config(server.url, "openai"))
+            with self.assertRaises(cloud.CloudError):
+                client.chat("s", "u")
+            self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), cloud.ATTEMPTS)
+            server.server.requests.clear()
+            replies = iter(["Bad Request", "Bad Request", ""])
+            original = FakeApi.do_POST
+
+            def flaky(handler):
+                server.server.error_400 = next(replies, "")
+                original(handler)
+
+            with patch.object(FakeApi, "do_POST", flaky):
+                self.assertEqual(client.chat("s", "u")[0], "Xin chào")
+            self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), 3)
+
     def test_bad_key_fails_fast_without_leaking_it(self):
         with FakeServer("openai") as server:
             client = cloud.Client({**config(server.url, "openai"), "api_key": "sk-wrong"})
@@ -285,6 +306,70 @@ def line(start, zh, gender="male", end=None, asr=None):
     if asr:
         row["subtitle_asr"] = [asr]
     return row
+
+
+class ExtraKeyTests(unittest.TestCase):
+    """A second API key doubles the requests in flight; each key keeps its own concurrency limit."""
+
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.env = patch.dict(os.environ, {"DUB_CLOUD_LOCK_DIR": self.temp.name,
+                                           "DUB_SETTINGS_DB": str(Path(self.temp.name) / "none.sqlite3")})
+        self.env.start()
+        for name in ("DUB_CLOUD_EXTRA_API_KEYS", "DUB_CLOUD_MAX_CONCURRENT"):
+            os.environ.pop(name, None)
+
+    def tearDown(self):
+        self.env.stop()
+        self.temp.cleanup()
+
+    def test_extra_keys_are_trimmed_unique_and_never_the_primary(self):
+        self.assertEqual(cloud.extra_keys(" b , a,b,,primary ", "primary"), ["b", "a"])
+        self.assertEqual(cloud.extra_keys("", "primary"), [])
+        with patch.dict(os.environ, {"DUB_CLOUD_EXTRA_API_KEYS": "k2"}):
+            self.assertEqual(cloud.load_config(Path(self.temp.name) / "none.sqlite3")["extra_api_keys"], ["k2"])
+
+    def test_total_concurrency_and_slot_to_key_mapping(self):
+        client = cloud.Client(config("http://127.0.0.1:9", "openai", extra_api_keys=["second", "third"]))
+        self.assertEqual(client.max_concurrent, 9)
+        self.assertEqual(client.slots.count, 9)
+        self.assertEqual([client._key_for_slot(slot) for slot in (0, 2, 3, 5, 6, 8)],
+                         [KEY, KEY, "second", "second", "third", "third"])
+        self.assertEqual(cloud.Client(config("http://127.0.0.1:9", "openai")).max_concurrent, 3)
+
+    def test_requests_use_both_keys_and_each_key_stays_within_its_limit(self):
+        second = "sk-second-key"
+        with FakeServer("openai") as server:
+            lock = threading.Lock()
+            live, peak = {}, {}
+            original = FakeApi.do_POST
+
+            def slow_post(handler):
+                token = handler.headers.get("Authorization", "")[7:]
+                with lock:
+                    live[token] = live.get(token, 0) + 1
+                    peak[token] = max(peak.get(token, 0), live[token])
+                time.sleep(0.15)
+                try:
+                    handler.headers.replace_header("Authorization", "Bearer " + KEY)  # the fake only knows one key
+                    original(handler)
+                finally:
+                    with lock:
+                        live[token] -= 1
+
+            with patch.object(FakeApi, "do_POST", slow_post):
+                client = cloud.Client(config(server.url, "openai", max_concurrent=2, extra_api_keys=[second]))
+                client.config["format"] = "openai"
+                with ThreadPoolExecutor(max_workers=8) as pool:
+                    list(pool.map(lambda i: client.chat("s", f"u{i}", reasoning="none"), range(16)))
+            self.assertEqual(set(peak), {KEY, second})
+            self.assertLessEqual(peak[KEY], 2)
+            self.assertLessEqual(peak[second], 2)
+            self.assertEqual(peak[KEY] + peak[second], 4)
+
+    def test_scrub_hides_every_key(self):
+        client = cloud.Client(config("http://127.0.0.1:9", "openai", extra_api_keys=["sk-extra"]))
+        self.assertEqual(client._scrub(f"bad {KEY} and sk-extra"), "bad *** and ***")
 
 
 class FakeCloud:

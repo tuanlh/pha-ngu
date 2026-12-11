@@ -7,6 +7,11 @@ use std::{
 };
 use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
 
+/// Deleting intermediate files of finished jobs is switched off for good until the owner re-enables it by
+/// editing this constant. There is deliberately no environment variable, setting or command-line flag, so
+/// nothing (a QA tool, a stray build, a different checkout) can trigger a sweep by accident.
+pub(crate) const LOCKED: bool = true;
+
 const STAGE_FILES: &[&str] = &[
     "preview.mp4",
     "preview.partial.mp4",
@@ -40,6 +45,12 @@ const STAGE_FILES: &[&str] = &[
     "narration.pcm",
     "narration.wav",
     "vocal-duck-env.pcm",
+    "env-ov-open.pcm",
+    "env-ov-bed.pcm",
+    "env-me-mid.pcm",
+    "env-me-edge.pcm",
+    "bed.wav",
+    "vo.wav",
     "fit-line.wav",
     "export-source-probe.json",
     "result.partial.mp4",
@@ -77,6 +88,9 @@ fn is_voice_artifact(name: &str) -> bool {
 }
 
 pub(crate) fn completed(work: &Path) -> Result<()> {
+    if LOCKED {
+        return Ok(());
+    }
     if !metadata(work)?.is_some_and(|metadata| metadata.is_dir()) {
         return Ok(());
     }
@@ -113,6 +127,34 @@ pub(crate) fn completed(work: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cleanup_is_locked_and_deletes_nothing() {
+        const { assert!(LOCKED) };
+        let dir = std::env::temp_dir().join(format!("pha-ngu-cleanup-lock-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("voice")).unwrap();
+        for name in [
+            "backing.wav",
+            "vocals.wav",
+            "narration.pcm",
+            "translation.json",
+            "voice/000001.wav",
+        ] {
+            std::fs::write(dir.join(name), b"x").unwrap();
+        }
+        completed(&dir).unwrap();
+        for name in [
+            "backing.wav",
+            "vocals.wav",
+            "narration.pcm",
+            "translation.json",
+            "voice/000001.wav",
+        ] {
+            assert!(dir.join(name).is_file(), "{name} was deleted");
+        }
+        assert!(!dir.join("cleanup.done").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn only_managed_voice_filenames_match() {

@@ -3,13 +3,15 @@
 The app saves the API settings in its SQLite database (`settings` row `cloud_api`, in work/pha-ngu.sqlite3,
 outside Git) after checking that the API answers. DUB_SETTINGS_DB names another database; DUB_CLOUD_BASE_URL,
 DUB_CLOUD_API_KEY, DUB_CLOUD_MODEL, DUB_CLOUD_FORMAT and DUB_CLOUD_MAX_CONCURRENT override single fields (the app
-uses them to check settings before saving). A reasoning model thinks before it translates (DUB_CLOUD_REASONING =
+uses them to check settings before saving). DUB_CLOUD_EXTRA_API_KEYS (comma separated, environment only, never saved)
+adds more keys for the same endpoint: each key gets its own `max_concurrent` slots, so N keys run N times as many
+requests at once while no key ever exceeds its own limit. A reasoning model thinks before it translates (DUB_CLOUD_REASONING =
 none, low, medium or high; default low: in blind tests close to high in quality with about 40% fewer tokens). The film bible,
 the description, checks and probes never think. The format is detected (OpenAI Chat Completions or Anthropic
 Messages) when it is "auto". The key is never logged.
 
 Every request holds one of N machine-wide slots (lock files beside the database), so all processes together
-never send more than `max_concurrent` requests at the same time.
+never send more than `max_concurrent` requests per key at the same time.
 """
 
 from contextlib import closing, contextmanager
@@ -87,6 +89,16 @@ def stored_settings(path=None):
     return data if isinstance(data, dict) else {}
 
 
+def extra_keys(text, primary=""):
+    """Comma separated extra API keys, without blanks, repeats or the primary key."""
+    keys = []
+    for key in str(text or "").split(","):
+        key = key.strip()
+        if key and key != str(primary or "").strip() and key not in keys:
+            keys.append(key)
+    return keys
+
+
 def load_config(path=None):
     """The saved settings, then non-empty DUB_CLOUD_* environment overrides."""
     data = dict(stored_settings(path))
@@ -101,6 +113,7 @@ def load_config(path=None):
         "api_key": str(data.get("api_key") or "").strip(),
         "model": str(data.get("model") or DEFAULT_MODEL).strip(),
         "max_concurrent": DEFAULT_MAX_CONCURRENT,
+        "extra_api_keys": extra_keys(os.environ.get("DUB_CLOUD_EXTRA_API_KEYS", ""), data.get("api_key")),
     }
     try:
         config["max_concurrent"] = max(1, min(MAX_CONCURRENT_LIMIT, int(data.get("max_concurrent") or DEFAULT_MAX_CONCURRENT)))
@@ -126,6 +139,16 @@ def endpoint(base_url, path):
     if base.endswith("/v1") and path.startswith("/v1/"):
         path = path[3:]
     return base + path
+
+
+def _bare_bad_request(detail):
+    """True for an error body whose only message is `Bad Request`."""
+    try:
+        error = json.loads(detail).get("error")
+    except (ValueError, AttributeError):
+        return False
+    message = error.get("message") if isinstance(error, dict) else error
+    return isinstance(message, str) and message.strip().lower() == "bad request"
 
 
 class SlotLock:
@@ -187,7 +210,10 @@ class Client:
         # HTTPS_PROXY/NO_PROXY apply where a machine only reaches the internet through a proxy (cloud runners);
         # the Windows system proxy settings are not read.
         self.opener = opener or build_opener(ProxyHandler(getproxies_environment()))
-        self.slots = SlotLock(self.config["max_concurrent"])
+        self.keys = [self.config["api_key"], *self.config.get("extra_api_keys", [])]
+        # Slots 0..n-1 belong to the first key, n..2n-1 to the second and so on: a key never has more than n
+        # requests in flight, wherever they come from (lock files are shared by every process on the machine).
+        self.slots = SlotLock(self.config["max_concurrent"] * len(self.keys))
         self.lock = threading.Lock()
         self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0, "seconds": 0.0,
                       "retries": 0}
@@ -196,8 +222,10 @@ class Client:
         self.detect_lock = threading.Lock()
 
     def _scrub(self, text):
-        key = self.config["api_key"]
-        return text.replace(key, "***") if key else text
+        for key in self.keys:
+            if key:
+                text = text.replace(key, "***")
+        return text
 
     @property
     def model(self):
@@ -205,13 +233,18 @@ class Client:
 
     @property
     def max_concurrent(self):
-        return self.config["max_concurrent"]
+        """Requests that can be in flight at once over all keys (callers size their thread pools with it)."""
+        return self.config["max_concurrent"] * len(self.keys)
 
-    def _headers(self):
+    def _key_for_slot(self, slot):
+        return self.keys[min(slot // self.config["max_concurrent"], len(self.keys) - 1)]
+
+    def _headers(self, key=None):
+        key = key or self.config["api_key"]
         if self.config["format"] == "anthropic":
-            return {"Content-Type": "application/json", "x-api-key": self.config["api_key"],
+            return {"Content-Type": "application/json", "x-api-key": key,
                     "anthropic-version": ANTHROPIC_VERSION, "User-Agent": "pha-ngu/1.0"}
-        return {"Content-Type": "application/json", "Authorization": "Bearer " + self.config["api_key"],
+        return {"Content-Type": "application/json", "Authorization": "Bearer " + key,
                 "User-Agent": "pha-ngu/1.0"}
 
     def _body(self, system, user, max_tokens, temperature, json_mode, reasoning="none"):
@@ -285,11 +318,11 @@ class Client:
         last = None
         for attempt in range(attempts):
             body = self._body(system, user, max_tokens, temperature, json_mode, reasoning)
-            request = Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-                              headers=self._headers(), method="POST")
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
             started = time.monotonic()
             try:
-                with self.slots.hold():
+                with self.slots.hold() as slot:
+                    request = Request(url, data=data, headers=self._headers(self._key_for_slot(slot)), method="POST")
                     started = time.monotonic()
                     with self.opener.open(request, timeout=timeout) as response:
                         result = json.load(response)
@@ -309,7 +342,11 @@ class Client:
                 if exc.code == 404:
                     raise CloudError(f"Không tìm thấy endpoint hoặc model ({url}, {self.model}): {detail}") from exc
                 # The proxy answers 400 for an upstream hiccup too (`openai_error`): try such a request again.
-                if exc.code not in RETRY_STATUS and not (exc.code == 400 and "openai_error" in detail and attempt < 2):
+                # A bare `Bad Request` (no field named, no reason) is what the proxy sends for a request that
+                # succeeds on the next try: about one in five on a busy day. A real bad request names its cause.
+                if exc.code not in RETRY_STATUS and not (
+                        exc.code == 400 and (("openai_error" in detail and attempt < 2)
+                                             or (_bare_bad_request(detail) and attempt < attempts - 1))):
                     raise CloudError(f"Yêu cầu dịch cloud bị từ chối: {last}") from exc
             except (URLError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
                 last = self._scrub(f"{type(exc).__name__}: {exc}")

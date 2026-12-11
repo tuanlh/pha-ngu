@@ -47,6 +47,8 @@ cargo run --release --bin qa -- help
 
 QA CLI có chế độ `run` cho toàn bộ tệp đã chọn và `preview` để cắt 180 giây riêng cho kiểm thử. Có thể xem trạng thái, chạy lại một bước vào thư mục tách riêng hoặc tiếp tục công việc cũ. Các chế độ backend có trợ giúp qua `python backend/worker.py --help`. Mỗi công việc lưu `job.json`, `health.log`, log từng bước, tệp trung gian, và MP4 khi đã xác nhận. UI và pipeline ghi checkpoint sức khỏe mỗi hai phút khi hoạt động.
 
+Kiểm tra trộn âm của bước xuất trên một job đã có checkpoint (không chạy lại các bước khác): chạy `python qa/mix_verify.py <job-id>`. Script xuất lại vào `work/<job>/verify-export-*`, dựng lại đồ thị trộn cũ để so và in DBR giọng Việt trên nền, loudness và true peak. Chi tiết trong [mix.md](../specs/001-dubbing-preview/mix.md).
+
 [Constitution](../.specify/memory/constitution.md) · [Đặc tả](../specs/001-dubbing-preview/spec.md) · [Nghiên cứu](../specs/001-dubbing-preview/research.md) · [Kế hoạch](../specs/001-dubbing-preview/plan.md) · [Bằng chứng QA](../specs/001-dubbing-preview/qa.md) · [Luồng toàn bộ tệp](../specs/001-dubbing-preview/full-input.md)
 
 ## Ảnh chụp giao diện trong README
