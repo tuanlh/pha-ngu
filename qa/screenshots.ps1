@@ -89,6 +89,14 @@ try {
     Start-Sleep 3
     Save-Window $process (Join-Path $Out '05-ket-qua.png')
 
+    # The voice dialog of a finished video (only the dialog opens; nothing is re-run).
+    Click-Element (Wait-Element $process 'Đổi giọng đọc' 'Button')
+    $null = Wait-Element $process 'Tạo lại với giọng này' 'Button'
+    Start-Sleep 1
+    Save-Window $process (Join-Path $Out '07-doi-giong.png')
+    Click-Element (Wait-Element $process 'Hủy' 'Button')
+    Start-Sleep 1
+
     & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') history (Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3')
     if ($LASTEXITCODE -ne 0) { throw 'screenshots_seed.py lỗi' }
     Scroll-Down $process  # a long description pushes the buttons below the window

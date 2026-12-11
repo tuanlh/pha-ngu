@@ -6,10 +6,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::{
-    CloudCheck, CloudSettings, Job, RunningJob, Runtime, TranslationProfile, Voice,
-    VoicePreferences,
-};
+use thuyet_minh::{CloudCheck, CloudSettings, Job, RunningJob, Runtime, TranslationProfile, Voice};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 pub enum Request {
@@ -25,8 +22,13 @@ pub enum Request {
     LoadVoices,
     SaveSettings {
         /// None when no voice list loaded: the cloud settings can still be saved.
-        voices: Option<VoicePreferences>,
+        voice: Option<String>,
         cloud: CloudSettings,
+    },
+    /// Read a finished job again with another voice: only the voice, mix and export steps run.
+    Revoice {
+        id: String,
+        voice: String,
     },
     CheckCloud(CloudSettings),
     PlayVoice {
@@ -39,7 +41,7 @@ pub enum Request {
 
 pub struct VoiceOptions {
     pub voices: Vec<Voice>,
-    pub preferred: VoicePreferences,
+    pub preferred: String,
 }
 
 pub enum Event {
@@ -51,7 +53,7 @@ pub enum Event {
     TitleChecked { path: PathBuf, use_context: bool },
     ShellError(String),
     VoiceOptions(Result<VoiceOptions, String>),
-    VoiceSaved(Result<Option<VoicePreferences>, String>),
+    VoiceSaved(Result<Option<String>, String>),
     CloudSettings(Result<CloudSettings, String>),
     CloudChecked(Result<CloudCheck, String>),
     VoicePlayback(String, Result<Duration, String>),
@@ -149,21 +151,21 @@ fn run(
                         .map_err(|error| format!("{error:#}")),
                 ));
             }
-            Ok(Request::SaveSettings { voices, cloud }) => {
+            Ok(Request::SaveSettings { voice, cloud }) => {
                 // Checking the API takes seconds: keep the job poll loop running meanwhile.
                 let runtime = runtime.clone();
                 let send = send.clone();
                 let repaint = repaint.clone();
                 std::thread::spawn(move || {
-                    let save = || -> anyhow::Result<Option<VoicePreferences>> {
+                    let save = || -> anyhow::Result<Option<String>> {
                         let stored = runtime.cloud_settings().unwrap_or_default();
                         if !cloud.is_blank() && !cloud.same_connection(&stored) {
                             runtime.save_cloud_settings(&cloud)?;
                         }
-                        if let Some(voices) = &voices {
-                            runtime.set_voice_preferences(&voices.male, &voices.female)?;
+                        if let Some(voice) = &voice {
+                            runtime.set_voice_preference(voice)?;
                         }
-                        Ok(voices)
+                        Ok(voice)
                     };
                     let result = save().map_err(|error| format!("{error:#}"));
                     let _ = send.send(Event::VoiceSaved(result));
@@ -202,6 +204,15 @@ fn run(
             Ok(Request::Pause) => {
                 if let Some((_, running)) = &active {
                     running.pause();
+                }
+            }
+            Ok(Request::Revoice { id, voice }) if active.is_none() => {
+                match runtime.start_with_voice(&id, &voice) {
+                    Ok((job, running)) => {
+                        notify(Event::Snapshot(job));
+                        active = Some((id, running));
+                    }
+                    Err(error) => notify(Event::Error(format!("{error:#}"))),
                 }
             }
             Ok(request @ (Request::Start { .. } | Request::Resume(_))) if active.is_none() => {
@@ -270,7 +281,7 @@ fn voice_options(runtime: &Runtime) -> Result<VoiceOptions, String> {
     let load = || -> anyhow::Result<VoiceOptions> {
         Ok(VoiceOptions {
             voices: runtime.voices()?,
-            preferred: runtime.voice_preferences()?,
+            preferred: runtime.voice_preference()?,
         })
     };
     load().map_err(|error| error.to_string())

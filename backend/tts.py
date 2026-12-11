@@ -1,13 +1,20 @@
-"""VieNeu v3 Turbo CUDA synthesis using selected male/female Vietnamese presets."""
+"""VieNeu v3 Turbo CUDA synthesis with one narrator voice for every line."""
+
+import os
 
 from common import (
     CODEC_FILES, CODEC_MODEL, CODEC_REVISION, Journal, TTS_FILES, TTS_MODEL, TTS_REVISION,
     atomic_replace, bounded_env_int, progress, read_json, require_cuda, snapshot, write_json,
 )
-from voices import selected_voices
+from tts_text import prepare_text
+from voices import selected_voice
 
 
 DEFAULT_BATCH_SIZE = 8
+# The export lets a line run this long past its end (when the next line allows), see media.rs.
+SLOT_TAIL_MS = 650
+# Bump when the text handed to the engine changes, so finished voice folders are made again.
+TEXT_VERSION = "t1"
 
 
 def load_model(batch_size):
@@ -22,29 +29,35 @@ def load_model(batch_size):
     return model
 
 
-def journal_engine(presets, batch_size):
+def text_preparation_enabled():
+    """On by default; DUB_TTS_PREPARE=0 hands the translation to the engine unchanged."""
+    return os.environ.get("DUB_TTS_PREPARE") != "0"
+
+
+def journal_engine(voice, batch_size):
     profile = f":batch={batch_size}" if batch_size != DEFAULT_BATCH_SIZE else ""
-    return (
-        f"{TTS_REVISION}:{CODEC_REVISION}"
-        f":male={presets['male']['id']}:female={presets['female']['id']}:v2{profile}"
-    )
+    text = f":{TEXT_VERSION}" if text_preparation_enabled() else ":raw"
+    return f"{TTS_REVISION}:{CODEC_REVISION}:voice={voice['id']}:v3{text}{profile}"
 
 
-def line_gender(line):
-    return "female" if line.get("gender") == "female" else "male"
+def speech_texts(lines):
+    """The text the engine reads for each line, in order."""
+    texts = []
+    for index, line in enumerate(lines):
+        if not text_preparation_enabled():
+            texts.append(line["vi"])
+            continue
+        following = lines[index + 1]["start_ms"] if index + 1 < len(lines) else None
+        end = line["end_ms"] + SLOT_TAIL_MS
+        end = min(end, following) if following is not None else end
+        texts.append(prepare_text(line["vi"], max(0, end - line["start_ms"])))
+    return texts
 
 
-def gender_batches(lines, start_index, batch_size):
-    """Yield (start_index, gender, batch) runs of homogeneous gender in strict source order."""
-    index = start_index
-    total = len(lines)
-    while index < total:
-        gender = line_gender(lines[index])
-        end = index + 1
-        while end < total and end - index < batch_size and line_gender(lines[end]) == gender:
-            end += 1
-        yield index, gender, lines[index:end]
-        index = end
+def batches(lines, start_index, batch_size):
+    """Yield (start_index, batch) runs of consecutive lines in strict source order."""
+    for index in range(start_index, len(lines), batch_size):
+        yield index, lines[index:index + batch_size]
 
 
 def valid_audio(soundfile, path):
@@ -56,22 +69,21 @@ def valid_audio(soundfile, path):
 
 
 def run(source, output):
-    presets = selected_voices()
+    voice = selected_voice()
     batch_size = bounded_env_int("DUB_TTS_BATCH", DEFAULT_BATCH_SIZE, maximum=32)
     import soundfile
 
     lines = read_json(source)
+    texts = speech_texts(lines)
     output.mkdir(parents=True, exist_ok=True)
-    journal = Journal(output / "checkpoint.json", source, journal_engine(presets, batch_size))
+    journal = Journal(output / "checkpoint.json", source, journal_engine(voice, batch_size))
 
     def valid_entry(index, entry):
         expected_file = f"{index + 1:06}.wav"
-        expected_gender = line_gender(lines[index])
-        expected_voice = presets[expected_gender]["id"]
         return (
             entry.get("audio") == expected_file
-            and entry.get("gender") == expected_gender
-            and entry.get("voice_id") == expected_voice
+            and entry.get("voice_id") == voice["id"]
+            and entry.get("speech") == texts[index]
             and valid_audio(soundfile, output / expected_file)
         )
 
@@ -82,23 +94,14 @@ def run(source, output):
         torch = require_cuda()
         import numpy as np
         model = load_model(batch_size)
-        voices = {
-            "male": model.get_preset_voice(presets["male"]["name"]),
-            "female": model.get_preset_voice(presets["female"]["name"]),
-        }
+        preset = model.get_preset_voice(voice["name"])
         progress(
             0.03,
-            f"VieNeu v3 Turbo CUDA đang tạo giọng Nam ({presets['male']['name']}) / "
-            f"Nữ ({presets['female']['name']}) (batch {batch_size}).",
+            f"VieNeu v3 Turbo CUDA đang tạo giọng {voice['name']} cho mọi đoạn (batch {batch_size}).",
         )
-        for start, gender, batch in gender_batches(lines, len(journal.entries), batch_size):
-            preset = presets[gender]
+        for start, batch in batches(lines, len(journal.entries), batch_size):
             torch.manual_seed(2026 + start)
-            waveforms = model.infer_batch(
-                [line["vi"] for line in batch],
-                voice=voices[gender],
-                batch_size=batch_size,
-            )
+            waveforms = model.infer_batch(texts[start:start + len(batch)], voice=preset, batch_size=batch_size)
             for index, (line, wave) in enumerate(zip(batch, waveforms, strict=True), start=start + 1):
                 if wave.size == 0 or not np.isfinite(wave).all() or np.max(np.abs(wave)) < 0.001:
                     raise RuntimeError(f"VieNeu không tạo được sóng âm cho đoạn {index}.")
@@ -108,8 +111,8 @@ def run(source, output):
                 atomic_replace(temporary, output / filename)
                 journal.entries.append({
                     **line,
-                    "gender": gender,
-                    "voice_id": preset["id"],
+                    "voice_id": voice["id"],
+                    "speech": texts[index - 1],
                     "audio": filename,
                     "audio_ms": round(wave.size / 48),
                 })

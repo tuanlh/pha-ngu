@@ -20,6 +20,27 @@ pub(crate) fn output_path(source: &Path) -> Result<PathBuf> {
     Ok(source.with_file_name(name))
 }
 
+/// `<name>_<voice>.<ext>` beside `output`, or the first free `<name>_<voice>_2`, `_3` … when that one exists.
+/// A video made again with another voice never replaces the earlier one.
+pub(crate) fn variant_path(output: &Path, voice: &str) -> Result<PathBuf> {
+    let stem = output.file_stem().context("Thiếu tên video")?;
+    let extension = output.extension().context("Thiếu đuôi video")?;
+    for attempt in 1..100 {
+        let mut name = stem.to_os_string();
+        name.push(format!("_{voice}"));
+        if attempt > 1 {
+            name.push(format!("_{attempt}"));
+        }
+        name.push(".");
+        name.push(extension);
+        let path = output.with_file_name(name);
+        if !present(&path)? {
+            return Ok(path);
+        }
+    }
+    bail!("Có quá nhiều bản xuất cũ cạnh {}", output.display())
+}
+
 fn present(path: &Path) -> Result<bool> {
     match fs::symlink_metadata(path) {
         Ok(_) => Ok(true),
@@ -131,5 +152,35 @@ impl<'a> Publication<'a> {
             return Err(error).with_context(|| format!("Không thể ghi {}", self.output.display()));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::variant_path;
+    use std::fs;
+
+    #[test]
+    fn a_new_voice_gets_its_own_file_next_to_the_first_video() {
+        let dir = std::env::temp_dir().join(format!("pha-ngu-variant-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let first = dir.join("phim_thuyetminh.mp4");
+        fs::write(&first, b"first").unwrap();
+
+        let second = variant_path(&first, "quang-son").unwrap();
+        assert_eq!(second, dir.join("phim_thuyetminh_quang-son.mp4"));
+        fs::write(&second, b"second").unwrap();
+
+        // The same voice again must not replace the video made with it earlier.
+        assert_eq!(
+            variant_path(&first, "quang-son").unwrap(),
+            dir.join("phim_thuyetminh_quang-son_2.mp4")
+        );
+        assert_eq!(
+            variant_path(&first, "mai-anh").unwrap(),
+            dir.join("phim_thuyetminh_mai-anh.mp4")
+        );
+        assert!(fs::read(&first).unwrap() == b"first");
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

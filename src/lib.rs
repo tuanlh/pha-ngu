@@ -27,12 +27,21 @@ use std::{
 pub const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(120);
 pub const PREVIEW_SECONDS: f64 = 180.0;
 
-pub fn default_male_voice() -> String {
-    "hai-dang".into()
+/// The narrator every line is read with unless the user picks another: Đức Trí, a deep warm male
+/// preset (see `backend/voices.py`, which must name the same one).
+pub fn default_voice() -> String {
+    "duc-tri".into()
 }
 
-pub fn default_female_voice() -> String {
-    "truc-ly".into()
+/// Folder of a job that holds the voice files of `voice`. Each voice keeps its own, so choosing another voice
+/// never overwrites the audio of the earlier one.
+pub fn voice_folder(voice: &str) -> String {
+    format!("voice-{voice}")
+}
+
+/// Jobs made before the voice folder carried the voice name wrote to `voice`.
+fn legacy_voice_folder() -> String {
+    "voice".into()
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,12 +57,6 @@ pub struct Voice {
     pub name: String,
     pub gender: VoiceGender,
     pub sample: PathBuf,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct VoicePreferences {
-    pub male: String,
-    pub female: String,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,7 +88,7 @@ impl Stage {
             Self::Separate => "Tách 3-stem âm thanh",
             Self::Asr => "Nhận dạng tiếng Trung & Nam/Nữ",
             Self::Translate => "Dịch sang tiếng Việt",
-            Self::Voice => "Tạo giọng thuyết minh Nam/Nữ",
+            Self::Voice => "Tạo giọng thuyết minh",
             Self::Describe => "Tạo mô tả video",
             Self::Export => "Trộn 3-stem và xuất MP4",
         }
@@ -170,12 +173,14 @@ pub struct Job {
     pub elapsed_estimated: bool,
     #[serde(default)]
     pub full_source: bool,
-    #[serde(default = "default_male_voice")]
+    /// The one narrator voice of every line. Jobs saved with a male and a female voice keep the male one here.
+    #[serde(default = "default_voice")]
     pub voice: String,
-    #[serde(default = "default_male_voice")]
-    pub male_voice: String,
-    #[serde(default = "default_female_voice")]
-    pub female_voice: String,
+    #[serde(default = "legacy_voice_folder")]
+    pub voice_folder: String,
+    /// Videos exported earlier from the same job with another voice, oldest first.
+    #[serde(default)]
+    pub earlier_outputs: Vec<PathBuf>,
     #[serde(default)]
     pub use_filename_context: bool,
     #[serde(default)]
@@ -377,83 +382,22 @@ impl Runtime {
         Ok(entries)
     }
 
-    pub fn voice_preferences(&self) -> Result<VoicePreferences> {
-        let voices = self.voices()?;
-        let legacy = self.store.voice()?;
-        let male = self
-            .store
-            .setting("voice_male")?
-            .or_else(|| {
-                legacy
-                    .as_ref()
-                    .filter(|id| {
-                        voices
-                            .iter()
-                            .any(|v| v.id == **id && v.gender == VoiceGender::Male)
-                    })
-                    .cloned()
-            })
-            .filter(|id| {
-                voices
-                    .iter()
-                    .any(|v| v.id == *id && v.gender == VoiceGender::Male)
-            })
-            .unwrap_or_else(default_male_voice);
-        let female = self
-            .store
-            .setting("voice_female")?
-            .or_else(|| {
-                legacy
-                    .as_ref()
-                    .filter(|id| {
-                        voices
-                            .iter()
-                            .any(|v| v.id == **id && v.gender == VoiceGender::Female)
-                    })
-                    .cloned()
-            })
-            .filter(|id| {
-                voices
-                    .iter()
-                    .any(|v| v.id == *id && v.gender == VoiceGender::Female)
-            })
-            .unwrap_or_else(default_female_voice);
-        Ok(VoicePreferences { male, female })
-    }
-
-    pub fn set_voice_preferences(&self, male: &str, female: &str) -> Result<()> {
-        let voices = self.voices()?;
-        ensure!(
-            voices
-                .iter()
-                .any(|voice| voice.id == male && voice.gender == VoiceGender::Male),
-            "Giọng nam tiếng Việt không hợp lệ"
-        );
-        ensure!(
-            voices
-                .iter()
-                .any(|voice| voice.id == female && voice.gender == VoiceGender::Female),
-            "Giọng nữ tiếng Việt không hợp lệ"
-        );
-        self.store.set_voices(male, female)
-    }
-
+    /// The narrator voice for the next video: the one chosen in the settings, or the default.
     pub fn voice_preference(&self) -> Result<String> {
-        Ok(self.voice_preferences()?.male)
+        let voices = self.voices()?;
+        Ok(self
+            .store
+            .narrator()?
+            .filter(|id| voices.iter().any(|voice| voice.id == *id))
+            .unwrap_or_else(default_voice))
     }
 
     pub fn set_voice_preference(&self, id: &str) -> Result<()> {
-        let voices = self.voices()?;
-        let selected = voices
-            .iter()
-            .find(|voice| voice.id == id)
-            .context("Giọng tiếng Việt không hợp lệ")?;
-        let mut prefs = self.voice_preferences()?;
-        match selected.gender {
-            VoiceGender::Male => prefs.male = selected.id.clone(),
-            VoiceGender::Female => prefs.female = selected.id.clone(),
-        }
-        self.store.set_voices(&prefs.male, &prefs.female)
+        ensure!(
+            self.voices()?.iter().any(|voice| voice.id == id),
+            "Giọng tiếng Việt không hợp lệ"
+        );
+        self.store.set_narrator(id)
     }
 
     pub fn use_filename_context(&self) -> Result<bool> {
@@ -683,25 +627,19 @@ impl Runtime {
         } else {
             dir.join("Thuyet-minh-tieng-Viet-3-phut.mp4")
         };
-        let prefs = if full_source {
-            self.voice_preferences()?
+        let voice = if full_source {
+            self.voice_preference()?
         } else {
-            VoicePreferences {
-                male: default_male_voice(),
-                female: default_female_voice(),
-            }
+            default_voice()
         };
-        let voice = prefs.male.clone();
-        let male_voice = prefs.male;
-        let female_voice = prefs.female;
         fs::create_dir(&dir)?;
         let job = Job {
             id,
             source,
             output,
+            voice_folder: voice_folder(&voice),
             voice,
-            male_voice,
-            female_voice,
+            earlier_outputs: Vec::new(),
             use_filename_context,
             use_subtitles,
             translation_profile,
@@ -807,8 +745,9 @@ impl Runtime {
         };
         let job = self.load(&job.id)?;
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
-        // Translation and the description run on the cloud model: check before hours of GPU work.
-        if job.stage.index() <= Stage::Describe.index() {
+        // Translation and the description run on the cloud model: check before hours of GPU work. A new voice for
+        // a finished job starts after the translation and reuses its description.
+        if job.stage.index() <= Stage::Translate.index() || !self.description_done(&job)? {
             self.ensure_cloud_ready()?;
         }
         if job.stage != Stage::Export {
@@ -828,6 +767,80 @@ impl Runtime {
                 runtime.execute(job, &signal);
             })?;
         Ok(RunningJob { pause, worker })
+    }
+
+    /// The video description of this job exists, so a run that starts after it need not ask the cloud again.
+    fn description_done(&self, job: &Job) -> Result<bool> {
+        Ok(job.stage.index() > Stage::Describe.index()
+            || (job.description.is_some()
+                && self.workspace(&job.id)?.join("description.json").is_file()))
+    }
+
+    /// Makes a finished job read with another voice: the next run starts at the voice step and goes on through
+    /// the mix to a new MP4. The translation, the stems and the old video stay as they are; the old video is
+    /// listed in `earlier_outputs`. Returns the job ready to `start`.
+    pub fn restart_with_voice(&self, id: &str, voice: &str) -> Result<Job> {
+        ensure!(
+            self.voices()?.iter().any(|item| item.id == voice),
+            "Giọng tiếng Việt không hợp lệ"
+        );
+        let mut job = self.load(id)?;
+        ensure!(
+            job.status == Status::Complete,
+            "Chỉ đổi giọng được khi video đã xuất xong"
+        );
+        ensure!(
+            job.voice != voice,
+            "Video này đã đọc bằng giọng đó. Hãy chọn giọng khác"
+        );
+        let dir = self.workspace(id)?;
+        // The voice, mix and export steps read these; a job whose intermediate files were cleaned away cannot be
+        // read again without running the earlier steps.
+        for file in [
+            "translation.json",
+            "original.wav",
+            "backing.wav",
+            "vocals.wav",
+        ] {
+            ensure!(
+                dir.join(file).is_file(),
+                "Công việc không còn {file} (đã bị dọn hoặc xóa), nên không đọc lại bằng giọng khác được. Hãy thuyết minh lại video"
+            );
+        }
+        let first_output = if job.full_source {
+            publish::output_path(&job.source)?
+        } else {
+            dir.join("Thuyet-minh-tieng-Viet-3-phut.mp4")
+        };
+        let output = publish::variant_path(&first_output, voice)?;
+        if job.output.is_file() && !job.earlier_outputs.contains(&job.output) {
+            job.earlier_outputs.push(job.output.clone());
+        }
+        job.output = output;
+        job.voice = voice.into();
+        job.voice_folder = voice_folder(voice);
+        job.stage = Stage::Voice;
+        job.status = Status::Ready;
+        job.progress = Stage::Voice.index() as f32 / Stage::ALL.len() as f32;
+        job.message = "Sẵn sàng đọc lại bằng giọng mới".into();
+        job.checkpoint_at = clock().as_secs();
+        self.save(&job)?;
+        self.health(Some(id), &format!("restart from voice stage voice={voice}"))?;
+        Ok(job)
+    }
+
+    /// `restart_with_voice` and `start` in one step. When the run cannot start (another job holds the GPU, the
+    /// source video changed, the cloud is not set up) the finished job is put back as it was.
+    pub fn start_with_voice(&self, id: &str, voice: &str) -> Result<(Job, RunningJob)> {
+        let before = self.load(id)?;
+        let job = self.restart_with_voice(id, voice)?;
+        match self.start(job.clone()) {
+            Ok(running) => Ok((job, running)),
+            Err(error) => {
+                self.save(&before)?;
+                Err(error)
+            }
+        }
     }
 
     /// Run an isolated stage against artifacts in an existing job, without changing its checkpoint.
@@ -914,6 +927,13 @@ impl Runtime {
     fn execute_inner(&self, job: &mut Job, pause: &AtomicBool, timer: &JobTimer) -> Result<()> {
         let dir = self.workspace(&job.id)?;
         for stage in Stage::ALL.into_iter().skip(job.stage.index()) {
+            if stage == Stage::Describe && self.description_done(job)? {
+                self.health(
+                    Some(&job.id),
+                    "skipped describe: the description is already written",
+                )?;
+                continue;
+            }
             job.stage = stage;
             let _gpu = if Self::gpu_pipeline() && stage_uses_gpu(stage) {
                 job.message = "Đang chờ GPU".into();
@@ -1173,5 +1193,200 @@ mod profile_tests {
             assert_eq!(profile.env_value(), expected);
             assert!(!profile.label().is_empty());
         }
+    }
+}
+#[cfg(test)]
+mod voice_tests {
+    use super::*;
+
+    const CATALOG: &str = r#"[
+        {"id":"duc-tri","name":"Đức Trí","gender":"male","sample":"a.wav"},
+        {"id":"mai-anh","name":"Mai Anh","gender":"female","sample":"b.wav"},
+        {"id":"quang-son","name":"Quang Sơn","gender":"male","sample":"c.wav"}
+    ]"#;
+
+    struct Fixture {
+        root: PathBuf,
+        runtime: Runtime,
+    }
+
+    impl Fixture {
+        fn new(name: &str) -> Self {
+            let root =
+                std::env::temp_dir().join(format!("pha-ngu-voice-{name}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&root);
+            fs::create_dir_all(root.join("assets/voices")).unwrap();
+            fs::write(root.join("assets/voices/catalog.json"), CATALOG).unwrap();
+            let work = root.join("work");
+            fs::create_dir_all(&work).unwrap();
+            let layout = Layout::resolve(&root, Some(work.clone().into_os_string()), None);
+            let runtime = Runtime {
+                root: root.clone(),
+                work: work.clone(),
+                layout,
+                settings: Settings::default(),
+                store: store::Store::initialize(&work).unwrap(),
+            };
+            Self { root, runtime }
+        }
+
+        /// A finished full-length job whose video sits beside `phim.mp4`.
+        fn finished_job(&self, id: &str) -> Job {
+            let source = self.root.join("phim.mp4");
+            fs::write(&source, b"source").unwrap();
+            let output = publish::output_path(&source).unwrap();
+            fs::write(&output, b"first video").unwrap();
+            let dir = self.runtime.workspace(id).unwrap();
+            fs::create_dir_all(dir.join("voice")).unwrap();
+            for file in [
+                "translation.json",
+                "original.wav",
+                "backing.wav",
+                "vocals.wav",
+            ] {
+                fs::write(dir.join(file), "[]").unwrap();
+            }
+            fs::write(dir.join("description.json"), r#"{"description":"Mô tả"}"#).unwrap();
+            let job = Job {
+                id: id.into(),
+                source,
+                output,
+                status: Status::Complete,
+                stage: Stage::Export,
+                progress: 1.0,
+                message: "xong".into(),
+                checkpoint_at: 1,
+                elapsed_ms: Some(1000),
+                elapsed_estimated: false,
+                full_source: true,
+                voice: "duc-tri".into(),
+                voice_folder: voice_folder("duc-tri"),
+                earlier_outputs: Vec::new(),
+                use_filename_context: false,
+                use_subtitles: false,
+                translation_profile: TranslationProfile::Auto,
+                description: Some("Mô tả".into()),
+                source_length: 6,
+                source_modified: 0,
+            };
+            self.runtime.save(&job).unwrap();
+            job
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.root);
+        }
+    }
+
+    #[test]
+    fn one_voice_is_the_default_and_only_catalogue_voices_can_be_chosen() {
+        let fixture = Fixture::new("choice");
+        let runtime = &fixture.runtime;
+        assert_eq!(runtime.voice_preference().unwrap(), "duc-tri");
+        // A stored two-voice setting from the old design is ignored, not read as a choice.
+        runtime.store.set_setting("voice", "mai-anh").unwrap();
+        assert_eq!(runtime.voice_preference().unwrap(), "duc-tri");
+        runtime.set_voice_preference("quang-son").unwrap();
+        assert_eq!(runtime.voice_preference().unwrap(), "quang-son");
+        assert!(runtime.set_voice_preference("không-có").is_err());
+        runtime.store.set_narrator("đã-bị-xóa").unwrap();
+        assert_eq!(runtime.voice_preference().unwrap(), "duc-tri");
+    }
+
+    #[test]
+    fn a_job_saved_with_two_voices_still_loads_and_keeps_its_old_voice_folder() {
+        let old = serde_json::json!({
+            "id": "1", "source": "a.mp4", "output": "b.mp4", "status": "Complete", "stage": "Export",
+            "progress": 1, "message": "", "checkpoint_at": 0, "source_length": 1, "source_modified": 0,
+            "voice": "hai-dang", "male_voice": "hai-dang", "female_voice": "truc-ly"
+        });
+        let job: Job = serde_json::from_value(old).unwrap();
+        assert_eq!(job.voice, "hai-dang");
+        assert_eq!(job.voice_folder, "voice");
+        assert!(job.earlier_outputs.is_empty());
+    }
+
+    #[test]
+    fn a_new_voice_restarts_a_finished_job_at_the_voice_step_and_keeps_the_first_video() {
+        let fixture = Fixture::new("restart");
+        let job = fixture.finished_job("1");
+        let first = job.output.clone();
+
+        let restarted = fixture
+            .runtime
+            .restart_with_voice("1", "quang-son")
+            .unwrap();
+        assert_eq!(restarted.stage, Stage::Voice);
+        assert_eq!(restarted.status, Status::Ready);
+        assert_eq!(restarted.voice, "quang-son");
+        assert_eq!(restarted.voice_folder, "voice-quang-son");
+        assert_eq!(restarted.earlier_outputs, vec![first.clone()]);
+        assert_ne!(restarted.output, first);
+        assert!(
+            restarted
+                .output
+                .to_string_lossy()
+                .ends_with("_thuyetminh_quang-son.mp4")
+        );
+        assert_eq!(fs::read(&first).unwrap(), b"first video");
+        // The earlier voice folder is untouched and the saved checkpoint is what the worker will load.
+        assert!(
+            fixture
+                .runtime
+                .workspace("1")
+                .unwrap()
+                .join("voice")
+                .is_dir()
+        );
+        let saved = fixture.runtime.load("1").unwrap();
+        assert_eq!((saved.stage, saved.status), (Stage::Voice, Status::Ready));
+        // The description exists, so the run does not go back to the cloud for it.
+        assert!(fixture.runtime.description_done(&saved).unwrap());
+        assert!(saved.stage.index() < Stage::Describe.index());
+    }
+
+    #[test]
+    fn a_job_without_its_intermediate_files_cannot_be_read_again_and_stays_finished() {
+        let fixture = Fixture::new("cleaned");
+        fixture.finished_job("1");
+        let dir = fixture.runtime.workspace("1").unwrap();
+        fs::remove_file(dir.join("vocals.wav")).unwrap();
+        let error = fixture
+            .runtime
+            .restart_with_voice("1", "quang-son")
+            .unwrap_err();
+        assert!(format!("{error:#}").contains("vocals.wav"));
+        let saved = fixture.runtime.load("1").unwrap();
+        assert_eq!(
+            (saved.status, saved.voice.as_str()),
+            (Status::Complete, "duc-tri")
+        );
+    }
+
+    #[test]
+    fn a_run_that_cannot_start_leaves_the_finished_job_as_it_was() {
+        let fixture = Fixture::new("rollback");
+        // The fixture's source fingerprint does not match the file, so `start` refuses after the restart.
+        let job = fixture.finished_job("1");
+        assert!(fixture.runtime.start_with_voice("1", "quang-son").is_err());
+        let saved = fixture.runtime.load("1").unwrap();
+        assert_eq!(saved.status, Status::Complete);
+        assert_eq!(saved.stage, Stage::Export);
+        assert_eq!(saved.voice, "duc-tri");
+        assert_eq!(saved.output, job.output);
+        assert!(saved.earlier_outputs.is_empty());
+    }
+
+    #[test]
+    fn restarting_is_refused_for_the_same_voice_an_unknown_voice_or_a_job_that_is_not_finished() {
+        let fixture = Fixture::new("refuse");
+        let mut job = fixture.finished_job("1");
+        assert!(fixture.runtime.restart_with_voice("1", "duc-tri").is_err());
+        assert!(fixture.runtime.restart_with_voice("1", "không-có").is_err());
+        job.status = Status::Paused;
+        fixture.runtime.save(&job).unwrap();
+        assert!(fixture.runtime.restart_with_voice("1", "mai-anh").is_err());
     }
 }
