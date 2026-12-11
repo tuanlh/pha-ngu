@@ -4,7 +4,7 @@ One per-job JSON snapshot records schema, source path and fingerprint, output, `
 
 ASR line stores nonnegative `start_ms` and `end_ms` with `end_ms > start_ms`, original `zh`, `gender` (`"male"` or `"female"`), and `gender_confidence` (`0.0..=1.0`). Translation preserves `start_ms`, `end_ms`, `zh`, `gender`, and `gender_confidence`, adding `vi` and an optional `zh_corrected`. Voice manifest adds a relative `audio` path confined to its stage directory, `audio_ms`, and `voice_id` matching the line's gender.
 
-Voice catalog (`assets/voices/catalog.json`) stores `id`, `name`, `gender` (`"male"` | `"female"`), and `sample` WAV filename. SQLite `settings` stores `narrator_voice` (default `duc-tri`).
+Voice catalog (`assets/voices/catalog.json`) stores `id`, `name`, `gender` (`"male"` | `"female"`), and `sample` WAV filename. SQLite `settings` stores `narrator_voice` (default `hai-dang`).
 
 - Job lưu `use_subtitles` (mặc định `false` cho job cũ). `subtitles.json` thuộc từng job. Một dòng dịch có thể ghi `subtitle_evidence` gồm loại nguồn, mốc, chữ trên hình và chữ trước sửa.
 

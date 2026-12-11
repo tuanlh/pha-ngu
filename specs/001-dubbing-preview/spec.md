@@ -25,7 +25,7 @@ Người dùng chọn MP4 tiếng Trung, ứng dụng tự động tách 3 stem,
 
 ### US2 — Chọn một giọng đọc, đổi giọng sau khi xuất (P1)
 
-Người dùng mở `Cài đặt nâng cao`, chọn **một giọng đọc** (mặc định giọng nam trầm ấm Đức Trí), nghe thử từng mẫu, lưu vào SQLite và giữ ổn định qua các lần khởi động lại. Sau khi xuất xong, trang kết quả và lịch sử có nút **Đổi giọng đọc**: chọn giọng khác thì chỉ chạy lại từ bước giọng đọc (giọng, trộn, xuất), dùng lại bản dịch và mọi bước trước, ra thêm một MP4 mới cạnh bản cũ (`<tên>_thuyetminh_<giọng>.mp4`); bản cũ không bị ghi đè.
+Người dùng mở `Cài đặt nâng cao`, chọn **một giọng đọc** (mặc định giọng nam trầm ấm Hải Đăng), nghe thử từng mẫu, lưu vào SQLite và giữ ổn định qua các lần khởi động lại. Sau khi xuất xong, trang kết quả và lịch sử có nút **Đổi giọng đọc**: chọn giọng khác thì chỉ chạy lại từ bước giọng đọc (giọng, trộn, xuất), dùng lại bản dịch và mọi bước trước, ra thêm một MP4 mới cạnh bản cũ (`<tên>_thuyetminh_<giọng>.mp4`); bản cũ không bị ghi đè.
 
 ### US3 — Điều khiển và phục hồi (P1)
 
