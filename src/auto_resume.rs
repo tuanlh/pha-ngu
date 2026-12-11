@@ -9,7 +9,7 @@ use std::{collections::HashMap, time::Duration};
 
 use crate::{Job, Stage, Status};
 
-/// Tries per job and step. A step that passes resets the count, because the next step is a different key.
+/// Tries per job and step. The next step is counted on its own; only a start by hand resets a count.
 pub const MAX_ATTEMPTS: u32 = 3;
 const DELAYS: [Duration; MAX_ATTEMPTS as usize] = [
     Duration::from_secs(30),

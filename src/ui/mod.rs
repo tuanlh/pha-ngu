@@ -54,6 +54,9 @@ pub struct DubbingApp {
     working: bool,
     pausing: bool,
     closing: bool,
+    /// The user pressed Pause for the job that is running now. Kept apart from the job id, which a new video
+    /// does not have until its first snapshot arrives.
+    stop_requested: bool,
     /// Which jobs the user stopped and how many automatic retries each failed step has had.
     auto: AutoResume,
     /// A failed job that resumes by itself at this time unless the user acts first.
@@ -91,6 +94,7 @@ impl DubbingApp {
             working: false,
             pausing: false,
             closing: false,
+            stop_requested: false,
             auto: AutoResume::default(),
             retry_at: None,
         }
@@ -310,6 +314,7 @@ impl DubbingApp {
             self.auto.user_started(id);
         }
         self.retry_at = None;
+        self.stop_requested = false;
         self.send_start(request);
     }
 
@@ -321,7 +326,7 @@ impl DubbingApp {
     /// After a job ends in `Failed`: resume it by itself a few times, unless the user stopped it.
     fn plan_retry(&mut self, job: &Job) {
         self.retry_at = None;
-        if self.closing {
+        if self.closing || self.stop_requested {
             self.auto.user_stopped(&job.id);
             return;
         }
@@ -360,6 +365,7 @@ impl DubbingApp {
     }
 
     fn pause(&mut self) {
+        self.stop_requested = true;
         if let Some(job) = &self.job {
             self.auto.user_stopped(&job.id);
         }
@@ -801,9 +807,9 @@ impl eframe::App for DubbingApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
         if let Some((id, due)) = self.retry_at.clone() {
-            if !self.auto.may_run(&id) || self.closing || self.page != Page::Process {
+            if !self.auto.may_run(&id) || self.closing {
                 self.retry_at = None;
-            } else if !self.working && Instant::now() >= due {
+            } else if !self.working && self.page == Page::Process && Instant::now() >= due {
                 self.retry_at = None;
                 self.begin_auto(id);
             }
