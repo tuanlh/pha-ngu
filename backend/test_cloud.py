@@ -539,6 +539,8 @@ class CloudTranslateTests(unittest.TestCase):
         self.assertTrue(any("too long" in p for p in ct.line_problems(
             line(0, "走", end=500), "Chúng ta phải đi ngay bây giờ trước khi trời tối và mọi người đều biết", bible)))
         self.assertEqual(ct.line_problems(line(0, "我不是坏人。"), "Ta không phải người xấu.", bible), [])
+        broken = ct.line_problems(line(0, "没有我一直严阵以待"), "Không, bổn quan luôn bày trận chờ s\ufffd", bible)
+        self.assertTrue(any("broken character" in p for p in broken))
         # A sentence copied into the next line although the two Chinese lines share no word.
         self.assertTrue(ct.repeated_words(line(0, "这几天是我一千多年里"), "trong hơn một ngàn năm của ta",
                                           line(1, "过得最开心的日子"), "vui nhất trong hơn ngàn năm của ta"))

@@ -5,18 +5,19 @@ mod worker;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use eframe::egui::{
     self, Align, Color32, Frame, Layout, Margin, Rect, Stroke, StrokeKind, Ui, Vec2,
 };
-use thuyet_minh::{Job, Stage, Status, TranslationProfile, Voice, VoiceGender, VoicePreferences};
+use thuyet_minh::auto_resume::{self, AutoResume, Decision, MAX_ATTEMPTS, Reason};
+use thuyet_minh::{Job, Stage, Status, TranslationProfile, Voice};
 
 use theme::{
     ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, MUTED, SURFACE, TEXT, button, configure, draw_icon,
     heading,
 };
-use voices::VoiceDialog;
+use voices::{Outcome, VoiceDialog};
 use worker::{Event, Request, Worker};
 
 pub use theme::window_icon;
@@ -37,7 +38,7 @@ pub struct DubbingApp {
     mark: egui::TextureHandle,
     worker: Worker,
     voices: Vec<Voice>,
-    preferred_voices: VoicePreferences,
+    preferred_voice: String,
     voice_dialog: Option<VoiceDialog>,
     job: Option<Job>,
     source: Option<PathBuf>,
@@ -53,6 +54,13 @@ pub struct DubbingApp {
     working: bool,
     pausing: bool,
     closing: bool,
+    /// The user pressed Pause for the job that is running now. Kept apart from the job id, which a new video
+    /// does not have until its first snapshot arrives.
+    stop_requested: bool,
+    /// Which jobs the user stopped and how many automatic retries each failed step has had.
+    auto: AutoResume,
+    /// A failed job that resumes by itself at this time unless the user acts first.
+    retry_at: Option<(String, Instant)>,
 }
 
 impl DubbingApp {
@@ -70,10 +78,7 @@ impl DubbingApp {
             ),
             worker: Worker::new(ctx),
             voices: Vec::new(),
-            preferred_voices: VoicePreferences {
-                male: String::new(),
-                female: String::new(),
-            },
+            preferred_voice: String::new(),
             voice_dialog: None,
             job: None,
             source: None,
@@ -89,6 +94,9 @@ impl DubbingApp {
             working: false,
             pausing: false,
             closing: false,
+            stop_requested: false,
+            auto: AutoResume::default(),
+            retry_at: None,
         }
     }
 
@@ -115,6 +123,7 @@ impl DubbingApp {
                         }
                         Status::Paused | Status::Failed => {}
                     }
+                    self.plan_retry(&job);
                     self.job = Some(job);
                 }
                 Event::Error(error) => {
@@ -144,38 +153,20 @@ impl DubbingApp {
                 }
                 Event::VoiceOptions(result) => match result {
                     Ok(options) => {
-                        self.preferred_voices = options.preferred;
+                        self.preferred_voice = options.preferred;
                         self.voices = options.voices;
                         if let Some(dialog) =
                             self.voice_dialog.as_mut().filter(|dialog| dialog.loading)
                         {
                             dialog.loading = false;
-                            dialog.male_selection = self
-                                .voices
-                                .iter()
-                                .find(|voice| {
-                                    voice.id == self.preferred_voices.male
-                                        && voice.gender == VoiceGender::Male
-                                })
-                                .or_else(|| {
-                                    self.voices
-                                        .iter()
-                                        .find(|voice| voice.gender == VoiceGender::Male)
-                                })
-                                .map(|voice| voice.id.clone());
-                            dialog.female_selection = self
-                                .voices
-                                .iter()
-                                .find(|voice| {
-                                    voice.id == self.preferred_voices.female
-                                        && voice.gender == VoiceGender::Female
-                                })
-                                .or_else(|| {
-                                    self.voices
-                                        .iter()
-                                        .find(|voice| voice.gender == VoiceGender::Female)
-                                })
-                                .map(|voice| voice.id.clone());
+                            if !dialog.is_revoice() {
+                                dialog.selection = self
+                                    .voices
+                                    .iter()
+                                    .find(|voice| voice.id == self.preferred_voice)
+                                    .or_else(|| self.voices.first())
+                                    .map(|voice| voice.id.clone());
+                            }
                         }
                     }
                     Err(error) => {
@@ -188,9 +179,9 @@ impl DubbingApp {
                     }
                 },
                 Event::VoiceSaved(result) => match result {
-                    Ok(prefs) => {
-                        if let Some(prefs) = prefs {
-                            self.preferred_voices = prefs;
+                    Ok(voice) => {
+                        if let Some(voice) = voice {
+                            self.preferred_voice = voice;
                         }
                         self.close_voice_dialog();
                     }
@@ -262,13 +253,8 @@ impl DubbingApp {
             .map(|voice| voice.name.as_str())
     }
 
-    fn voice_pair_label(&self, male_id: &str, female_id: &str) -> Option<String> {
-        match (self.voice_name(male_id), self.voice_name(female_id)) {
-            (Some(male), Some(female)) => Some(format!("Nam: {male} · Nữ: {female}")),
-            (Some(male), None) => Some(format!("Nam: {male}")),
-            (None, Some(female)) => Some(format!("Nữ: {female}")),
-            (None, None) => None,
-        }
+    fn voice_label(&self, id: &str) -> Option<String> {
+        self.voice_name(id).map(|name| format!("Giọng đọc: {name}"))
     }
 
     fn open_voice_dialog(&mut self) {
@@ -276,6 +262,20 @@ impl DubbingApp {
         if !self.worker.send(Request::LoadVoices) {
             dialog.loading = false;
             dialog.error = Some("Không tải được danh sách giọng. Hãy mở lại ứng dụng.".into());
+        }
+        self.voice_dialog = Some(dialog);
+    }
+
+    /// Choose another voice for the finished job `id`, read with `current` now.
+    fn open_revoice_dialog(&mut self, id: &str, current: &str) {
+        let mut dialog = VoiceDialog::revoice(id.to_owned(), current.to_owned());
+        if self.voices.is_empty() {
+            if !self.worker.send(Request::LoadVoices) {
+                dialog.loading = false;
+                dialog.error = Some("Không tải được danh sách giọng. Hãy mở lại ứng dụng.".into());
+            }
+        } else {
+            dialog.loading = false;
         }
         self.voice_dialog = Some(dialog);
     }
@@ -308,7 +308,52 @@ impl DubbingApp {
         });
     }
 
+    /// A start the user asked for. The job is theirs again: its stop mark and its retry count are cleared.
     fn begin(&mut self, request: Request) {
+        if let Request::Resume(id) | Request::Revoice { id, .. } = &request {
+            self.auto.user_started(id);
+        }
+        self.retry_at = None;
+        self.stop_requested = false;
+        self.send_start(request);
+    }
+
+    /// The resume the app itself starts after a failure. It keeps the retry count.
+    fn begin_auto(&mut self, id: String) {
+        self.send_start(Request::Resume(id));
+    }
+
+    /// After a job ends in `Failed`: resume it by itself a few times, unless the user stopped it.
+    fn plan_retry(&mut self, job: &Job) {
+        self.retry_at = None;
+        if self.closing || self.stop_requested {
+            self.auto.user_stopped(&job.id);
+            return;
+        }
+        match self.auto.failed(job) {
+            Decision::Retry { after, attempt } => {
+                self.retry_at = Some((job.id.clone(), Instant::now() + after));
+                self.error = Some(format!(
+                    "{} Ứng dụng sẽ tự thử lại sau {} giây (lần {attempt}/{MAX_ATTEMPTS}). Bấm Tạm dừng hoặc Quay lại chọn video để dừng việc này.",
+                    job.message,
+                    after.as_secs()
+                ));
+            }
+            Decision::Leave(Reason::NotFailed | Reason::StoppedByUser) => {}
+            Decision::Leave(reason) => {
+                self.error = Some(format!("{} {}", job.message, auto_resume::explain(reason)));
+            }
+        }
+    }
+
+    /// The user left a failed job: nothing is resumed behind their back.
+    fn cancel_retry(&mut self) {
+        if let Some((id, _)) = self.retry_at.take() {
+            self.auto.user_stopped(&id);
+        }
+    }
+
+    fn send_start(&mut self, request: Request) {
         self.error = None;
         if self.worker.send(request) {
             self.page = Page::Process;
@@ -320,6 +365,11 @@ impl DubbingApp {
     }
 
     fn pause(&mut self) {
+        self.stop_requested = true;
+        if let Some(job) = &self.job {
+            self.auto.user_stopped(&job.id);
+        }
+        self.retry_at = None;
         self.pausing = self.worker.send(Request::Pause);
         if !self.pausing {
             self.error = Some("Không gửi được yêu cầu tạm dừng.".into());
@@ -430,14 +480,8 @@ impl DubbingApp {
             if button(ui, Icon::Clock, "Lịch sử", false, self.ready) {
                 self.open_history();
             }
-            if let (Some(male), Some(female)) = (
-                self.voice_name(&self.preferred_voices.male),
-                self.voice_name(&self.preferred_voices.female),
-            ) {
-                ui.label(copy(
-                    &format!("Giọng nam · {male}  ·  Giọng nữ · {female}"),
-                    14.0,
-                ));
+            if let Some(label) = self.voice_label(&self.preferred_voice) {
+                ui.label(copy(&label, 14.0));
             }
         });
         if let Some(job) = self
@@ -458,6 +502,9 @@ impl DubbingApp {
             (_, true, _) => "Đang lưu điểm dừng",
             (true, false, _) => "Đang thuyết minh",
             (false, false, Some(Status::Paused | Status::Running)) => "Đã tạm dừng",
+            (false, false, Some(Status::Failed)) if self.retry_at.is_some() => {
+                "Gặp lỗi, sắp tự thử lại"
+            }
             (false, false, Some(Status::Failed)) => "Cần xử lý lỗi",
             _ => "Chuẩn bị thuyết minh",
         };
@@ -546,6 +593,7 @@ impl DubbingApp {
                     self.begin(Request::Resume(id));
                 }
                 if button(ui, Icon::Film, "Quay lại chọn video", false, true) {
+                    self.cancel_retry();
                     self.page = Page::Select;
                     self.error = None;
                 }
@@ -568,7 +616,10 @@ impl DubbingApp {
         };
         let output = job.output.clone();
         let description = job.description.clone();
-        let voices = self.voice_pair_label(&job.male_voice, &job.female_voice);
+        let voices = self.voice_label(&job.voice);
+        let job_id = job.id.clone();
+        let current_voice = job.voice.clone();
+        let earlier = job.earlier_outputs.clone();
         Frame::new()
             .fill(SURFACE)
             .stroke(Stroke::new(1.0_f32, BORDER))
@@ -602,7 +653,24 @@ impl DubbingApp {
                     {
                         self.open_result(ui.ctx(), folder);
                     }
+                    if button(
+                        ui,
+                        Icon::Wave,
+                        "Đổi giọng đọc",
+                        false,
+                        self.voice_dialog.is_none(),
+                    ) {
+                        self.open_revoice_dialog(&job_id, &current_voice);
+                    }
                 });
+                for old in &earlier {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(copy(&format!("Bản trước: {}", name(old)), 14.0));
+                        if old.is_file() && button(ui, Icon::Play, "Phát", false, true) {
+                            self.open_result(ui.ctx(), old);
+                        }
+                    });
+                }
             });
         if let Some(description) = description {
             ui.add_space(20.0);
@@ -650,6 +718,7 @@ impl DubbingApp {
             Some(Ok(jobs)) => jobs,
         };
         let mut open = None;
+        let mut revoice = None;
         let mut description_popup = None;
         for job in jobs {
             ui.push_id(&job.id, |ui| {
@@ -671,9 +740,7 @@ impl DubbingApp {
                                 Status::Running => ("Chưa hoàn tất", MUTED),
                             };
                             ui.label(egui::RichText::new(status).size(14.0).color(color));
-                            if let Some(voices) =
-                                self.voice_pair_label(&job.male_voice, &job.female_voice)
-                            {
+                            if let Some(voices) = self.voice_label(&job.voice) {
                                 ui.label(copy(&voices, 14.0));
                             }
                             ui.label(copy(
@@ -695,6 +762,15 @@ impl DubbingApp {
                                 {
                                     open = Some(folder.to_path_buf());
                                 }
+                                if button(
+                                    ui,
+                                    Icon::Wave,
+                                    "Đổi giọng đọc",
+                                    false,
+                                    self.voice_dialog.is_none(),
+                                ) {
+                                    revoice = Some((job.id.clone(), job.voice.clone()));
+                                }
                                 if let Some(description) = &job.description
                                     && button(ui, Icon::Film, "Xem mô tả", false, true)
                                 {
@@ -708,6 +784,9 @@ impl DubbingApp {
         }
         if let Some(path) = open {
             self.open_result(ui.ctx(), &path);
+        }
+        if let Some((id, voice)) = revoice {
+            self.open_revoice_dialog(&id, &voice);
         }
         if description_popup.is_some() {
             self.description_popup = description_popup;
@@ -726,6 +805,14 @@ impl eframe::App for DubbingApp {
         }
         if self.closing && !self.working {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        if let Some((id, due)) = self.retry_at.clone() {
+            if !self.auto.may_run(&id) || self.closing {
+                self.retry_at = None;
+            } else if !self.working && self.page == Page::Process && Instant::now() >= due {
+                self.retry_at = None;
+                self.begin_auto(id);
+            }
         }
         if self.page == Page::Select && self.ready && self.voice_dialog.is_none() {
             let dropped = ctx.input(|input| {
@@ -786,10 +873,15 @@ impl eframe::App for DubbingApp {
                         });
                     });
             });
-        if let Some(dialog) = &mut self.voice_dialog
-            && dialog.show(ctx, &self.voices, &self.worker)
-        {
-            self.close_voice_dialog();
+        if let Some(dialog) = &mut self.voice_dialog {
+            match dialog.show(ctx, &self.voices, &self.worker) {
+                Outcome::Open => {}
+                Outcome::Close => self.close_voice_dialog(),
+                Outcome::Revoice { job, voice } => {
+                    self.close_voice_dialog();
+                    self.begin(Request::Revoice { id: job, voice });
+                }
+            }
         }
         if let Some((title, description)) = &self.description_popup {
             let modal = egui::Modal::new(egui::Id::new("video_description")).show(ctx, |ui| {

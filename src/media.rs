@@ -183,13 +183,11 @@ impl Runtime {
                 Ok(())
             }
             Stage::Voice => {
-                let output = dir.join("voice");
+                let output = dir.join(&job.voice_folder);
                 fs::create_dir_all(&output)?;
                 report.run(
                     self.model("tts", &base.join("translation.json"), &output)
-                        .env("DUB_VOICE_ID", &job.voice)
-                        .env("DUB_MALE_VOICE_ID", &job.male_voice)
-                        .env("DUB_FEMALE_VOICE_ID", &job.female_voice),
+                        .env("DUB_VOICE_ID", &job.voice),
                     None,
                 )?;
                 let end_ms = self.timeline_end(video, dir, report)?;
@@ -220,7 +218,7 @@ impl Runtime {
                     &original,
                     &backing,
                     &vocals,
-                    &base.join("voice"),
+                    &base.join(&job.voice_folder),
                     &publication,
                     dir,
                     report,

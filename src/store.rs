@@ -73,26 +73,14 @@ impl Store {
         Ok(())
     }
 
-    pub fn voice(&self) -> Result<Option<String>> {
-        self.setting("voice")
+    /// The narrator chosen in the settings. It has its own key: the old `voice` / `voice_male` / `voice_female`
+    /// keys belonged to the two-voice design, and a stored `hai-dang` there is the old default, not a choice.
+    pub fn narrator(&self) -> Result<Option<String>> {
+        self.setting("narrator_voice")
     }
 
-    pub fn set_voices(&self, male: &str, female: &str) -> Result<()> {
-        let mut db = self.connect()?;
-        let tx = db.transaction()?;
-        for (name, value) in [
-            ("voice_male", male),
-            ("voice_female", female),
-            ("voice", male),
-        ] {
-            tx.execute(
-                "INSERT INTO settings(name,value) VALUES (?1,?2)
-                 ON CONFLICT(name) DO UPDATE SET value=excluded.value",
-                [name, value],
-            )?;
-        }
-        tx.commit()?;
-        Ok(())
+    pub fn set_narrator(&self, id: &str) -> Result<()> {
+        self.set_setting("narrator_voice", id)
     }
 
     pub fn save(&self, job: &Job) -> Result<()> {
