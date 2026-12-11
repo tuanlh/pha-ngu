@@ -462,7 +462,7 @@ def check_filename_context(title, output_path):
         from cloud import Client  # an unconfigured cloud leaves the box unticked, without an error
 
         raw, _ = Client().chat(system, f"Video filename: {cleaned}", max_tokens=128, temperature=0.0, json_mode=True,
-                               reasoning="none")
+                               reasoning="none", tag={"kind": "title-check"})
         parsed = extract_json_object(raw)
         use_title = bool(parsed.get("use_title"))
         reason = str(parsed.get("reason", "")).strip()

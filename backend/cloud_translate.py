@@ -43,6 +43,7 @@ CONTEXT_BEFORE = 8
 HISTORY_STEP = 1500
 # A film longer than twice this many seconds is translated in parts of this length (see plan_segments).
 SEGMENT_SECONDS = 1800
+PART_TAIL_LINES = 40  # lines of the part before that an even part (plan_even_parts) reads with a draft Vietnamese
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
@@ -299,7 +300,8 @@ def build_bible(client, lines, profile=None, title=""):
             with waiting(0.03 + 0.10 * (number - 1) / len(parts), label):
                 # The bible never thinks: one long-context JSON answer, and its cache key does not name the effort.
                 text, truncated = client.chat(BIBLE_SYSTEM, user, max_tokens=8000, temperature=0.1 + 0.1 * attempt,
-                                              json_mode=True, reasoning="none")
+                                              json_mode=True, reasoning="none",
+                                              tag={"kind": "bible", "lines": end - start, "part": number})
             try:
                 if truncated:
                     raise ValueError("bible response reached its token limit")
@@ -424,6 +426,60 @@ def plan_segments(lines, batches):
             parts.append([])
     if len(parts) > 1 and seconds_of(parts[-1]) < length:
         parts[-2].extend(parts.pop())
+    return parts
+
+
+def main_reasoning():
+    """Thinking effort of the first translation of a block (DUB_CLOUD_MAIN_REASONING = none, low, medium or high);
+    None keeps the configured effort. Review and repair requests always use the configured effort."""
+    value = (os.environ.get("DUB_CLOUD_MAIN_REASONING") or "").strip().lower()
+    return value if value in ("none", "low", "medium", "high") else None
+
+
+SPLIT_MIN = 12  # a block (or review) answer that was cut off is split in two once it holds at least twice this many lines
+
+
+def split_on_cut():
+    """On unless DUB_CLOUD_SPLIT_CUT is 0/false/no/off. When a request uses its whole token budget thinking and returns
+    no line at all, ask for each half of the block separately (the second half reading the first) instead of asking the
+    identical thing again. A block of under 2 * SPLIT_MIN lines is still asked again as before."""
+    return (os.environ.get("DUB_CLOUD_SPLIT_CUT") or "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
+def part_minutes():
+    """Experimental (DUB_CLOUD_PART_MINUTES, 0 = off): translate any film of more than twice this many minutes in
+    parts of about this length, side by side, instead of one sequential stream (see plan_even_parts)."""
+    try:
+        return max(0, int(os.environ.get("DUB_CLOUD_PART_MINUTES") or 0))
+    except ValueError:
+        return 0
+
+
+def part_tail_lines():
+    """Lines of the part before that a part reads with their Vietnamese (DUB_CLOUD_PART_TAIL; 0 = Chinese only)."""
+    try:
+        return max(0, int(os.environ.get("DUB_CLOUD_PART_TAIL") or PART_TAIL_LINES))
+    except ValueError:
+        return PART_TAIL_LINES
+
+
+def plan_even_parts(lines, batches, minutes):
+    """Parts of about `minutes` each, as lists of whole batches (None when the film is not longer than two parts).
+
+    The film is cut into round(length / minutes) parts of equal length; each cut falls on the first batch boundary
+    past its share, and batches already end at scene gaps, so a cut is a silence between scenes."""
+    if not lines or not batches or minutes <= 0:
+        return None
+    total = (lines[-1]["end_ms"] - lines[0]["start_ms"]) / 1000
+    count = round(total / (minutes * 60))
+    if count < 2:
+        return None
+    parts = [[]]
+    for batch in batches:
+        parts[-1].append(batch)
+        elapsed = (lines[batch[1] - 1]["end_ms"] - lines[0]["start_ms"]) / 1000
+        if elapsed >= total * len(parts) / count and len(parts) < count and batch is not batches[-1]:
+            parts.append([])
     return parts
 
 
@@ -931,13 +987,58 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             if i in advice and i not in settled:
                 best[i] = (best[i][0], best[i][1] + advice[i])
 
-    def ask(user, temperature, count):
-        budget = max(1200, 90 * count)
-        text, truncated = client.chat(system, user, max_tokens=budget, temperature=temperature)
-        if truncated and not LINE_RE.search(text or ""):  # the thinking used up the whole answer: think less
-            effort = "none" if getattr(client, "reasoning", None) == "none" else "low"
-            text, _ = client.chat(system, user, max_tokens=budget, temperature=temperature, reasoning=effort)
+    def tag(kind, count, again=False):
+        """What a request is for, for the request log: its kind, the block and how many lines it carries."""
+        return {"kind": kind + ("-again" if again else ""), "block": f"{start + 1}-{end}", "block_lines": end - start,
+                "lines": count}
+
+    def ask_cut(user, temperature, count, effort=None, kind="main"):
+        """(text, cut): `cut` is True when the answer was cut off before a single line (thinking used the budget)."""
+        text, truncated = client.chat(system, user, max_tokens=max(1200, 90 * count), temperature=temperature,
+                                      tag=tag(kind, count), **({"reasoning": effort} if effort else {}))
+        cut = bool(truncated and not LINE_RE.search(text or ""))
+        if cut:
+            stats["cut_requests"] = stats.get("cut_requests", 0) + 1
+        return text, cut
+
+    def ask_again(user, temperature, count, effort=None, kind="main"):
+        """The old answer to a cut-off request: ask once more, at 'low' (the same as the default effort)."""
+        effort = "none" if getattr(client, "reasoning", None) == "none" or effort == "none" else "low"
+        text, _ = client.chat(system, user, max_tokens=max(1200, 90 * count), temperature=temperature, reasoning=effort,
+                              tag=tag(kind, count, True))
         return text
+
+    def ask(user, temperature, count, effort=None, kind="main"):
+        text, cut = ask_cut(user, temperature, count, effort, kind)
+        return ask_again(user, temperature, count, effort, kind) if cut else text
+
+    def translate_wanted(user, indices, base, labels, said, depth=0):
+        """{index: Vietnamese} for `indices`; a cut-off answer is split in two halves, the second reading the first."""
+        text, cut = ask_cut(user, 0.2, len(indices), main_reasoning())
+        if not cut:
+            return parse_batch(text, indices, said)
+        if len(indices) < 2 * SPLIT_MIN or depth >= 3:
+            return parse_batch(ask_again(user, 0.2, len(indices), main_reasoning()), indices, said)
+        stats["split_requests"] = stats.get("split_requests", 0) + 1
+        half = len(indices) // 2
+        found = {}
+        for part in (indices[:half], indices[half:]):
+            sub = batch_user(lines, part[0], part[-1] + 1, {**base, **found}, bible, profile, part, None,
+                             {**labels, **said}, lessons, first)
+            found.update(translate_wanted(sub, part, {**base, **found}, labels, said, depth + 1))
+        return found
+
+    def review_text(a, b, current, open_notes, depth=0):
+        text, cut = ask_cut(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
+                            0.2, b - a, kind="review")
+        if not cut:
+            return text
+        if not split_on_cut() or b - a < 2 * SPLIT_MIN or depth >= 3:
+            return ask_again(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
+                             0.2, b - a, kind="review")
+        stats["split_requests"] = stats.get("split_requests", 0) + 1
+        mid = (a + b) // 2
+        return review_text(a, mid, current, open_notes, depth + 1) + "\n" + review_text(mid, b, current, open_notes, depth + 1)
 
     notes = None
     review_log = []
@@ -948,12 +1049,17 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         user = batch_user(lines, start, end, {**done, **{i: v for i, (v, _) in best.items()}}, bible, profile,
                           wanted, notes, speakers, lessons, first)
         said = {}
-        answer = parse_batch(ask(user, 0.2 if notes is None else 0.35, len(wanted)), wanted, said)
+        if notes is None and split_on_cut():
+            answer = translate_wanted(user, wanted, {**done, **{i: v for i, (v, _) in best.items()}}, speakers, said)
+        else:
+            answer = parse_batch(ask(user, 0.2 if notes is None else 0.35, len(wanted),
+                                     main_reasoning() if notes is None else None,
+                                     "main" if notes is None else "fix"), wanted, said)
         if attempt == 0 and len(answer) >= 8 and sum(1 for i in answer if ">" in said.get(i, "")) < len(answer) / 2:
             # Without its speaker>listener column the model skipped deciding who talks to whom: ask once more.
             again = {}
             retry = parse_batch(ask(user + "\n\nEvery answer line must be `number|speaker>listener|Vietnamese`.",
-                                    0.3, len(wanted)), wanted, again)
+                                    0.3, len(wanted), main_reasoning(), "label"), wanted, again)
             stats["label_retries"] = stats.get("label_retries", 0) + 1
             # Labels are worth nothing if the retry echoes the Chinese instead of translating it.
             if (sum(1 for i in retry if ">" in again.get(i, "")) > sum(1 for i in answer if ">" in said.get(i, ""))
@@ -969,8 +1075,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             open_notes = {i: "; ".join(best[i][1]) for i in range(start, end) if best[i][1]}
             try:
                 said = {}
-                text = ask(review_user(lines, start, end, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
-                           0.2, end - start)
+                text = review_text(start, end, current, open_notes)
                 fixes = parse_batch(text, [i for i in range(start, end) if not numeric_line(mandarin(lines[i]))], said)
             except CloudError:
                 fixes, said = {}, {}
@@ -1224,9 +1329,12 @@ def run(source, output, client=None):
 
     system = dialogue_system(bible, profile)
     batches = plan_batches(lines)
+    even = part_minutes() > 0
     checkpoint_path = output.with_name(output.name + ".cloud-checkpoint.json")
     run_key = _hash([PROMPT_VERSION, history_mode(), client.model, client.config["format"], system, bible, review_enabled(),
-                     getattr(client, "reasoning", "none"), batches])
+                     getattr(client, "reasoning", "none"), batches,
+                     *([["even-parts", part_minutes(), part_tail_lines()]] if even else []),
+                     *([["main-reasoning", main_reasoning()]] if main_reasoning() else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)
@@ -1258,13 +1366,31 @@ def run(source, output, client=None):
             finished[0] += end - start
             progress(0.15 + 0.83 * finished[0] / len(lines), f"Đã dịch {finished[0]}/{len(lines)} đoạn thoại.")
 
-    def stream(batch_list, part=False):
+    tail_log = {}
+
+    def draft_tail(floor, first):
+        """A first Vietnamese reading of the lines before a part, so the part starts knowing how the scene before it
+        was said (who calls whom what). Parts run side by side, so the real translation of those lines does not
+        exist yet: the part before translates them again with its full history, and only this draft is read here."""
+        local = {}
+        translated, speakers = translate_batch(client, lines, first, floor, {}, bible, profile, system, {}, local,
+                                               [], max(0, first - SEGMENT_TAIL))
+        with lock:
+            for name, value in local.items():
+                counts["tail_" + name] = counts.get("tail_" + name, 0) + value
+            tail_log.update({i: {"zh": mandarin(lines[i]), "vi": translated[i], "who": speakers.get(i, "")}
+                             for i in translated})
+        return translated, speakers
+
+    def stream(batch_list, part=False, number=0):
         done, labels = {}, {}
         lessons = [] if history_mode() else None
         # A part of a long film reads from its own first line (and a source-only tail of the part before it); the
         # first line stays fixed for the whole part, so every request of the part shares one cached prefix.
         floor = batch_list[0][0] if part else None
-        first = max(0, floor - SEGMENT_TAIL) if part else None
+        tail = part_tail_lines() if even else 0
+        first = max(0, floor - (tail or SEGMENT_TAIL)) if part else None
+        drafted = not (part and even and tail and number)
         for start, end in batch_list:
             with lock:
                 known = {i: results[i] for i in range(floor if part else history_from(start) if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
@@ -1272,6 +1398,11 @@ def run(source, output, client=None):
             if all(i in known for i in range(start, end)):
                 done.update(known)
                 continue
+            if not drafted:
+                drafted = True
+                translated, speakers = draft_tail(floor, first)
+                done.update(translated)
+                labels.update(speakers)
             for i, vi in known.items():
                 done.setdefault(i, vi)
             local = {}
@@ -1288,14 +1419,18 @@ def run(source, output, client=None):
     pending = [b for b in batches if not all(i in results for i in range(*b))]
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
-        parts = plan_segments(lines, batches) if history_mode() else None
+        parts = plan_even_parts(lines, batches, part_minutes()) if history_mode() and even else None
+        if parts is None and history_mode():
+            parts = plan_segments(lines, batches)
         parts = parts if parts and len(parts) > 1 else None  # a film of 61 minutes has one part: translate it as before
         streams = parts or plan_streams(batches, 1 if history_mode() else client.max_concurrent)
         if parts:
-            progress(0.15, f"Phim dài: dịch song song {len(parts)} phần khoảng 30 phút, mỗi phần có lịch sử riêng.")
+            progress(0.15, f"Phim dài: dịch song song {len(parts)} phần, mỗi phần có lịch sử riêng.")
         with ThreadPoolExecutor(max_workers=min(len(streams), client.max_concurrent) if parts else len(streams)) as pool:
-            for future in [pool.submit(stream, s, bool(parts)) for s in streams]:
+            for future in [pool.submit(stream, s, bool(parts), n) for n, s in enumerate(streams)]:
                 future.result()
+        if tail_log:
+            write_json(output.with_name(output.name + ".part-tails.json"), {str(i): tail_log[i] for i in sorted(tail_log)})
     rows = [{**{k: v for k, v in line.items() if k != "budget"}, "vi": results[i],
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)
