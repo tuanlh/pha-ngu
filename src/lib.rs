@@ -1,3 +1,4 @@
+pub mod auto_resume;
 mod cleanup;
 pub mod cloud;
 pub mod layout;

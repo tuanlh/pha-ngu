@@ -5,11 +5,12 @@ mod worker;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use eframe::egui::{
     self, Align, Color32, Frame, Layout, Margin, Rect, Stroke, StrokeKind, Ui, Vec2,
 };
+use thuyet_minh::auto_resume::{self, AutoResume, Decision, MAX_ATTEMPTS, Reason};
 use thuyet_minh::{Job, Stage, Status, TranslationProfile, Voice};
 
 use theme::{
@@ -53,6 +54,10 @@ pub struct DubbingApp {
     working: bool,
     pausing: bool,
     closing: bool,
+    /// Which jobs the user stopped and how many automatic retries each failed step has had.
+    auto: AutoResume,
+    /// A failed job that resumes by itself at this time unless the user acts first.
+    retry_at: Option<(String, Instant)>,
 }
 
 impl DubbingApp {
@@ -86,6 +91,8 @@ impl DubbingApp {
             working: false,
             pausing: false,
             closing: false,
+            auto: AutoResume::default(),
+            retry_at: None,
         }
     }
 
@@ -112,6 +119,7 @@ impl DubbingApp {
                         }
                         Status::Paused | Status::Failed => {}
                     }
+                    self.plan_retry(&job);
                     self.job = Some(job);
                 }
                 Event::Error(error) => {
@@ -296,7 +304,51 @@ impl DubbingApp {
         });
     }
 
+    /// A start the user asked for. The job is theirs again: its stop mark and its retry count are cleared.
     fn begin(&mut self, request: Request) {
+        if let Request::Resume(id) | Request::Revoice { id, .. } = &request {
+            self.auto.user_started(id);
+        }
+        self.retry_at = None;
+        self.send_start(request);
+    }
+
+    /// The resume the app itself starts after a failure. It keeps the retry count.
+    fn begin_auto(&mut self, id: String) {
+        self.send_start(Request::Resume(id));
+    }
+
+    /// After a job ends in `Failed`: resume it by itself a few times, unless the user stopped it.
+    fn plan_retry(&mut self, job: &Job) {
+        self.retry_at = None;
+        if self.closing {
+            self.auto.user_stopped(&job.id);
+            return;
+        }
+        match self.auto.failed(job) {
+            Decision::Retry { after, attempt } => {
+                self.retry_at = Some((job.id.clone(), Instant::now() + after));
+                self.error = Some(format!(
+                    "{} Ứng dụng sẽ tự thử lại sau {} giây (lần {attempt}/{MAX_ATTEMPTS}). Bấm Tạm dừng hoặc Quay lại chọn video để dừng việc này.",
+                    job.message,
+                    after.as_secs()
+                ));
+            }
+            Decision::Leave(Reason::NotFailed | Reason::StoppedByUser) => {}
+            Decision::Leave(reason) => {
+                self.error = Some(format!("{} {}", job.message, auto_resume::explain(reason)));
+            }
+        }
+    }
+
+    /// The user left a failed job: nothing is resumed behind their back.
+    fn cancel_retry(&mut self) {
+        if let Some((id, _)) = self.retry_at.take() {
+            self.auto.user_stopped(&id);
+        }
+    }
+
+    fn send_start(&mut self, request: Request) {
         self.error = None;
         if self.worker.send(request) {
             self.page = Page::Process;
@@ -308,6 +360,10 @@ impl DubbingApp {
     }
 
     fn pause(&mut self) {
+        if let Some(job) = &self.job {
+            self.auto.user_stopped(&job.id);
+        }
+        self.retry_at = None;
         self.pausing = self.worker.send(Request::Pause);
         if !self.pausing {
             self.error = Some("Không gửi được yêu cầu tạm dừng.".into());
@@ -440,6 +496,9 @@ impl DubbingApp {
             (_, true, _) => "Đang lưu điểm dừng",
             (true, false, _) => "Đang thuyết minh",
             (false, false, Some(Status::Paused | Status::Running)) => "Đã tạm dừng",
+            (false, false, Some(Status::Failed)) if self.retry_at.is_some() => {
+                "Gặp lỗi, sắp tự thử lại"
+            }
             (false, false, Some(Status::Failed)) => "Cần xử lý lỗi",
             _ => "Chuẩn bị thuyết minh",
         };
@@ -528,6 +587,7 @@ impl DubbingApp {
                     self.begin(Request::Resume(id));
                 }
                 if button(ui, Icon::Film, "Quay lại chọn video", false, true) {
+                    self.cancel_retry();
                     self.page = Page::Select;
                     self.error = None;
                 }
@@ -739,6 +799,14 @@ impl eframe::App for DubbingApp {
         }
         if self.closing && !self.working {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        if let Some((id, due)) = self.retry_at.clone() {
+            if !self.auto.may_run(&id) || self.closing || self.page != Page::Process {
+                self.retry_at = None;
+            } else if !self.working && Instant::now() >= due {
+                self.retry_at = None;
+                self.begin_auto(id);
+            }
         }
         if self.page == Page::Select && self.ready && self.voice_dialog.is_none() {
             let dropped = ctx.input(|input| {
