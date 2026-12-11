@@ -15,6 +15,7 @@ never send more than `max_concurrent` requests per key at the same time.
 """
 
 from contextlib import closing, contextmanager
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -141,6 +142,20 @@ def endpoint(base_url, path):
     return base + path
 
 
+LOCAL_TZ = timezone(timedelta(hours=7))
+HEADERS_KEPT = ("date", "content-type", "content-length", "server", "via", "retry-after", "cf-ray", "x-request-id",
+                "x-oneapi-request-id", "request-id", "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+                "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens")
+_inflight = {"count": 0}
+_inflight_lock = threading.Lock()
+
+
+def request_log_path():
+    """One JSON line per request (status, key suffix, slot, concurrency, latency; never the prompt or a whole key)."""
+    explicit = os.environ.get("DUB_CLOUD_LOG")
+    return Path(explicit) if explicit else settings_db().parent / "cloud-requests.jsonl"
+
+
 def _bare_bad_request(detail):
     """True for an error body whose only message is `Bad Request`."""
     try:
@@ -185,6 +200,24 @@ class SlotLock:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
         except OSError:
             pass
+
+    def busy(self):
+        """Slots held right now by any process on this machine (a held slot refuses a second lock)."""
+        count = 0
+        for slot in range(self.count):
+            path = self.directory / f"slot-{slot}.lock"
+            if not path.exists():
+                continue
+            try:
+                with open(path, "a+b") as handle:
+                    handle.seek(0)
+                    if self._try_lock(handle):
+                        self._unlock(handle)
+                    else:
+                        count += 1
+            except OSError:
+                count += 1
+        return count
 
     @contextmanager
     def hold(self):
@@ -235,6 +268,24 @@ class Client:
     def max_concurrent(self):
         """Requests that can be in flight at once over all keys (callers size their thread pools with it)."""
         return self.config["max_concurrent"] * len(self.keys)
+
+    def _mask(self, key):
+        return "..." + key[-4:] if key and len(key) > 8 else "***"
+
+    def _record(self, **event):
+        """Best effort: a logging problem must never fail a translation."""
+        try:
+            event = {"t": datetime.now(LOCAL_TZ).isoformat(timespec="milliseconds"), "pid": os.getpid(), **event}
+            with open(request_log_path(), "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(event, ensure_ascii=False) + "\n")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _where(self, slot, flight):
+        """Which key and slot carried a request and how many requests this process had in flight."""
+        index = None if slot is None else min(slot // self.config["max_concurrent"], len(self.keys) - 1)
+        return {"slot": slot, "key_index": index, "key": None if index is None else self._mask(self.keys[index]),
+                "in_flight_proc": flight}
 
     def _key_for_slot(self, slot):
         return self.keys[min(slot // self.config["max_concurrent"], len(self.keys) - 1)]
@@ -319,17 +370,31 @@ class Client:
         for attempt in range(attempts):
             body = self._body(system, user, max_tokens, temperature, json_mode, reasoning)
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            slot = flight = None
             started = time.monotonic()
             try:
                 with self.slots.hold() as slot:
-                    request = Request(url, data=data, headers=self._headers(self._key_for_slot(slot)), method="POST")
+                    key = self._key_for_slot(slot)
+                    request = Request(url, data=data, headers=self._headers(key), method="POST")
                     started = time.monotonic()
-                    with self.opener.open(request, timeout=timeout) as response:
-                        result = json.load(response)
+                    with _inflight_lock:
+                        _inflight["count"] += 1
+                        flight = _inflight["count"]
+                    try:
+                        with self.opener.open(request, timeout=timeout) as response:
+                            result = json.load(response)
+                    finally:
+                        with _inflight_lock:
+                            _inflight["count"] -= 1
                 text, truncated, usage = self._parse(result)
             except HTTPError as exc:
                 detail = self._scrub(exc.read()[:400].decode("utf-8", "replace"))
                 last = f"HTTP {exc.code}: {detail}"
+                self._record(status=exc.code, ok=False, attempt=attempt + 1, **self._where(slot, flight),
+                             ms=round((time.monotonic() - started) * 1000), request_bytes=len(data),
+                             reasoning=reasoning, model=self.model, body=detail[:300],
+                             headers={k.lower(): v for k, v in exc.headers.items() if k.lower() in HEADERS_KEPT},
+                             busy_slots=self.slots.busy())
                 if (exc.code == 400 and self.reasoning_param
                         and ("reasoning" in detail.lower() or "thinking" in detail.lower())):
                     self.reasoning_param = False  # a server that rejects the field: send without it
@@ -350,7 +415,14 @@ class Client:
                     raise CloudError(f"Yêu cầu dịch cloud bị từ chối: {last}") from exc
             except (URLError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
                 last = self._scrub(f"{type(exc).__name__}: {exc}")
+                self._record(status="error", ok=False, attempt=attempt + 1, **self._where(slot, flight),
+                             ms=round((time.monotonic() - started) * 1000), request_bytes=len(data),
+                             reasoning=reasoning, model=self.model, body=last[:300])
             else:
+                self._record(status=200, ok=True, attempt=attempt + 1, **self._where(slot, flight),
+                             ms=round((time.monotonic() - started) * 1000), request_bytes=len(data),
+                             reasoning=reasoning, model=self.model, input_tokens=usage["input"],
+                             output_tokens=usage["output"])
                 with self.lock:
                     self.usage["requests"] += 1
                     self.usage["input_tokens"] += usage["input"]

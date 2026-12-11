@@ -372,6 +372,56 @@ class ExtraKeyTests(unittest.TestCase):
         self.assertEqual(client._scrub(f"bad {KEY} and sk-extra"), "bad *** and ***")
 
 
+class RequestLogTests(unittest.TestCase):
+    """Every request leaves one JSON line: status, masked key, slot, latency. Never a whole key or a prompt."""
+
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.log = Path(self.temp.name) / "requests.jsonl"
+        self.env = patch.dict(os.environ, {"DUB_CLOUD_LOCK_DIR": self.temp.name, "DUB_CLOUD_LOG": str(self.log),
+                                           "DUB_SETTINGS_DB": str(Path(self.temp.name) / "none.sqlite3")})
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        self.temp.cleanup()
+
+    def test_a_flaky_400_and_the_retry_that_follows_are_both_logged(self):
+        with FakeServer("openai") as server, patch("cloud.time.sleep"):
+            replies = iter(["Bad Request", ""])
+            original = FakeApi.do_POST
+
+            def flaky(handler):
+                server.server.error_400 = next(replies, "")
+                original(handler)
+
+            with patch.object(FakeApi, "do_POST", flaky):
+                client = cloud.Client(config(server.url, "openai", extra_api_keys=["sk-second-key-0000"]))
+                client.config["format"] = "openai"
+                client.chat("SECRET PROMPT", "SECRET USER TEXT", reasoning="low")
+        text = self.log.read_text(encoding="utf-8")
+        events = [json.loads(line) for line in text.splitlines()]
+        self.assertEqual([e["status"] for e in events], [400, 200])
+        self.assertEqual([e["attempt"] for e in events], [1, 2])
+        first = events[0]
+        self.assertFalse(first["ok"])
+        self.assertTrue(first["key"].startswith("..."))
+        self.assertEqual(first["reasoning"], "low")
+        self.assertIn("Bad Request", first["body"])
+        self.assertIn("t", first)
+        self.assertTrue(first["t"].endswith("+07:00"))
+        self.assertIsInstance(first["busy_slots"], int)
+        self.assertIsNotNone(first["ms"])
+        for secret in (KEY, "SECRET PROMPT", "SECRET USER TEXT", "sk-second-key-0000"):
+            self.assertNotIn(secret, text)
+
+    def test_a_broken_log_path_never_fails_a_request(self):
+        with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_LOG": str(Path(self.temp.name))}):
+            client = cloud.Client(config(server.url, "openai"))
+            client.config["format"] = "openai"
+            self.assertEqual(client.chat("s", "u")[0], "Xin chào")
+
+
 class FakeCloud:
     """Answers bible and batch prompts from simple rules, records every prompt."""
     model = "fake-model"
@@ -433,6 +483,8 @@ class CloudTranslateTests(unittest.TestCase):
         self.assertTrue(any("too long" in p for p in ct.line_problems(
             line(0, "走", end=500), "Chúng ta phải đi ngay bây giờ trước khi trời tối và mọi người đều biết", bible)))
         self.assertEqual(ct.line_problems(line(0, "我不是坏人。"), "Ta không phải người xấu.", bible), [])
+        broken = ct.line_problems(line(0, "没有我一直严阵以待"), "Không, bổn quan luôn bày trận chờ s\ufffd", bible)
+        self.assertTrue(any("broken character" in p for p in broken))
         # A sentence copied into the next line although the two Chinese lines share no word.
         self.assertTrue(ct.repeated_words(line(0, "这几天是我一千多年里"), "trong hơn một ngàn năm của ta",
                                           line(1, "过得最开心的日子"), "vui nhất trong hơn ngàn năm của ta"))

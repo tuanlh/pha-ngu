@@ -643,6 +643,9 @@ def line_problems(line, vi, bible, grouped=False):
     if not vi or (HAN.search(source) and not any(ch.isalpha() for ch in vi)):
         return ["the line is empty"]
     problems = []
+    if "\ufffd" in vi:
+        # The API cut a multi-byte character in two: the line is cut off and would be read aloud as noise.
+        problems.append("it contains a broken character (U+FFFD) and may be cut off; write the whole line again")
     if re.search(r"[>＞]|\(\?\)", vi):
         problems.append("it contains a speaker label; write only the Vietnamese in the last column")
     if HAN.search(vi):
