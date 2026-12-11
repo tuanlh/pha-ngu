@@ -597,3 +597,9 @@ Thiết kế ở `de-xuat-dong-goi.md`, cách phát hành ở `release/README.md
 - **Kiểm thử**: `python -m unittest discover -s backend` 187/187 (thêm test Bible nhiều phần, lịch sử giới hạn, lập kế hoạch phần, chạy trọn phim 100 phút giả và resume), `cargo test --lib` 21/21 trong đó 2 test mới cho khóa GPU.
 - **Chạy thật (2026-12-10)**: Tạo Hóa Linh Hồ Phần 1 Tập 1 (396 phút) và Tập 2 (391 phút) chạy trọn bằng đường dịch theo phần với cloud thật (12 phần song song, một Film Bible chung): dịch, lồng tiếng, mô tả, xuất MP4 đều xong (9,5 GB và 9,8 GB). Phát hiện và sửa lỗi bước mô tả: ghi chú tóm tắt từng đoạn bị cắt ở `max_tokens=600` làm JSON hỏng; nay 1600 token và dùng phần bị cắt nếu đủ dài (test `test_description_note_cut_by_token_limit_is_salvaged_and_budget_is_larger`, 188 test backend OK).
 - **Chưa kiểm**: so chất lượng bản dịch giữa đường theo phần và đường một luồng; các phim đã chạy xong (LaoYenQuy 01-10 và 21-30, trên 60 phút) chưa chạy lại bằng đường mới.
+
+### Lỗi xuất MP4 "Error reinitializing filters" (Tả Đạo 21-30, 2026-12-11)
+
+- **Hiện tượng**: bước "Kiểm tra giải mã video thành phẩm bằng CUDA" thất bại (exit −40) sau khi file xuất đã ghi xong. Video nguồn là 10 tập nối bằng copy-concat nên tham số luồng đổi giữa chừng; với `-hwaccel_output_format cuda` ffmpeg phải dựng lại bộ lọc và không chuyển được định dạng `cuda`. Chính file nguồn cũng lỗi với cùng lệnh.
+- **Sửa**: bước kiểm tra vẫn giải mã bằng NVDEC (`-hwaccel cuda`) nhưng bỏ `-hwaccel_output_format cuda` (hằng `DECODE_CHECK_HWACCEL`, test `decode_check_keeps_frames_off_the_gpu`). Lệnh cũ trên file xuất: lỗi −40; lệnh mới: exit 0.
+- **Kiểm tra**: `qa resume` job `…34704` từ checkpoint chỉ chạy lại bước xuất, 52 giây, exit 0; file xuất cùng thời lượng với nguồn (909,897 s), có hevc + aac, giải mã đầy đủ không lỗi. `cargo test --release --lib` 22/22, clippy `-D warnings` sạch.

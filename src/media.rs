@@ -568,19 +568,14 @@ impl Runtime {
             (output_duration - duration).abs() <= 0.1,
             "Thời lượng MP4 xuất không khớp"
         );
+        // Decode on NVDEC but let frames come back to system memory: keeping them on the GPU makes ffmpeg fail
+        // with "Error reinitializing filters" when the stream changes parameters mid-file (e.g. joined clips).
         report.check(Some(0.94), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
         report.run(
             self.ffmpeg()
-                .args([
-                    "-v",
-                    "verbose",
-                    "-xerror",
-                    "-hwaccel",
-                    "cuda",
-                    "-hwaccel_output_format",
-                    "cuda",
-                    "-i",
-                ])
+                .args(["-v", "verbose", "-xerror"])
+                .args(DECODE_CHECK_HWACCEL)
+                .arg("-i")
                 .arg(draft)
                 .args(["-map", "0:v:0", "-map", "0:a:0", "-f", "null", "NUL"]),
             Some(duration),
@@ -588,6 +583,10 @@ impl Runtime {
         publication.publish()
     }
 }
+
+/// NVDEC decode without `-hwaccel_output_format cuda`: frames return to system memory, so a stream that
+/// changes parameters mid-file does not abort the check with "Error reinitializing filters".
+const DECODE_CHECK_HWACCEL: [&str; 2] = ["-hwaccel", "cuda"];
 
 // -16.5 dB linear gain (within the -15 dB to -18 dB Vocal-Only Ducking target).
 const VOCAL_DUCK_GAIN: f32 = 0.1496;
@@ -863,6 +862,11 @@ fn verify_continuity(input: &[Line], output: &[Line]) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn decode_check_keeps_frames_off_the_gpu() {
+        assert_eq!(super::DECODE_CHECK_HWACCEL, ["-hwaccel", "cuda"]);
+    }
+
     use super::*;
 
     fn sample_line() -> Line {
