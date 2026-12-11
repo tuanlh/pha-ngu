@@ -6,9 +6,9 @@ from common import ROOT, read_json
 
 
 VOICE_ASSETS = ROOT / "assets" / "voices"
-# Đức Trí: a deep, warm male preset (median pitch 109 Hz, strong low end), chosen by the owner after listening to
-# Thiền Tâm Đức, Đức Trí and Adam. Keep it in step with `default_voice` in src/lib.rs.
-DEFAULT_VOICE_ID = "duc-tri"
+# Hải Đăng, chosen by the owner after listening to long samples of all 25 voices (Đức Trí, picked first, read too
+# slowly: 47% of the lines needed more than 1.25x speed-up). Keep it in step with `default_voice` in src/lib.rs.
+DEFAULT_VOICE_ID = "hai-dang"
 
 
 def voice_catalog():

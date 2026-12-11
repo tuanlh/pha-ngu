@@ -28,10 +28,10 @@ use std::{
 pub const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(120);
 pub const PREVIEW_SECONDS: f64 = 180.0;
 
-/// The narrator every line is read with unless the user picks another: Đức Trí, a deep warm male
+/// The narrator every line is read with unless the user picks another: Hải Đăng, a deep warm male
 /// preset (see `backend/voices.py`, which must name the same one).
 pub fn default_voice() -> String {
-    "duc-tri".into()
+    "hai-dang".into()
 }
 
 /// Folder of a job that holds the voice files of `voice`. Each voice keeps its own, so choosing another voice
@@ -1178,7 +1178,7 @@ mod voice_tests {
     use super::*;
 
     const CATALOG: &str = r#"[
-        {"id":"duc-tri","name":"Đức Trí","gender":"male","sample":"a.wav"},
+        {"id":"hai-dang","name":"Hải Đăng","gender":"male","sample":"a.wav"},
         {"id":"mai-anh","name":"Mai Anh","gender":"female","sample":"b.wav"},
         {"id":"quang-son","name":"Quang Sơn","gender":"male","sample":"c.wav"}
     ]"#;
@@ -1237,8 +1237,8 @@ mod voice_tests {
                 elapsed_ms: Some(1000),
                 elapsed_estimated: false,
                 full_source: true,
-                voice: "duc-tri".into(),
-                voice_folder: voice_folder("duc-tri"),
+                voice: "hai-dang".into(),
+                voice_folder: voice_folder("hai-dang"),
                 earlier_outputs: Vec::new(),
                 use_filename_context: false,
                 use_subtitles: false,
@@ -1262,15 +1262,15 @@ mod voice_tests {
     fn one_voice_is_the_default_and_only_catalogue_voices_can_be_chosen() {
         let fixture = Fixture::new("choice");
         let runtime = &fixture.runtime;
-        assert_eq!(runtime.voice_preference().unwrap(), "duc-tri");
+        assert_eq!(runtime.voice_preference().unwrap(), "hai-dang");
         // A stored two-voice setting from the old design is ignored, not read as a choice.
         runtime.store.set_setting("voice", "mai-anh").unwrap();
-        assert_eq!(runtime.voice_preference().unwrap(), "duc-tri");
+        assert_eq!(runtime.voice_preference().unwrap(), "hai-dang");
         runtime.set_voice_preference("quang-son").unwrap();
         assert_eq!(runtime.voice_preference().unwrap(), "quang-son");
         assert!(runtime.set_voice_preference("không-có").is_err());
         runtime.store.set_narrator("đã-bị-xóa").unwrap();
-        assert_eq!(runtime.voice_preference().unwrap(), "duc-tri");
+        assert_eq!(runtime.voice_preference().unwrap(), "hai-dang");
     }
 
     #[test]
@@ -1339,7 +1339,7 @@ mod voice_tests {
         let saved = fixture.runtime.load("1").unwrap();
         assert_eq!(
             (saved.status, saved.voice.as_str()),
-            (Status::Complete, "duc-tri")
+            (Status::Complete, "hai-dang")
         );
     }
 
@@ -1352,7 +1352,7 @@ mod voice_tests {
         let saved = fixture.runtime.load("1").unwrap();
         assert_eq!(saved.status, Status::Complete);
         assert_eq!(saved.stage, Stage::Export);
-        assert_eq!(saved.voice, "duc-tri");
+        assert_eq!(saved.voice, "hai-dang");
         assert_eq!(saved.output, job.output);
         assert!(saved.earlier_outputs.is_empty());
     }
@@ -1361,7 +1361,7 @@ mod voice_tests {
     fn restarting_is_refused_for_the_same_voice_an_unknown_voice_or_a_job_that_is_not_finished() {
         let fixture = Fixture::new("refuse");
         let mut job = fixture.finished_job("1");
-        assert!(fixture.runtime.restart_with_voice("1", "duc-tri").is_err());
+        assert!(fixture.runtime.restart_with_voice("1", "hai-dang").is_err());
         assert!(fixture.runtime.restart_with_voice("1", "không-có").is_err());
         job.status = Status::Paused;
         fixture.runtime.save(&job).unwrap();

@@ -12,10 +12,10 @@ Giọng đọc là một preset VieNeu cho mọi câu. Nhận diện nam/nữ v�
 | Phạm Tuyên | 96 Hz | 7,2 | −16,0 |
 | Thiền Tâm Đức | 98 Hz | 10,6 | −21,4 |
 | Xuân Vĩnh | 103 Hz | 6,8 | −9,9 |
-| **Đức Trí (mặc định)** | **109 Hz** | **11,2** | **−8,8** |
-| Hải Đăng (mặc định cũ) | 159 Hz | 2,5 | −20,3 |
+| Đức Trí | 109 Hz | 11,2 | −8,8 |
+| **Hải Đăng (mặc định)** | **159 Hz** | **2,5** | **−20,3** |
 
-Ba ứng viên đưa cho chủ dự án nghe là Thiền Tâm Đức (trầm nhất và ít xì nhất), Đức Trí và Adam. **Chủ dự án chọn Đức Trí** làm mặc định (đã nghe). Đổi mặc định ở `backend/voices.py` (`DEFAULT_VOICE_ID`) và `src/lib.rs` (`default_voice`).
+Ba ứng viên đưa cho chủ dự án nghe là Thiền Tâm Đức (trầm nhất và ít xì nhất), Đức Trí và Adam; Đức Trí được chọn trước nhưng đọc chậm (47% câu phải tăng tốc trên 1,25 lần ở một tập thật, so với 3% của giọng cũ). Chủ dự án nghe lại mẫu dài của cả 25 giọng rồi **chọn Hải Đăng** (giọng nam mặc định cũ). Hải Đăng không trầm theo số đo (159 Hz); lựa chọn theo tai và theo tốc độ đọc, không theo số đo. Đổi mặc định ở `backend/voices.py` (`DEFAULT_VOICE_ID`) và `src/lib.rs` (`default_voice`).
 
 Lưu giọng đã chọn ở khóa SQLite mới `narrator_voice`. Khóa cũ `voice`, `voice_male`, `voice_female` bị bỏ qua có chủ ý: giá trị `hai-dang` ở đó là mặc định cũ chứ không phải lựa chọn của người dùng.
 
