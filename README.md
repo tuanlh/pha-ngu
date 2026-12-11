@@ -37,7 +37,8 @@ Xem phim Trung Quốc mà không biết tiếng Trung thì chỉ còn cách đ�
 <td><img src="docs/images/05-ket-qua.png" alt="Trang kết quả với nút Phát video và mô tả video"><br><sub><b>3. Kết quả.</b> Phát video, mở thư mục chứa video và đọc mô tả nội dung.</sub></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/06-lich-su.png" alt="Trang lịch sử thuyết minh" width="50%"><br><sub><b>Lịch sử.</b> Mở lại video đã xuất, đọc mô tả, xem thời gian xử lý của từng phim.</sub></td>
+<td><img src="docs/images/07-doi-giong.png" alt="Hộp thoại Đổi giọng đọc của video đã xuất"><br><sub><b>Đổi giọng đọc.</b> Đọc lại video đã xuất bằng giọng khác; bản dịch được giữ nguyên, video cũ vẫn còn.</sub></td>
+<td><img src="docs/images/06-lich-su.png" alt="Trang lịch sử thuyết minh"><br><sub><b>Lịch sử.</b> Mở lại video đã xuất, đọc mô tả, xem thời gian xử lý của từng phim.</sub></td>
 </tr>
 </table>
 
