@@ -728,6 +728,11 @@ def plan_parallel_parts(lines, batches, concurrent=None):
     count = part_groups(len(batches), len(lines))
     if concurrent is not None:
         count = min(count, concurrent)
+        # The line cap wins over the request limit: a group of 1 250 lines (3 requests allowed) would carry 60k tokens
+        # of history. Groups beyond the limit wait for a free request slot instead (E6, 2026-12-12).
+        cap = group_max_lines()
+        if count > 1 and cap:
+            count = max(count, -(-len(lines) // cap))
     if count > 1:
         parts = plan_block_groups(batches, count)
         if parts and len(parts) > 1:
@@ -1720,7 +1725,8 @@ def run(source, output, client=None):
         if parts:
             progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
                             f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")
-        with ThreadPoolExecutor(max_workers=min(len(streams), client.max_concurrent) if parts else len(streams)) as pool:
+        # Every part gets a thread; the client's request slots keep the requests in flight within the limit.
+        with ThreadPoolExecutor(max_workers=len(streams)) as pool:
             for future in [pool.submit(stream, s, bool(parts), n) for n, s in enumerate(streams)]:
                 future.result()
         if tail_log:

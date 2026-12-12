@@ -1389,9 +1389,14 @@ class BlockGroupTests(unittest.TestCase):
         self.assertIsNone(parts)
         self.assertFalse(drafted)
 
-    def test_groups_never_exceed_concurrency(self):
-        (parts, _), _ = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "6"}, concurrent=3)
+    def test_groups_follow_concurrency_but_keep_the_line_cap(self):
+        # 24 blocks of 75 lines = 1800 lines: 3 requests allowed gives 3 groups of 600 (under the 800 cap).
+        (parts, _), _ = self.run_plan(24, {"DUB_CLOUD_PART_GROUPS": "6"}, concurrent=3)
         self.assertEqual(len(parts), 3)
+        # 3600 lines with 3 requests: the cap needs 5 groups of 720 lines, not 3 of 1200 (E6 found 1 250-line groups).
+        (parts, _), _ = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "6", "DUB_CLOUD_GROUP_MAX_LINES": "800"}, concurrent=3)
+        self.assertEqual(len(parts), 5)
+        self.assertTrue(all(sum(b[1] - b[0] for b in part) <= 800 for part in parts))
 
     def test_every_group_keeps_two_blocks(self):
         self.assertIsNone(ct.plan_block_groups([(0, 80)], 2))
