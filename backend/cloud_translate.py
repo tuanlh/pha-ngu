@@ -1145,6 +1145,19 @@ Look for: a wrong meaning or a lost negation/number; an idiom, slang word or set
 Answer only with the lines that need a change, formatted `number|speaker>listener|corrected Vietnamese`. Keep every listed name and term. If every line is fine, answer OK."""
 
 
+# T087 / E2b: what the blind reading of 361 review changes found hurting (60 % better, 18 % worse; the worse ones mostly
+# dropped words to meet a [≤N] budget or added a surname). Off by default until E2b is measured (DUB_CLOUD_REVIEW_RULES=1).
+REVIEW_RULES = """Do not make a line worse while fixing another thing:
+- Never drop a condition or reason (若/如果/既然), a negation, a number, the subject of a sentence, or a small adverb that carries meaning (再, 又, 也, 才, 连日, 至少) to meet a [≤N] budget. The budget is soft: a line may be a little over it; shorten only by removing filler and repeated words.
+- Do not add a surname or title that the Chinese line leaves out (a mother who says 小满 does not say a full name).
+- Keep a standard term as it is (淬火, 九族, 放虎归山, 硅酸盐); never replace it with a looser phrase.
+- If a line is already correct, leave it out of the answer."""
+
+
+def review_rules_enabled():
+    return (os.environ.get("DUB_CLOUD_REVIEW_RULES") or "0").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def names_review_enabled():
     """One cloud review of near-identical names before translating (DUB_CLOUD_NAME_REVIEW=0 uses the counting rule)."""
     return os.environ.get("DUB_CLOUD_NAME_REVIEW", "1") != "0"
@@ -1179,7 +1192,7 @@ def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=
     if before and not history:
         parts.append("Earlier lines (context):\n" + "\n".join(before))
     parts.append("Lines to review (Chinese, then the current Vietnamese):\n" + "\n".join(rows))
-    parts.append(REVIEW_REQUEST)
+    parts.append(REVIEW_REQUEST + ("\n" + REVIEW_RULES if review_rules_enabled() else ""))
     return "\n\n".join(parts)
 
 
@@ -1611,7 +1624,8 @@ def run(source, output, client=None):
     run_key = _hash([PROMPT_VERSION, history_mode(), client.model, client.config["format"], system, bible, review_enabled(),
                      getattr(client, "reasoning", "none"), batches,
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
-                     *([["main-reasoning", main_reasoning()]] if main_reasoning() else [])])
+                     *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
+                     *([["review-rules", True]] if review_rules_enabled() else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)
