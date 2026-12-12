@@ -13,6 +13,7 @@ from contextlib import contextmanager
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import threading
 import time
@@ -1144,14 +1145,49 @@ def review_enabled():
     return os.environ.get("DUB_CLOUD_REVIEW", "1") != "0"
 
 
+# T091 / E5: in a listening test one adjacent pair flagged "voice changes, same speaker label" out of two was really
+# two people (17 of 30, film 298-327), so the review is told to doubt, not to obey. Off unless the file is given.
+VOICE_REQUEST = ("Lines marked 'voice check' sound, in the audio, like another person than the line just before them, although "
+                 "both are labelled with the same speaker. This audio check is often wrong (about 4 times in 10). For each such "
+                 "pair decide from the content who says each of the two lines. If a label is wrong, answer that line with the "
+                 "corrected speaker>listener and the Vietnamese with the xưng hô that fits (repeat the Vietnamese unchanged when "
+                 "it still fits). If the content shows one person is talking, leave both lines out.")
+
+
+def voice_hints():
+    """Start times (ms) of lines whose voice differs from the line before (DUB_CLOUD_VOICE_HINTS = a JSON file
+    {"voice_change": [start_ms, ...]}, made by qa/e5_voice/make_hints.py). Unset: empty, the review is unchanged."""
+    path = (os.environ.get("DUB_CLOUD_VOICE_HINTS") or "").strip()
+    if not path:
+        return frozenset()
+    try:
+        return frozenset(int(value) for value in read_json(Path(path))["voice_change"])
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CloudError(f"Không đọc được gợi ý giọng DUB_CLOUD_VOICE_HINTS ({path}): {exc}") from exc
+
+
+def voice_suspects(lines, start, end, labels, hints):
+    """Indices of lines[start:end] that the audio says change voice while the model named one speaker for them and
+    the line before."""
+    def speaker(i):
+        name = str(labels.get(i) or "").partition(">")[0].strip()
+        return "" if name == "?" else name
+
+    return [i for i in range(max(1, start), end)
+            if hints and lines[i].get("start_ms") in hints and speaker(i) and speaker(i) == speaker(i - 1)]
+
+
 def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None, first=None):
     terms = batch_terms(lines, start, end, bible, profile)
     rows = []
+    suspects = set(voice_suspects(lines, start, end, labels, voice_hints()))
     for i in range(start, end):
         label = f"({labels[i]}) " if labels.get(i) else ""
         rows.append(f"{source_row(i, lines[i], continues(lines, i))}\n   => {label}{done[i]}")
         if notes.get(i):
             rows.append(f"   problem: {notes[i]}")
+        if i in suspects:
+            rows.append(f"   voice check: sounds like another person than line {i}")
     history = history_mode()
 
     def shown(i):  # the same text batch_user writes, so a review shares the cached prefix of the batch requests
@@ -1169,6 +1205,8 @@ def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=
     if before and not history:
         parts.append("Earlier lines (context):\n" + "\n".join(before))
     parts.append("Lines to review (Chinese, then the current Vietnamese):\n" + "\n".join(rows))
+    if suspects:
+        parts.append(VOICE_REQUEST)
     parts.append(REVIEW_REQUEST)
     return "\n\n".join(parts)
 
@@ -1329,6 +1367,10 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             reviewed = True
             current = {i: best[i][0] for i in range(start, end)}
             open_notes = {i: "; ".join(best[i][1]) for i in range(start, end) if best[i][1]}
+            suspects = voice_suspects(lines, start, end, speakers, voice_hints())
+            checked = {k for i in suspects for k in (i - 1, i)}
+            if suspects:
+                stats["voice_checks"] = stats.get("voice_checks", 0) + len(suspects)
             try:
                 said = {}
                 text = review_text(start, end, current, open_notes)
@@ -1340,6 +1382,10 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             settled.update(i for i in advice if start <= i < end)
             for i, vi in fixes.items():
                 if vi == best[i][0]:
+                    # A voice check may be answered by a corrected label alone.
+                    if i in checked and said.get(i) and said[i] != speakers.get(i):
+                        speakers[i] = said[i]
+                        stats["voice_relabels"] = stats.get("voice_relabels", 0) + 1
                     continue
                 problems = line_problems(lines[i], vi, bible, i in grouped)
                 lost = _kept_terms(best[i][0], bible) - _kept_terms(vi, bible)
@@ -1601,7 +1647,8 @@ def run(source, output, client=None):
                      getattr(client, "reasoning", "none"), batches,
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
-                     *([["main-budget", False]] if not main_budget() else [])])
+                     *([["main-budget", False]] if not main_budget() else []),
+                     *([["voice-hints", _hash(sorted(voice_hints()))]] if voice_hints() else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)

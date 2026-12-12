@@ -1438,6 +1438,51 @@ class LessonsTests(unittest.TestCase):
         self.assertNotIn("Corrections the review made", ct.batch_user(lines, 2, 4, done, {}, load_profile("base")))
 
 
+class VoiceHintTests(unittest.TestCase):
+    """T091: DUB_CLOUD_VOICE_HINTS marks, in the review only, lines whose voice changes under one speaker label."""
+
+    LINES = [line(0, "林动来了。"), line(2000, "好吧。"), line(4000, "走吧。")]
+    BIBLE = {"summary": "", "characters": [], "glossary": [], "relationships": []}
+    ANSWERS = {1: "Một.", 2: "Hai.", 3: "Ba."}
+
+    def hints(self, folder, starts):
+        path = Path(folder) / "hints.json"
+        path.write_text(json.dumps({"voice_change": starts}), encoding="utf-8")
+        return str(path)
+
+    def test_off_by_default(self):
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DUB_CLOUD_VOICE_HINTS", None)
+            fake = FakeCloud({}, self.ANSWERS.get, review=lambda user: "2|丙>甲|Hai.")
+            _, labels, stats = run_batch(fake, self.LINES, self.BIBLE)
+            self.assertFalse(any("voice check" in u for _, u in fake.prompts))
+            self.assertEqual(labels[1], "甲>乙")  # a label alone is not taken without a voice check
+            self.assertNotIn("voice_checks", stats)
+
+    def test_only_a_line_with_the_same_speaker_as_the_one_before_is_marked(self):
+        labels = {0: "甲>乙", 1: "甲>乙", 2: "乙>甲"}
+        self.assertEqual(ct.voice_suspects(self.LINES, 0, 3, labels, frozenset({0, 2000, 4000})), [1])
+        self.assertEqual(ct.voice_suspects(self.LINES, 0, 3, {0: "?>乙", 1: "?>乙"}, frozenset({2000})), [])
+        self.assertEqual(ct.voice_suspects(self.LINES, 0, 3, labels, frozenset()), [])
+
+    def test_the_review_sees_the_mark_and_may_correct_the_label_alone(self):
+        with TemporaryDirectory() as folder, patch.dict(
+                os.environ, {"DUB_CLOUD_VOICE_HINTS": self.hints(folder, [2000])}):
+            fake = FakeCloud({}, self.ANSWERS.get, review=lambda user: "2|丙>甲|Hai.\n3|丙>甲|Ba.")
+            vi, labels, stats = run_batch(fake, self.LINES, self.BIBLE)
+            review = next(u for _, u in fake.prompts if "Lines to review" in u)
+            self.assertIn("voice check: sounds like another person than line 1", review)
+            self.assertIn(ct.VOICE_REQUEST, review)
+            self.assertEqual(vi[1], "Hai.")
+            self.assertEqual((labels[1], labels[2]), ("丙>甲", "甲>乙"))  # only the pair that was marked
+            self.assertEqual((stats["voice_checks"], stats["voice_relabels"]), (1, 1))
+
+    def test_a_missing_file_is_an_error_not_a_silent_off(self):
+        with patch.dict(os.environ, {"DUB_CLOUD_VOICE_HINTS": "no-such-file.json"}):
+            with self.assertRaises(ct.CloudError):
+                ct.voice_hints()
+
+
 class NicknameTests(unittest.TestCase):
     def test_a_nickname_is_written_with_the_characters_name(self):
         profile = load_profile("tien-hiep")
