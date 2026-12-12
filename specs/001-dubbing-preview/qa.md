@@ -669,3 +669,28 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Chưa đo**: dịch lại cả 9 phim bằng mã mới để đếm lỗi giảm (lượt thử bị dừng theo yêu cầu Tuan, 281 request đều thành công trước khi dừng); thời gian thêm của lượt review tên khi dịch cả phim (chỉ đo riêng lượt review: 4 đến 9 giây).
 - **TTS**: 6 trong 9 phim đã xuất lại bằng giọng Hải Đăng; máy khởi động lại lúc 21:44 ngày 2026-12-11 làm đứt 4588 (lỗi ở bước xuất, giọng đã được lưu đệm), 16736 và 22496, đã chạy lại lần lượt.
 
+
+## T086: bộ chấm Film Bible, E1 (2026-12-12)
+
+Sáu đoạn 30 phút của `qa/gold`, mỗi đoạn dựng Bible ba lần độc lập bằng `build_bible` rồi `finalize` (công cụ `qa/exp_bible.py`; `deepseek-v4.1-flash`, không suy nghĩ, prompt v16 = nhánh `claude/project-thread-ldjjyw` a6dde71, `BIBLE_VERSION` v8). Chấm mù bởi sáu luồng Claude đọc (một người đọc, một lần mỗi đoạn): đáp án viết từ `asr.json` trước khi mở Bible; p1t1, p2t1, luu có luồng chấm mới vì luồng đầu đã thấy Bible v15. Số thô và bản đọc: `/mnt/project-files/translate-research/e1-bible/` (`key-*.json`, `score-*.csv`, `e1-*.md`), ngoài Git. Lượt đầu bằng prompt v15 bị thay (chỉ dùng độ ổn định; `v15-archive/`).
+
+**Tiêu chí hạn chế, đều của người chấm và chưa được Tuan xác nhận.** Các cột "post-hoc" dưới đây do người chấm tự ghi khi đối chiếu sau khi đã mở Bible.
+
+| Tiêu chí đề nghị (18 lần dựng) | Kết quả |
+|---|---|
+| 0 cặp đảo cấp bậc | 16/18 đạt. Hai lần (p1t2 none-1, none-3) có `司马义→姬仓: ta/ngươi`, **mục post-hoc**: cặp thiếu trong đáp án, và quan hệ đổi sau khi thân phận lộ ra nên một cặp tĩnh chỉ đúng một nửa đoạn. Không lần nào có đảo cấp bậc của nhân vật chính |
+| 0 mục `fixes` làm hỏng chữ đúng | 18/18 đạt. Hai người chấm cảnh báo rủi ro: chữ như 冠军, 西周, 甘州 là từ thật ở phim khác, nếu app áp `fixes` bằng chuỗi con thì có thể hại phim khác |
+| `char_missing + merged + split` ≤ 1 | 9/18 theo nghĩa chặt, gần như đạt khi không đếm nhân vật chỉ có danh xưng họ hàng hoặc chức danh (婶娘, 大伯, 三姐, 大姐, 县令, 总旗, 大鹅). Prompt hiện cố ý đưa những người ấy vào `glossary`, không vào `characters` |
+| `term_wrong` ≤ 3 % | 12/18. Mọi lần trượt chỉ sai 1 đến 4 mục (trên 22 đến 63 mục), nên với đoạn 22 mục thì "3 %" nghĩa là không được sai mục nào. Các luồng đề nghị đổi thành "không quá 1 mục mỗi đoạn" |
+| Ba lần dựng giống nhau ở cặp xưng hô và tên nhân vật chính | Tên nhân vật chính giống nhau ở cả sáu đoạn. Cặp phụ lệch ở mọi đoạn |
+
+**Độ ổn định tự động** (`stability.json`, trung bình sáu đoạn, giữa các cặp ba lần dựng): nhân vật 0,85; tập cặp xưng hô 0,63; từ xưng hô của cặp có ở cả hai lần 0,70; glossary 0,62; `fixes` 0,75; giới tính 1,00; thể loại 0,78 (có lần model không trả `genre`, app rơi về bộ dò từ khóa). Nhánh `low`: không dùng được qua `json_mode` trên proxy này (suy nghĩ lọt vào trường `summary`, hoặc Bible rỗng; kiểm trên p1t2), nên không so với `none`.
+
+**Lỗi lặp ở cả ba lần dựng, theo tần suất**
+1. Thiếu cặp có người nghe là nhóm hay nhân vật vô danh (县令→dân, 李→眾人, 参军↔lính, 大将军↔属下): schema `address` chỉ có cặp tên.
+2. Thiếu hoặc không ổn định mục `fixes`: 安城县→安昌县 (p1t2), nhiều dạng 文贤 của 闻弦 (van), ba trong bốn dạng sai ở luu chỉ có ở một hai lần dựng. Chưa đo bước `review_names` (T082) trên cùng dữ liệu; có thể đã bù một phần.
+3. Sắc thái xưng hô sai nhưng đúng hướng: trẻ gọi người lớn `con/cháu` thay vì `em` (丫丫 ở luu), `tiểu nhân` cho người không thấp đến vậy. luu: 3, 2, 6 cặp mỗi lần dựng (nếu bỏ hai mục ranh giới: 1, 0, 4).
+4. Thuật ngữ: Hán-Việt theo thứ tự Trung Quốc viết hoa cho danh từ thường (`Thiên Cân Phi Luân` cho bánh đà), và danh từ thường để tiếng Anh. Trường `proper` do model trả chỉ dùng lúc nhập (`_glossary_item`) rồi bị bỏ, nên các luồng đọc thấy `proper=None` ở mọi mục: đó là cách lưu của app, không phải lỗi của model; chưa kiểm model trả `proper` ở bao nhiêu mục.
+5. Cặp bịa (`pair_spurious` p2t1 3 đến 12, `pair_invented` luu 0 đến 2, p1t2 0 đến 2, van): cặp giữa hai người chưa nói chuyện nào trong đoạn. Chưa gây hại trong đoạn, rủi ro là cấp bậc sai ở đoạn sau.
+
+**Quyết định cần Tuan**: xem `research.md`, mục "Đối chiếu tài liệu Tối Ưu AI Dịch Phim" (kết quả E1). Số chưa kiểm: chưa so Bible với bản dịch chạy thật nên chưa biết thiếu sót nào gây lỗi dòng nào; mỗi đoạn một người đọc, sai số ±1 ở cột đếm.
