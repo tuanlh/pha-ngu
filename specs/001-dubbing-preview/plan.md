@@ -98,3 +98,4 @@ Phim trên 60 phút cắt tại ranh giới khối (đã nằm ở khoảng lặ
 ### Phát hành (T071)
 
 Bộ cài mỏng (Inno Setup, khoảng 142 MB) cộng chuẩn bị lần đầu `pha-ngu-setup.exe` (Python bằng `uv venv --managed-python`, PyTorch cu128, model tải từ Hugging Face đúng revision đã ghim); dữ liệu ở `%LOCALAPPDATA%\PhaNgu\{work,runtime,models,tools}`; ký mã và tự cập nhật để sau, cập nhật thủ công trước; release theo tag `vX.Y.Z` qua `.github/workflows/release.yml`. Chi tiết và các hướng đã loại (một exe, bộ cài đầy đủ offline) ở [de-xuat-dong-goi.md](de-xuat-dong-goi.md).
+- **Chia song song theo khối (2026-12-12, T081):** phim dưới 60 phút được dịch thành nhóm khối liền nhau chạy song song, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6 và không vượt `max_concurrent`; mỗi nhóm có lịch sử riêng, khối đầu của nhóm sau đọc bản nháp tiếng Việt của 40 dòng cuối nhóm trước. `DUB_CLOUD_PART_GROUPS=0` tắt. Xem `research.md`.

@@ -77,7 +77,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Lượt dịch chính không suy nghĩ (chỉ soát dùng `low`) | **Loại** | "Mức suy nghĩ" dưới đây |
 | Chia phim thành các phần 10 phút dịch song song (`DUB_CLOUD_PART_MINUTES`) | **Loại** (mã còn, tắt mặc định) | "Dịch song song phần 10 phút" dưới đây |
 | Tách đôi khối khi request bị cắt vì hết token (`DUB_CLOUD_SPLIT_CUT`) | Mặc định bật | "Request bị cắt" dưới đây, `plan.md` |
-| Chia song song theo khối cân bằng | **Đề xuất, chưa duyệt** (T081) | "Hướng chưa duyệt" dưới đây |
+| Chia song song theo khối cân bằng | **Đã duyệt, bật mặc định 2026-12-12** (T081) | "Chia song song theo khối cân bằng" dưới đây |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -122,6 +122,87 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 - **Kết quả**: nhanh hơn 1,1–1,5 lần, token ra tăng 30–60 %, chất lượng ngang nhau trong phạm vi nhiễu (45 % số dòng khác nhau giữa hai lượt chạy bất kỳ của cùng một cấu hình).
 - **Vì sao loại**: tăng tốc 1,1–1,5 lần không đáng với 30–60 % token ra thêm (tiền và quota), chất lượng không tốt hơn, và mỗi phần chỉ thấy lịch sử của riêng nó thay vì cả phim. Mã còn trong repo để thử lại, không bật mặc định.
 
-### Hướng chưa duyệt: chia song song theo khối cân bằng (T081)
+### Chia song song theo khối cân bằng (T081, đã đo 2026-12-11, bật mặc định 2026-12-12)
 
-Ý tưởng sau khảo sát trên: chia theo số khối đều nhau (không theo phút) để các luồng song song kết thúc cùng lúc, kết hợp sửa request bị cắt trước. Tuan đồng ý thử sau khi có khảo sát về suy nghĩ ở trên, **chưa duyệt làm mặc định**: phải đo tốc độ, token và đọc mù chất lượng so với dịch tuần tự trên cùng phim, rồi hỏi Tuan.
+> **Quyết định 2026-12-12 (Tuan):** bật mặc định cho phim dưới 60 phút, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6; `DUB_CLOUD_PART_GROUPS=0` tắt, `=N` ép N nhóm. Giữ `[≤N]` và khối 80 dòng.
+
+- **Làm gì**: `DUB_CLOUD_PART_GROUPS=N` (mặc định tự tính, xem quyết định trên; 0 = tắt) chia danh sách khối thành N nhóm liền nhau có số dòng gần bằng nhau (với khối cỡ 80 dòng là cùng số khối: 7 khối thành các nhóm 2, 2, 3; 9 khối thành 3, 3, 3), mỗi nhóm có ít nhất 2 khối. Trong nhóm các khối vẫn dịch tuần tự với lịch sử riêng; khối đầu của nhóm sau đọc bản nháp tiếng Việt của 40 dòng cuối nhóm trước (một request dịch riêng, không lưu vào kết quả). Film Bible dùng chung. Phim dài hơn 60 phút vẫn dùng phần 30 phút như cũ. Công cụ: `python qa/parallel_parts.py <job> <out> groups [3]`.
+- **Đo trên 2 phim mẫu** (key 1, chạy cùng lúc với đối chứng tuần tự, tách đôi khi bị cắt bật):
+
+| | 298-327 (483 dòng, 7 khối) | 201-237 (597 dòng, 9 khối) |
+|---|---|---|
+| Tuần tự lượt này | 545 s, 21 request, 80k token ra | 1250 s (9 request bị cắt vì suy nghĩ chạy lố), 33 request, 177k token ra |
+| Tuần tự các lượt trước | 575–707 s, 88–116k token ra | 555–738 s, 75–114k token ra |
+| 3 nhóm | **371 s**, 30 request, 123k token ra, 234k token vào | **287 s**, 28 request, 91k token ra, 256k token vào |
+| Nhanh hơn | 1,5 lần (1,65 lần so với trung vị các lượt trước) | 2,3 lần so với trung vị các lượt trước (4,4 lần so với lượt tuần tự gặp suy nghĩ chạy lố) |
+
+- **Chất lượng (đọc mù 3 phiên bản, chỉ các dòng khác nhau; điểm trọng số, càng thấp càng tốt)**: tuần tự 10, 3 nhóm 12, bản gốc của job 3. Không có lỗi nặng; lỗi vừa chủ yếu là xưng hô của cấp dưới. Không chênh lệch rõ trong phạm vi nhiễu. Không có người nói nào đổi cách tự xưng giữa các nhóm, lỗi kiểm tra được bằng máy giống nhau ở cả ba phiên bản.
+- **Kết luận tạm**: nhanh hơn 1,5 đến 2,3 lần (thấp hơn ước tính 2,5 đến 3 lần: đường găng là nhóm dài nhất cộng request nháp và các request bị cắt), token ra từ ngang đến +50 %, token vào giảm vì lịch sử ngắn hơn, cache dùng lại giảm một nửa. Tuan đã duyệt bật mặc định cho phim dưới 60 phút (2026-12-12).
+- **Giới hạn của phép đo**: mỗi phim một lượt cho mỗi cấu hình; nhiễu giữa hai lượt chạy khoảng 45 % số dòng và ±20 % thời gian; điểm đọc mù do một người đọc, chỉ các dòng khác nhau, nên thiên về nhẹ tay.
+
+### Vì sao suy nghĩ quá dài và bị cắt: do model hay do prompt (điều tra 2026-12-11/12, `qa/thinking_probe.py`)
+
+Dữ liệu: 401 request trong các file trace (`DUB_CLOUD_TRACE`), phát lại có kiểm soát hai khối hay bị cắt, và 4 lượt chạy khối 60 dòng. Dùng khóa API thứ nhất, `reasoning_effort=low`, nhiệt độ 0,2.
+
+**Chuẩn đã gửi đúng.** `reasoning_effort` được proxy áp dụng (thăm dò trước: none 0 token suy nghĩ, low 2,7k, medium 3,5k). Tốc độ provider bình thường (khoảng 140–155 token/s) khi các request bị cắt, nên không phải provider chậm. Phần suy nghĩ nằm trong `completion_tokens`, nên trần `max_tokens = max(1200, 90*dòng) + 4096` quyết định có bị cắt hay không.
+
+**Phân bố độ dài suy nghĩ rất rộng và lệch.** Lượt dịch chính, token ra mỗi dòng: phân vị 10/25/50/75/90 là 23/75/112/141/162. Trần ngân sách là khoảng 140–160 token mỗi dòng, nên 22% lượt dịch chính (29/133, khối từ 20 dòng, bỏ các lượt tắt suy nghĩ) chạm trần. Cùng một khối phát lại nhiều lần cho kết quả khác hẳn: khối 57 dòng ở phim 298-327 (dòng 58) ra 0,85k, 5,2k, 6,2k, 8,9k, 11k token trong 5 lần liên tiếp; khối 81 dòng ở phim 201-237 (dòng 204) ra 6,4k đến 14,8k. Ngay cả prompt tối giản cũng ra 2,7k–3,9k trong 5 lần, khoảng 1,7–2,9k là suy nghĩ cho 57 dòng.
+
+**Một phần là model, một phần là prompt của mình.** Đã đo trung vị token suy nghĩ khi bỏ từng phần của prompt (5 lần mỗi biến thể):
+
+| Biến thể | Khối 57 dòng (298-327) | Khối 81 dòng (201-237) |
+|---|---|---|
+| gốc | 5,0k | 10,3k |
+| bỏ ngân sách âm tiết `[≤N]` và quy tắc của nó | 2,6k | 3,6k (một lần lẻ 13k) |
+| bỏ gợi ý `ASR heard` | 0,7k (3 lần cho đáp án thiếu dòng) | 5,9k |
+| bỏ nhãn người nói | 4,2k | 4,5k |
+| bỏ cả ba | 1,8k | 7,5k |
+| bỏ ngữ cảnh các dòng trước | 8,1k | 10,1k |
+| prompt tối giản (không quy tắc) | 1,8k | 3,1k |
+
+Kết luận có chứng cứ: (1) độ dài suy nghĩ là ngẫu nhiên nặng của model, không thể loại hẳn bằng prompt hay cỡ khối; (2) ngân sách âm tiết `[≤N]` mỗi dòng bắt model đếm âm tiết khi nghĩ, và bỏ nó giảm khoảng một nửa đến hai phần ba token suy nghĩ ở cả hai khối; (3) nhãn người nói `người nói>người nghe` cũng làm dài thêm, bỏ nó giảm 15% ở khối 57 dòng và 55% ở khối 81 dòng (nhưng mất thông tin xưng hô, nên không đề xuất bỏ); (4) bỏ ngữ cảnh làm suy nghĩ dài hơn, nên ngữ cảnh các dòng trước có lợi; (5) bỏ `ASR heard` làm model hay trả lời sớm với vài dòng (xem bên dưới), nên không đáng.
+
+**Hai kiểu hỏng khác nhau, cùng nguồn ngẫu nhiên.** Ngoài chạm trần (0 dòng ra), có 21/133 lượt dịch chính trả về dưới 80% số dòng mà không bị cắt, thường chỉ vài dòng đầu sau 0,6k–2k token (probe: 850 token, 270 ký tự cho 57 dòng). Lượt này được xử lý bằng bước thử lại dòng thiếu hiện có; đáng đo xem có nên gửi lại sớm hơn.
+
+**Cache và độ dài lịch sử không liên quan.** Trên 133 lượt dịch chính: hệ số tương quan giữa tỷ lệ token cache và token suy nghĩ là 0,04, giữa token vào và suy nghĩ là −0,09, giữa số dòng và suy nghĩ là 0,15. Tỷ lệ bị cắt theo nhóm cache: 0% cache (8 mẫu) 50%, 1–30% là 25%, 30–60% là 15%, trên 60% là 20% (không có xu hướng). Theo token vào: dưới 5k 9%, 5–10k 35%, 10–20k 26%, trên 20k 4%. Lịch sử dài không làm model nghĩ lâu hơn; cache chỉ giúp tốc độ đầu vào.
+
+**Khối 60 dòng không giảm cắt (so với 80 và 50).** Tỷ lệ bị cắt theo cỡ khối trong trace: dưới 45 dòng 12%, 56–70 dòng 21%, 70–81 dòng 22%, từ 81 dòng 32% (tăng chậm theo cỡ khối vì trần theo dòng gần như không đổi, nhưng đuôi dài của suy nghĩ vẫn chạm). Các khối 38–43 dòng bị cắt ở lượt 50 dòng vẫn xảy ra vì trần của khối nhỏ cũng nhỏ (1200 + 4096 cố định) mà suy nghĩ có đuôi tới 7,5k token. Bốn lượt chạy `DUB_CLOUD_BATCH_LINES=60`: 298-327 mất 615 s và 633 s (10 khối, 31 và 29 request, 1 request bị cắt không ra dòng), 201-237 mất 1255 s và 1075 s (13 khối, 43 và 37 request, 7 và 4 request bị cắt không ra dòng, 156k và 130k token ra). So 80 dòng: 298-327 mất 545–707 s, 201-237 mất 555–738 s (trước khi chia nhóm), token ra thường 80–124k và 75–177k. Khối 60 dòng không nhanh hơn và không ít cắt hơn; cắt tập trung ở một số khối cụ thể (dòng 58, 115, 204, 285 và 436 bị cắt lặp lại giữa các lượt) chứ không theo cỡ khối.
+
+Chất lượng đọc mù (khối 60 dòng đối chiếu hai lượt 80 dòng; trọng số 3·nặng + 2·vừa + nhẹ, điểm thấp tốt hơn): 298-327: hai lượt 80 dòng 8 và 15, lượt 60 dòng 13; 201-237: hai lượt 80 dòng 4 và 15, lượt 60 dòng 9. Không có sai nặng ổn định theo cỡ khối; chênh lệch nằm trong nhiễu giữa các lượt (lỗi lặp lại chủ yếu là xưng hô thuộc hạ với cấp trên). Một người đọc, nhiều dòng giống nhau, chỉ là chỉ dẫn.
+
+**Đề xuất (chưa làm, cần Tuan duyệt).**
+1. Thử dịch chính không có `[≤N]` và quy tắc âm tiết, rồi để một bước sau (review hoặc kiểm tra tất định) rút gọn các dòng vượt ngân sách. Giảm khoảng một nửa token suy nghĩ ở dịch chính; cần đo chất lượng và độ vừa thời lượng đọc trước khi đổi.
+2. Không đổi cỡ khối (giữ 80): giảm xuống 60 hoặc 50 làm tăng số request và token vào mà không giảm cắt.
+3. Giữ chia đôi khi bị cắt (đã mặc định bật): đây là phương tiện đúng vì cắt là chuyện ngẫu nhiên theo từng khối.
+4. Cân nhắc nâng trần suy nghĩ cho khối đã bị cắt lần đầu thay vì chia, hoặc đặt trần suy nghĩ thấp hơn nhưng kiên quyết hơn; chưa thử.
+
+### Số nhóm 3 trong chia song song theo khối (T081)
+
+Số 3 không gắn cứng trong thuật toán: `plan_block_groups(batches, count)` nhận `count` bất kỳ, tự giới hạn `count ≤ số khối // 2` (mỗi nhóm có ít nhất 2 khối) và cân bằng số dòng của nhóm dài nhất bằng quy hoạch động. Giá trị 3 chỉ là giá trị thử qua `DUB_CLOUD_PART_GROUPS=3`, chọn để bắt chước "3 phần khoảng 10 phút" mà Tuan đã nêu; mặc định từ 2026-12-12 là số nhóm tự tính (xem quyết định ở đầu mục). Hai phim thử (7 và 9 khối) cho 3 nhóm 2–3 khối. Đã đo 2 và 4 nhóm ngày 2026-12-12 (xem dưới). Quy tắc đã bật: `groups = clamp(round(số khối / 3), 2, 6)` (khoảng 3 khối mỗi nhóm), tự co theo độ dài; đánh đổi: nhiều nhóm hơn thì đường găng ngắn hơn nhưng mỗi nhóm thêm một bản nháp (khoảng +10% token cho mỗi cặp nhóm) và lịch sử mỗi nhóm ngắn hơn (xưng hô giữa các nhóm dễ lệch hơn); phim 60 phút (khoảng 15 khối) sẽ có 5 nhóm; phim trên 60 phút vẫn dùng đoạn 30 phút hiện có.
+
+### Hai thí nghiệm chạy song song (2026-12-12): bỏ `[≤N]` ở dịch chính, và 2 hoặc 4 nhóm
+
+Chạy cùng lúc, khóa API thứ nhất, hai phim mẫu (298-327: 7 khối, 201-237: 9 khối), hai nhánh tách biệt. Tốc độ provider như thường (trung vị 159–170 token/s), không lỗi API.
+
+**Nhánh A: dịch chính không có `[≤N]`** (`DUB_CLOUD_MAIN_BUDGET=0`: lượt dịch chính và lượt xin nhãn không có quy tắc và thẻ `[≤N]`; review và sửa vẫn có, kiểm tra "quá dài" tất định vẫn chạy). 2 lượt mỗi phim, tuần tự.
+
+| | Thời gian | Request | Token ra | Bị cắt (lượt dịch chính ≥20 dòng) |
+|---|---|---|---|---|
+| 298-327, nb1 / nb2 | 576 s / 659 s | 24 / 24 | 96k / 108k | 1 / 2 chia đôi |
+| 201-237, nb1 / nb2 | 665 s / 673 s | 26 / 30 | 111k / 112k | 1 / 2 chia đôi |
+| 80 dòng đã có | 545–707 s và 555–738 s | | 80–124k và 75–177k | |
+
+Gộp 38 lượt dịch chính: token ra mỗi dòng trung vị 92 so với 114 (giảm 19%, ít hơn nhiều so với 50–65% thấy khi phát lại một khối), tỷ lệ bị cắt 26% so với 23% (không giảm). Thời gian và tổng token không giảm. Chất lượng độ vừa thời lượng xấu đi: số dòng vượt ngân sách âm tiết của khe đọc sau cả review là 29–30 (298-327) và 18–33 (201-237), so với 10–15 và 6–18 ở các lượt 80 dòng; tổng âm tiết tăng khoảng 6%. Kết luận: **loại**. Phát lại một khối cho thấy bỏ `[≤N]` giảm thinking của khối đó, nhưng cả khối phim thật thì tác dụng bị hòa vào độ nhiễu và phần được tiết kiệm ở dịch chính bị trả lại ở review/sửa, trong khi câu dài hơn làm giọng đọc phải tăng tốc.
+
+**Nhánh B: số nhóm** (`DUB_CLOUD_PART_GROUPS`).
+
+| Số nhóm | 298-327 | 201-237 |
+|---|---|---|
+| 1 (tuần tự, các lượt đã có) | 545–707 s | 555–738 s (một lượt 1250 s có 9 request bị cắt) |
+| 2 | 385 s, 108k token ra, 1 cắt | 494 s, 140k, 3 cắt |
+| 3 (đã có) | 371 s, 123k | 287 s, 91k |
+| 4 | (7 khối chỉ cho tối đa 3 nhóm) | 336 s, 156k, 3 cắt |
+
+Từ 1 lên 2 nhóm: nhanh hơn (khoảng 1,1–1,8 lần). Từ 2 lên 3: thêm khoảng 4% (298-327) đến 40% (201-237). Từ 3 lên 4: không thêm, và nằm trong nhiễu cắt (4 nhóm 336 s so với 3 nhóm 287 s). Token ra tăng theo số nhóm khi cắt không đổi chủ đạo (4 nhóm 156k, 2 nhóm 140k, 3 nhóm 91k: nhiễu cắt lớn hơn tác động của nhóm). Đọc mù phim 201-237 (điểm thấp là tốt; lượt 80 dòng 13, 2 nhóm 16, 4 nhóm 17; 3 nhóm đã đo trước đó 12 so với lượt 80 dòng 10): chênh nằm trong nhiễu; số lỗi xưng hô thuộc hạ với cấp trên hơi tăng khi nhiều nhóm hơn (6 và 5 lỗi mức vừa hoặc nhẹ so với 0 và 10 nhẹ ở lượt 80 dòng).
+
+Kết luận: số nhóm hợp lý nằm khoảng 2–3 cho phim 7–9 khối, nên quy tắc tự động `nhóm = kẹp(làm tròn(số khối / 3), 2, 6)` (7 khối ra 2, 9 khối ra 3, 15 khối ra 5) là hợp lý và không cần số cố định. Tuan đã duyệt bật mặc định (2026-12-12). Số nhóm không vượt `max_concurrent` của client (mặc định 3): nhiều nhóm hơn số request chạy cùng lúc chỉ chờ nhau; `max_concurrent = 1` thì không chia nhóm. Chưa đo 5 và 6 nhóm. Phim trên 60 phút vẫn dùng phần 30 phút; nếu tắt phần 30 phút (`DUB_CLOUD_SEGMENT_SECONDS=0`) thì phim dài cũng được chia nhóm theo cùng quy tắc. Checkpoint của lượt chạy tuần tự dở dang không dùng lại được sau thay đổi này (khóa kế hoạch khác).
