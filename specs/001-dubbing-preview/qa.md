@@ -669,3 +669,12 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Chưa đo**: dịch lại cả 9 phim bằng mã mới để đếm lỗi giảm (lượt thử bị dừng theo yêu cầu Tuan, 281 request đều thành công trước khi dừng); thời gian thêm của lượt review tên khi dịch cả phim (chỉ đo riêng lượt review: 4 đến 9 giây).
 - **TTS**: 6 trong 9 phim đã xuất lại bằng giọng Hải Đăng; máy khởi động lại lúc 21:44 ngày 2026-12-11 làm đứt 4588 (lỗi ở bước xuất, giọng đã được lưu đệm), 16736 và 22496, đã chạy lại lần lượt.
 
+## E5: giọng nói và nhãn người nói (2026-12-12, đo khả thi, chưa nối vào app)
+
+- **Phạm vi**: ba đoạn 22496, 17992, 4588 (30 phút đầu), `vocals.wav` đổi 16 kHz mono. Chi tiết và lý do ở `research.md` mục "E5: giọng nói và nhãn người nói"; mã ở `qa/e5_voice/`; dữ liệu thô ở `work/e5-diarization/out/` (không commit, không xóa).
+- **Thời gian và VRAM đo được**: pyannote community-1 GPU 42,3 / 33,1 / 47,0 s (VRAM đỉnh 2,7 GB), CPU 460 s cho 1262 s; CAM++ pipeline 3D-Speaker 204 s nhưng ra 1 người nói (loại); CAM++ theo dòng 23,8 / 24,1 / 27,1 s.
+- **Số cụm**: pyannote 4 / 6 / 7, so với 7 / 17 / 8 nhân vật có tên nói từ 3 dòng. Dòng không gán được cụm (bao phủ dưới 50 % hoặc cụm dưới 60 %): 37, 24, 53. Dòng hai cụm chồng nhau (cụm thứ hai từ 25 %) ở pyannote 22496: 13 dòng.
+- **Ca 22496 dòng 34–38**: cosine 0,28 giữa dòng 33 và 34, 0,62–0,77 giữa các dòng 34–38; cả CAM++ theo dòng và pyannote tách đúng, nhưng cụm không tự có tên nên đặt tên theo cụm không bắt được ca này.
+- **Cặp dòng liền nhau**: cờ "khác giọng mà cùng nhãn" 30 / 18 / 22 cặp; "cùng giọng mà khác nhãn" 2 / 0 / 3 cặp. Độ chính xác của cờ **chưa đo**, chờ chấm mù (40 cặp mỗi đoạn, trong đó cặp đối chứng 8 / 22 / 15).
+- **Chưa kiểm chứng độc lập**: đây là kết quả đo, không đổi mã app nên chưa có bước kiểm chứng; số liệu do tập lệnh trong `qa/e5_voice/` tạo, chưa có người thứ hai chạy lại.
+
