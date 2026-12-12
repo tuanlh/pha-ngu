@@ -24,6 +24,7 @@ from refine import (
     GENERIC_ROLE_ONLY, KINSHIP_TERMS, _empty_bible, _prune_unattested_bible, deduplicate_bible, extract_json_object,
     finalize_bible_names, is_named_character_candidate, is_valid_homophone_edit, merge_bible,
 )
+import name_variants
 import series_glossary
 from subtitle_evidence import apply_evidence, load_evidence
 from translate import (
@@ -33,7 +34,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v8"
-PROMPT_VERSION = "cloud-dialogue-v15"
+PROMPT_VERSION = "cloud-dialogue-v16"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -196,10 +197,10 @@ BIBLE_INSTRUCTION = """Build the film bible as JSON with these keys:
 "summary": 4-6 English sentences on the whole story so far: who is who, their relationships, the main events.
 "characters": [{{"zh": name exactly as written in the transcript, "vi": Sino-Vietnamese (Hán-Việt) name, one capitalised syllable per Chinese character, "gender": "male"|"female", "role": short English role and kinship to other characters, "aliases": [other ways the transcript names this same person: nickname, short or given name, name with a title or kinship word such as X哥, 老X, X先生, 阿X; never a bare title or kinship word that could mean someone else (先生, 大人, 哥, 娘)]}}] for named people and speaking beings only (also nicknames such as 小X, X儿, 阿X); not generic words like 娘, 大哥, 师父. For a person from outside China whose name the Chinese writes by sound (汤姆 = Tom, 海伦 = Helen), add "foreign": true and make "vi" that person's original name in Latin letters, but only when you are sure of the original spelling; never set "foreign" for a Chinese person.
 "glossary": [{{"zh": term as written, "proper": true for a proper name (a named place, sect, technique, artifact, pill, realm) and false for a common noun or title, "vi": the word a Vietnamese translator would write in a sentence (capitalised Hán-Việt for proper names: Thanh Châu, Thanh Vân Tông; lowercase ordinary Vietnamese for common nouns and titles: tơ nhện, hồ lô, kinh thành, tổng binh; never a syllable-by-syllable Hán-Việt calque in Chinese word order that Vietnamese does not say: 巡逻队 is 'đội tuần tra' not 'tuần la đội', 新马车 is 'xe ngựa mới' not 'tân mã xa'), "meaning": short English gloss}}] for places, sects, titles, techniques, artifacts, pills (…丹, …丸), herbs and genre terms that recur or matter, a named pill or herb even when it appears once (还真丹 is one name: never split into 还 and 真丹); skip everyday words. Also list here (proper false) a recurring person or creature that is only called by a title or a common noun (先生 for one teacher, 老黄牛 for a family's ox), with the word to use for them.
-"address": [{{"speaker": zh name, "listener": zh name, "self_vi": how the speaker calls themself in Vietnamese, "other_vi": how the speaker calls the listener}}] for each pair that talks to each other, chosen from their relationship, age, status and the genre (e.g. ta/ngươi, huynh/muội, sư phụ/đệ tử, con/mẹ, tôi/anh, em/anh). Self and other must match in register: whoever calls the listener by a respectful term (chủ nhân, sư phụ, lão gia, tiền bối) calls himself humbly (tiểu nhân, thuộc hạ, đệ tử, con, vãn bối), never 'ta'; 'ngươi' only toward an inferior, an enemy or in contempt.
-"fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names or terms that the OCR/ASR misread (same length, near homophone or look-alike), so names stay consistent. Check every recurring name, item or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
+"address": [{{"speaker": zh name, "listener": zh name, "self_vi": how the speaker calls themself in Vietnamese, "other_vi": how the speaker calls the listener}}] for each pair that talks to each other, chosen from their relationship, age, status and the genre (e.g. ta/ngươi, huynh/muội, sư phụ/đệ tử, con/mẹ, tôi/anh, em/anh). Self and other must match in register: whoever calls the listener by a respectful term (chủ nhân, sư phụ, lão gia, tiền bối) calls himself humbly (tiểu nhân, thuộc hạ, đệ tử, con, vãn bối), never 'ta'; 'ngươi' only toward an inferior, an enemy or in contempt. Decide who is above whom first (employer, officer, master, elder, ruler above servant, soldier, apprentice, younger sibling) and write BOTH directions of the pair from that one ranking: the lower one says tiểu nhân/thuộc hạ/con/cháu/vãn bối/đệ and calls the higher one by a respectful term, the higher one says ta/lão phu/bổn tướng and calls the lower one by name or 'ngươi'; two people who call each other 'huynh' or 'ca' are equals or the ranking is wrong. A person addressed with 哥 or 前辈 by someone is the older or higher one in that pair, never the other way round. List every such pair that talks in the transcript, also the minor ones (a tenant, a smith, a servant, a messenger with the boss or the hero).
+"fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names or terms that the OCR/ASR misread (same length, near homophone or look-alike), so names stay consistent. A place or pill written several ways with one different character (安昌县, 安城县, 安平县 for one county) is one name: give the form the story uses most as "right" and list each other form as "wrong"; do not make a second glossary entry for a misspelling. Check every recurring name, item or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
 "genre": one of {genres}.
-Rules: list only what the transcript supports; keep zh exactly as the correct Chinese; never Pinyin; at most 40 characters, 60 glossary items, 40 address pairs, 30 fixes.
+Rules: list only what the transcript supports; keep zh exactly as the correct Chinese; never Pinyin; at most 40 characters, 60 glossary items, 60 address pairs, 30 fixes.
 {genre}{title}{prior}
 Transcript:
 {transcript}"""
@@ -238,11 +239,36 @@ def _glossary_item(item):
 TOI_OTHER = frozenset({"đông gia", "ông chủ", "đại nhân", "ân công"})
 
 
+# Endings of the words a speaker uses for someone older or higher (trần ca, hồ đường chủ, vương tướng quân).
+SISTER_END = ("tỷ", "tỷ tỷ", "sư tỷ")
+ELDER_END = ("ca", "huynh", "đại ca", "sư huynh")
+OFFICER_END = ("tướng quân", "đường chủ", "đà chủ", "quận thủ", "thống lĩnh")
+
+
+def _ends_with_any(text, endings):
+    words = text.split()
+    return any(words[-len(e.split()):] == e.split() for e in endings if len(words) >= len(e.split()))
+
+
 def _register_mismatch(pair):
     """A pair that calls the listener deferentially while the speaker says 'ta'/'tao' is not a convention
     to follow: the model then picks per line instead of copying a mismatched register into every line."""
     other = str(pair.get("other_vi", "")).strip().lower()
-    return str(pair.get("self_vi", "")).strip().lower() in ("ta", "tao") and other in DEFERENTIAL_OTHER
+    return str(pair.get("self_vi", "")).strip().lower() in ("ta", "tao") and (
+        other in DEFERENTIAL_OTHER or _ends_with_any(other, ELDER_END + SISTER_END + OFFICER_END))
+
+
+def _humble_self(pair):
+    """The self word that fits a speaker below the listener: 'đệ' toward an elder brother, 'thuộc hạ' toward an
+    officer or boss, 'tôi' otherwise."""
+    other = str(pair.get("other_vi", "")).strip().lower()
+    if _ends_with_any(other, SISTER_END):
+        return "muội"  # a woman's elder sister: 'đệ' is a man's word
+    if _ends_with_any(other, ELDER_END):
+        return "đệ"
+    if _ends_with_any(other, OFFICER_END):
+        return "thuộc hạ"
+    return "tôi"
 
 
 def _bible_update(parsed):
@@ -260,11 +286,12 @@ def _bible_update(parsed):
          "self_vi": str(item.get("self_vi", "")).strip(), "other_vi": str(item.get("other_vi", "")).strip()}
         for item in parsed.get("address") or [] if isinstance(item, dict)
         and str(item.get("speaker", "")).strip() and str(item.get("listener", "")).strip()
-        and (not _register_mismatch(item) or str(item.get("other_vi", "")).strip().lower() in TOI_OTHER)]
+        and (not _register_mismatch(item) or str(item.get("other_vi", "")).strip().lower() in TOI_OTHER
+             or _ends_with_any(str(item.get("other_vi", "")).strip().lower(), ELDER_END + SISTER_END + OFFICER_END))]
     # A speaker who calls the listener 'đông gia' / 'đại nhân' is below them and never says 'ta': 'tôi' is the
     # self word that fits (dropping the pair instead lets the model write 'Ta ... Đông gia' line by line).
     update["relationships"] = [
-        {**pair, "self_vi": "tôi"} if _register_mismatch(pair) else pair for pair in update["relationships"]]
+        {**pair, "self_vi": _humble_self(pair)} if _register_mismatch(pair) else pair for pair in update["relationships"]]
     update["homophone_fixes"] = [item for item in parsed.get("fixes") or [] if isinstance(item, dict)]
     return update
 
@@ -315,6 +342,133 @@ def build_bible(client, lines, profile=None, title=""):
     if votes:
         bible["genre"] = max(votes)[1]
     return bible
+
+
+NAMES_VERSION = "names-v4"
+NAMES_SYSTEM = (
+    "You are a Chinese film editor. The transcript of a film was read from burned-in subtitles (OCR) and from speech "
+    "recognition, and both often write the same recurring place, item or sect with a different look-alike or "
+    "sound-alike character. You decide which spellings are one name. Output only one JSON object."
+)
+NAMES_INSTRUCTION = """Story so far: {summary}
+
+Below are groups of names that differ by one character. For each one, "screen" is the number of lines where the \
+burned-in subtitle writes the spelling and "heard" is the number of lines where the speech recognition writes it. \
+"in_bible" means the film bible already lists the spelling; "series" is the Vietnamese name an earlier film of the \
+same series already settled for that spelling ("user" source: the viewer chose it). "contexts" are lines of the \
+film, each with the line before it; "(ASR: ...)" is what the speech recognition wrote for that line when it differs. \
+"same_line_disagreements" lists [a, b, n]: in n lines one source wrote a and the other wrote b for the very same \
+speech, which is strong evidence that a and b are one name heard two ways (a story rarely says both places in one \
+sentence by accident).
+
+For each group, decide which spelling the story really uses (the "canonical" one) and which of the others are only \
+misreadings of it. One name is usually written one way in the story, and the subtitle makers often misread the \
+sound (安昌县 / 安城县 / 安平县 for one county). But two places that exist side by side are different names even \
+when they look alike (青云山 and 青云门, 东海 and 西海), and a line that writes both is a sign of that. A spelling \
+whose contexts read naturally as ordinary words (还有 | 丹药 "are there pills left") is not a misreading of a name: put it in "keep", never in "variants". \
+Choose the canonical spelling from the story: weigh "series" and "in_bible" (an earlier film or the film bible \
+settled it), the counts of screen and heard together, and whether the characters make sense in each context. A \
+spelling the viewer chose ("user") is always the canonical one.
+
+Answer {{"groups": [{{"id": number, "canonical": the spelling to use or "" when none of the spellings is a name, \
+"variants": [the other spellings in the group that are only misreadings of the canonical one], "keep": [spellings \
+that are ordinary words or a different name], "confidence": "high" or "low", "reason": "one short English \
+sentence"}}]}}. Use "low" when the evidence does not settle it.
+
+Groups:
+{groups}"""
+
+
+def review_names(client, lines, bible, series_entries, output):
+    """{variant: canonical} decided by one cloud review of every group of near-identical names.
+
+    The model reads the evidence (screen vs heard counts, the film bible, names the series settled earlier, context
+    lines) with thinking on low. A name the viewer chose in the series store is the canonical one whatever the model
+    says; a group the model is unsure of falls back to the counting rule (empty when the rule would not merge)."""
+    text_of = lambda line: line.get("zh_corrected") or line.get("zh_punctuated") or line.get("zh") or ""  # noqa: E731
+    known = name_variants.known_names(bible)
+    clusters = name_variants.find_clusters(lines, text_of, known, series_entries)
+    if not clusters:
+        return {}, []
+    shown = [{"id": number, **{k: v for k, v in cluster.items() if k not in ("default", "rule") and (v or k != "same_line_disagreements")}}
+             for number, cluster in enumerate(clusters, 1)]
+    for group in shown:
+        for member in group["members"]:
+            for key in ("meaning", "series", "series_source"):
+                if not member.get(key):
+                    member.pop(key, None)
+    user = NAMES_INSTRUCTION.format(summary=str(bible.get("summary") or ""),
+                                    groups=json.dumps(shown, ensure_ascii=False, indent=1))
+    path = output.with_name(output.name + ".cloud-names.json")
+    key = _hash([NAMES_VERSION, NAMES_SYSTEM, NAMES_INSTRUCTION, client.model, user])
+    answer = None
+    try:
+        cached = read_json(path)
+        if cached.get("key") == key and isinstance(cached.get("answer"), dict) and isinstance(cached["answer"].get("groups"), list):
+            answer = cached["answer"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    if answer is None:
+        started = time.monotonic()
+        for attempt in range(2):
+            try:
+                with waiting(0.13, "Đang đối chiếu OCR và ASR để chốt tên riêng bằng cloud"):
+                    text, truncated = client.chat(NAMES_SYSTEM, user, max_tokens=4000, temperature=0.1 + 0.1 * attempt,
+                                                  json_mode=True, reasoning="low")
+                if truncated:
+                    raise ValueError("name review reached its token limit")
+                answer = extract_json_object(text)
+                break
+            except (ValueError, TypeError, AttributeError, CloudError) as exc:
+                progress(0.13, f"Không đọc được kết quả chốt tên riêng ({exc}); dùng quy tắc đếm.")
+        if not (isinstance(answer, dict) and isinstance(answer.get("groups"), list)):
+            answer = None
+        if answer is not None:
+            write_json(path, {"key": key, "model": client.model, "seconds": round(time.monotonic() - started, 1),
+                              "answer": answer})
+    verdicts = {}
+    groups = answer.get("groups") if isinstance(answer, dict) else None
+    for item in groups if isinstance(groups, list) else []:
+        try:
+            if isinstance(item, dict):
+                verdicts[int(item.get("id"))] = item
+        except (TypeError, ValueError):
+            continue
+    screen = [name_variants._han(text_of(line)) for line in lines]
+
+    def spellings(value):
+        return [zh for zh in value if isinstance(zh, str)] if isinstance(value, list) else []
+
+    mapping, uncertain = {}, []
+    for number, cluster in enumerate(clusters, 1):
+        members = {m["zh"]: m for m in cluster["members"]}
+        locked = [zh for zh, m in members.items() if m.get("series_source") == "user"]
+        item = verdicts.get(number)
+        canonical = item.get("canonical") if item and isinstance(item.get("canonical"), str) else ""
+        canonical = canonical if canonical in members else ""
+        keep = set(spellings(item.get("keep"))) if item else set()
+        variants = [zh for zh in spellings(item.get("variants")) if zh in members and zh != canonical and zh not in keep] if item else []
+        decided = item is not None and item.get("confidence") == "high"
+        if item is not None and not decided:
+            uncertain.append(sorted(members))
+        if decided:
+            rules = {canonical: variants} if canonical and variants else {}
+        else:
+            # No answer, or the model is unsure: the counting rule decides, and only for what it would merge itself
+            # (a group can hold several unrelated names, each with its own canonical spelling).
+            rules = {}
+            for variant, canonical_zh in (cluster.get("rule") or {}).items():
+                rules.setdefault(canonical_zh, []).append(variant)
+        for canonical, variants in rules.items():
+            spelled = [canonical, *variants]
+            canonical = next((zh for zh in spelled if zh in locked), canonical)
+            # One line that writes two of these spellings names two things: the group stays as it is.
+            if any(sum(zh in text for zh in spelled) > 1 for text in screen):
+                continue
+            for zh in spelled:
+                if zh != canonical and members.get(zh, {}).get("series_source") != "user":
+                    mapping[zh] = canonical
+    return mapping, uncertain
 
 
 def apply_fixes(lines, fixes):
@@ -457,6 +611,7 @@ Rules:
 - A name, title or kinship word the line says to someone (王哥, 爹, 师父, 大人, 李叔) names the listener: address them that way, and the speaker is someone else. It overrides the conventions list.
 - The xưng hô conventions apply only when that speaker talks to that listener. Talking to oneself, thinking aloud, an unknown listener or a crowd: use a neutral self-reference for the genre (ta, mình, tôi, or drop the pronoun), never a kinship self-term (con, cháu, em, muội) meant for one particular listener.
 - 'ngươi' only toward an inferior, an enemy or in contempt; never toward a parent, an elder relative, a teacher, a master or anyone the speaker respects.
+- Rank decides the words, line by line. A speaker who is below the listener (servant, tenant, soldier, subordinate officer, younger brother, apprentice, junior) never says 'ta' or 'ngươi' to them: 属下, 卑职, 小人, 小的 and 末将 are always humble (thuộc hạ, tiểu nhân, mạt tướng toward a superior), while 老夫, 本座, 本官, 本将, 本王 and 朕 are always the superior's (lão phu, ta, bổn tướng, trẫm), and a superior speaking to his subordinates never calls himself 'thuộc hạ' or 'mạt tướng'. When the line itself does not say the rank, take it from the pair: the person others call 哥 or 大人 or 前辈 is above the one who calls them that.
 - Keep each pair of characters' xưng hô consistent through the film; choose it from who is speaking to whom, their age, status and relationship.
 - Names in Sino-Vietnamese (Hán-Việt) as listed; never Pinyin; no Chinese characters, no English words.
 - The Chinese comes from subtitle OCR and speech recognition and may contain a wrong sound-alike or look-alike character (他 and 她 sound the same: choose by who is meant); when the text does not make sense, translate what the context and the ASR hint require, and never turn a garbled word into a person's or place's name.
@@ -833,8 +988,13 @@ def finish_line(line, vi, profile):
 
 
 REVIEW_REQUEST = """Review the Vietnamese of the lines above as a native Vietnamese dubbing editor who also reads the Chinese.
-Look for: a wrong meaning or a lost negation/number; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural or broken Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom; a sentence cut over ↪ lines that does not read as one sentence.
+Look for: a wrong meaning or a lost negation/number; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural or broken Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom (above all a reversed hierarchy: a subordinate, tenant, servant or younger person saying 'ta'/'ngươi' to a superior, or a superior saying 'thuộc hạ', 'tiểu nhân' or 'mạt tướng' to an inferior; 老夫/本座/本官 must be lordly and 属下/卑职/小人 humble; the person called 哥/大人/前辈 is the higher one); a sentence cut over ↪ lines that does not read as one sentence.
 Answer only with the lines that need a change, formatted `number|speaker>listener|corrected Vietnamese`. Keep every listed name and term. If every line is fine, answer OK."""
+
+
+def names_review_enabled():
+    """One cloud review of near-identical names before translating (DUB_CLOUD_NAME_REVIEW=0 uses the counting rule)."""
+    return os.environ.get("DUB_CLOUD_NAME_REVIEW", "1") != "0"
 
 
 def review_enabled():
@@ -1220,7 +1380,17 @@ def run(source, output, client=None):
     raw_bible, profile = prepare_bible(client, lines, output, title)
     lines = apply_fixes(lines, raw_bible.get("homophone_fixes"))
     series = series_glossary.series_key(os.environ.get("DUB_SERIES_TITLE") or title)
-    bible = finalize(raw_bible, lines, profile, series_glossary.load(series))
+    series_entries = series_glossary.load(series)
+    if names_review_enabled():
+        merged_names, unsure = review_names(client, lines, raw_bible, series_entries, output)
+        lines = name_variants.apply_mapping(lines, merged_names)
+    else:
+        lines, merged_names = name_variants.consolidate(lines, raw_bible)
+        unsure = []
+    if merged_names:
+        raw_bible = {**raw_bible, "name_variants": merged_names, **({"name_variants_unsure": unsure} if unsure else {})}
+        progress(0.14, f"Gộp {len(merged_names)} cách viết lệch của tên riêng thành một.")
+    bible = finalize(raw_bible, lines, profile, series_entries)
     write_json(output.with_name(output.name + ".final-bible.json"), {"bible": bible})
     progress(0.15, f"Film Bible: {len(bible.get('characters') or [])} nhân vật, "
                    f"{len(bible.get('glossary') or [])} thuật ngữ, {len(bible.get('relationships') or [])} cặp xưng hô.")
