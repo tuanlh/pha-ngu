@@ -111,7 +111,8 @@ def run(source, output):
         prompt = f"{instruction}\nDữ liệu theo thứ tự:\n{data}"
         for attempt in range(3):
             text, truncated = client.chat(SYSTEM, prompt, max_tokens=2000 if final else 1600,
-                                          temperature=0.1 + 0.15 * attempt, json_mode=True, reasoning="none")
+                                          temperature=0.1 + 0.15 * attempt, json_mode=True, reasoning="none",
+                                          tag={"kind": "describe"})
             try:
                 text = str(extract_json_object(text)["description"]).strip()
                 break

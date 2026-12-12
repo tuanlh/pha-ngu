@@ -143,9 +143,21 @@ def endpoint(base_url, path):
 
 
 LOCAL_TZ = timezone(timedelta(hours=7))
-HEADERS_KEPT = ("date", "content-type", "content-length", "server", "via", "retry-after", "cf-ray", "x-request-id",
-                "x-oneapi-request-id", "request-id", "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
-                "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens")
+HEADERS_KEPT = ("date", "content-type", "content-length", "server", "via", "retry-after", "cf-ray", "request-id",
+                "age", "cache-control")
+HEADER_PREFIXES = ("x-", "cf-", "anthropic-", "openai-")  # request ids, rate limits, proxy and upstream hints
+
+
+def kept_headers(headers):
+    """The response headers worth showing the provider (never a credential)."""
+    try:
+        items = headers.items()
+    except AttributeError:
+        return {}
+    return {k.lower(): v for k, v in items
+            if (k.lower() in HEADERS_KEPT or k.lower().startswith(HEADER_PREFIXES))
+            and not any(word in k.lower() for word in ("key", "token", "auth", "cookie", "secret"))
+            or k.lower().startswith("x-ratelimit")}
 _inflight = {"count": 0}
 _inflight_lock = threading.Lock()
 
@@ -272,10 +284,13 @@ class Client:
     def _mask(self, key):
         return "..." + key[-4:] if key and len(key) > 8 else "***"
 
-    def _record(self, **event):
-        """Best effort: a logging problem must never fail a translation."""
+    def _record(self, tag=None, **event):
+        """Best effort: a logging problem must never fail a translation. `tag` never overrides a logged field."""
         try:
+            event = {**(tag or {}), **event}
             event = {"t": datetime.now(LOCAL_TZ).isoformat(timespec="milliseconds"), "pid": os.getpid(), **event}
+            if os.environ.get("DUB_CLOUD_LOG_LABEL"):  # QA runs name themselves so a report can tell them apart
+                event["run"] = os.environ["DUB_CLOUD_LOG_LABEL"]
             with open(request_log_path(), "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(event, ensure_ascii=False) + "\n")
         except Exception:  # noqa: BLE001
@@ -323,12 +338,15 @@ class Client:
             usage = result.get("usage") or {}
             return text, result.get("stop_reason") == "max_tokens", {
                 "input": usage.get("input_tokens", 0) or 0, "output": usage.get("output_tokens", 0) or 0,
-                "cached": usage.get("cache_read_input_tokens", 0) or 0}
+                "cached": usage.get("cache_read_input_tokens", 0) or 0, "reasoning": None,
+                "finish": result.get("stop_reason"), "id": result.get("id")}
         choice = result["choices"][0]
         usage = result.get("usage") or {}
         return (choice.get("message") or {}).get("content") or "", choice.get("finish_reason") == "length", {
             "input": usage.get("prompt_tokens", 0) or 0, "output": usage.get("completion_tokens", 0) or 0,
-            "cached": (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0}
+            "cached": (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0,
+            "reasoning": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+            "finish": choice.get("finish_reason"), "id": result.get("id")}
 
     @property
     def format(self):
@@ -355,10 +373,11 @@ class Client:
             raise CloudError("API không trả lời theo định dạng OpenAI hay Anthropic. " + " | ".join(errors))
 
     def chat(self, system, user, max_tokens=4096, temperature=0.2, json_mode=False, timeout=240, attempts=ATTEMPTS,
-             reasoning=None):
+             reasoning=None, tag=None):
         """Send one system+user request; returns (text, truncated). Retries transient failures.
 
-        `reasoning` defaults to the configured effort; `max_tokens` is the answer's own budget, thinking is added."""
+        `reasoning` defaults to the configured effort; `max_tokens` is the answer's own budget, thinking is added.
+        `tag` (a dict: what the request is for, how many lines it carries) goes into the request log, never to the API."""
         reasoning = self.reasoning if reasoning is None else reasoning
         if reasoning != "none":
             timeout = max(timeout, 600)  # thinking over a whole batch takes minutes when the API is busy
@@ -370,7 +389,9 @@ class Client:
         for attempt in range(attempts):
             body = self._body(system, user, max_tokens, temperature, json_mode, reasoning)
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-            slot = flight = None
+            slot = flight = busy = None
+            began = datetime.now(LOCAL_TZ)
+            first_byte = None
             started = time.monotonic()
             try:
                 with self.slots.hold() as slot:
@@ -380,8 +401,11 @@ class Client:
                     with _inflight_lock:
                         _inflight["count"] += 1
                         flight = _inflight["count"]
+                    busy = self.slots.busy()
                     try:
                         with self.opener.open(request, timeout=timeout) as response:
+                            first_byte = round((time.monotonic() - started) * 1000)
+                            response_headers = kept_headers(response.headers)
                             result = json.load(response)
                     finally:
                         with _inflight_lock:
@@ -390,11 +414,12 @@ class Client:
             except HTTPError as exc:
                 detail = self._scrub(exc.read()[:400].decode("utf-8", "replace"))
                 last = f"HTTP {exc.code}: {detail}"
-                self._record(status=exc.code, ok=False, attempt=attempt + 1, **self._where(slot, flight),
+                self._record(status=exc.code, ok=False, attempt=attempt + 1, retries=attempt,
+                             **self._where(slot, flight), t_start=began.isoformat(timespec="milliseconds"),
                              ms=round((time.monotonic() - started) * 1000), request_bytes=len(data),
-                             reasoning=reasoning, model=self.model, body=detail[:300],
-                             headers={k.lower(): v for k, v in exc.headers.items() if k.lower() in HEADERS_KEPT},
-                             busy_slots=self.slots.busy())
+                             reasoning=reasoning, max_tokens=body.get("max_tokens"), model=self.model,
+                             body=detail[:1000], headers=kept_headers(exc.headers),
+                             busy_slots=busy if busy is not None else self.slots.busy(), tag=tag)
                 if (exc.code == 400 and self.reasoning_param
                         and ("reasoning" in detail.lower() or "thinking" in detail.lower())):
                     self.reasoning_param = False  # a server that rejects the field: send without it
@@ -415,14 +440,22 @@ class Client:
                     raise CloudError(f"Yêu cầu dịch cloud bị từ chối: {last}") from exc
             except (URLError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
                 last = self._scrub(f"{type(exc).__name__}: {exc}")
-                self._record(status="error", ok=False, attempt=attempt + 1, **self._where(slot, flight),
-                             ms=round((time.monotonic() - started) * 1000), request_bytes=len(data),
-                             reasoning=reasoning, model=self.model, body=last[:300])
+                self._record(status="error", ok=False, attempt=attempt + 1, retries=attempt,
+                             **self._where(slot, flight), t_start=began.isoformat(timespec="milliseconds"),
+                             ms=round((time.monotonic() - started) * 1000), ttfb_ms=first_byte,
+                             request_bytes=len(data), reasoning=reasoning, max_tokens=body.get("max_tokens"),
+                             model=self.model, body=last[:1000], busy_slots=busy, tag=tag)
             else:
-                self._record(status=200, ok=True, attempt=attempt + 1, **self._where(slot, flight),
-                             ms=round((time.monotonic() - started) * 1000), request_bytes=len(data),
-                             reasoning=reasoning, model=self.model, input_tokens=usage["input"],
-                             output_tokens=usage["output"])
+                elapsed = time.monotonic() - started
+                self._record(status=200, ok=True, attempt=attempt + 1, retries=attempt, **self._where(slot, flight),
+                             t_start=began.isoformat(timespec="milliseconds"), ms=round(elapsed * 1000),
+                             ttfb_ms=first_byte, request_bytes=len(data), reasoning=reasoning,
+                             max_tokens=body.get("max_tokens"), model=self.model, input_tokens=usage["input"],
+                             cached_tokens=usage["cached"], output_tokens=usage["output"],
+                             reasoning_tokens=usage["reasoning"], finish_reason=usage["finish"],
+                             truncated=truncated, answer_chars=len(text or ""), response_id=usage["id"],
+                             tokens_per_s=round(usage["output"] / elapsed, 1) if elapsed > 0 else None,
+                             headers=response_headers, busy_slots=busy, tag=tag)
                 with self.lock:
                     self.usage["requests"] += 1
                     self.usage["input_tokens"] += usage["input"]

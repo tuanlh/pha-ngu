@@ -69,3 +69,32 @@ Truyền profile từ GUI qua Job sang worker Translate, đưa lựa chọn vào
 
 `backend/cloud.py` là client chung (OpenAI/Anthropic, tự nhận diện, thử lại có backoff, khóa liên tiến trình giới hạn request đồng thời). `backend/cloud_translate.py` thay hẳn đường dịch cục bộ (Hy-MT2, Qwen2.5 và llama.cpp đã gỡ khỏi mã và bootstrap). Rust lưu cấu hình ở `settings.cloud_api` (`src/cloud.rs`), gọi `worker.py cloud-check` trước khi lưu và trước stage dịch; worker đọc key trực tiếp từ SQLite qua `DUB_SETTINGS_DB`.
 
+
+## Quyết định thiết kế 2026-12-08 đến 2026-12-11
+
+Lý do, số đo và hướng đã loại của từng mục nằm ở [research.md](research.md) (bảng "Sổ quyết định"); bằng chứng chạy ở [qa.md](qa.md). Mục này chỉ ghi thiết kế cuối cùng.
+
+### Dịch cloud (`backend/cloud_translate.py`)
+
+- **Thứ tự**: Film Bible một request không suy nghĩ; sau đó các khối khoảng 80 dòng, dịch tuần tự, mỗi khối thấy nguyên văn và bản dịch của mọi khối trước (`DUB_CLOUD_HISTORY=0` quay về chia khối song song); dịch, soát và sửa dòng dùng mức suy nghĩ `low`; tối đa 3 request cùng lúc toàn máy.
+- **Request bị cắt** (`DUB_CLOUD_SPLIT_CUT`, mặc định bật): khi một request dùng hết ngân sách token cho suy nghĩ mà không trả dòng nào và khối có ít nhất 24 dòng, hỏi riêng từng nửa (nửa sau đọc nửa trước) thay vì hỏi lại y hệt. Ngân sách `max_tokens` = max(1200, 90 × số dòng) + 4096.
+- **Thử nghiệm tắt mặc định, chỉ để so sánh**: `DUB_CLOUD_PART_MINUTES` (phần song song), `DUB_CLOUD_MAIN_REASONING` (mức suy nghĩ riêng cho lượt dịch chính), `DUB_CLOUD_BATCH_LINES` (cỡ lô), `DUB_CLOUD_TRACE` (ghi prompt và câu trả lời). Không đổi mặc định của chúng khi chưa hỏi Tuan.
+- **Nhật ký request** (T079, `backend/cloud.py`): mọi request cloud ghi một dòng vào `work/cloud-requests.jsonl`: giờ UTC+7, 4 ký tự cuối của key, slot, số request đang chạy, độ trễ, header, nội dung lỗi; bản mở rộng thêm loại request, khối, số dòng, token vào, token ra, token cache, token suy nghĩ, `finish_reason`, cờ bị cắt, số lần thử lại và nhãn lượt chạy (`DUB_CLOUD_LOG_LABEL`). Không có prompt hay key đầy đủ. `qa/cloud_400_report.py` tóm tắt và đánh dấu request chậm (dưới 40 % token/giây trung vị, hoặc trên 60 giây cho dưới 400 token). Dòng dịch chứa U+FFFD bị coi là lỗi và dịch lại.
+
+### Phim dài (T073)
+
+Phim trên 60 phút cắt tại ranh giới khối (đã nằm ở khoảng lặng) sau mỗi 30 phút; phần cuối dưới 30 phút gộp vào phần trước nên mỗi phần dài 30 đến khoảng 63 phút. Các phần dịch song song trong giới hạn 3 request, cùng một Film Bible dựng nhiều phần chỉ trả phần mới (`BIBLE_PRIOR`), mỗi phần có lịch sử riêng từ dòng đầu và 40 dòng cuối của phần trước ở dạng chỉ có tiếng Trung. Lịch sử mỗi request giới hạn bằng `history_from`: giữ 1.500 đến dưới 3.000 dòng gần nhất, đứng yên suốt 1.500 dòng để cache còn trúng; phim dưới 3.000 dòng không đổi. Chạy song song nhiều job (`DUB_GPU_PIPELINE=1`, mặc định tắt) chỉ giữ khóa GPU khi chạy bước dùng GPU.
+
+### Điều phối và an toàn dữ liệu
+
+- **Khóa cứng dọn file trung gian** (T075): `cleanup::LOCKED = true` là hằng số biên dịch; app và `qa` không xóa gì trong `work/`, không có biến môi trường hay cài đặt nào bật lại. Chỉ chủ dự án sửa hằng số này. Lý do: 22 job đã xong bị mất file trung gian ngoài ý muốn (`qa.md` T075). Bản phát hành cũng không dọn.
+- **Tự chạy tiếp** (T078, `src/auto_resume.rs`): chỉ job `Failed` trong phiên đang mở; tối đa 3 lần mỗi bước, chờ 30 giây, 2 phút, 5 phút; không bao giờ chạy tiếp job người dùng đã tạm dừng, đóng cửa sổ hay rời trang lỗi; không chạy tiếp lỗi mà thử lại cũng vô ích (khóa bị từ chối, file đã mất); bấm Thử lại/Tiếp tục bằng tay thì đếm lại từ đầu.
+
+### Giọng đọc và trộn âm
+
+- **Giọng**: một preset cho mọi câu, mặc định Hải Đăng do Tuan chọn sau khi nghe 25 giọng; đổi giọng sau khi xuất chạy lại từ bước giọng đọc (T076, `tts-voice.md`). Phần 4 của Design ở trên mô tả luồng.
+- **Trộn**: giọng Việt cân K-weighted từng câu, giọng gốc và M&E hạ theo đường bao tất định thích ứng (M&E ba dải), master khoảng -16 LUFS, true peak ≤ -1 dBTP sau AAC (T074, `mix.md`). Mô tả hạ cố định -16,5 dB ở Design trên là thiết kế cũ; `mix.md` là thiết kế hiện hành.
+
+### Phát hành (T071)
+
+Bộ cài mỏng (Inno Setup, khoảng 142 MB) cộng chuẩn bị lần đầu `pha-ngu-setup.exe` (Python bằng `uv venv --managed-python`, PyTorch cu128, model tải từ Hugging Face đúng revision đã ghim); dữ liệu ở `%LOCALAPPDATA%\PhaNgu\{work,runtime,models,tools}`; ký mã và tự cập nhật để sau, cập nhật thủ công trước; release theo tag `vX.Y.Z` qua `.github/workflows/release.yml`. Chi tiết và các hướng đã loại (một exe, bộ cài đầy đủ offline) ở [de-xuat-dong-goi.md](de-xuat-dong-goi.md).

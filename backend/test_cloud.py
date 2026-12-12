@@ -63,8 +63,11 @@ class FakeApi(BaseHTTPRequestHandler):
                 return self._send(400, {"error": {"message": self.server.error_400}})
             if "reasoning_effort" in body and self.server.reject_reasoning:
                 return self._send(400, {"error": "unknown field reasoning_effort"})
-            return self._send(200, {"choices": [{"message": {"content": "Xin chào"}, "finish_reason": "stop"}],
-                                    "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+            return self._send(200, {"id": "chatcmpl-test", "choices": [{"message": {"content": "Xin chào"},
+                                                                         "finish_reason": "stop"}],
+                                    "usage": {"prompt_tokens": 5, "completion_tokens": 2,
+                                              "prompt_tokens_details": {"cached_tokens": 3},
+                                              "completion_tokens_details": {"reasoning_tokens": 1}}})
         if self.path.endswith("/v1/messages") and kind == "anthropic":
             if self.headers.get("x-api-key") != KEY or not self.headers.get("anthropic-version"):
                 return self._send(401, {"error": "bad key"})
@@ -398,28 +401,79 @@ class RequestLogTests(unittest.TestCase):
             with patch.object(FakeApi, "do_POST", flaky):
                 client = cloud.Client(config(server.url, "openai", extra_api_keys=["sk-second-key-0000"]))
                 client.config["format"] = "openai"
-                client.chat("SECRET PROMPT", "SECRET USER TEXT", reasoning="low")
+                client.chat("SECRET PROMPT", "SECRET USER TEXT", reasoning="low",
+                            tag={"kind": "main", "block": "1-80", "block_lines": 80, "lines": 80})
         text = self.log.read_text(encoding="utf-8")
         events = [json.loads(line) for line in text.splitlines()]
         self.assertEqual([e["status"] for e in events], [400, 200])
         self.assertEqual([e["attempt"] for e in events], [1, 2])
-        first = events[0]
+        self.assertEqual([e["retries"] for e in events], [0, 1])
+        first, second = events
         self.assertFalse(first["ok"])
         self.assertTrue(first["key"].startswith("..."))
         self.assertEqual(first["reasoning"], "low")
         self.assertIn("Bad Request", first["body"])
-        self.assertIn("t", first)
         self.assertTrue(first["t"].endswith("+07:00"))
+        self.assertTrue(first["t_start"].endswith("+07:00"))
         self.assertIsInstance(first["busy_slots"], int)
         self.assertIsNotNone(first["ms"])
+        self.assertEqual((first["kind"], first["block"], first["lines"]), ("main", "1-80", 80))
+        self.assertEqual((second["kind"], second["block_lines"]), ("main", 80))
         for secret in (KEY, "SECRET PROMPT", "SECRET USER TEXT", "sk-second-key-0000"):
             self.assertNotIn(secret, text)
+
+    def test_a_good_answer_logs_tokens_split_finish_reason_and_first_byte_time(self):
+        with FakeServer("openai") as server:
+            client = cloud.Client(config(server.url, "openai"))
+            client.config["format"] = "openai"
+            client.chat("s", "u", reasoning="low", tag={"kind": "review"})
+        event = json.loads(self.log.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual((event["input_tokens"], event["cached_tokens"], event["output_tokens"],
+                          event["reasoning_tokens"]), (5, 3, 2, 1))
+        self.assertEqual((event["finish_reason"], event["truncated"], event["response_id"], event["kind"]),
+                         ("stop", False, "chatcmpl-test", "review"))
+        self.assertIsNotNone(event["ttfb_ms"])
+        self.assertLessEqual(event["ttfb_ms"], event["ms"])
+        self.assertIn("tokens_per_s", event)  # None when the clock did not tick (a local fake answers at once)
+        self.assertIsInstance(event["headers"], dict)
+        self.assertGreater(event["max_tokens"], 0)
 
     def test_a_broken_log_path_never_fails_a_request(self):
         with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_LOG": str(Path(self.temp.name))}):
             client = cloud.Client(config(server.url, "openai"))
             client.config["format"] = "openai"
             self.assertEqual(client.chat("s", "u")[0], "Xin chào")
+
+    def test_the_report_flags_a_slow_request_and_an_error(self):
+        rows = [{"t": f"2026-12-11T10:0{i}:00.000+07:00", "status": 200, "ok": True, "ms": 10000, "kind": "main",
+                 "output_tokens": 1600, "key": "...abcd", "in_flight_proc": 2} for i in range(8)]
+        rows.append({**rows[0], "t": "2026-12-11T10:09:00.000+07:00", "ms": 100000, "output_tokens": 1600})  # 16 tok/s
+        rows.append({"t": "2026-12-11T10:09:30.000+07:00", "status": 502, "ok": False, "ms": 500, "kind": "review",
+                     "body": "bad gateway", "headers": {"x-request-id": "r1"}, "key": "...abcd"})
+        log = Path(self.temp.name) / "report.jsonl"
+        log.write_text("\n".join(json.dumps(r) for r in rows) + "\ndamaged{\n", encoding="utf-8")
+        qa = str(Path(__file__).resolve().parent.parent / "qa")
+        sys.path.insert(0, qa)
+        try:
+            import cloud_400_report
+        finally:
+            sys.path.remove(qa)
+        out = subprocess.run([sys.executable, "-X", "utf8", cloud_400_report.__file__, str(log)],
+                             capture_output=True, text=True, encoding="utf-8", check=True).stdout
+        self.assertIn("1 abnormally slow requests", out)
+        self.assertIn("16 tok/s", out)
+        self.assertIn("502 x1", out)
+        self.assertIn("bad gateway", out)
+
+    def test_translation_requests_are_tagged_with_their_kind_and_block(self):
+        lines = [line(i * 2000, f"第{i}句话。") for i in range(10)]
+        fake = FakeCloud({}, lambda n: f"Câu {n}.", labels=False)
+        run_batch(fake, lines, start=2, end=10)
+        kinds = [tag["kind"] for tag in fake.tags]
+        self.assertEqual(kinds[:2], ["main", "label"])  # no labels: asked once more
+        self.assertIn("review", kinds)
+        self.assertEqual({(t["block"], t["block_lines"]) for t in fake.tags}, {("3-10", 8)})
+        self.assertEqual(fake.tags[0]["lines"], 8)
 
 
 class FakeCloud:
@@ -436,11 +490,13 @@ class FakeCloud:
         self.translate = translate
         self.drop_once = set(drop_once)
         self.prompts = []
+        self.tags = []
         self.lock = threading.Lock()
 
     def chat(self, system, user, **kwargs):
         with self.lock:
             self.prompts.append((system, user))
+            self.tags.append(kwargs.get("tag"))
             self.usage["requests"] += 1
         if "film bible" in user.lower():
             return json.dumps(self.bible, ensure_ascii=False), False
@@ -882,6 +938,165 @@ class LongFilmHistoryTests(unittest.TestCase):
         self.assertNotIn("台词0\n", earlier)
         self.assertIn("台词1500", earlier)  # 3200 // 1500 - 1 = 1: the block starts at line index 1500
         self.assertIn("台词3199", earlier)
+
+
+class SplitOnCutTests(unittest.TestCase):
+    """A request that thinks through its whole budget and returns no line is split in two, not asked again."""
+
+    BIBLE = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+
+    def run_film(self, split, cut_review=False):
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(60)]
+        seen = []
+
+        class Cutting(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                review = "Lines to review" in user
+                count = len([n for n in __import__("re").findall(r"^(\d+)\|", user.split("Translate these lines")[-1] if not review else user.split("Lines to review")[-1], __import__("re").M)])
+                seen.append(("review" if review else "translate", count, kwargs.get("reasoning")))
+                if count >= 50 and (cut_review or not review) and kwargs.get("reasoning") is None and \
+                        not any(k == ("cut", review) for k in getattr(self, "done_cuts", [])):
+                    self.done_cuts = getattr(self, "done_cuts", []) + [("cut", review)]
+                    return "", True
+                return super().chat(system, user, **kwargs)
+
+        fake = Cutting(self.BIBLE, lambda n: f"Câu {n}.")
+        env = {"DUB_TRANSLATION_PROFILE": "auto", "DUB_CLOUD_SPLIT_CUT": "1" if split else "0"}
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), patch.dict(os.environ, {**env, "DUB_SERIES_DIR": folder}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            rows = read_json(output)
+            stats = read_json(output.with_name(output.name + ".cloud-stats.json"))
+        return rows, seen, fake, stats
+
+    def test_a_cut_off_block_is_translated_in_two_halves(self):
+        rows, seen, fake, stats = self.run_film(split=True)
+        self.assertEqual([r["vi"] for r in rows], [f"Câu {i + 1}." for i in range(60)])
+        self.assertEqual(stats.get("split_requests"), 1)
+        sizes = [c for kind, c, _ in seen if kind == "translate"]
+        self.assertIn(30, sizes)  # both halves asked for 30 lines
+        second = [u for _, u in fake.prompts if "Translate these lines:\n31|" in u]
+        self.assertTrue(second)
+        self.assertIn(") Câu 30.", second[0].split("Translate these lines")[0])  # the second half reads the first
+
+    def test_it_is_on_by_default_and_switches_off_with_zero(self):
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DUB_CLOUD_SPLIT_CUT", None)
+            self.assertTrue(ct.split_on_cut())
+        for off in ("0", "false", "no", "off"):
+            with patch.dict(os.environ, {"DUB_CLOUD_SPLIT_CUT": off}):
+                self.assertFalse(ct.split_on_cut())
+
+    def test_the_checkpoint_key_does_not_name_it_so_finished_jobs_stay_valid(self):
+        import inspect
+        self.assertNotIn("split-cut", inspect.getsource(ct.run))
+
+    def test_without_the_option_a_cut_off_block_is_asked_again_unchanged(self):
+        rows, seen, fake, stats = self.run_film(split=False)
+        self.assertEqual(len(rows), 60)
+        self.assertNotIn("split_requests", stats)
+        self.assertEqual(stats.get("cut_requests"), 1)
+        self.assertIn(("translate", 60, "low"), seen)  # the old retry: the whole block again at low
+
+    def test_a_cut_off_review_is_split_too(self):
+        rows, seen, fake, stats = self.run_film(split=True, cut_review=True)
+        self.assertEqual(len(rows), 60)
+        self.assertGreaterEqual(stats.get("split_requests", 0), 1)
+
+
+class MainReasoningTests(unittest.TestCase):
+    def test_only_the_first_translation_of_a_block_uses_the_main_effort(self):
+        seen = []
+
+        class Spy(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                seen.append(("review" if "Lines to review" in user else "translate", kwargs.get("reasoning")))
+                return super().chat(system, user, **kwargs)
+
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(30)]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto",
+                                        "DUB_CLOUD_MAIN_REASONING": "none"}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=Spy(bible, lambda n: f"Câu {n}."))
+        self.assertIn(("translate", "none"), seen)
+        self.assertIn(("review", None), seen)
+        self.assertNotIn(("review", "none"), seen)
+
+    def test_main_effort_is_off_unless_asked(self):
+        self.assertIsNone(ct.main_reasoning())
+
+
+class EvenPartsTests(unittest.TestCase):
+    """Experimental: a 20 to 40 minute film in parts of about ten minutes, each reading a draft of the part before."""
+
+    @staticmethod
+    def film(minutes):
+        return [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(minutes * 20)]
+
+    def test_even_parts_cover_the_film_and_are_about_the_asked_length(self):
+        for minutes, expected in ((9, None), (21, 2), (27, 3), (30, 3), (40, 4)):
+            lines = self.film(minutes)
+            batches = ct.plan_batches(lines)
+            parts = ct.plan_even_parts(lines, batches, 10)
+            if expected is None:
+                self.assertIsNone(parts)
+                continue
+            self.assertEqual(len(parts), expected, minutes)
+            self.assertEqual([b for part in parts for b in part], batches)
+            for part in parts:
+                seconds = (lines[part[-1][1] - 1]["end_ms"] - lines[part[0][0]]["start_ms"]) / 1000
+                self.assertGreater(seconds, 5 * 60, minutes)
+                self.assertLess(seconds, 15 * 60, minutes)
+
+    def test_even_parts_are_off_by_default(self):
+        self.assertEqual(ct.part_minutes(), 0)
+
+    def test_even_parts_with_history_off_still_translate_in_plain_streams(self):
+        lines = self.film(27)
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto",
+                                        "DUB_CLOUD_PART_MINUTES": "10", "DUB_CLOUD_HISTORY": "0"}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            self.assertEqual(len(read_json(output)), len(lines))
+
+    def test_run_gives_a_part_the_draft_vietnamese_of_the_lines_before_it(self):
+        lines = self.film(27)
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto",
+                                        "DUB_CLOUD_PART_MINUTES": "10"}):
+            source = Path(folder) / "asr.json"
+            output = Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            rows = read_json(output)
+            self.assertEqual([r["vi"] for r in rows], [f"Câu {i + 1}." for i in range(len(lines))])
+            normalised = ct.normalize_dialogue(lines)
+            parts = ct.plan_even_parts(normalised, ct.plan_batches(normalised), 10)
+            second = parts[1][0][0]
+            requests = [u for _, u in fake.prompts if "Translate these lines" in u
+                        and f"\n{second + 1}|" in u.split("Translate these lines", 1)[1]]
+            self.assertTrue(requests)
+            for user in requests:  # the 40 lines before the part, in Vietnamese
+                earlier = user.split("Translate these lines")[0]
+                self.assertIn(f") Câu {second}.", earlier)
+                self.assertIn(f") Câu {second - ct.PART_TAIL_LINES + 1}.", earlier)
+                self.assertNotIn(f") Câu {second - ct.PART_TAIL_LINES}.", earlier)
+            tails = read_json(output.with_name(output.name + ".part-tails.json"))
+            self.assertEqual(len(tails), ct.PART_TAIL_LINES * (len(parts) - 1))
+            sent = len(fake.prompts)
+            output.unlink()
+            ct.run(source, output, client=fake)
+            self.assertEqual(len(fake.prompts), sent)  # resumed from the checkpoint: no new request
 
 
 class LongFilmPartsTests(unittest.TestCase):
