@@ -1147,6 +1147,34 @@ class BlockGroupsTests(unittest.TestCase):
             self.assertEqual(len(fake.prompts), sent)  # every block comes from the checkpoint
 
 
+class ConcurrencyDefaultsTests(unittest.TestCase):
+    def test_defaults_and_limit(self):
+        self.assertEqual(cloud.DEFAULT_MAX_CONCURRENT, 8)
+        self.assertEqual(cloud.MAX_CONCURRENT_LIMIT, 500)
+
+    def test_settings_use_a_value_up_to_the_limit_and_clamp_larger_ones(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_SETTINGS_DB": str(Path(folder) / "x.sqlite3")}):
+            self.assertEqual(cloud.load_config()["max_concurrent"], 8)  # nothing saved: the default
+            for asked, expected in (("300", 300), ("900", 500), ("0", 1)):
+                with patch.dict(os.environ, {"DUB_CLOUD_MAX_CONCURRENT": asked}):
+                    self.assertEqual(cloud.load_config()["max_concurrent"], expected)
+
+    def test_plain_streams_stay_few_when_the_key_allows_many(self):
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        fake.max_concurrent = 500
+        seen = []
+        real = ct.plan_streams
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch("cloud_translate.plan_streams", lambda b, n: seen.append(n) or real(b, n)), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto", "DUB_CLOUD_HISTORY": "0"}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+        self.assertEqual(seen, [ct.PLAIN_STREAMS])
+
+
 class GroupPlanLimitsTests(unittest.TestCase):
     @staticmethod
     def film():

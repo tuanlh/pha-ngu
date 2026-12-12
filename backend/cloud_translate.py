@@ -445,6 +445,9 @@ def main_budget():
 BUDGET_TAG_RE = re.compile(r"\[≤\d+\]")
 
 
+PLAIN_STREAMS = 3  # without history the batches run in at most this many independent streams, however many requests the key allows
+
+
 SPLIT_MIN = 12  # a block (or review) answer that was cut off is split in two once it holds at least twice this many lines
 
 
@@ -1514,7 +1517,7 @@ def run(source, output, client=None):
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
         # A film of 61 minutes has one part: translate it as before.
-        streams = parts or plan_streams(batches, 1 if history_mode() else client.max_concurrent)
+        streams = parts or plan_streams(batches, 1 if history_mode() else min(client.max_concurrent, PLAIN_STREAMS))
         if parts:
             progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
                             f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")

@@ -30,7 +30,7 @@ Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biê
 
 **Phim dưới 60 phút.** Phim từ khoảng 4 khối trở lên được chia thành nhóm khối chạy song song (số nhóm = số khối / 3, từ 2 đến 6, không vượt số request cùng lúc; mỗi nhóm có lịch sử riêng); đặt `DUB_CLOUD_PART_GROUPS=0` để dịch một luồng, hoặc một số để ép số nhóm.
 
-**Phim dài.** Phim dài hơn 60 phút được dịch theo các phần 30 đến 60 phút chạy song song (tối đa 3 request cùng lúc), dùng chung một Film Bible dựng trên cả phim; mỗi phần chỉ mang lịch sử của chính nó nên chi phí và độ dài prompt không phình theo độ dài phim (`DUB_CLOUD_SEGMENT_SECONDS=0` để dịch cả phim một luồng, `DUB_CLOUD_HISTORY_STEP` đổi khối lịch sử của đường một luồng). Khi chạy nhiều video liên tiếp bằng `qa run`, đặt `DUB_GPU_PIPELINE=1` để một video dịch trên cloud trong lúc GPU làm việc cho video khác; mặc định tắt (mỗi job giữ GPU từ đầu đến cuối).
+**Phim dài.** Phim dài hơn 60 phút được dịch theo các phần 30 đến 60 phút chạy song song (số request cùng lúc theo cài đặt app, mặc định 8, tối đa 500 mỗi khóa), dùng chung một Film Bible dựng trên cả phim; mỗi phần chỉ mang lịch sử của chính nó nên chi phí và độ dài prompt không phình theo độ dài phim (`DUB_CLOUD_SEGMENT_SECONDS=0` để dịch cả phim một luồng, `DUB_CLOUD_HISTORY_STEP` đổi khối lịch sử của đường một luồng). Khi chạy nhiều video liên tiếp bằng `qa run`, đặt `DUB_GPU_PIPELINE=1` để một video dịch trên cloud trong lúc GPU làm việc cho video khác; mặc định tắt (mỗi job giữ GPU từ đầu đến cuối).
 
 ### Phụ đề hỗ trợ dịch
 
