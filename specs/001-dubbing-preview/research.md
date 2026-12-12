@@ -233,7 +233,7 @@ Trong 314 dòng sai có 5 dòng nặng (đảo vai: người dưới nói "ta", 
 
 ## Trần số request đồng thời (T084, 2026-12-11)
 
-Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần cũ 8 mỗi key nằm ở `MAX_CONCURRENT_LIMIT` của `backend/cloud.py` và `src/cloud.rs`. Đã nâng cả hai lên 500 (`u8` thành `u16` trong Rust); mặc định backend vẫn 3, mặc định giao diện đổi từ 3 lên 8 theo luồng tăng tốc (backend sẽ theo khi nhánh `claude/parallel-parts` được merge). Đã dùng 64 mỗi key trên hai phim dài khi thử: 281 request đều thành công, không lỗi API. Dịch phim dưới 1 giờ vẫn tuần tự một luồng; phim dài hơn 1 giờ đã chia đoạn 30 phút dịch song song (`plan_segments`), nên trần chỉ có tác dụng khi chạy nhiều phim hoặc nhiều đoạn cùng lúc.
+Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần cũ 8 mỗi key nằm ở `MAX_CONCURRENT_LIMIT` của `backend/cloud.py` và `src/cloud.rs`. Đã nâng cả hai lên 500 (`u8` thành `u16` trong Rust); mặc định giao diện đổi từ 3 lên 8 theo luồng tăng tốc, và backend cũng là 8 từ khi gộp `claude/parallel-parts` (2026-12-12). Đã dùng 64 mỗi key trên hai phim dài khi thử: 281 request đều thành công, không lỗi API. Phim dưới 1 giờ chia 2 đến 6 nhóm khối chạy song song (T081, bật mặc định 2026-12-12); phim dài hơn 1 giờ chia đoạn 30 phút (`plan_segments`).
 
 ## Nhãn người nói sai: quy tắc prompt không đủ (2026-12-12)
 

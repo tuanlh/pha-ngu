@@ -678,6 +678,13 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Cặp dòng liền nhau**: cờ "khác giọng mà cùng nhãn" 30 / 18 / 22 cặp; "cùng giọng mà khác nhãn" 2 / 0 / 3 cặp. Chấm mù 120 cặp (40 mỗi đoạn; đối chứng 8 / 22 / 15; luồng đọc chữ, không nghe, không mở khóa; bảng `work/e5-diarization/sheets/*-answers.csv`): cờ "khác giọng mà cùng nhãn" được xác nhận khác người 3/30, 2/18, 0/22 cặp (5/70, thêm 2 "không rõ"); cờ "cùng giọng mà khác nhãn" được xác nhận cùng người 5/5. Người chấm bỏ sót ca đã biết (cặp 33→34 của 22496 chấm "cùng người" độ tin 0,70) và đồng ý với nhãn model 34/40, 36/40, 34/40, nên số 5/70 chỉ là cận dưới. Điều kiện nối (cờ đúng nhiều hơn sai ở 2 trong 3 đoạn) không đạt theo chấm mù; cần người nghe để đo đúng. Tập lệnh tính: so `sheets-key/*-key.json` với `*-answers.csv` theo `item`.
 - **Chưa kiểm chứng độc lập**: đây là kết quả đo, không đổi mã app nên chưa có bước kiểm chứng; số liệu do tập lệnh trong `qa/e5_voice/` tạo, chưa có người thứ hai chạy lại.
 
+## Gộp `claude/parallel-parts` vào nhánh đang mở trên máy (2026-12-12)
+
+- **Tuan duyệt** gộp và build trên máy. Xung đột sửa tay ở `backend/cloud.py` (mặc định 8) và bốn tệp trong `specs/`.
+- `python -m unittest discover -p "test_*.py"` trong `backend/`: 260 test OK. Kiểm chứng độc lập: PASS (không mất hay lặp nội dung; chốt tên riêng và chia nhóm chạy cùng nhau với client giả).
+- `src/` không đổi nên `target/release/pha-ngu.exe` (build 12:53) là bản đúng; phần chia nhóm là mã Python app đọc khi chạy.
+- **Chưa đo**: chạy thật trên cloud với cả chốt tên riêng và chia nhóm.
+
 ## T081: chia song song theo khối, bật mặc định (2026-12-12)
 
 - **Quyết định**: Tuan duyệt bật mặc định cho phim dưới 60 phút, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6, không vượt `max_concurrent`; `DUB_CLOUD_PART_GROUPS=N` ép N nhóm, `=0` tắt; giữ `[≤N]`, khối 80 dòng.
