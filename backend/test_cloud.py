@@ -12,6 +12,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
+from unittest import mock
 import time
 import unittest
 from unittest.mock import patch
@@ -1342,6 +1343,58 @@ class ForeignNameTests(unittest.TestCase):
         self.assertTrue(next(c for c in merged["characters"] if c["zh"] == "汤姆")["foreign"])
         self.assertIn("Latin", " ".join(load_profile("hien-dai").prompt_rules))
         self.assertNotIn("Latin", " ".join(load_profile("co-trang").prompt_rules))
+
+
+class BlockGroupTests(unittest.TestCase):
+    """T085: block groups of a long film (explicit DUB_CLOUD_PART_GROUPS), capped by lines per group."""
+
+    @staticmethod
+    def film(blocks, size=75):
+        lines = [{"start_ms": i * 3000, "end_ms": i * 3000 + 2000} for i in range(blocks * size)]
+        return lines, [(b * size, (b + 1) * size) for b in range(blocks)]
+
+    def run_plan(self, blocks, env, concurrent=8, size=75):
+        lines, batches = self.film(blocks, size)
+        with mock.patch.dict(os.environ, env, clear=False):
+            return ct.plan_parallel_parts(lines, batches, concurrent), batches
+
+    def test_groups_are_equal_and_cover_all_blocks(self):
+        (parts, drafted), batches = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "6"})
+        self.assertTrue(drafted)
+        self.assertEqual(len(parts), 6)
+        self.assertEqual([b for part in parts for b in part], batches)
+        self.assertEqual({len(part) for part in parts}, {8})
+
+    def test_long_film_without_the_setting_keeps_its_segments(self):
+        env = {k: v for k, v in os.environ.items() if k != "DUB_CLOUD_PART_GROUPS"}
+        lines, batches = self.film(48)
+        with mock.patch.dict(os.environ, env, clear=True):
+            parts, drafted = ct.plan_parallel_parts(lines, batches, 8)
+        self.assertFalse(drafted)
+        self.assertGreater(len(parts), 1)
+
+    def test_group_cap_raises_the_count(self):
+        # 3600 lines at 800 per group need 5 groups even when 2 are asked for.
+        (parts, _), _ = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "2", "DUB_CLOUD_GROUP_MAX_LINES": "800"})
+        self.assertEqual(len(parts), 5)
+        self.assertTrue(all(sum(b[1] - b[0] for b in part) <= 800 for part in parts))
+
+    def test_no_cap_and_zero_groups(self):
+        (parts, _), _ = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "2", "DUB_CLOUD_GROUP_MAX_LINES": "0"})
+        self.assertEqual(len(parts), 2)
+        (parts, drafted), _ = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "0"})
+        self.assertIsNone(parts)
+        self.assertFalse(drafted)
+
+    def test_groups_never_exceed_concurrency(self):
+        (parts, _), _ = self.run_plan(48, {"DUB_CLOUD_PART_GROUPS": "6"}, concurrent=3)
+        self.assertEqual(len(parts), 3)
+
+    def test_every_group_keeps_two_blocks(self):
+        self.assertIsNone(ct.plan_block_groups([(0, 80)], 2))
+        self.assertIsNone(ct.plan_block_groups([(0, 80), (80, 160), (160, 240)], 2))
+        groups = ct.plan_block_groups([(i * 80, i * 80 + 80) for i in range(4)], 2)
+        self.assertEqual([len(g) for g in groups], [2, 2])
 
 
 if __name__ == "__main__":

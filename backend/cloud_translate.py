@@ -45,6 +45,7 @@ HISTORY_STEP = 1500
 # A film longer than twice this many seconds is translated in parts of this length (see plan_segments).
 SEGMENT_SECONDS = 1800
 PART_TAIL_LINES = 40  # lines of the part before that an even part (plan_even_parts) reads with a draft Vietnamese
+GROUP_MAX_LINES = 800  # most lines of one block group (group_max_lines): about 40k tokens of history
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
@@ -636,6 +637,101 @@ def plan_even_parts(lines, batches, minutes):
         if elapsed >= total * len(parts) / count and len(parts) < count and batch is not batches[-1]:
             parts.append([])
     return parts
+
+
+def part_groups(blocks=0, lines=0):
+    """How many groups of whole blocks a film is translated in, side by side (see plan_block_groups).
+
+    DUB_CLOUD_PART_GROUPS = N forces N groups, 0 turns the groups off; unset, a film of `blocks` blocks gets
+    round(blocks / 3) groups, at least 2 and at most 6 (measured 2026-12-12: 2 groups are 1.1-1.8x faster than one stream,
+    3 a little more, 4 no more). Whatever the count, a group never holds more than group_max_lines() lines, so
+    the history each request carries stays a few ten thousand tokens however long the film is (T085)."""
+    value = os.environ.get("DUB_CLOUD_PART_GROUPS")
+    if value is None or not value.strip():
+        count = max(2, min(6, int(blocks / 3 + 0.5))) if blocks else 0
+    else:
+        try:
+            count = max(0, int(value))
+        except ValueError:
+            return 0
+    cap = group_max_lines()
+    if count and cap and lines:
+        count = max(count, -(-lines // cap))
+    return count
+
+
+def group_max_lines():
+    """Most lines in one block group (DUB_CLOUD_GROUP_MAX_LINES, 0 = no cap): about 46 prompt tokens per line, so 800
+    lines are about 40k tokens of history, far below a long-context model's limit and the point where history
+    stops helping."""
+    try:
+        return max(0, int(os.environ.get("DUB_CLOUD_GROUP_MAX_LINES") or GROUP_MAX_LINES))
+    except ValueError:
+        return GROUP_MAX_LINES
+
+
+def plan_block_groups(batches, count):
+    """`count` contiguous groups of whole blocks with as equal a number of lines as the block sizes allow.
+
+    With blocks of about the same size that is the same number of blocks in each group (7 blocks in 3 groups: 2, 2, 3 in some order;
+    9 blocks: 3, 3, 3), so no group is much longer than the others and the film takes as long as one group. Every group
+    keeps at least two blocks, else its history would not be worth the part's extra requests (None when there are not
+    two such groups)."""
+    count = min(count, len(batches) // 2)
+    if count < 2:
+        return None
+    sizes = [b[1] - b[0] for b in batches]
+    total = len(batches)
+    prefix = [0]
+    for size in sizes:
+        prefix.append(prefix[-1] + size)
+    inf = float("inf")
+    # best[k][i]: the smallest possible longest group when the first i blocks form k groups of two or more blocks.
+    best = [[inf] * (total + 1) for _ in range(count + 1)]
+    cut = [[0] * (total + 1) for _ in range(count + 1)]
+    best[0][0] = 0
+    for k in range(1, count + 1):
+        for i in range(2 * k, total + 1):
+            for j in range(2 * (k - 1), i - 1):
+                longest = max(best[k - 1][j], prefix[i] - prefix[j])
+                if longest < best[k][i]:
+                    best[k][i], cut[k][i] = longest, j
+    if best[count][total] == inf:
+        return None
+    groups, i = [], total
+    for k in range(count, 0, -1):
+        j = cut[k][i]
+        groups.append(batches[j:i])
+        i = j
+    return groups[::-1]
+
+
+def plan_parallel_parts(lines, batches, concurrent=None):
+    """(parts, drafted): the parts a film is translated in side by side, or (None, False) for one sequential stream.
+
+    `drafted` is True for parts that read a draft Vietnamese of the lines before them (even parts, block groups);
+    the 30-minute segments of a long film read those lines in Chinese only. Block groups never outnumber `concurrent`
+    (the requests the client may have in flight): more groups than that would wait for each other.
+    DUB_CLOUD_PART_GROUPS set explicitly (a number, T085 experiment) puts block groups before the 30-minute segments."""
+    if not history_mode():
+        return None, False
+    if part_minutes() > 0:
+        parts = plan_even_parts(lines, batches, part_minutes())
+        if parts and len(parts) > 1:
+            return parts, True
+    explicit = bool((os.environ.get("DUB_CLOUD_PART_GROUPS") or "").strip())
+    if not explicit:
+        parts = plan_segments(lines, batches)
+        if parts and len(parts) > 1:
+            return parts, False
+    count = part_groups(len(batches), len(lines))
+    if concurrent is not None:
+        count = min(count, concurrent)
+    if count > 1:
+        parts = plan_block_groups(batches, count)
+        if parts and len(parts) > 1:
+            return parts, True
+    return None, False
 
 
 def plan_streams(batches, count):
@@ -1510,11 +1606,11 @@ def run(source, output, client=None):
 
     system = dialogue_system(bible, profile)
     batches = plan_batches(lines)
-    even = part_minutes() > 0
+    parts, drafts = plan_parallel_parts(lines, batches, client.max_concurrent)
     checkpoint_path = output.with_name(output.name + ".cloud-checkpoint.json")
     run_key = _hash([PROMPT_VERSION, history_mode(), client.model, client.config["format"], system, bible, review_enabled(),
                      getattr(client, "reasoning", "none"), batches,
-                     *([["even-parts", part_minutes(), part_tail_lines()]] if even else []),
+                     *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else [])])
     saved = {}
     try:
@@ -1569,9 +1665,9 @@ def run(source, output, client=None):
         # A part of a long film reads from its own first line (and a source-only tail of the part before it); the
         # first line stays fixed for the whole part, so every request of the part shares one cached prefix.
         floor = batch_list[0][0] if part else None
-        tail = part_tail_lines() if even else 0
+        tail = part_tail_lines() if drafts else 0
         first = max(0, floor - (tail or SEGMENT_TAIL)) if part else None
-        drafted = not (part and even and tail and number)
+        drafted = not (part and drafts and tail and number)
         for start, end in batch_list:
             with lock:
                 known = {i: results[i] for i in range(floor if part else history_from(start) if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
@@ -1600,13 +1696,11 @@ def run(source, output, client=None):
     pending = [b for b in batches if not all(i in results for i in range(*b))]
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
-        parts = plan_even_parts(lines, batches, part_minutes()) if history_mode() and even else None
-        if parts is None and history_mode():
-            parts = plan_segments(lines, batches)
-        parts = parts if parts and len(parts) > 1 else None  # a film of 61 minutes has one part: translate it as before
+        # A film of 61 minutes has one part: translate it as before.
         streams = parts or plan_streams(batches, 1 if history_mode() else client.max_concurrent)
         if parts:
-            progress(0.15, f"Phim dài: dịch song song {len(parts)} phần, mỗi phần có lịch sử riêng.")
+            progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
+                            f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")
         with ThreadPoolExecutor(max_workers=min(len(streams), client.max_concurrent) if parts else len(streams)) as pool:
             for future in [pool.submit(stream, s, bool(parts), n) for n, s in enumerate(streams)]:
                 future.result()

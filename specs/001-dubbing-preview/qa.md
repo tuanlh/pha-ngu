@@ -733,3 +733,19 @@ Người chấm: Claude (một người đọc, một lần). Đoạn p1t1 do m�
 - **Lỗi hệ thống**: không có cặp `李 → 营地众人` (ít nhất 10 lượt); `丫丫 → 李` tự xưng `con`/`cháu` thay vì `em`; `石头 → 李` tự xưng `tiểu nhân` (nhẹ); tên chuẩn của nhân vật chính là một xưng hô (`李大哥 → Lý Đại Ca`, alias `李先生`); mọi mục glossary in `proper=None`; `fixes` thiếu và không ổn định giữa các lần dựng.
 - **Nhiễu**: `李 → X: ta / ngươi` ở none-3; `陈时珍 → 李: tiểu nhân` ở none-1 và none-3; `陈时珍 ↔ 马远` không có thoại ở none-2 và none-3; `辽饷 → lương tiễu Liêu`, `silicon dioxide` để tiếng Anh, `流贼 → giặc lưu manh`, `红谷 → lúa đỏ`; none-3 viết Hoa nhiều danh từ thường theo trật tự Trung Quốc (không tính vào `term_wrong`).
 - **Chưa chắc / chưa đo**: các `acceptable` của cặp xưng hô do người viết đáp án đặt (bỏ `tiểu nhân` cho 石头 và `con` cho 丫丫 thì `pair_register_wrong` còn 1/0/4); `n` của thuật ngữ trong đáp án lớn hơn số đếm lại trên `zh`; chưa biết `proper=None` do model hay do mã; chưa dịch lại với Bible đã sửa nên chưa biết các lỗi này gây lỗi dòng nào. Một đoạn, chưa đủ để quyết định giữ Flash.
+
+## T087: đọc mù thay đổi của lượt soát (2026-12-12)
+
+Dữ liệu: `qa/translate_gold.py` với mã v16 trên sáu đoạn vàng, sidecar `*.review-diffs.json` (361 mục). Gói đọc và điểm của từng người đọc: `translate-research/e2-review/` (`e2-<đoạn>.md`, `score-<đoạn>.csv`). Giải mã A/B bằng khóa riêng (không đưa người đọc).
+
+| Đoạn | Dòng | Thay đổi | Tốt hơn | Ngang | Tệ hơn | Cả hai sai |
+|---|---|---|---|---|---|---|
+| van | 602 | 37 | 24 | 10 | 3 | 0 |
+| coc | 654 | 73 | 40 | 13 | 19 | 1 |
+| p1t1 | 618 | 39 | 25 | 8 | 6 | 0 |
+| p1t2 | 880 | 73 | 45 | 22 | 6 | 0 |
+| p2t1 | 825 | 60 | 32 | 13 | 14 | 1 |
+| luu | 904 | 79 | 52 | 11 | 16 | 0 |
+| **Cộng** | 4 483 | 361 | **218** | 77 | **64** | 2 |
+
+Tệ hơn: 37/64 là câu ngắn đi, 27 trong số đó ở dòng đã vượt `[≤N]`. Số liệu tính bằng mã từ `review-diffs.json` và `reading_slots` của bản dịch cuối. Phát hiện phụ (chưa sửa): `quantity_note` báo 47 dòng (1 %) vì số trong tên chưa có trong Film Bible (二狗, 三阳郡, 十三爪 viết Nhị Cẩu, Tam Dương, Thập Tam Trảo); mỗi dòng như vậy tốn thêm vòng sửa. Kiểm tra lại sau khi sửa Bible sẽ biết còn bao nhiêu thật sự sai.
