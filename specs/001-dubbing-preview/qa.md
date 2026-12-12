@@ -669,3 +669,12 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Chưa đo**: dịch lại cả 9 phim bằng mã mới để đếm lỗi giảm (lượt thử bị dừng theo yêu cầu Tuan, 281 request đều thành công trước khi dừng); thời gian thêm của lượt review tên khi dịch cả phim (chỉ đo riêng lượt review: 4 đến 9 giây).
 - **TTS**: 6 trong 9 phim đã xuất lại bằng giọng Hải Đăng; máy khởi động lại lúc 21:44 ngày 2026-12-11 làm đứt 4588 (lỗi ở bước xuất, giọng đã được lưu đệm), 16736 và 22496, đã chạy lại lần lượt.
 
+
+## T086: chấm mù Film Bible, đoạn `coc` (2026-12-12)
+
+- **Làm gì**: Claude viết đáp án (`key-coc.json`) từ `qa/gold/coc/asr.json` trước khi mở Bible, rồi chấm ba lần dựng `none-1..3` của Bible dựng bằng prompt v16 (không chấm nhánh `low`, không chấm bản v15). Chi tiết: `e1-coc.md`, `score-coc.csv`, `key-coc.json` trong `translate-research/e1-bible/coc/` (thư mục chia sẻ của dự án, ngoài Git). Đoạn `p2t1` do luồng khác chấm; kết quả chưa có ở đây.
+- **Kết quả** (đúng một đoạn): 0 cặp đảo cấp bậc; 0 mục `fixes` làm hỏng chữ đúng; `char_missing + merged + split` = 1, 1, 0 (none-1 thiếu mục nhân vật 金蟾; none-2 gộp 周老太爷 đã mất vào 周老爷; none-3 sạch); `term_wrong` = 1 mỗi lần (4,5 %, 4,0 %, 4,5 % số mục, **trượt ngưỡng đề nghị 3 %**; với 22 đến 25 mục thì 3 % nghĩa là không được sai mục nào).
+- **Lỗi hệ thống (cả ba lần)**: glossary dùng 玄珠 (2 dòng, phụ đề phim tự lệch) thay vì 泉珠 (7 dòng OCR, 6 dòng ASR `全珠`); `fixes` thiếu `全珠 → 泉珠`; không lần nào chọn thể loại `co-trang` (hai lần `tien-hiep`, một lần `None`); mọi mục glossary in `proper=None` (chưa rõ do mã hay do cách in tờ).
+- **Nhiễu (một lần)**: xem `e1-coc.md`.
+- **Chưa chắc**: danh tính người báo cáo cho 周老爷 ở cuối đoạn (tôi suy ra 福叔, khoảng 80 %); chữ đúng của `短角`; đúng thể loại là `co-trang` là đánh giá của tôi. Chưa đo: p2t1 và bốn đoạn còn lại, độ ổn định tự động (`stability.json`), nhánh có suy nghĩ.
+- **Đề xuất, chưa làm**: chốt tên theo tần suất dạng viết; bắt buộc mọi nhân vật trong cặp xưng hô có mục `characters`; không cho người đã mất làm alias của người sống; ghi cặp xưng hô chỉ giữa hai người có thoại trong đoạn.
