@@ -162,3 +162,5 @@ Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần 
 
 **Sửa output (Tuan duyệt 2026-12-12).** Trong `translation.json` của 22496, dòng 33 đến 37 đổi nhãn thành `胡堂主>张二狗`, dòng 34 thành "Ta đã gom đủ bốn loại." Bản gốc ở `translation.json.pre-speaker-fix`.
 
+**Hậu kiểm `self_humble_unmarked` và đọc lại 65 dòng nghi vấn (T085, 2026-12-12, Tuan duyệt).** `postcheck_rules.check_unmarked_humble` đánh dấu (cảnh báo) mọi dòng dịch có "thuộc hạ/tại hạ/hạ quan/mạt tướng/ti chức" mà chữ Hán không có từ chỉ cấp bậc, để kiểm lại ai nói. Chạy trên bản dịch hiện tại của 9 phim: 65 dòng (22496: 1, 13300: 1, 17992: 4, 12452: 8, 28452: 8, 21052: 3, 4588: 21, 16736: 19, 21372: 0). Claude đọc từng dòng cùng 3 dòng trước và sau: không có thêm ca đảo vai hay nhãn người nói sai; 22496 dòng 33 đến 37 (đã sửa) là ca duy nhất. Hậu kiểm không bắt được lỗi cùng loại theo chiều ngược (bề trên bị dịch thành "ta" còn người dưới mới đúng là "ta") ngoài các mã vai vế đã có. Còn một ca nhỏ đọc thấy khi soát: 16736 dòng 369, 373, 375 (Tư Mã Nghĩa nói với Tề Vương) tự xưng "ta" sau khi dòng 367 là "tại hạ", Bible không có cặp 司马义 → 姬仓; chờ Tuan duyệt mới sửa.
+

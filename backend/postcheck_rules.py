@@ -560,10 +560,33 @@ def _own_rank_word(source, words):
         while start >= 0:
             before = source[start - 1] if start else ""
             after = source[start + len(word):]
-            if not (before and before in NOT_OWN) and not after.startswith(NOT_SELF_FOLLOW):
+            # 小的 / 小人 are the speaker's own word only at the start of a clause (比我小的母老虎 is "smaller than me")
+            starts_clause = not before or before in "，。！？、,.!? "
+            if (not (before and before in NOT_OWN) and not after.startswith(NOT_SELF_FOLLOW)
+                    and (starts_clause or word not in ("小的", "小人"))):
                 return word
             start = source.find(word, start + 1)
     return ""
+
+
+# 'thuộc hạ' / 'tại hạ' the speaker says about themself, where the Chinese has no word for it: the speaker label may be wrong
+# (the superior's line given to the subordinate), so a person must check who speaks.
+VI_HUMBLE_UNMARKED = re.compile(
+    r"(?<!các )(?<!những )(?<!bọn )(?<!đám )(?<!chúng )(?<!của )(?<!người )(?<!nhiều )(?<!mấy )(?<!hai )(?<!ba )"
+    r"\b(?:thuộc hạ|tại hạ|hạ quan|mạt tướng|ti chức|ty chức)\b(?! của)", re.IGNORECASE)
+ZH_RANK_WORDS = ("属下", "下属", "手下", "部下", "下官", "卑职", "末将", "小人", "小的", "在下", "奴", "仆", "属", "部属",
+                 "麾下", "帐下", "门下", "弟子", "晚辈", "卑", "职")
+
+
+def check_unmarked_humble(i, line):
+    """A humble self word with no rank word in the Chinese: flag it for a check of the speaker label."""
+    vi = line.get("vi") or ""
+    match = VI_HUMBLE_UNMARKED.search(vi)
+    if not match or any(word in mandarin(line) for word in ZH_RANK_WORDS):
+        return []
+    return [Issue(i, "discourse", "self_humble_unmarked", "warn",
+                  f"Bản Việt có '{match.group(0)}' nhưng chữ Hán không có từ chỉ cấp bậc: kiểm lại ai đang nói câu này.",
+                  {"zh": mandarin(line), "vi": vi, "speaker_guess": line.get("speaker_guess")})]
 
 
 def check_register(i, line, bible=None, pairs=None):
@@ -725,6 +748,7 @@ def run_checks(lines, bible, cues=()):
         issues += check_discourse(i, line, bible, profile)
         if "vi" in line and profile.historical:
             issues += check_register(i, line, bible, pairs)
+            issues += check_unmarked_humble(i, line)
         if "vi" in line:
             issues += check_translation(i, line, profile, names, all_terms, character_zh, alternatives)
     return profile, issues
