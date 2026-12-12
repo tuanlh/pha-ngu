@@ -689,3 +689,11 @@ Người chấm: Claude (một người đọc, một lần). Đoạn p1t1 do m�
 - **Post-hoc, phải ghi**: đáp án gốc bỏ sót cặp `司马义 → 姬仓` và các lệch chữ chỉ có trong ASR thô; tôi thêm khi so với Bible (không sửa đáp án gốc). Bỏ các mục này thì `pair_reversed` = 0, 0, 0 và `fix_missing` = 0.
 - **Chưa đo**: chấm người đọc thứ hai; ảnh hưởng thật của các lỗi Bible lên bản dịch (chưa dịch lại với Bible đã sửa); p1t1 và bốn đoạn còn lại.
 - **Không quyết định gì ở đây**: việc giữ hay đổi model dựng Bible (mục "Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash`" trong `research.md`) chờ đủ số đoạn và Tuan xác nhận tiêu chí.
+
+## T086 (E1): chấm mù Film Bible v16, đoạn p1t1 (2026-12-12)
+
+- **Làm gì**: đáp án `key-p1t1.json` viết từ `qa/gold/p1t1/asr.json` trước khi mở Bible; chấm ba lần dựng `none` (prompt v16, `deepseek-v4.1-flash`) theo `HUONG-DAN-DOC.md`. Chi tiết, từng dòng nguồn và điểm: `translate-research/e1-bible/p1t1/e1-p1t1.md` và `score-p1t1.csv` (thư mục dự án). Không dùng LLM cục bộ, không sửa mã; chưa mở bản v15 và đoạn khác.
+- **Số đo (ba lần dựng)**: `pair_reversed` 0/0/0; `fix_harmful` 0/0/0; `term_wrong` 0/0/0 trên 12/38/48 mục; `char_missing` 2/2/2 (婶娘 và 大伯, chỉ có danh xưng, không tên riêng); `char_split` 0/1/1 (小文 tách khỏi 张有信, đáp án ghi unsure); `pair_register_wrong` 0/1/0 (二狗子→李半仙 `con`, ranh giới); thể loại `tien-hiep` đúng cả ba.
+- **Theo tiêu chí đề nghị**: đạt 0 đảo cấp bậc, 0 `fix_harmful`, `term_wrong`; **không đạt** `char_missing + merged + split` ≤ 1 (2/3/3; còn 0/1/1 nếu không tính nhân vật chỉ có danh xưng họ hàng, quyết định của Tuan) và độ ổn định cặp xưng hô giữa ba lần dựng (cùng từ 0,758; glossary 12/38/48 mục, giống nhau 0,283).
+- **Lỗi hệ thống**: không có 婶娘 và 大伯 trong `characters`; glossary không có đơn vị tiền và thể tích 升/石/担/斗; mô tả 张有信 là học võ. **Nhiễu**: 小文 tách riêng, cách tự xưng của 二狗子 với 黄老爷 và 李半仙, cách dịch 老犟驴, 火耗, 一贯, 麻布, 葛布 (xem md).
+- **Chưa chắc / chưa đo**: 小文 và 张有信 có phải một người; thiếu sót trong Bible chưa được so với bản dịch thật nên chưa biết gây lỗi dòng nào; một đoạn, chưa đủ kết luận về Flash (cần cả sáu đoạn).
