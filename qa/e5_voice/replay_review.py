@@ -21,7 +21,7 @@ from subtitle_evidence import apply_evidence, load_evidence  # noqa: E402
 
 class Replay:
     def __init__(self, real, rows):
-        self.real, self.rows = real, rows
+        self.real, self.rows, self.failed = real, rows, 0
 
     def __getattr__(self, name):
         return getattr(self.real, name)
@@ -29,7 +29,11 @@ class Replay:
     def chat(self, system, user, **kwargs):
         kind = (kwargs.get('tag') or {}).get('kind', '')
         if kind.startswith('review'):
-            return self.real.chat(system, user, **kwargs)
+            try:
+                return self.real.chat(system, user, **kwargs)
+            except Exception:
+                self.failed += 1  # translate_batch skips a failed review silently: this run must not be scored
+                raise
         block = user.split('Translate these lines', 1)[1]
         numbers = [int(n) for n in re.findall(r'^(\d+)\|', block, re.M)]
         return '\n'.join(f"{n}|{self.rows[n - 1].get('speaker_guess') or '?>?'}|{self.rows[n - 1]['vi']}" for n in numbers), False
@@ -63,6 +67,9 @@ def main(out, hints=None):
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     json.dump(result, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('stats', json.dumps(stats, ensure_ascii=False))
+    if client.failed:
+        Path(out).unlink()
+        raise SystemExit(f'{client.failed} review requests failed: run discarded')
 
 
 if __name__ == '__main__':
