@@ -749,3 +749,42 @@ Dữ liệu: `qa/translate_gold.py` với mã v16 trên sáu đoạn vàng, side
 | **Cộng** | 4 483 | 361 | **218** | 77 | **64** | 2 |
 
 Tệ hơn: 37/64 là câu ngắn đi, 27 trong số đó ở dòng đã vượt `[≤N]`. Số liệu tính bằng mã từ `review-diffs.json` và `reading_slots` của bản dịch cuối. Phát hiện phụ (chưa sửa): `quantity_note` báo 47 dòng (1 %) vì số trong tên chưa có trong Film Bible (二狗, 三阳郡, 十三爪 viết Nhị Cẩu, Tam Dương, Thập Tam Trảo); mỗi dòng như vậy tốn thêm vòng sửa. Kiểm tra lại sau khi sửa Bible sẽ biết còn bao nhiêu thật sự sai.
+
+## T087 (E2b): luật bổ sung cho lượt soát, đọc mù (2026-12-12)
+
+- **Chạy**: máy của Tuan, worktree của `claude/translate-experiments` (`c973c0e`; phần chạy tiếp ở `fc4eb57`), `qa/translate_gold.py`, mỗi đoạn một tiến trình, `DUB_CLOUD_PART_GROUPS=0`, `deepseek-v4.1-flash`, `low`, `max_concurrent` 8. Lượt có luật: `DUB_CLOUD_REVIEW_RULES=1`. Đối chứng: chép `cloud-bible.json` và `cloud-names.json` của lượt có luật, không đặt cờ.
+- **Đọc mù**: mỗi đoạn mỗi lượt một subagent Claude Sonnet, A/B xáo từng mục, ngữ cảnh 2 dòng trước 1 dòng sau ghi bản trước soát, đáp án để ngoài gói. Gói và điểm: `C:\Users\ad\Exp\e2b-review\`, `e2bc-review\`, `e2bc-rest\` (28 mục của phần chạy tiếp), `luu-mixed\` (lần đọc trộn); đáp án `C:\Users\ad\Exp\*-key.json`; script `e2b_packet.py`, `e2b_score.py`, `e2b_rebuild.py`, `e2bc_rest.py`, `luu_mixed.py` cùng thư mục (ngoài Git).
+
+| Đoạn | Có luật: thay đổi / tốt / ngang / tệ / cả hai sai | Đối chứng: thay đổi / tốt / ngang / tệ / cả hai sai |
+|---|---|---|
+| van | 52 / 39 / 3 / 9 / 1 | 48 / 35 / 5 / 8 / 0 |
+| coc | 77 / 59 / 8 / 10 / 0 | 52 / 34 / 9 / 9 / 0 |
+| p1t1 | 49 / 34 / 2 / 13 / 0 | 42 / 27 / 2 / 12 / 1 |
+| p1t2 | 71 / 48 / 4 / 19 / 0 | 60 / 41 / 3 / 16 / 0 |
+| p2t1 | 67 / 48 / 2 / 15 / 2 | 55 / 32 / 7 / 16 / 0 |
+| luu | 113 / 95 / 10 / 8 / 0 | 81 / 45 / 6 / 30 / 0 |
+| **Cộng** | 429 / 323 / 29 / 74 / 3 | 338 / 214 / 32 / 91 / 1 |
+
+- Cờ `sev` 1: 4 mục (có luật), 2 mục (đối chứng).
+- Lỗi API: từ 13:25:45 key cũ trả `429 {"code":"TOKEN_PACKAGE_EXHAUSTED","message":"token package exhausted"}`; chỉ đối chứng bị ảnh hưởng, không khối đã lưu nào thiếu lượt soát. `review_errors` của năm lượt chạy tiếp: 0.
+- Chi phí theo giá 0,30 / 0,006 / 1,20 USD mỗi triệu token: có luật 1,66; đối chứng 1,52 + 0,24.
+
+## T085 (E6): nhóm khối cho phim dài (2026-12-12)
+
+- **Chạy**: phim 3.712 dòng (job `…-21052`, chép ra `C:\Users\ad\Exp\e6\input\`, thư mục job không bị ghi), `backend/worker.py translate`, ba nhánh cùng Film Bible và tên đã chốt; `DUB_CLOUD_PART_GROUPS=6`; `=2` với `DUB_CLOUD_GROUP_MAX_LINES=0`; không đặt (phần 30 phút). Kết quả từng nhánh ở `C:\Users\ad\Exp\e6\{a,b,c}\`; số đo tính bằng `e6_metrics.py` ra `e6\metrics.json`. Bảng số ở `research.md` §8.
+- **`review_errors`**: 0 ở cả ba nhánh (kiểm bằng log request và trace; nhánh (b) có một lần `RemoteDisconnected` ở request sửa dòng, thử lại thành công).
+- **Đọc mù quanh ranh giới** (hai subagent Claude Sonnet, A/B xáo theo khối, đáp án `e6-key.json`, gói `e6-review\`): 
+
+| Khối (dòng) | Người 1: điểm phạt (a) / (c) | Người 2: điểm phạt (a) / (c) |
+|---|---|---|
+| 1 (604 đến 643) | 2 / 2 | 4 / 8 |
+| 2 (1249 đến 1288) | 3 / 8 | 13 / 19 |
+| 3 (1869 đến 1908) | 4 / 2 | 8 / 7 |
+| 4 (2503 đến 2542) | 1 / 2 | 2 / 4 |
+| 5 (3094 đến 3133) | 2 / 68 | 2 / 68 |
+| **Cộng** | **12 / 82** | **29 / 106** |
+
+- Hậu kiểm của nhánh `claude/project-thread-7pgrj2` chạy trên ba kết quả: `self_humble_unmarked` (a) 11, (b) 23, (c) 24 dòng; `pair_self_register` (a) 27, (b) 0, (c) 18. Chưa chấm đúng sai các cờ này.
+- **Trần dòng mỗi nhóm**: `plan_parallel_parts` với `DUB_CLOUD_PART_GROUPS=6` trên phim này ra nhóm 591 đến 645 dòng khi `max_concurrent` 8, nhưng 1.210 đến 1.254 dòng khi `max_concurrent` 3 (trần đặt 800). Lỗi chưa sửa.
+- **Kiểm thử**: `python -m unittest test_cloud` (đặt `PYTHONUTF8=1`) 97 test OK sau khi lấy `fc4eb57`. Không đổi mã ở lượt này.
+- Chi phí E6: 3,50 USD. Tổng E2b, đối chứng và E6: khoảng 6,9 USD (trần 10 USD).
