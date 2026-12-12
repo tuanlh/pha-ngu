@@ -98,3 +98,5 @@ Phim trên 60 phút cắt tại ranh giới khối (đã nằm ở khoảng lặ
 ### Phát hành (T071)
 
 Bộ cài mỏng (Inno Setup, khoảng 142 MB) cộng chuẩn bị lần đầu `pha-ngu-setup.exe` (Python bằng `uv venv --managed-python`, PyTorch cu128, model tải từ Hugging Face đúng revision đã ghim); dữ liệu ở `%LOCALAPPDATA%\PhaNgu\{work,runtime,models,tools}`; ký mã và tự cập nhật để sau, cập nhật thủ công trước; release theo tag `vX.Y.Z` qua `.github/workflows/release.yml`. Chi tiết và các hướng đã loại (một exe, bộ cài đầy đủ offline) ở [de-xuat-dong-goi.md](de-xuat-dong-goi.md).
+
+- **Dịch cloud, tên riêng và xưng hô (T082 đến T084)**: sau khi dựng Film Bible và sửa đồng âm, `run()` gọi `review_names` (một request `low`) để chốt các nhóm tên khác nhau một chữ, ghi `zh_corrected` và `name_variant_repairs`, rồi mới `finalize` với kho series. Prompt v16 xếp bậc trước khi viết cặp xưng hô; hậu kiểm thêm các mã xưng hô ngược vai vế. Trần request đồng thời 500 mỗi key ở backend và giao diện. Chi tiết, số đo và hướng bị loại ở `research.md`.
