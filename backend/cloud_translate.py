@@ -270,7 +270,7 @@ def _bible_update(parsed):
     return update
 
 
-def build_bible(client, lines, profile=None, title=""):
+def build_bible(client, lines, profile=None, title="", reasoning="none"):
     """The whole-film bible from one request, or a few sequential parts for a very long film.
 
     With no profile (auto genre) the bible also names the genre."""
@@ -298,9 +298,10 @@ def build_bible(client, lines, profile=None, title=""):
         last = None
         for attempt in range(3):
             with waiting(0.03 + 0.10 * (number - 1) / len(parts), label):
-                # The bible never thinks: one long-context JSON answer, and its cache key does not name the effort.
+                # The bible never thinks by default: one long-context JSON answer, and its cache key does not name the
+                # effort (`reasoning` is for QA runs that compare efforts, e.g. qa/exp_bible.py).
                 text, truncated = client.chat(BIBLE_SYSTEM, user, max_tokens=8000, temperature=0.1 + 0.1 * attempt,
-                                              json_mode=True, reasoning="none",
+                                              json_mode=True, reasoning=reasoning,
                                               tag={"kind": "bible", "lines": end - start, "part": number})
             try:
                 if truncated:
@@ -933,6 +934,10 @@ def _kept_terms(vi, bible):
             if item.get("vi") and len(str(item["vi"])) >= 3 and str(item["vi"]).lower() in folded}
 
 
+REVIEW_DIFFS = []
+REVIEW_DIFFS_LOCK = threading.Lock()
+
+
 def translate_batch(client, lines, start, end, done, bible, profile, system, labels=None, stats=None, lessons=None,
                     first=None):
     """({index: Vietnamese}, {index: "speaker>listener"}) for lines[start:end]; `done` and `labels` hold the
@@ -1093,6 +1098,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 if _score(problems) <= _score(best[i][1]) and not lost:
                     if _words(vi) != _words(best[i][0]):
                         review_log.append((mandarin(lines[i]), best[i][0], vi))
+                        with REVIEW_DIFFS_LOCK:  # sidecar for QA (T084): what every accepted review change did
+                            REVIEW_DIFFS.append({"line": i + 1, "zh": mandarin(lines[i]), "before": best[i][0], "after": vi,
+                                                 "speaker": speakers.get(i, "")})
                     best[i] = (vi, problems)
                     settled.add(i)
                     stats["review_changes"] = stats.get("review_changes", 0) + 1
@@ -1437,6 +1445,8 @@ def run(source, output, client=None):
     rows = [{**{k: v for k, v in line.items() if k != "budget"}, "vi": results[i],
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)
+    if REVIEW_DIFFS:
+        write_json(output.with_name(output.name + ".review-diffs.json"), sorted(REVIEW_DIFFS, key=lambda d: d["line"]))
     write_json(output.with_name(output.name + ".cloud-stats.json"), {
         "model": client.model, "format": client.config["format"], "lines": len(lines), "batches": len(batches),
         "translate_seconds": round(time.monotonic() - started, 1), "review": review_enabled(),
