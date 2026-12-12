@@ -676,6 +676,16 @@ class RootCauseRegressionTests(unittest.TestCase):
             {"speaker": "师父", "listener": "乙", "self_vi": "ta", "other_vi": "ngươi"}]})
         self.assertEqual([r["pair"] for r in update["relationships"]], ["乙 → 师父", "师父 → 乙"])
 
+    def test_a_pair_calling_the_listener_elder_or_officer_gets_a_humble_self_word(self):
+        update = ct._bible_update({"address": [
+            {"speaker": "二狗", "listener": "陈哥", "self_vi": "ta", "other_vi": "trần ca"},
+            {"speaker": "二狗", "listener": "陈将军", "self_vi": "ta", "other_vi": "trần tướng quân"},
+            {"speaker": "陈哥", "listener": "二狗", "self_vi": "ta", "other_vi": "ngươi"}]})
+        selves = {r["pair"]: r["self_vi"] for r in update["relationships"]}
+        self.assertEqual(selves, {"二狗 → 陈哥": "đệ", "二狗 → 陈将军": "thuộc hạ", "陈哥 → 二狗": "ta"})
+        sister = ct._bible_update({"address": [{"speaker": "小妹", "listener": "大姐", "self_vi": "ta", "other_vi": "tỷ tỷ"}]})
+        self.assertEqual(sister["relationships"][0]["self_vi"], "muội")  # not the male 'đệ'
+
     def test_respectful_hail_with_ngươi_is_flagged(self):
         self.assertTrue(any("ngươi" in p for p in ct.line_problems(line(0, "师父，你要去哪"), "Sư phụ, ngươi đi đâu?", {})))
         self.assertFalse(any("ngươi" in p for p in ct.line_problems(line(0, "师父，你要去哪"), "Sư phụ, người đi đâu?", {})))

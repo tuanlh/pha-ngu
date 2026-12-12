@@ -78,6 +78,11 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Chia phim thành các phần 10 phút dịch song song (`DUB_CLOUD_PART_MINUTES`) | **Loại** (mã còn, tắt mặc định) | "Dịch song song phần 10 phút" dưới đây |
 | Tách đôi khối khi request bị cắt vì hết token (`DUB_CLOUD_SPLIT_CUT`) | Mặc định bật | "Request bị cắt" dưới đây, `plan.md` |
 | Chia song song theo khối cân bằng | **Đề xuất, chưa duyệt** (T081) | "Hướng chưa duyệt" dưới đây |
+| Một tên riêng chỉ một cách viết trong cả phim: một lượt cloud (`deepseek-v4.1-flash`, suy nghĩ `low`) chốt nhóm tên chỉ khác một chữ từ số dòng OCR và ASR, câu ngữ cảnh, Film Bible và tên đã chốt ở series (chỉ để tham khảo, tên Tuan sửa luôn thắng) | Tuan chọn 2026-12-11 (T082) | "Chốt tên riêng một cách viết" dưới đây, `qa.md` T082 |
+| Kho series khóa tên của phim chạy trước | **Loại** (Tuan 2026-12-11) | "Chốt tên riêng một cách viết" dưới đây |
+| Chọn lại tên theo cả series rồi sửa lại các phim đã xuất | **Loại** (Tuan 2026-12-11: không hợp lý khi phải sửa phim cũ) | "Chốt tên riêng một cách viết" dưới đây |
+| Xưng hô theo bậc: xếp ai trên ai trước rồi viết cả hai chiều, từ tự xưng khiêm cho người dưới, hậu kiểm bắt ngược vai vế | Làm theo yêu cầu Tuan 2026-12-11 (T083) | "Xưng hô ngược vai vế" dưới đây, `qa.md` T083 |
+| Trần luồng cloud 8 → 500 mỗi key (backend và giao diện), mặc định giao diện 3 → 8 | Tuan chọn 2026-12-11 (T084) | "Trần số request đồng thời" dưới đây |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -127,6 +132,26 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 ### Hướng chưa duyệt: chia song song theo khối cân bằng (T081)
 
 Ý tưởng sau khảo sát trên: chia theo số khối đều nhau (không theo phút) để các luồng song song kết thúc cùng lúc, kết hợp sửa request bị cắt trước. Tuan đồng ý thử sau khi có khảo sát về suy nghĩ ở trên, **chưa duyệt làm mặc định**: phải đo tốc độ, token và đọc mù chất lượng so với dịch tuần tự trên cùng phim, rồi hỏi Tuan.
+
+## Chốt tên riêng một cách viết (T082, 2026-12-11)
+
+**Vấn đề đo được.** Đọc cả 9 video Linh Hồ Tiên Duyên (trong đó hai phim khoảng 10 nghìn dòng) cho 314 dòng dịch sai (5 nặng, 174 vừa, 135 nhẹ). Khoảng 90 dòng là cùng một địa danh, tên đan hay tông môn viết nhiều cách (安昌县/安城县/安平县/安阳县…, 培元固本丸/固宝丸/固补丸, 道玄宗/道元宗). Phụ đề cứng của loạt phim này do nhận dạng giọng nói tạo ra, nên OCR và ASR cùng sai giống nhau và `ocr_repair.reconcile_variants` (T070) không có chỗ nào để đối chiếu. Film Bible có ghi "variant" nhưng app chưa bao giờ gộp bản dịch của chúng.
+
+**Đã làm.** `backend/name_variants.py` tìm nhóm tên kết thúc bằng một hậu tố địa danh/vật phẩm/tông môn (danh sách đóng `NAME_SUFFIXES`), dài 3 đến 5 chữ, khác nhau đúng một chữ ở giữa; mỗi cách viết có số dòng OCR, số dòng ASR, số dòng mà hình và tiếng viết khác nhau cho cùng một câu nói, vài câu ngữ cảnh kèm câu trước. `cloud_translate.review_names` gửi các nhóm đó cùng tóm tắt truyện, mục Bible và tên series cho `deepseek-v4.1-flash` suy nghĩ `low` (một request, 4 đến 9 giây trên hai phim dài). Model trả `canonical`, `variants`, `keep` (từ thường hoặc nơi khác), `confidence`. Chỉ lời đáp `high` được dùng; khi model không đáp, đáp sai kiểu hay không chắc thì quy tắc đếm của `find_variants` quyết định, từng nhóm tên một, và không bao giờ gộp thêm tên mà quy tắc đếm không gộp. Tên Tuan sửa trong series (`source = user`) luôn là tên chuẩn và không bị viết lại. Một dòng chứa hai cách viết của nhóm thì không gộp. Kết quả lưu ở `translation.json.cloud-names.json` (khóa gồm phiên bản prompt, model, nội dung gửi). `DUB_CLOUD_NAME_REVIEW=0` quay về quy tắc đếm.
+
+**Đo (Film Bible đã dựng sẵn của 9 phim, chưa dịch lại cả phim).** 7 phim ngắn: 0 nhóm cần gộp. 16736: gộp 安川/安义/安延 vào 安昌县, 蛇离山→蛇口山, 道神宗→道玄宗, 培元固宝丸→培元固本丸, giữ riêng 安阳县 và 还有丹. 4588 (không gợi ý series): nhóm huyện model đánh `low`, quy tắc đếm gộp về 安城县; giữ riêng 鸿雁楼/鸿福楼 và 鸿安堂/鸿福堂. Có gợi ý series: 4588 theo 安昌县 khi 16736 chạy trước; 16736 vẫn chọn 安昌县 khi 4588 chạy trước, nên cả hai thứ tự đều ra 安昌县 cho cả hai phim.
+
+**Hướng bị loại.** (1) Kho series khóa tên của phim chạy trước: một tên sai sẽ khóa cả series. (2) Kho series lưu bằng chứng, chọn lại tên theo cả series rồi dịch lại các phim đã xuất: Tuan loại vì không hợp lý khi phải sửa phim cũ. (3) Chỉ dùng n-gram không neo vào Bible: 248 biến thể giả, bị loại. (4) Gộp chuỗi nào là từ thường (还有丹 trong 还有丹药): bản prompt đầu để model coi là "misreading", đã thêm mục `keep` riêng và bảo vệ bằng từ điển trong quy tắc đếm.
+
+**Giới hạn.** Model có thể đổi ý giữa các lần chạy; kết quả lưu cạnh output nên chạy lại cùng phim không đổi. Chưa đo bằng một lần dịch lại cả phim (lượt dịch kiểm chứng bị dừng theo yêu cầu của Tuan trước khi xong), nên chưa có số lỗi dịch giảm bao nhiêu.
+
+## Xưng hô ngược vai vế (T083, 2026-12-11)
+
+Trong 314 dòng sai có 5 dòng nặng (đảo vai: người dưới nói "ta", bề trên nói "thuộc hạ") và khoảng 88 dòng sai xưng hô. Ở phim 4588, 34 trên 44 dòng sai xưng hô không có cặp xưng hô nào trong Bible (trần cũ 40 cặp cho phim 10 nghìn dòng), và có cặp bị ngược (tự xưng "ta" mà gọi người nghe "trần ca"). Đã sửa: prompt v16 (`PROMPT_VERSION = cloud-dialogue-v16`) xếp ai trên ai trước rồi viết cả hai chiều từ một bảng xếp bậc, từ khiêm (属下/卑职/小人/末将) và từ bậc trên (老夫/本座/本官/朕), trần 60 cặp, liệt kê cả cặp phụ; `_bible_update` giữ cặp gọi người nghe là huynh/ca/tỷ/tướng quân/đường chủ nhưng đổi tự xưng thành đệ (muội với tỷ) hoặc thuộc hạ; lượt soát (REVIEW_REQUEST) hỏi riêng chuyện đảo vai. `postcheck_rules.py` thêm `self_register_inverted`, `pair_self_register`, `pair_self_inverted`, `pair_both_defer`. Bộ hậu kiểm bắt được khoảng 50/314 dòng đã sửa, tăng từ 37 (chưa đo lại trên cả 314 dòng sau lần siết cuối để bớt báo oan). Kiểm chứng độc lập hai vòng tìm ra năm lỗi (gộp nhầm khi model không chắc, model trả sai kiểu, báo oan trên 我小的时候/他的属下/"anh ta", "đệ" cho nữ, nhóm tên khác nhau bị gộp một tên chuẩn), đã sửa và có test. Chưa đo: số lỗi xưng hô giảm bao nhiêu khi dịch lại cả phim bằng prompt mới.
+
+## Trần số request đồng thời (T084, 2026-12-11)
+
+Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần cũ 8 mỗi key nằm ở `MAX_CONCURRENT_LIMIT` của `backend/cloud.py` và `src/cloud.rs`. Đã nâng cả hai lên 500 (`u8` thành `u16` trong Rust); mặc định backend vẫn 3, mặc định giao diện đổi từ 3 lên 8 theo luồng tăng tốc (backend sẽ theo khi nhánh `claude/parallel-parts` được merge). Đã dùng 64 mỗi key trên hai phim dài khi thử: 281 request đều thành công, không lỗi API. Dịch phim dưới 1 giờ vẫn tuần tự một luồng; phim dài hơn 1 giờ đã chia đoạn 30 phút dịch song song (`plan_segments`), nên trần chỉ có tác dụng khi chạy nhiều phim hoặc nhiều đoạn cùng lúc.
 
 
 ## Đối chiếu tài liệu "Tối Ưu AI Dịch Phim" (2026-12-12)

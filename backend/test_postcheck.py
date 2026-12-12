@@ -19,6 +19,47 @@ def codes(issues, line_index=None):
 TIEN_HIEP = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
 
 
+class ReversedHierarchyTests(unittest.TestCase):
+    """The register of the self word must fit the rank the Chinese names (属下 humble, 老夫 lordly)."""
+
+    def issues(self, zh, vi, **extra):
+        profile, found = run_checks([line(zh, vi, **extra)], TIEN_HIEP)
+        return [i for i in found if i.code in ("self_register_inverted", "pair_self_register", "pair_self_inverted")]
+
+    def test_a_subordinate_who_says_ta_is_flagged(self):
+        found = self.issues("属下侥幸未死", "Ta may mắn chưa chết.")
+        self.assertEqual([i.severity for i in found], ["error"])
+        self.assertEqual(self.issues("属下侥幸未死", "Thuộc hạ may mắn chưa chết."), [])
+
+    def test_a_superior_who_says_thuoc_ha_is_flagged(self):
+        self.assertEqual([i.severity for i in self.issues("老夫喜欢大鱼", "Thuộc hạ thích cá lớn")], ["error"])
+        self.assertEqual(self.issues("老夫喜欢大鱼", "Lão phu thích cá lớn"), [])
+
+    def test_the_pair_of_the_bible_decides_when_the_line_says_nothing(self):
+        bible = {**TIEN_HIEP, "characters": [{"zh": "二狗", "vi": "Nhị Cẩu"}, {"zh": "东家", "vi": "Đông Gia"}],
+                 "relationships": [{"pair": "二狗 → 东家", "self_vi": "con", "other_vi": "đông gia"}]}
+        _, found = run_checks([line("我准时来", "Ta đến đúng giờ.", speaker_guess="二狗>东家")], bible)
+        self.assertIn("pair_self_register", {i.code for i in found})
+        _, found = run_checks([line("我准时来", "Con đến đúng giờ.", speaker_guess="二狗>东家")], bible)
+        self.assertNotIn("pair_self_register", {i.code for i in found})
+
+    def test_a_bible_pair_that_calls_the_listener_elder_but_says_ta_is_an_error(self):
+        bible = {**TIEN_HIEP, "relationships": [{"pair": "二狗 → 陈哥", "self_vi": "ta", "other_vi": "huynh"}]}
+        _, found = run_checks([], bible)
+        self.assertIn("pair_self_inverted", {i.code for i in found})
+
+    def test_ordinary_chinese_and_vietnamese_words_are_not_a_register_clash(self):
+        for zh, vi in (("我小的时候很调皮", "Hồi nhỏ ta rất nghịch."), ("他的属下来了", "Người của anh ta đến rồi."),
+                       ("他是个小人", "Hắn là đồ hèn, ta ghét hắn."), ("他在下面等你", "Ta nghe người ta nói thế."),
+                       ("你们的弟子很听话", "Học trò của ông ta rất nghe lời."), ("他的属下来了", "Thuộc hạ của hắn ta đến rồi.")):
+            self.assertEqual(self.issues(zh, vi), [], zh)
+
+    def test_a_real_clash_is_still_flagged_next_to_ordinary_words(self):
+        found = self.issues("大人，属下来迟了", "Đại nhân, ta đến muộn rồi.")
+        self.assertEqual([i.severity for i in found], ["error"])
+        self.assertEqual([i.severity for i in self.issues("在下姓王", "Ta họ Vương.")], ["warn"])
+
+
 class NumberTests(unittest.TestCase):
     def test_chinese_and_vietnamese_numbers(self):
         self.assertEqual(zh_numbers("九个人追着20多个筑基杀"), {9, 20})

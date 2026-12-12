@@ -481,6 +481,136 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
     return issues
 
 
+# ---- Who is above whom: self-reference and address registers (reversed hierarchy) ------------------------------
+# A Chinese line that names the speaker's own rank (属下, 老夫) says how the Vietnamese must call the speaker:
+# an inferior never says "ta" to a superior and a superior never says "thuộc hạ" to an inferior.
+ZH_INFERIOR_SELF = ("属下", "卑职", "下官", "奴婢", "奴才", "末将")
+# Words that are also ordinary Chinese (小人 a villain, 小的时候 as a child, 在下面 below) only warn, and a rank word
+# that belongs to someone else (他的属下, 你们的弟子) is not the speaker's own.
+ZH_INFERIOR_SELF_SOFT = ("小人", "小的", "在下", "晚辈", "草民", "罪民", "小老儿", "学生")
+NOT_OWN = "他她它你您们的个"
+NOT_SELF_FOLLOW = ("时候", "的时候", "面", "边", "方", "头")
+ZH_LORDLY_SELF = ("老夫", "本座", "本官", "本将", "本王", "本宫", "本帅", "本尊", "朕", "孤王")
+VI_INFERIOR_SELF = re.compile(
+    r"\b(?:thuộc hạ|hạ quan|tiểu nhân|nô tỳ|nô tì|nô tài|nô bộc|tại hạ|vãn bối|mạt tướng|ti chức|ty chức|"
+    r"đệ tử|thảo dân|tiện nô|tiểu đệ|tiểu nữ|kẻ hèn)\b", re.IGNORECASE)
+VI_LORDLY_SELF = re.compile(
+    r"(?<!chúng )(?<!bọn )(?<!các )(?<!của )(?<!anh )(?<!ông )(?<!bà )(?<!cô )(?<!chị )(?<!hắn )(?<!nó )(?<!y )"
+    r"(?<!gã )(?<!thằng )(?<!người )(?<!lão )(?<!cậu )(?<!bác )(?<!chú )\b(?:ta|lão phu|bổn tọa|bản tọa|bổn tướng|bản tướng|bổn quan|bản quan|"
+    r"bổn vương|bản vương|trẫm|lão tử|bổn cung|bản cung)\b", re.IGNORECASE)
+# Same classes for the xưng hô pairs of the Film Bible (self_vi / other_vi of a speaker → listener pair).
+PAIR_SELF_INFERIOR = frozenset({
+    "thuộc hạ", "hạ quan", "tiểu nhân", "nô tỳ", "nô tì", "nô tài", "tại hạ", "vãn bối", "mạt tướng", "ti chức",
+    "đệ tử", "thảo dân", "tiện nô", "tiểu đệ", "đệ", "con", "cháu", "em", "muội", "thần", "tôi"})
+PAIR_SELF_LORDLY = frozenset({"ta", "lão phu", "bổn tọa", "bản tọa", "bổn tướng", "bản tướng", "bổn quan", "bản quan",
+                              "bổn vương", "bản vương", "trẫm", "lão tử", "tao"})
+PAIR_OTHER_ELDER = frozenset({"huynh", "ca", "đại ca", "tỷ", "tỷ tỷ", "chị", "sư huynh", "sư tỷ", "sư phụ", "sư tôn",
+                              "tiền bối", "bá", "bác", "thúc", "ngài", "đại nhân", "tướng quân", "bệ hạ",
+                              "điện hạ", "đông gia", "lão gia", "ân công", "chủ nhân", "đường chủ", "đà chủ"})
+
+
+def _term_class(term):
+    term = (term or "").strip().lower()
+    if term in PAIR_SELF_LORDLY:
+        return "lordly"
+    if term in PAIR_SELF_INFERIOR:
+        return "inferior"
+    return ""
+
+
+def bible_pair_issues(bible):
+    """Film-level: a pair whose address terms contradict each other cannot give every line the right register."""
+    issues = []
+    pairs = {}
+    for item in (bible or {}).get("relationships") or []:
+        names = [part.strip() for part in str(item.get("pair", "")).split("→")]
+        if len(names) == 2 and all(names):
+            pairs[tuple(names)] = item
+    for (speaker, listener), item in pairs.items():
+        self_vi, other_vi = str(item.get("self_vi", "")).strip().lower(), str(item.get("other_vi", "")).strip().lower()
+        if _term_class(self_vi) == "lordly" and other_vi in PAIR_OTHER_ELDER:
+            issues.append(Issue(-1, "bible", "pair_self_inverted", "error",
+                                f"{speaker} → {listener}: gọi người nghe là '{other_vi}' (bậc trên) nhưng tự xưng '{self_vi}'.",
+                                {"pair": f"{speaker} → {listener}", "self_vi": self_vi, "other_vi": other_vi}))
+        back = pairs.get((listener, speaker))
+        if back and other_vi in PAIR_OTHER_ELDER and str(back.get("other_vi", "")).strip().lower() in PAIR_OTHER_ELDER \
+                and other_vi not in ("ngài", "huynh", "đại nhân", "anh") and str(back.get("other_vi", "")).strip().lower() == other_vi:
+            issues.append(Issue(-1, "bible", "pair_both_defer", "warn",
+                                f"{speaker} ↔ {listener}: hai bên cùng gọi nhau là '{other_vi}', một bên phải là bậc dưới.",
+                                {"pair": f"{speaker} → {listener}", "other_vi": other_vi}))
+    return issues
+
+
+def _pair_names(bible):
+    """{alias or name: canonical zh} so a speaker_guess like 张二苟>陈将军 finds the Bible pair."""
+    names = {}
+    for item in (bible or {}).get("characters") or []:
+        zh = str(item.get("zh", "")).strip()
+        if zh:
+            names[zh] = zh
+            for alias in item.get("aliases") or []:
+                names.setdefault(str(alias).strip(), zh)
+    return names
+
+
+def _own_rank_word(source, words):
+    """The first of `words` the speaker says about themself: not 他的属下, not 小的时候, not 在下面."""
+    for word in words:
+        start = source.find(word)
+        while start >= 0:
+            before = source[start - 1] if start else ""
+            after = source[start + len(word):]
+            if not (before and before in NOT_OWN) and not after.startswith(NOT_SELF_FOLLOW):
+                return word
+            start = source.find(word, start + 1)
+    return ""
+
+
+def check_register(i, line, bible=None, pairs=None):
+    """Reversed hierarchy: the self-reference or the address the Vietnamese uses does not fit who speaks to whom.
+
+    Evidence 1 (error): the Chinese itself names the speaker's rank (属下 / 老夫) and the Vietnamese uses the
+    opposite register. Evidence 2 (warn): the speaker and listener the pipeline labelled have a Film Bible pair
+    whose self term is humble ('thuộc hạ', 'con', 'đệ') but the line says 'ta', or the reverse."""
+    vi = line.get("vi") or ""
+    source = mandarin(line)
+    low = vi.lower()
+    inferior = VI_INFERIOR_SELF.search(vi)
+    lordly = VI_LORDLY_SELF.search(vi)
+    issues = []
+    hard_in = _own_rank_word(source, ZH_INFERIOR_SELF)
+    soft_in = _own_rank_word(source, ZH_INFERIOR_SELF_SOFT)
+    lord_in = _own_rank_word(source, ZH_LORDLY_SELF)
+    if (hard_in or soft_in) and lordly and not inferior and not lord_in:
+        issues.append(Issue(i, "discourse", "self_register_inverted", "error" if hard_in else "warn",
+                            f"Người nói tự xưng {hard_in or soft_in} (bậc dưới) nhưng bản Việt tự xưng '{lordly.group(0)}'.",
+                            {"zh": source, "vi": vi}))
+    elif lord_in and inferior and not lordly and not hard_in:
+        issues.append(Issue(i, "discourse", "self_register_inverted", "error",
+                            f"Người nói tự xưng {lord_in} (bậc trên) nhưng bản Việt tự xưng '{inferior.group(0)}'.",
+                            {"zh": source, "vi": vi}))
+    if issues or not pairs:
+        return issues
+    spoken = str(line.get("speaker_guess") or "")
+    if ">" not in spoken:
+        return issues
+    names = _pair_names(bible)
+    speaker, listener = (names.get(part.strip()) for part in spoken.split(">", 1))
+    pair = pairs.get((speaker, listener)) if speaker and listener else None
+    if not pair or not re.search(r"[我咱俺]", source) and not (hard_in or soft_in or lord_in):
+        return issues
+    klass = _term_class(pair.get("self_vi"))
+    if klass == "inferior" and lordly and not inferior and pair.get("self_vi", "").lower() not in low:
+        issues.append(Issue(i, "discourse", "pair_self_register", "warn",
+                            f"{speaker} nói với {listener} (cặp xưng hô: '{pair.get('self_vi')}') nhưng bản Việt tự xưng '{lordly.group(0)}'.",
+                            {"pair": pair.get("pair"), "self_vi": pair.get("self_vi")}))
+    elif klass == "lordly" and inferior and not lordly:
+        issues.append(Issue(i, "discourse", "pair_self_register", "warn",
+                            f"{speaker} nói với {listener} (cặp xưng hô: '{pair.get('self_vi')}') nhưng bản Việt tự xưng '{inferior.group(0)}'.",
+                            {"pair": pair.get("pair"), "self_vi": pair.get("self_vi")}))
+    return issues
+
+
 OCR_LOW_CONFIDENCE = 0.9
 OCR_STATIC_SECONDS = 12
 
@@ -581,13 +711,20 @@ def run_checks(lines, bible, cues=()):
     all_terms = {**{zh: vi for zh, vi, _ in profile.all_terms_in(text) if term_data.get(zh, {}).get("check", True)}, **terms}
     alternatives = {zh: tuple(item.get("alt", ())) for zh, item in term_data.items()}
     bible_terms = tuple(names) + tuple(all_terms)
-    issues = check_bible(bible, profile) + check_ocr(lines, cues)
+    pairs = {}
+    for item in bible.get("relationships") or []:
+        names_pair = [part.strip() for part in str(item.get("pair", "")).split("→")]
+        if len(names_pair) == 2 and all(names_pair):
+            pairs[tuple(names_pair)] = item
+    issues = check_bible(bible, profile) + bible_pair_issues(bible) + check_ocr(lines, cues)
     for i, line in enumerate(lines):
         following = lines[i + 1] if i + 1 < len(lines) else None
         issues += check_segment(i, line, following)
         issues += check_sources(i, line, cues, lines[max(0, i - 2):i] + lines[i + 1:i + 3])
         issues += check_refine(i, line, bible_terms)
         issues += check_discourse(i, line, bible, profile)
+        if "vi" in line and profile.historical:
+            issues += check_register(i, line, bible, pairs)
         if "vi" in line:
             issues += check_translation(i, line, profile, names, all_terms, character_zh, alternatives)
     return profile, issues

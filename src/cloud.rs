@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 
 pub const SETTING_NAME: &str = "cloud_api";
 pub const DEFAULT_MODEL: &str = "deepseek-v4.1-flash";
-pub const DEFAULT_MAX_CONCURRENT: u8 = 3;
-pub const MAX_CONCURRENT_LIMIT: u8 = 8;
+pub const DEFAULT_MAX_CONCURRENT: u16 = 8;
+pub const MAX_CONCURRENT_LIMIT: u16 = 500;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum CloudFormat {
@@ -48,7 +48,7 @@ pub struct CloudSettings {
     pub base_url: String,
     pub api_key: String,
     pub model: String,
-    pub max_concurrent: u8,
+    pub max_concurrent: u16,
 }
 
 impl Default for CloudSettings {
@@ -126,6 +126,22 @@ impl CloudSettings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn many_concurrent_requests_are_allowed_up_to_the_limit() {
+        let mut settings = CloudSettings {
+            base_url: "https://api.example.com".into(),
+            api_key: "key".into(),
+            max_concurrent: 500,
+            ..CloudSettings::default()
+        };
+        assert_eq!(MAX_CONCURRENT_LIMIT, 500);
+        assert!(settings.validate().is_ok());
+        assert_eq!(settings.normalized().max_concurrent, 500);
+        settings.max_concurrent = 9999;
+        assert!(settings.validate().is_err());
+        assert_eq!(settings.normalized().max_concurrent, 500);
+    }
 
     #[test]
     fn normalizes_and_validates_settings() {
