@@ -854,8 +854,11 @@ class RootCauseRegressionTests(unittest.TestCase):
         def broken(user):
             raise ct.CloudError("timeout")
 
-        vi, _, _ = run_batch(FakeCloud({}, answers.get, review=broken), lines, bible)
+        vi, _, stats = run_batch(FakeCloud({}, answers.get, review=broken), lines, bible)
         self.assertEqual(vi[1], "Được thôi.")
+        # A failed review is counted, never passed off as a review (it was silent before 2026-12-12).
+        self.assertEqual(stats.get("review_errors"), 1)
+        self.assertNotIn("reviews", stats)
         with patch.dict(os.environ, {"DUB_CLOUD_REVIEW": "0"}):
             fake = FakeCloud({}, answers.get)
             self.assertNotIn("reviews", run_batch(fake, lines, bible)[2])

@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import threading
 import time
 
@@ -1354,9 +1355,13 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 said = {}
                 text = review_text(start, end, current, open_notes)
                 fixes = parse_batch(text, [i for i in range(start, end) if not numeric_line(mandarin(lines[i]))], said)
-            except CloudError:
+            except CloudError as error:
+                # Never silent: the block ships unreviewed, so count it, log it and say so at the end of the run.
                 fixes, said = {}, {}
-            stats["reviews"] = stats.get("reviews", 0) + 1
+                stats["review_errors"] = stats.get("review_errors", 0) + 1
+                print(f"review of lines {start + 1}-{end} failed, block kept unreviewed: {error}", file=sys.stderr, flush=True)
+            else:
+                stats["reviews"] = stats.get("reviews", 0) + 1
             # The review saw the speaker doubts next to the lines: its answer settles them.
             settled.update(i for i in advice if start <= i < end)
             for i, vi in fixes.items():
@@ -1725,6 +1730,8 @@ def run(source, output, client=None):
     write_json(output, rows)
     if REVIEW_DIFFS:
         write_json(output.with_name(output.name + ".review-diffs.json"), sorted(REVIEW_DIFFS, key=lambda d: d["line"]))
+    if counts.get("review_errors"):
+        progress(0.99, f"Cảnh báo: {counts['review_errors']} khối không soát được vì lỗi API; bản dịch các khối đó chưa qua lượt soát.")
     write_json(output.with_name(output.name + ".cloud-stats.json"), {
         "model": client.model, "format": client.config["format"], "lines": len(lines), "batches": len(batches),
         "translate_seconds": round(time.monotonic() - started, 1), "review": review_enabled(),
