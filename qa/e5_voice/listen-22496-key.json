@@ -1,0 +1,602 @@
+[
+ {
+  "item": 1,
+  "pair": [
+   315,
+   316
+  ],
+  "type": "S",
+  "voice_sim": 0.339,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 2,
+  "pair": [
+   424,
+   425
+  ],
+  "type": "S",
+  "voice_sim": 0.368,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 3,
+  "pair": [
+   340,
+   341
+  ],
+  "type": "S",
+  "voice_sim": 0.133,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 4,
+  "pair": [
+   283,
+   284
+  ],
+  "type": "S",
+  "voice_sim": 0.34,
+  "model_says_same": true,
+  "model_labels": [
+   "鼻涕包",
+   "鼻涕包"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 5,
+  "pair": [
+   294,
+   295
+  ],
+  "type": "S",
+  "voice_sim": 0.395,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 6,
+  "pair": [
+   24,
+   25
+  ],
+  "type": "control",
+  "voice_sim": 0.729,
+  "model_says_same": true,
+  "model_labels": [
+   "胡堂主",
+   "胡堂主"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 7,
+  "pair": [
+   191,
+   192
+  ],
+  "type": "S",
+  "voice_sim": 0.279,
+  "model_says_same": true,
+  "model_labels": [
+   "鼻涕包",
+   "鼻涕包"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 8,
+  "pair": [
+   166,
+   167
+  ],
+  "type": "S",
+  "voice_sim": 0.312,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 9,
+  "pair": [
+   74,
+   75
+  ],
+  "type": "S",
+  "voice_sim": 0.378,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 10,
+  "pair": [
+   241,
+   242
+  ],
+  "type": "S",
+  "voice_sim": 0.352,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 11,
+  "pair": [
+   198,
+   199
+  ],
+  "type": "S",
+  "voice_sim": 0.271,
+  "model_says_same": true,
+  "model_labels": [
+   "鼻涕包",
+   "鼻涕包"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 12,
+  "pair": [
+   461,
+   462
+  ],
+  "type": "S",
+  "voice_sim": 0.188,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 13,
+  "pair": [
+   21,
+   22
+  ],
+  "type": "S",
+  "voice_sim": 0.389,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 14,
+  "pair": [
+   332,
+   333
+  ],
+  "type": "D",
+  "voice_sim": 0.654,
+  "model_says_same": false,
+  "model_labels": [
+   "陈哥",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 15,
+  "pair": [
+   2,
+   3
+  ],
+  "type": "S",
+  "voice_sim": 0.329,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 16,
+  "pair": [
+   360,
+   361
+  ],
+  "type": "S",
+  "voice_sim": 0.374,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 17,
+  "pair": [
+   127,
+   128
+  ],
+  "type": "S",
+  "voice_sim": 0.26,
+  "model_says_same": true,
+  "model_labels": [
+   "鼻涕包",
+   "鼻涕包"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 18,
+  "pair": [
+   122,
+   123
+  ],
+  "type": "control",
+  "voice_sim": 0.171,
+  "model_says_same": false,
+  "model_labels": [
+   "守卫",
+   "王将军"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 19,
+  "pair": [
+   239,
+   240
+  ],
+  "type": "S",
+  "voice_sim": 0.36,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 20,
+  "pair": [
+   330,
+   331
+  ],
+  "type": "S",
+  "voice_sim": 0.063,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 21,
+  "pair": [
+   296,
+   297
+  ],
+  "type": "S",
+  "voice_sim": 0.311,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 22,
+  "pair": [
+   291,
+   292
+  ],
+  "type": "S",
+  "voice_sim": 0.148,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 23,
+  "pair": [
+   118,
+   119
+  ],
+  "type": "control",
+  "voice_sim": 0.192,
+  "model_says_same": false,
+  "model_labels": [
+   "守卫",
+   "王将军"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 24,
+  "pair": [
+   321,
+   322
+  ],
+  "type": "S",
+  "voice_sim": 0.323,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 25,
+  "pair": [
+   364,
+   365
+  ],
+  "type": "S",
+  "voice_sim": 0.316,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 26,
+  "pair": [
+   25,
+   26
+  ],
+  "type": "S",
+  "voice_sim": 0.279,
+  "model_says_same": true,
+  "model_labels": [
+   "胡堂主",
+   "胡堂主"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 27,
+  "pair": [
+   352,
+   353
+  ],
+  "type": "control",
+  "voice_sim": 0.757,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 28,
+  "pair": [
+   33,
+   34
+  ],
+  "type": "S",
+  "voice_sim": 0.275,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 29,
+  "pair": [
+   153,
+   154
+  ],
+  "type": "control",
+  "voice_sim": 0.73,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 30,
+  "pair": [
+   268,
+   269
+  ],
+  "type": "S",
+  "voice_sim": 0.212,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 31,
+  "pair": [
+   26,
+   27
+  ],
+  "type": "D",
+  "voice_sim": 0.659,
+  "model_says_same": false,
+  "model_labels": [
+   "胡堂主",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 32,
+  "pair": [
+   336,
+   337
+  ],
+  "type": "control",
+  "voice_sim": 0.185,
+  "model_says_same": false,
+  "model_labels": [
+   "陈哥",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 33,
+  "pair": [
+   95,
+   96
+  ],
+  "type": "S",
+  "voice_sim": 0.386,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": null
+ },
+ {
+  "item": 34,
+  "pair": [
+   389,
+   390
+  ],
+  "type": "control",
+  "voice_sim": 0.134,
+  "model_says_same": false,
+  "model_labels": [
+   "陈哥",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 35,
+  "pair": [
+   129,
+   130
+  ],
+  "type": "S",
+  "voice_sim": 0.195,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 36,
+  "pair": [
+   142,
+   143
+  ],
+  "type": "S",
+  "voice_sim": 0.39,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 37,
+  "pair": [
+   463,
+   464
+  ],
+  "type": "S",
+  "voice_sim": 0.244,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 38,
+  "pair": [
+   17,
+   18
+  ],
+  "type": "S",
+  "voice_sim": 0.309,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": true
+ },
+ {
+  "item": 39,
+  "pair": [
+   467,
+   468
+  ],
+  "type": "S",
+  "voice_sim": 0.219,
+  "model_says_same": true,
+  "model_labels": [
+   "张二狗",
+   "张二狗"
+  ],
+  "pyannote_same": false
+ },
+ {
+  "item": 40,
+  "pair": [
+   370,
+   371
+  ],
+  "type": "control",
+  "voice_sim": 0.721,
+  "model_says_same": true,
+  "model_labels": [
+   "陈哥",
+   "陈哥"
+  ],
+  "pyannote_same": true
+ }
+]
