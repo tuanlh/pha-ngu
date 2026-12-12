@@ -83,6 +83,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Chọn lại tên theo cả series rồi sửa lại các phim đã xuất | **Loại** (Tuan 2026-12-11: không hợp lý khi phải sửa phim cũ) | "Chốt tên riêng một cách viết" dưới đây |
 | Xưng hô theo bậc: xếp ai trên ai trước rồi viết cả hai chiều, từ tự xưng khiêm cho người dưới, hậu kiểm bắt ngược vai vế | Làm theo yêu cầu Tuan 2026-12-11 (T083) | "Xưng hô ngược vai vế" dưới đây, `qa.md` T083 |
 | Trần luồng cloud 8 → 500 mỗi key (backend và giao diện), mặc định giao diện 3 → 8 | Tuan chọn 2026-12-11 (T084) | "Trần số request đồng thời" dưới đây |
+| Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -150,4 +151,14 @@ Trong 314 dòng sai có 5 dòng nặng (đảo vai: người dưới nói "ta", 
 ## Trần số request đồng thời (T084, 2026-12-11)
 
 Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần cũ 8 mỗi key nằm ở `MAX_CONCURRENT_LIMIT` của `backend/cloud.py` và `src/cloud.rs`. Đã nâng cả hai lên 500 (`u8` thành `u16` trong Rust); mặc định backend vẫn 3, mặc định giao diện đổi từ 3 lên 8 theo luồng tăng tốc (backend sẽ theo khi nhánh `claude/parallel-parts` được merge). Đã dùng 64 mỗi key trên hai phim dài khi thử: 281 request đều thành công, không lỗi API. Dịch phim dưới 1 giờ vẫn tuần tự một luồng; phim dài hơn 1 giờ đã chia đoạn 30 phút dịch song song (`plan_segments`), nên trần chỉ có tác dụng khi chạy nhiều phim hoặc nhiều đoạn cùng lúc.
+
+## Nhãn người nói sai: quy tắc prompt không đủ (2026-12-12)
+
+**Ca.** Phim 298-327 (job 22496), 1:30 đến 1:32, dòng 34 `我已经凑齐4种`: Tuan xác nhận cả đoạn 1:27 đến 1:40 (dòng 33 đến 37) là Hồ đường chủ nói, nhưng model dịch gán `张二狗>胡堂主` và dùng cặp xưng hô của Bible (Nhị Cẩu tự xưng "thuộc hạ") nên ra "Thuộc hạ đã gom đủ bốn loại". Cặp xưng hô đúng; nhãn người nói sai. ASR chỉ cho giới tính (cả hai nam), app không có nhận dạng người nói từ âm thanh, và giữa dòng 32 và 33 không có khoảng nghỉ (khoảng 0,3 giây) để thấy đổi người nói.
+
+**Thử.** Thêm vào prompt (`cloud-dialogue-v17`) và lượt soát quy tắc: sau khi một người nhờ người kia việc gì, các dòng kể nhu cầu hay đồ của chính mình là của người nhờ, và người bậc trên không nói "thuộc hạ". Dịch lại 70 dòng đầu của phim với `deepseek-v4.1-flash`, `low`, so với prompt v16 (một lần chạy mỗi bên, chưa lặp). Kết quả: dòng 34 vẫn là "Thuộc hạ đã gom đủ bốn loại" ở cả hai bản, và bản v17 còn gán nhãn sai ở dòng 23 và 24 (Nhị Cẩu thành người nói câu của Hồ đường chủ). Không thấy cải thiện nên **bỏ**, giữ v16. Chưa lặp nhiều lần nên chưa kết luận mọi thử nghiệm prompt đều vô ích, chỉ là hướng này không sửa được ca đo.
+
+**Đo số dòng liên quan.** Trên 9 phim có 137 dòng dịch dùng "thuộc hạ" hoặc "tại hạ", trong đó 70 dòng chữ Hán không có từ chỉ cấp bậc (属下, 卑职, 末将, 小人…): đó là các dòng có thể sai theo cách này (22496: 1, 17992: 4, 13300: 1, 4588: 25, 16736: 17, 28452: 9, 12452: 10, 21052: 3). Chưa kiểm hết 70 dòng đó.
+
+**Sửa output (Tuan duyệt 2026-12-12).** Trong `translation.json` của 22496, dòng 33 đến 37 đổi nhãn thành `胡堂主>张二狗`, dòng 34 thành "Ta đã gom đủ bốn loại." Bản gốc ở `translation.json.pre-speaker-fix`.
 
