@@ -670,7 +670,7 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **TTS**: 6 trong 9 phim đã xuất lại bằng giọng Hải Đăng; máy khởi động lại lúc 21:44 ngày 2026-12-11 làm đứt 4588 (lỗi ở bước xuất, giọng đã được lưu đệm), 16736 và 22496, đã chạy lại lần lượt.
 
 
-## T086: bộ chấm Film Bible, E1 (2026-12-12)
+## T086: bộ chấm Film Bible, E1, tổng hợp sáu đoạn (2026-12-12)
 
 Sáu đoạn 30 phút của `qa/gold`, mỗi đoạn dựng Bible ba lần độc lập bằng `build_bible` rồi `finalize` (công cụ `qa/exp_bible.py`; `deepseek-v4.1-flash`, không suy nghĩ, prompt v16 = nhánh `claude/project-thread-ldjjyw` a6dde71, `BIBLE_VERSION` v8). Chấm mù bởi sáu luồng Claude đọc (một người đọc, một lần mỗi đoạn): đáp án viết từ `asr.json` trước khi mở Bible; p1t1, p2t1, luu có luồng chấm mới vì luồng đầu đã thấy Bible v15. Số thô và bản đọc: `/mnt/project-files/translate-research/e1-bible/` (`key-*.json`, `score-*.csv`, `e1-*.md`), ngoài Git. Lượt đầu bằng prompt v15 bị thay (chỉ dùng độ ổn định; `v15-archive/`).
 
@@ -694,3 +694,42 @@ Sáu đoạn 30 phút của `qa/gold`, mỗi đoạn dựng Bible ba lần độ
 5. Cặp bịa (`pair_spurious` p2t1 3 đến 12, `pair_invented` luu 0 đến 2, p1t2 0 đến 2, van): cặp giữa hai người chưa nói chuyện nào trong đoạn. Chưa gây hại trong đoạn, rủi ro là cấp bậc sai ở đoạn sau.
 
 **Quyết định cần Tuan**: xem `research.md`, mục "Đối chiếu tài liệu Tối Ưu AI Dịch Phim" (kết quả E1). Số chưa kiểm: chưa so Bible với bản dịch chạy thật nên chưa biết thiếu sót nào gây lỗi dòng nào; mỗi đoạn một người đọc, sai số ±1 ở cột đếm.
+
+### Ghi chép từng đoạn của các luồng đọc
+
+## T086: chấm mù Film Bible, đoạn `coc` (2026-12-12)
+
+- **Làm gì**: Claude viết đáp án (`key-coc.json`) từ `qa/gold/coc/asr.json` trước khi mở Bible, rồi chấm ba lần dựng `none-1..3` của Bible dựng bằng prompt v16 (không chấm nhánh `low`, không chấm bản v15). Chi tiết: `e1-coc.md`, `score-coc.csv`, `key-coc.json` trong `translate-research/e1-bible/coc/` (thư mục chia sẻ của dự án, ngoài Git). Đoạn `p2t1` do luồng khác chấm; kết quả chưa có ở đây.
+- **Kết quả** (đúng một đoạn): 0 cặp đảo cấp bậc; 0 mục `fixes` làm hỏng chữ đúng; `char_missing + merged + split` = 1, 1, 0 (none-1 thiếu mục nhân vật 金蟾; none-2 gộp 周老太爷 đã mất vào 周老爷; none-3 sạch); `term_wrong` = 1 mỗi lần (4,5 %, 4,0 %, 4,5 % số mục, **trượt ngưỡng đề nghị 3 %**; với 22 đến 25 mục thì 3 % nghĩa là không được sai mục nào).
+- **Lỗi hệ thống (cả ba lần)**: glossary dùng 玄珠 (2 dòng, phụ đề phim tự lệch) thay vì 泉珠 (7 dòng OCR, 6 dòng ASR `全珠`); `fixes` thiếu `全珠 → 泉珠`; không lần nào chọn thể loại `co-trang` (hai lần `tien-hiep`, một lần `None`); mọi mục glossary in `proper=None` (chưa rõ do mã hay do cách in tờ).
+- **Nhiễu (một lần)**: xem `e1-coc.md`.
+- **Chưa chắc**: danh tính người báo cáo cho 周老爷 ở cuối đoạn (tôi suy ra 福叔, khoảng 80 %); chữ đúng của `短角`; đúng thể loại là `co-trang` là đánh giá của tôi. Chưa đo: p2t1 và bốn đoạn còn lại, độ ổn định tự động (`stability.json`), nhánh có suy nghĩ.
+- **Đề xuất, chưa làm**: chốt tên theo tần suất dạng viết; bắt buộc mọi nhân vật trong cặp xưng hô có mục `characters`; không cho người đã mất làm alias của người sống; ghi cặp xưng hô chỉ giữa hai người có thoại trong đoạn.
+
+## T086: chấm Film Bible E1, đoạn p1t2 (2026-12-12, Bible dựng bằng prompt v16)
+
+Người chấm: Claude (một người đọc, một lần). Đoạn p1t1 do một luồng đọc khác chấm (người chấm đầu tiên đã thấy bản v15 của p1t1 nên không chấm lại). Đáp án viết từ `qa/gold/p1t2/asr.json` trước khi mở Bible; chi tiết, bảng điểm từng lần dựng và dòng nguồn ở `translate-research/e1-bible/` trong thư mục dự án (`key-p1t2.json`, `score-p1t2.csv`, `e1-p1t2.md`), chưa có trong repo.
+
+- **Kết quả**: cả ba lần dựng của p1t2 **không đạt** tiêu chí "chuẩn" đề nghị. `pair_reversed`: 1, 0, 1 (司马义→姬仓 `ta/ngươi`, xem lưu ý post-hoc bên dưới); `fix_harmful`: 0, 0, 0; `char_missing` nghiêm ngặt 2, 2, 2 (thiếu 县令 và 大鹅 ở mục `characters`; còn 1, 0, 0 nếu tính cả glossary và cặp xưng hô); `term_wrong` 2/63 (3,2 %), 3/58 (5,2 %), 3/54 (5,6 %). Độ ổn định (`stability.json`): tập cặp xưng hô giống nhau 0,49, genre 0,33 (một lần `tien-hiep`, hai lần `None` rồi app rơi về `co-trang`).
+- **Lỗi hệ thống (cả ba lần dựng)**: thiếu cặp 县令 → dân (cặp nhiều lượt của phản diện); `缠绕术 → triền quấn thuật`, `朝天贡辣椒 → Ớt Triều Thiên Cống`; thiếu `安城县 → 安昌县` trong `homophone_fixes` (11 dòng thô); `狗剩子` gán nữ (không chắc, transcript gọi là 儿子); `proper=None` ở mọi mục glossary (chưa rõ lỗi thật hay do cách in `bible-sheet.md`).
+- **Nhiễu (một hoặc hai lần dựng)**: none-3 gán 羽山 làm người hầu của 姬仓 thay vì 二狗子 và bịa hai cặp; none-1 `丁青天→二狗子: đệ / nhị ca`; none-2 và none-3 `铁荆棘` viết sai (Cật, giật); thiếu `欠条` ở none-1 và none-2; tên mục `丁青` ở none-2.
+- **Post-hoc, phải ghi**: đáp án gốc bỏ sót cặp `司马义 → 姬仓` và các lệch chữ chỉ có trong ASR thô; tôi thêm khi so với Bible (không sửa đáp án gốc). Bỏ các mục này thì `pair_reversed` = 0, 0, 0 và `fix_missing` = 0.
+- **Chưa đo**: chấm người đọc thứ hai; ảnh hưởng thật của các lỗi Bible lên bản dịch (chưa dịch lại với Bible đã sửa); p1t1 và bốn đoạn còn lại.
+- **Không quyết định gì ở đây**: việc giữ hay đổi model dựng Bible (mục "Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash`" trong `research.md`) chờ đủ số đoạn và Tuan xác nhận tiêu chí.
+
+## T086 (E1): chấm mù Film Bible v16, đoạn p1t1 (2026-12-12)
+
+- **Làm gì**: đáp án `key-p1t1.json` viết từ `qa/gold/p1t1/asr.json` trước khi mở Bible; chấm ba lần dựng `none` (prompt v16, `deepseek-v4.1-flash`) theo `HUONG-DAN-DOC.md`. Chi tiết, từng dòng nguồn và điểm: `translate-research/e1-bible/p1t1/e1-p1t1.md` và `score-p1t1.csv` (thư mục dự án). Không dùng LLM cục bộ, không sửa mã; chưa mở bản v15 và đoạn khác.
+- **Số đo (ba lần dựng)**: `pair_reversed` 0/0/0; `fix_harmful` 0/0/0; `term_wrong` 0/0/0 trên 12/38/48 mục; `char_missing` 2/2/2 (婶娘 và 大伯, chỉ có danh xưng, không tên riêng); `char_split` 0/1/1 (小文 tách khỏi 张有信, đáp án ghi unsure); `pair_register_wrong` 0/1/0 (二狗子→李半仙 `con`, ranh giới); thể loại `tien-hiep` đúng cả ba.
+- **Theo tiêu chí đề nghị**: đạt 0 đảo cấp bậc, 0 `fix_harmful`, `term_wrong`; **không đạt** `char_missing + merged + split` ≤ 1 (2/3/3; còn 0/1/1 nếu không tính nhân vật chỉ có danh xưng họ hàng, quyết định của Tuan) và độ ổn định cặp xưng hô giữa ba lần dựng (cùng từ 0,758; glossary 12/38/48 mục, giống nhau 0,283).
+- **Lỗi hệ thống**: không có 婶娘 và 大伯 trong `characters`; glossary không có đơn vị tiền và thể tích 升/石/担/斗; mô tả 张有信 là học võ. **Nhiễu**: 小文 tách riêng, cách tự xưng của 二狗子 với 黄老爷 và 李半仙, cách dịch 老犟驴, 火耗, 一贯, 麻布, 葛布 (xem md).
+- **Chưa chắc / chưa đo**: 小文 và 张有信 có phải một người; thiếu sót trong Bible chưa được so với bản dịch thật nên chưa biết gây lỗi dòng nào; một đoạn, chưa đủ kết luận về Flash (cần cả sáu đoạn).
+
+## T086 (E1): chấm mù Film Bible v16, đoạn luu (2026-12-12)
+
+- **Làm gì**: đáp án `key-luu.json` viết từ `qa/gold/luu/asr.json` trước khi mở Bible (người viết khác, người chấm dùng nguyên văn); chấm ba lần dựng `none-1..3` (prompt v16, `deepseek-v4.1-flash`) theo `HUONG-DAN-DOC.md`. Chi tiết, dòng nguồn, điểm: `translate-research/e1-bible/luu/e1-luu.md` và `score-luu.csv` (thư mục dự án, ngoài Git). Không dùng LLM cục bộ, không sửa mã; không mở bản v15 và đoạn khác.
+- **Số đo (ba lần dựng)**: `pair_reversed` 0/0/0; `fix_harmful` 0/0/0 (18 cặp `fixes` khác nhau đều đúng ở phim này); `char_missing + merged + split` 0/0/0 (总旗 chỉ có ở glossary và cặp xưng hô, không có mục `characters`); `pair_register_wrong` 3/2/6 (nặng nhất none-3: `李→陈时珍`, `李→马远`, `李→周先生` đều `ta / ngươi` với người được gọi lịch sự); `term_wrong` 2/54 (3,7 %), 4/59 (6,8 %), 1/57 (1,8 %); thể loại `xuyen-khong` đúng cả ba. Độ giống nhau tự động: tập cặp xưng hô 0,66; glossary 0,61; `fixes` 0,36.
+- **Theo tiêu chí đề nghị**: đạt 0 đảo cấp bậc, 0 `fix_harmful`, `char_*`; **không đạt** `term_wrong` ≤ 3 % ở none-1 và none-2, và không đạt ổn định cặp xưng hô giữa ba lần dựng (tên nhân vật chính ổn định).
+- **Lỗi hệ thống**: không có cặp `李 → 营地众人` (ít nhất 10 lượt); `丫丫 → 李` tự xưng `con`/`cháu` thay vì `em`; `石头 → 李` tự xưng `tiểu nhân` (nhẹ); tên chuẩn của nhân vật chính là một xưng hô (`李大哥 → Lý Đại Ca`, alias `李先生`); mọi mục glossary in `proper=None`; `fixes` thiếu và không ổn định giữa các lần dựng.
+- **Nhiễu**: `李 → X: ta / ngươi` ở none-3; `陈时珍 → 李: tiểu nhân` ở none-1 và none-3; `陈时珍 ↔ 马远` không có thoại ở none-2 và none-3; `辽饷 → lương tiễu Liêu`, `silicon dioxide` để tiếng Anh, `流贼 → giặc lưu manh`, `红谷 → lúa đỏ`; none-3 viết Hoa nhiều danh từ thường theo trật tự Trung Quốc (không tính vào `term_wrong`).
+- **Chưa chắc / chưa đo**: các `acceptable` của cặp xưng hô do người viết đáp án đặt (bỏ `tiểu nhân` cho 石头 và `con` cho 丫丫 thì `pair_register_wrong` còn 1/0/4); `n` của thuật ngữ trong đáp án lớn hơn số đếm lại trên `zh`; chưa biết `proper=None` do model hay do mã; chưa dịch lại với Bible đã sửa nên chưa biết các lỗi này gây lỗi dòng nào. Một đoạn, chưa đủ để quyết định giữ Flash.
