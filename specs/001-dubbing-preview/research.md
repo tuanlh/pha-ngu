@@ -85,7 +85,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Trần luồng cloud 8 → 500 mỗi key (backend và giao diện), mặc định giao diện 3 → 8 | Tuan chọn 2026-12-11 (T084) | "Trần số request đồng thời" dưới đây |
 | Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
 | E5: dùng giọng nói để kiểm nhãn người nói. Gán tên người nói theo cụm giọng toàn phim | **Loại** 2026-12-12 (cụm gộp nhiều người, ca 22496 không bị bắt) | "E5: giọng nói và nhãn người nói" dưới đây, `qa.md` E5 |
-| E5: tín hiệu "hai dòng liền nhau cùng giọng hay khác giọng" (CAM++ theo dòng) làm gợi ý cho lượt soát | **Có tín hiệu thật** (Tuan nghe 22496: cờ khác giọng đúng 17/30); chưa nối vào app, chờ Tuan quyết | cùng mục, "Người nghe chấm" |
+| E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -286,8 +286,24 @@ Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần 
 
 **Vì sao không đổi mặc định.** Chưa đo xem gợi ý có làm bản dịch tốt hơn không, và cờ mới kiểm bằng người nghe trên một phim.
 
-**Cách đo (đang chờ).** (a) Chạy lại toàn bộ 22496, 2 lượt tắt và 2 lượt bật, cùng Film Bible (`work/e5-diarization/run_e2e.sh`). (b) Chỉ soát lại trên bản dịch đã lưu, 3 lượt mỗi bên (`qa/e5_voice/replay_review.py`, chỉ request soát đi lên cloud nên khác biệt giữa hai bên là do gợi ý). Chấm bằng `qa/e5_voice/score_listen.py`: trong 17 cặp Tuan nghe là khác người, bao nhiêu cặp được tách nhãn; trong 13 cặp cờ sai, bao nhiêu cặp bị tách nhầm; dòng 34–38 có ra 胡堂主 không. Bản dịch gốc: 0 cặp tách được, đúng 21/40, dòng 34–38 đúng 0/5.
+**Cách đo.** (a) Chạy lại toàn bộ 22496, 2 lượt tắt và 2 lượt bật, cùng Film Bible (`work/e5-diarization/run_e2e.sh`). (b) Chỉ soát lại trên bản dịch đã lưu, 3 lượt mỗi bên (`qa/e5_voice/replay_review.py`, chỉ request soát đi lên cloud nên khác biệt giữa hai bên là do gợi ý). Chấm bằng `qa/e5_voice/score_listen.py`: trong 17 cặp Tuan nghe là khác người, bao nhiêu cặp được tách nhãn; trong 13 cặp cờ sai, bao nhiêu cặp bị tách nhầm; dòng 34–38 có ra 胡堂主 không. Bản dịch gốc: 0 cặp tách được, đúng 21/40, dòng 34–38 đúng 0/5.
 
-**Chưa có kết quả**: gói token cloud hết (xem `qa.md` T091).
+**Kết quả (2026-12-12, sau khi đổi sang khóa còn gói; 22496).** Chấm theo 40 đáp án nghe của Tuan; "tách" nghĩa là hai dòng được gán hai người nói khác nhau.
+
+| Lượt | Tách được (trong 17 cặp khác người) | Tách nhầm (trong 13 cặp cùng người) | Đúng trên 40 cặp | Dòng 34–38 đúng 胡堂主 |
+|---|---|---|---|---|
+| Bản dịch gốc | 0 | 0 | 21 | 0/5 |
+| Chỉ soát lại, tắt (3 lượt) | 0, 0, 0 | 0, 0, 0 | 21, 21, 21 | 0/5 cả ba |
+| Chỉ soát lại, bật (3 lượt) | 2, 1, 3 | 0, 0, 0 | 24, 22, 25 | 0/5 cả ba |
+| Dịch lại cả phim, tắt (1 lượt) | 2 | 0 | 24 | **5/5** |
+| Dịch lại cả phim, bật (1 lượt) | 3 | 0 | 25 | 0/5 |
+
+- **Gợi ý có tác dụng nhỏ và không gây tách nhầm**: khi chỉ soát lại (cách đo có đối chứng), bật gợi ý tách được trung bình 2 trên 17 cặp, tắt thì 0. Mỗi lượt bật đánh dấu 30 dòng và model chỉ sửa 1–2 nhãn đơn lẻ (phần còn lại đổi kèm câu dịch).
+- **Không sửa được ca đo**: dòng 34 có được đánh dấu nhưng model giữ nhãn 张二狗 trong cả 3 lượt soát bật. Model quyết theo chữ; khi chữ không cho thấy đổi người thì nó bỏ qua gợi ý.
+- **Dịch lại cả phim dao động lớn hơn tác dụng của gợi ý**: hai lượt dịch mới đổi 76 và 133 nhãn người nói so với bản gốc; lượt tắt tình cờ ra đúng 胡堂主 ở dòng 34–38 ("Ta đã gom đủ bốn loại"), lượt bật thì không. Một lượt mỗi bên không đo được gì về gợi ý; lỗi ở ca này là ngẫu nhiên theo lượt chạy, không phải lần nào cũng sai.
+- **Chi phí**: 105 request, khoảng 1,29 triệu token vào (355 nghìn từ cache) và 436 nghìn token ra cho cả 8 lượt. Lượt dịch cả phim bật chậm và tốn token hơn lượt tắt (453 s so với 281 s), nhưng một lượt mỗi bên và số request bị cắt khác nhau (4 so với 2) nên không quy cho gợi ý.
+- **Chưa đo**: câu tiếng Việt do lượt soát bật đổi có tốt hơn không (chỉ đếm số dòng đổi: tắt 14–21, bật 17–23); chỉ một phim.
+
+**Quyết định đề nghị: giữ tắt, không nối mặc định.** Lợi ích quá nhỏ so với việc phải đóng gói thêm mô hình giọng. Đã loại: bật mặc định. Chưa thử: hỏi riêng từng cặp bị cờ "ai nói từng câu" (bắt model quyết), đưa gợi ý vào lượt dịch thay vì lượt soát.
 
 **Ghi nhận khi đọc mã (chưa sửa).** Lượt soát bị lỗi cloud (`CloudError`) được bỏ qua im lặng (`fixes = {}`) và vẫn đếm vào `reviews`, nên nếu chỉ request soát lỗi thì phim ra bản chưa soát mà không có cảnh báo.
