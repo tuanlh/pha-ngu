@@ -678,3 +678,14 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Nhiễu (một lần)**: xem `e1-coc.md`.
 - **Chưa chắc**: danh tính người báo cáo cho 周老爷 ở cuối đoạn (tôi suy ra 福叔, khoảng 80 %); chữ đúng của `短角`; đúng thể loại là `co-trang` là đánh giá của tôi. Chưa đo: p2t1 và bốn đoạn còn lại, độ ổn định tự động (`stability.json`), nhánh có suy nghĩ.
 - **Đề xuất, chưa làm**: chốt tên theo tần suất dạng viết; bắt buộc mọi nhân vật trong cặp xưng hô có mục `characters`; không cho người đã mất làm alias của người sống; ghi cặp xưng hô chỉ giữa hai người có thoại trong đoạn.
+
+## T086: chấm Film Bible E1, đoạn p1t2 (2026-12-12, Bible dựng bằng prompt v16)
+
+Người chấm: Claude (một người đọc, một lần). Đoạn p1t1 do một luồng đọc khác chấm (người chấm đầu tiên đã thấy bản v15 của p1t1 nên không chấm lại). Đáp án viết từ `qa/gold/p1t2/asr.json` trước khi mở Bible; chi tiết, bảng điểm từng lần dựng và dòng nguồn ở `translate-research/e1-bible/` trong thư mục dự án (`key-p1t2.json`, `score-p1t2.csv`, `e1-p1t2.md`), chưa có trong repo.
+
+- **Kết quả**: cả ba lần dựng của p1t2 **không đạt** tiêu chí "chuẩn" đề nghị. `pair_reversed`: 1, 0, 1 (司马义→姬仓 `ta/ngươi`, xem lưu ý post-hoc bên dưới); `fix_harmful`: 0, 0, 0; `char_missing` nghiêm ngặt 2, 2, 2 (thiếu 县令 và 大鹅 ở mục `characters`; còn 1, 0, 0 nếu tính cả glossary và cặp xưng hô); `term_wrong` 2/63 (3,2 %), 3/58 (5,2 %), 3/54 (5,6 %). Độ ổn định (`stability.json`): tập cặp xưng hô giống nhau 0,49, genre 0,33 (một lần `tien-hiep`, hai lần `None` rồi app rơi về `co-trang`).
+- **Lỗi hệ thống (cả ba lần dựng)**: thiếu cặp 县令 → dân (cặp nhiều lượt của phản diện); `缠绕术 → triền quấn thuật`, `朝天贡辣椒 → Ớt Triều Thiên Cống`; thiếu `安城县 → 安昌县` trong `homophone_fixes` (11 dòng thô); `狗剩子` gán nữ (không chắc, transcript gọi là 儿子); `proper=None` ở mọi mục glossary (chưa rõ lỗi thật hay do cách in `bible-sheet.md`).
+- **Nhiễu (một hoặc hai lần dựng)**: none-3 gán 羽山 làm người hầu của 姬仓 thay vì 二狗子 và bịa hai cặp; none-1 `丁青天→二狗子: đệ / nhị ca`; none-2 và none-3 `铁荆棘` viết sai (Cật, giật); thiếu `欠条` ở none-1 và none-2; tên mục `丁青` ở none-2.
+- **Post-hoc, phải ghi**: đáp án gốc bỏ sót cặp `司马义 → 姬仓` và các lệch chữ chỉ có trong ASR thô; tôi thêm khi so với Bible (không sửa đáp án gốc). Bỏ các mục này thì `pair_reversed` = 0, 0, 0 và `fix_missing` = 0.
+- **Chưa đo**: chấm người đọc thứ hai; ảnh hưởng thật của các lỗi Bible lên bản dịch (chưa dịch lại với Bible đã sửa); p1t1 và bốn đoạn còn lại.
+- **Không quyết định gì ở đây**: việc giữ hay đổi model dựng Bible (mục "Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash`" trong `research.md`) chờ đủ số đoạn và Tuan xác nhận tiêu chí.
