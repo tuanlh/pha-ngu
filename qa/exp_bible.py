@@ -1,4 +1,4 @@
-"""E1 (T083): is the Film Bible that the cloud model builds accurate and stable?
+"""E1 (T086): is the Film Bible that the cloud model builds accurate and stable?
 
   python qa/exp_bible.py <out dir> [--arms none,low] [--builds 3] [clip ...]
 

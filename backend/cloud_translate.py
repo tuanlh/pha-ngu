@@ -1098,7 +1098,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 if _score(problems) <= _score(best[i][1]) and not lost:
                     if _words(vi) != _words(best[i][0]):
                         review_log.append((mandarin(lines[i]), best[i][0], vi))
-                        with REVIEW_DIFFS_LOCK:  # sidecar for QA (T084): what every accepted review change did
+                        with REVIEW_DIFFS_LOCK:  # sidecar for QA (T087): what every accepted review change did
                             REVIEW_DIFFS.append({"line": i + 1, "zh": mandarin(lines[i]), "before": best[i][0], "after": vi,
                                                  "speaker": speakers.get(i, "")})
                     best[i] = (vi, problems)
