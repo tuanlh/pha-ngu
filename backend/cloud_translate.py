@@ -2,7 +2,7 @@
 
 Flow: one long-context request builds the Film Bible (summary, characters, terms, xưng hô pairs, recurring
 OCR/ASR misreadings) -> the app composes Hán-Việt names itself and applies the series glossary -> batches of
-about 40 lines, cut at scene gaps, run in up to `max_concurrent` contiguous streams; each batch sees the earlier
+about 40 lines, cut at scene gaps, run in contiguous streams (one with history, at most 3 without); each batch sees the earlier
 lines with their Vietnamese, the next lines, and only the names and terms its own lines mention -> deterministic
 checks per line and sentence group, one review request in which the model re-reads the scene's Vietnamese,
 then repair requests for the lines that still fail -> a checkpoint per batch for resume.
