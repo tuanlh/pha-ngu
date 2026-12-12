@@ -678,3 +678,16 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Cặp dòng liền nhau**: cờ "khác giọng mà cùng nhãn" 30 / 18 / 22 cặp; "cùng giọng mà khác nhãn" 2 / 0 / 3 cặp. Chấm mù 120 cặp (40 mỗi đoạn; đối chứng 8 / 22 / 15; luồng đọc chữ, không nghe, không mở khóa; bảng `work/e5-diarization/sheets/*-answers.csv`): cờ "khác giọng mà cùng nhãn" được xác nhận khác người 3/30, 2/18, 0/22 cặp (5/70, thêm 2 "không rõ"); cờ "cùng giọng mà khác nhãn" được xác nhận cùng người 5/5. Người chấm bỏ sót ca đã biết (cặp 33→34 của 22496 chấm "cùng người" độ tin 0,70) và đồng ý với nhãn model 34/40, 36/40, 34/40, nên số 5/70 chỉ là cận dưới. Điều kiện nối (cờ đúng nhiều hơn sai ở 2 trong 3 đoạn) không đạt theo chấm mù; cần người nghe để đo đúng. Tập lệnh tính: so `sheets-key/*-key.json` với `*-answers.csv` theo `item`.
 - **Chưa kiểm chứng độc lập**: đây là kết quả đo, không đổi mã app nên chưa có bước kiểm chứng; số liệu do tập lệnh trong `qa/e5_voice/` tạo, chưa có người thứ hai chạy lại.
 
+## T081: chia song song theo khối, bật mặc định (2026-12-12)
+
+- **Quyết định**: Tuan duyệt bật mặc định cho phim dưới 60 phút, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6, không vượt `max_concurrent`; `DUB_CLOUD_PART_GROUPS=N` ép N nhóm, `=0` tắt; giữ `[≤N]`, khối 80 dòng.
+- **Số đo** (khóa API thứ nhất, 2 phim mẫu, chi tiết ở `research.md`): 2 nhóm nhanh hơn tuần tự 1,1–1,8 lần, 3 nhóm thêm 4–40 %, 4 nhóm không thêm; đọc mù ngang trong nhiễu (phim 201-237: lượt 80 dòng 13, 2 nhóm 16, 4 nhóm 17; 3 nhóm 12 so với 10).
+- **Kiểm thử**: `python -m unittest discover -p "test_*.py"` trong `backend/`: 233 test OK (có `BlockGroupsTests`, `GroupPlanLimitsTests`: trần theo `max_concurrent`, checkpoint của kế hoạch khác không dùng lại; `MainBudgetTests` cho cờ thí nghiệm `DUB_CLOUD_MAIN_BUDGET`). Độc lập kiểm tra bằng khóa checkpoint: tắt, tự tính và 3 nhóm cho ba khóa khác nhau, mỗi khóa tự dùng lại checkpoint của mình (0 request mới).
+- **Chưa kiểm**: lượt chạy thật với số nhóm 5 và 6, `max_concurrent` khác 3, bộ nhiều tập.
+
+## Số request cùng lúc: nâng giới hạn lên 500 (2026-12-12)
+
+- **Vì sao**: giá trị 3 và giới hạn 8 là của khóa thử ngày 2026-12-08; từ 2026-12-11 mỗi khóa cho tới 500. Giao diện đã cho nhập tới 500 (thay đổi ở luồng Linh Hồ) nhưng Python vẫn kẹp ở 8, và cài đặt đã lưu của Tuan vẫn là 3, nên chia nhóm bị chặn.
+- **Đã đổi**: `backend/cloud.py` `MAX_CONCURRENT_LIMIT = 500`, `DEFAULT_MAX_CONCURRENT = 8`; `src/cloud.rs` kiểu `u16`, giới hạn 500, mặc định 8 (cùng nội dung với thay đổi chưa commit ở luồng Linh Hồ); đường dịch không lịch sử giữ tối đa 3 luồng (`PLAIN_STREAMS`) dù khóa cho nhiều hơn. Cài đặt đã lưu của Tuan: 3 thành 500, sao lưu trước ở `work/pha-ngu.sqlite3.bak-20261212-maxconc`.
+- **Kiểm chứng giá trị thực tế khi chạy**: `cloud.load_config()` đọc từ `work/pha-ngu.sqlite3` trả `max_concurrent = 500`, `Client` có 500 slot, 1 khóa. `python -m unittest discover` trong `backend/`: 236 test OK (có `ConcurrencyDefaultsTests`).
+

@@ -24,7 +24,7 @@ App Windows, giao diện, kiểm tra đầu vào, trạng thái và điều ph�
 
 ### III. GPU được kiểm chứng trên phần cứng đích
 
-Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch, mô tả video và đánh giá tên tệp chạy trên LLM cloud người dùng cấu hình (định dạng API tự nhận diện, giới hạn số request đồng thời, mặc định 3); app kiểm tra API khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi API không dùng được. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
+Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch, mô tả video và đánh giá tên tệp chạy trên LLM cloud người dùng cấu hình (định dạng API tự nhận diện, giới hạn số request đồng thời, mặc định 8, tối đa 500 mỗi khóa); app kiểm tra API khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi API không dùng được. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
 
 ### IV. Giao diện phản hồi và trạng thái phục hồi được
 

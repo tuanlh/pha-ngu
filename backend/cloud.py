@@ -28,7 +28,7 @@ from urllib.request import ProxyHandler, Request, build_opener, getproxies_envir
 
 FORMATS = ("openai", "anthropic")
 DEFAULT_MODEL = "deepseek-v4.1-flash"
-DEFAULT_MAX_CONCURRENT = 3
+DEFAULT_MAX_CONCURRENT = 8
 MAX_CONCURRENT_LIMIT = 500
 ANTHROPIC_VERSION = "2023-06-01"
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}

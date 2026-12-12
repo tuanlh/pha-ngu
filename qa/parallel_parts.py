@@ -3,6 +3,7 @@ current sequential stream or in parallel parts of about N minutes (DUB_CLOUD_PAR
 
   python qa/parallel_parts.py <job folder> <output folder> seq
   python qa/parallel_parts.py <job folder> <output folder> parts [minutes] [tail lines]
+  python qa/parallel_parts.py <job folder> <output folder> groups [count] [tail lines]   # equal groups of blocks
 
 The job's cached raw bible and its final bible are reused, so the only difference between the two runs is how the
 lines are split into requests. Settings (API key) are read from the app's database; slots, the series glossary and
@@ -39,6 +40,10 @@ def main():
     os.environ.pop("DUB_SOURCE_TITLE", None)
     if mode == "parts":
         os.environ["DUB_CLOUD_PART_MINUTES"] = sys.argv[4] if len(sys.argv) > 4 else "10"
+        if len(sys.argv) > 5:
+            os.environ["DUB_CLOUD_PART_TAIL"] = sys.argv[5]
+    if mode == "groups":
+        os.environ["DUB_CLOUD_PART_GROUPS"] = sys.argv[4] if len(sys.argv) > 4 else "3"
         if len(sys.argv) > 5:
             os.environ["DUB_CLOUD_PART_TAIL"] = sys.argv[5]
     import cloud_translate as ct

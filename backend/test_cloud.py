@@ -1030,6 +1030,195 @@ class MainReasoningTests(unittest.TestCase):
         self.assertIsNone(ct.main_reasoning())
 
 
+class MainBudgetTests(unittest.TestCase):
+    def run_film(self, extra):
+        seen = []
+
+        class Spy(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                if "Lines to review" in user:
+                    kind = "review"
+                elif "fixing the problems noted" in user:
+                    kind = "fix"
+                elif "Translate these lines" in user:
+                    kind = "translate"
+                else:
+                    kind = None
+                if kind:
+                    seen.append((kind, "≤" in user, ct.BUDGET_RULE in system))
+                return super().chat(system, user, **kwargs)
+
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(30)]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto", **extra}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=Spy(bible, lambda n: f"Câu {n}."))
+        return seen
+
+    def test_budget_is_in_every_request_by_default(self):
+        seen = self.run_film({})
+        self.assertTrue(seen)
+        self.assertTrue(all(tag and rule for _, tag, rule in seen))
+
+    def test_first_translation_goes_without_the_budget_but_review_keeps_it(self):
+        seen = self.run_film({"DUB_CLOUD_MAIN_BUDGET": "0"})
+        self.assertIn(("translate", False, False), seen)
+        self.assertNotIn(("translate", True, True), seen)
+        self.assertIn(("review", True, True), seen)
+        self.assertTrue(all(tag and rule for kind, tag, rule in seen if kind != "translate"))
+
+    def test_main_budget_is_on_unless_asked(self):
+        self.assertTrue(ct.main_budget())
+        with patch.dict(os.environ, {"DUB_CLOUD_MAIN_BUDGET": "0"}):
+            self.assertFalse(ct.main_budget())
+
+
+class BlockGroupsTests(unittest.TestCase):
+    """Experimental: blocks in equal groups, groups translated side by side, each group keeping its own history."""
+
+    @staticmethod
+    def blocks(sizes):
+        out, at = [], 0
+        for size in sizes:
+            out.append((at, at + size))
+            at += size
+        return out
+
+    def test_equal_blocks_split_by_count(self):
+        for count, groups, expected in ((7, 3, [3, 2, 2]), (9, 3, [3, 3, 3]), (8, 3, [3, 3, 2]), (6, 2, [3, 3])):
+            batches = self.blocks([80] * count)
+            plan = ct.plan_block_groups(batches, groups)
+            self.assertEqual(sorted((len(g) for g in plan), reverse=True), expected)
+            self.assertEqual([b for g in plan for b in g], batches)  # contiguous, in order, nothing lost
+
+    def test_uneven_blocks_balance_the_lines(self):
+        batches = self.blocks([96, 48, 48, 96, 48, 48, 96])
+        plan = ct.plan_block_groups(batches, 3)
+        lines = [sum(b[1] - b[0] for b in g) for g in plan]
+        self.assertLessEqual(max(lines), 240)
+        self.assertTrue(all(len(g) >= 2 for g in plan))
+
+    def test_too_few_blocks_make_fewer_groups_or_none(self):
+        self.assertEqual(len(ct.plan_block_groups(self.blocks([80] * 4), 3)), 2)  # 4 blocks cannot fill 3 groups of 2
+        self.assertIsNone(ct.plan_block_groups(self.blocks([80] * 3), 3))
+        self.assertIsNone(ct.plan_block_groups([], 3))
+
+    def test_group_count_is_a_third_of_the_blocks_between_two_and_six_unless_set(self):
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DUB_CLOUD_PART_GROUPS", None)
+            self.assertEqual([ct.part_groups(n) for n in (0, 4, 7, 9, 12, 15, 21, 40)], [0, 2, 2, 3, 4, 5, 6, 6])
+        with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "0"}):
+            self.assertEqual(ct.part_groups(9), 0)
+        with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "4"}):
+            self.assertEqual(ct.part_groups(9), 4)
+
+    def test_off_when_set_to_zero_and_segments_of_a_long_film_win(self):
+        with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "0"}):
+            self.assertEqual(ct.plan_parallel_parts([line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)],
+                                                    ct.plan_batches([line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)])),
+                             (None, False))
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(20 * 70)]  # 70 minutes
+        batches = ct.plan_batches(lines)
+        with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "3"}):
+            parts, drafted = ct.plan_parallel_parts(lines, batches)
+        self.assertFalse(drafted)  # the 30-minute segments, read in Chinese only, as before
+        self.assertEqual(parts, ct.plan_segments(lines, batches))
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DUB_CLOUD_PART_GROUPS", None)
+            short = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)]
+            parts, drafted = ct.plan_parallel_parts(short, ct.plan_batches(short))
+            self.assertTrue(drafted and len(parts) == ct.part_groups(len(ct.plan_batches(short))))  # on by default
+            tiny = short[:100]  # two blocks cannot make two groups of two
+            self.assertEqual(ct.plan_parallel_parts(tiny, ct.plan_batches(tiny)), (None, False))
+
+    def test_a_thirty_minute_film_runs_in_three_groups_and_each_later_group_reads_a_draft(self):
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)]  # 30 minutes
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        batches = ct.plan_batches(lines)
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto",
+                                        "DUB_CLOUD_PART_GROUPS": "3"}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            rows = read_json(output)
+            self.assertEqual([r["vi"] for r in rows], [f"Câu {i + 1}." for i in range(len(lines))])
+            plan = ct.plan_block_groups(batches, 3)
+            self.assertEqual(len(plan), 3)
+            tails = read_json(output.with_name(output.name + ".part-tails.json"))
+            self.assertTrue(tails)  # groups 2 and 3 each drafted the lines before them
+            self.assertTrue(all(int(i) < plan[1][0][0] or plan[1][0][0] <= int(i) < plan[2][0][0] for i in tails))
+            sent = len(fake.prompts)
+            output.unlink()
+            ct.run(source, output, client=fake)
+            self.assertEqual(len(fake.prompts), sent)  # every block comes from the checkpoint
+
+
+class ConcurrencyDefaultsTests(unittest.TestCase):
+    def test_defaults_and_limit(self):
+        self.assertEqual(cloud.DEFAULT_MAX_CONCURRENT, 8)
+        self.assertEqual(cloud.MAX_CONCURRENT_LIMIT, 500)
+
+    def test_settings_use_a_value_up_to_the_limit_and_clamp_larger_ones(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_SETTINGS_DB": str(Path(folder) / "x.sqlite3")}):
+            self.assertEqual(cloud.load_config()["max_concurrent"], 8)  # nothing saved: the default
+            for asked, expected in (("300", 300), ("900", 500), ("0", 1)):
+                with patch.dict(os.environ, {"DUB_CLOUD_MAX_CONCURRENT": asked}):
+                    self.assertEqual(cloud.load_config()["max_concurrent"], expected)
+
+    def test_plain_streams_stay_few_when_the_key_allows_many(self):
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        fake.max_concurrent = 500
+        seen = []
+        real = ct.plan_streams
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch("cloud_translate.plan_streams", lambda b, n: seen.append(n) or real(b, n)), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto", "DUB_CLOUD_HISTORY": "0"}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+        self.assertEqual(seen, [ct.PLAIN_STREAMS])
+
+
+class GroupPlanLimitsTests(unittest.TestCase):
+    @staticmethod
+    def film():
+        return [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(1200)]  # 60 minutes, 15 blocks
+
+    def test_groups_never_outnumber_the_concurrent_requests(self):
+        lines = self.film()
+        batches = ct.plan_batches(lines)
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DUB_CLOUD_PART_GROUPS", None)
+            os.environ["DUB_CLOUD_SEGMENT_SECONDS"] = "0"
+            wanted = ct.part_groups(len(batches))
+            self.assertGreaterEqual(wanted, 4)
+            self.assertEqual(len(ct.plan_parallel_parts(lines, batches, None)[0]), wanted)
+            self.assertEqual(len(ct.plan_parallel_parts(lines, batches, 3)[0]), 3)
+            self.assertEqual(len(ct.plan_parallel_parts(lines, batches, 2)[0]), 2)
+            self.assertEqual(ct.plan_parallel_parts(lines, batches, 1), (None, False))
+
+    def test_a_checkpoint_of_another_group_plan_is_not_reused(self):
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto"}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "2"}):
+                ct.run(source, output, client=fake)
+            sent = len(fake.prompts)
+            with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "3"}):
+                ct.run(source, output, client=fake)
+            self.assertGreater(len(fake.prompts), sent)  # another plan, another key: translated again
+
+
 class EvenPartsTests(unittest.TestCase):
     """Experimental: a 20 to 40 minute film in parts of about ten minutes, each reading a draft of the part before."""
 

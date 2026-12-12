@@ -6,7 +6,7 @@ Rust Windows desktop application (`Phá Ngữ`) for Chinese-only film voice-over
 
 ## Technical Context
 
-Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo). Translation, video description and the file-name check call a cloud LLM (OpenAI-compatible or Anthropic Messages, detected automatically; default `deepseek-v4.1-flash`) with at most 3 concurrent requests machine-wide. GPU model runs are serial on the single physical GPU. Audio and video stay local; only dialogue text and the file name are sent.
+Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo). Translation, video description and the file-name check call a cloud LLM (OpenAI-compatible or Anthropic Messages, detected automatically; default `deepseek-v4.1-flash`) with a configurable limit of concurrent requests machine-wide (default 8, at most 500 per key). GPU model runs are serial on the single physical GPU. Audio and video stay local; only dialogue text and the file name are sent.
 
 ## Constitution Check
 
@@ -76,14 +76,14 @@ Lý do, số đo và hướng đã loại của từng mục nằm ở [research
 
 ### Dịch cloud (`backend/cloud_translate.py`)
 
-- **Thứ tự**: Film Bible một request không suy nghĩ; sau đó các khối khoảng 80 dòng, dịch tuần tự, mỗi khối thấy nguyên văn và bản dịch của mọi khối trước (`DUB_CLOUD_HISTORY=0` quay về chia khối song song); dịch, soát và sửa dòng dùng mức suy nghĩ `low`; tối đa 3 request cùng lúc toàn máy.
+- **Thứ tự**: Film Bible một request không suy nghĩ; sau đó các khối khoảng 80 dòng, dịch tuần tự, mỗi khối thấy nguyên văn và bản dịch của mọi khối trước (`DUB_CLOUD_HISTORY=0` quay về chia khối song song); dịch, soát và sửa dòng dùng mức suy nghĩ `low`; số request cùng lúc toàn máy theo cài đặt (mặc định 8, tối đa 500 mỗi khóa; từ 2026-12-12, trước đó 3).
 - **Request bị cắt** (`DUB_CLOUD_SPLIT_CUT`, mặc định bật): khi một request dùng hết ngân sách token cho suy nghĩ mà không trả dòng nào và khối có ít nhất 24 dòng, hỏi riêng từng nửa (nửa sau đọc nửa trước) thay vì hỏi lại y hệt. Ngân sách `max_tokens` = max(1200, 90 × số dòng) + 4096.
 - **Thử nghiệm tắt mặc định, chỉ để so sánh**: `DUB_CLOUD_PART_MINUTES` (phần song song), `DUB_CLOUD_MAIN_REASONING` (mức suy nghĩ riêng cho lượt dịch chính), `DUB_CLOUD_BATCH_LINES` (cỡ lô), `DUB_CLOUD_TRACE` (ghi prompt và câu trả lời). Không đổi mặc định của chúng khi chưa hỏi Tuan.
 - **Nhật ký request** (T079, `backend/cloud.py`): mọi request cloud ghi một dòng vào `work/cloud-requests.jsonl`: giờ UTC+7, 4 ký tự cuối của key, slot, số request đang chạy, độ trễ, header, nội dung lỗi; bản mở rộng thêm loại request, khối, số dòng, token vào, token ra, token cache, token suy nghĩ, `finish_reason`, cờ bị cắt, số lần thử lại và nhãn lượt chạy (`DUB_CLOUD_LOG_LABEL`). Không có prompt hay key đầy đủ. `qa/cloud_400_report.py` tóm tắt và đánh dấu request chậm (dưới 40 % token/giây trung vị, hoặc trên 60 giây cho dưới 400 token). Dòng dịch chứa U+FFFD bị coi là lỗi và dịch lại.
 
 ### Phim dài (T073)
 
-Phim trên 60 phút cắt tại ranh giới khối (đã nằm ở khoảng lặng) sau mỗi 30 phút; phần cuối dưới 30 phút gộp vào phần trước nên mỗi phần dài 30 đến khoảng 63 phút. Các phần dịch song song trong giới hạn 3 request, cùng một Film Bible dựng nhiều phần chỉ trả phần mới (`BIBLE_PRIOR`), mỗi phần có lịch sử riêng từ dòng đầu và 40 dòng cuối của phần trước ở dạng chỉ có tiếng Trung. Lịch sử mỗi request giới hạn bằng `history_from`: giữ 1.500 đến dưới 3.000 dòng gần nhất, đứng yên suốt 1.500 dòng để cache còn trúng; phim dưới 3.000 dòng không đổi. Chạy song song nhiều job (`DUB_GPU_PIPELINE=1`, mặc định tắt) chỉ giữ khóa GPU khi chạy bước dùng GPU.
+Phim trên 60 phút cắt tại ranh giới khối (đã nằm ở khoảng lặng) sau mỗi 30 phút; phần cuối dưới 30 phút gộp vào phần trước nên mỗi phần dài 30 đến khoảng 63 phút. Các phần dịch song song trong giới hạn số request cùng lúc đã cài (mặc định 8), cùng một Film Bible dựng nhiều phần chỉ trả phần mới (`BIBLE_PRIOR`), mỗi phần có lịch sử riêng từ dòng đầu và 40 dòng cuối của phần trước ở dạng chỉ có tiếng Trung. Lịch sử mỗi request giới hạn bằng `history_from`: giữ 1.500 đến dưới 3.000 dòng gần nhất, đứng yên suốt 1.500 dòng để cache còn trúng; phim dưới 3.000 dòng không đổi. Chạy song song nhiều job (`DUB_GPU_PIPELINE=1`, mặc định tắt) chỉ giữ khóa GPU khi chạy bước dùng GPU.
 
 ### Điều phối và an toàn dữ liệu
 
@@ -100,3 +100,5 @@ Phim trên 60 phút cắt tại ranh giới khối (đã nằm ở khoảng lặ
 Bộ cài mỏng (Inno Setup, khoảng 142 MB) cộng chuẩn bị lần đầu `pha-ngu-setup.exe` (Python bằng `uv venv --managed-python`, PyTorch cu128, model tải từ Hugging Face đúng revision đã ghim); dữ liệu ở `%LOCALAPPDATA%\PhaNgu\{work,runtime,models,tools}`; ký mã và tự cập nhật để sau, cập nhật thủ công trước; release theo tag `vX.Y.Z` qua `.github/workflows/release.yml`. Chi tiết và các hướng đã loại (một exe, bộ cài đầy đủ offline) ở [de-xuat-dong-goi.md](de-xuat-dong-goi.md).
 
 - **Dịch cloud, tên riêng và xưng hô (T082 đến T084)**: sau khi dựng Film Bible và sửa đồng âm, `run()` gọi `review_names` (một request `low`) để chốt các nhóm tên khác nhau một chữ, ghi `zh_corrected` và `name_variant_repairs`, rồi mới `finalize` với kho series. Prompt v16 xếp bậc trước khi viết cặp xưng hô; hậu kiểm thêm các mã xưng hô ngược vai vế. Trần request đồng thời 500 mỗi key ở backend và giao diện. Chi tiết, số đo và hướng bị loại ở `research.md`.
+
+- **Chia song song theo khối (2026-12-12, T081):** phim dưới 60 phút được dịch thành nhóm khối liền nhau chạy song song, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6 và không vượt `max_concurrent`; mỗi nhóm có lịch sử riêng, khối đầu của nhóm sau đọc bản nháp tiếng Việt của 40 dòng cuối nhóm trước. `DUB_CLOUD_PART_GROUPS=0` tắt. Xem `research.md`.
