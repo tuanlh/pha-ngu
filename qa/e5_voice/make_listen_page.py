@@ -7,7 +7,6 @@ sheets-key/listen-<job>-key.json (flag type and model labels, never shown to the
 """
 import json, os, random, subprocess, sys
 from jobs import JOBS, W
-from pairs import pair_table
 
 PAD_BEFORE, PAD_AFTER = 4.0, 3.0
 
@@ -34,7 +33,7 @@ textarea,input[type=text]{width:100%;font:inherit;color:inherit;background:var(-
 #grid button.done{background:var(--acc);border-color:var(--acc);color:#fff}#grid button.cur{outline:3px solid var(--ink)}
 </style></head><body><main>
 <h1>Hai câu liền nhau: cùng một người nói hay khác người?</h1>
-<div class="mut">Phim 298–327. Nghe (và nhìn hình) <b>câu 1</b> rồi <b>câu 2</b>, chọn một đáp án. Không chắc thì chọn "Không rõ". Phím tắt: <b>Space</b> nghe cả hai câu, <b>1</b> cùng, <b>2</b> khác, <b>3</b> không rõ, <b>← →</b> đổi cặp. Đáp án được tự lưu trong trình duyệt.</div>
+<div class="mut">Phim __FILM__. Nghe (và nhìn hình) <b>câu 1</b> rồi <b>câu 2</b>, chọn một đáp án. Không chắc thì chọn "Không rõ". Phím tắt: <b>Space</b> nghe cả hai câu, <b>1</b> cùng, <b>2</b> khác, <b>3</b> không rõ, <b>← →</b> đổi cặp. Đáp án được tự lưu trong trình duyệt.</div>
 <div class="card">
   <div><b id="title"></b> <span class="mut" id="time"></span></div>
   <video id="v" preload="auto" playsinline></video>
@@ -118,6 +117,7 @@ tick(); show(0);
 
 
 def main(job):
+    from pairs import pair_table  # needs the job's pyannote labels
     rows, lines = pair_table(job)
     by = {l['idx']: l for l in lines}
     rng = random.Random(4242)
@@ -126,6 +126,15 @@ def main(job):
     diff = [r for r in rows if not r['type'] and not r['same_model'] and r['sim'] <= 0.2]
     items = flagged + rng.sample(same, min(4, len(same))) + rng.sample(diff, min(4, len(diff)))
     rng.shuffle(items)
+    build(job, '298–327', items, by, lambda r, a, b: {
+        'type': r['type'] or 'control', 'voice_sim': r['sim'], 'model_says_same': r['same_model'],
+        'model_labels': [a['model_spk'], b['model_spk']], 'pyannote_same': r['py_same']})
+
+
+def build(job, film, items, by, describe):
+    """The page, its clips and (apart from it) the key, for `items`: rows whose 'i' is the second line of a pair.
+
+    `by` maps a line number to the line; `describe(row, first, second)` is what the key records about a pair."""
     source = json.load(open(os.path.join(W, JOBS[job], 'job.json'), encoding='utf-8'))['source']
     source = source.removeprefix('\\\\?\\')
     os.makedirs('listen/clips', exist_ok=True)
@@ -143,12 +152,10 @@ def main(job):
         page.append({'id': n, 'lines': f"{a['idx']}-{b['idx']}", 'clip': clip, 't': a['start_ms'] / 1000,
                      's1': rel(a['start_ms']), 'e1': rel(a['end_ms']), 's2': rel(b['start_ms']), 'e2': rel(b['end_ms']),
                      'zh1': a['zh'], 'zh2': b['zh'], 'vi1': a['vi'], 'vi2': b['vi']})
-        key.append({'item': n, 'pair': [a['idx'], b['idx']], 'type': r['type'] or 'control', 'voice_sim': r['sim'],
-                    'model_says_same': r['same_model'], 'model_labels': [a['model_spk'], b['model_spk']],
-                    'pyannote_same': r['py_same']})
+        key.append({'item': n, 'pair': [a['idx'], b['idx']], **describe(r, a, b)})
     data = json.dumps(page, ensure_ascii=False).replace('</', '<\\/')
     with open(f'listen/{job}.html', 'w', encoding='utf-8') as f:
-        f.write(PAGE.replace('__JOB__', job).replace('__ITEMS__', data))
+        f.write(PAGE.replace('__JOB__', job).replace('__FILM__', film).replace('__ITEMS__', data))
     with open(f'sheets-key/listen-{job}-key.json', 'w', encoding='utf-8') as f:
         json.dump(key, f, ensure_ascii=False, indent=1)
     kinds = {}

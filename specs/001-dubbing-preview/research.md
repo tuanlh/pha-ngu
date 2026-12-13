@@ -368,3 +368,13 @@ Số 1/10 của glm tính theo dòng kết luận đầu tiên (nó viết thêm
 **Chi phí.** Theo `work/cloud-requests.jsonl` từ 12:00 ngày 13/12 (giờ VN) đến hết lượt dịch cả phim: khoảng 357 request (gồm cả 30 request đo nửa khối), 2,13 triệu token vào (0,91 triệu từ cache), 1,70 triệu token ra. Thẻ giọng chỉ thêm vài token mỗi dòng.
 
 **Quyết định.** Giữ cờ tắt mặc định. **Đề xuất, chờ Tuan:** đóng gói mô hình giọng vào app để chạy tự động (thêm thư viện hoặc xuất ONNX, chưa khảo sát; CAM++ đo được khoảng 24 s cho 21 phút âm thanh, VRAM khoảng 100 MB), sau khi có Tuan nghe chấm thêm một phim (17992). **Đã loại** (đo ở trên): quy tắc prompt, sửa tóm tắt Bible, tăng mức suy nghĩ, đổi sang glm, chỉ đánh dấu chỗ đổi giọng.
+
+### T092: kiểm trên phim thứ hai (17992, tập 269–297), chờ Tuan nghe (2026-12-13)
+
+**Vì sao.** Mã giọng mới được đo trên một phim, ngưỡng 0,60 lại chọn trên chính phim đó. Tuan đồng ý nghe chấm thêm phim này.
+
+**Đã làm.** Dịch 17992 bốn lượt bằng mã của commit T092, hai lượt có mã giọng (`p2-ids1`, `p2-ids2`) và hai lượt không (`p2-off1`, `p2-off2`), vào `work/e5-diarization/runs/` (job gốc không đổi). Cách chạy: `qa/e5_voice/run_job.sh`. Trang nghe: `qa/e5_voice/make_compare_page.py` chọn 39 cặp dòng liền nhau: 27 cặp **X** là chỗ hai kiểu trái nhau về "cùng người hay khác người" (20 cặp mọi lượt đều nhất quán, 7 cặp chỉ tính lượt có nêu tên), nên mỗi đáp án của người nghe đúng cho một kiểu và sai cho kiểu kia; 12 cặp **V** lấy ngẫu nhiên, một nửa cụm giọng nói cùng người, một nửa nói khác, để đo cụm giọng trên phim không dùng để chọn ngưỡng. Trang không hiện nhãn model; khóa ở `qa/e5_voice/listen-17992-key.json`.
+
+**Số đo có sẵn (chưa phải độ đúng).** Dòng người nói "?": có mã giọng 1 và 1, không mã giọng 86 và 0, tức hiện tượng "?" tăng khi có mã giọng ở 22496 không lặp lại ở phim này. Token: có mã giọng 260/284 nghìn vào, 103/103 nghìn ra; không mã giọng 398/459 nghìn vào, 146/194 nghìn ra (lượt không mã giọng có 4 và 6 khối bị cắt đôi, lượt có mã giọng không có; mới hai lượt mỗi kiểu nên chưa quy được cho mã giọng).
+
+**Cách chấm khi có đáp án.** Trên cặp X: đếm đáp án của Tuan trùng với kiểu nào. Cặp X được chọn từ chính bốn lượt này nên chỉ dùng để so hai kiểu, không phải độ đúng chung của bản dịch. Trên cặp V: cụm giọng đúng bao nhiêu trên 12.

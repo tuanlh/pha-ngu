@@ -1,0 +1,1367 @@
+[
+ {
+  "item": 1,
+  "pair": [
+   333,
+   334
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "驴将军",
+    "雕将军"
+   ],
+   "p2-ids2": [
+    "驴将军",
+    "雕将军"
+   ],
+   "p2-off1": [
+    "雕将军",
+    "雕将军"
+   ],
+   "p2-off2": [
+    "雕将军",
+    "雕将军"
+   ]
+  }
+ },
+ {
+  "item": 2,
+  "pair": [
+   428,
+   429
+  ],
+  "type": "V",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   null,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "隆兴胜皇帝",
+    "隆兴胜皇帝"
+   ],
+   "p2-ids2": [
+    "朝臣",
+    "朝臣"
+   ],
+   "p2-off1": [
+    "",
+    ""
+   ],
+   "p2-off2": [
+    "反对大臣",
+    "反对大臣"
+   ]
+  }
+ },
+ {
+  "item": 3,
+  "pair": [
+   421,
+   422
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "隆兴胜皇帝",
+    "朝臣"
+   ],
+   "p2-ids2": [
+    "隆兴胜皇帝",
+    "朝臣"
+   ],
+   "p2-off1": [
+    "隆兴胜皇帝",
+    "隆兴胜皇帝"
+   ],
+   "p2-off2": [
+    "隆兴胜皇帝",
+    "隆兴胜皇帝"
+   ]
+  }
+ },
+ {
+  "item": 4,
+  "pair": [
+   362,
+   363
+  ],
+  "type": "V",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   null,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "邪修",
+    "胡老魔"
+   ],
+   "p2-ids2": [
+    "属下",
+    "胡老魔"
+   ],
+   "p2-off1": [
+    "",
+    "胡堂主"
+   ],
+   "p2-off2": [
+    "夏明远",
+    "胡老魔"
+   ]
+  }
+ },
+ {
+  "item": 5,
+  "pair": [
+   501,
+   502
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "黄老财",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "属下"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 6,
+  "pair": [
+   496,
+   497
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "黄老财",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "属下"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 7,
+  "pair": [
+   262,
+   263
+  ],
+  "type": "X",
+  "cluster_same": true,
+  "with": [
+   false,
+   null
+  ],
+  "without": [
+   null,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "妖军传令兵",
+    "妖军将领"
+   ],
+   "p2-ids2": [
+    "",
+    "妖将"
+   ],
+   "p2-off1": [
+    "",
+    ""
+   ],
+   "p2-off2": [
+    "青州传令兵",
+    "青州传令兵"
+   ]
+  }
+ },
+ {
+  "item": 8,
+  "pair": [
+   502,
+   503
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "陆文",
+    "黄老财"
+   ],
+   "p2-ids2": [
+    "属下",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 9,
+  "pair": [
+   108,
+   109
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "张二狗",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "陆文"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 10,
+  "pair": [
+   332,
+   333
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "雕将军",
+    "驴将军"
+   ],
+   "p2-ids2": [
+    "雕将军",
+    "驴将军"
+   ],
+   "p2-off1": [
+    "雕将军",
+    "雕将军"
+   ],
+   "p2-off2": [
+    "雕将军",
+    "雕将军"
+   ]
+  }
+ },
+ {
+  "item": 11,
+  "pair": [
+   307,
+   308
+  ],
+  "type": "X",
+  "cluster_same": true,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "驴将军",
+    "雕将军"
+   ],
+   "p2-ids2": [
+    "驴将军",
+    "雕将军"
+   ],
+   "p2-off1": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-off2": [
+    "驴将军",
+    "驴将军"
+   ]
+  }
+ },
+ {
+  "item": 12,
+  "pair": [
+   218,
+   219
+  ],
+  "type": "V",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   false,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "常灵儿",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 13,
+  "pair": [
+   490,
+   491
+  ],
+  "type": "V",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "陆文",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "属下",
+    "属下"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 14,
+  "pair": [
+   80,
+   81
+  ],
+  "type": "X",
+  "cluster_same": null,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "陆文",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "陆文",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 15,
+  "pair": [
+   289,
+   290
+  ],
+  "type": "V",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   null,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "雕将军",
+    "雕将军"
+   ],
+   "p2-ids2": [
+    "妖将",
+    "妖将"
+   ],
+   "p2-off1": [
+    "",
+    ""
+   ],
+   "p2-off2": [
+    "蜂老祖",
+    "蜂老祖"
+   ]
+  }
+ },
+ {
+  "item": 16,
+  "pair": [
+   75,
+   76
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "张二狗",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "陆文"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 17,
+  "pair": [
+   492,
+   493
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "陆文",
+    "黄老财"
+   ],
+   "p2-ids2": [
+    "属下",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 18,
+  "pair": [
+   378,
+   379
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "朝臣",
+    "隆兴胜皇帝"
+   ],
+   "p2-ids2": [
+    "朝臣",
+    "陈弘业"
+   ],
+   "p2-off1": [
+    "陈弘业",
+    "陈弘业"
+   ],
+   "p2-off2": [
+    "反对大臣",
+    "反对大臣"
+   ]
+  }
+ },
+ {
+  "item": 19,
+  "pair": [
+   230,
+   231
+  ],
+  "type": "V",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   false,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "夏明远",
+    "驴将军"
+   ],
+   "p2-ids2": [
+    "夏明远",
+    "驴将军"
+   ],
+   "p2-off1": [
+    "雕将军",
+    "驴将军"
+   ],
+   "p2-off2": [
+    "雕将军",
+    "驴将军"
+   ]
+  }
+ },
+ {
+  "item": 20,
+  "pair": [
+   196,
+   197
+  ],
+  "type": "V",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   false,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "常灵儿",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 21,
+  "pair": [
+   264,
+   265
+  ],
+  "type": "X",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   null,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "妖军将领",
+    "妖军将领"
+   ],
+   "p2-ids2": [
+    "妖将",
+    "妖将"
+   ],
+   "p2-off1": [
+    "",
+    ""
+   ],
+   "p2-off2": [
+    "青州传令兵",
+    "妖将"
+   ]
+  }
+ },
+ {
+  "item": 22,
+  "pair": [
+   256,
+   257
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "夏明远",
+    "将军"
+   ],
+   "p2-ids2": [
+    "夏明远",
+    "驴将军"
+   ],
+   "p2-off1": [
+    "夏明远",
+    "夏明远"
+   ],
+   "p2-off2": [
+    "属下",
+    "属下"
+   ]
+  }
+ },
+ {
+  "item": 23,
+  "pair": [
+   412,
+   413
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   null,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "朝臣",
+    "隆兴胜皇帝"
+   ],
+   "p2-ids2": [
+    "隆兴胜皇帝",
+    "朝臣"
+   ],
+   "p2-off1": [
+    "",
+    ""
+   ],
+   "p2-off2": [
+    "隆兴胜皇帝",
+    "隆兴胜皇帝"
+   ]
+  }
+ },
+ {
+  "item": 24,
+  "pair": [
+   300,
+   301
+  ],
+  "type": "V",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-ids2": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-off1": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-off2": [
+    "驴将军",
+    "驴将军"
+   ]
+  }
+ },
+ {
+  "item": 25,
+  "pair": [
+   110,
+   111
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "陆文",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "陆文",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 26,
+  "pair": [
+   258,
+   259
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "将军",
+    "夏明远"
+   ],
+   "p2-ids2": [
+    "驴将军",
+    "夏明远"
+   ],
+   "p2-off1": [
+    "夏明远",
+    "夏明远"
+   ],
+   "p2-off2": [
+    "夏明远",
+    "夏明远"
+   ]
+  }
+ },
+ {
+  "item": 27,
+  "pair": [
+   92,
+   93
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "张二狗",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "陆文",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 28,
+  "pair": [
+   487,
+   488
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   null,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "黄老财",
+    "陆文"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "属下"
+   ],
+   "p2-off1": [
+    "",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 29,
+  "pair": [
+   131,
+   132
+  ],
+  "type": "V",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 30,
+  "pair": [
+   323,
+   324
+  ],
+  "type": "V",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-ids2": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-off1": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-off2": [
+    "驴将军",
+    "驴将军"
+   ]
+  }
+ },
+ {
+  "item": 31,
+  "pair": [
+   38,
+   39
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "黄老财之子",
+    "黄老财"
+   ],
+   "p2-ids2": [
+    "黄老财之子",
+    "黄老财"
+   ],
+   "p2-off1": [
+    "黄老财",
+    "黄老财"
+   ],
+   "p2-off2": [
+    "黄老财之子",
+    "黄老财之子"
+   ]
+  }
+ },
+ {
+  "item": 32,
+  "pair": [
+   27,
+   28
+  ],
+  "type": "V",
+  "cluster_same": false,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "黄老财",
+    "黄老财"
+   ],
+   "p2-ids2": [
+    "黄老财",
+    "黄老财"
+   ],
+   "p2-off1": [
+    "黄老财",
+    "黄老财"
+   ],
+   "p2-off2": [
+    "黄老财",
+    "黄老财"
+   ]
+  }
+ },
+ {
+  "item": 33,
+  "pair": [
+   455,
+   456
+  ],
+  "type": "X",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   false,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "黄老财",
+    "黄老财"
+   ],
+   "p2-ids2": [
+    "黄老财",
+    "黄老财"
+   ],
+   "p2-off1": [
+    "黄老财",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "黄老财",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 34,
+  "pair": [
+   1,
+   2
+  ],
+  "type": "V",
+  "cluster_same": false,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 35,
+  "pair": [
+   200,
+   201
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   null,
+   true
+  ],
+  "without": [
+   false,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "常灵儿",
+    ""
+   ],
+   "p2-ids2": [
+    "常灵儿",
+    "常灵儿"
+   ],
+   "p2-off1": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "常灵儿",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 36,
+  "pair": [
+   499,
+   500
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   false,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "陆文",
+    "黄老财"
+   ],
+   "p2-ids2": [
+    "属下",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 37,
+  "pair": [
+   235,
+   236
+  ],
+  "type": "X",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   false,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "将军",
+    "将军"
+   ],
+   "p2-ids2": [
+    "驴将军",
+    "驴将军"
+   ],
+   "p2-off1": [
+    "驴将军",
+    "胡堂主"
+   ],
+   "p2-off2": [
+    "驴将军",
+    "属下"
+   ]
+  }
+ },
+ {
+  "item": 38,
+  "pair": [
+   201,
+   202
+  ],
+  "type": "X",
+  "cluster_same": false,
+  "with": [
+   null,
+   false
+  ],
+  "without": [
+   true,
+   true
+  ],
+  "labels": {
+   "p2-ids1": [
+    "",
+    "张二狗"
+   ],
+   "p2-ids2": [
+    "常灵儿",
+    "张二狗"
+   ],
+   "p2-off1": [
+    "张二狗",
+    "张二狗"
+   ],
+   "p2-off2": [
+    "张二狗",
+    "张二狗"
+   ]
+  }
+ },
+ {
+  "item": 39,
+  "pair": [
+   281,
+   282
+  ],
+  "type": "X",
+  "cluster_same": true,
+  "with": [
+   true,
+   true
+  ],
+  "without": [
+   null,
+   false
+  ],
+  "labels": {
+   "p2-ids1": [
+    "雕将军",
+    "雕将军"
+   ],
+   "p2-ids2": [
+    "妖将",
+    "妖将"
+   ],
+   "p2-off1": [
+    "",
+    ""
+   ],
+   "p2-off2": [
+    "驴将军",
+    "蜂老祖"
+   ]
+  }
+ }
+]

@@ -712,3 +712,4 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Kiểm chứng độc lập**: vòng 1 FAIL (tệp của phim khác được nhận, thẻ chép lại dạng lạ còn lọt, ba con số trong `research.md` lệch); đã sửa.
 - **Số đo**: bảng đầy đủ ở `research.md` T092. Mã đo: `qa/e5_voice/draft_probe.py`, `speaker_probe.py`, `make_voice_ids.py`, `score_listen.py`. Câu trả lời và phần suy luận thô ở `work/e5-diarization/probe/`, bản dịch cả phim ở `work/e5-diarization/runs/{ids1,ids2,ids3,r3-off,r4-off}/` (không commit, không xóa).
 - **Chưa đo**: chất lượng câu tiếng Việt, phim thứ hai, chạy thật với phim dài chia đoạn.
+- **Trang nghe phim thứ hai (2026-12-13)**: `work/e5-diarization/listen/17992.html` (39 cặp, clip 480p cạnh trang). Đã thử trên trình duyệt trong app: 39/39 clip nạp được, phát được, chọn đáp án và tạo báo cáo chạy đúng. Chờ Tuan chấm.
