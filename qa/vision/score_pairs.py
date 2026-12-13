@@ -3,7 +3,8 @@
   python qa/vision/score_pairs.py <answers.txt> <run folder> [<run folder> ...]
 
 The answers come from the T092 listening pages (qa/e5_voice on branch claude/project-thread-7pgrj2): `item[a-b]=C`
-(same person) or `=K` (different), line indices 0-based as in translation.json. For every run folder this counts how
+(same person) or `=K` (different). The pages number lines from 1 (qa/e5_voice/jobs.py: idx = i + 1); they are
+turned into 0-based indices of translation.json here. For every run folder this counts how
 often the translation's speaker_guess, and the frame labels (translation.json.vision-labels.json, any confidence),
 agree with the ear. A pair where a label is missing or ? is counted as unknown.
 """
@@ -15,7 +16,7 @@ import sys
 
 def answers(path):
     text = Path(path).read_text(encoding="utf-8")
-    return {(int(a), int(b)): v for a, b, v in re.findall(r"\[(\d+)-(\d+)\]=([CK])", text)}
+    return {(int(a) - 1, int(b) - 1): v for a, b, v in re.findall(r"\[(\d+)-(\d+)\]=([CK])", text)}
 
 
 def speaker(label):
