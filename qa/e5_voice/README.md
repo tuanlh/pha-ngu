@@ -6,3 +6,4 @@ Chạy từ thư mục này, trong một venv riêng (torch cu128, `modelscope`,
 
 T091/T092: `make_hints.py` (chỗ đổi giọng cho `DUB_CLOUD_VOICE_HINTS`), `make_voice_ids.py` (vector giọng cho `DUB_CLOUD_VOICE_IDS`), `replay_review.py` (chỉ chạy lại lượt soát), `draft_probe.py` (gửi request dịch nháp của khối 1 nhiều lần, giữ phần suy luận; `probe_rules/` là các quy tắc đã thử), `speaker_probe.py` (hỏi riêng ai nói), `score_listen.py` (chấm theo 40 đáp án nghe). `draft_probe.py` và `speaker_probe.py` chạy từ gốc repo bằng `.venv` của app.
 `run_job.sh` dịch một job vào `work/e5-diarization/runs/` có hoặc không có mã giọng; `make_compare_page.py` dựng trang nghe so hai kiểu (dùng chung trang của `make_listen_page.py`).
+`score_compare.py` chấm đáp án nghe của phim thứ hai và quét ngưỡng cụm giọng trên cả hai phim đã nghe.

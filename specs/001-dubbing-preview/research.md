@@ -86,7 +86,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
 | E5: dùng giọng nói để kiểm nhãn người nói. Gán tên người nói theo cụm giọng toàn phim | **Loại** 2026-12-12 (cụm gộp nhiều người, ca 22496 không bị bắt) | "E5: giọng nói và nhãn người nói" dưới đây, `qa.md` E5 |
 | E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
-| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Có tác dụng, giữ tắt** 2026-12-13 chờ Tuan quyết đóng gói: ca Hồ đường chủ 0/10 thành 20/20 ở lượt nháp; 40 cặp đã nghe 24–25 thành 25–31. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
+| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Đề xuất chưa đóng gói, chờ Tuan. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -369,7 +369,7 @@ Số 1/10 của glm tính theo dòng kết luận đầu tiên (nó viết thêm
 
 **Quyết định.** Giữ cờ tắt mặc định. **Đề xuất, chờ Tuan:** đóng gói mô hình giọng vào app để chạy tự động (thêm thư viện hoặc xuất ONNX, chưa khảo sát; CAM++ đo được khoảng 24 s cho 21 phút âm thanh, VRAM khoảng 100 MB), sau khi có Tuan nghe chấm thêm một phim (17992). **Đã loại** (đo ở trên): quy tắc prompt, sửa tóm tắt Bible, tăng mức suy nghĩ, đổi sang glm, chỉ đánh dấu chỗ đổi giọng.
 
-### T092: kiểm trên phim thứ hai (17992, tập 269–297), chờ Tuan nghe (2026-12-13)
+### T092: kiểm trên phim thứ hai (17992, tập 269–297) (2026-12-13)
 
 **Vì sao.** Mã giọng mới được đo trên một phim, ngưỡng 0,60 lại chọn trên chính phim đó. Tuan đồng ý nghe chấm thêm phim này.
 
@@ -380,3 +380,21 @@ Số 1/10 của glm tính theo dòng kết luận đầu tiên (nó viết thêm
 **Số đo có sẵn (chưa phải độ đúng).** Dòng người nói "?": có mã giọng 3 và 10, không mã giọng 0 và 10, tức trên phim này mã giọng không làm "?" tăng rõ như ở 22496. Token: có mã giọng 349/313 nghìn vào, 142/121 nghìn ra; không mã giọng 353/265 nghìn vào, 157/130 nghìn ra. Số khối bị cắt đôi 3 và 2 so với 4 và 1. Thời gian 547/512 s so với 551/575 s. Hai lượt mỗi kiểu nên chưa thấy khác biệt về chi phí.
 
 **Cách chấm khi có đáp án.** Trên cặp X: đếm đáp án của Tuan trùng với kiểu nào. Cặp X được chọn từ chính bốn lượt này nên chỉ dùng để so hai kiểu, không phải độ đúng chung của bản dịch. Hai điểm lệch cần nhớ khi đọc kết quả: 20/25 cặp X là "có mã giọng nói khác người, không mã giọng nói cùng người" (5 cặp ngược lại), nên người hay đoán "khác" khi không chắc sẽ nghiêng điểm về phía mã giọng (chọn "Không rõ" khi không chắc); ô "Hiện bản dịch" dùng bản dịch gốc của job (làm không có mã giọng), nên để tắt. Trên cặp V: cụm giọng đúng bao nhiêu trên 12.
+
+**Kết quả (Tuan nghe 37/37 cặp, không cặp nào "không rõ"; 19 cùng người, 18 khác).** Đáp án ở `qa/e5_voice/listen-17992-answers.txt`, chấm bằng `python qa/e5_voice/score_compare.py` (không gọi cloud).
+
+| Đo | Có mã giọng | Không mã giọng |
+|---|---|---|
+| 25 cặp X (hai kiểu trái nhau) | đúng 14 | đúng 11 |
+| Từng lượt, mọi cặp lượt đó có nêu tên | 24/36, 22/35 | 21/37, 21/36 |
+
+- Có mã giọng nhỉnh hơn ở mọi lượt (tính cả cặp không nêu tên là sai: 24 và 22 so với 21 và 21 trên 37), nhưng chênh 14 so với 11 không phân biệt được với may rủi (kiểm định dấu p = 0,69). Trên 25 cặp này có 15 cặp thật sự khác người, nên trả lời "khác" cho mọi cặp được 15/25, hơn cả hai kiểu. Kết luận đúng mức: **chưa thấy lợi ích** trên phim này, không phải đã chứng minh là vô ích.
+- **Cụm giọng trên các cặp đã nghe**: đúng 21/37 (cụm nói "cùng" đúng 7/11, nói "khác" đúng 14/26). Mẫu này **không ngẫu nhiên**: 25/37 là đúng chỗ hai kiểu trái nhau (khoảng 6 % số cặp liền nhau của phim), tức các cặp khó. 31/40 của 22496 cũng là mẫu chọn theo cách khác (30 cặp cờ giọng, 2 cặp loại khác, 8 đối chứng), nên hai con số **không so được với nhau**.
+- Phần duy nhất lấy ngẫu nhiên là 12 cặp V (lấy ngoài 25 cặp X, một nửa cụm nói cùng, một nửa nói khác; vì đã bỏ chỗ hai kiểu trái nhau nên phần bản dịch trên đó không so được hai kiểu): cụm đúng 7/12 (nói cùng 5/6, nói khác 2/6). Trên chính 12 cặp đó bản dịch đúng 10/11 và 9/12 khi có mã giọng, 10/12 và 10/11 khi không (mẫu số là số cặp lượt đó có nêu tên). Mẫu quá nhỏ để kết luận.
+- Model có mã giọng đi theo cụm trên 32/36 cặp. Khi cụm sai, nó sai theo cụm ở 12/15 cặp; chiều ngược lại, trên 23 cặp X mà model theo cụm, theo cụm đúng 13 lần và sai 10 lần. Ví dụ sai theo cụm, cặp 18 (dòng 442–443): dòng 443 là Hồ Lão Ma (Tuan ghi chú); hai lượt không mã giọng đều ghi 胡老魔, hai lượt có mã giọng đều ghi hoàng đế (người nói dòng 442).
+- **Ngưỡng cụm**: trên các cặp đã nghe, cosine giữa hai dòng có trung vị 0,47 khi cùng người và 0,42 khi khác người (22496: 0,37 và 0,24); số này chỉ nói về các cặp đã nghe, không phải mọi cặp liền nhau. Tám ngưỡng từ 0,4 đến 0,8 cho 17–23/37 trên 17992; mẫu lại được dựng quanh ngưỡng 0,60 nên lượt quét không trung lập. Ở 22496 ngưỡng 0,60 là tốt nhất (31/40) và chính phim đó đã dùng để chọn nó.
+- Âm thanh nhúng đã là `vocals.wav` đã tách nền. Cụm giọng trên phim này có yếu hơn trên 22496 hay không thì **chưa đo được** (hai mẫu không so được).
+
+**Giới hạn của phép đo.** 25 cặp X được chọn đúng chỗ hai kiểu trái nhau; số đúng ở đây không phải độ đúng chung của bản dịch. Mỗi kiểu mới hai lượt. Chỉ đo "cùng hay khác người", không đo tên người nói đúng hay câu tiếng Việt hay hơn.
+
+**Đề xuất, chờ Tuan.** Giữ `DUB_CLOUD_VOICE_IDS` tắt mặc định và **chưa đóng gói CAM++ vào app**: lợi ích thấy ở 22496 chưa được chứng minh trên 17992. Đề xuất đóng gói ở mục trên được rút. Hướng còn lại, **chưa thử**: đo một mô hình nhúng giọng khác trên chính 77 cặp đã nghe của hai phim (chạy trên máy, không tốn token, cần tải thêm mô hình); chỉ đáng dịch thử lại nếu nó tách cùng/khác người rõ hơn CAM++ trên **cả hai** phim.
