@@ -808,3 +808,17 @@ Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 
 - **Trần dòng mỗi nhóm**: `plan_parallel_parts` với `DUB_CLOUD_PART_GROUPS=6` trên phim này ra nhóm 591 đến 645 dòng khi `max_concurrent` 8, nhưng 1.210 đến 1.254 dòng khi `max_concurrent` 3 (trần đặt 800). Lỗi chưa sửa.
 - **Kiểm thử**: `python -m unittest test_cloud` (đặt `PYTHONUTF8=1`) 97 test OK sau khi lấy `fc4eb57`. Không đổi mã ở lượt này.
 - Chi phí E6: 3,50 USD. Tổng E2b, đối chứng và E6: khoảng 6,9 USD (trần 10 USD).
+
+## T081: chia song song theo khối, bật mặc định (2026-12-12)
+
+- **Quyết định**: Tuan duyệt bật mặc định cho phim dưới 60 phút, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6, không vượt `max_concurrent`; `DUB_CLOUD_PART_GROUPS=N` ép N nhóm, `=0` tắt; giữ `[≤N]`, khối 80 dòng.
+- **Số đo** (khóa API thứ nhất, 2 phim mẫu, chi tiết ở `research.md`): 2 nhóm nhanh hơn tuần tự 1,1–1,8 lần, 3 nhóm thêm 4–40 %, 4 nhóm không thêm; đọc mù ngang trong nhiễu (phim 201-237: lượt 80 dòng 13, 2 nhóm 16, 4 nhóm 17; 3 nhóm 12 so với 10).
+- **Kiểm thử**: `python -m unittest discover -p "test_*.py"` trong `backend/`: 233 test OK (có `BlockGroupsTests`, `GroupPlanLimitsTests`: trần theo `max_concurrent`, checkpoint của kế hoạch khác không dùng lại; `MainBudgetTests` cho cờ thí nghiệm `DUB_CLOUD_MAIN_BUDGET`). Độc lập kiểm tra bằng khóa checkpoint: tắt, tự tính và 3 nhóm cho ba khóa khác nhau, mỗi khóa tự dùng lại checkpoint của mình (0 request mới).
+- **Chưa kiểm**: lượt chạy thật với số nhóm 5 và 6, `max_concurrent` khác 3, bộ nhiều tập.
+
+## Số request cùng lúc: nâng giới hạn lên 500 (2026-12-12)
+
+- **Vì sao**: giá trị 3 và giới hạn 8 là của khóa thử ngày 2026-12-08; từ 2026-12-11 mỗi khóa cho tới 500. Giao diện đã cho nhập tới 500 (thay đổi ở luồng Linh Hồ) nhưng Python vẫn kẹp ở 8, và cài đặt đã lưu của Tuan vẫn là 3, nên chia nhóm bị chặn.
+- **Đã đổi**: `backend/cloud.py` `MAX_CONCURRENT_LIMIT = 500`, `DEFAULT_MAX_CONCURRENT = 8`; `src/cloud.rs` kiểu `u16`, giới hạn 500, mặc định 8 (cùng nội dung với thay đổi chưa commit ở luồng Linh Hồ); đường dịch không lịch sử giữ tối đa 3 luồng (`PLAIN_STREAMS`) dù khóa cho nhiều hơn. Cài đặt đã lưu của Tuan: 3 thành 500, sao lưu trước ở `work/pha-ngu.sqlite3.bak-20261212-maxconc`.
+- **Kiểm chứng giá trị thực tế khi chạy**: `cloud.load_config()` đọc từ `work/pha-ngu.sqlite3` trả `max_concurrent = 500`, `Client` có 500 slot, 1 khóa. `python -m unittest discover` trong `backend/`: 236 test OK (có `ConcurrencyDefaultsTests`).
+

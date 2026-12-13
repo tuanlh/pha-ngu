@@ -2,7 +2,7 @@
 
 Flow: one long-context request builds the Film Bible (summary, characters, terms, xưng hô pairs, recurring
 OCR/ASR misreadings) -> the app composes Hán-Việt names itself and applies the series glossary -> batches of
-about 40 lines, cut at scene gaps, run in up to `max_concurrent` contiguous streams; each batch sees the earlier
+about 40 lines, cut at scene gaps, run in contiguous streams (one with history, at most 3 without); each batch sees the earlier
 lines with their Vietnamese, the next lines, and only the names and terms its own lines mention -> deterministic
 checks per line and sentence group, one review request in which the model re-reads the scene's Vietnamese,
 then repair requests for the lines that still fail -> a checkpoint per batch for resume.
@@ -591,6 +591,18 @@ def main_reasoning():
     None keeps the configured effort. Review and repair requests always use the configured effort."""
     value = (os.environ.get("DUB_CLOUD_MAIN_REASONING") or "").strip().lower()
     return value if value in ("none", "low", "medium", "high") else None
+
+
+def main_budget():
+    """Experimental: DUB_CLOUD_MAIN_BUDGET=0 leaves the [≤N] reading budget (rule and row tags) out of the first
+    translation of a block. Review and repair requests keep it, and so does the deterministic 'too long' check."""
+    return (os.environ.get("DUB_CLOUD_MAIN_BUDGET") or "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
+BUDGET_TAG_RE = re.compile(r"\[≤\d+\]")
+
+
+PLAIN_STREAMS = 3  # without history the batches run in at most this many independent streams, however many requests the key allows
 
 
 SPLIT_MIN = 12  # a block (or review) answer that was cut off is split in two once it holds at least twice this many lines
@@ -1283,9 +1295,15 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         return {"kind": kind + ("-again" if again else ""), "block": f"{start + 1}-{end}", "block_lines": end - start,
                 "lines": count}
 
+    def plain(kind, user):
+        """(system, user) of a request; the first translation of a block may go without the reading budget."""
+        if kind in ("main", "label") and not main_budget():
+            return system.replace(BUDGET_RULE, ""), BUDGET_TAG_RE.sub("", user)
+        return system, user
+
     def ask_cut(user, temperature, count, effort=None, kind="main"):
         """(text, cut): `cut` is True when the answer was cut off before a single line (thinking used the budget)."""
-        text, truncated = client.chat(system, user, max_tokens=max(1200, 90 * count), temperature=temperature,
+        text, truncated = client.chat(*plain(kind, user), max_tokens=max(1200, 90 * count), temperature=temperature,
                                       tag=tag(kind, count), **({"reasoning": effort} if effort else {}))
         cut = bool(truncated and not LINE_RE.search(text or ""))
         if cut:
@@ -1295,7 +1313,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     def ask_again(user, temperature, count, effort=None, kind="main"):
         """The old answer to a cut-off request: ask once more, at 'low' (the same as the default effort)."""
         effort = "none" if getattr(client, "reasoning", None) == "none" or effort == "none" else "low"
-        text, _ = client.chat(system, user, max_tokens=max(1200, 90 * count), temperature=temperature, reasoning=effort,
+        text, _ = client.chat(*plain(kind, user), max_tokens=max(1200, 90 * count), temperature=temperature, reasoning=effort,
                               tag=tag(kind, count, True))
         return text
 
@@ -1643,7 +1661,8 @@ def run(source, output, client=None):
                      getattr(client, "reasoning", "none"), batches,
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
-                     *([["review-rules", True]] if review_rules_enabled() else [])])
+                     *([["review-rules", True]] if review_rules_enabled() else []),
+                     *([["main-budget", False]] if not main_budget() else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)
@@ -1729,7 +1748,7 @@ def run(source, output, client=None):
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
         # A film of 61 minutes has one part: translate it as before.
-        streams = parts or plan_streams(batches, 1 if history_mode() else client.max_concurrent)
+        streams = parts or plan_streams(batches, 1 if history_mode() else min(client.max_concurrent, PLAIN_STREAMS))
         if parts:
             progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
                             f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")
