@@ -706,3 +706,9 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Chạy cloud bị chặn**: bắt đầu 13:25 (giờ VN), từ 13:25:44 mọi request trả `HTTP 429 TOKEN_PACKAGE_EXHAUSTED` (khóa đuôi `df08`), request thành công cuối 13:26:21, lượt cuối cùng dừng khoảng 13:28. 4 lượt dịch cả phim dừng vì lỗi (chỉ có checkpoint, chạy tiếp được), 6 lượt chỉ soát bị dừng (kết quả không dùng được vì lượt soát lỗi bị bỏ qua im lặng). **Không có số đo nào.** Cần nạp thêm gói token hoặc đổi khóa rồi chạy lại.
 - **Chạy lại sau khi đổi khóa (13:33–13:41 giờ VN, khóa đuôi `63c1` do Tuan lưu trong app, ping OK)**: 6 lượt chỉ soát lại (`replay_review.py`, 7 request soát mỗi lượt, không lượt nào lỗi) và 2 lượt dịch cả phim 22496, 105 request đều HTTP 200. Chấm bằng `score_listen.py`: bảng đầy đủ ở `research.md` T091. Tách đúng trên 17 cặp khác người: tắt 0/0/0, bật 2/1/3; tách nhầm 0; dòng 34–38: chỉ lượt dịch cả phim tắt đúng 5/5. Bản ra ở `work/e5-diarization/replay2/` và `runs/r2-*` (không commit).
 
+## T092: mã giọng theo từng dòng (2026-12-13)
+
+- **Test**: `python -m unittest discover -p "test_*.py"` trong `backend/`: 273 test OK, trong đó 9 test mới (`VoiceIdTests`: tắt mặc định, thẻ theo cụm, dòng khối khác không có thẻ, dòng ngữ cảnh cùng khối giữ thẻ, cụm theo khoảng cách trung bình, thẻ model chép lại bị gỡ ở mọi dạng, thiếu hoặc hỏng tệp thì báo lỗi, tệp của phim khác bị từ chối).
+- **Kiểm chứng độc lập**: vòng 1 FAIL (tệp của phim khác được nhận, thẻ chép lại dạng lạ còn lọt, ba con số trong `research.md` lệch); đã sửa.
+- **Số đo**: bảng đầy đủ ở `research.md` T092. Mã đo: `qa/e5_voice/draft_probe.py`, `speaker_probe.py`, `make_voice_ids.py`, `score_listen.py`. Câu trả lời và phần suy luận thô ở `work/e5-diarization/probe/`, bản dịch cả phim ở `work/e5-diarization/runs/{ids1,ids2,ids3,r3-off,r4-off}/` (không commit, không xóa).
+- **Chưa đo**: chất lượng câu tiếng Việt, phim thứ hai, chạy thật với phim dài chia đoạn.

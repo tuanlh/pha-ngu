@@ -86,6 +86,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
 | E5: dùng giọng nói để kiểm nhãn người nói. Gán tên người nói theo cụm giọng toàn phim | **Loại** 2026-12-12 (cụm gộp nhiều người, ca 22496 không bị bắt) | "E5: giọng nói và nhãn người nói" dưới đây, `qa.md` E5 |
 | E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
+| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Có tác dụng, giữ tắt** 2026-12-13 chờ Tuan quyết đóng gói: ca Hồ đường chủ 0/10 thành 20/20 ở lượt nháp; 40 cặp đã nghe 24–25 thành 25–31. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -307,3 +308,63 @@ Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần 
 **Quyết định đề nghị: giữ tắt, không nối mặc định.** Lợi ích quá nhỏ so với việc phải đóng gói thêm mô hình giọng. Đã loại: bật mặc định. Chưa thử: hỏi riêng từng cặp bị cờ "ai nói từng câu" (bắt model quyết), đưa gợi ý vào lượt dịch thay vì lượt soát.
 
 **Ghi nhận khi đọc mã (chưa sửa).** Lượt soát bị lỗi cloud (`CloudError`) được bỏ qua im lặng (`fixes = {}`) và vẫn đếm vào `reviews`, nên nếu chỉ request soát lỗi thì phim ra bản chưa soát mà không có cảnh báo.
+
+## T092: vì sao dòng 34–38 sai người nói, và mã giọng theo từng dòng (2026-12-13)
+
+**Vì sao.** Tuan yêu cầu đào sâu ca Hồ đường chủ (22496 dòng 34–38) để bộ dịch chính xác hơn về sau, chấp nhận chi phí.
+
+**Cách đo.** `qa/e5_voice/draft_probe.py` dựng đúng request dịch nháp của khối 1 (dòng 1–57) bằng mã của app (chạy `translate_batch` đến request đầu tiên rồi giữ lại), gửi khoảng 10 lần cho mỗi biến thể, giữ lại phần suy luận (`reasoning_content`). "Đúng" là cả 5 dòng 34–38 được gán 胡堂主; mẫu số chỉ tính câu trả lời có đủ dòng (số còn lại bị cắt vì hết token suy nghĩ). `speaker_probe.py` hỏi riêng chuyện ai nói, không dịch.
+
+| Request dịch nháp | Đúng |
+|---|---|
+| Nguyên trạng | 0/10 |
+| Bỏ câu "Zhang Ergou gom linh dược" khỏi tóm tắt trong Film Bible | 0/10 |
+| Bỏ cả tóm tắt | 0/9 |
+| Bỏ các cặp xưng hô | 0/5 |
+| Thêm quy tắc "người nói có thể đổi mà không nghỉ, xét từng dòng" (`probe_rules/turns.txt`) | 0/7 |
+| Thêm cả "người nhờ tìm là người cần" (`probe_rules/turns-need.txt`) | 0/8 |
+| Suy nghĩ mức `high` | 0/10 |
+| Model `glm-5.3-flash` | 0/10 |
+| Đánh dấu chỗ "đổi giọng" ngay ở lượt dịch | 1/9 |
+| Film Bible của lượt chạy r2-off / r2-on | 3/9 / 0/10 |
+| **Mã giọng từng dòng, ngưỡng 0,55 / 0,60** | **10/10 / 10/10** |
+
+| Hỏi riêng ai nói (không dịch) | deepseek-v4.1-flash | glm-5.3-flash |
+|---|---|---|
+| Chia lượt lời dòng 22–45 | 0/8 | 0/10 |
+| Như trên, ghi thêm "dòng 34 nghe khác người" | 0/10 (dòng 34 đúng 10/10 rồi các dòng sau lại quay về 张二狗) | chưa chạy |
+| Dòng 33 và 34 cùng người không | 0/10 | chưa chạy |
+| Như trên, có nhắc phép đo giọng nghe khác | 6/10 | 1/10 |
+
+Số 1/10 của glm tính theo dòng kết luận đầu tiên (nó viết thêm lý do bên dưới); `run_probes3.log` in 6/10 vì bản đầu của `speaker_probe.py` đếm cả phần lý do, nay đã sửa.
+
+**Nguyên nhân (đọc phần suy luận).**
+1. Chữ không cho biết ai nói: cả hai giọng nam, không có khoảng nghỉ giữa dòng 33 và 34.
+2. Model gán người nói theo cả đoạn một lúc ("28–38: Zhang báo cáo cho Hu") chứ không xét từng dòng.
+3. Khi do dự, nó theo hiểu biết về truyện: người gom linh dược luyện Trúc Cơ Đan là nhân vật chính. Vài lượt có đánh dấu đổi giọng đã nghĩ tới Hồ đường chủ rồi vẫn quay về "người cần đan là Zhang".
+4. Film Bible của từng lượt dịch khác nhau nên tỷ lệ đúng khác nhau (0/10 đến 3/9). Lượt r2-off đúng 5/5 ở mục T091 là một lần may, không phải cách sửa. Câu "lỗi ở ca này là ngẫu nhiên theo lượt chạy" trong T091 vì vậy nói chưa đủ: với Bible của job thì gần như lần nào cũng sai.
+
+**Cách sửa đã tìm được.** Dòng 23–25 (不必客气, 你如今已有金丹实力…) đọc chữ là biết của Hồ đường chủ, và CAM++ cho chúng cùng giọng với dòng 34–38 (cosine 0,4–0,8), còn so với dòng 26–33 chỉ 0,1–0,4. Ghi `[voice E]` cạnh từng dòng (cụm average-linkage cosine trong khối) thì model chuyển được danh tính từ dòng dễ sang dòng khó. Gợi ý "đổi giọng" của T091 chỉ nói chỗ đổi, không nói đổi **sang ai**, nên không đủ.
+
+**Đã đưa vào app sau cờ tắt mặc định.** `DUB_CLOUD_VOICE_IDS=<file .npz: start_ms, embs, ok>` (tạo bằng `qa/e5_voice/make_voice_ids.py` từ vector CAM++ theo dòng). `cloud_translate.voice_letters` phân cụm trong từng khối (numpy thuần, khớp `sklearn` trên cả 457 dòng có vector), thẻ `[voice X]` nằm ở các dòng đang dịch và soát, thêm một quy tắc trong prompt hệ thống, thẻ model chép lại bị gỡ. Dòng ngắn hơn 0,8 s không có thẻ. Tệp phải chứa ít nhất 95 % dòng của phim, không thì báo lỗi trước request đầu tiên (kiểm chứng độc lập phát hiện bản đầu chỉ từ chối khi không khớp dòng nào, mà giờ bắt đầu dòng trùng giữa các phim: tệp của 22496 gắn thẻ 62/505 dòng của 17992). `make_voice_ids.py` hiện chỉ lấy 30 phút đầu (giới hạn của `jobs.py`) và chỉ biết chín job Linh Hồ, nên với phim dài hơn khoảng 31 phút tệp bị từ chối; phải bỏ giới hạn này trước khi dùng cho phim dài.
+
+**Chỗ hở đã sửa khi đo.** Lượt ids2 chỉ đúng 1/5 vì khối 1 bị cắt đôi (hết token suy nghĩ): dòng 34–38 ở nửa sau, dòng 23–25 ở nửa trước lại nằm trong "Earlier lines" không có thẻ. Sửa: dòng ngữ cảnh **cùng khối** giữ thẻ. Đo lại nửa sau (dòng 29–57), 10 lượt mỗi kiểu: có thẻ ở ngữ cảnh 10/10, không có 0/10, không dùng mã giọng 0/10. Dòng khối khác không mang thẻ nên phần đầu chung để cache không đổi.
+
+**Dịch cả phim 22496** (chấm bằng `score_listen.py` theo 40 đáp án nghe của Tuan):
+
+| Lượt | Tách đúng (17 cặp khác người) | Tách nhầm (13 cặp cùng người) | Đúng trên 40 cặp | Dòng 34–38 đúng | Dòng người nói "?" |
+|---|---|---|---|---|---|
+| Bản gốc | 0 | 0 | 21 | 0/5 | 22 |
+| Không mã giọng: r2-off, r3-off, r4-off | 2, 3, 4 | 0, 0, 0 | 24, 25, 25 | 5/5, 0/5, 0/5 | 9, 9, 3 |
+| Mã giọng: ids1, ids2 (trước khi sửa chỗ cắt đôi), ids3 | 7, 9, 12 | 2, 0, 1 | 25, 30, 31 | 5/5, 1/5, 5/5 | 48, 31, 31 |
+
+**Mặt trái và giới hạn.**
+- Khi có mã giọng, model ghi "?" nhiều hơn (31–48 dòng so với 3–22). Cặp có "?" tính là không đúng ở cột 40 cặp.
+- Tên nhân vật phụ (鼻涕包) thay đổi mạnh giữa các lượt ở cả hai kiểu (10 đến 81 dòng), nên chưa quy được cho mã giọng.
+- **Chưa đo chất lượng câu tiếng Việt** (chưa có người đọc mù); số dòng khác bản gốc 294–331 ở cả hai kiểu.
+- Ngưỡng 0,60 chọn trên chính phim này (riêng cụm giọng theo khối đúng 31/40 cặp đã nghe; 0,55 đúng 27/40), **có nguy cơ khớp quá**; chưa có phim thứ hai có đáp án.
+- Danh tính chỉ truyền trong một khối (ở phim này 57–90 dòng), chưa truyền giữa các khối.
+
+**Chi phí.** Theo `work/cloud-requests.jsonl` từ 12:00 ngày 13/12 (giờ VN) đến hết lượt dịch cả phim: khoảng 357 request (gồm cả 30 request đo nửa khối), 2,13 triệu token vào (0,91 triệu từ cache), 1,70 triệu token ra. Thẻ giọng chỉ thêm vài token mỗi dòng.
+
+**Quyết định.** Giữ cờ tắt mặc định. **Đề xuất, chờ Tuan:** đóng gói mô hình giọng vào app để chạy tự động (thêm thư viện hoặc xuất ONNX, chưa khảo sát; CAM++ đo được khoảng 24 s cho 21 phút âm thanh, VRAM khoảng 100 MB), sau khi có Tuan nghe chấm thêm một phim (17992). **Đã loại** (đo ở trên): quy tắc prompt, sửa tóm tắt Bible, tăng mức suy nghĩ, đổi sang glm, chỉ đánh dấu chỗ đổi giọng.

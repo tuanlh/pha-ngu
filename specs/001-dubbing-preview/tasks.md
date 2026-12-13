@@ -108,4 +108,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T083 Xưng hô theo bậc: prompt v16, cặp xưng hô Bible tối đa 60 và tự xưng khiêm khi gọi người nghe là huynh/tỷ/tướng quân, lượt soát hỏi đảo vai, hậu kiểm `self_register_inverted` và các mã cặp xưng hô. Test trong `test_cloud.py` và `test_postcheck.py`.
 - [x] T084 Trần số request đồng thời 8 → 500 mỗi key ở backend và giao diện (`u16`), mặc định giao diện 3 → 8. Test `many_concurrent_requests_are_allowed_up_to_the_limit`.
 - [x] T085 Hậu kiểm `self_humble_unmarked` (dòng dịch có "thuộc hạ/tại hạ" mà chữ Hán không có từ cấp bậc) và đọc lại 65 dòng nghi vấn trên 9 phim; sửa 5 dòng nhãn người nói sai ở 22496. Test trong `test_postcheck.py`. Quy tắc prompt chọn người nói theo nội dung đã thử và bỏ, xem `research.md`.
-
+- [x] T091 Gợi ý "đổi giọng" trong lượt soát cloud sau cờ `DUB_CLOUD_VOICE_HINTS` (tắt mặc định); đo trên 22496, lợi ích nhỏ, giữ tắt. Xem `research.md` T091.
+- [x] T092 Tìm nguyên nhân ca Hồ đường chủ (22496 dòng 34–38) và mã giọng từng dòng sau cờ `DUB_CLOUD_VOICE_IDS` (tắt mặc định), giữ thẻ ở dòng ngữ cảnh cùng khối khi khối bị cắt đôi. Test `VoiceIdTests`. Còn chờ Tuan quyết: đóng gói mô hình giọng vào app.

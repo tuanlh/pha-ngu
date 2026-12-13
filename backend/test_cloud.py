@@ -1483,6 +1483,102 @@ class VoiceHintTests(unittest.TestCase):
                 ct.voice_hints()
 
 
+class VoiceIdTests(unittest.TestCase):
+    """T092: DUB_CLOUD_VOICE_IDS writes on each row being translated which other rows are said by the same voice."""
+
+    LINES = [line(0, "不必客气。"), line(2000, "消息有了。"), line(4000, "我只差一株。"), line(6000, "嗯。")]
+    ANSWERS = {1: "Một.", 2: "Hai.", 3: "Ba.", 4: "Bốn."}
+    # Lines 0 and 2 are one voice, line 1 another; line 3 is too short to have an embedding.
+    VOICES = [(1.0, 0.0), (0.0, 1.0), (0.9, 0.1), (0.0, 0.0)]
+
+    def voices(self, folder, starts=(0, 2000, 4000, 6000)):
+        import numpy as np
+        path = Path(folder) / "voices.npz"
+        np.savez(path, start_ms=np.array(starts), embs=np.array(self.VOICES, dtype=np.float32),
+                 ok=np.array([True, True, True, False]))
+        return str(path)
+
+    def test_off_by_default(self):
+        with patch.dict(os.environ, {}):
+            os.environ.pop("DUB_CLOUD_VOICE_IDS", None)
+            fake = FakeCloud({}, self.ANSWERS.get)
+            _, _, stats = run_batch(fake, self.LINES)
+            self.assertFalse(any("[voice " in u or "[voice " in s for s, u in fake.prompts))
+            self.assertNotIn("voice_tagged", stats)
+
+    def test_the_rows_of_the_block_carry_a_letter_per_voice(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_CLOUD_VOICE_IDS": self.voices(folder)}):
+            fake = FakeCloud({}, self.ANSWERS.get)
+            _, _, stats = run_batch(fake, self.LINES)
+            system, draft = fake.prompts[0]
+            self.assertIn(ct.VOICE_ID_RULE, system)
+            self.assertIn("1|[voice A][M]", draft)
+            self.assertIn("2|[voice B][M]", draft)
+            self.assertIn("3|[voice A][M]", draft)
+            self.assertIn("\n4|[M]", draft)  # no embedding, no letter
+            review = next(u for _, u in fake.prompts if "Lines to review" in u)
+            self.assertIn("3|[voice A][M]", review)
+            self.assertEqual(stats["voice_tagged"], 3)
+
+    def test_lines_of_other_blocks_carry_no_letter(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_CLOUD_VOICE_IDS": self.voices(folder)}):
+            fake = FakeCloud({}, self.ANSWERS.get)
+            run_batch(fake, self.LINES, start=2, end=3)
+            draft = fake.prompts[0][1]
+            self.assertIn("3|[voice A][M]", draft)
+            self.assertNotIn("1|[voice", draft)
+            self.assertNotIn("4|[voice", draft)
+
+    def test_context_lines_of_the_same_block_keep_their_letter(self):
+        """A block asked for in two halves: the second half sees which earlier lines share a voice with its own."""
+        lines = [dict(row) for row in self.LINES]
+        letters = {0: "A", 1: "B", 2: "A"}
+        bible = {"summary": "", "characters": [], "glossary": [], "relationships": []}
+        done, profile = {0: "Một.", 1: "Hai."}, load_profile("base")
+        for text in (ct.batch_user(lines, 2, 4, done, bible, profile, voices=letters),
+                     ct.review_user(lines, 2, 4, {**done, 2: "Ba.", 3: "Bốn."}, bible, profile, {}, {}, voices=letters)):
+            self.assertIn("1|[voice A][M]", text)
+            self.assertIn("2|[voice B][M]", text)
+            self.assertIn("3|[voice A][M]", text)
+
+    def test_voices_are_joined_by_their_average_distance(self):
+        import numpy as np
+        unit = lambda angle: np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle))])
+        lines = [line(i * 2000, "走吧。") for i in range(4)]
+        # 0° and 50° join (distance 0.36); 100° is 0.36 from 50° but 1.17 from 0°, 0.77 on average: its own voice.
+        embeddings = {0: unit(0), 2000: unit(50), 4000: unit(100), 6000: unit(100)}
+        self.assertEqual(ct.voice_letters(lines, 0, 4, embeddings), {0: "A", 1: "A", 2: "B", 3: "B"})
+        self.assertEqual(ct.voice_letters(lines, 0, 4, {}), {})
+
+    def test_a_tag_the_model_copies_never_reaches_the_line(self):
+        speakers = {}
+        found = ct.parse_batch("1|甲>乙|[voice A] Đi thôi.\n2|[voice B][M] Được.", [0, 1], speakers)
+        self.assertEqual(found, {0: "Đi thôi.", 1: "Được."})
+
+    def test_a_tag_in_any_form_or_place_is_removed(self):
+        speakers = {}
+        found = ct.parse_batch("1|甲>乙|Đi. [voice A]\n2|甲>乙|[Voice B] Đi.\n3|［voice A］ Đi.\n4|[voice A]: Đi.\n"
+                               "5|voice A>乙|Đi.\n6|(voice A) 甲>乙|Đi.", list(range(6)), speakers)
+        self.assertEqual([found[i] for i in range(6)], ["Đi."] * 6)
+        self.assertEqual((speakers[0], speakers[4], speakers[5]), ("甲>乙", "?>乙", "甲>乙"))
+
+    def test_a_missing_or_broken_file_is_an_error_not_a_silent_off(self):
+        with TemporaryDirectory() as folder:
+            broken = Path(folder) / "broken.npz"
+            broken.write_bytes(b"")
+            for path in ("no-such-file.npz", str(broken)):
+                with patch.dict(os.environ, {"DUB_CLOUD_VOICE_IDS": path}), self.assertRaises(ct.CloudError):
+                    ct.voice_embeddings()
+
+    def test_a_file_of_another_film_is_refused(self):
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_CLOUD_VOICE_IDS": self.voices(folder)}):
+            ct.check_voice_file(self.LINES)  # every line is in it, also the one too short for a voice
+            # Another film: some start times happen to match.
+            other = [line(start, "走吧。") for start in (0, 2000, 4100, 6100)]
+            with self.assertRaises(ct.CloudError):
+                ct.check_voice_file(other)
+
+
 class NicknameTests(unittest.TestCase):
     def test_a_nickname_is_written_with_the_characters_name(self):
         profile = load_profile("tien-hiep")

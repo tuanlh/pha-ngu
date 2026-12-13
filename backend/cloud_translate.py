@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 import threading
 import time
+import zipfile
 
 from cloud import Client, CloudError
 from common import progress as _progress, read_json, write_json
@@ -73,6 +74,10 @@ DEFERENTIAL_OTHER = ("chủ nhân", "lão gia", "thiếu gia", "tiểu thư", "b
                      "ân công", "ông chủ")
 # The voice tag of the prompt row ([M], [F], [?]) that the model sometimes copies into the speaker label.
 VOICE_TAG_RE = re.compile(r"[\[［][MF?？][\]］]")
+# The [voice X] tag (DUB_CLOUD_VOICE_IDS) copied into an answer, in whatever brackets and case; and the bare words
+# of it used as a speaker's name, which name nobody.
+VOICE_ID_TAG_RE = re.compile(r"[\[(（［【]\s*voice\s+[A-Z]\d*\s*[\])）］】](?:\s*[:：])?", re.I)
+VOICE_ID_NAME_RE = re.compile(r"\bvoice\s+[A-Z]\d*\b", re.I)
 SAY_LOCK = threading.Lock()
 
 
@@ -166,11 +171,12 @@ def syllable_budget(slot):
     return max(2, int((slot * SPEEDUP_TARGET - TTS_BASE_SECONDS) / TTS_SECONDS_PER_SYLLABLE))
 
 
-def source_row(index, line, joined=False):
+def source_row(index, line, joined=False, voices=None):
     hint = f"  (ASR heard: {heard(line)})" if heard(line) else ""
+    who = f"[voice {voices[index]}]" if voices and index in voices else ""
     mark = " ↪" if joined else ""
     limit = f"[≤{line['budget']}]" if line.get("budget") else ""
-    return f"{index + 1}|[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
+    return f"{index + 1}|{who}[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
 
 
 def bible_transcript(lines, start=0):
@@ -782,7 +788,8 @@ def dialogue_system(bible, profile):
         forbidden = "\n- Never use these pronouns in this genre: " + ", ".join(profile.forbidden_pronouns) + "."
     budget = BUDGET_RULE if budget_enabled() else ""
     return DIALOGUE_SYSTEM.format(genre="\n".join(profile.prompt_rules), summary=bible.get("summary") or "(none)",
-                                  address=address, forbidden=forbidden, budget=budget)
+                                  address=address, forbidden=forbidden, budget=budget).replace(
+        "\nAnswer with exactly one line", (VOICE_ID_RULE if voice_ids_path() else "") + "\nAnswer with exactly one line")
 
 
 def batch_terms(lines, start, end, bible, profile):
@@ -853,7 +860,8 @@ def _words(text):
     return re.findall(r"\w+", (text or "").lower())
 
 
-def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None, first=None):
+def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None, first=None,
+               voices=None):
     wanted = list(range(start, end)) if wanted is None else wanted
     labels = labels or {}
 
@@ -862,9 +870,12 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
 
     terms = batch_terms(lines, start, end, bible, profile)
     history = history_mode()
-    before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
+    # `voices` holds this block's lines only: context lines of the block keep their letter (a block asked for in two
+    # halves needs it to see that both halves hold the same voice), other blocks' lines have none.
+    before = [source_row(i, lines[i], continues(lines, i), voices) + (shown(i) if i in done else "")
               for i in range((history_from(start) if first is None else first) if history else max(0, start - CONTEXT_BEFORE), start)]
-    after = [source_row(i, lines[i], continues(lines, i)) for i in range(end, min(len(lines), end + CONTEXT_AFTER))]
+    after = [source_row(i, lines[i], continues(lines, i), voices)
+             for i in range(end, min(len(lines), end + CONTEXT_AFTER))]
     parts = []
     if history and before:  # first, so every request of the film shares this growing prefix
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
@@ -875,16 +886,18 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
     if before and not history:
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
     if notes is not None:
-        current = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "") for i in range(start, end)]
+        current = [source_row(i, lines[i], continues(lines, i), voices) + (shown(i) if i in done else "")
+                   for i in range(start, end)]
         parts.append("This scene with the current translation (context):\n" + "\n".join(current))
     if after:
         parts.append("Later lines (context, do not output):\n" + "\n".join(after))
     if notes is None:
-        parts.append("Translate these lines:\n" + "\n".join(source_row(i, lines[i], continues(lines, i)) for i in wanted))
+        parts.append("Translate these lines:\n"
+                     + "\n".join(source_row(i, lines[i], continues(lines, i), voices) for i in wanted))
     else:
         rows = []
         for i in wanted:
-            rows.append(source_row(i, lines[i], continues(lines, i)))
+            rows.append(source_row(i, lines[i], continues(lines, i), voices))
             if notes.get(i):
                 rows.append(f"   problem: {notes[i]}")
         parts.append("Translate these lines again, fixing the problems noted:\n" + "\n".join(rows))
@@ -906,7 +919,7 @@ def parse_batch(text, wanted, speakers=None):
     allowed = set(wanted)
     for number, rest in LINE_RE.findall(text or ""):
         index = int(number) - 1
-        rest = rest.replace("↪", " ")
+        rest = VOICE_ID_TAG_RE.sub(" ", rest.replace("↪", " "))
         if "=>" in rest:
             rest = rest.rsplit("=>", 1)[1]
         parts = [part.strip() for part in re.split(r"[|｜]", rest)]
@@ -925,7 +938,7 @@ def parse_batch(text, wanted, speakers=None):
             who = who or f"{label.group(1)}>{label.group(2)}"
             vi = vi[label.end():]
         vi = " ".join(vi.split()).strip('"“”')
-        who = VOICE_TAG_RE.sub("", who)
+        who = VOICE_ID_NAME_RE.sub("?", VOICE_TAG_RE.sub("", who))
         if index in allowed and index not in found and vi:
             found[index] = vi
             if speakers is not None and who.strip():
@@ -1166,6 +1179,77 @@ def voice_hints():
         raise CloudError(f"Không đọc được gợi ý giọng DUB_CLOUD_VOICE_HINTS ({path}): {exc}") from exc
 
 
+# T092: a letter per voice on the rows being translated. Film 298-327, lines 34-38: the draft gave them to the wrong
+# character in 10 of 10 requests (and in 8 of 9 with a "voice changes here" mark), but in 0 of 20 once every row
+# said which other rows sound like it, because lines 23-25 of the same voice name their speaker. Off unless given.
+VOICE_DISTANCE = 0.6  # average cosine distance at which two groups of lines are still one voice
+# The file has one row per line of its film. Start times collide between films (a short clip shared a quarter of
+# them with another film's file), so a file is only this film's when nearly every line is in it.
+VOICE_MATCH = 0.95
+VOICE_ID_RULE = ("\n- A row tagged [voice X] was grouped by comparing the recordings: rows with the same letter sound like "
+                 "one person, rows with different letters like different people. This is often right but not always. Use "
+                 "it: when some rows of a letter show who that voice is, the other rows of that letter are usually the "
+                 "same person. Never write the tag in your answer.")
+
+
+def voice_ids_path():
+    return (os.environ.get("DUB_CLOUD_VOICE_IDS") or "").strip()
+
+
+def voice_embeddings():
+    """{start_ms: unit voice embedding, or None for a line too short to have one} (DUB_CLOUD_VOICE_IDS = an .npz with
+    start_ms, embs and ok, one row per line, made by qa/e5_voice/make_voice_ids.py). Unset: empty, no letters."""
+    path = voice_ids_path()
+    if not path:
+        return {}
+    try:
+        import numpy as np
+        with np.load(path) as data:
+            return {int(start): vector / np.linalg.norm(vector) if ok and np.linalg.norm(vector) > 0 else None
+                    for start, vector, ok in zip(data["start_ms"], data["embs"], data["ok"], strict=True)}
+    except (OSError, EOFError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+        raise CloudError(f"Không đọc được mã giọng DUB_CLOUD_VOICE_IDS ({path}): {exc}") from exc
+
+
+def check_voice_file(lines):
+    """Stop when the voice file was made for another film (or for only a part of this one): its letters would group
+    unrelated voices and the prompt tells the model to use them."""
+    if not voice_ids_path():
+        return
+    embeddings = voice_embeddings()
+    found = sum(line.get("start_ms") in embeddings for line in lines)
+    if found < VOICE_MATCH * len(lines):
+        raise CloudError(f"DUB_CLOUD_VOICE_IDS không phải của phim này: chỉ {found}/{len(lines)} dòng có trong tệp.")
+
+
+def voice_letters(lines, start, end, embeddings):
+    """{index: letter} for lines[start:end]: average-linkage clusters of their voices, lettered in order of first
+    appearance. Lines too short to have an embedding get none."""
+    index = [i for i in range(start, end) if embeddings.get(lines[i].get("start_ms")) is not None]
+    if not index:
+        return {}
+    import numpy as np
+    vectors = np.stack([embeddings[lines[i]["start_ms"]] for i in index])
+    distance = 1.0 - vectors @ vectors.T
+    np.fill_diagonal(distance, np.inf)
+    groups = [[i] for i in index]
+    while True:
+        a, b = sorted(int(v) for v in np.unravel_index(np.argmin(distance), distance.shape))
+        if not distance[a, b] < VOICE_DISTANCE:
+            break
+        merged = (len(groups[a]) * distance[a] + len(groups[b]) * distance[b]) / (len(groups[a]) + len(groups[b]))
+        distance[a, :] = distance[:, a] = merged
+        distance[a, a] = np.inf
+        distance[b, :] = distance[:, b] = np.inf
+        groups[a] += groups[b]
+        groups[b] = []
+    letters = {}
+    for number, group in enumerate(sorted((g for g in groups if g), key=min)):
+        name = chr(65 + number % 26) + (str(number // 26) if number >= 26 else "")
+        letters.update({i: name for i in group})
+    return letters
+
+
 def voice_suspects(lines, start, end, labels, hints):
     """Indices of lines[start:end] that the audio says change voice while the model named one speaker for them and
     the line before."""
@@ -1177,13 +1261,13 @@ def voice_suspects(lines, start, end, labels, hints):
             if hints and lines[i].get("start_ms") in hints and speaker(i) and speaker(i) == speaker(i - 1)]
 
 
-def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None, first=None):
+def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None, first=None, voices=None):
     terms = batch_terms(lines, start, end, bible, profile)
     rows = []
     suspects = set(voice_suspects(lines, start, end, labels, voice_hints()))
     for i in range(start, end):
         label = f"({labels[i]}) " if labels.get(i) else ""
-        rows.append(f"{source_row(i, lines[i], continues(lines, i))}\n   => {label}{done[i]}")
+        rows.append(f"{source_row(i, lines[i], continues(lines, i), voices)}\n   => {label}{done[i]}")
         if notes.get(i):
             rows.append(f"   problem: {notes[i]}")
         if i in suspects:
@@ -1193,7 +1277,7 @@ def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=
     def shown(i):  # the same text batch_user writes, so a review shares the cached prefix of the batch requests
         return f"  => ({labels[i]}) {done[i]}" if labels.get(i) else f"  => {done[i]}"
 
-    before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
+    before = [source_row(i, lines[i], continues(lines, i), voices) + (shown(i) if i in done else "")
               for i in range((history_from(start) if first is None else first) if history else max(0, start - CONTEXT_BEFORE), start)]
     parts = []
     if history and before:
@@ -1225,6 +1309,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     stats = stats if stats is not None else {}
     best = {}
     speakers = dict(labels or {})
+    voices = voice_letters(lines, start, end, voice_embeddings())
+    if voices:
+        stats["voice_tagged"] = stats.get("voice_tagged", 0) + len(voices)
     characters = {}
     for item in bible.get("characters") or []:
         for name in [item.get("zh"), *(item.get("aliases") or [])]:
@@ -1318,17 +1405,17 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         found = {}
         for part in (indices[:half], indices[half:]):
             sub = batch_user(lines, part[0], part[-1] + 1, {**base, **found}, bible, profile, part, None,
-                             {**labels, **said}, lessons, first)
+                             {**labels, **said}, lessons, first, voices)
             found.update(translate_wanted(sub, part, {**base, **found}, labels, said, depth + 1))
         return found
 
     def review_text(a, b, current, open_notes, depth=0):
-        text, cut = ask_cut(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
+        text, cut = ask_cut(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first, voices),
                             0.2, b - a, kind="review")
         if not cut:
             return text
         if not split_on_cut() or b - a < 2 * SPLIT_MIN or depth >= 3:
-            return ask_again(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
+            return ask_again(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first, voices),
                              0.2, b - a, kind="review")
         stats["split_requests"] = stats.get("split_requests", 0) + 1
         mid = (a + b) // 2
@@ -1341,7 +1428,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         if not wanted:
             break
         user = batch_user(lines, start, end, {**done, **{i: v for i, (v, _) in best.items()}}, bible, profile,
-                          wanted, notes, speakers, lessons, first)
+                          wanted, notes, speakers, lessons, first, voices)
         said = {}
         if notes is None and split_on_cut():
             answer = translate_wanted(user, wanted, {**done, **{i: v for i, (v, _) in best.items()}}, speakers, said)
@@ -1619,6 +1706,7 @@ def run(source, output, client=None):
         write_json(output, [])
         progress(1.0, "Không có lời thoại để dịch.")
         return
+    check_voice_file(lines)  # before the first paid request
 
     progress(0.02, f"Đang dịch bằng cloud ({client.model}).")
     raw_bible, profile = prepare_bible(client, lines, output, title)
@@ -1648,7 +1736,9 @@ def run(source, output, client=None):
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
                      *([["main-budget", False]] if not main_budget() else []),
-                     *([["voice-hints", _hash(sorted(voice_hints()))]] if voice_hints() else [])])
+                     *([["voice-hints", _hash(sorted(voice_hints()))]] if voice_hints() else []),
+                     *([["voice-ids", _hash(sorted((k, [round(float(x), 4) for x in (() if v is None else v)])
+                                                   for k, v in voice_embeddings().items()))]] if voice_ids_path() else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)
