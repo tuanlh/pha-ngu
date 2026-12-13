@@ -769,6 +769,26 @@ Tệ hơn: 37/64 là câu ngắn đi, 27 trong số đó ở dòng đã vượt 
 - Lỗi API: từ 13:25:45 key cũ trả `429 {"code":"TOKEN_PACKAGE_EXHAUSTED","message":"token package exhausted"}`; chỉ đối chứng bị ảnh hưởng, không khối đã lưu nào thiếu lượt soát. `review_errors` của năm lượt chạy tiếp: 0.
 - Chi phí theo giá 0,30 / 0,006 / 1,20 USD mỗi triệu token: có luật 1,66; đối chứng 1,52 + 0,24.
 
+### Thời gian và token tốn thêm của luật soát (tính 2026-12-13)
+
+Tính từ `cloud-requests.jsonl` và `cloud-stats.json` của hai lượt trên (`C:\Users\ad\Exp\review_cost.py`), không chạy thêm. Mỗi đoạn dịch tuần tự một luồng, nên tổng thời gian các request khớp thời gian đồng hồ (`van`: 808 so với 809 s). Request lỗi bị loại. Thời gian đối chứng của năm đoạn bị 429 = đoạn từ request đầu đến hết khối cuối đã lưu của lượt đầu + `translate_seconds` của lượt chạy tiếp; request của khối đang dở (phải làm lại) không tính. Film Bible không tính.
+
+| Sáu đoạn, 66 khối | Đối chứng | Có luật |
+|---|---|---|
+| Request soát: số, tổng giây, trung bình | 80; 1.483 s; 18,5 s | 74; 1.640 s; 22,2 s |
+| Request soát: token vào / ra (trong đó suy nghĩ) | 1.610.584 / 319.212 (310.341) | 1.567.360 / 321.078 (305.309) |
+| Request sửa dòng: số, tổng giây | 32; 439 s | 31; 424 s |
+| Cả lượt dịch: thời gian | 4.647 s | 4.873 s (+4,9 %) |
+| Cả lượt dịch: token ra | 1.005.620 | 1.005.527 |
+| Tốc độ model (token ra/giây, mọi request) | 219 | 207 |
+| Chi phí | 1,70 USD | 1,63 USD |
+
+Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 / 809, coc 912 / 703, p1t1 822 / 576, p1t2 786 / 915, p2t1 820 / 923, luu 773 / 947.
+
+- **So cặp theo cùng khối (66 khối)**: request soát có luật lâu hơn trung bình 2 s một khối (độ lệch chuẩn 19 s, sai số chuẩn khoảng 2,3 s), token ra chênh trung bình +28 (độ lệch chuẩn 4.146). Không phân biệt được với 0.
+- **Kết luận**: luật không làm lượt soát sinh thêm token, nên không thấy tốn thêm thời gian hay tiền. Thô: phần soát chậm hơn 157 s, bằng +3,4 % cả lượt dịch; nhưng lượt có luật chạy lúc model trả chậm hơn khoảng 5 % (chạy cùng lúc với E6). Phần thêm chắc chắn chỉ là đoạn luật trong prompt soát, ước khoảng 150 đến 200 token vào mỗi request (ước lượng, chưa đếm), dưới 0,01 USD cho cả sáu đoạn.
+- **Nhiễu**: mỗi nhánh một lượt, hai lượt chạy ở hai thời điểm; thời gian một đoạn chênh tới 275 s theo cả hai chiều do request bị cắt và tốc độ model.
+
 ## T085 (E6): nhóm khối cho phim dài (2026-12-12)
 
 - **Chạy**: phim 3.712 dòng (job `…-21052`, chép ra `C:\Users\ad\Exp\e6\input\`, thư mục job không bị ghi), `backend/worker.py translate`, ba nhánh cùng Film Bible và tên đã chốt; `DUB_CLOUD_PART_GROUPS=6`; `=2` với `DUB_CLOUD_GROUP_MAX_LINES=0`; không đặt (phần 30 phút). Kết quả từng nhánh ở `C:\Users\ad\Exp\e6\{a,b,c}\`; số đo tính bằng `e6_metrics.py` ra `e6\metrics.json`. Bảng số ở `research.md` §8.
