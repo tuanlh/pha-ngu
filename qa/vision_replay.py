@@ -27,7 +27,8 @@ def main():
     lines = asr[first:last]
     (out / "asr.json").write_text(json.dumps(lines, ensure_ascii=False), encoding="utf-8")
     for name in ("subtitles.json", "translation.json.cloud-bible.json", "translation.json.final-bible.json"):
-        shutil.copyfile(job / name, out / name)
+        if name != "subtitles.json" or (job / name).is_file():
+            shutil.copyfile(job / name, out / name)
     (out / "series").mkdir(exist_ok=True)
     main_work = Path(os.environ.get("DUB_MAIN_WORK", ROOT / "work"))
     source = json.loads((job / "job.json").read_text(encoding="utf-8"))["source"]
@@ -36,7 +37,6 @@ def main():
         "DUB_CLOUD_LOCK_DIR": str(out / "slots"),
         "DUB_CLOUD_MAX_CONCURRENT": os.environ.get("DUB_CLOUD_MAX_CONCURRENT", "8"),
         "DUB_SERIES_DIR": str(out / "series"),
-        "DUB_SUBTITLE_EVIDENCE": str(out / "subtitles.json"),
         "DUB_SERIES_TITLE": "replay",
         "DUB_TRANSLATION_PROFILE": "auto",
         "DUB_CLOUD_VISION": "1" if arm == "vision" else "0",
@@ -44,6 +44,8 @@ def main():
         "DUB_CLOUD_VISION_FRAMES": str(main_work / "qa-vision" / job.name / "frames"),
         "DUB_CLOUD_LOG_LABEL": f"vision-replay-{arm}-{out.name}",
     })
+    if (out / "subtitles.json").is_file():
+        os.environ["DUB_SUBTITLE_EVIDENCE"] = str(out / "subtitles.json")
     os.environ.pop("DUB_CLOUD_EXTRA_API_KEYS", None)
     os.environ.pop("DUB_SOURCE_TITLE", None)
     import cloud_translate as ct
