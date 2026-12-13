@@ -162,6 +162,28 @@ _inflight = {"count": 0}
 _inflight_lock = threading.Lock()
 
 
+def _trace_content(user):
+    """The user message for DUB_CLOUD_TRACE with each image's base64 replaced by its size and hash, so a request with
+    images stays readable and the trace stays small (the frame file is found again by its hash or the row before it)."""
+    if not isinstance(user, list):
+        return user
+    import hashlib
+
+    def short(data):
+        raw = data.split(",", 1)[-1]
+        return f"<image {len(raw) * 3 // 4} bytes sha1:{hashlib.sha1(raw.encode()).hexdigest()[:12]}>"
+
+    parts = []
+    for part in user:
+        if part.get("type") == "image_url":
+            parts.append({"type": "image_url", "image_url": short(part["image_url"]["url"])})
+        elif part.get("type") == "image" and isinstance(part.get("source"), dict) and part["source"].get("data"):
+            parts.append({"type": "image", "source": short(part["source"]["data"])})
+        else:
+            parts.append(part)
+    return parts
+
+
 def request_log_path():
     """One JSON line per request (status, key suffix, slot, concurrency, latency; never the prompt or a whole key)."""
     explicit = os.environ.get("DUB_CLOUD_LOG")
@@ -465,7 +487,8 @@ class Client:
                     trace = os.environ.get("DUB_CLOUD_TRACE")
                     if trace:  # QA only: every prompt and answer, for finding where a bad line came from
                         with open(trace, "a", encoding="utf-8") as handle:
-                            handle.write(json.dumps({"system": system, "user": user, "answer": text,
+                            handle.write(json.dumps({"tag": tag, "response_id": usage["id"],
+                                                     "system": system, "user": _trace_content(user), "answer": text,
                                                      "temperature": temperature,
                                                      "reasoning": reasoning, "output_tokens": usage["output"],
                                                      "input_tokens": usage["input"], "cached_tokens": usage["cached"],

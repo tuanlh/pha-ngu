@@ -1545,3 +1545,14 @@ class VisionChunkTests(unittest.TestCase):
         self.assertIn((13, 24), asked)
         self.assertEqual(stats["vision_cut"], 1)
         self.assertEqual(stats["vision_missing"], 0)
+
+
+class TraceContentTests(unittest.TestCase):
+    def test_images_become_size_and_hash(self):
+        user = [{"type": "text", "text": "1|你好"}, {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,QUJD"}},
+                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": "QUJD"}}]
+        shown = cloud._trace_content(user)
+        self.assertEqual(shown[0], user[0])
+        self.assertTrue(shown[1]["image_url"].startswith("<image 3 bytes sha1:"))
+        self.assertEqual(shown[1]["image_url"], shown[2]["source"])
+        self.assertEqual(cloud._trace_content("plain"), "plain")

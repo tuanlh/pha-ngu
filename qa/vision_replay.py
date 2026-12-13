@@ -43,6 +43,8 @@ def main():
         "DUB_CLOUD_VISION_VIDEO": source,
         "DUB_CLOUD_VISION_FRAMES": str(main_work / "qa-vision" / job.name / "frames"),
         "DUB_CLOUD_LOG_LABEL": f"vision-replay-{arm}-{out.name}",
+        # Every prompt and answer of the run (images as size and hash), so the requests can be read afterwards.
+        "DUB_CLOUD_TRACE": str(out / "trace.jsonl"),
     })
     if (out / "subtitles.json").is_file():
         os.environ["DUB_SUBTITLE_EVIDENCE"] = str(out / "subtitles.json")
