@@ -26,6 +26,7 @@ from refine import (
     finalize_bible_names, is_named_character_candidate, is_valid_homophone_edit, merge_bible,
 )
 import name_variants
+import vision_speakers
 import series_glossary
 from subtitle_evidence import apply_evidence, load_evidence
 from translate import (
@@ -171,7 +172,8 @@ def source_row(index, line, joined=False):
     hint = f"  (ASR heard: {heard(line)})" if heard(line) else ""
     mark = " ↪" if joined else ""
     limit = f"[≤{line['budget']}]" if line.get("budget") else ""
-    return f"{index + 1}|[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
+    seen = f"[seen {line['seen']}]" if line.get("seen") else ""  # T093: who the video frames suggest speaks
+    return f"{index + 1}|{seen}[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
 
 
 def bible_transcript(lines, start=0):
@@ -804,7 +806,9 @@ def dialogue_system(bible, profile):
         forbidden = "\n- Never use these pronouns in this genre: " + ", ".join(profile.forbidden_pronouns) + "."
     budget = BUDGET_RULE if budget_enabled() else ""
     return DIALOGUE_SYSTEM.format(genre="\n".join(profile.prompt_rules), summary=bible.get("summary") or "(none)",
-                                  address=address, forbidden=forbidden, budget=budget)
+                                  address=address, forbidden=forbidden, budget=budget).replace(
+        "\nAnswer with exactly one line", (vision_speakers.RULE if vision_speakers.enabled() else "")
+        + "\nAnswer with exactly one line")
 
 
 def batch_terms(lines, start, end, bible, profile):
@@ -928,7 +932,7 @@ def parse_batch(text, wanted, speakers=None):
     allowed = set(wanted)
     for number, rest in LINE_RE.findall(text or ""):
         index = int(number) - 1
-        rest = rest.replace("↪", " ")
+        rest = vision_speakers.SEEN_TAG_RE.sub(" ", rest.replace("↪", " "))
         if "=>" in rest:
             rest = rest.rsplit("=>", 1)[1]
         parts = [part.strip() for part in re.split(r"[|｜]", rest)]
@@ -1637,13 +1641,25 @@ def run(source, output, client=None):
 
     system = dialogue_system(bible, profile)
     batches = plan_batches(lines)
+    vision_counts = {}
+    if vision_speakers.enabled():
+        progress(0.15, "Đang xem khung hình để nhận người nói.")
+        seen, vision_counts = vision_speakers.label_lines(client, lines, batches, bible, output, mandarin,
+                                                         lambda message: progress(0.15, message))
+        tags = vision_speakers.seen_tags(seen)
+        lines = [{**line, "seen": tags[i]} if i in tags else line for i, line in enumerate(lines)]
+        vision_counts["vision_tagged"] = len(tags)
+        write_json(output.with_name(output.name + ".vision-labels.json"),
+                   {str(i): {"zh": mandarin(lines[i]), "seen": who, "sure": sure} for i, (who, sure) in sorted(seen.items())})
     parts, drafts = plan_parallel_parts(lines, batches, client.max_concurrent)
     checkpoint_path = output.with_name(output.name + ".cloud-checkpoint.json")
     run_key = _hash([PROMPT_VERSION, history_mode(), client.model, client.config["format"], system, bible, review_enabled(),
                      getattr(client, "reasoning", "none"), batches,
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
-                     *([["review-rules", True]] if review_rules_enabled() else [])])
+                     *([["review-rules", True]] if review_rules_enabled() else []),
+                     *([["vision", vision_speakers.VISION_VERSION, [line.get("seen") for line in lines]]]
+                       if vision_speakers.enabled() else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)
@@ -1739,7 +1755,8 @@ def run(source, output, client=None):
                 future.result()
         if tail_log:
             write_json(output.with_name(output.name + ".part-tails.json"), {str(i): tail_log[i] for i in sorted(tail_log)})
-    rows = [{**{k: v for k, v in line.items() if k != "budget"}, "vi": results[i],
+    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen")}, "vi": results[i],
+             **({"speaker_seen": line["seen"]} if line.get("seen") else {}),
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)
     if REVIEW_DIFFS:
@@ -1749,7 +1766,7 @@ def run(source, output, client=None):
     write_json(output.with_name(output.name + ".cloud-stats.json"), {
         "model": client.model, "format": client.config["format"], "lines": len(lines), "batches": len(batches),
         "translate_seconds": round(time.monotonic() - started, 1), "review": review_enabled(),
-        "reasoning": getattr(client, "reasoning", "none"), **counts,
+        "reasoning": getattr(client, "reasoning", "none"), **counts, **vision_counts,
         **client.usage})
     if series:
         try:

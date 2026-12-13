@@ -1417,3 +1417,90 @@ class BlockGroupTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VisionSpeakerTests(unittest.TestCase):
+    """T093: speaker labels from video frames (DUB_CLOUD_VISION), shown to the translation as [seen 甲>乙]."""
+
+    def test_parse_keeps_block_lines_and_confidence(self):
+        import vision_speakers as vs
+        found = vs.parse("3|胡堂主>张二狗|h\n4|张二狗＞胡堂主|M extra\n9|甲>乙|h\n5|?>?|l\n3|甲>乙|h", 2, 6)
+        self.assertEqual(found, {2: ("胡堂主>张二狗", "h"), 3: ("张二狗>胡堂主", "m"), 4: ("?>?", "l")})
+        self.assertEqual(vs.seen_tags(found), {2: "胡堂主>张二狗", 3: "张二狗>胡堂主"})  # l and ? are not shown
+
+    def test_seen_tag_in_row_and_stripped_from_answer(self):
+        row = ct.source_row(0, {**line(0, "我已经凑齐4种"), "seen": "胡堂主>张二狗"})
+        self.assertTrue(row.startswith("1|[seen 胡堂主>张二狗][M]"))
+        speakers = {}
+        found = ct.parse_batch("1|[seen 胡堂主>张二狗] 胡堂主>张二狗|Ta đã gom đủ bốn loại.", [0], speakers)
+        self.assertEqual(found, {0: "Ta đã gom đủ bốn loại."})
+        self.assertEqual(speakers, {0: "胡堂主>张二狗"})
+
+    def test_rule_only_when_enabled(self):
+        profile = load_profile("tien-hiep")
+        bible = {"summary": "S", "relationships": [], "characters": [], "glossary": []}
+        with patch.dict(os.environ, {"DUB_CLOUD_VISION": "0"}):
+            self.assertNotIn("[seen", ct.dialogue_system(bible, profile))
+        with patch.dict(os.environ, {"DUB_CLOUD_VISION": "1"}):
+            system = ct.dialogue_system(bible, profile)
+            self.assertIn("[seen A>B]", system)
+            self.assertTrue(system.rstrip().endswith("and nothing else."))
+
+    def test_video_from_job_json_without_verbatim_prefix(self):
+        import vision_speakers as vs
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_CLOUD_VISION_VIDEO": ""}):
+            write_json(Path(folder) / "job.json", {"source": "\\\\?\\C:\\phim\\a.mp4"})
+            self.assertEqual(str(vs.video_path(Path(folder) / "translation.json")), "C:\\phim\\a.mp4")
+            (Path(folder) / "job.json").unlink()
+            with self.assertRaises(cloud.CloudError):
+                vs.video_path(Path(folder) / "translation.json")
+
+    def test_run_sends_frames_and_tags_rows(self):
+        import vision_speakers as vs
+        lines = [line(i * 2000, f"第{i}句话") for i in range(10)]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [{"zh": "甲", "vi": "Giáp", "gender": "male"}],
+                 "glossary": [], "address": [], "fixes": []}
+
+        class VisionFake(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                if isinstance(user, list):  # the vision request: text and image parts
+                    with self.lock:
+                        self.prompts.append((system, user))
+                    images = [part for part in user if part["type"] == "image_url"]
+                    self.images = len(images)
+                    return "\n".join(f"{n}|甲>乙|{'h' if n % 2 else 'l'}" for n in range(1, 11)), False
+                return super().chat(system, user, **kwargs)
+
+        fake = VisionFake(bible, lambda n: f"Câu {n}.")
+        cut = []
+
+        def fake_cut(video, rows, folder, workers=4):
+            folder.mkdir(parents=True, exist_ok=True)
+            for row in rows:
+                (folder / vs.frame_name(row)).write_bytes(b"\xff\xd8jpeg")
+            cut.append(video)
+            return len(rows)
+
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch("vision_speakers.cut_frames", fake_cut), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto",
+                                        "DUB_CLOUD_VISION": "1", "DUB_CLOUD_VISION_VIDEO": "film.mp4",
+                                        "DUB_CLOUD_VISION_FRAMES": ""}):
+            source = Path(folder) / "asr.json"
+            output = Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            self.assertEqual(fake.images, 10)
+            rows = read_json(output)
+            self.assertEqual(rows[0]["speaker_seen"], "甲>乙")  # line 1: h
+            self.assertNotIn("speaker_seen", rows[1])  # line 2: l, not shown
+            self.assertFalse(any("seen" in r for r in rows))
+            translate_prompts = [user for _, user in fake.prompts if isinstance(user, str) and "Translate these" in user]
+            self.assertIn("1|[seen 甲>乙][M]", translate_prompts[0])
+            stats = read_json(Path(folder) / "translation.json.cloud-stats.json")
+            self.assertEqual(stats["vision_tagged"], 5)
+            # The labels are cached: a second run sends no vision request.
+            before = sum(isinstance(u, list) for _, u in fake.prompts)
+            output.unlink()
+            ct.run(source, output, client=fake)
+            self.assertEqual(sum(isinstance(u, list) for _, u in fake.prompts), before)
