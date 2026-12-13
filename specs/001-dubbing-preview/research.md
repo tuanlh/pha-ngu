@@ -86,7 +86,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
 | E5: dùng giọng nói để kiểm nhãn người nói. Gán tên người nói theo cụm giọng toàn phim | **Loại** 2026-12-12 (cụm gộp nhiều người, ca 22496 không bị bắt) | "E5: giọng nói và nhãn người nói" dưới đây, `qa.md` E5 |
 | E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
-| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Thử thêm một mô hình giọng khác (wespeaker): **chưa thấy bản dịch đúng hơn**, trên 22496 để trống người nói nhiều hơn (94–95 dòng); mô hình nhúng khác nữa chưa thử. Đề xuất chưa đóng gói, chờ Tuan. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
+| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Thử thêm một mô hình giọng khác (wespeaker): **chưa thấy bản dịch đúng hơn**, trên 22496 để trống người nói nhiều hơn (94–95 dòng); mô hình nhúng khác nữa chưa thử. **Tuan quyết 2026-12-13: dừng hướng nhận giọng**, không thử ERes2NetV2, không đóng gói; chuyển sang hướng thêm khung hình. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -437,3 +437,12 @@ Ba lượt CAM++ trên 22496 là `ids1`, `ids2`, `ids3`; `ids2` chạy trước 
 
 - **Dừng ở đây**: không tốn thêm gì; bỏ ngỏ khả năng một mô hình giọng khác giúp được.
 - **Đo ERes2NetV2**: phải tải mô hình; đo riêng phần giọng không tốn token, còn muốn biết bản dịch có đúng hơn thì thêm bốn lượt dịch (các lượt wespeaker tốn khoảng 1,1 triệu token vào và 0,43 triệu ra).
+
+### T092: kết luận, dừng hướng nhận giọng (Tuan quyết, 2026-12-13)
+
+Tuan đồng ý dừng hướng nhận giọng và tiếp tục hướng thêm khung hình. Không tải và không thử ERes2NetV2, không đóng gói CAM++ hay wespeaker vào app. Đề xuất "chờ Tuan" ở các mục T092 bên trên đã được trả lời bằng quyết định này.
+
+- **Đã đạt:** biết nguyên nhân ca Hồ đường chủ (chỉ đọc chữ thì không thấy đổi người nói), và mã giọng theo dòng sửa được ca đó.
+- **Lý do dừng:** lợi ích không thấy rõ trên phim thứ hai, với cả CAM++ lẫn wespeaker; wespeaker còn để trống người nói nhiều ở 22496.
+- **Chưa biết:** mô hình nhúng khác có khá hơn không (chưa thử).
+- **Còn lại trong repo:** cờ `DUB_CLOUD_VOICE_IDS` và `DUB_CLOUD_VOICE_HINTS` tắt mặc định, app chạy như trước khi có hai cờ. 77 cặp dòng Tuan đã nghe (`qa/e5_voice/listen-22496-answers.txt`, `listen-17992-answers.txt`, kèm tệp khóa) dùng được làm mốc đo cho hướng khác về gán người nói: cùng người hay khác người giữa hai dòng liền nhau; mẫu không ngẫu nhiên.
