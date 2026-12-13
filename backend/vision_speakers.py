@@ -19,13 +19,18 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import threading
 
 from cloud import CloudError, strip_verbatim_prefix
 from common import read_json, write_json
 
-VISION_VERSION = "vision-speakers-v1"
+VISION_VERSION = "vision-speakers-v2"
 FRAME_WIDTH = 768  # about 230 tokens a frame (measured on 22496: 4,961 vs 609 input tokens for 19 lines)
 CONTEXT_LINES = 6  # lines before a block that go with their frames, so the model knows who is on screen already
+# T093 first run: 27 of 50 requests of whole 80-line blocks were cut off while thinking (finish_reason=length) and 23
+# returned no label at all. A request now holds at most this many lines, and a cut-off one is split in two.
+CHUNK_LINES = 24
+SPLIT_MIN = 6
 SURE = ("h", "m")
 LABEL = r"[㐀-鿿?？()（）·]{1,12}"
 ANSWER_RE = re.compile(rf"^\s*(\d+)\s*[|｜]\s*({LABEL})\s*[>＞]\s*({LABEL})\s*[|｜]\s*([hmlHML])\b", re.M)
@@ -157,7 +162,23 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
     except (OSError, ValueError, AttributeError, KeyError):
         saved = {}
     fmt = client.config["format"]
-    stats = {"vision_requests": 0, "vision_missing": 0}
+    stats = {"vision_requests": 0, "vision_missing": 0, "vision_cut": 0}
+    lock = threading.Lock()
+
+    def ask(start, end):
+        content = block_content(lines, start, end, folder, bible, fmt, mandarin)
+        text, truncated = client.chat(SYSTEM, content, max_tokens=800 + 60 * (end - start), temperature=0.2,
+                                      reasoning="low",
+                                      tag={"kind": "vision", "block": f"{start + 1}-{end}", "lines": end - start})
+        found = parse(text, start, end)
+        with lock:
+            stats["vision_requests"] += 1
+            stats["vision_cut"] += bool(truncated)
+        if truncated and end - start >= 2 * SPLIT_MIN and len(found) < end - start:
+            middle = (start + end) // 2  # cut off while thinking: two smaller requests, keeping what did come back
+            for a, b in ((start, middle), (middle, end)):
+                found.update({i: v for i, v in ask(a, b).items() if i not in found})
+        return found
 
     def block(span):
         start, end = span
@@ -166,12 +187,13 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
         entry = saved.get(name)
         if isinstance(entry, dict) and entry.get("hash") == source and isinstance(entry.get("labels"), dict):
             return {int(k): tuple(v) for k, v in entry["labels"].items()}
-        content = block_content(lines, start, end, folder, bible, fmt, mandarin)
-        text, _ = client.chat(SYSTEM, content, max_tokens=600 + 40 * (end - start), temperature=0.2, reasoning="low",
-                              tag={"kind": "vision", "block": f"{start + 1}-{end}", "lines": end - start})
-        found = parse(text, start, end)
-        stats["vision_requests"] += 1
-        stats["vision_missing"] += (end - start) - len(found)
+        found = {}
+        chunks = [(a, min(end, a + CHUNK_LINES)) for a in range(start, end, CHUNK_LINES)]
+        with ThreadPoolExecutor(max_workers=len(chunks)) as chunk_pool:
+            for part in chunk_pool.map(lambda span: ask(*span), chunks):
+                found.update(part)
+        with lock:
+            stats["vision_missing"] += (end - start) - len(found)
         saved[name] = {"hash": source, "labels": {str(k): list(v) for k, v in found.items()}}
         return found
 

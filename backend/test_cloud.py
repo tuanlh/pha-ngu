@@ -1504,3 +1504,44 @@ class VisionSpeakerTests(unittest.TestCase):
             output.unlink()
             ct.run(source, output, client=fake)
             self.assertEqual(sum(isinstance(u, list) for _, u in fake.prompts), before)
+
+
+class VisionChunkTests(unittest.TestCase):
+    def test_block_goes_in_chunks_and_a_cut_chunk_is_split(self):
+        import vision_speakers as vs
+        lines = [line(i * 2000, f"第{i}句") for i in range(30)]
+        asked = []
+
+        class Fake:
+            config = {"format": "openai"}
+            model = "fake"
+            max_concurrent = 4
+            lock = threading.Lock()
+
+            def chat(self, system, user, **kwargs):
+                numbers = [int(p["text"].split("|")[0]) for p in user
+                           if p["type"] == "text" and p["text"][:1].isdigit()]
+                block = kwargs["tag"]["block"]
+                first, last = (int(x) for x in block.split("-"))
+                with self.lock:
+                    asked.append((first, last))
+                if last - first + 1 == 24:  # the first chunk is cut off while thinking: nothing comes back
+                    return "", True
+                return "\n".join(f"{n}|甲>乙|h" for n in numbers if first <= n <= last), False
+
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_CLOUD_VISION_VIDEO": "f.mp4",
+                                                                      "DUB_CLOUD_VISION_FRAMES": ""}), \
+                patch("vision_speakers.cut_frames", lambda video, rows, folder_, workers=4: 0):
+            frames = Path(folder) / "vision-frames"
+            frames.mkdir()
+            for row in lines:
+                (frames / vs.frame_name(row)).write_bytes(b"jpg")
+            labels, stats = vs.label_lines(Fake(), lines, [(0, 30)], {"characters": []},
+                                           Path(folder) / "translation.json", ct.mandarin)
+        self.assertEqual(sorted(labels), list(range(30)))
+        self.assertIn((1, 24), asked)
+        self.assertIn((25, 30), asked)
+        self.assertIn((1, 12), asked)
+        self.assertIn((13, 24), asked)
+        self.assertEqual(stats["vision_cut"], 1)
+        self.assertEqual(stats["vision_missing"], 0)
