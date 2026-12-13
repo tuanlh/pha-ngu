@@ -84,7 +84,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Xưng hô theo bậc: xếp ai trên ai trước rồi viết cả hai chiều, từ tự xưng khiêm cho người dưới, hậu kiểm bắt ngược vai vế | Làm theo yêu cầu Tuan 2026-12-11 (T083) | "Xưng hô ngược vai vế" dưới đây, `qa.md` T083 |
 | Trần luồng cloud 8 → 500 mỗi key (backend và giao diện), mặc định giao diện 3 → 8 | Tuan chọn 2026-12-11 (T084) | "Trần số request đồng thời" dưới đây |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
-| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
+| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073); **thay bằng nhóm khối từ 2026-12-13** (T085) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
 | Trộn 3 stem thích ứng, M&E ba dải, master -16 LUFS | Đã làm (T074) | `mix.md`, `qa.md` T074 |
 | Khóa cứng việc dọn file trung gian của job đã xong | Đã làm (T075), chỉ chủ dự án đổi được | `plan.md`, `qa.md` T075 |
@@ -92,8 +92,8 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Phát hành bằng bộ cài mỏng, dữ liệu ở `%LOCALAPPDATA%\PhaNgu`, ký mã và tự cập nhật để sau | Tuan chọn 2026-12-09 (T071) | `de-xuat-dong-goi.md`, `qa.md` T071 |
 | Ngân sách âm tiết mặc định bật; tên Latin chỉ ở profile hiện đại; MetricX loại | Tuan chọn 2026-12-09 (T069) | `de-xuat-cai-tien.md`, `qa.md` T069 |
 | Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash` (chưa có API V4 Pro); giữ nếu bộ chấm Bible đạt | Tuan chọn 2026-12-12, **chờ đo** (T086) | mục "Đối chiếu tài liệu Tối Ưu AI Dịch Phim" dưới đây |
-| Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | Tuan đồng ý hướng 2026-12-12; **đã đo E6, chưa đổi mặc định, chờ Tuan quyết** (T085) | "8. Kết quả E6" dưới đây |
-| Luật bổ sung cho lượt soát (`DUB_CLOUD_REVIEW_RULES`) | **Đã đo E2b, mặc định tắt, chờ Tuan quyết** (T087) | "7. Kết quả E2b" dưới đây |
+| Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | **Đã làm, mặc định từ 2026-12-13** (Tuan chọn "Bật cả hai" sau E6; trần 800 dòng; `DUB_CLOUD_LONG_SEGMENTS=1` bật lại phần 30 phút) (T085) | "8. Kết quả E6" dưới đây |
+| Luật bổ sung cho lượt soát (`DUB_CLOUD_REVIEW_RULES`) | **Đã làm, mặc định bật từ 2026-12-13** (Tuan chọn "Bật cả hai"; PROMPT v17; thời gian thêm không phân biệt được với 0, xem `qa.md` T087) (T087) | "7. Kết quả E2b" dưới đây |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -299,3 +299,7 @@ Chạy trên máy của Tuan (Windows), mã ở commit `c973c0e`. Bằng chứng
 - **Chưa đo**: (b) không đọc mù; chỉ một phim; mỗi nhánh một lượt; đọc mù 200 dòng quá ít để phân biệt chênh nhỏ; tên ngoài Bible chỉ quét bằng hậu tố địa danh/vật phẩm (không thấy lệch thật); thời gian bị ảnh hưởng bởi việc chạy chung.
 - **Lưu ý khi gộp nhánh**: `claude/parallel-parts` (đã đẩy, chưa vào `main`) ghi Tuan duyệt ngày 2026-12-12 việc bật nhóm khối mặc định cho phim dưới 60 phút (T081, commit `e8132e3`); dòng "Đề xuất, chưa duyệt" ở sổ quyết định của nhánh này chưa phản ánh điều đó. Phần chia nhóm của hai nhánh giống nhau; nhánh này thêm trần dòng và cho ép nhóm ở phim dài; `parallel-parts` có thêm `DUB_CLOUD_MAIN_BUDGET`, `qa/thinking_probe.py` và mặc định 8 luồng.
 - **Sửa lỗi trần dòng của nhóm khối (2026-12-12, sau E6)**: E6 thấy khi chỉ cho 3 request đồng thời thì nhóm lên ~1 250 dòng vì số nhóm bị cắt theo số request. Nay trần `DUB_CLOUD_GROUP_MAX_LINES` thắng: số nhóm = max(min(nhóm, request), ceil(dòng / trần)); mọi nhóm đều có luồng riêng và khe request của client giữ số request đang bay trong giới hạn (trước đây nhóm thừa phải đợi cả nhóm khác xong). Test `test_groups_follow_concurrency_but_keep_the_line_cap`. Thời gian chạy khi request thấp chưa đo lại.
+
+### 9. Quyết định sau E2b và E6 (2026-12-13)
+
+Tuan chọn "Bật cả hai" trên thẻ quyết định: luật soát (`DUB_CLOUD_REVIEW_RULES`, nay mặc định bật, PROMPT lên v17 vì lời nhắc soát đổi) và nhóm khối thay phần 30 phút cho phim trên 60 phút (trần 800 dòng, đã sửa lỗi trần bị cắt theo số request). Hướng còn để ngỏ: E3 critic nhẹ (chỉ khi đo thấy lỗi nặng lọt), dò giá trị trần tối ưu (mới đo khoảng 620 và 1.850 dòng), đo lặp để thu hẹp nhiễu của E2b (phần lớn mức giảm đến từ đoạn `luu`), có dừng job khi lượt soát lỗi API hay không (hiện chỉ đếm `review_errors` và cảnh báo). Chưa đo lại sau khi đổi mặc định.

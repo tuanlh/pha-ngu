@@ -1368,13 +1368,23 @@ class BlockGroupTests(unittest.TestCase):
         self.assertEqual([b for part in parts for b in part], batches)
         self.assertEqual({len(part) for part in parts}, {8})
 
-    def test_long_film_without_the_setting_keeps_its_segments(self):
-        env = {k: v for k, v in os.environ.items() if k != "DUB_CLOUD_PART_GROUPS"}
-        lines, batches = self.film(48)
+    def test_long_film_gets_block_groups_unless_segments_are_asked_for(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("DUB_CLOUD_PART_GROUPS", "DUB_CLOUD_LONG_SEGMENTS")}
+        lines, batches = self.film(48)  # 3600 lines, 180 minutes
         with mock.patch.dict(os.environ, env, clear=True):
+            parts, drafted = ct.plan_parallel_parts(lines, batches, 8)
+        self.assertTrue(drafted)
+        self.assertEqual(len(parts), 6)  # round(48 / 3) = 16 -> 6, and 6 groups of 600 lines are under the cap
+        with mock.patch.dict(os.environ, {**env, "DUB_CLOUD_LONG_SEGMENTS": "1"}, clear=True):
             parts, drafted = ct.plan_parallel_parts(lines, batches, 8)
         self.assertFalse(drafted)
         self.assertGreater(len(parts), 1)
+
+    def test_review_rules_are_on_by_default(self):
+        with mock.patch.dict(os.environ, {"DUB_CLOUD_REVIEW_RULES": ""}):
+            self.assertTrue(ct.review_rules_enabled())
+        with mock.patch.dict(os.environ, {"DUB_CLOUD_REVIEW_RULES": "0"}):
+            self.assertFalse(ct.review_rules_enabled())
 
     def test_group_cap_raises_the_count(self):
         # 3600 lines at 800 per group need 5 groups even when 2 are asked for.

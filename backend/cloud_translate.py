@@ -35,7 +35,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v8"
-PROMPT_VERSION = "cloud-dialogue-v16"
+PROMPT_VERSION = "cloud-dialogue-v17"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -707,21 +707,28 @@ def plan_block_groups(batches, count):
     return groups[::-1]
 
 
+def long_segments():
+    """Off by default: DUB_CLOUD_LONG_SEGMENTS=1 translates a film longer than an hour in 30-minute segments (plan_segments,
+    the default until 2026-12-13) instead of block groups."""
+    return (os.environ.get("DUB_CLOUD_LONG_SEGMENTS") or "0").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def plan_parallel_parts(lines, batches, concurrent=None):
     """(parts, drafted): the parts a film is translated in side by side, or (None, False) for one sequential stream.
 
     `drafted` is True for parts that read a draft Vietnamese of the lines before them (even parts, block groups);
     the 30-minute segments of a long film read those lines in Chinese only. Block groups never outnumber `concurrent`
     (the requests the client may have in flight): more groups than that would wait for each other.
-    DUB_CLOUD_PART_GROUPS set explicitly (a number, T085 experiment) puts block groups before the 30-minute segments."""
+    A film of any length is cut into block groups (T085, E6: 2x faster than 30-minute segments for a 146-minute film,
+    41k instead of 70k tokens at most per request, not worse in a blind reading; Tuan 2026-12-13);
+    DUB_CLOUD_LONG_SEGMENTS=1 brings back the 30-minute segments of a film longer than an hour."""
     if not history_mode():
         return None, False
     if part_minutes() > 0:
         parts = plan_even_parts(lines, batches, part_minutes())
         if parts and len(parts) > 1:
             return parts, True
-    explicit = bool((os.environ.get("DUB_CLOUD_PART_GROUPS") or "").strip())
-    if not explicit:
+    if long_segments():
         parts = plan_segments(lines, batches)
         if parts and len(parts) > 1:
             return parts, False
@@ -1152,7 +1159,8 @@ Answer only with the lines that need a change, formatted `number|speaker>listene
 
 
 # T087 / E2b: what the blind reading of 361 review changes found hurting (60 % better, 18 % worse; the worse ones mostly
-# dropped words to meet a [≤N] budget or added a surname). Off by default until E2b is measured (DUB_CLOUD_REVIEW_RULES=1).
+# dropped words to meet a [≤N] budget or added a surname). On by default since E2b (worse changes 26.9 % -> 17.2 %, Tuan
+# 2026-12-13); DUB_CLOUD_REVIEW_RULES=0 turns them off.
 REVIEW_RULES = """Do not make a line worse while fixing another thing:
 - Never drop a condition or reason (若/如果/既然), a negation, a number, the subject of a sentence, or a small adverb that carries meaning (再, 又, 也, 才, 连日, 至少) to meet a [≤N] budget. The budget is soft: a line may be a little over it; shorten only by removing filler and repeated words.
 - Do not add a surname or title that the Chinese line leaves out (a mother who says 小满 does not say a full name).
@@ -1161,7 +1169,7 @@ REVIEW_RULES = """Do not make a line worse while fixing another thing:
 
 
 def review_rules_enabled():
-    return (os.environ.get("DUB_CLOUD_REVIEW_RULES") or "0").strip().lower() in {"1", "true", "yes", "on"}
+    return (os.environ.get("DUB_CLOUD_REVIEW_RULES") or "1").strip().lower() not in {"0", "false", "no", "off"}
 
 
 def names_review_enabled():
