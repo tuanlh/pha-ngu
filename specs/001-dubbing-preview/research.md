@@ -86,7 +86,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
 | E5: dùng giọng nói để kiểm nhãn người nói. Gán tên người nói theo cụm giọng toàn phim | **Loại** 2026-12-12 (cụm gộp nhiều người, ca 22496 không bị bắt) | "E5: giọng nói và nhãn người nói" dưới đây, `qa.md` E5 |
 | E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
-| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Đề xuất chưa đóng gói, chờ Tuan. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
+| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Thử thêm một mô hình giọng khác (wespeaker): **chưa thấy bản dịch đúng hơn**, trên 22496 để trống người nói nhiều hơn (94–95 dòng); mô hình nhúng khác nữa chưa thử. Đề xuất chưa đóng gói, chờ Tuan. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
 | Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
@@ -398,3 +398,42 @@ Số 1/10 của glm tính theo dòng kết luận đầu tiên (nó viết thêm
 **Giới hạn của phép đo.** 25 cặp X được chọn đúng chỗ hai kiểu trái nhau; số đúng ở đây không phải độ đúng chung của bản dịch. Mỗi kiểu mới hai lượt. Chỉ đo "cùng hay khác người", không đo tên người nói đúng hay câu tiếng Việt hay hơn.
 
 **Đề xuất, chờ Tuan.** Giữ `DUB_CLOUD_VOICE_IDS` tắt mặc định và **chưa đóng gói CAM++ vào app**: lợi ích thấy ở 22496 chưa được chứng minh trên 17992. Đề xuất đóng gói ở mục trên được rút. Hướng còn lại, **chưa thử**: đo một mô hình nhúng giọng khác trên chính 77 cặp đã nghe của hai phim (chạy trên máy, không tốn token, cần tải thêm mô hình); chỉ đáng dịch thử lại nếu nó tách cùng/khác người rõ hơn CAM++ trên **cả hai** phim.
+
+### T092: thử mô hình nhúng giọng khác, wespeaker (2026-12-13)
+
+**Vì sao.** CAM++ tách giọng kém trên 17992. `pyannote/wespeaker-voxceleb-resnet34-LM` (đi kèm pyannote) đã có sẵn trong cache Hugging Face nên đo được mà không tải gì. ERes2NetV2 **chưa tải**, chờ Tuan đồng ý. Mục trên đặt điều kiện chỉ dịch thử lại nếu mô hình mới tách rõ hơn CAM++ trên **cả hai** phim; wespeaker **không đạt** ở AUC của 22496 (0,83 so với 0,87) nhưng vẫn được dịch thử vì hơn ở phân cụm với ngưỡng lấy chéo, là cách app dùng giọng.
+
+**Đo riêng phần giọng** trên 77 cặp Tuan đã nghe (`qa/e5_voice/embed_lines_wespeaker.py`, khoảng 9 s CPU mỗi phim; `compare_embeddings.py`, không gọi cloud). AUC là xác suất cặp cùng người có cosine cao hơn cặp khác người (0,5 là không có thông tin).
+
+| Đo | CAM++ | wespeaker | Trung bình hai cosine |
+|---|---|---|---|
+| AUC 22496 / 17992 | 0,87 / 0,59 | 0,83 / 0,67 | 0,87 / 0,64 |
+| Phân cụm trên 17992, ngưỡng chọn trên 22496 | 21/37 | 27/37 | 20/37 |
+| Phân cụm trên 22496, ngưỡng chọn trên 17992 | 26/40 | 28/40 | 28/40 |
+
+Phần hơn của wespeaker trên 17992 **chưa rõ về thống kê**: trong 37 cặp, chỉ wespeaker đúng ở 8 cặp, chỉ CAM++ đúng ở 2 cặp (McNemar p = 0,11); chênh AUC có khoảng tin cậy 95 % từ −0,07 đến +0,24 (hai số này do lượt kiểm chứng độc lập tính). Hai số trên 22496 còn phụ thuộc cách phá hòa: nhiều ngưỡng cùng tốt nhất trên 17992, script lấy ngưỡng nhỏ nhất; các ngưỡng hòa cho CAM++ 26–28/40 và wespeaker 28–31/40.
+
+**Dịch cả phim** với thẻ giọng wespeaker, hai lượt mỗi phim, ngưỡng lấy từ phim kia (22496 dùng 0,65; 17992 dùng 0,675). App không đổi: `worker_distance.py` chỉ đặt lại `VOICE_DISTANCE` khi chạy đo; `run_job.sh ... wespeaker:<ngưỡng>`. Output `work/e5-diarization/runs/w{1,2}-{22496,17992}/`, chấm bằng `python qa/e5_voice/score_wespeaker.py`.
+
+| Đo (cặp không nêu tên tính là chưa đúng) | Không mã giọng | CAM++ | wespeaker |
+|---|---|---|---|
+| 22496, đúng trên 40 cặp | 24, 25, 25 | 25, 30, 31 | 21, 23 |
+| 22496, đúng trên số cặp có nêu tên | 24/40, 25/40, 25/40 | 25/33, 30/37, 31/36 | 21/26, 23/28 |
+| 22496, dòng 34–38 đúng người | 5, 0, 0 /5 | 5, 1, 5 /5 | 5, 5 /5 |
+| 22496, dòng người nói "?" (trên 483) | 9, 9, 3 | 48, 31, 31 | 94, 95 |
+| 17992, đúng trên 37 cặp | 21, 21 | 24, 22 | 21, 25 |
+| 17992, dòng người nói "?" (trên 505) | 0, 10 | 3, 10 | 33, 9 |
+
+Ba lượt CAM++ trên 22496 là `ids1`, `ids2`, `ids3`; `ids2` chạy trước khi sửa chỗ khối bị cắt đôi (ca 34–38 đúng 1/5 là do đó).
+
+- So sánh trên 22496 **lệch ngưỡng**: CAM++ chạy ở 0,60 là ngưỡng chọn trên chính 22496, còn wespeaker chạy ở 0,65 lấy từ 17992. Trên 17992 cả hai đều dùng ngưỡng lấy chéo.
+- wespeaker đúng cao trên các cặp **có nêu tên** ở 22496 (21/26 và 23/28) nhưng bỏ trống 12–14 trong 40 cặp và để "?" khoảng 20 % số dòng. Vì sao nhiều "?" hơn thì **chưa kiểm**.
+- Trên 17992, giọng tách tốt hơn khi đo riêng (27/37 so với 21/37) nhưng bản dịch không đúng hơn rõ: 21 và 25 so với 21 và 21 khi không mã giọng.
+- Ca Hồ đường chủ đúng cả 2/2 lượt.
+
+**Giới hạn.** 77 cặp được chọn theo chính kết luận của CAM++ và của các lượt dịch có CAM++ (bất lợi cho CAM++ khi đo riêng phần giọng, và không phải mẫu ngẫu nhiên). Mỗi kiểu hai lượt. Câu tiếng Việt hay hơn hay không chưa đo.
+
+**Đề xuất, chờ Tuan.** Giữ cờ tắt và chưa đóng gói mô hình giọng nào: **chưa thấy bản dịch đúng hơn** với wespeaker. Điều này không chứng minh mô hình nhúng khác cũng vô ích: mới thử một mô hình, hai lượt mỗi phim, ngưỡng chọn theo phân cụm chứ không theo bản dịch, và các lượt cùng cấu hình chênh nhau nhiều (17992: 21 và 25 cặp đúng, 33 và 9 dòng "?"). Lựa chọn cho Tuan:
+
+- **Dừng ở đây**: không tốn thêm gì; bỏ ngỏ khả năng một mô hình giọng khác giúp được.
+- **Đo ERes2NetV2**: phải tải mô hình; đo riêng phần giọng không tốn token, còn muốn biết bản dịch có đúng hơn thì thêm bốn lượt dịch (các lượt wespeaker tốn khoảng 1,1 triệu token vào và 0,43 triệu ra).

@@ -1,5 +1,6 @@
 #!/bin/bash
-# usage: run_job.sh <job id> <name> <ids|none>   (from the repo root); translates into runs/<name>, the job is untouched
+# usage: run_job.sh <job id> <name> <ids|none|model:distance>   (from the repo root); translates into runs/<name>, the
+# job is untouched. model:distance reads voice_ids/<job>-<model>.npz and clusters at that distance.
 set -e
 ROOT=/c/Users/ad/Code/thuyetminh-video-trung-quoc
 SHORT=${1##*-}
@@ -18,7 +19,14 @@ export DUB_SERIES_TITLE="$TITLE"  # DUB_SOURCE_TITLE only when the job uses the 
 export DUB_SUBTITLE_EVIDENCE="$(cygpath -w "$JOB/subtitles.json")"
 export DUB_TRANSLATION_PROFILE=auto
 unset DUB_CLOUD_VOICE_HINTS DUB_CLOUD_VOICE_IDS
-if [ "$3" != none ]; then export DUB_CLOUD_VOICE_IDS="$(cygpath -w "$ROOT/work/e5-diarization/voice_ids/$SHORT.npz")"; fi
+WORKER=("$ROOT/backend/worker.py")
+case "$3" in
+  none) ;;
+  ids) export DUB_CLOUD_VOICE_IDS="$(cygpath -w "$ROOT/work/e5-diarization/voice_ids/$SHORT.npz")" ;;
+  *:*) export DUB_CLOUD_VOICE_IDS="$(cygpath -w "$ROOT/work/e5-diarization/voice_ids/$SHORT-${3%%:*}.npz")" QA_VOICE_DISTANCE="${3##*:}"
+       WORKER=("$ROOT/qa/e5_voice/worker_distance.py" "$(cygpath -w "$ROOT/backend")") ;;
+  *) echo "voice: ids, none or model:distance, not $3"; exit 1 ;;
+esac
 echo "start $(date -Iseconds) voice=$3 title=$DUB_SERIES_TITLE"
-"$ROOT/.venv/Scripts/python.exe" -u "$ROOT/backend/worker.py" translate --input "$(cygpath -w "$JOB/asr.json")" --output "$(cygpath -w "$RUN/translation.json")"
+"$ROOT/.venv/Scripts/python.exe" -u "${WORKER[@]}" translate --input "$(cygpath -w "$JOB/asr.json")" --output "$(cygpath -w "$RUN/translation.json")"
 echo "end $(date -Iseconds) exit $?"
