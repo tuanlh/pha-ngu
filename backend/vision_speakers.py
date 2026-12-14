@@ -1,4 +1,4 @@
-"""Who speaks each line, read from video frames (T093, research.md section 10; off unless DUB_CLOUD_VISION=1).
+"""Who speaks each line, read from video frames (T093, research.md section 10; on by default when a video is present, DUB_CLOUD_VISION=0 turns it off; default reasoning='none').
 
 Text and audio alone often leave the speaker open, and a wrong speaker turns a pair's xưng hô upside down (the most
 severe translation error). A viewer settles it by looking. Before the translation, every translation block goes to
@@ -48,12 +48,31 @@ Answer only with one line per numbered line to label, formatted `number|speaker>
 
 
 def enabled():
-    return (os.environ.get("DUB_CLOUD_VISION") or "0").strip().lower() in {"1", "true", "yes", "on"}
+    return (os.environ.get("DUB_CLOUD_VISION") or "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
+def explicitly_enabled():
+    return (os.environ.get("DUB_CLOUD_VISION") or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def has_video(output):
+    if (os.environ.get("DUB_CLOUD_VISION_VIDEO") or "").strip():
+        return True
+    job = Path(output).with_name("job.json")
+    try:
+        return bool(read_json(job).get("source"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def active(output):
+    """True when vision should run for `output`: on by default when a video exists, or forced by DUB_CLOUD_VISION=1."""
+    return enabled() and (explicitly_enabled() or has_video(output))
 
 
 def reasoning_effort():
-    """Thinking effort for vision requests (DUB_CLOUD_VISION_REASONING, default 'low')."""
-    value = (os.environ.get("DUB_CLOUD_VISION_REASONING") or "low").strip().lower()
+    """Thinking effort for vision requests (DUB_CLOUD_VISION_REASONING, default 'none')."""
+    value = (os.environ.get("DUB_CLOUD_VISION_REASONING") or "none").strip().lower()
     if value not in REASONING_EFFORTS:
         raise CloudError(f"DUB_CLOUD_VISION_REASONING không hợp lệ: {value!r} (chọn none, low, medium hoặc high).")
     return value
@@ -165,8 +184,7 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
     if progress and cut:
         progress(f"Đã cắt {cut} khung hình để nhận người nói.")
     cache_path = Path(output).with_name(Path(output).name + ".cloud-vision.json")
-    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary"),
-                 *([effort] if effort != "low" else [])])
+    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary"), effort])
     try:
         record = read_json(cache_path)
         saved = record["blocks"] if record.get("key") == key and isinstance(record.get("blocks"), dict) else {}

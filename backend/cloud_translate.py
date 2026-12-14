@@ -815,7 +815,7 @@ BUDGET_RULE = """
 - A row tagged [≤N] has room for at most N Vietnamese syllables (words as written, separated by spaces): the narrator cannot be sped up much, so keep the line at or under N by saying the same thing more briefly (drop filler words and particles, repeated pronouns and polite padding, merge clauses). Never drop a negation, number, name, question or the point of the line to fit; if it cannot fit without losing meaning, go over N by as few syllables as possible."""
 
 
-def dialogue_system(bible, profile):
+def dialogue_system(bible, profile, vision=None):
     relations = [f"{r['pair']}: self '{r['self_vi']}', other '{r['other_vi']}'"
                  for r in bible.get("relationships") or [] if r.get("pair") and r.get("self_vi")]
     address = ("Xưng hô conventions, used only when this speaker addresses this listener (speaker → listener): "
@@ -824,10 +824,11 @@ def dialogue_system(bible, profile):
     if profile.forbidden_pronouns:
         forbidden = "\n- Never use these pronouns in this genre: " + ", ".join(profile.forbidden_pronouns) + "."
     budget = BUDGET_RULE if budget_enabled() else ""
+    vision_on = vision_speakers.enabled() if vision is None else bool(vision)
     return DIALOGUE_SYSTEM.format(genre="\n".join(profile.prompt_rules), summary=bible.get("summary") or "(none)",
                                   address=address, forbidden=forbidden, budget=budget).replace(
         "\nAnswer with exactly one line",
-        (vision_speakers.RULE if vision_speakers.enabled() else "")
+        (vision_speakers.RULE if vision_on else "")
         + (VOICE_ID_RULE if voice_ids_path() else "")
         + "\nAnswer with exactly one line")
 
@@ -1792,10 +1793,11 @@ def run(source, output, client=None):
     progress(0.15, f"Film Bible: {len(bible.get('characters') or [])} nhân vật, "
                    f"{len(bible.get('glossary') or [])} thuật ngữ, {len(bible.get('relationships') or [])} cặp xưng hô.")
 
-    system = dialogue_system(bible, profile)
+    use_vision = vision_speakers.active(output)
+    system = dialogue_system(bible, profile, vision=use_vision)
     batches = plan_batches(lines)
     vision_counts = {}
-    if vision_speakers.enabled():
+    if use_vision:
         progress(0.15, "Đang xem khung hình để nhận người nói.")
         seen, vision_counts = vision_speakers.label_lines(client, lines, batches, bible, output, mandarin,
                                                          lambda message: progress(0.15, message))
@@ -1816,7 +1818,7 @@ def run(source, output, client=None):
                      *([["voice-ids", _hash(sorted((k, [round(float(x), 4) for x in (() if v is None else v)])
                                                    for k, v in voice_embeddings().items()))]] if voice_ids_path() else []),
                      *([["vision", vision_speakers.VISION_VERSION, [line.get("seen") for line in lines]]]
-                       if vision_speakers.enabled() else [])])
+                       if use_vision else [])])
     saved = {}
     try:
         record = read_json(checkpoint_path)

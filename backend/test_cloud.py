@@ -1875,11 +1875,11 @@ class VisionChunkTests(unittest.TestCase):
         self.assertIn((13, 24), asked)
         self.assertEqual(stats["vision_cut"], 1)
         self.assertEqual(stats["vision_missing"], 0)
-        self.assertEqual(stats["vision_reasoning"], "low")
+        self.assertEqual(stats["vision_reasoning"], "none")
 
 
 class VisionReasoningTests(unittest.TestCase):
-    def test_default_is_low_and_keeps_cache_key_while_none_isolates_cache(self):
+    def test_default_is_enabled_and_none_while_low_isolates_cache(self):
         import vision_speakers as vs
         lines = [line(i * 2000, f"第{i}句") for i in range(4)]
         efforts = []
@@ -1900,19 +1900,38 @@ class VisionReasoningTests(unittest.TestCase):
                 (frames / vs.frame_name(row)).write_bytes(b"jpg")
             out = Path(folder) / "translation.json"
             with patch.dict(os.environ, {"DUB_CLOUD_VISION_VIDEO": "f.mp4", "DUB_CLOUD_VISION_FRAMES": ""}):
+                os.environ.pop("DUB_CLOUD_VISION", None)
                 os.environ.pop("DUB_CLOUD_VISION_REASONING", None)
-                self.assertEqual(vs.reasoning_effort(), "low")
-                _, stats_low = vs.label_lines(Fake(), lines, [(0, 4)], {"characters": []}, out, ct.mandarin)
-                self.assertEqual(stats_low["vision_reasoning"], "low")
-                low_key = read_json(Path(folder) / "translation.json.cloud-vision.json")["key"]
-            with patch.dict(os.environ, {"DUB_CLOUD_VISION_VIDEO": "f.mp4", "DUB_CLOUD_VISION_FRAMES": "",
-                                         "DUB_CLOUD_VISION_REASONING": "none"}):
+                self.assertTrue(vs.enabled())
                 self.assertEqual(vs.reasoning_effort(), "none")
                 _, stats_none = vs.label_lines(Fake(), lines, [(0, 4)], {"characters": []}, out, ct.mandarin)
                 self.assertEqual(stats_none["vision_reasoning"], "none")
                 none_key = read_json(Path(folder) / "translation.json.cloud-vision.json")["key"]
-        self.assertEqual(efforts, ["low", "none"])
-        self.assertNotEqual(low_key, none_key)
+            with patch.dict(os.environ, {"DUB_CLOUD_VISION_VIDEO": "f.mp4", "DUB_CLOUD_VISION_FRAMES": "",
+                                         "DUB_CLOUD_VISION_REASONING": "low"}):
+                self.assertEqual(vs.reasoning_effort(), "low")
+                _, stats_low = vs.label_lines(Fake(), lines, [(0, 4)], {"characters": []}, out, ct.mandarin)
+                self.assertEqual(stats_low["vision_reasoning"], "low")
+                low_key = read_json(Path(folder) / "translation.json.cloud-vision.json")["key"]
+        self.assertEqual(efforts, ["none", "low"])
+        self.assertNotEqual(none_key, low_key)
+
+    def test_active_requires_video_unless_explicitly_enabled_and_respects_zero(self):
+        import vision_speakers as vs
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / "translation.json"
+            with patch.dict(os.environ, {"DUB_CLOUD_VISION_VIDEO": ""}):
+                os.environ.pop("DUB_CLOUD_VISION", None)
+                self.assertFalse(vs.active(out))
+                write_json(Path(folder) / "job.json", {"source": "film.mp4"})
+                self.assertTrue(vs.active(out))
+            with patch.dict(os.environ, {"DUB_CLOUD_VISION": "0", "DUB_CLOUD_VISION_VIDEO": "film.mp4"}):
+                self.assertFalse(vs.active(out))
+            (Path(folder) / "job.json").unlink()
+            with patch.dict(os.environ, {"DUB_CLOUD_VISION": "1", "DUB_CLOUD_VISION_VIDEO": ""}):
+                self.assertTrue(vs.active(out))
+                with self.assertRaises(cloud.CloudError):
+                    vs.video_path(out)
 
     def test_invalid_reasoning_raises_before_cutting_frames(self):
         import vision_speakers as vs

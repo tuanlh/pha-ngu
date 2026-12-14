@@ -160,7 +160,9 @@ impl Runtime {
                 cmd.env(
                     "DUB_TRANSLATION_PROFILE",
                     job.translation_profile.env_value(),
-                );
+                )
+                .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
+                .env("DUB_CLOUD_VISION_VIDEO", video);
                 // Always pass the file name so episodes of one series share names, even when the
                 // title is not used as a translation hint.
                 if let Some(stem) = job.source.file_stem() {

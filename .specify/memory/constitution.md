@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+Version 4.1.0 — Tuan quyết 2026-12-14 (T093): bật mặc định nhận vai người nói từ khung hình tĩnh 768px (`DUB_CLOUD_VISION=1`, `DUB_CLOUD_VISION_REASONING=none`); khi có video nguồn, các khung hình tĩnh của từng câu thoại được gửi kèm văn bản lên LLM cloud (`DUB_CLOUD_VISION=0` giữ toàn bộ khung hình trong máy).
 Version 4.0.0 — người dùng chuyển dịch thuật sang LLM cloud (mặc định deepseek-v4.1-flash): dịch, mô tả video và đánh giá tên tệp gọi API OpenAI-compatible hoặc Anthropic Messages do người dùng cấu hình; chỉ văn bản lời thoại và tên tệp rời máy. Bỏ yêu cầu dịch chạy GPU và "dữ liệu chỉ ở trong máy" cho phần văn bản này.
 Version 3.2.0 — bổ sung nhánh đọc phụ đề cục bộ trên CPU theo phương án người dùng duyệt, giữ CUDA/NVENC cho luồng kiểm chứng và xuất video.
 Version 3.1.0 — bỏ yêu cầu điều phối nhiều agent và verifier riêng theo yêu cầu người dùng, giữ kiểm tra có bằng chứng.
@@ -36,7 +37,7 @@ Mỗi task chỉ được tick sau khi ghi bằng chứng kiểm tra. Ghi rõ l�
 
 ## Ràng buộc sản phẩm
 
-Ứng dụng desktop Windows x64, giữ phim, âm thanh và khung hình trong máy (chỉ văn bản lời thoại, phụ đề đã đọc và tên tệp được gửi tới API dịch cloud; API key lưu trong SQLite của app, không vào Git, không nằm trên dòng lệnh hay log), chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
+Ứng dụng desktop Windows x64, giữ tệp phim gốc và âm thanh trong máy (chỉ văn bản lời thoại, phụ đề đã đọc, tên tệp và khung hình tĩnh 768px của từng câu thoại khi `DUB_CLOUD_VISION` bật — mặc định bật khi có video, `DUB_CLOUD_VISION=0` để tắt — được gửi tới API dịch cloud; API key lưu trong SQLite của app, không vào Git, không nằm trên dòng lệnh hay log), chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
 - **Phân biệt giọng Nam/Nữ**: Tự động nhận dạng giới tính người nói trên giọng gốc đã tách, dùng một giọng nam cố định cho nhân vật nam và một giọng nữ cố định cho nhân vật nữ xuyên suốt phim; người dùng chọn riêng giọng nam và giọng nữ trong Cài đặt nâng cao.
 - **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture) và Vocal-Only Ducking**:
   - **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Giữ nguyên ở 0 dB xuyên suốt phim; không duck theo thoại, chỉ nén bảo vệ nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng che lấp giọng nói.
@@ -51,4 +52,4 @@ Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồn
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 4.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-08
+**Version**: 4.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-14
