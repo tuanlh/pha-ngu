@@ -15,7 +15,7 @@ use thuyet_minh::{Job, Stage, Status, TranslationProfile, Voice};
 
 use theme::{
     ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, MUTED, SURFACE, TEXT, button, configure, draw_icon,
-    heading,
+    draw_loading_spinner, draw_success_check, heading,
 };
 use voices::{Outcome, VoiceDialog};
 use worker::{Event, Request, Worker};
@@ -479,7 +479,15 @@ impl DubbingApp {
             (false, false, Some(Status::Failed)) => "Cần xử lý lỗi",
             _ => "Chuẩn bị thuyết minh",
         };
-        ui.label(heading(title, 43.0));
+        ui.horizontal(|ui| {
+            if self.working {
+                let (rect, _) = ui.allocate_exact_size(Vec2::new(38.0, 56.0), egui::Sense::hover());
+                let center = egui::Pos2::new(rect.center().x, rect.top() + 33.0);
+                draw_loading_spinner(ui, center, 34.0, AMBER);
+                ui.add_space(4.0);
+            }
+            ui.label(heading(title, 43.0));
+        });
         if let Some(path) = job.map(|job| &job.source).or(self.source.as_ref()) {
             ui.label(copy(&name(path), 16.0))
                 .on_hover_text(normal_windows_path(path).display().to_string());
@@ -487,7 +495,7 @@ impl DubbingApp {
         ui.add_space(22.0);
 
         let stage = job.map_or(Stage::Preview, |job| job.stage);
-        let progress = job.map_or(0.0, |job| job.progress).clamp(0.0, 1.0);
+        let (progress, percent) = process_progress(job.map_or(0.0, |job| job.progress));
         Frame::new()
             .fill(SURFACE)
             .stroke(Stroke::new(1.0_f32, BORDER))
@@ -513,7 +521,7 @@ impl DubbingApp {
                         .desired_height(15.0),
                 );
                 ui.horizontal(|ui| {
-                    ui.label(copy(&format!("{:.0}% hoàn thành", progress * 100.0), 15.0));
+                    ui.label(copy(&format!("{percent}% hoàn thành"), 15.0));
                     if let Some(clock) = job.filter(|job| job.checkpoint_at != 0) {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             let age = checkpoint_age(clock.checkpoint_at).as_secs();
@@ -574,13 +582,17 @@ impl DubbingApp {
 
     fn result_page(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            badge(ui, Icon::Check, GOOD);
-            ui.label(heading("Video đã sẵn sàng", 43.0));
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(66.0), egui::Sense::hover());
+            draw_success_check(ui, rect.center(), 64.0);
+            ui.add_space(10.0);
+            ui.vertical(|ui| {
+                ui.label(heading("Video đã sẵn sàng", 43.0));
+                ui.label(copy(
+                    "Mở video để nghe lại bản thuyết minh tiếng Việt.",
+                    17.0,
+                ));
+            });
         });
-        ui.label(copy(
-            "Mở video để nghe lại bản thuyết minh tiếng Việt.",
-            17.0,
-        ));
         ui.add_space(28.0);
         let Some(job) = &self.job else {
             return;
@@ -1065,4 +1077,30 @@ fn open_in_windows(path: &Path) -> Result<(), String> {
         .spawn()
         .map(|_| ())
         .map_err(|error| format!("Windows không mở được tệp hoặc thư mục. {error}"))
+}
+
+fn process_progress(raw: f32) -> (f32, u32) {
+    let bar = if raw.is_finite() {
+        raw.clamp(0.0, 0.99)
+    } else {
+        0.0
+    };
+    let percent = (bar * 100.0).round().min(99.0) as u32;
+    (bar, percent)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::process_progress;
+
+    #[test]
+    fn process_progress_never_shows_100_percent() {
+        assert_eq!(process_progress(0.0), (0.0, 0));
+        assert_eq!(process_progress(0.43), (0.43, 43));
+        assert_eq!(process_progress(0.995), (0.99, 99));
+        assert_eq!(process_progress(0.99857), (0.99, 99));
+        assert_eq!(process_progress(1.0), (0.99, 99));
+        assert_eq!(process_progress(-0.1), (0.0, 0));
+        assert_eq!(process_progress(f32::NAN), (0.0, 0));
+    }
 }

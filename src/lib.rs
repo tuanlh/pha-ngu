@@ -879,10 +879,7 @@ impl Runtime {
             let log = dir.join(format!("{}.log", stage.slug()));
             let mut notify = |fraction: Option<f32>, message: &str| -> Result<()> {
                 if let Some(progress) = fraction {
-                    job.progress = job.progress.max(
-                        (stage.index() as f32 + progress.clamp(0.0, 0.99))
-                            / Stage::ALL.len() as f32,
-                    );
+                    job.progress = job.progress.max(stage_progress(stage, progress));
                     last_activity = Instant::now();
                 }
                 if !message.is_empty() {
@@ -1046,6 +1043,11 @@ impl Runtime {
         command
     }
 }
+
+fn stage_progress(stage: Stage, fraction: f32) -> f32 {
+    ((stage.index() as f32 + fraction.clamp(0.0, 0.99)) / Stage::ALL.len() as f32).min(0.99)
+}
+
 #[cfg(test)]
 mod gpu_pipeline_tests {
     use super::{Stage, gpu_pipeline_enabled, stage_uses_gpu};
@@ -1315,5 +1317,15 @@ mod voice_tests {
         job.status = Status::Paused;
         fixture.runtime.save(&job).unwrap();
         assert!(fixture.runtime.restart_with_voice("1", "mai-anh").is_err());
+    }
+
+    #[test]
+    fn stage_progress_caps_final_stage_at_ninety_nine_percent() {
+        assert!(stage_progress(Stage::Export, 0.99) <= 0.99);
+        assert!(stage_progress(Stage::Export, 1.0) <= 0.99);
+        let start = stage_progress(Stage::Preview, 0.0);
+        let mid = stage_progress(Stage::Translate, 0.5);
+        assert!((0.0..=0.99).contains(&start));
+        assert!(mid > start && mid < 0.99);
     }
 }

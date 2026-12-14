@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke, StrokeKind, Ui, Vec2};
 
 pub const BACKDROP: Color32 = Color32::from_rgb(18, 27, 35);
@@ -7,6 +9,7 @@ pub const TEXT: Color32 = Color32::from_rgb(255, 242, 213);
 pub const AMBER: Color32 = Color32::from_rgb(246, 188, 119);
 pub const MUTED: Color32 = Color32::from_rgb(169, 184, 194);
 pub const GOOD: Color32 = Color32::from_rgb(154, 214, 181);
+pub const SUCCESS: Color32 = Color32::from_rgb(40, 199, 111);
 pub const ALERT: Color32 = Color32::from_rgb(251, 151, 146);
 
 pub fn configure(ctx: &egui::Context) {
@@ -210,6 +213,59 @@ pub fn button(ui: &mut Ui, icon: Icon, title: &str, primary: bool, enabled: bool
         response.clicked()
     })
     .inner
+}
+
+pub fn draw_loading_spinner(ui: &Ui, center: Pos2, size: f32, color: Color32) {
+    let t = ui.input(|i| i.time);
+    let radius = size * 0.40;
+    let stroke_w = (size * 0.105).clamp(2.4, 4.2);
+
+    let track_color = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 45);
+    ui.painter()
+        .circle_stroke(center, radius, Stroke::new(stroke_w, track_color));
+
+    let head = (t * 5.6) as f32;
+    let sweep = 1.2 + 0.95 * ((t * 3.8).sin() as f32 * 0.5 + 0.5);
+    const SEGMENTS: usize = 28;
+    let points: Vec<Pos2> = (0..=SEGMENTS)
+        .map(|i| {
+            let angle = head + sweep * (i as f32 / SEGMENTS as f32);
+            center + Vec2::new(angle.cos(), angle.sin()) * radius
+        })
+        .collect();
+    if let (Some(&first), Some(&last)) = (points.first(), points.last()) {
+        ui.painter()
+            .add(Shape::line(points, Stroke::new(stroke_w, color)));
+        ui.painter().circle_filled(first, stroke_w * 0.5, color);
+        ui.painter().circle_filled(last, stroke_w * 0.5, color);
+    }
+
+    let pulse = ((t * 6.4).sin() as f32 * 0.5 + 0.5) * 100.0 + 90.0;
+    let dot_color = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), pulse as u8);
+    ui.painter().circle_filled(center, radius * 0.20, dot_color);
+
+    ui.ctx().request_repaint_after(Duration::from_millis(16));
+}
+
+pub fn draw_success_check(ui: &Ui, center: Pos2, size: f32) {
+    let halo = Color32::from_rgba_unmultiplied(SUCCESS.r(), SUCCESS.g(), SUCCESS.b(), 38);
+    ui.painter().circle_filled(center, size * 0.50, halo);
+    ui.painter().circle_filled(center, size * 0.40, SUCCESS);
+
+    let stroke_w = (size * 0.085).clamp(3.2, 5.8);
+    let points = [
+        center + Vec2::new(-0.17 * size, 0.01 * size),
+        center + Vec2::new(-0.04 * size, 0.14 * size),
+        center + Vec2::new(0.19 * size, -0.12 * size),
+    ];
+    ui.painter().add(Shape::line(
+        points.to_vec(),
+        Stroke::new(stroke_w, Color32::WHITE),
+    ));
+    for p in points {
+        ui.painter()
+            .circle_filled(p, stroke_w * 0.5, Color32::WHITE);
+    }
 }
 
 pub fn window_icon() -> egui::IconData {
