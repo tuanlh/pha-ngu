@@ -16,6 +16,7 @@ param(
     [string]$Start = '150',
     [string]$Duration = '75',
     [int]$ProcessStep = 4,
+    [switch]$SkipRun,
     [string]$DemoRoot = 'C:\PhaNguDemo',
     [string]$Out = (Join-Path $PSScriptRoot '..\docs\images'),
     [string]$Exe = (Join-Path $PSScriptRoot '..\target\release\pha-ngu.exe'),
@@ -63,6 +64,7 @@ try {
     $null = Wait-Element $process 'Sẵn sàng thuyết minh' 'Text' 30
     Start-Sleep 4
     Save-Window $process (Join-Path $Out '03-san-sang.png')
+    if ($SkipRun) { return }
 
     Click-Element (Wait-Element $process 'Thuyết minh video' 'Button')
     $captured = $false

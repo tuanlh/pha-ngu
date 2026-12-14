@@ -440,33 +440,3 @@ def parent_vocative_relation(line_zh):
     return "child_to_mother" if match.group(1) else "child_to_father"
 
 
-def check_filename_context(title, output_path):
-    """Evaluate a standalone video filename with the cloud model to decide if it carries useful translation context."""
-    cleaned = (title or "").strip()
-    if len(cleaned) < 4:
-        write_json(output_path, {"use_title": False, "reason": "Filename too short"})
-        return
-    system = (
-        "You evaluate whether a video filename alone contains specific character names, object/artifact names, "
-        "or concrete story/plot context (in Vietnamese, Chinese, or English) that would help translate a Chinese film.\n"
-        "Rules:\n"
-        "- Return {\"use_title\": true} if the filename names concrete story elements, characters, artifacts, or plot "
-        "(e.g., 'Tây Du Ký - Tôn Ngộ Không Đại Náo Thiên Cung', '白蛇传之断桥相会').\n"
-        "- Return {\"use_title\": false} if the filename is generic, technical, numeric, random, or too vague "
-        "(e.g., 'VID_20261203_102233', 'ep05_final_v2', 'Download (3)', 'Phim hay 2026 full HD', 'clip_test_5min', 'video1').\n"
-        "Return ONLY valid JSON: {\"use_title\": true|false, \"reason\": \"short reason\"}."
-    )
-    use_title = False
-    reason = "Unable to classify"
-    try:
-        from cloud import Client  # an unconfigured cloud leaves the box unticked, without an error
-
-        raw, _ = Client().chat(system, f"Video filename: {cleaned}", max_tokens=128, temperature=0.0, json_mode=True,
-                               reasoning="none", tag={"kind": "title-check"})
-        parsed = extract_json_object(raw)
-        use_title = bool(parsed.get("use_title"))
-        reason = str(parsed.get("reason", "")).strip()
-    except Exception as exc:
-        reason = str(exc)
-    write_json(output_path, {"use_title": use_title, "reason": reason})
-

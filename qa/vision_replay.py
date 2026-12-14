@@ -51,7 +51,6 @@ def main():
     if (out / "subtitles.json").is_file():
         os.environ["DUB_SUBTITLE_EVIDENCE"] = str(out / "subtitles.json")
     os.environ.pop("DUB_CLOUD_EXTRA_API_KEYS", None)
-    os.environ.pop("DUB_SOURCE_TITLE", None)
     import cloud_translate as ct
     from cloud import Client
     raw = json.loads((out / "translation.json.cloud-bible.json").read_text(encoding="utf-8"))["bible"]

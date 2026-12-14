@@ -42,10 +42,10 @@ Kiểm tra độ chính xác phân biệt Nam/Nữ trên đoạn mẫu 180 giây
 ## Requirements
 
 - **FR-001** — Chỉ nhận MP4 tiếng Trung Quốc (loại bỏ hỗ trợ Nhật/Hàn), giữ nguyên nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt 180 giây chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
-- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và toàn bộ các stage suy luận (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, VieNeu). Dịch Trung–Việt, mô tả video và đánh giá tên tệp chạy trên LLM cloud (mặc định `deepseek-v4.1-flash`), không dùng GPU.
+- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và toàn bộ các stage suy luận (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, VieNeu). Dịch Trung–Việt và mô tả video chạy trên LLM cloud (mặc định `deepseek-v4.1-flash`), không dùng GPU.
 - **FR-003** — Tự động phân biệt giọng Nam/Nữ cho từng câu thoại trên Stem 2 (`vocals.wav`). Vẫn ghi `gender` và `gender_confidence` cho từng câu, vì bản dịch dùng chúng để chọn cách xưng hô; nhưng giọng đọc là **một giọng duy nhất** cho mọi câu (`voice_id` trong manifest).
 - **FR-004** — Trộn âm theo **Non-destructive 3-Stem Architecture**: giọng Việt (Stem 3) cân về khoảng -18 LUFS từng câu; giọng gốc (Stem 2) và M&E (Stem 1, ba dải) hạ theo đường bao tất định để giọng Việt trội hơn nền tối thiểu khoảng 12 LU trong phần lớn đoạn thuyết minh; master khoảng -16 LUFS, true peak ≤ -1 dBTP sau AAC (chi tiết trong [mix.md](mix.md)). Giữ nguyên stream hình (`-c:v copy`), thời lượng và tốc độ khung hình.
-- **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử **một giọng đọc** (lưu SQLite), và nút **Đổi giọng đọc** để đọc lại một video đã xuất từ bước giọng đọc. Trên màn hình chọn video có hộp tích **`Dùng tên tệp video làm ngữ cảnh dịch`** (mặc định tắt, có ghi chú rõ tên tệp sẽ ảnh hưởng đến việc dịch thuật); ngay khi người dùng chọn tệp MP4, ứng dụng chạy LLM nền đánh giá tên tệp và chỉ tự động tích chọn nếu tên tệp chứa tên nhân vật, đồ vật hoặc ngữ cảnh có ích cho dịch thuật (người dùng vẫn có thể bật/tắt thủ công trước khi bắt đầu).
+- **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử **một giọng đọc** (lưu SQLite), và nút **Đổi giọng đọc** để đọc lại một video đã xuất từ bước giọng đọc. (Tùy chọn `Dùng tên tệp video làm ngữ cảnh dịch` đã bỏ từ T094, 2026-12-14.)
 - **FR-006** — Điều phối nền có pause/resume, trạng thái bền vững theo stage và checkpoint tối đa 120 giây. Ghi bằng chứng xác nhận trước khi đánh dấu hoàn tất.
 
 ### Key Entities
@@ -62,7 +62,7 @@ Job (lưu `voice`, `voice_folder`, `earlier_outputs`; job cũ có `male_voice`/`
 
 ## Assumptions
 
-Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). Tách stem, ASR, phân biệt giới tính và TTS chạy offline trên GPU NVIDIA CUDA. Dịch, mô tả và đánh giá tên tệp cần mạng tới API cloud người dùng cấu hình; chỉ văn bản rời máy. Tệp mẫu và dữ liệu xử lý nằm ngoài Git.
+Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). Tách stem, ASR, phân biệt giới tính và TTS chạy offline trên GPU NVIDIA CUDA. Dịch và mô tả video cần mạng tới API cloud người dùng cấu hình. Tệp mẫu và dữ liệu xử lý nằm ngoài Git.
 
 ## Hỗ trợ dịch bằng phụ đề
 

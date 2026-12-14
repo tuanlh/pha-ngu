@@ -37,7 +37,6 @@ def main():
         "DUB_TRANSLATION_PROFILE": "auto",
     })
     os.environ.pop("DUB_CLOUD_EXTRA_API_KEYS", None)  # the first key only
-    os.environ.pop("DUB_SOURCE_TITLE", None)
     if mode == "parts":
         os.environ["DUB_CLOUD_PART_MINUTES"] = sys.argv[4] if len(sys.argv) > 4 else "10"
         if len(sys.argv) > 5:

@@ -168,11 +168,6 @@ impl Runtime {
                 if let Some(stem) = job.source.file_stem() {
                     cmd.env("DUB_SERIES_TITLE", stem);
                 }
-                if job.use_filename_context
-                    && let Some(title) = source_title_hint(&job.source)
-                {
-                    cmd.env("DUB_SOURCE_TITLE", title);
-                }
                 if job.use_subtitles {
                     cmd.env("DUB_SUBTITLE_EVIDENCE", base.join("subtitles.json"));
                 }
@@ -900,49 +895,6 @@ fn add_stems(
 /// changes parameters mid-file does not abort the check with "Error reinitializing filters".
 const DECODE_CHECK_HWACCEL: [&str; 2] = ["-hwaccel", "cuda"];
 
-pub(crate) fn source_title_hint(source: &Path) -> Option<String> {
-    let mut stem = source.file_stem()?.to_string_lossy().trim().to_owned();
-    // Strip common trailing resolution / sample-cut / part tags while keeping the real title.
-    loop {
-        let lower = stem.to_ascii_lowercase();
-        let trimmed = [
-            "_2160p",
-            "-2160p",
-            "_1080p",
-            "-1080p",
-            "_720p",
-            "-720p",
-            "_480p",
-            "-480p",
-            "_4k",
-            "-4k",
-            "_5min",
-            "-5min",
-            "_3min",
-            "-3min",
-            "_thuyetminh",
-            "-thuyetminh",
-        ]
-        .into_iter()
-        .find_map(|suffix| {
-            lower
-                .ends_with(suffix)
-                .then(|| stem[..stem.len() - suffix.len()].trim_end().to_owned())
-        });
-        if let Some(next) = trimmed {
-            stem = next;
-        } else {
-            break;
-        }
-    }
-    let cleaned = stem
-        .replace('_', " ")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ");
-    (!cleaned.is_empty()).then_some(cleaned)
-}
-
 fn write_silence(
     writer: &mut impl Write,
     mut frames: u64,
@@ -1094,16 +1046,5 @@ mod tests {
         let mut mutated = source.clone();
         mutated.gender = Some("female".into());
         assert!(verify_continuity(&[source], &[mutated]).is_err());
-    }
-
-    #[test]
-    fn cleans_source_title_hint_from_filename() {
-        let path = Path::new(
-            "samples/Cứu Tượng Cóc Vàng Trong Tuyết, Giếng Khô 12 Năm Bỗng Đẻ Ra Bạc_5min_1080p.mp4",
-        );
-        assert_eq!(
-            source_title_hint(path).as_deref(),
-            Some("Cứu Tượng Cóc Vàng Trong Tuyết, Giếng Khô 12 Năm Bỗng Đẻ Ra Bạc")
-        );
     }
 }

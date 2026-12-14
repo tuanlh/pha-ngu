@@ -42,11 +42,8 @@ pub struct DubbingApp {
     voice_dialog: Option<VoiceDialog>,
     job: Option<Job>,
     source: Option<PathBuf>,
-    use_filename_context: bool,
     use_subtitles: bool,
     translation_profile: TranslationProfile,
-    filename_context_manual: bool,
-    checking_title: bool,
     error: Option<String>,
     initializing: bool,
     ready: bool,
@@ -82,11 +79,8 @@ impl DubbingApp {
             voice_dialog: None,
             job: None,
             source: None,
-            use_filename_context: false,
             use_subtitles: true,
             translation_profile: TranslationProfile::Auto,
-            filename_context_manual: false,
-            checking_title: false,
             error: None,
             initializing: true,
             ready: false,
@@ -136,14 +130,6 @@ impl DubbingApp {
                     self.browsing = false;
                     if let Some(path) = path {
                         self.select(path);
-                    }
-                }
-                Event::TitleChecked { path, use_context } => {
-                    if self.source.as_ref() == Some(&path) {
-                        self.checking_title = false;
-                        if !self.filename_context_manual {
-                            self.use_filename_context = use_context;
-                        }
                     }
                 }
                 Event::ShellError(error) => {
@@ -222,10 +208,7 @@ impl DubbingApp {
             .and_then(|extension| extension.to_str())
             .is_some_and(|extension| extension.eq_ignore_ascii_case("mp4"));
         if mp4 {
-            self.source = Some(path.clone());
-            self.use_filename_context = false;
-            self.filename_context_manual = false;
-            self.checking_title = self.worker.send(Request::CheckTitle(path));
+            self.source = Some(path);
             self.error = None;
         } else {
             self.error = Some("Hãy chọn một tệp video có đuôi .mp4.".into());
@@ -411,32 +394,22 @@ impl DubbingApp {
                 });
                 ui.add_space(13.0);
                 if self.source.is_some() {
-                    ui.horizontal(|ui| {
-                        let response = ui.checkbox(
-                            &mut self.use_filename_context,
-                            heading("Dùng tên tệp video làm ngữ cảnh dịch", 15.0),
-                        );
-                        if response.changed() {
-                            self.filename_context_manual = true;
-                        }
-                        if self.checking_title {
-                            ui.spinner();
-                            ui.label(copy("Đang phân tích tên tệp…", 13.0));
-                        }
-                    });
-                    ui.label(copy(
-                        "Lưu ý: Tên tệp video sẽ ảnh hưởng trực tiếp đến việc nhận diện từ đồng âm và dịch thuật.",
-                        13.0,
-                    ));
                     egui::ComboBox::from_label("Thể loại dịch")
                         .selected_text(self.translation_profile.label())
                         .show_ui(ui, |ui| {
                             for profile in TranslationProfile::ALL {
-                                ui.selectable_value(&mut self.translation_profile, profile, profile.label());
+                                ui.selectable_value(
+                                    &mut self.translation_profile,
+                                    profile,
+                                    profile.label(),
+                                );
                             }
                         });
-                    ui.checkbox(&mut self.use_subtitles, heading("Ưu tiên phụ đề khi dịch", 15.0))
-                        .on_hover_text("Đọc track chữ hoặc nhận dạng phụ đề trên hình bằng CPU.");
+                    ui.checkbox(
+                        &mut self.use_subtitles,
+                        heading("Ưu tiên phụ đề khi dịch", 15.0),
+                    )
+                    .on_hover_text("Đọc track chữ hoặc nhận dạng phụ đề trên hình bằng CPU.");
                     ui.add_space(12.0);
                 }
                 ui.horizontal_wrapped(|ui| {
@@ -453,11 +426,9 @@ impl DubbingApp {
                         && button(ui, Icon::Arrow, "Thuyết minh video", true, enabled)
                     {
                         let path = path.clone();
-                        let use_filename_context = self.use_filename_context;
                         self.job = None;
                         self.begin(Request::Start {
                             path,
-                            use_filename_context,
                             use_subtitles: self.use_subtitles,
                             translation_profile: self.translation_profile,
                         });

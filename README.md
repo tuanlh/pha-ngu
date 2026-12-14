@@ -52,7 +52,7 @@ Phá Ngữ làm hầu hết mọi thứ ngay trên máy bạn: tách âm, nhận
 - **Dịch chính xác hơn hẳn.** Dịch phim cần hiểu cả bộ phim: ai gọi ai là gì, tên nhân vật, địa danh, tước hiệu, thuật ngữ tu luyện, câu nào là đùa, câu nào là thành ngữ. Theo đánh giá của tác giả, DeepSeek V4.1 Flash làm việc này tốt hơn hẳn các mô hình dịch chạy cục bộ mà Phá Ngữ từng dùng.
 - **Máy phổ thông không đủ sức.** Mô hình đủ lớn để dịch tốt, và giữ được ngữ cảnh dài của cả bộ phim, đòi hỏi phần cứng lớn. Với card đồ họa phổ biến hiện nay (khoảng 16 GB VRAM) thì chưa có mô hình chạy cục bộ nào đạt chất lượng của DeepSeek. Mà card đó còn phải gánh tách âm, nhận dạng và tạo giọng.
 - **Rất rẻ.** Giá niêm yết của DeepSeek cho V4.1 Flash là 0,30 USD cho một triệu token đầu vào, 1,20 USD cho một triệu token đầu ra và 0,006 USD cho phần đầu vào trúng bộ nhớ đệm, giảm một nửa vào giờ thấp điểm ([bảng giá chính thức](https://api-docs.deepseek.com/quick_start/pricing)). Chúng tôi đã dịch thử một đoạn phim 30 phút (602 câu thoại) với đúng cấu hình của ứng dụng: hết **khoảng 0,20 USD ở giá cao điểm**, tức cỡ 5 nghìn đồng, và một nửa số đó ở giờ thấp điểm. Một bát phở đủ để dịch nhiều tập phim như thế; xem chi tiết ở [câu hỏi về chi phí](#dịch-một-bộ-phim-tốn-bao-nhiêu-tiền).
-- **Phim vẫn ở trên máy bạn.** Video và âm thanh không bao giờ rời khỏi máy. Chỉ phần chữ lời thoại (cùng tên tệp nếu bạn bật tùy chọn đó) được gửi đi dịch.
+- **Phim vẫn ở trên máy bạn.** Tệp video gốc và âm thanh không bao giờ rời khỏi máy. Chỉ phần chữ lời thoại (cùng khung hình tĩnh 768px của từng câu thoại khi bật nhận người nói bằng hình) được gửi đi dịch.
 - **Không bị khóa vào một nhà cung cấp.** Bạn tự nhập địa chỉ API, API key và tên model. Phá Ngữ tự nhận ra kiểu OpenAI hay Anthropic, thử kết nối rồi mới lưu. Muốn đổi sang model khác chỉ cần đổi một dòng cấu hình.
 
 ### Dịch có ngữ cảnh, không dịch từng câu rời rạc
@@ -130,7 +130,7 @@ Muốn cập nhật, tải bộ cài mới và chạy đè lên; lịch sử và
 ## Cách dùng trong 4 bước
 
 1. Bấm **Chọn video** (hoặc thả tệp MP4 vào cửa sổ).
-2. Chọn **Thể loại dịch** nếu biết phim thuộc loại nào. Bật **Dùng tên tệp video làm ngữ cảnh dịch** khi tên tệp có tên phim giúp ích cho việc dịch, và giữ **Ưu tiên phụ đề khi dịch** để dùng cả chữ trên hình.
+2. Chọn **Thể loại dịch** nếu biết phim thuộc loại nào, và giữ **Ưu tiên phụ đề khi dịch** để dùng cả chữ trên hình.
 3. Bấm **Thuyết minh video** và theo dõi bảy bước. Có thể **Tạm dừng** bất cứ lúc nào.
 4. Khi xong, bấm **Phát video**. Tệp kết quả nằm cạnh phim gốc, ví dụ `Phim.mp4` thành `Phim_thuyetminh.mp4`.
 
@@ -146,7 +146,7 @@ Vì mỗi khối dịch được xem lại phần đã dịch trước đó, chi
 
 ### Phim của tôi có bị gửi lên mạng không?
 
-Không. Video và âm thanh luôn nằm trên máy. Chỉ phần văn bản lời thoại, tên tệp video (để nhận biết ngữ cảnh dịch) và mô tả được gửi tới dịch vụ dịch mà bạn cấu hình. Key của bạn lưu cục bộ, không đi cùng dòng lệnh.
+Không. Tệp video gốc và âm thanh luôn nằm trên máy. Chỉ phần văn bản lời thoại (cùng khung hình tĩnh 768px của từng câu thoại khi bật nhận người nói bằng hình) và mô tả được gửi tới dịch vụ dịch mà bạn cấu hình. Key của bạn lưu cục bộ, không đi cùng dòng lệnh.
 
 ### Tôi có cần biết tiếng Trung không?
 

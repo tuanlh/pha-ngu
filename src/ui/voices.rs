@@ -257,8 +257,8 @@ impl VoiceDialog {
 
     fn cloud_section(&mut self, ui: &mut egui::Ui, worker: &Worker) {
         ui.label(copy(
-            "Bước dịch, mô tả video và kiểm tra tên tệp chạy trên model cloud. Chỉ lời thoại dạng chữ \
-             (và tên tệp khi bật ngữ cảnh) được gửi đi; video và âm thanh ở lại máy.",
+            "Bước dịch và mô tả video chạy trên model cloud. Chỉ lời thoại dạng chữ \
+             (cùng khung hình tĩnh 768px khi bật nhận người nói bằng hình) được gửi đi; video gốc và âm thanh ở lại máy.",
             15.0,
         ));
         ui.add_space(8.0);

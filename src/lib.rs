@@ -184,8 +184,6 @@ pub struct Job {
     #[serde(default)]
     pub earlier_outputs: Vec<PathBuf>,
     #[serde(default)]
-    pub use_filename_context: bool,
-    #[serde(default)]
     pub use_subtitles: bool,
     #[serde(default)]
     pub translation_profile: TranslationProfile,
@@ -392,15 +390,6 @@ impl Runtime {
         self.store.set_narrator(id)
     }
 
-    pub fn use_filename_context(&self) -> Result<bool> {
-        Ok(self.store.setting("use_filename_context")?.as_deref() == Some("1"))
-    }
-
-    pub fn set_use_filename_context(&self, enabled: bool) -> Result<()> {
-        self.store
-            .set_setting("use_filename_context", if enabled { "1" } else { "0" })
-    }
-
     /// The saved cloud API settings, or blank defaults.
     pub fn cloud_settings(&self) -> Result<CloudSettings> {
         match self.store.setting(cloud::SETTING_NAME)? {
@@ -499,46 +488,6 @@ impl Runtime {
         Ok(())
     }
 
-    pub fn classify_filename_context(&self, source: &Path) -> Result<bool> {
-        let Some(title) = media::source_title_hint(source) else {
-            return Ok(false);
-        };
-        if !self
-            .cloud_settings()
-            .is_ok_and(|settings| settings.is_configured())
-        {
-            return Ok(false);
-        }
-        let out = self.work.join(format!(
-            "title-check-{}-{}.json",
-            clock().as_nanos(),
-            std::process::id()
-        ));
-        let python = self.python();
-        let mut command = hidden(python);
-        command
-            .current_dir(&self.root)
-            .args(["-u", "backend/worker.py", "check-title", "--title"])
-            .arg(&title)
-            .arg("--output")
-            .arg(&out)
-            .env("PYTHONUTF8", "1")
-            .env("HF_HUB_OFFLINE", "1")
-            .env("DUB_SETTINGS_DB", self.store.path());
-        let status = command.status();
-        let result = if status.is_ok_and(|s| s.success()) && out.is_file() {
-            let parsed: serde_json::Value = serde_json::from_reader(File::open(&out)?)?;
-            parsed
-                .get("use_title")
-                .and_then(serde_json::Value::as_bool)
-                .unwrap_or(false)
-        } else {
-            false
-        };
-        let _ = fs::remove_file(&out);
-        Ok(result)
-    }
-
     pub fn history(&self) -> Result<Vec<Job>> {
         let mut jobs = self.store.history()?;
         for job in &mut jobs {
@@ -550,48 +499,30 @@ impl Runtime {
     }
 
     pub fn create(&self, source: &Path) -> Result<Job> {
-        self.create_with_options(source, self.use_filename_context()?, true)
+        self.create_with_options(source, true)
     }
 
-    pub fn create_with_options(
-        &self,
-        source: &Path,
-        use_filename_context: bool,
-        use_subtitles: bool,
-    ) -> Result<Job> {
-        self.create_with_profile(
-            source,
-            use_filename_context,
-            use_subtitles,
-            TranslationProfile::Auto,
-        )
+    pub fn create_with_options(&self, source: &Path, use_subtitles: bool) -> Result<Job> {
+        self.create_with_profile(source, use_subtitles, TranslationProfile::Auto)
     }
 
     pub fn create_with_profile(
         &self,
         source: &Path,
-        use_filename_context: bool,
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     ) -> Result<Job> {
-        self.create_job(
-            source,
-            true,
-            use_filename_context,
-            use_subtitles,
-            translation_profile,
-        )
+        self.create_job(source, true, use_subtitles, translation_profile)
     }
 
     pub fn create_preview(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, false, false, false, TranslationProfile::Auto)
+        self.create_job(source, false, false, TranslationProfile::Auto)
     }
 
     fn create_job(
         &self,
         source: &Path,
         full_source: bool,
-        use_filename_context: bool,
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     ) -> Result<Job> {
@@ -632,7 +563,6 @@ impl Runtime {
             voice_folder: voice_folder(&voice),
             voice,
             earlier_outputs: Vec::new(),
-            use_filename_context,
             use_subtitles,
             translation_profile,
             description: None,
@@ -1241,7 +1171,6 @@ mod voice_tests {
                 voice: "hai-dang".into(),
                 voice_folder: voice_folder("hai-dang"),
                 earlier_outputs: Vec::new(),
-                use_filename_context: false,
                 use_subtitles: false,
                 translation_profile: TranslationProfile::Auto,
                 description: Some("Mô tả".into()),
@@ -1257,6 +1186,25 @@ mod voice_tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.root);
         }
+    }
+
+    #[test]
+    fn legacy_job_with_filename_context_still_loads() {
+        let legacy = serde_json::json!({
+            "id": "legacy-1",
+            "source": "sample.mp4",
+            "output": "result.mp4",
+            "status": "Complete",
+            "stage": "Export",
+            "progress": 1.0,
+            "message": "xong",
+            "checkpoint_at": 1,
+            "use_filename_context": true,
+            "source_length": 6,
+            "source_modified": 0
+        });
+        let job: Job = serde_json::from_value(legacy).unwrap();
+        assert_eq!(job.id, "legacy-1");
     }
 
     #[test]

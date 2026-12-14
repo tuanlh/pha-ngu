@@ -12,11 +12,9 @@ use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_
 pub enum Request {
     Start {
         path: PathBuf,
-        use_filename_context: bool,
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     },
-    CheckTitle(PathBuf),
     Resume(String),
     Pause,
     LoadVoices,
@@ -50,7 +48,6 @@ pub enum Event {
     Stopped(Job),
     Error(String),
     BrowseResult(Option<PathBuf>),
-    TitleChecked { path: PathBuf, use_context: bool },
     ShellError(String),
     VoiceOptions(Result<VoiceOptions, String>),
     VoiceSaved(Result<Option<String>, String>),
@@ -184,16 +181,6 @@ fn run(
                     repaint.request_repaint();
                 });
             }
-            Ok(Request::CheckTitle(path)) if active.is_none() => {
-                let runtime = runtime.clone();
-                let send = send.clone();
-                let repaint = repaint.clone();
-                std::thread::spawn(move || {
-                    let use_context = runtime.classify_filename_context(&path).unwrap_or(false);
-                    let _ = send.send(Event::TitleChecked { path, use_context });
-                    repaint.request_repaint();
-                });
-            }
             Ok(Request::PlayVoice { id, sample }) => {
                 notify(Event::VoicePlayback(id, play_voice(&sample)));
             }
@@ -219,15 +206,9 @@ fn run(
                 let job = match request {
                     Request::Start {
                         path,
-                        use_filename_context,
                         use_subtitles,
                         translation_profile,
-                    } => runtime.create_with_profile(
-                        &path,
-                        use_filename_context,
-                        use_subtitles,
-                        translation_profile,
-                    ),
+                    } => runtime.create_with_profile(&path, use_subtitles, translation_profile),
                     Request::Resume(id) => runtime.load(&id),
                     _ => unreachable!(),
                 };

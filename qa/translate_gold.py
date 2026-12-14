@@ -25,7 +25,7 @@ def main(out, clips):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "trace.jsonl").unlink(missing_ok=True)
         env = dict(os.environ, PYTHONUTF8="1", DUB_SERIES_DIR=str(Path(out).resolve() / "series"),
-                   DUB_CLOUD_TRACE=str((folder / "trace.jsonl").resolve()), DUB_SOURCE_TITLE=titles[clip],
+                   DUB_CLOUD_TRACE=str((folder / "trace.jsonl").resolve()), DUB_SERIES_TITLE=titles[clip],
                    DUB_SUBTITLE_EVIDENCE=str(GOLD / clip / "subtitles.json"))
         start = time.time()
         with open(folder / "run.log", "w", encoding="utf-8") as log, \

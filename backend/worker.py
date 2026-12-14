@@ -32,13 +32,10 @@ def main():
         if name == "separate":
             stage.add_argument("--vocals-output", type=Path)
             stage.add_argument("--subtitle-video", type=Path)
-    title_stage = stages.add_parser("check-title", help="Evaluate whether a video filename provides useful translation context")
-    title_stage.add_argument("--title", required=True)
-    title_stage.add_argument("--output", required=True, type=Path)
     cloud_stage = stages.add_parser("cloud-check", help="List the cloud models and send one tiny request")
     cloud_stage.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    if args.stage not in ("check-title", "cloud-check") and not args.input.is_file():
+    if args.stage != "cloud-check" and not args.input.is_file():
         parser.error(f"Input file does not exist: {args.input}")
 
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -47,10 +44,7 @@ def main():
     import common  # noqa: F401 - capture the protocol stream before redirecting libraries
     try:
         with redirect_stdout(sys.stderr):
-            if args.stage == "check-title":
-                import refine
-                refine.check_filename_context(args.title, args.output)
-            elif args.stage == "cloud-check":
+            if args.stage == "cloud-check":
                 import cloud
                 cloud.check(args.output)
             else:

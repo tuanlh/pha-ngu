@@ -1952,3 +1952,20 @@ class TraceContentTests(unittest.TestCase):
         self.assertTrue(shown[1]["image_url"].startswith("<image 3 bytes sha1:"))
         self.assertEqual(shown[1]["image_url"], shown[2]["source"])
         self.assertEqual(cloud._trace_content("plain"), "plain")
+
+
+class NoFilenameContextTests(unittest.TestCase):
+    def test_dub_source_title_is_not_sent_to_cloud(self):
+        lines = [line(0, "你好"), line(2000, "再见")]
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "address": [], "fixes": []}
+        fake = FakeCloud(bible, lambda n: f"Câu {n}.")
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), \
+                patch.dict(os.environ, {"DUB_SERIES_DIR": folder, "DUB_TRANSLATION_PROFILE": "auto",
+                                        "DUB_CLOUD_VISION": "0", "DUB_SOURCE_TITLE": "SecretFilmTitleXYZ"}):
+            source = Path(folder) / "asr.json"
+            output = Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+        for system, user in fake.prompts:
+            self.assertNotIn("SecretFilmTitleXYZ", str(system))
+            self.assertNotIn("SecretFilmTitleXYZ", str(user))

@@ -6,7 +6,7 @@ Rust Windows desktop application (`Phá Ngữ`) for Chinese-only film voice-over
 
 ## Technical Context
 
-Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo). Translation, video description and the file-name check call a cloud LLM (OpenAI-compatible or Anthropic Messages, detected automatically; default `deepseek-v4.1-flash`) with a configurable limit of concurrent requests machine-wide (default 8, at most 500 per key). GPU model runs are serial on the single physical GPU. Audio and video stay local; only dialogue text and the file name are sent.
+Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo). Translation and video description call a cloud LLM (OpenAI-compatible or Anthropic Messages, detected automatically; default `deepseek-v4.1-flash`) with a configurable limit of concurrent requests machine-wide (default 8, at most 500 per key). GPU model runs are serial on the single physical GPU. Original video files and audio stay local; only dialogue text (and 768px still frames when Vision is active) is sent.
 
 ## Constitution Check
 

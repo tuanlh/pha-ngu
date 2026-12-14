@@ -26,7 +26,7 @@ fn main() -> Result<()> {
             let job = if mode == "preview" || mode == "pause-test" {
                 runtime.create_preview(Path::new(&target))?
             } else if mode == "run-subtitles" {
-                runtime.create_with_options(Path::new(&target), false, true)?
+                runtime.create_with_options(Path::new(&target), true)?
             } else {
                 runtime.create(Path::new(&target))?
             };

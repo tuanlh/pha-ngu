@@ -213,7 +213,7 @@ BIBLE_INSTRUCTION = """Build the film bible as JSON with these keys:
 "fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names or terms that the OCR/ASR misread (same length, near homophone or look-alike), so names stay consistent. A place or pill written several ways with one different character (安昌县, 安城县, 安平县 for one county) is one name: give the form the story uses most as "right" and list each other form as "wrong"; do not make a second glossary entry for a misspelling. Check every recurring name, item or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
 "genre": one of {genres}.
 Rules: list only what the transcript supports; keep zh exactly as the correct Chinese; never Pinyin; at most 40 characters, 60 glossary items, 60 address pairs, 30 fixes.
-{genre}{title}{prior}
+{genre}{prior}
 Transcript:
 {transcript}"""
 
@@ -326,10 +326,9 @@ def build_bible(client, lines, profile=None, title="", reasoning="none"):
     genre = f"Genre: {profile.prompt_rules[0]}\n" if profile and profile.prompt_rules else ""
     genres = "; ".join(f'"{key}" ({text})' for key, text in GENRES.items())
     votes = []
-    title_text = f"Video title (a hint for names when the dialogue supports it): {title}\n" if title else ""
     for number, (start, end) in enumerate(parts, 1):
         prior = (BIBLE_PRIOR + json.dumps(bible, ensure_ascii=False) + "\n") if number > 1 else ""
-        user = BIBLE_INSTRUCTION.format(genre=genre, genres=genres, title=title_text, prior=prior,
+        user = BIBLE_INSTRUCTION.format(genre=genre, genres=genres, prior=prior,
                                         transcript=bible_transcript(lines[start:end], start))
         label = "Đang phân tích ngữ cảnh toàn phim bằng cloud" + (f" ({number}/{len(parts)})" if len(parts) > 1 else "")
         progress(0.03 + 0.10 * (number - 1) / len(parts), label + ".")
@@ -1579,14 +1578,14 @@ def _source_key(lines):
                                       "gender")} for line in lines]
 
 
-def prepare_bible(client, lines, output, title):
+def prepare_bible(client, lines, output, title=""):
     """The raw cloud bible, cached next to the output so a resumed job reuses the same names and batches."""
     transcript = "\n".join(mandarin(row) for row in lines)
     requested = (os.environ.get("DUB_TRANSLATION_PROFILE") or "auto").strip()
     chosen = None if requested == "auto" else load_profile(resolve_profile_id(requested, transcript))
     path = output.with_name(output.name + ".cloud-bible.json")
     key = _hash([BIBLE_VERSION, BIBLE_SYSTEM, BIBLE_INSTRUCTION, chosen.prompt_rules if chosen else None, client.model,
-                 requested, title, _source_key(lines)])
+                 requested, "", _source_key(lines)])
     bible = None
     try:
         cached = read_json(path)
@@ -1596,7 +1595,7 @@ def prepare_bible(client, lines, output, title):
         pass
     if bible is None:
         started = time.monotonic()
-        bible = build_bible(client, lines, chosen, title)
+        bible = build_bible(client, lines, chosen)
         write_json(path, {"key": key, "model": client.model, "seconds": round(time.monotonic() - started, 1),
                           "bible": bible})
     if chosen is None:
@@ -1767,7 +1766,6 @@ def run(source, output, client=None):
         lines = apply_evidence(lines, evidence)
     if budget_enabled():
         lines = [{**line, "budget": syllable_budget(slot)} for line, slot in zip(lines, reading_slots(lines), strict=True)]
-    title = os.environ.get("DUB_SOURCE_TITLE", "")
     if not lines:
         write_json(output, [])
         progress(1.0, "Không có lời thoại để dịch.")
@@ -1775,9 +1773,10 @@ def run(source, output, client=None):
     check_voice_file(lines)  # before the first paid request
 
     progress(0.02, f"Đang dịch bằng cloud ({client.model}).")
-    raw_bible, profile = prepare_bible(client, lines, output, title)
+    raw_bible, profile = prepare_bible(client, lines, output)
     lines = apply_fixes(lines, raw_bible.get("homophone_fixes"))
-    series = series_glossary.series_key(os.environ.get("DUB_SERIES_TITLE") or title)
+    series_title = os.environ.get("DUB_SERIES_TITLE", "")
+    series = series_glossary.series_key(series_title)
     series_entries = series_glossary.load(series)
     if names_review_enabled():
         merged_names, unsure = review_names(client, lines, raw_bible, series_entries, output)
@@ -1930,7 +1929,7 @@ def run(source, output, client=None):
     if series:
         try:
             series_glossary.record(series, bible, "\n".join(mandarin(row) for row in lines),
-                                   episode=os.environ.get("DUB_SERIES_TITLE") or title)
+                                   episode=series_title)
         except OSError as exc:
             progress(0.99, f"Không lưu được glossary series: {exc}")
     progress(1.0, f"Đã lưu {len(rows)} đoạn dịch tiếng Việt.")
