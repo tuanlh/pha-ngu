@@ -98,7 +98,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash` (chưa có API V4 Pro); giữ nếu bộ chấm Bible đạt | **Đã đo E1** (18 Bible, không đảo cấp bậc chính; khuyến nghị giữ Flash, chờ Tuan chốt tiêu chí) (T086) | mục "5. Kết quả E1" dưới đây, `qa.md` T086 |
 | Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | **Đã làm, mặc định từ 2026-12-13** (Tuan chọn "Bật cả hai" sau E6; trần 800 dòng; `DUB_CLOUD_LONG_SEGMENTS=1` bật lại phần 30 phút) (T085b) | "8. Kết quả E6" dưới đây |
 | Luật bổ sung cho lượt soát (`DUB_CLOUD_REVIEW_RULES`) | **Đã làm, mặc định bật từ 2026-12-13** (Tuan chọn "Bật cả hai"; PROMPT v17; thời gian thêm không phân biệt được với 0, xem `qa.md` T087) (T087) | "7. Kết quả E2b" dưới đây |
-| Gửi khung hình video lên model cloud để xác định người nói (sửa xưng hô ngược vai vế) | **Đang nghiên cứu** (Tuan yêu cầu 2026-12-13); endpoint hiện tại nhận ảnh, thử một cảnh có lợi | "Khung hình video cho người nói" dưới đây |
+| T093: gửi khung hình video lên model cloud để xác định người nói (`DUB_CLOUD_VISION`, `VISION_VERSION` v2) | **Giữ tắt mặc định, chờ Tuan quyết** (đo xong 4 phim 2026-12-14: cặp nghe 22496 vọt từ `20/24` lên `34/35` trên 40, `p = 0,0039`; 17992 `24/24` lên `29/30` trên 37, `p = 0,45`; đọc mù xưng hô 30 câu khác biệt nhất quán: `v2` thắng `8`, `base` thắng `13`, ngang `9` vì ở `4588` nhận nhầm mặt `张有信→张有良`; chi phí USD gấp ~2–4 lần và `21052` bị cắt `max_tokens` nhiều ở sub-chunk 5–10 dòng) | "Khung hình video cho người nói" dưới đây, `qa.md` T093 |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -623,3 +623,48 @@ Tuan chọn "Bật cả hai" trên thẻ quyết định: luật soát (`DUB_CLO
 - **Việc tiếp khi có token**: chạy lại chỉ các lượt vision (giữ 8 lượt base), rồi chấm cặp nghe và đọc mù xưng hô.
 - **Cache của T093** (Tuan hỏi 2026-12-13; từ `work/cloud-requests.jsonl`, nhãn `run` = `vision-replay-*`): cả thí nghiệm 822.784/4.236.292 token vào trúng cache (19,4 %), 130/376 request cache 0. Request ảnh: 49/50 cache 0 (2,5 % token). Lý do: phần đầu chung giữa các khối chỉ là hướng dẫn, tóm tắt và danh sách nhân vật (khoảng 1 đến 2 nghìn token); phần còn lại là ảnh khác nhau ở mỗi khối, nên theo thiết kế gần như không có gì để dùng lại. Các request ảnh của một lượt gửi cùng lúc (lệch dưới 0,3 s) nên cache chưa kịp có. Gửi lại y hệt sau 12 đến 18 phút (vision-2) chỉ trúng 1/21 (21052 khối 1-91, 23.040/23.201), tức ảnh có cache được nhưng thất thường phía nhà cung cấp. Request dịch (main) không bị nhãn ảnh làm giảm cache (base 6 % đến 27 %, vision 14 % đến 30 %). Log chỉ ghi số liệu, không ghi prompt; từ commit a0ef76b `qa/vision_replay.py` đặt `DUB_CLOUD_TRACE` để lưu toàn bộ prompt và câu trả lời của mỗi lượt vào `<lượt>/trace.jsonl` (ảnh ghi bằng kích thước và mã băm, không có key).
 - **Vì sao chạy lại lượt không ảnh (Tuan hỏi 2026-12-13)**: bản dịch có sẵn của các job không dùng làm mốc được: chúng dịch bằng code cũ (trước PROMPT v17, luật soát và nhóm khối mặc định) và `translation.json` đã được sửa tay sau hậu kiểm, nên chênh lệch sẽ lẫn cả khác code lẫn sửa tay. Nhưng 4 lượt không ảnh của 17992 từ T092 (`work/e5-diarization/runs/p3-off1`, `p3-off2`) và các lượt E6 lẽ ra đã phải được kiểm xem có cùng code, prompt và Bible không trước khi chạy lại; tôi không kiểm. Quy tắc từ nay (Tuan yêu cầu): trước khi chạy một nhánh đối chứng, tìm kết quả cũ cùng điều kiện (cùng commit hoặc cùng `PROMPT_VERSION`, cờ, Film Bible, model, mức suy nghĩ) và dùng lại; chỉ chạy lại khi điều kiện khác, và ghi rõ khác ở đâu.
+
+#### T093 lượt đo hoàn chỉnh với `VISION_VERSION` v2 (2026-12-14)
+
+- **Làm gì**: Sáng 2026-12-14 hoàn tất toàn bộ 8 lượt `v2-1`, `v2-2` trên cả 4 phim (`22496`, `17992`, `21052`, `4588`) trong `work/qa-vision/runs/`, đối chứng với 8 lượt `base-1`, `base-2`. Công cụ đo đọc-chỉ: `qa/vision/analyze_v2.py`, `qa/vision/make_xungho_blind.py`, `qa/vision/score_xungho_blind.py`.
+
+**1. Chấm cặp nghe của Tuan (`22496`: 40 cặp; `17992`: 37 cặp):**
+
+| Phim | Lượt | Đúng/Sai/Không rõ (bản dịch) | Nhãn khung hình | So `both-v2` vs `both-base` |
+|---|---|---|---|---|
+| 22496 (40) | `base-1` / `base-2` | `20/17/3` / `24/15/1` | — | `v2_only = 9`, `base_only = 0` (**`p = 0,0039`**) |
+| 22496 (40) | `v2-1` / `v2-2` | **`34/6/0`** / **`35/5/0`** | `33/4/3` / `36/4/0` | `v2-1` vs `base-1`: `+14/-0` (`p=0,0001`) |
+| 17992 (37) | `base-1` / `base-2` | `24/13/0` / `24/13/0` (`X(25)`: `14/11`, `13/12`) | — | `v2_only = 5`, `base_only = 2` (`p = 0,4531`) |
+| 17992 (37) | `v2-1` / `v2-2` | **`29/8/0`** / **`30/4/3`** (`X(25)`: **`19/6`**, **`20/2/3`**) | `27/6/4` / `31/1/5` | (T092 mã giọng trước đây chỉ đạt `14 vs 11` trên `X`) |
+
+- **Ca trọng điểm `22496` dòng 34–38 (`我已经凑齐4种...`)**: `base-1` và `base-2` đều gán nhầm `张二狗>胡堂主` (`0/5` đúng Hồ đường chủ; `base-2` dịch dòng 35 `"Thuộc hạ đã gom đủ bốn loại."`). Cả `v2-1` và `v2-2` gán đúng `胡堂主>驴将军` ở 3/5 dòng (`34–36`), `张二狗>驴将军` ở dòng `37–38` (đúng người thật bên dưới lớp ngụy trang), và **cả 5/5 dòng** giữ đúng vai bề trên (`"Ta đã gom đủ bốn loại."`, `0` `"thuộc hạ"`).
+- **Ca `21052` dòng 145–184** (khúc độc thoại từng sai `"thuộc hạ"` ở E6): nhờ PROMPT v17, cả `base` và `v2` đều đạt `0` lỗi `"thuộc hạ"` ở đoạn này (`1` dòng `[19]` trên toàn lát ở cả 4 lượt).
+
+**2. Đọc mù `xưng hô` trên 30 câu khác biệt nhất quán (Tier 1: cả 2 `base` cùng một bộ đại từ ≠ cả 2 `v2` cùng một bộ đại từ):**
+
+| Phim | Số câu | `v2` hơn | `base` hơn | Ngang (`=`) | Cả hai sai | Điểm phạt `base` / `v2` (`10·nặng + 5·vừa + 1·nhẹ`) | Lỗi nặng `base` / `v2` |
+|---|---|---|---|---|---|---|---|
+| 17992 | 5 | **4** | 0 | 1 | 0 | 12 / **0** | 0 / 0 |
+| 21052 | 5 | 0 | 1 | 4 | 0 | 0 / 5 | 0 / 0 |
+| 22496 | 8 | 2 | 6 | 0 | 0 | 11 / 10 | **1** / 0 |
+| 4588 | 12 | 2 | 6 | 4 | 0 | 2 / **24** | 0 / **2** |
+| **Tổng** | **30** | **8** | **13** | **9** | **0** | **25 / 39** | **1 / 2** |
+
+- **Điểm sáng**: `v2` sửa được lỗi nặng `22496-L198` (`"Con ruột mắng con là phế vật"` → `"Con ruột mắng ta là phế vật"`), giữ tốt `17992` (`L336` `"lão lừa ta"`, `L367` `"chúng ta"`).
+- **Mặt trái phát hiện khi đọc mù**: ở `4588-L297/298`, khung hình gán nhầm bác `张有信` thành `张有良` (`[seen 张有良>张二狗]`), kéo bản dịch đổi cách gọi cháu từ `"ngươi"` sang `"đệ"` (2 lỗi nặng). Ngoài ra ở `22496-L319..379` và `4588-L261..288`, nhiều câu `base` thắng chỉ vì sắc thái tự nhiên (`"Hoàng thượng"` vs `"Bệ hạ"` khi nói ngôi thứ ba, `"bà đây"` vs `"ta"`), không liên quan nhãn người nói.
+- **Hậu kiểm tất định**: `self_register_inverted = 0` và `pair_* = 0` trên cả 16 lượt; `check_unmarked_humble` ở `17992` giảm từ `7, 7` (`base`) xuống `4, 5` (`v2`).
+
+**3. Chi phí, thời gian và chẩn đoán lỗi cắt `vision_cut`:**
+
+| Phim (dòng) | `base` (giây / USD) | `v2` (giây / USD) | Gắn thẻ `seen` | `vision_cut` / `vision_requests` | Token vào (`base` → `v2`) | Token ra (`base` → `v2`) |
+|---|---|---|---|---|---|---|
+| 22496 (483) | 626–651 s / \$0,19–0,21 | **581–633 s** / \$0,48–0,49 | 91,7 % / 96,9 % | 16/45, 15/47 | 306–310k → 618–620k | 103–115k → 277–293k |
+| 17992 (505) | 659–734 s / \$0,22–0,27 | **614–711 s** / \$0,48–0,49 | 91,5 % / 93,7 % | 14/43, 14/45 | 301–378k → 570–644k | 125–148k → 285–291k |
+| 21052 (351) | 459–492 s / \$0,12 | 769–799 s / \$0,45–0,52 | **69,2 % / 75,5 %** | **34/53, 25/41** | 135–145k → 452–505k | 72–78k → 283–320k |
+| 4588 (600) | 520–646 s / \$0,24–0,28 | **572–582 s** / \$0,43–0,45 | **97,8 % / 96,8 %** | 4/36, 6/40 | 338–344k → 716–719k | 132–170k → 220–238k |
+
+- **Vì sao `21052` bị cắt `vision_cut` nặng (`34/53` và `25/41`)**: kiểm tra `work/cloud-requests.jsonl` cho thấy `max_tokens = 800 + 60 × dòng + 4096` (chỉ `5.196–6.336` token cho 5–24 dòng). Ở đoạn dày thoại như `21052`, `deepseek-v4.1-flash` (`reasoning="low"`) tiêu sạch toàn bộ `5.196–5.496` token suy nghĩ ngay cả trên các mảnh đã tách xuống **5–10 dòng** (`ans_chars = 0`), vượt qua ngưỡng không thể tách tiếp (`< 2 × SPLIT_MIN = 12`). Kết quả `21052` chỉ gắn thẻ được 69–76 % dòng và tốn ~4× chi phí USD.
+- **Giới hạn phép đo**: mỗi nhánh 2 lượt; bộ đọc mù `xưng hô` chỉ lọc 30 câu mà cả hai lượt `base` và cả hai lượt `v2` tự nhất quán với nhau (không bao trùm các câu `base` dao động như `22496-L35`); chưa đo lại trên toàn bộ phim dài 146 phút hay xuất video kiểm tra tốc độ TTS.
+- **Lựa chọn cho Tuan (chưa đổi mặc định, `DUB_CLOUD_VISION=0`)**:
+  1. **Giữ tắt mặc định / sửa `vision_cut` trước**: nâng trần `max_tokens` cho request ảnh (hoặc thử `reasoning="none"` cho bước ảnh) để giải quyết `21052` trước khi chạy đo lại;
+  2. **Bật mặc định `DUB_CLOUD_VISION=1` và gộp `claude/vision-frames` vào `main`**: chấp nhận chi phí token tăng ~2× (~0,45–0,50 USD cho đoạn 20–30 phút) để đổi lấy độ đúng người nói cao hơn hẳn trên cặp nghe (`22496` `p = 0,0039`, `17992` `X` `19–20/25` so với `13–14/25`) với thời gian chạy ngang hoặc nhanh hơn trên 3/4 phim.

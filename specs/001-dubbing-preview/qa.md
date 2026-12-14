@@ -854,3 +854,12 @@ Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 
 - **Trần dòng mỗi nhóm**: `plan_parallel_parts` với `DUB_CLOUD_PART_GROUPS=6` trên phim này ra nhóm 591 đến 645 dòng khi `max_concurrent` 8, nhưng 1.210 đến 1.254 dòng khi `max_concurrent` 3 (trần đặt 800). Lỗi chưa sửa.
 - **Kiểm thử**: `python -m unittest test_cloud` (đặt `PYTHONUTF8=1`) 97 test OK sau khi lấy `fc4eb57`. Không đổi mã ở lượt này.
 - Chi phí E6: 3,50 USD. Tổng E2b, đối chứng và E6: khoảng 6,9 USD (trần 10 USD).
+
+## T093: nhãn người nói từ khung hình video, `VISION_VERSION` v2 (2026-12-14)
+
+- **Gộp nhánh & kiểm thử nền**: gộp `main` (`cfa2807`, gồm `claude/project-thread-7pgrj2` và `origin/claude/translate-experiments`) vào `claude/vision-frames` (`97e7d31`). `.venv\Scripts\python.exe -m unittest discover -s backend` (đặt `PYTHONUTF8=1`) đạt **287/287 OK**.
+- **Dữ liệu đo**: 16 lượt hoàn chỉnh (`base-1`, `base-2`, `v2-1`, `v2-2` × 4 phim `22496`, `17992`, `21052`, `4588`) trong `work/qa-vision/runs/` (chỉ đọc, không sửa/xóa) và nhật ký `work/cloud-requests.jsonl`.
+- **Công cụ đánh giá mới (`qa/vision/`)**:
+  - `qa/vision/analyze_v2.py`: chấm cặp nghe (`score_pairs.py` + tách 25 cặp `X` và 12 cặp `V` của `17992` từ `qa/e5_voice/listen-17992-key.json`), kiểm tra ca `22496` dòng 34–38 và `21052` dòng 145–184, chạy hậu kiểm `postcheck_rules.check_unmarked_humble` / `check_register` / `cloud_translate.line_problems`, tổng hợp chi phí & chẩn đoán `vision_cut`.
+  - `qa/vision/make_xungho_blind.py` & `qa/vision/score_xungho_blind.py`: tạo 30 câu Tier 1 khác biệt đại từ nhất quán (`work/qa-vision/eval-v2/blind-{22496,17992,21052,4588}.md`, khóa riêng ở `key.json`), 4 subagent `research` đọc mù song song (có xem ảnh `.jpg` khi chữ Hán chưa đủ phân vai), lưu điểm ở `scored.json`.
+- **Kết quả chính**: chi tiết bảng số liệu nằm ở `research.md` §10 ("T093 lượt đo hoàn chỉnh với `VISION_VERSION` v2"). Tóm tắt: cặp nghe `22496` `20/24 → 34/35` (`p = 0,0039`), `17992` `24/24 → 29/30` (`X`: `13–14/25 → 19–20/25`, `p = 0,45`); đọc mù 30 câu `v2` thắng `8`, `base` thắng `13`, ngang `9` (điểm phạt `25` vs `39` do `4588` nhầm mặt `张有信→张有良`); `DUB_CLOUD_VISION` giữ tắt mặc định (`0`), chờ Tuan quyết định.
