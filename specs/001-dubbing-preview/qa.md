@@ -669,6 +669,52 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Chưa đo**: dịch lại cả 9 phim bằng mã mới để đếm lỗi giảm (lượt thử bị dừng theo yêu cầu Tuan, 281 request đều thành công trước khi dừng); thời gian thêm của lượt review tên khi dịch cả phim (chỉ đo riêng lượt review: 4 đến 9 giây).
 - **TTS**: 6 trong 9 phim đã xuất lại bằng giọng Hải Đăng; máy khởi động lại lúc 21:44 ngày 2026-12-11 làm đứt 4588 (lỗi ở bước xuất, giọng đã được lưu đệm), 16736 và 22496, đã chạy lại lần lượt.
 
+## E5: giọng nói và nhãn người nói (2026-12-12, đo khả thi, chưa nối vào app)
+
+- **Phạm vi**: ba đoạn 22496, 17992, 4588 (30 phút đầu), `vocals.wav` đổi 16 kHz mono. Chi tiết và lý do ở `research.md` mục "E5: giọng nói và nhãn người nói"; mã ở `qa/e5_voice/`; dữ liệu thô ở `work/e5-diarization/out/` (không commit, không xóa).
+- **Thời gian và VRAM đo được**: pyannote community-1 GPU 42,3 / 33,1 / 47,0 s (VRAM đỉnh 2,7 GB), CPU 460 s cho 1262 s; CAM++ pipeline 3D-Speaker 204 s nhưng ra 1 người nói (loại); CAM++ theo dòng 23,8 / 24,1 / 27,1 s.
+- **Số cụm**: pyannote 4 / 6 / 7, so với 7 / 17 / 8 nhân vật có tên nói từ 3 dòng. Dòng không gán được cụm (bao phủ dưới 50 % hoặc cụm dưới 60 %): 37, 24, 53. Dòng hai cụm chồng nhau (cụm thứ hai từ 25 %) ở pyannote 22496: 13 dòng.
+- **Ca 22496 dòng 34–38**: cosine 0,28 giữa dòng 33 và 34, 0,62–0,77 giữa các dòng 34–38; cả CAM++ theo dòng và pyannote tách đúng, nhưng cụm không tự có tên nên đặt tên theo cụm không bắt được ca này.
+- **Cặp dòng liền nhau**: cờ "khác giọng mà cùng nhãn" 30 / 18 / 22 cặp; "cùng giọng mà khác nhãn" 2 / 0 / 3 cặp. Chấm mù 120 cặp (40 mỗi đoạn; đối chứng 8 / 22 / 15; luồng đọc chữ, không nghe, không mở khóa; bảng `work/e5-diarization/sheets/*-answers.csv`): cờ "khác giọng mà cùng nhãn" được xác nhận khác người 3/30, 2/18, 0/22 cặp (5/70, thêm 2 "không rõ"); cờ "cùng giọng mà khác nhãn" được xác nhận cùng người 5/5. Người chấm bỏ sót ca đã biết (cặp 33→34 của 22496 chấm "cùng người" độ tin 0,70) và đồng ý với nhãn model 34/40, 36/40, 34/40, nên số 5/70 chỉ là cận dưới. Điều kiện nối (cờ đúng nhiều hơn sai ở 2 trong 3 đoạn) không đạt theo chấm mù; cần người nghe để đo đúng. Tập lệnh tính: so `sheets-key/*-key.json` với `*-answers.csv` theo `item`.
+- **Chưa kiểm chứng độc lập**: đây là kết quả đo, không đổi mã app nên chưa có bước kiểm chứng; số liệu do tập lệnh trong `qa/e5_voice/` tạo, chưa có người thứ hai chạy lại.
+
+## Gộp `claude/parallel-parts` vào nhánh đang mở trên máy (2026-12-12)
+
+- **Tuan duyệt** gộp và build trên máy. Xung đột sửa tay ở `backend/cloud.py` (mặc định 8) và bốn tệp trong `specs/`.
+- `python -m unittest discover -p "test_*.py"` trong `backend/`: 260 test OK. Kiểm chứng độc lập: PASS (không mất hay lặp nội dung; chốt tên riêng và chia nhóm chạy cùng nhau với client giả).
+- `src/` không đổi nên `target/release/pha-ngu.exe` (build 12:53) là bản đúng; phần chia nhóm là mã Python app đọc khi chạy.
+- **Chưa đo**: chạy thật trên cloud với cả chốt tên riêng và chia nhóm.
+
+## T081: chia song song theo khối, bật mặc định (2026-12-12)
+
+- **Quyết định**: Tuan duyệt bật mặc định cho phim dưới 60 phút, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6, không vượt `max_concurrent`; `DUB_CLOUD_PART_GROUPS=N` ép N nhóm, `=0` tắt; giữ `[≤N]`, khối 80 dòng.
+- **Số đo** (khóa API thứ nhất, 2 phim mẫu, chi tiết ở `research.md`): 2 nhóm nhanh hơn tuần tự 1,1–1,8 lần, 3 nhóm thêm 4–40 %, 4 nhóm không thêm; đọc mù ngang trong nhiễu (phim 201-237: lượt 80 dòng 13, 2 nhóm 16, 4 nhóm 17; 3 nhóm 12 so với 10).
+- **Kiểm thử**: `python -m unittest discover -p "test_*.py"` trong `backend/`: 233 test OK (có `BlockGroupsTests`, `GroupPlanLimitsTests`: trần theo `max_concurrent`, checkpoint của kế hoạch khác không dùng lại; `MainBudgetTests` cho cờ thí nghiệm `DUB_CLOUD_MAIN_BUDGET`). Độc lập kiểm tra bằng khóa checkpoint: tắt, tự tính và 3 nhóm cho ba khóa khác nhau, mỗi khóa tự dùng lại checkpoint của mình (0 request mới).
+- **Chưa kiểm**: lượt chạy thật với số nhóm 5 và 6, `max_concurrent` khác 3, bộ nhiều tập.
+
+## Số request cùng lúc: nâng giới hạn lên 500 (2026-12-12)
+
+- **Vì sao**: giá trị 3 và giới hạn 8 là của khóa thử ngày 2026-12-08; từ 2026-12-11 mỗi khóa cho tới 500. Giao diện đã cho nhập tới 500 (thay đổi ở luồng Linh Hồ) nhưng Python vẫn kẹp ở 8, và cài đặt đã lưu của Tuan vẫn là 3, nên chia nhóm bị chặn.
+- **Đã đổi**: `backend/cloud.py` `MAX_CONCURRENT_LIMIT = 500`, `DEFAULT_MAX_CONCURRENT = 8`; `src/cloud.rs` kiểu `u16`, giới hạn 500, mặc định 8 (cùng nội dung với thay đổi chưa commit ở luồng Linh Hồ); đường dịch không lịch sử giữ tối đa 3 luồng (`PLAIN_STREAMS`) dù khóa cho nhiều hơn. Cài đặt đã lưu của Tuan: 3 thành 500, sao lưu trước ở `work/pha-ngu.sqlite3.bak-20261212-maxconc`.
+- **Kiểm chứng giá trị thực tế khi chạy**: `cloud.load_config()` đọc từ `work/pha-ngu.sqlite3` trả `max_concurrent = 500`, `Client` có 500 slot, 1 khóa. `python -m unittest discover` trong `backend/`: 236 test OK (có `ConcurrencyDefaultsTests`).
+- **Chờ người nghe (2026-12-12)**: Tuan nhận trang nghe thử `work/e5-diarization/listen/22496.html` (tạo bằng `qa/e5_voice/make_listen_page.py`, clip hình và tiếng gốc 480p cạnh trang): 40 cặp dòng của 22496 gồm 30 cờ "khác giọng mà cùng nhãn", 2 cờ "cùng giọng mà khác nhãn", 8 đối chứng (4 cùng giọng cosine ≥ 0,7, 4 khác giọng ≤ 0,2); không hiện nhãn model, khóa ở `sheets-key/listen-22496-key.json`. Đáp án dạng `số[dòng-dòng]=C|K|?`.
+- **Kết quả người nghe (Tuan, 40/40)**: cờ khác giọng đúng 17/30 (ngưỡng 0,40), 10/13 ở ≤ 0,30, 7/8 ở ≤ 0,25; cờ cùng giọng đúng 2/2; đối chứng 8/8. Người đọc chữ chỉ thấy 3 trong 17 cặp khác người. Đáp án và khóa đã commit ở `qa/e5_voice/`. Mới một đoạn (22496), nên điều kiện 2 trong 3 đoạn chưa đạt.
+
+## T091: gợi ý "đổi giọng" trong lượt soát (2026-12-12)
+
+- **Test**: `python -m unittest discover -s backend -p "test_*.py"` → 264 test OK, trong đó 4 test mới (`VoiceHintTests`: tắt mặc định, chỉ đánh dấu dòng cùng người nói, sửa riêng nhãn được nhận, thiếu tệp gợi ý thì báo lỗi). Chưa chạy bước kiểm chứng độc lập.
+- **Chạy cloud bị chặn**: bắt đầu 13:25 (giờ VN), từ 13:25:44 mọi request trả `HTTP 429 TOKEN_PACKAGE_EXHAUSTED` (khóa đuôi `df08`), request thành công cuối 13:26:21, lượt cuối cùng dừng khoảng 13:28. 4 lượt dịch cả phim dừng vì lỗi (chỉ có checkpoint, chạy tiếp được), 6 lượt chỉ soát bị dừng (kết quả không dùng được vì lượt soát lỗi bị bỏ qua im lặng). **Không có số đo nào.** Cần nạp thêm gói token hoặc đổi khóa rồi chạy lại.
+- **Chạy lại sau khi đổi khóa (13:33–13:41 giờ VN, khóa đuôi `63c1` do Tuan lưu trong app, ping OK)**: 6 lượt chỉ soát lại (`replay_review.py`, 7 request soát mỗi lượt, không lượt nào lỗi) và 2 lượt dịch cả phim 22496, 105 request đều HTTP 200. Chấm bằng `score_listen.py`: bảng đầy đủ ở `research.md` T091. Tách đúng trên 17 cặp khác người: tắt 0/0/0, bật 2/1/3; tách nhầm 0; dòng 34–38: chỉ lượt dịch cả phim tắt đúng 5/5. Bản ra ở `work/e5-diarization/replay2/` và `runs/r2-*` (không commit).
+
+## T092: mã giọng theo từng dòng (2026-12-13)
+
+- **Test**: `python -m unittest discover -p "test_*.py"` trong `backend/`: 273 test OK, trong đó 9 test mới (`VoiceIdTests`: tắt mặc định, thẻ theo cụm, dòng khối khác không có thẻ, dòng ngữ cảnh cùng khối giữ thẻ, cụm theo khoảng cách trung bình, thẻ model chép lại bị gỡ ở mọi dạng, thiếu hoặc hỏng tệp thì báo lỗi, tệp của phim khác bị từ chối).
+- **Kiểm chứng độc lập**: vòng 1 FAIL (tệp của phim khác được nhận, thẻ chép lại dạng lạ còn lọt, ba con số trong `research.md` lệch); đã sửa.
+- **Số đo**: bảng đầy đủ ở `research.md` T092. Mã đo: `qa/e5_voice/draft_probe.py`, `speaker_probe.py`, `make_voice_ids.py`, `score_listen.py`. Câu trả lời và phần suy luận thô ở `work/e5-diarization/probe/`, bản dịch cả phim ở `work/e5-diarization/runs/{ids1,ids2,ids3,r3-off,r4-off}/` (không commit, không xóa).
+- **Chưa đo**: chất lượng câu tiếng Việt, chạy thật với phim dài chia đoạn. Phim thứ hai đo sau, ở hai gạch đầu dòng dưới.
+- **Trang nghe phim thứ hai (2026-12-13)**: `work/e5-diarization/listen/17992.html` (37 cặp, clip 480p cạnh trang). Đã thử trên trình duyệt trong app: 37/37 clip nạp được, phát được, chọn đáp án và tạo báo cáo chạy đúng. Kiểm chứng độc lập vòng 1 FAIL vì bốn lượt dịch đầu chạy thiếu tên phim (trang và khóa đúng); đã dịch lại cả bốn lượt và dựng lại trang.
+- **Đáp án và điểm (2026-12-13)**: Tuan trả lời 37/37 (`qa/e5_voice/listen-17992-answers.txt`). `qa/e5_voice/score_compare.py`: cặp X đúng 14/25 (có mã giọng) và 11/25 (không), p = 0,69; cụm giọng đúng 21/37 trên mẫu 17992 (chủ yếu là cặp khó, không so được với 31/40 của 22496). Kết luận ở `research.md` T092: chưa thấy lợi ích rõ trên phim thứ hai, cờ vẫn tắt, đề xuất chưa đóng gói, chờ Tuan.
+- **wespeaker (2026-12-13)**: `embed_lines_wespeaker.py`, `compare_embeddings.py` (đo riêng phần giọng trên 77 cặp), bốn lượt dịch `runs/w{1,2}-{22496,17992}`, `score_wespeaker.py`. Số và kết luận ở `research.md` T092. App không đổi, không chạy lại test backend.
 
 ## T086: bộ chấm Film Bible, E1, tổng hợp sáu đoạn (2026-12-12)
 

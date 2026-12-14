@@ -69,7 +69,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 
 | Quyết định | Trạng thái | Chi tiết |
 |---|---|---|
-| Dịch, mô tả và đánh giá tên tệp trên cloud `deepseek-v4.1-flash`, tối đa 3 request cùng lúc | Tuan chọn 2026-12-08 | mục "Dịch bằng LLM cloud" ở trên, `qa.md` T065 |
+| Dịch, mô tả và đánh giá tên tệp trên cloud `deepseek-v4.1-flash`, tối đa 3 request cùng lúc (giới hạn của khóa thử lúc đó; 2026-12-11 Tuan cho biết mỗi khóa nay cho tới 500, nên 2026-12-12 giới hạn nâng lên 500 ở cả Python và Rust (giao diện cho nhập tới 500), mặc định đổi thành 8 ở cả hai phía, và giá trị đã lưu trong cài đặt app của Tuan đổi từ 3 lên 500, có sao lưu `work/pha-ngu.sqlite3.bak-20261212-maxconc`; số request thực tế vẫn do kế hoạch chia nhóm quyết định, tối đa khoảng 6 mỗi phim) | Tuan chọn 2026-12-08 | mục "Dịch bằng LLM cloud" ở trên, `qa.md` T065 |
 | Mức suy nghĩ `low` cho dịch, soát và sửa; Film Bible không suy nghĩ | Tuan chọn 2026-12-08 | "Mức suy nghĩ" dưới đây |
 | Dịch tuần tự, mỗi khối thấy toàn bộ lịch sử trước đó | Mặc định | "Dịch tuần tự có lịch sử" dưới đây, `qa.md` T068 |
 | Lô khoảng 80 dòng | Mặc định | "Cỡ lô" dưới đây, `qa.md` T066 |
@@ -77,22 +77,26 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Lượt dịch chính không suy nghĩ (chỉ soát dùng `low`) | **Loại** | "Mức suy nghĩ" dưới đây |
 | Chia phim thành các phần 10 phút dịch song song (`DUB_CLOUD_PART_MINUTES`) | **Loại** (mã còn, tắt mặc định) | "Dịch song song phần 10 phút" dưới đây |
 | Tách đôi khối khi request bị cắt vì hết token (`DUB_CLOUD_SPLIT_CUT`) | Mặc định bật | "Request bị cắt" dưới đây, `plan.md` |
-| Chia song song theo khối cân bằng | **Đề xuất, chưa duyệt** (T081) | "Hướng chưa duyệt" dưới đây |
+| Chia song song theo khối cân bằng | **Đã duyệt, bật mặc định 2026-12-12** (T081); **mở rộng cho mọi độ dài phim từ 2026-12-13** (T085b/E6, trần 800 dòng) | "Chia song song theo khối cân bằng" và "8. Kết quả E6" dưới đây |
 | Một tên riêng chỉ một cách viết trong cả phim: một lượt cloud (`deepseek-v4.1-flash`, suy nghĩ `low`) chốt nhóm tên chỉ khác một chữ từ số dòng OCR và ASR, câu ngữ cảnh, Film Bible và tên đã chốt ở series (chỉ để tham khảo, tên Tuan sửa luôn thắng) | Tuan chọn 2026-12-11 (T082) | "Chốt tên riêng một cách viết" dưới đây, `qa.md` T082 |
 | Kho series khóa tên của phim chạy trước | **Loại** (Tuan 2026-12-11) | "Chốt tên riêng một cách viết" dưới đây |
 | Chọn lại tên theo cả series rồi sửa lại các phim đã xuất | **Loại** (Tuan 2026-12-11: không hợp lý khi phải sửa phim cũ) | "Chốt tên riêng một cách viết" dưới đây |
 | Xưng hô theo bậc: xếp ai trên ai trước rồi viết cả hai chiều, từ tự xưng khiêm cho người dưới, hậu kiểm bắt ngược vai vế | Làm theo yêu cầu Tuan 2026-12-11 (T083) | "Xưng hô ngược vai vế" dưới đây, `qa.md` T083 |
 | Trần luồng cloud 8 → 500 mỗi key (backend và giao diện), mặc định giao diện 3 → 8 | Tuan chọn 2026-12-11 (T084) | "Trần số request đồng thời" dưới đây |
+| Quy tắc prompt "chọn người nói theo nội dung" (người vừa được nhờ việc khác với người nêu nhu cầu của mình) cho lượt dịch và lượt soát | **Loại** 2026-12-12 (không sửa được ca đo) | "Nhãn người nói sai" dưới đây |
+| E5: dùng giọng nói để kiểm nhãn người nói. Gán tên người nói theo cụm giọng toàn phim | **Loại** 2026-12-12 (cụm gộp nhiều người, ca 22496 không bị bắt) | "E5: giọng nói và nhãn người nói" dưới đây, `qa.md` E5 |
+| E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
+| T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Thử thêm một mô hình giọng khác (wespeaker): **chưa thấy bản dịch đúng hơn**, trên 22496 để trống người nói nhiều hơn (94–95 dòng); mô hình nhúng khác nữa chưa thử. **Tuan quyết 2026-12-13: dừng hướng nhận giọng**, không thử ERes2NetV2, không đóng gói; chuyển sang hướng thêm khung hình. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
-| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073); **thay bằng nhóm khối từ 2026-12-13** (T085) | `plan.md`, `qa.md` T073 |
+| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073); **thay bằng nhóm khối từ 2026-12-13** (T085b/E6, `DUB_CLOUD_LONG_SEGMENTS=1` bật lại cách cũ) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
 | Trộn 3 stem thích ứng, M&E ba dải, master -16 LUFS | Đã làm (T074) | `mix.md`, `qa.md` T074 |
 | Khóa cứng việc dọn file trung gian của job đã xong | Đã làm (T075), chỉ chủ dự án đổi được | `plan.md`, `qa.md` T075 |
 | Tự chạy tiếp job báo lỗi, không bao giờ chạy tiếp job người dùng đã dừng | Đã làm (T078) | `plan.md`, `qa.md` T078 |
 | Phát hành bằng bộ cài mỏng, dữ liệu ở `%LOCALAPPDATA%\PhaNgu`, ký mã và tự cập nhật để sau | Tuan chọn 2026-12-09 (T071) | `de-xuat-dong-goi.md`, `qa.md` T071 |
 | Ngân sách âm tiết mặc định bật; tên Latin chỉ ở profile hiện đại; MetricX loại | Tuan chọn 2026-12-09 (T069) | `de-xuat-cai-tien.md`, `qa.md` T069 |
-| Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash` (chưa có API V4 Pro); giữ nếu bộ chấm Bible đạt | Tuan chọn 2026-12-12, **chờ đo** (T086) | mục "Đối chiếu tài liệu Tối Ưu AI Dịch Phim" dưới đây |
-| Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | **Đã làm, mặc định từ 2026-12-13** (Tuan chọn "Bật cả hai" sau E6; trần 800 dòng; `DUB_CLOUD_LONG_SEGMENTS=1` bật lại phần 30 phút) (T085) | "8. Kết quả E6" dưới đây |
+| Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash` (chưa có API V4 Pro); giữ nếu bộ chấm Bible đạt | **Đã đo E1** (18 Bible, không đảo cấp bậc chính; khuyến nghị giữ Flash, chờ Tuan chốt tiêu chí) (T086) | mục "5. Kết quả E1" dưới đây, `qa.md` T086 |
+| Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | **Đã làm, mặc định từ 2026-12-13** (Tuan chọn "Bật cả hai" sau E6; trần 800 dòng; `DUB_CLOUD_LONG_SEGMENTS=1` bật lại phần 30 phút) (T085b) | "8. Kết quả E6" dưới đây |
 | Luật bổ sung cho lượt soát (`DUB_CLOUD_REVIEW_RULES`) | **Đã làm, mặc định bật từ 2026-12-13** (Tuan chọn "Bật cả hai"; PROMPT v17; thời gian thêm không phân biệt được với 0, xem `qa.md` T087) (T087) | "7. Kết quả E2b" dưới đây |
 | Gửi khung hình video lên model cloud để xác định người nói (sửa xưng hô ngược vai vế) | **Đang nghiên cứu** (Tuan yêu cầu 2026-12-13); endpoint hiện tại nhận ảnh, thử một cảnh có lợi | "Khung hình video cho người nói" dưới đây |
 
@@ -131,9 +135,90 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 - **Kết quả**: nhanh hơn 1,1–1,5 lần, token ra tăng 30–60 %, chất lượng ngang nhau trong phạm vi nhiễu (45 % số dòng khác nhau giữa hai lượt chạy bất kỳ của cùng một cấu hình).
 - **Vì sao loại**: tăng tốc 1,1–1,5 lần không đáng với 30–60 % token ra thêm (tiền và quota), chất lượng không tốt hơn, và mỗi phần chỉ thấy lịch sử của riêng nó thay vì cả phim. Mã còn trong repo để thử lại, không bật mặc định.
 
-### Hướng chưa duyệt: chia song song theo khối cân bằng (T081)
+### Chia song song theo khối cân bằng (T081, đã đo 2026-12-11, bật mặc định 2026-12-12)
 
-Ý tưởng sau khảo sát trên: chia theo số khối đều nhau (không theo phút) để các luồng song song kết thúc cùng lúc, kết hợp sửa request bị cắt trước. Tuan đồng ý thử sau khi có khảo sát về suy nghĩ ở trên, **chưa duyệt làm mặc định**: phải đo tốc độ, token và đọc mù chất lượng so với dịch tuần tự trên cùng phim, rồi hỏi Tuan.
+> **Quyết định 2026-12-12 (Tuan):** bật mặc định cho phim dưới 60 phút, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6; `DUB_CLOUD_PART_GROUPS=0` tắt, `=N` ép N nhóm. Giữ `[≤N]` và khối 80 dòng.
+
+- **Làm gì**: `DUB_CLOUD_PART_GROUPS=N` (mặc định tự tính, xem quyết định trên; 0 = tắt) chia danh sách khối thành N nhóm liền nhau có số dòng gần bằng nhau (với khối cỡ 80 dòng là cùng số khối: 7 khối thành các nhóm 2, 2, 3; 9 khối thành 3, 3, 3), mỗi nhóm có ít nhất 2 khối. Trong nhóm các khối vẫn dịch tuần tự với lịch sử riêng; khối đầu của nhóm sau đọc bản nháp tiếng Việt của 40 dòng cuối nhóm trước (một request dịch riêng, không lưu vào kết quả). Film Bible dùng chung. Phim dài hơn 60 phút vẫn dùng phần 30 phút như cũ. Công cụ: `python qa/parallel_parts.py <job> <out> groups [3]`.
+- **Đo trên 2 phim mẫu** (key 1, chạy cùng lúc với đối chứng tuần tự, tách đôi khi bị cắt bật):
+
+| | 298-327 (483 dòng, 7 khối) | 201-237 (597 dòng, 9 khối) |
+|---|---|---|
+| Tuần tự lượt này | 545 s, 21 request, 80k token ra | 1250 s (9 request bị cắt vì suy nghĩ chạy lố), 33 request, 177k token ra |
+| Tuần tự các lượt trước | 575–707 s, 88–116k token ra | 555–738 s, 75–114k token ra |
+| 3 nhóm | **371 s**, 30 request, 123k token ra, 234k token vào | **287 s**, 28 request, 91k token ra, 256k token vào |
+| Nhanh hơn | 1,5 lần (1,65 lần so với trung vị các lượt trước) | 2,3 lần so với trung vị các lượt trước (4,4 lần so với lượt tuần tự gặp suy nghĩ chạy lố) |
+
+- **Chất lượng (đọc mù 3 phiên bản, chỉ các dòng khác nhau; điểm trọng số, càng thấp càng tốt)**: tuần tự 10, 3 nhóm 12, bản gốc của job 3. Không có lỗi nặng; lỗi vừa chủ yếu là xưng hô của cấp dưới. Không chênh lệch rõ trong phạm vi nhiễu. Không có người nói nào đổi cách tự xưng giữa các nhóm, lỗi kiểm tra được bằng máy giống nhau ở cả ba phiên bản.
+- **Kết luận tạm**: nhanh hơn 1,5 đến 2,3 lần (thấp hơn ước tính 2,5 đến 3 lần: đường găng là nhóm dài nhất cộng request nháp và các request bị cắt), token ra từ ngang đến +50 %, token vào giảm vì lịch sử ngắn hơn, cache dùng lại giảm một nửa. Tuan đã duyệt bật mặc định cho phim dưới 60 phút (2026-12-12).
+- **Giới hạn của phép đo**: mỗi phim một lượt cho mỗi cấu hình; nhiễu giữa hai lượt chạy khoảng 45 % số dòng và ±20 % thời gian; điểm đọc mù do một người đọc, chỉ các dòng khác nhau, nên thiên về nhẹ tay.
+
+### Vì sao suy nghĩ quá dài và bị cắt: do model hay do prompt (điều tra 2026-12-11/12, `qa/thinking_probe.py`)
+
+Dữ liệu: 401 request trong các file trace (`DUB_CLOUD_TRACE`), phát lại có kiểm soát hai khối hay bị cắt, và 4 lượt chạy khối 60 dòng. Dùng khóa API thứ nhất, `reasoning_effort=low`, nhiệt độ 0,2.
+
+**Chuẩn đã gửi đúng.** `reasoning_effort` được proxy áp dụng (thăm dò trước: none 0 token suy nghĩ, low 2,7k, medium 3,5k). Tốc độ provider bình thường (khoảng 140–155 token/s) khi các request bị cắt, nên không phải provider chậm. Phần suy nghĩ nằm trong `completion_tokens`, nên trần `max_tokens = max(1200, 90*dòng) + 4096` quyết định có bị cắt hay không.
+
+**Phân bố độ dài suy nghĩ rất rộng và lệch.** Lượt dịch chính, token ra mỗi dòng: phân vị 10/25/50/75/90 là 23/75/112/141/162. Trần ngân sách là khoảng 140–160 token mỗi dòng, nên 22% lượt dịch chính (29/133, khối từ 20 dòng, bỏ các lượt tắt suy nghĩ) chạm trần. Cùng một khối phát lại nhiều lần cho kết quả khác hẳn: khối 57 dòng ở phim 298-327 (dòng 58) ra 0,85k, 5,2k, 6,2k, 8,9k, 11k token trong 5 lần liên tiếp; khối 81 dòng ở phim 201-237 (dòng 204) ra 6,4k đến 14,8k. Ngay cả prompt tối giản cũng ra 2,7k–3,9k trong 5 lần, khoảng 1,7–2,9k là suy nghĩ cho 57 dòng.
+
+**Một phần là model, một phần là prompt của mình.** Đã đo trung vị token suy nghĩ khi bỏ từng phần của prompt (5 lần mỗi biến thể):
+
+| Biến thể | Khối 57 dòng (298-327) | Khối 81 dòng (201-237) |
+|---|---|---|
+| gốc | 5,0k | 10,3k |
+| bỏ ngân sách âm tiết `[≤N]` và quy tắc của nó | 2,6k | 3,6k (một lần lẻ 13k) |
+| bỏ gợi ý `ASR heard` | 0,7k (3 lần cho đáp án thiếu dòng) | 5,9k |
+| bỏ nhãn người nói | 4,2k | 4,5k |
+| bỏ cả ba | 1,8k | 7,5k |
+| bỏ ngữ cảnh các dòng trước | 8,1k | 10,1k |
+| prompt tối giản (không quy tắc) | 1,8k | 3,1k |
+
+Kết luận có chứng cứ: (1) độ dài suy nghĩ là ngẫu nhiên nặng của model, không thể loại hẳn bằng prompt hay cỡ khối; (2) ngân sách âm tiết `[≤N]` mỗi dòng bắt model đếm âm tiết khi nghĩ, và bỏ nó giảm khoảng một nửa đến hai phần ba token suy nghĩ ở cả hai khối; (3) nhãn người nói `người nói>người nghe` cũng làm dài thêm, bỏ nó giảm 15% ở khối 57 dòng và 55% ở khối 81 dòng (nhưng mất thông tin xưng hô, nên không đề xuất bỏ); (4) bỏ ngữ cảnh làm suy nghĩ dài hơn, nên ngữ cảnh các dòng trước có lợi; (5) bỏ `ASR heard` làm model hay trả lời sớm với vài dòng (xem bên dưới), nên không đáng.
+
+**Hai kiểu hỏng khác nhau, cùng nguồn ngẫu nhiên.** Ngoài chạm trần (0 dòng ra), có 21/133 lượt dịch chính trả về dưới 80% số dòng mà không bị cắt, thường chỉ vài dòng đầu sau 0,6k–2k token (probe: 850 token, 270 ký tự cho 57 dòng). Lượt này được xử lý bằng bước thử lại dòng thiếu hiện có; đáng đo xem có nên gửi lại sớm hơn.
+
+**Cache và độ dài lịch sử không liên quan.** Trên 133 lượt dịch chính: hệ số tương quan giữa tỷ lệ token cache và token suy nghĩ là 0,04, giữa token vào và suy nghĩ là −0,09, giữa số dòng và suy nghĩ là 0,15. Tỷ lệ bị cắt theo nhóm cache: 0% cache (8 mẫu) 50%, 1–30% là 25%, 30–60% là 15%, trên 60% là 20% (không có xu hướng). Theo token vào: dưới 5k 9%, 5–10k 35%, 10–20k 26%, trên 20k 4%. Lịch sử dài không làm model nghĩ lâu hơn; cache chỉ giúp tốc độ đầu vào.
+
+**Khối 60 dòng không giảm cắt (so với 80 và 50).** Tỷ lệ bị cắt theo cỡ khối trong trace: dưới 45 dòng 12%, 56–70 dòng 21%, 70–81 dòng 22%, từ 81 dòng 32% (tăng chậm theo cỡ khối vì trần theo dòng gần như không đổi, nhưng đuôi dài của suy nghĩ vẫn chạm). Các khối 38–43 dòng bị cắt ở lượt 50 dòng vẫn xảy ra vì trần của khối nhỏ cũng nhỏ (1200 + 4096 cố định) mà suy nghĩ có đuôi tới 7,5k token. Bốn lượt chạy `DUB_CLOUD_BATCH_LINES=60`: 298-327 mất 615 s và 633 s (10 khối, 31 và 29 request, 1 request bị cắt không ra dòng), 201-237 mất 1255 s và 1075 s (13 khối, 43 và 37 request, 7 và 4 request bị cắt không ra dòng, 156k và 130k token ra). So 80 dòng: 298-327 mất 545–707 s, 201-237 mất 555–738 s (trước khi chia nhóm), token ra thường 80–124k và 75–177k. Khối 60 dòng không nhanh hơn và không ít cắt hơn; cắt tập trung ở một số khối cụ thể (dòng 58, 115, 204, 285 và 436 bị cắt lặp lại giữa các lượt) chứ không theo cỡ khối.
+
+Chất lượng đọc mù (khối 60 dòng đối chiếu hai lượt 80 dòng; trọng số 3·nặng + 2·vừa + nhẹ, điểm thấp tốt hơn): 298-327: hai lượt 80 dòng 8 và 15, lượt 60 dòng 13; 201-237: hai lượt 80 dòng 4 và 15, lượt 60 dòng 9. Không có sai nặng ổn định theo cỡ khối; chênh lệch nằm trong nhiễu giữa các lượt (lỗi lặp lại chủ yếu là xưng hô thuộc hạ với cấp trên). Một người đọc, nhiều dòng giống nhau, chỉ là chỉ dẫn.
+
+**Đề xuất (chưa làm, cần Tuan duyệt).**
+1. Thử dịch chính không có `[≤N]` và quy tắc âm tiết, rồi để một bước sau (review hoặc kiểm tra tất định) rút gọn các dòng vượt ngân sách. Giảm khoảng một nửa token suy nghĩ ở dịch chính; cần đo chất lượng và độ vừa thời lượng đọc trước khi đổi.
+2. Không đổi cỡ khối (giữ 80): giảm xuống 60 hoặc 50 làm tăng số request và token vào mà không giảm cắt.
+3. Giữ chia đôi khi bị cắt (đã mặc định bật): đây là phương tiện đúng vì cắt là chuyện ngẫu nhiên theo từng khối.
+4. Cân nhắc nâng trần suy nghĩ cho khối đã bị cắt lần đầu thay vì chia, hoặc đặt trần suy nghĩ thấp hơn nhưng kiên quyết hơn; chưa thử.
+
+### Số nhóm 3 trong chia song song theo khối (T081)
+
+Số 3 không gắn cứng trong thuật toán: `plan_block_groups(batches, count)` nhận `count` bất kỳ, tự giới hạn `count ≤ số khối // 2` (mỗi nhóm có ít nhất 2 khối) và cân bằng số dòng của nhóm dài nhất bằng quy hoạch động. Giá trị 3 chỉ là giá trị thử qua `DUB_CLOUD_PART_GROUPS=3`, chọn để bắt chước "3 phần khoảng 10 phút" mà Tuan đã nêu; mặc định từ 2026-12-12 là số nhóm tự tính (xem quyết định ở đầu mục). Hai phim thử (7 và 9 khối) cho 3 nhóm 2–3 khối. Đã đo 2 và 4 nhóm ngày 2026-12-12 (xem dưới). Quy tắc đã bật: `groups = clamp(round(số khối / 3), 2, 6)` (khoảng 3 khối mỗi nhóm), tự co theo độ dài; đánh đổi: nhiều nhóm hơn thì đường găng ngắn hơn nhưng mỗi nhóm thêm một bản nháp (khoảng +10% token cho mỗi cặp nhóm) và lịch sử mỗi nhóm ngắn hơn (xưng hô giữa các nhóm dễ lệch hơn); phim 60 phút (khoảng 15 khối) sẽ có 5 nhóm; phim trên 60 phút vẫn dùng đoạn 30 phút hiện có.
+
+### Hai thí nghiệm chạy song song (2026-12-12): bỏ `[≤N]` ở dịch chính, và 2 hoặc 4 nhóm
+
+Chạy cùng lúc, khóa API thứ nhất, hai phim mẫu (298-327: 7 khối, 201-237: 9 khối), hai nhánh tách biệt. Tốc độ provider như thường (trung vị 159–170 token/s), không lỗi API.
+
+**Nhánh A: dịch chính không có `[≤N]`** (`DUB_CLOUD_MAIN_BUDGET=0`: lượt dịch chính và lượt xin nhãn không có quy tắc và thẻ `[≤N]`; review và sửa vẫn có, kiểm tra "quá dài" tất định vẫn chạy). 2 lượt mỗi phim, tuần tự.
+
+| | Thời gian | Request | Token ra | Bị cắt (lượt dịch chính ≥20 dòng) |
+|---|---|---|---|---|
+| 298-327, nb1 / nb2 | 576 s / 659 s | 24 / 24 | 96k / 108k | 1 / 2 chia đôi |
+| 201-237, nb1 / nb2 | 665 s / 673 s | 26 / 30 | 111k / 112k | 1 / 2 chia đôi |
+| 80 dòng đã có | 545–707 s và 555–738 s | | 80–124k và 75–177k | |
+
+Gộp 38 lượt dịch chính: token ra mỗi dòng trung vị 92 so với 114 (giảm 19%, ít hơn nhiều so với 50–65% thấy khi phát lại một khối), tỷ lệ bị cắt 26% so với 23% (không giảm). Thời gian và tổng token không giảm. Chất lượng độ vừa thời lượng xấu đi: số dòng vượt ngân sách âm tiết của khe đọc sau cả review là 29–30 (298-327) và 18–33 (201-237), so với 10–15 và 6–18 ở các lượt 80 dòng; tổng âm tiết tăng khoảng 6%. Kết luận: **loại**. Phát lại một khối cho thấy bỏ `[≤N]` giảm thinking của khối đó, nhưng cả khối phim thật thì tác dụng bị hòa vào độ nhiễu và phần được tiết kiệm ở dịch chính bị trả lại ở review/sửa, trong khi câu dài hơn làm giọng đọc phải tăng tốc.
+
+**Nhánh B: số nhóm** (`DUB_CLOUD_PART_GROUPS`).
+
+| Số nhóm | 298-327 | 201-237 |
+|---|---|---|
+| 1 (tuần tự, các lượt đã có) | 545–707 s | 555–738 s (một lượt 1250 s có 9 request bị cắt) |
+| 2 | 385 s, 108k token ra, 1 cắt | 494 s, 140k, 3 cắt |
+| 3 (đã có) | 371 s, 123k | 287 s, 91k |
+| 4 | (7 khối chỉ cho tối đa 3 nhóm) | 336 s, 156k, 3 cắt |
+
+Từ 1 lên 2 nhóm: nhanh hơn (khoảng 1,1–1,8 lần). Từ 2 lên 3: thêm khoảng 4% (298-327) đến 40% (201-237). Từ 3 lên 4: không thêm, và nằm trong nhiễu cắt (4 nhóm 336 s so với 3 nhóm 287 s). Token ra tăng theo số nhóm khi cắt không đổi chủ đạo (4 nhóm 156k, 2 nhóm 140k, 3 nhóm 91k: nhiễu cắt lớn hơn tác động của nhóm). Đọc mù phim 201-237 (điểm thấp là tốt; lượt 80 dòng 13, 2 nhóm 16, 4 nhóm 17; 3 nhóm đã đo trước đó 12 so với lượt 80 dòng 10): chênh nằm trong nhiễu; số lỗi xưng hô thuộc hạ với cấp trên hơi tăng khi nhiều nhóm hơn (6 và 5 lỗi mức vừa hoặc nhẹ so với 0 và 10 nhẹ ở lượt 80 dòng).
+
+Kết luận: số nhóm hợp lý nằm khoảng 2–3 cho phim 7–9 khối, nên quy tắc tự động `nhóm = kẹp(làm tròn(số khối / 3), 2, 6)` (7 khối ra 2, 9 khối ra 3, 15 khối ra 5) là hợp lý và không cần số cố định. Tuan đã duyệt bật mặc định (2026-12-12). Số nhóm không vượt `max_concurrent` của client (mặc định 8 từ 2026-12-12, trước đó 3; giá trị đã lưu trong cài đặt app được ưu tiên hơn mặc định, của Tuan là 500): nhiều nhóm hơn số request chạy cùng lúc chỉ chờ nhau; `max_concurrent = 1` thì không chia nhóm. Chưa đo 5 và 6 nhóm. Phim trên 60 phút vẫn dùng phần 30 phút; nếu tắt phần 30 phút (`DUB_CLOUD_SEGMENT_SECONDS=0`) thì phim dài cũng được chia nhóm theo cùng quy tắc. Checkpoint của lượt chạy tuần tự dở dang không dùng lại được sau thay đổi này (khóa kế hoạch khác).
 
 ## Chốt tên riêng một cách viết (T082, 2026-12-11)
 
@@ -153,8 +238,218 @@ Trong 314 dòng sai có 5 dòng nặng (đảo vai: người dưới nói "ta", 
 
 ## Trần số request đồng thời (T084, 2026-12-11)
 
-Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần cũ 8 mỗi key nằm ở `MAX_CONCURRENT_LIMIT` của `backend/cloud.py` và `src/cloud.rs`. Đã nâng cả hai lên 500 (`u8` thành `u16` trong Rust); mặc định backend vẫn 3, mặc định giao diện đổi từ 3 lên 8 theo luồng tăng tốc (backend sẽ theo khi nhánh `claude/parallel-parts` được merge). Đã dùng 64 mỗi key trên hai phim dài khi thử: 281 request đều thành công, không lỗi API. Dịch phim dưới 1 giờ vẫn tuần tự một luồng; phim dài hơn 1 giờ đã chia đoạn 30 phút dịch song song (`plan_segments`), nên trần chỉ có tác dụng khi chạy nhiều phim hoặc nhiều đoạn cùng lúc.
+Tuan yêu cầu dùng tối đa luồng ("tới 500 request mỗi API"). Trần cũ 8 mỗi key nằm ở `MAX_CONCURRENT_LIMIT` của `backend/cloud.py` và `src/cloud.rs`. Đã nâng cả hai lên 500 (`u8` thành `u16` trong Rust); mặc định giao diện đổi từ 3 lên 8 theo luồng tăng tốc, và backend cũng là 8 từ khi gộp `claude/parallel-parts` (2026-12-12). Đã dùng 64 mỗi key trên hai phim dài khi thử: 281 request đều thành công, không lỗi API. Phim dưới 1 giờ chia 2 đến 6 nhóm khối chạy song song (T081, bật mặc định 2026-12-12); phim dài hơn 1 giờ chia đoạn 30 phút (`plan_segments`).
 
+## Nhãn người nói sai: quy tắc prompt không đủ (2026-12-12)
+
+**Ca.** Phim 298-327 (job 22496), 1:30 đến 1:32, dòng 34 `我已经凑齐4种`: Tuan xác nhận cả đoạn 1:27 đến 1:40 (dòng 33 đến 37) là Hồ đường chủ nói, nhưng model dịch gán `张二狗>胡堂主` và dùng cặp xưng hô của Bible (Nhị Cẩu tự xưng "thuộc hạ") nên ra "Thuộc hạ đã gom đủ bốn loại". Cặp xưng hô đúng; nhãn người nói sai. ASR chỉ cho giới tính (cả hai nam), app không có nhận dạng người nói từ âm thanh, và giữa dòng 32 và 33 không có khoảng nghỉ (khoảng 0,3 giây) để thấy đổi người nói.
+
+**Thử.** Thêm vào prompt (`cloud-dialogue-v17`) và lượt soát quy tắc: sau khi một người nhờ người kia việc gì, các dòng kể nhu cầu hay đồ của chính mình là của người nhờ, và người bậc trên không nói "thuộc hạ". Dịch lại 70 dòng đầu của phim với `deepseek-v4.1-flash`, `low`, so với prompt v16 (một lần chạy mỗi bên, chưa lặp). Kết quả: dòng 34 vẫn là "Thuộc hạ đã gom đủ bốn loại" ở cả hai bản, và bản v17 còn gán nhãn sai ở dòng 23 và 24 (Nhị Cẩu thành người nói câu của Hồ đường chủ). Không thấy cải thiện nên **bỏ**, giữ v16. Chưa lặp nhiều lần nên chưa kết luận mọi thử nghiệm prompt đều vô ích, chỉ là hướng này không sửa được ca đo.
+
+**Đo số dòng liên quan.** Trên 9 phim có 137 dòng dịch dùng "thuộc hạ" hoặc "tại hạ", trong đó 70 dòng chữ Hán không có từ chỉ cấp bậc (属下, 卑职, 末将, 小人…): đó là các dòng có thể sai theo cách này (22496: 1, 17992: 4, 13300: 1, 4588: 25, 16736: 17, 28452: 9, 12452: 10, 21052: 3). Chưa kiểm hết 70 dòng đó.
+
+**Sửa output (Tuan duyệt 2026-12-12).** Trong `translation.json` của 22496, dòng 33 đến 37 đổi nhãn thành `胡堂主>张二狗`, dòng 34 thành "Ta đã gom đủ bốn loại." Bản gốc ở `translation.json.pre-speaker-fix`.
+
+**Hậu kiểm `self_humble_unmarked` và đọc lại 65 dòng nghi vấn (T085, 2026-12-12, Tuan duyệt).** `postcheck_rules.check_unmarked_humble` đánh dấu (cảnh báo) mọi dòng dịch có "thuộc hạ/tại hạ/hạ quan/mạt tướng/ti chức" mà chữ Hán không có từ chỉ cấp bậc, để kiểm lại ai nói. Chạy trên bản dịch hiện tại của 9 phim: 65 dòng (22496: 1, 13300: 1, 17992: 4, 12452: 8, 28452: 8, 21052: 3, 4588: 21, 16736: 19, 21372: 0). Claude đọc từng dòng cùng 3 dòng trước và sau: không có thêm ca đảo vai hay nhãn người nói sai; 22496 dòng 33 đến 37 (đã sửa) là ca duy nhất. Hậu kiểm không bắt được lỗi cùng loại theo chiều ngược (bề trên bị dịch thành "ta" còn người dưới mới đúng là "ta") ngoài các mã vai vế đã có. Còn một ca nhỏ đọc thấy khi soát: 16736 dòng 369, 373, 375 (Tư Mã Nghĩa nói với Tề Vương) tự xưng "ta" sau khi dòng 367 là "tại hạ", Bible không có cặp 司马义 → 姬仓; chờ Tuan duyệt mới sửa.
+
+## E5: giọng nói và nhãn người nói (2026-12-12, chỉ đo, chưa nối vào app)
+
+**Vì sao.** Model đoán nhãn người nói từ chữ nên sai ca 22496 dòng 34 đến 38 (xem mục "Nhãn người nói sai"), và quy tắc prompt không sửa được. Câu hỏi: âm thanh có cho tín hiệu mà bản dịch chưa có không. Đo trên máy Tuan, GPU RTX 5060 Ti, đọc `vocals.wav` đã tách nền. Mã và cách chạy: `qa/e5_voice/`.
+
+**Dữ liệu.** Ba đoạn Linh Hồ có `speaker_guess` của lượt dịch cloud và `vocals.wav`: 22496 (tập 298–327, 21 phút, 483 dòng, nhãn gốc lấy từ `translation.json.pre-speaker-fix` để còn nguyên lỗi), 17992 (tập 269–297, 21 phút, 505 dòng), 4588 (Phần 1 Tập 1, 30 phút đầu, 617 dòng). `qa/gold/{luu,p2t1,coc}` chỉ có `asr.json`; các job tương ứng trong `work/` chưa có `speaker_guess` của cloud nên không dùng. Số nhân vật có tên nói từ 3 dòng: 7, 17, 8.
+
+**Mô hình đã chạy.**
+- **pyannote `speaker-diarization-community-1`** (pyannote.audio 4.2, CC-BY-4.0): GPU 42,3 s / 33,1 s / 47,0 s cho 1262 / 1252 / 1800 s âm thanh, VRAM đỉnh 2,7 GB, nạp 4–6 s; CPU 460 s cho 1262 s. Ra 4 / 6 / 7 người nói. Bản 3.1 và `segmentation-3.0` bị khóa (403, tài khoản HF của Tuan chưa nhận điều khoản), nên chưa chạy; community-1 là bản mới hơn của cùng tác giả.
+- **3D-Speaker CAM++ pipeline** (`iic/speech_campplus_speaker-diarization_common`, Apache-2.0, VAD + CAM++ + HDBSCAN): 204 s cho 1262 s, VRAM khoảng 100 MB, nhưng ra **1 người nói** cho cả đoạn 22496 (gộp hết). **Loại.**
+- **CAM++ nhúng theo từng dòng** (`damo/speech_campplus_sv_zh-cn_16k-common`, 192 chiều, cắt đúng `[start_ms, end_ms]` của dòng ASR, bỏ dòng ngắn hơn 0,8 s): 23,8 / 24,1 / 27,1 s cho ba đoạn (cả phần nạp model), VRAM khoảng 100 MB. Có vector cho 457/483, 484/505, 550/617 dòng (dòng ngắn không có: 5,4 %, 4,2 %, 10,9 %). Số DER 4,7 % và 8,0 % trong tài liệu nghiên cứu là của tác giả mô hình, không phải số đo của dự án.
+
+**Kết quả đo được.**
+- **Cụm đặt tên người nói không dùng được.** Gán cụm cho dòng theo thời gian rồi so với nhãn model: độ tinh khiết cụm (cụm từ 8 dòng) 0,68 / 0,44 / 0,83 với pyannote và 0,76 / 0,58 / 0,98 với CAM++ theo dòng ở ngưỡng cosine 0,5; ở 17992 thấp vì nhiều nhân vật (17) mà chỉ có 6 cụm. Dòng "bất đồng" (cụm nói người khác) ở 22496: 136 (pyannote), 39 và 94 (CAM++ ở ngưỡng 0,5 và 0,6); 17992: 31 và 29; 4588: 67 và 6 (ngưỡng 0,5) và 12 (ngưỡng 0,6). Số nhãn model sai nằm lẫn trong tử số nên độ tinh khiết thấp chưa nói được ai sai.
+- **Ca 22496 dòng 34 đến 38**: cả hai cách đều tách dòng 33 (Nhị Cẩu) khỏi dòng 34–38 (Hồ đường chủ). Độ giống cosine CAM++ giữa dòng 33 và 34 là 0,28; giữa các dòng 34–38 là 0,62–0,77. pyannote xếp dòng 33 vào cụm khác với dòng 34–38. Nhưng **cụm của dòng 34–38 có nhãn đa số là 张二狗** (122 trong 167 dòng ở ngưỡng 0,6), nên cách "cụm đặt tên người nói" không bắt được ca này ở cả hai ngưỡng. Tính tâm giọng theo nhãn model cũng không phân biệt: dòng của 王将军 giống tâm 张二狗 tới 0,73, cao hơn dòng thật của 张二狗 (trung bình 0,63). Giọng nói chỉ có ích **cục bộ** (hai dòng liền nhau cùng hay khác người), không ích cho nhận dạng người nói toàn phim, có vẻ vì giọng các nhân vật nam trong vocals gần nhau (suy luận từ số đo, chưa kiểm riêng).
+- **Tín hiệu hai dòng liền nhau** (khoảng nghỉ dưới 3 s, cả hai dòng có vector, cả hai có nhãn): độ giống trung vị khi nhãn model nói cùng người 0,58 / 0,60 / 0,61, khi nói khác người 0,37 / 0,34 / 0,28. Với ngưỡng "khác giọng" ≤ 0,40 mà model gán cùng người: 30 / 18 / 22 cặp; "cùng giọng" ≥ 0,65 mà model gán khác người: 2 / 0 / 3 cặp. Cặp 33→34 của ca đo (0,275) nằm trong nhóm 30 cặp của 22496. pyannote đồng ý "khác người" ở 10 / 5 / 2 trong số đó. 
+
+**Chấm mù (2026-12-12).** Một luồng Claude khác đọc 3 bảng, mỗi bảng 40 cặp dòng (tổng 120 cặp: toàn bộ 70 cặp bị cờ "khác giọng mà cùng nhãn" (30 + 18 + 22); 5 cặp "cùng giọng mà khác nhãn"; 45 cặp đối chứng đồng ý), chỉ đọc chữ Hán và Film Bible, không nghe âm thanh, không mở khóa đáp án. Kết quả:
+- **Cờ "khác giọng mà cùng nhãn"**: người chấm nói "khác người" ở 3/30 (22496), 2/18 (17992), 0/22 (4588) cặp, tức 5/70 (7 %); 2 cặp "không rõ"; 63 cặp "cùng người". Trong 5 cặp đó, 3 cặp chắc chắn (độ tin 0,95 / 0,95 / 0,70), tức model đã gán cùng nhãn cho hai người khác nhau. Điều kiện nối đề nghị ("cờ đúng nhiều hơn sai ở ít nhất 2 trong 3 đoạn") **không đạt**.
+- **Cờ "cùng giọng mà khác nhãn"**: người chấm nói "cùng người" ở 5/5 cặp (độ tin 0,55–0,90), tức nhãn model khác nhau nhưng chữ cũng cho thấy là một người. Mẫu quá nhỏ để kết luận.
+- **Vì sao không thể coi 7 % là độ chính xác của cờ**: người chấm đồng ý với nhãn model ở 34/40, 36/40, 34/40 cặp và **bỏ sót ca đã biết**: cặp 33→34 của 22496 (Tuan xác nhận là hai người khác nhau, cosine giọng 0,275) bị chấm "cùng người" độ tin 0,70. Người chấm và model dịch cùng đọc chữ nên cùng điểm mù: hai dòng liền nhau do hai người nói nhưng không có dấu hiệu trong chữ. Cho nên kết quả chấm chỉ cho cận dưới (ít nhất khoảng 3 lỗi thật trong 70 cờ, cộng ca 22496 đã biết) và **không** chứng minh cờ vô ích. Muốn đo đúng cần nghe âm thanh (Tuan hoặc chuẩn do người nghe gán), chưa làm.
+- **Đối chứng**: 45 cặp mà nhãn model và giọng cùng một phía. Người chấm đồng ý với nhãn model ở 41/45; 4 cặp lệch đều là cặp model gán khác người và giọng cũng khác (cosine 0,215–0,349) mà người chấm nói "cùng người" (ví dụ 4588 cặp 狗子哥 / 快开门). Điều này cũng cho thấy người chấm thiên về "cùng người".
+
+**Người nghe chấm (2026-12-12, Tuan nghe và xem clip của 22496).** 40 cặp: 30 cờ "khác giọng mà cùng nhãn" (toàn bộ cờ loại này của đoạn), 2 cờ "cùng giọng mà khác nhãn", 8 đối chứng; không hiện nhãn model. Đáp án và khóa: `qa/e5_voice/listen-22496-answers.txt`, `listen-22496-key.json`.
+- **Cờ "khác giọng"**: Tuan nghe ra khác người 17/30 (57 %). Mỗi cờ đúng là ít nhất một nhãn người nói của model bị sai. Ca đã biết (dòng 33→34) được Tuan chấm "khác người".
+- **Cờ "cùng giọng mà khác nhãn"**: 2/2 Tuan nghe là cùng người, tức giọng đúng, nhãn model sai.
+- **Đối chứng**: 8/8 đúng như giọng và nhãn model (4 cùng, 4 khác).
+- **Người đọc chữ bỏ sót**: trong 17 cặp Tuan nghe là khác người, người đọc chữ chỉ thấy 3; 14 cặp còn lại nó chấm "cùng người". Vậy âm thanh cho thông tin mà chữ không có, và chấm mù bằng chữ không dùng được để đo cờ này.
+- **Ngưỡng (xem lại sau khi có đáp án, mẫu nhỏ, chưa kiểm trên phim khác nên có nguy cơ khớp quá)**: cosine ≤ 0,40: 17/30 (57 %); ≤ 0,35: 14/21 (67 %); ≤ 0,30: 10/13 (77 %); ≤ 0,25: 7/8 (88 %). Cả hai dòng dài từ 1,2 s: 10/12; từ 1,5 s: 6/7. pyannote cũng nói khác người: 9/10; pyannote nói cùng người: 7/14.
+
+**Đề xuất (Tuan quyết, chưa làm).** Nối thử **sau cờ tắt mặc định**, chỉ ở lượt soát: với cặp dòng liền nhau có cosine CAM++ ≤ 0,40, ghi vào prompt soát "âm thanh nghe như đổi người giữa dòng N-1 và N, có thể sai"; không đặt tên, không tự sửa nhãn. Đo bằng chính 40 cặp đã nghe: trong 17 cặp khác người, bao nhiêu cặp được tách nhãn đúng (hiện 0); trong 13 cặp cờ sai, bao nhiêu cặp bị tách nhầm; và dòng 34–38 có sửa được không. Trước khi bật mặc định, cần người nghe thêm một đoạn nữa (17992, 18 cờ) để đạt điều kiện "đúng nhiều hơn sai ở ít nhất 2 trong 3 đoạn"; hiện mới có 1 đoạn. CAM++ (Apache-2.0) được chọn hơn pyannote vì không bị khóa tải và nhẹ hơn (khoảng 100 MB so với 2,7 GB VRAM). Cách đóng gói vào app (thêm thư viện hay xuất ONNX) chưa khảo sát.
+
+**Chưa đo.** Chạy CAM++ theo dòng trên CPU; ngưỡng 0,40 và 0,65 mới xem lại trên 32 cặp của một đoạn; chưa nghe đoạn 17992 và 4588; chưa biết bỏ sót bao nhiêu (lỗi người nói mà giọng không cờ); chưa thử cắt lấy mẫu giọng từ khoảng im lặng để nhúng các dòng dưới 0,8 s; chưa đo trên Lưu Dân, Tạo Hóa Linh Hồ p2t1 và Cóc Vàng (chưa có nhãn người nói của cloud); chưa chạy pyannote 3.1 (bị khóa). Chưa đo trong sáu job Linh Hồ còn lại (13300, 21372, 28452, 12452, 16736, 21052); đã cắt âm thanh sẵn ở `work/e5-diarization/audio/`.
+
+## T091: thử gợi ý "đổi giọng" trong lượt soát (2026-12-12, Tuan duyệt nối thử, mặc định tắt)
+
+**Làm gì.** `DUB_CLOUD_VOICE_HINTS=<file JSON {"voice_change": [start_ms]}>` (không đặt là tắt, lượt soát không đổi). Tệp do `qa/e5_voice/make_hints.py` tạo từ vector CAM++ theo dòng (cosine ≤ 0,40 với dòng liền trước, khoảng nghỉ ≤ 3 s; 22496: 77/483 dòng). Trong lượt soát, chỉ dòng được gợi ý **mà model đang gán cùng người nói với dòng trước** mới được đánh dấu "voice check" (đúng điều kiện Tuan đã nghe: 17/30 cờ đúng), kèm câu nhắc rằng phép đo âm thanh sai khoảng 4 trên 10. Model được sửa riêng nhãn người nói khi câu tiếng Việt không đổi (bình thường lượt soát chỉ nhận thay đổi khi câu dịch đổi), chỉ cho hai dòng được đánh dấu. Số cờ và số nhãn sửa ghi vào `cloud-stats.json` (`voice_checks`, `voice_relabels`). Mã nhúng giọng chưa đóng gói vào app: app chỉ đọc tệp gợi ý.
+
+**Vì sao không đổi mặc định.** Chưa đo xem gợi ý có làm bản dịch tốt hơn không, và cờ mới kiểm bằng người nghe trên một phim.
+
+**Cách đo.** (a) Chạy lại toàn bộ 22496, 2 lượt tắt và 2 lượt bật, cùng Film Bible (`work/e5-diarization/run_e2e.sh`). (b) Chỉ soát lại trên bản dịch đã lưu, 3 lượt mỗi bên (`qa/e5_voice/replay_review.py`, chỉ request soát đi lên cloud nên khác biệt giữa hai bên là do gợi ý). Chấm bằng `qa/e5_voice/score_listen.py`: trong 17 cặp Tuan nghe là khác người, bao nhiêu cặp được tách nhãn; trong 13 cặp cờ sai, bao nhiêu cặp bị tách nhầm; dòng 34–38 có ra 胡堂主 không. Bản dịch gốc: 0 cặp tách được, đúng 21/40, dòng 34–38 đúng 0/5.
+
+**Kết quả (2026-12-12, sau khi đổi sang khóa còn gói; 22496).** Chấm theo 40 đáp án nghe của Tuan; "tách" nghĩa là hai dòng được gán hai người nói khác nhau.
+
+| Lượt | Tách được (trong 17 cặp khác người) | Tách nhầm (trong 13 cặp cùng người) | Đúng trên 40 cặp | Dòng 34–38 đúng 胡堂主 |
+|---|---|---|---|---|
+| Bản dịch gốc | 0 | 0 | 21 | 0/5 |
+| Chỉ soát lại, tắt (3 lượt) | 0, 0, 0 | 0, 0, 0 | 21, 21, 21 | 0/5 cả ba |
+| Chỉ soát lại, bật (3 lượt) | 2, 1, 3 | 0, 0, 0 | 24, 22, 25 | 0/5 cả ba |
+| Dịch lại cả phim, tắt (1 lượt) | 2 | 0 | 24 | **5/5** |
+| Dịch lại cả phim, bật (1 lượt) | 3 | 0 | 25 | 0/5 |
+
+- **Gợi ý có tác dụng nhỏ và không gây tách nhầm**: khi chỉ soát lại (cách đo có đối chứng), bật gợi ý tách được trung bình 2 trên 17 cặp, tắt thì 0. Mỗi lượt bật đánh dấu 30 dòng và model chỉ sửa 1–2 nhãn đơn lẻ (phần còn lại đổi kèm câu dịch).
+- **Không sửa được ca đo**: dòng 34 có được đánh dấu nhưng model giữ nhãn 张二狗 trong cả 3 lượt soát bật. Model quyết theo chữ; khi chữ không cho thấy đổi người thì nó bỏ qua gợi ý.
+- **Dịch lại cả phim dao động lớn hơn tác dụng của gợi ý**: hai lượt dịch mới đổi 76 và 133 nhãn người nói so với bản gốc; lượt tắt tình cờ ra đúng 胡堂主 ở dòng 34–38 ("Ta đã gom đủ bốn loại"), lượt bật thì không. Một lượt mỗi bên không đo được gì về gợi ý; lỗi ở ca này là ngẫu nhiên theo lượt chạy, không phải lần nào cũng sai.
+- **Chi phí**: 105 request, khoảng 1,29 triệu token vào (355 nghìn từ cache) và 436 nghìn token ra cho cả 8 lượt. Lượt dịch cả phim bật chậm và tốn token hơn lượt tắt (453 s so với 281 s), nhưng một lượt mỗi bên và số request bị cắt khác nhau (4 so với 2) nên không quy cho gợi ý.
+- **Chưa đo**: câu tiếng Việt do lượt soát bật đổi có tốt hơn không (chỉ đếm số dòng đổi: tắt 14–21, bật 17–23); chỉ một phim.
+
+**Quyết định đề nghị: giữ tắt, không nối mặc định.** Lợi ích quá nhỏ so với việc phải đóng gói thêm mô hình giọng. Đã loại: bật mặc định. Chưa thử: hỏi riêng từng cặp bị cờ "ai nói từng câu" (bắt model quyết), đưa gợi ý vào lượt dịch thay vì lượt soát.
+
+**Ghi nhận khi đọc mã (chưa sửa).** Lượt soát bị lỗi cloud (`CloudError`) được bỏ qua im lặng (`fixes = {}`) và vẫn đếm vào `reviews`, nên nếu chỉ request soát lỗi thì phim ra bản chưa soát mà không có cảnh báo.
+
+## T092: vì sao dòng 34–38 sai người nói, và mã giọng theo từng dòng (2026-12-13)
+
+**Vì sao.** Tuan yêu cầu đào sâu ca Hồ đường chủ (22496 dòng 34–38) để bộ dịch chính xác hơn về sau, chấp nhận chi phí.
+
+**Cách đo.** `qa/e5_voice/draft_probe.py` dựng đúng request dịch nháp của khối 1 (dòng 1–57) bằng mã của app (chạy `translate_batch` đến request đầu tiên rồi giữ lại), gửi khoảng 10 lần cho mỗi biến thể, giữ lại phần suy luận (`reasoning_content`). "Đúng" là cả 5 dòng 34–38 được gán 胡堂主; mẫu số chỉ tính câu trả lời có đủ dòng (số còn lại bị cắt vì hết token suy nghĩ). `speaker_probe.py` hỏi riêng chuyện ai nói, không dịch.
+
+| Request dịch nháp | Đúng |
+|---|---|
+| Nguyên trạng | 0/10 |
+| Bỏ câu "Zhang Ergou gom linh dược" khỏi tóm tắt trong Film Bible | 0/10 |
+| Bỏ cả tóm tắt | 0/9 |
+| Bỏ các cặp xưng hô | 0/5 |
+| Thêm quy tắc "người nói có thể đổi mà không nghỉ, xét từng dòng" (`probe_rules/turns.txt`) | 0/7 |
+| Thêm cả "người nhờ tìm là người cần" (`probe_rules/turns-need.txt`) | 0/8 |
+| Suy nghĩ mức `high` | 0/10 |
+| Model `glm-5.3-flash` | 0/10 |
+| Đánh dấu chỗ "đổi giọng" ngay ở lượt dịch | 1/9 |
+| Film Bible của lượt chạy r2-off / r2-on | 3/9 / 0/10 |
+| **Mã giọng từng dòng, ngưỡng 0,55 / 0,60** | **10/10 / 10/10** |
+
+| Hỏi riêng ai nói (không dịch) | deepseek-v4.1-flash | glm-5.3-flash |
+|---|---|---|
+| Chia lượt lời dòng 22–45 | 0/8 | 0/10 |
+| Như trên, ghi thêm "dòng 34 nghe khác người" | 0/10 (dòng 34 đúng 10/10 rồi các dòng sau lại quay về 张二狗) | chưa chạy |
+| Dòng 33 và 34 cùng người không | 0/10 | chưa chạy |
+| Như trên, có nhắc phép đo giọng nghe khác | 6/10 | 1/10 |
+
+Số 1/10 của glm tính theo dòng kết luận đầu tiên (nó viết thêm lý do bên dưới); `run_probes3.log` in 6/10 vì bản đầu của `speaker_probe.py` đếm cả phần lý do, nay đã sửa.
+
+**Nguyên nhân (đọc phần suy luận).**
+1. Chữ không cho biết ai nói: cả hai giọng nam, không có khoảng nghỉ giữa dòng 33 và 34.
+2. Model gán người nói theo cả đoạn một lúc ("28–38: Zhang báo cáo cho Hu") chứ không xét từng dòng.
+3. Khi do dự, nó theo hiểu biết về truyện: người gom linh dược luyện Trúc Cơ Đan là nhân vật chính. Vài lượt có đánh dấu đổi giọng đã nghĩ tới Hồ đường chủ rồi vẫn quay về "người cần đan là Zhang".
+4. Film Bible của từng lượt dịch khác nhau nên tỷ lệ đúng khác nhau (0/10 đến 3/9). Lượt r2-off đúng 5/5 ở mục T091 là một lần may, không phải cách sửa. Câu "lỗi ở ca này là ngẫu nhiên theo lượt chạy" trong T091 vì vậy nói chưa đủ: với Bible của job thì gần như lần nào cũng sai.
+
+**Cách sửa đã tìm được.** Dòng 23–25 (不必客气, 你如今已有金丹实力…) đọc chữ là biết của Hồ đường chủ, và CAM++ cho chúng cùng giọng với dòng 34–38 (cosine 0,4–0,8), còn so với dòng 26–33 chỉ 0,1–0,4. Ghi `[voice E]` cạnh từng dòng (cụm average-linkage cosine trong khối) thì model chuyển được danh tính từ dòng dễ sang dòng khó. Gợi ý "đổi giọng" của T091 chỉ nói chỗ đổi, không nói đổi **sang ai**, nên không đủ.
+
+**Đã đưa vào app sau cờ tắt mặc định.** `DUB_CLOUD_VOICE_IDS=<file .npz: start_ms, embs, ok>` (tạo bằng `qa/e5_voice/make_voice_ids.py` từ vector CAM++ theo dòng). `cloud_translate.voice_letters` phân cụm trong từng khối (numpy thuần, khớp `sklearn` trên cả 457 dòng có vector), thẻ `[voice X]` nằm ở các dòng đang dịch và soát, thêm một quy tắc trong prompt hệ thống, thẻ model chép lại bị gỡ. Dòng ngắn hơn 0,8 s không có thẻ. Tệp phải chứa ít nhất 95 % dòng của phim, không thì báo lỗi trước request đầu tiên (kiểm chứng độc lập phát hiện bản đầu chỉ từ chối khi không khớp dòng nào, mà giờ bắt đầu dòng trùng giữa các phim: tệp của 22496 gắn thẻ 62/505 dòng của 17992). `make_voice_ids.py` hiện chỉ lấy 30 phút đầu (giới hạn của `jobs.py`) và chỉ biết chín job Linh Hồ, nên với phim dài hơn khoảng 31 phút tệp bị từ chối; phải bỏ giới hạn này trước khi dùng cho phim dài.
+
+**Chỗ hở đã sửa khi đo.** Lượt ids2 chỉ đúng 1/5 vì khối 1 bị cắt đôi (hết token suy nghĩ): dòng 34–38 ở nửa sau, dòng 23–25 ở nửa trước lại nằm trong "Earlier lines" không có thẻ. Sửa: dòng ngữ cảnh **cùng khối** giữ thẻ. Đo lại nửa sau (dòng 29–57), 10 lượt mỗi kiểu: có thẻ ở ngữ cảnh 10/10, không có 0/10, không dùng mã giọng 0/10. Dòng khối khác không mang thẻ nên phần đầu chung để cache không đổi.
+
+**Dịch cả phim 22496** (chấm bằng `score_listen.py` theo 40 đáp án nghe của Tuan):
+
+| Lượt | Tách đúng (17 cặp khác người) | Tách nhầm (13 cặp cùng người) | Đúng trên 40 cặp | Dòng 34–38 đúng | Dòng người nói "?" |
+|---|---|---|---|---|---|
+| Bản gốc | 0 | 0 | 21 | 0/5 | 22 |
+| Không mã giọng: r2-off, r3-off, r4-off | 2, 3, 4 | 0, 0, 0 | 24, 25, 25 | 5/5, 0/5, 0/5 | 9, 9, 3 |
+| Mã giọng: ids1, ids2 (trước khi sửa chỗ cắt đôi), ids3 | 7, 9, 12 | 2, 0, 1 | 25, 30, 31 | 5/5, 1/5, 5/5 | 48, 31, 31 |
+
+**Mặt trái và giới hạn.**
+- Khi có mã giọng, model ghi "?" nhiều hơn (31–48 dòng so với 3–22). Cặp có "?" tính là không đúng ở cột 40 cặp.
+- Tên nhân vật phụ (鼻涕包) thay đổi mạnh giữa các lượt ở cả hai kiểu (10 đến 81 dòng), nên chưa quy được cho mã giọng.
+- **Chưa đo chất lượng câu tiếng Việt** (chưa có người đọc mù); số dòng khác bản gốc 294–331 ở cả hai kiểu.
+- Ngưỡng 0,60 chọn trên chính phim này (riêng cụm giọng theo khối đúng 31/40 cặp đã nghe; 0,55 đúng 27/40), **có nguy cơ khớp quá**; chưa có phim thứ hai có đáp án.
+- Danh tính chỉ truyền trong một khối (ở phim này 57–90 dòng), chưa truyền giữa các khối.
+
+**Chi phí.** Theo `work/cloud-requests.jsonl` từ 12:00 ngày 13/12 (giờ VN) đến hết lượt dịch cả phim: khoảng 357 request (gồm cả 30 request đo nửa khối), 2,13 triệu token vào (0,91 triệu từ cache), 1,70 triệu token ra. Thẻ giọng chỉ thêm vài token mỗi dòng.
+
+**Quyết định.** Giữ cờ tắt mặc định. **Đề xuất, chờ Tuan:** đóng gói mô hình giọng vào app để chạy tự động (thêm thư viện hoặc xuất ONNX, chưa khảo sát; CAM++ đo được khoảng 24 s cho 21 phút âm thanh, VRAM khoảng 100 MB), sau khi có Tuan nghe chấm thêm một phim (17992). **Đã loại** (đo ở trên): quy tắc prompt, sửa tóm tắt Bible, tăng mức suy nghĩ, đổi sang glm, chỉ đánh dấu chỗ đổi giọng.
+
+### T092: kiểm trên phim thứ hai (17992, tập 269–297) (2026-12-13)
+
+**Vì sao.** Mã giọng mới được đo trên một phim, ngưỡng 0,60 lại chọn trên chính phim đó. Tuan đồng ý nghe chấm thêm phim này.
+
+**Đã làm.** Dịch 17992 bốn lượt bằng mã của commit T092, hai lượt có mã giọng (`p3-ids1`, `p3-ids2`) và hai lượt không (`p3-off1`, `p3-off2`), vào `work/e5-diarization/runs/` (job gốc không đổi), đúng tên phim như app truyền (`DUB_SERIES_TITLE`; job này không dùng tên tệp làm gợi ý nên không đặt `DUB_SOURCE_TITLE`). Cách chạy: `qa/e5_voice/run_job.sh`. Trang nghe: `qa/e5_voice/make_compare_page.py` chọn 37 cặp dòng liền nhau: 25 cặp **X** là toàn bộ chỗ hai kiểu trái nhau về "cùng người hay khác người" (23 cặp mọi lượt đều nhất quán, 2 cặp chỉ tính lượt có nêu tên), nên mỗi đáp án của người nghe đúng cho một kiểu và sai cho kiểu kia; 12 cặp **V** lấy ngẫu nhiên, một nửa cụm giọng nói cùng người, một nửa nói khác, để đo cụm giọng trên phim không dùng để chọn ngưỡng. Trang không hiện nhãn model; khóa ở `qa/e5_voice/listen-17992-key.json`.
+
+**Đợt chạy đầu bị hỏng, không dùng (`p2-*`).** Bản đầu của `run_job.sh` đọc tên phim trước khi đặt `PYTHONIOENCODING`, Python lỗi mã hóa cp1252 và `export X=$(...)` nuốt lỗi, nên cả bốn lượt chạy với tên rỗng: không nạp sổ thuật ngữ bộ phim, không có tên tệp. Kiểm chứng độc lập phát hiện trước khi Tuan nghe. Nay script đặt mã hóa trước và dừng nếu tên rỗng. Trang và khóa của đợt đó giữ ở `work/e5-diarization/probe/listen-17992*-notitle.*`, output ở `runs/p2-*`.
+
+**Số đo có sẵn (chưa phải độ đúng).** Dòng người nói "?": có mã giọng 3 và 10, không mã giọng 0 và 10, tức trên phim này mã giọng không làm "?" tăng rõ như ở 22496. Token: có mã giọng 349/313 nghìn vào, 142/121 nghìn ra; không mã giọng 353/265 nghìn vào, 157/130 nghìn ra. Số khối bị cắt đôi 3 và 2 so với 4 và 1. Thời gian 547/512 s so với 551/575 s. Hai lượt mỗi kiểu nên chưa thấy khác biệt về chi phí.
+
+**Cách chấm khi có đáp án.** Trên cặp X: đếm đáp án của Tuan trùng với kiểu nào. Cặp X được chọn từ chính bốn lượt này nên chỉ dùng để so hai kiểu, không phải độ đúng chung của bản dịch. Hai điểm lệch cần nhớ khi đọc kết quả: 20/25 cặp X là "có mã giọng nói khác người, không mã giọng nói cùng người" (5 cặp ngược lại), nên người hay đoán "khác" khi không chắc sẽ nghiêng điểm về phía mã giọng (chọn "Không rõ" khi không chắc); ô "Hiện bản dịch" dùng bản dịch gốc của job (làm không có mã giọng), nên để tắt. Trên cặp V: cụm giọng đúng bao nhiêu trên 12.
+
+**Kết quả (Tuan nghe 37/37 cặp, không cặp nào "không rõ"; 19 cùng người, 18 khác).** Đáp án ở `qa/e5_voice/listen-17992-answers.txt`, chấm bằng `python qa/e5_voice/score_compare.py` (không gọi cloud).
+
+| Đo | Có mã giọng | Không mã giọng |
+|---|---|---|
+| 25 cặp X (hai kiểu trái nhau) | đúng 14 | đúng 11 |
+| Từng lượt, mọi cặp lượt đó có nêu tên | 24/36, 22/35 | 21/37, 21/36 |
+
+- Có mã giọng nhỉnh hơn ở mọi lượt (tính cả cặp không nêu tên là sai: 24 và 22 so với 21 và 21 trên 37), nhưng chênh 14 so với 11 không phân biệt được với may rủi (kiểm định dấu p = 0,69). Trên 25 cặp này có 15 cặp thật sự khác người, nên trả lời "khác" cho mọi cặp được 15/25, hơn cả hai kiểu. Kết luận đúng mức: **chưa thấy lợi ích** trên phim này, không phải đã chứng minh là vô ích.
+- **Cụm giọng trên các cặp đã nghe**: đúng 21/37 (cụm nói "cùng" đúng 7/11, nói "khác" đúng 14/26). Mẫu này **không ngẫu nhiên**: 25/37 là đúng chỗ hai kiểu trái nhau (khoảng 6 % số cặp liền nhau của phim), tức các cặp khó. 31/40 của 22496 cũng là mẫu chọn theo cách khác (30 cặp cờ giọng, 2 cặp loại khác, 8 đối chứng), nên hai con số **không so được với nhau**.
+- Phần duy nhất lấy ngẫu nhiên là 12 cặp V (lấy ngoài 25 cặp X, một nửa cụm nói cùng, một nửa nói khác; vì đã bỏ chỗ hai kiểu trái nhau nên phần bản dịch trên đó không so được hai kiểu): cụm đúng 7/12 (nói cùng 5/6, nói khác 2/6). Trên chính 12 cặp đó bản dịch đúng 10/11 và 9/12 khi có mã giọng, 10/12 và 10/11 khi không (mẫu số là số cặp lượt đó có nêu tên). Mẫu quá nhỏ để kết luận.
+- Model có mã giọng đi theo cụm trên 32/36 cặp. Khi cụm sai, nó sai theo cụm ở 12/15 cặp; chiều ngược lại, trên 23 cặp X mà model theo cụm, theo cụm đúng 13 lần và sai 10 lần. Ví dụ sai theo cụm, cặp 18 (dòng 442–443): dòng 443 là Hồ Lão Ma (Tuan ghi chú); hai lượt không mã giọng đều ghi 胡老魔, hai lượt có mã giọng đều ghi hoàng đế (người nói dòng 442).
+- **Ngưỡng cụm**: trên các cặp đã nghe, cosine giữa hai dòng có trung vị 0,47 khi cùng người và 0,42 khi khác người (22496: 0,37 và 0,24); số này chỉ nói về các cặp đã nghe, không phải mọi cặp liền nhau. Tám ngưỡng từ 0,4 đến 0,8 cho 17–23/37 trên 17992; mẫu lại được dựng quanh ngưỡng 0,60 nên lượt quét không trung lập. Ở 22496 ngưỡng 0,60 là tốt nhất (31/40) và chính phim đó đã dùng để chọn nó.
+- Âm thanh nhúng đã là `vocals.wav` đã tách nền. Cụm giọng trên phim này có yếu hơn trên 22496 hay không thì **chưa đo được** (hai mẫu không so được).
+
+**Giới hạn của phép đo.** 25 cặp X được chọn đúng chỗ hai kiểu trái nhau; số đúng ở đây không phải độ đúng chung của bản dịch. Mỗi kiểu mới hai lượt. Chỉ đo "cùng hay khác người", không đo tên người nói đúng hay câu tiếng Việt hay hơn.
+
+**Đề xuất, chờ Tuan.** Giữ `DUB_CLOUD_VOICE_IDS` tắt mặc định và **chưa đóng gói CAM++ vào app**: lợi ích thấy ở 22496 chưa được chứng minh trên 17992. Đề xuất đóng gói ở mục trên được rút. Hướng còn lại, **chưa thử**: đo một mô hình nhúng giọng khác trên chính 77 cặp đã nghe của hai phim (chạy trên máy, không tốn token, cần tải thêm mô hình); chỉ đáng dịch thử lại nếu nó tách cùng/khác người rõ hơn CAM++ trên **cả hai** phim.
+
+### T092: thử mô hình nhúng giọng khác, wespeaker (2026-12-13)
+
+**Vì sao.** CAM++ tách giọng kém trên 17992. `pyannote/wespeaker-voxceleb-resnet34-LM` (đi kèm pyannote) đã có sẵn trong cache Hugging Face nên đo được mà không tải gì. ERes2NetV2 **chưa tải**, chờ Tuan đồng ý. Mục trên đặt điều kiện chỉ dịch thử lại nếu mô hình mới tách rõ hơn CAM++ trên **cả hai** phim; wespeaker **không đạt** ở AUC của 22496 (0,83 so với 0,87) nhưng vẫn được dịch thử vì hơn ở phân cụm với ngưỡng lấy chéo, là cách app dùng giọng.
+
+**Đo riêng phần giọng** trên 77 cặp Tuan đã nghe (`qa/e5_voice/embed_lines_wespeaker.py`, khoảng 9 s CPU mỗi phim; `compare_embeddings.py`, không gọi cloud). AUC là xác suất cặp cùng người có cosine cao hơn cặp khác người (0,5 là không có thông tin).
+
+| Đo | CAM++ | wespeaker | Trung bình hai cosine |
+|---|---|---|---|
+| AUC 22496 / 17992 | 0,87 / 0,59 | 0,83 / 0,67 | 0,87 / 0,64 |
+| Phân cụm trên 17992, ngưỡng chọn trên 22496 | 21/37 | 27/37 | 20/37 |
+| Phân cụm trên 22496, ngưỡng chọn trên 17992 | 26/40 | 28/40 | 28/40 |
+
+Phần hơn của wespeaker trên 17992 **chưa rõ về thống kê**: trong 37 cặp, chỉ wespeaker đúng ở 8 cặp, chỉ CAM++ đúng ở 2 cặp (McNemar p = 0,11); chênh AUC có khoảng tin cậy 95 % từ −0,07 đến +0,24 (hai số này do lượt kiểm chứng độc lập tính). Hai số trên 22496 còn phụ thuộc cách phá hòa: nhiều ngưỡng cùng tốt nhất trên 17992, script lấy ngưỡng nhỏ nhất; các ngưỡng hòa cho CAM++ 26–28/40 và wespeaker 28–31/40.
+
+**Dịch cả phim** với thẻ giọng wespeaker, hai lượt mỗi phim, ngưỡng lấy từ phim kia (22496 dùng 0,65; 17992 dùng 0,675). App không đổi: `worker_distance.py` chỉ đặt lại `VOICE_DISTANCE` khi chạy đo; `run_job.sh ... wespeaker:<ngưỡng>`. Output `work/e5-diarization/runs/w{1,2}-{22496,17992}/`, chấm bằng `python qa/e5_voice/score_wespeaker.py`.
+
+| Đo (cặp không nêu tên tính là chưa đúng) | Không mã giọng | CAM++ | wespeaker |
+|---|---|---|---|
+| 22496, đúng trên 40 cặp | 24, 25, 25 | 25, 30, 31 | 21, 23 |
+| 22496, đúng trên số cặp có nêu tên | 24/40, 25/40, 25/40 | 25/33, 30/37, 31/36 | 21/26, 23/28 |
+| 22496, dòng 34–38 đúng người | 5, 0, 0 /5 | 5, 1, 5 /5 | 5, 5 /5 |
+| 22496, dòng người nói "?" (trên 483) | 9, 9, 3 | 48, 31, 31 | 94, 95 |
+| 17992, đúng trên 37 cặp | 21, 21 | 24, 22 | 21, 25 |
+| 17992, dòng người nói "?" (trên 505) | 0, 10 | 3, 10 | 33, 9 |
+
+Ba lượt CAM++ trên 22496 là `ids1`, `ids2`, `ids3`; `ids2` chạy trước khi sửa chỗ khối bị cắt đôi (ca 34–38 đúng 1/5 là do đó).
+
+- So sánh trên 22496 **lệch ngưỡng**: CAM++ chạy ở 0,60 là ngưỡng chọn trên chính 22496, còn wespeaker chạy ở 0,65 lấy từ 17992. Trên 17992 cả hai đều dùng ngưỡng lấy chéo.
+- wespeaker đúng cao trên các cặp **có nêu tên** ở 22496 (21/26 và 23/28) nhưng bỏ trống 12–14 trong 40 cặp và để "?" khoảng 20 % số dòng. Vì sao nhiều "?" hơn thì **chưa kiểm**.
+- Trên 17992, giọng tách tốt hơn khi đo riêng (27/37 so với 21/37) nhưng bản dịch không đúng hơn rõ: 21 và 25 so với 21 và 21 khi không mã giọng.
+- Ca Hồ đường chủ đúng cả 2/2 lượt.
+
+**Giới hạn.** 77 cặp được chọn theo chính kết luận của CAM++ và của các lượt dịch có CAM++ (bất lợi cho CAM++ khi đo riêng phần giọng, và không phải mẫu ngẫu nhiên). Mỗi kiểu hai lượt. Câu tiếng Việt hay hơn hay không chưa đo.
+
+**Đề xuất, chờ Tuan.** Giữ cờ tắt và chưa đóng gói mô hình giọng nào: **chưa thấy bản dịch đúng hơn** với wespeaker. Điều này không chứng minh mô hình nhúng khác cũng vô ích: mới thử một mô hình, hai lượt mỗi phim, ngưỡng chọn theo phân cụm chứ không theo bản dịch, và các lượt cùng cấu hình chênh nhau nhiều (17992: 21 và 25 cặp đúng, 33 và 9 dòng "?"). Lựa chọn cho Tuan:
+
+- **Dừng ở đây**: không tốn thêm gì; bỏ ngỏ khả năng một mô hình giọng khác giúp được.
+- **Đo ERes2NetV2**: phải tải mô hình; đo riêng phần giọng không tốn token, còn muốn biết bản dịch có đúng hơn thì thêm bốn lượt dịch (các lượt wespeaker tốn khoảng 1,1 triệu token vào và 0,43 triệu ra).
+
+### T092: kết luận, dừng hướng nhận giọng (Tuan quyết, 2026-12-13)
+
+Tuan đồng ý dừng hướng nhận giọng và tiếp tục hướng thêm khung hình. Không tải và không thử ERes2NetV2, không đóng gói CAM++ hay wespeaker vào app. Đề xuất "chờ Tuan" ở các mục T092 bên trên đã được trả lời bằng quyết định này.
+
+- **Đã đạt:** biết nguyên nhân ca Hồ đường chủ (chỉ đọc chữ thì không thấy đổi người nói), và mã giọng theo dòng sửa được ca đó.
+- **Lý do dừng:** lợi ích không thấy rõ trên phim thứ hai, với cả CAM++ lẫn wespeaker; wespeaker còn để trống người nói nhiều ở 22496.
+- **Chưa biết:** mô hình nhúng khác có khá hơn không (chưa thử).
+- **Còn lại trong repo:** cờ `DUB_CLOUD_VOICE_IDS` và `DUB_CLOUD_VOICE_HINTS` tắt mặc định, app chạy như trước khi có hai cờ. 77 cặp dòng Tuan đã nghe (`qa/e5_voice/listen-22496-answers.txt`, `listen-17992-answers.txt`, kèm tệp khóa) dùng được làm mốc đo cho hướng khác về gán người nói: cùng người hay khác người giữa hai dòng liền nhau; mẫu không ngẫu nhiên.
 
 ## Đối chiếu tài liệu "Tối Ưu AI Dịch Phim" (2026-12-12)
 

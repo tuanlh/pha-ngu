@@ -51,8 +51,18 @@ class ReversedHierarchyTests(unittest.TestCase):
     def test_ordinary_chinese_and_vietnamese_words_are_not_a_register_clash(self):
         for zh, vi in (("我小的时候很调皮", "Hồi nhỏ ta rất nghịch."), ("他的属下来了", "Người của anh ta đến rồi."),
                        ("他是个小人", "Hắn là đồ hèn, ta ghét hắn."), ("他在下面等你", "Ta nghe người ta nói thế."),
-                       ("你们的弟子很听话", "Học trò của ông ta rất nghe lời."), ("他的属下来了", "Thuộc hạ của hắn ta đến rồi.")):
+                       ("你们的弟子很听话", "Học trò của ông ta rất nghe lời."), ("他的属下来了", "Thuộc hạ của hắn ta đến rồi."),
+                       ("比我小的母老虎也子孙满堂", "Hổ cái nhỏ hơn ta cũng đầy con cháu.")):
             self.assertEqual(self.issues(zh, vi), [], zh)
+
+    def test_a_humble_self_word_with_no_rank_word_in_the_chinese_is_flagged_for_a_speaker_check(self):
+        def codes(zh, vi):
+            _, found = run_checks([line(zh, vi)], TIEN_HIEP)
+            return [i.code for i in found if i.code == "self_humble_unmarked"]
+        self.assertEqual(codes("我已经凑齐4种", "Thuộc hạ đã gom đủ bốn loại."), ["self_humble_unmarked"])
+        self.assertEqual(codes("属下已经凑齐4种", "Thuộc hạ đã gom đủ bốn loại."), [])      # the Chinese says it
+        self.assertEqual(codes("他们都来了", "Các thuộc hạ của hắn đều đến rồi."), [])      # a noun, not the speaker
+        self.assertEqual(codes("我已经凑齐4种", "Ta đã gom đủ bốn loại."), [])
 
     def test_a_real_clash_is_still_flagged_next_to_ordinary_words(self):
         found = self.issues("大人，属下来迟了", "Đại nhân, ta đến muộn rồi.")

@@ -60,7 +60,7 @@ Phá Ngữ làm hầu hết mọi thứ ngay trên máy bạn: tách âm, nhận
 Chất lượng bản dịch đến từ việc model được **đọc cả phim**, không phải từ việc dịch câu nào hay câu nấy:
 
 - **Hồ sơ phim (Film Bible).** Trước khi dịch, model đọc toàn bộ lời thoại để lập tóm tắt, danh sách nhân vật, thuật ngữ, các cặp xưng hô (ai gọi ai là gì) và những chỗ chữ hay bị đọc nhầm. Mọi khối dịch sau đó đều bám theo hồ sơ này.
-- **Dịch tuần tự, nhớ toàn bộ phần đã dịch.** Mỗi khối thoại được dịch khi model đã thấy nguyên văn và bản dịch của tất cả khối trước, nên tên nhân vật và cách xưng hô giữ nhất quán từ đầu đến cuối phim. Chúng tôi ưu tiên chất lượng hơn tốc độ và chi phí.
+- **Dịch song song mà vẫn nhớ ngữ cảnh.** Phim được chia thành vài phần liền nhau dịch cùng lúc. Trong mỗi phần, mỗi khối thoại được dịch khi model đã thấy nguyên văn và bản dịch của các khối trước; phần sau được xem đoạn cuối của phần trước, và mọi phần dùng chung một hồ sơ phim để giữ tên nhân vật và cách xưng hô nhất quán.
 - **Tên người, địa danh ghép theo Hán Việt.** Ứng dụng tự dựng tên theo âm Hán Việt (ví dụ 陈将军 thành Trần tướng quân) rồi đưa vào bản dịch, thay vì để model tự bịa mỗi lần một kiểu. Tên đã chốt ở tập trước được dùng lại ở tập sau của cùng một bộ phim.
 - **Hồ sơ theo thể loại.** *Tiên hiệp / Tu tiên*, *Cổ trang*, *Xuyên không* và *Hiện đại* mỗi loại có quy ước xưng hô, tước hiệu, loại địa danh và thuật ngữ riêng. Chọn đúng thể loại hoặc để *Tự động*.
 - **Kiểm tra từng câu, tự soát lại.** Sau khi dịch, ứng dụng kiểm tra từng dòng (còn sót chữ Hán hoặc pinyin, từ ngoại lai, bỏ sót phủ định, lẫn xưng hô), cho model đọc lại cả cảnh bằng tiếng Việt rồi dịch lại những câu còn lỗi.

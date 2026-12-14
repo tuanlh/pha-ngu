@@ -2,7 +2,7 @@
 
 Flow: one long-context request builds the Film Bible (summary, characters, terms, xưng hô pairs, recurring
 OCR/ASR misreadings) -> the app composes Hán-Việt names itself and applies the series glossary -> batches of
-about 40 lines, cut at scene gaps, run in up to `max_concurrent` contiguous streams; each batch sees the earlier
+about 40 lines, cut at scene gaps, run in contiguous streams (one with history, at most 3 without); each batch sees the earlier
 lines with their Vietnamese, the next lines, and only the names and terms its own lines mention -> deterministic
 checks per line and sentence group, one review request in which the model re-reads the scene's Vietnamese,
 then repair requests for the lines that still fail -> a checkpoint per batch for resume.
@@ -13,10 +13,12 @@ from contextlib import contextmanager
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import threading
 import time
+import zipfile
 
 from cloud import Client, CloudError
 from common import progress as _progress, read_json, write_json
@@ -75,6 +77,10 @@ DEFERENTIAL_OTHER = ("chủ nhân", "lão gia", "thiếu gia", "tiểu thư", "b
                      "ân công", "ông chủ")
 # The voice tag of the prompt row ([M], [F], [?]) that the model sometimes copies into the speaker label.
 VOICE_TAG_RE = re.compile(r"[\[［][MF?？][\]］]")
+# The [voice X] tag (DUB_CLOUD_VOICE_IDS) copied into an answer, in whatever brackets and case; and the bare words
+# of it used as a speaker's name, which name nobody.
+VOICE_ID_TAG_RE = re.compile(r"[\[(（［【]\s*voice\s+[A-Z]\d*\s*[\])）］】](?:\s*[:：])?", re.I)
+VOICE_ID_NAME_RE = re.compile(r"\bvoice\s+[A-Z]\d*\b", re.I)
 SAY_LOCK = threading.Lock()
 
 
@@ -168,12 +174,13 @@ def syllable_budget(slot):
     return max(2, int((slot * SPEEDUP_TARGET - TTS_BASE_SECONDS) / TTS_SECONDS_PER_SYLLABLE))
 
 
-def source_row(index, line, joined=False):
+def source_row(index, line, joined=False, voices=None):
     hint = f"  (ASR heard: {heard(line)})" if heard(line) else ""
+    who = f"[voice {voices[index]}]" if voices and index in voices else ""
     mark = " ↪" if joined else ""
     limit = f"[≤{line['budget']}]" if line.get("budget") else ""
     seen = f"[seen {line['seen']}]" if line.get("seen") else ""  # T093: who the video frames suggest speaks
-    return f"{index + 1}|{seen}[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
+    return f"{index + 1}|{seen}{who}[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
 
 
 def bible_transcript(lines, start=0):
@@ -595,6 +602,18 @@ def main_reasoning():
     return value if value in ("none", "low", "medium", "high") else None
 
 
+def main_budget():
+    """Experimental: DUB_CLOUD_MAIN_BUDGET=0 leaves the [≤N] reading budget (rule and row tags) out of the first
+    translation of a block. Review and repair requests keep it, and so does the deterministic 'too long' check."""
+    return (os.environ.get("DUB_CLOUD_MAIN_BUDGET") or "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
+BUDGET_TAG_RE = re.compile(r"\[≤\d+\]")
+
+
+PLAIN_STREAMS = 3  # without history the batches run in at most this many independent streams, however many requests the key allows
+
+
 SPLIT_MIN = 12  # a block (or review) answer that was cut off is split in two once it holds at least twice this many lines
 
 
@@ -807,7 +826,9 @@ def dialogue_system(bible, profile):
     budget = BUDGET_RULE if budget_enabled() else ""
     return DIALOGUE_SYSTEM.format(genre="\n".join(profile.prompt_rules), summary=bible.get("summary") or "(none)",
                                   address=address, forbidden=forbidden, budget=budget).replace(
-        "\nAnswer with exactly one line", (vision_speakers.RULE if vision_speakers.enabled() else "")
+        "\nAnswer with exactly one line",
+        (vision_speakers.RULE if vision_speakers.enabled() else "")
+        + (VOICE_ID_RULE if voice_ids_path() else "")
         + "\nAnswer with exactly one line")
 
 
@@ -879,7 +900,8 @@ def _words(text):
     return re.findall(r"\w+", (text or "").lower())
 
 
-def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None, first=None):
+def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None, labels=None, lessons=None, first=None,
+               voices=None):
     wanted = list(range(start, end)) if wanted is None else wanted
     labels = labels or {}
 
@@ -888,9 +910,12 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
 
     terms = batch_terms(lines, start, end, bible, profile)
     history = history_mode()
-    before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
+    # `voices` holds this block's lines only: context lines of the block keep their letter (a block asked for in two
+    # halves needs it to see that both halves hold the same voice), other blocks' lines have none.
+    before = [source_row(i, lines[i], continues(lines, i), voices) + (shown(i) if i in done else "")
               for i in range((history_from(start) if first is None else first) if history else max(0, start - CONTEXT_BEFORE), start)]
-    after = [source_row(i, lines[i], continues(lines, i)) for i in range(end, min(len(lines), end + CONTEXT_AFTER))]
+    after = [source_row(i, lines[i], continues(lines, i), voices)
+             for i in range(end, min(len(lines), end + CONTEXT_AFTER))]
     parts = []
     if history and before:  # first, so every request of the film shares this growing prefix
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
@@ -901,16 +926,18 @@ def batch_user(lines, start, end, done, bible, profile, wanted=None, notes=None,
     if before and not history:
         parts.append("Earlier lines (context, do not output):\n" + "\n".join(before))
     if notes is not None:
-        current = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "") for i in range(start, end)]
+        current = [source_row(i, lines[i], continues(lines, i), voices) + (shown(i) if i in done else "")
+                   for i in range(start, end)]
         parts.append("This scene with the current translation (context):\n" + "\n".join(current))
     if after:
         parts.append("Later lines (context, do not output):\n" + "\n".join(after))
     if notes is None:
-        parts.append("Translate these lines:\n" + "\n".join(source_row(i, lines[i], continues(lines, i)) for i in wanted))
+        parts.append("Translate these lines:\n"
+                     + "\n".join(source_row(i, lines[i], continues(lines, i), voices) for i in wanted))
     else:
         rows = []
         for i in wanted:
-            rows.append(source_row(i, lines[i], continues(lines, i)))
+            rows.append(source_row(i, lines[i], continues(lines, i), voices))
             if notes.get(i):
                 rows.append(f"   problem: {notes[i]}")
         parts.append("Translate these lines again, fixing the problems noted:\n" + "\n".join(rows))
@@ -932,7 +959,7 @@ def parse_batch(text, wanted, speakers=None):
     allowed = set(wanted)
     for number, rest in LINE_RE.findall(text or ""):
         index = int(number) - 1
-        rest = vision_speakers.SEEN_TAG_RE.sub(" ", rest.replace("↪", " "))
+        rest = VOICE_ID_TAG_RE.sub(" ", vision_speakers.SEEN_TAG_RE.sub(" ", rest.replace("↪", " ")))
         if "=>" in rest:
             rest = rest.rsplit("=>", 1)[1]
         parts = [part.strip() for part in re.split(r"[|｜]", rest)]
@@ -951,7 +978,7 @@ def parse_batch(text, wanted, speakers=None):
             who = who or f"{label.group(1)}>{label.group(2)}"
             vi = vi[label.end():]
         vi = " ".join(vi.split()).strip('"“”')
-        who = VOICE_TAG_RE.sub("", who)
+        who = VOICE_ID_NAME_RE.sub("?", VOICE_TAG_RE.sub("", who))
         if index in allowed and index not in found and vi:
             found[index] = vi
             if speakers is not None and who.strip():
@@ -1185,20 +1212,126 @@ def review_enabled():
     return os.environ.get("DUB_CLOUD_REVIEW", "1") != "0"
 
 
-def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None, first=None):
+# T091 / E5: in a listening test one adjacent pair flagged "voice changes, same speaker label" out of two was really
+# two people (17 of 30, film 298-327), so the review is told to doubt, not to obey. Off unless the file is given.
+VOICE_REQUEST = ("Lines marked 'voice check' sound, in the audio, like another person than the line just before them, although "
+                 "both are labelled with the same speaker. This audio check is often wrong (about 4 times in 10). For each such "
+                 "pair decide from the content who says each of the two lines. If a label is wrong, answer that line with the "
+                 "corrected speaker>listener and the Vietnamese with the xưng hô that fits (repeat the Vietnamese unchanged when "
+                 "it still fits). If the content shows one person is talking, leave both lines out.")
+
+
+def voice_hints():
+    """Start times (ms) of lines whose voice differs from the line before (DUB_CLOUD_VOICE_HINTS = a JSON file
+    {"voice_change": [start_ms, ...]}, made by qa/e5_voice/make_hints.py). Unset: empty, the review is unchanged."""
+    path = (os.environ.get("DUB_CLOUD_VOICE_HINTS") or "").strip()
+    if not path:
+        return frozenset()
+    try:
+        return frozenset(int(value) for value in read_json(Path(path))["voice_change"])
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CloudError(f"Không đọc được gợi ý giọng DUB_CLOUD_VOICE_HINTS ({path}): {exc}") from exc
+
+
+# T092: a letter per voice on the rows being translated. Film 298-327, lines 34-38: the draft gave them to the wrong
+# character in 10 of 10 requests (and in 8 of 9 with a "voice changes here" mark), but in 0 of 20 once every row
+# said which other rows sound like it, because lines 23-25 of the same voice name their speaker. Off unless given.
+VOICE_DISTANCE = 0.6  # average cosine distance at which two groups of lines are still one voice
+# The file has one row per line of its film. Start times collide between films (a short clip shared a quarter of
+# them with another film's file), so a file is only this film's when nearly every line is in it.
+VOICE_MATCH = 0.95
+VOICE_ID_RULE = ("\n- A row tagged [voice X] was grouped by comparing the recordings: rows with the same letter sound like "
+                 "one person, rows with different letters like different people. This is often right but not always. Use "
+                 "it: when some rows of a letter show who that voice is, the other rows of that letter are usually the "
+                 "same person. Never write the tag in your answer.")
+
+
+def voice_ids_path():
+    return (os.environ.get("DUB_CLOUD_VOICE_IDS") or "").strip()
+
+
+def voice_embeddings():
+    """{start_ms: unit voice embedding, or None for a line too short to have one} (DUB_CLOUD_VOICE_IDS = an .npz with
+    start_ms, embs and ok, one row per line, made by qa/e5_voice/make_voice_ids.py). Unset: empty, no letters."""
+    path = voice_ids_path()
+    if not path:
+        return {}
+    try:
+        import numpy as np
+        with np.load(path) as data:
+            return {int(start): vector / np.linalg.norm(vector) if ok and np.linalg.norm(vector) > 0 else None
+                    for start, vector, ok in zip(data["start_ms"], data["embs"], data["ok"], strict=True)}
+    except (OSError, EOFError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+        raise CloudError(f"Không đọc được mã giọng DUB_CLOUD_VOICE_IDS ({path}): {exc}") from exc
+
+
+def check_voice_file(lines):
+    """Stop when the voice file was made for another film (or for only a part of this one): its letters would group
+    unrelated voices and the prompt tells the model to use them."""
+    if not voice_ids_path():
+        return
+    embeddings = voice_embeddings()
+    found = sum(line.get("start_ms") in embeddings for line in lines)
+    if found < VOICE_MATCH * len(lines):
+        raise CloudError(f"DUB_CLOUD_VOICE_IDS không phải của phim này: chỉ {found}/{len(lines)} dòng có trong tệp.")
+
+
+def voice_letters(lines, start, end, embeddings):
+    """{index: letter} for lines[start:end]: average-linkage clusters of their voices, lettered in order of first
+    appearance. Lines too short to have an embedding get none."""
+    index = [i for i in range(start, end) if embeddings.get(lines[i].get("start_ms")) is not None]
+    if not index:
+        return {}
+    import numpy as np
+    vectors = np.stack([embeddings[lines[i]["start_ms"]] for i in index])
+    distance = 1.0 - vectors @ vectors.T
+    np.fill_diagonal(distance, np.inf)
+    groups = [[i] for i in index]
+    while True:
+        a, b = sorted(int(v) for v in np.unravel_index(np.argmin(distance), distance.shape))
+        if not distance[a, b] < VOICE_DISTANCE:
+            break
+        merged = (len(groups[a]) * distance[a] + len(groups[b]) * distance[b]) / (len(groups[a]) + len(groups[b]))
+        distance[a, :] = distance[:, a] = merged
+        distance[a, a] = np.inf
+        distance[b, :] = distance[:, b] = np.inf
+        groups[a] += groups[b]
+        groups[b] = []
+    letters = {}
+    for number, group in enumerate(sorted((g for g in groups if g), key=min)):
+        name = chr(65 + number % 26) + (str(number // 26) if number >= 26 else "")
+        letters.update({i: name for i in group})
+    return letters
+
+
+def voice_suspects(lines, start, end, labels, hints):
+    """Indices of lines[start:end] that the audio says change voice while the model named one speaker for them and
+    the line before."""
+    def speaker(i):
+        name = str(labels.get(i) or "").partition(">")[0].strip()
+        return "" if name == "?" else name
+
+    return [i for i in range(max(1, start), end)
+            if hints and lines[i].get("start_ms") in hints and speaker(i) and speaker(i) == speaker(i - 1)]
+
+
+def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=None, first=None, voices=None):
     terms = batch_terms(lines, start, end, bible, profile)
     rows = []
+    suspects = set(voice_suspects(lines, start, end, labels, voice_hints()))
     for i in range(start, end):
         label = f"({labels[i]}) " if labels.get(i) else ""
-        rows.append(f"{source_row(i, lines[i], continues(lines, i))}\n   => {label}{done[i]}")
+        rows.append(f"{source_row(i, lines[i], continues(lines, i), voices)}\n   => {label}{done[i]}")
         if notes.get(i):
             rows.append(f"   problem: {notes[i]}")
+        if i in suspects:
+            rows.append(f"   voice check: sounds like another person than line {i}")
     history = history_mode()
 
     def shown(i):  # the same text batch_user writes, so a review shares the cached prefix of the batch requests
         return f"  => ({labels[i]}) {done[i]}" if labels.get(i) else f"  => {done[i]}"
 
-    before = [source_row(i, lines[i], continues(lines, i)) + (shown(i) if i in done else "")
+    before = [source_row(i, lines[i], continues(lines, i), voices) + (shown(i) if i in done else "")
               for i in range((history_from(start) if first is None else first) if history else max(0, start - CONTEXT_BEFORE), start)]
     parts = []
     if history and before:
@@ -1210,6 +1343,8 @@ def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=
     if before and not history:
         parts.append("Earlier lines (context):\n" + "\n".join(before))
     parts.append("Lines to review (Chinese, then the current Vietnamese):\n" + "\n".join(rows))
+    if suspects:
+        parts.append(VOICE_REQUEST)
     parts.append(REVIEW_REQUEST + ("\n" + REVIEW_RULES if review_rules_enabled() else ""))
     return "\n\n".join(parts)
 
@@ -1232,6 +1367,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     stats = stats if stats is not None else {}
     best = {}
     speakers = dict(labels or {})
+    voices = voice_letters(lines, start, end, voice_embeddings())
+    if voices:
+        stats["voice_tagged"] = stats.get("voice_tagged", 0) + len(voices)
     characters = {}
     for item in bible.get("characters") or []:
         for name in [item.get("zh"), *(item.get("aliases") or [])]:
@@ -1287,9 +1425,15 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         return {"kind": kind + ("-again" if again else ""), "block": f"{start + 1}-{end}", "block_lines": end - start,
                 "lines": count}
 
+    def plain(kind, user):
+        """(system, user) of a request; the first translation of a block may go without the reading budget."""
+        if kind in ("main", "label") and not main_budget():
+            return system.replace(BUDGET_RULE, ""), BUDGET_TAG_RE.sub("", user)
+        return system, user
+
     def ask_cut(user, temperature, count, effort=None, kind="main"):
         """(text, cut): `cut` is True when the answer was cut off before a single line (thinking used the budget)."""
-        text, truncated = client.chat(system, user, max_tokens=max(1200, 90 * count), temperature=temperature,
+        text, truncated = client.chat(*plain(kind, user), max_tokens=max(1200, 90 * count), temperature=temperature,
                                       tag=tag(kind, count), **({"reasoning": effort} if effort else {}))
         cut = bool(truncated and not LINE_RE.search(text or ""))
         if cut:
@@ -1299,7 +1443,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     def ask_again(user, temperature, count, effort=None, kind="main"):
         """The old answer to a cut-off request: ask once more, at 'low' (the same as the default effort)."""
         effort = "none" if getattr(client, "reasoning", None) == "none" or effort == "none" else "low"
-        text, _ = client.chat(system, user, max_tokens=max(1200, 90 * count), temperature=temperature, reasoning=effort,
+        text, _ = client.chat(*plain(kind, user), max_tokens=max(1200, 90 * count), temperature=temperature, reasoning=effort,
                               tag=tag(kind, count, True))
         return text
 
@@ -1319,17 +1463,17 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         found = {}
         for part in (indices[:half], indices[half:]):
             sub = batch_user(lines, part[0], part[-1] + 1, {**base, **found}, bible, profile, part, None,
-                             {**labels, **said}, lessons, first)
+                             {**labels, **said}, lessons, first, voices)
             found.update(translate_wanted(sub, part, {**base, **found}, labels, said, depth + 1))
         return found
 
     def review_text(a, b, current, open_notes, depth=0):
-        text, cut = ask_cut(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
+        text, cut = ask_cut(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first, voices),
                             0.2, b - a, kind="review")
         if not cut:
             return text
         if not split_on_cut() or b - a < 2 * SPLIT_MIN or depth >= 3:
-            return ask_again(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first),
+            return ask_again(review_user(lines, a, b, {**done, **current}, bible, profile, speakers, open_notes, lessons, first, voices),
                              0.2, b - a, kind="review")
         stats["split_requests"] = stats.get("split_requests", 0) + 1
         mid = (a + b) // 2
@@ -1342,7 +1486,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         if not wanted:
             break
         user = batch_user(lines, start, end, {**done, **{i: v for i, (v, _) in best.items()}}, bible, profile,
-                          wanted, notes, speakers, lessons, first)
+                          wanted, notes, speakers, lessons, first, voices)
         said = {}
         if notes is None and split_on_cut():
             answer = translate_wanted(user, wanted, {**done, **{i: v for i, (v, _) in best.items()}}, speakers, said)
@@ -1368,6 +1512,10 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             reviewed = True
             current = {i: best[i][0] for i in range(start, end)}
             open_notes = {i: "; ".join(best[i][1]) for i in range(start, end) if best[i][1]}
+            suspects = voice_suspects(lines, start, end, speakers, voice_hints())
+            checked = {k for i in suspects for k in (i - 1, i)}
+            if suspects:
+                stats["voice_checks"] = stats.get("voice_checks", 0) + len(suspects)
             try:
                 said = {}
                 text = review_text(start, end, current, open_notes)
@@ -1383,6 +1531,10 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             settled.update(i for i in advice if start <= i < end)
             for i, vi in fixes.items():
                 if vi == best[i][0]:
+                    # A voice check may be answered by a corrected label alone.
+                    if i in checked and said.get(i) and said[i] != speakers.get(i):
+                        speakers[i] = said[i]
+                        stats["voice_relabels"] = stats.get("voice_relabels", 0) + 1
                     continue
                 problems = line_problems(lines[i], vi, bible, i in grouped)
                 lost = _kept_terms(best[i][0], bible) - _kept_terms(vi, bible)
@@ -1619,6 +1771,7 @@ def run(source, output, client=None):
         write_json(output, [])
         progress(1.0, "Không có lời thoại để dịch.")
         return
+    check_voice_file(lines)  # before the first paid request
 
     progress(0.02, f"Đang dịch bằng cloud ({client.model}).")
     raw_bible, profile = prepare_bible(client, lines, output, title)
@@ -1657,7 +1810,11 @@ def run(source, output, client=None):
                      getattr(client, "reasoning", "none"), batches,
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
+                     *([["main-budget", False]] if not main_budget() else []),
                      *([["review-rules", True]] if review_rules_enabled() else []),
+                     *([["voice-hints", _hash(sorted(voice_hints()))]] if voice_hints() else []),
+                     *([["voice-ids", _hash(sorted((k, [round(float(x), 4) for x in (() if v is None else v)])
+                                                   for k, v in voice_embeddings().items()))]] if voice_ids_path() else []),
                      *([["vision", vision_speakers.VISION_VERSION, [line.get("seen") for line in lines]]]
                        if vision_speakers.enabled() else [])])
     saved = {}
@@ -1745,7 +1902,7 @@ def run(source, output, client=None):
     if pending:
         progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
         # A film of 61 minutes has one part: translate it as before.
-        streams = parts or plan_streams(batches, 1 if history_mode() else client.max_concurrent)
+        streams = parts or plan_streams(batches, 1 if history_mode() else min(client.max_concurrent, PLAIN_STREAMS))
         if parts:
             progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
                             f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")

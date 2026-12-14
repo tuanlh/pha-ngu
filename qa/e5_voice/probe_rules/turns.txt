@@ -1,0 +1,1 @@
+- Do not give a run of lines to one speaker only because the voice gender is the same and there is no pause: film dialogue often changes speaker with neither. Decide line by line what each line does in the exchange (asks, answers, reports, explains, decides) before you decide who says it.
