@@ -42,9 +42,33 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: .\release\build.ps1 -FfmpegDir $env:FFMPEG_DIR
+      - name: Extract release notes from CHANGELOG.md
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          $lines = [System.IO.File]::ReadAllLines('CHANGELOG.md', [System.Text.UTF8Encoding]::new($false))
+          $pattern = '^## \[?v?' + [regex]::Escape($tag) + '\]?(\s|$)'
+          $notes = [System.Collections.Generic.List[string]]::new()
+          $inSection = $false
+          foreach ($line in $lines) {
+            if ($line -match $pattern) {
+              $inSection = $true
+              continue
+            }
+            if ($inSection -and $line -match '^## ') {
+              break
+            }
+            if ($inSection) {
+              $notes.Add($line)
+            }
+          }
+          $body = ($notes -join "`n").Trim()
+          if (-not $body) { throw "Missing release notes for $tag in CHANGELOG.md." }
+          [System.IO.File]::WriteAllText('release-notes.md', $body + "`n", [System.Text.UTF8Encoding]::new($false))
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             target/installer/PhaNgu-Setup-*.exe
             target/installer/PhaNgu-Setup-*.exe.sha256
-          generate_release_notes: true
+          body_path: release-notes.md
+          generate_release_notes: false

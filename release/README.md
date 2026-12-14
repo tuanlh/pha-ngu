@@ -21,7 +21,7 @@ Cần FFmpeg bản GPL có `h264_nvenc` (gyan.dev full) và `uv` trong PATH, ho�
 
 ## Mỗi bản phát hành
 
-1. Sửa `version` trong `Cargo.toml`. Cập nhật `specs/001-dubbing-preview/qa.md`.
+1. Sửa `version` trong `Cargo.toml`, thêm mục `## [<version>] - YYYY-MM-DD` trong `CHANGELOG.md` và cập nhật `specs/001-dubbing-preview/qa.md`.
 2. Kiểm thử:
    ```powershell
    cargo fmt --check
@@ -38,7 +38,7 @@ Cần FFmpeg bản GPL có `h264_nvenc` (gyan.dev full) và `uv` trong PATH, ho�
    - chạy bộ cài, mở Phá Ngữ, bấm OK ở hộp thoại; cửa sổ dòng lệnh tải xong 5 bước và app mở;
    - chạy một clip 3 phút trong `samples/` đến khi có MP4; xác nhận file trung gian trong `%LOCALAPPDATA%\PhaNgu\work\<job>` được dọn sau khi xong, và còn nguyên khi bấm Tạm dừng giữa chừng;
    - nhập API dịch trong Cài đặt nâng cao, đóng và mở lại, key còn đó.
-5. Đẩy tag. Workflow `.github/workflows/release.yml` tự kiểm tag khớp `version` trong `Cargo.toml`, dựng bộ cài trên `windows-latest` và đăng GitHub Release kèm `PhaNgu-Setup-<version>.exe` và `.sha256`:
+5. Đẩy tag. Workflow `.github/workflows/release.yml` tự kiểm tag khớp `version` trong `Cargo.toml`, trích ghi chú phát hành từ `CHANGELOG.md`, dựng bộ cài trên `windows-latest` và đăng GitHub Release kèm `PhaNgu-Setup-<version>.exe` và `.sha256`:
    ```powershell
    git tag v<version>; git push origin v<version>
    ```
