@@ -863,3 +863,11 @@ Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 
   - `qa/vision/analyze_v2.py`: chấm cặp nghe (`score_pairs.py` + tách 25 cặp `X` và 12 cặp `V` của `17992` từ `qa/e5_voice/listen-17992-key.json`), kiểm tra ca `22496` dòng 34–38 và `21052` dòng 145–184, chạy hậu kiểm `postcheck_rules.check_unmarked_humble` / `check_register` / `cloud_translate.line_problems`, tổng hợp chi phí & chẩn đoán `vision_cut`.
   - `qa/vision/make_xungho_blind.py` & `qa/vision/score_xungho_blind.py`: tạo 30 câu Tier 1 khác biệt đại từ nhất quán (`work/qa-vision/eval-v2/blind-{22496,17992,21052,4588}.md`, khóa riêng ở `key.json`), 4 subagent `research` đọc mù song song (có xem ảnh `.jpg` khi chữ Hán chưa đủ phân vai), lưu điểm ở `scored.json`.
 - **Kết quả chính**: chi tiết bảng số liệu nằm ở `research.md` §10 ("T093 lượt đo hoàn chỉnh với `VISION_VERSION` v2"). Tóm tắt: cặp nghe `22496` `20/24 → 34/35` (`p = 0,0039`), `17992` `24/24 → 29/30` (`X`: `13–14/25 → 19–20/25`, `p = 0,45`); đọc mù 30 câu `v2` thắng `8`, `base` thắng `13`, ngang `9` (điểm phạt `25` vs `39` do `4588` nhầm mặt `张有信→张有良`); `DUB_CLOUD_VISION` giữ tắt mặc định (`0`), chờ Tuan quyết định.
+
+### T093: đo `DUB_CLOUD_VISION_REASONING=none` trên 4 phim (2026-12-14)
+
+- **Mã & kiểm thử**: `backend/vision_speakers.py` (`DUB_CLOUD_VISION_REASONING`, mặc định vẫn `"low"`), `qa/vision/run_none_experiment.py`, `qa/vision/analyze_v2.py` (`289/289` test Python đạt).
+- **Smoke (`21052`, 24 dòng đầu)**: `work/qa-vision/eval-v2/smoke-none/smoke-summary.json` — `24/24` dòng, `truncated = false`, `reasoning_tokens = 0`, `output_tokens = 256`, `5,56 s`.
+- **Chạy đủ 8 lượt `none-1`, `none-2`**: `work/qa-vision/runs/{22496,17992,21052,4588}/none-{1,2}/`, `retries = 0`, `review_errors = 0`, **`vision_cut = 0` trên cả 8 lượt**.
+- **Chấm cặp nghe (`analyze_v2.py`)**: `22496` `34/6/0` cả 2 lượt (`p = 0,0078` vs `base`); `17992` `33/3/1` và `30/4/3` (`p = 0,0156` vs `base`; `X(25)` `23/1/1` và `20/3/2`).
+- **Đọc mù `xưng hô` (`v2 (low)` vs `none`, 44 câu Tier 1)**: `work/qa-vision/eval-none/` (`make_xungho_blind.py --arm-a v2 --arm-b none`, 4 subagent `research` đọc mù song song có xem ảnh, chấm bằng `score_xungho_blind.py`): `none+ = 10`, `v2+ = 13`, `= 21`, điểm phạt **`v2 = 67` vs `none = 68`** (`5` vs `3` lỗi nặng). Chi phí giảm về gần bằng `base` (chi tiết trong `research.md` §10).

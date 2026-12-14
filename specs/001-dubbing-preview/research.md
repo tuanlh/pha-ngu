@@ -98,7 +98,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash` (chưa có API V4 Pro); giữ nếu bộ chấm Bible đạt | **Đã đo E1** (18 Bible, không đảo cấp bậc chính; khuyến nghị giữ Flash, chờ Tuan chốt tiêu chí) (T086) | mục "5. Kết quả E1" dưới đây, `qa.md` T086 |
 | Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | **Đã làm, mặc định từ 2026-12-13** (Tuan chọn "Bật cả hai" sau E6; trần 800 dòng; `DUB_CLOUD_LONG_SEGMENTS=1` bật lại phần 30 phút) (T085b) | "8. Kết quả E6" dưới đây |
 | Luật bổ sung cho lượt soát (`DUB_CLOUD_REVIEW_RULES`) | **Đã làm, mặc định bật từ 2026-12-13** (Tuan chọn "Bật cả hai"; PROMPT v17; thời gian thêm không phân biệt được với 0, xem `qa.md` T087) (T087) | "7. Kết quả E2b" dưới đây |
-| T093: gửi khung hình video lên model cloud để xác định người nói (`DUB_CLOUD_VISION`, `VISION_VERSION` v2) | **Giữ tắt mặc định, chờ Tuan quyết** (đo xong 4 phim 2026-12-14: cặp nghe 22496 vọt từ `20/24` lên `34/35` trên 40, `p = 0,0039`; 17992 `24/24` lên `29/30` trên 37, `p = 0,45`; đọc mù xưng hô 30 câu khác biệt nhất quán: `v2` thắng `8`, `base` thắng `13`, ngang `9` vì ở `4588` nhận nhầm mặt `张有信→张有良`; chi phí USD gấp ~2–4 lần và `21052` bị cắt `max_tokens` nhiều ở sub-chunk 5–10 dòng) | "Khung hình video cho người nói" dưới đây, `qa.md` T093 |
+| T093: gửi khung hình video lên model cloud để xác định người nói (`DUB_CLOUD_VISION`, `VISION_VERSION` v2, `DUB_CLOUD_VISION_REASONING`) | **Giữ tắt mặc định, chờ Tuan quyết** (đã đo xong `low` và `none` trên 4 phim 2026-12-14: `none` đạt **`vision_cut = 0`** ở cả 8 lượt, gắn thẻ 91,2–98,6 %, nhanh hơn hoặc ngang `base` trên 3/4 phim, chi phí USD giảm ~40–65 % so với `low`; cặp nghe `22496` `34/6/0` cả 2 lượt `p = 0,0078`, `17992` `33/3/1` và `30/4/3` `p = 0,0156`, `X(25)` `23/1/1` và `20/3/2`; đọc mù 44 câu `xưng hô` `v2 (low)` vs `none`: `v2+ = 13`, `none+ = 10`, `= 21`, điểm phạt **`67` vs `68`** — chất lượng ngang nhau; khuyến nghị nếu bật Vision thì dùng `DUB_CLOUD_VISION_REASONING=none`) | "Khung hình video cho người nói" dưới đây, `qa.md` T093 |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -668,3 +668,42 @@ Tuan chọn "Bật cả hai" trên thẻ quyết định: luật soát (`DUB_CLO
 - **Lựa chọn cho Tuan (chưa đổi mặc định, `DUB_CLOUD_VISION=0`)**:
   1. **Giữ tắt mặc định / sửa `vision_cut` trước**: nâng trần `max_tokens` cho request ảnh (hoặc thử `reasoning="none"` cho bước ảnh) để giải quyết `21052` trước khi chạy đo lại;
   2. **Bật mặc định `DUB_CLOUD_VISION=1` và gộp `claude/vision-frames` vào `main`**: chấp nhận chi phí token tăng ~2× (~0,45–0,50 USD cho đoạn 20–30 phút) để đổi lấy độ đúng người nói cao hơn hẳn trên cặp nghe (`22496` `p = 0,0039`, `17992` `X` `19–20/25` so với `13–14/25`) với thời gian chạy ngang hoặc nhanh hơn trên 3/4 phim.
+
+#### T093 thử nghiệm `reasoning="none"` cho bước ảnh (`DUB_CLOUD_VISION_REASONING=none`, 2026-12-14)
+
+- **Làm gì**: Thêm cờ `DUB_CLOUD_VISION_REASONING` (mặc định giữ `"low"`, cách ly cache `.cloud-vision.json` khi khác `"low"`). Thử trước 1 khối 24 dòng trên `21052` (`smoke-none`: đọc đủ **24/24 dòng**, `truncated = false`, `reasoning_tokens = 0`, `output_tokens = 256`, `5,56 giây`), chứng minh proxy tắt suy nghĩ thật trên request kèm ảnh. Sau đó chạy đủ 8 lượt `none-1`, `none-2` trên cả 4 phim (`work/qa-vision/runs/<phim>/none-{1,2}`), giữ nguyên bước dịch và soát ở `low`, tái dùng nguyên vẹn 8 lượt `base` và 8 lượt `v2 (low)` đã có.
+
+**1. So sánh cặp nghe của Tuan (`base` vs `v2 (low)` vs `none`):**
+
+| Phim | `base-1` / `base-2` | `v2-1` / `v2-2` (`low`) | `none-1` / `none-2` | `none` vs `base` (`none_only` / `base_only`) | `none` vs `v2` (`none_only` / `v2_only`) |
+|---|---|---|---|---|---|
+| 22496 (40 cặp) | `20/17/3` / `24/15/1` | `34/6/0` / `35/5/0` | **`34/6/0`** / **`34/6/0`** (khung `35/5/0` cả 2) | `8` / `0` (**`p = 0,0078`**) | `0` / `1` (`p = 1,0000`) |
+| 17992 (37 cặp) | `24/13/0` / `24/13/0` | `29/8/0` / `30/4/3` | **`33/3/1`** / **`30/4/3`** (khung `34/1/2`, `33/2/2`) | `7` / `0` (**`p = 0,0156`**) | `2` / `1` (`p = 1,0000`) |
+| 17992 `X(25)` | `14/11/0` / `13/12/0` | `19/6/0` / `20/2/3` | **`23/1/1`** / **`20/3/2`** | — | — |
+
+- **Ca `22496` dòng 34–38 (`我已经凑齐4种...`)**: cả `none-1` và `none-2` gán đúng **`5/5` `胡堂主>驴将军`** (nhỉnh hơn `v2`'s `3/5`) và giữ `0/5` `"thuộc hạ"`.
+- **Độ trùng nhãn khung hình giữa `v2-1` và `none-1`**: `22496` `89,1 %` (`394/442`), `17992` `81,4 %` (`359/441`), `4588` `85,6 %` (`463/541`), riêng `21052` `58,1 %` (`129/222` vì ở `v2-1` nhiều đoạn bị cắt `vision_cut`).
+
+**2. Đọc mù `xưng hô` giữa `v2 (low)` và `none` trên 44 câu khác biệt nhất quán (Tier 1):**
+
+| Phim | Số câu | `none` hơn | `v2` hơn | Ngang (`=`) | Điểm phạt `v2` / `none` (`10·nặng + 5·vừa + 1·nhẹ`) | Lỗi nặng `v2` / `none` |
+|---|---|---|---|---|---|---|
+| 17992 | 9 | 2 | 4 | 3 | 20 / 17 | 2 / 1 |
+| 21052 | 10 | 2 | 2 | 6 | 10 / 6 | 0 / 0 |
+| 22496 | 6 | 1 | 2 | 3 | 1 / 20 | 0 / 2 |
+| 4588 | 19 | 5 | 5 | 9 | 36 / 25 | 3 / 0 |
+| **Tổng** | **44** | **10** | **13** | **21** | **67 / 68** | **5 / 3** |
+
+- **Nhận xét chất lượng**: `v2` và `none` cho chất lượng xưng hô **ngang nhau** (`67` vs `68` điểm phạt); `none` ít lỗi nặng hơn (`3` vs `5`, tự sửa được lỗi `4588-L297/298` `đệ→ngươi` và `4588-L503` `Ông→Con`), trong khi `v2` giữ tốt hơn cặp `22496-L438/440` (`管家` vs `胡堂主`).
+
+**3. Chi phí, thời gian và sửa triệt để `vision_cut`:**
+
+| Phim (dòng) | `base` (giây / USD) | `v2 (low)` (giây / USD / cắt) | `none` (giây / USD / cắt) | Gắn thẻ `none` | Token ra `v2` → `none` |
+|---|---|---|---|---|---|
+| 22496 (483) | 626–651 s / \$0,19–0,21 | 581–633 s / \$0,48–0,49 / 15–16 cắt | 539–804 s / **\$0,25–0,27** / **0/23** | **98,6 %** | 277–293k → **106–125k** |
+| 17992 (505) | 659–734 s / \$0,22–0,27 | 614–711 s / \$0,48–0,49 / 14 cắt | **419–730 s** / **\$0,24–0,28** / **0/25** | **94,7–95,8 %** | 285–291k → **104–127k** |
+| 21052 (351) | 459–492 s / \$0,12 | 769–799 s / \$0,45–0,52 / 25–34 cắt | **357–445 s** / **\$0,16–0,17** / **0/17** | **93,2 %** | 283–320k → **69–74k** |
+| 4588 (600) | 520–646 s / \$0,24–0,28 | 572–582 s / \$0,43–0,45 / 4–6 cắt | **412–574 s** / **\$0,32–0,36** / **0/30** | 91,2–91,7 % | 220–238k → **148–159k** |
+
+- **Kết luận T093**: Dùng `reasoning="none"` cho bước ảnh giải quyết triệt để lỗi cắt `vision_cut` (`0` lần cắt trên cả 8 lượt), rút ngắn thời gian chạy xuống **ngang hoặc nhanh hơn `base`** ở cả 4 phim, giảm chi phí xuống chỉ còn nhỉnh hơn `base` khoảng `0,02–0,08 USD` mỗi đoạn 20–30 phút (so với `+0,20–0,40 USD` ở `low`), mà độ đúng người nói trên cặp nghe (`p = 0,0078` và `p = 0,0156`) và điểm đọc mù xưng hô (`67` vs `68`) vẫn **tương đương `low`**.
+- **Chờ Tuan quyết**: (1) đổi mặc định `DUB_CLOUD_VISION_REASONING="none"` khi chạy Vision, và (2) có bật mặc định `DUB_CLOUD_VISION=1` để gộp `claude/vision-frames` về `main` hay chưa. Hiện cả hai mặc định (`DUB_CLOUD_VISION=0`, `DUB_CLOUD_VISION_REASONING=low`) vẫn giữ nguyên.

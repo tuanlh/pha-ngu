@@ -1,4 +1,5 @@
-"""Build a blind A/B xưng hô evaluation package from completed T093 Vision v2 vs base runs."""
+"""Build a blind A/B xưng hô evaluation package from completed T093 Vision runs."""
+import argparse
 import json
 from pathlib import Path
 import random
@@ -6,7 +7,6 @@ import re
 
 MAIN_WORK = Path("C:/Users/ad/Code/thuyetminh-video-trung-quoc/work")
 RUNS_DIR = MAIN_WORK / "qa-vision" / "runs"
-OUT_DIR = MAIN_WORK / "qa-vision" / "eval-v2"
 
 FILMS = ["22496", "17992", "21052", "4588"]
 
@@ -41,34 +41,34 @@ def format_time(ms):
     return f"{s // 60:02d}:{s % 60:02d}"
 
 
-def build():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def build(arm_a="base", arm_b="v2", out_dir=None):
+    out_dir = Path(out_dir) if out_dir else (MAIN_WORK / "qa-vision" / "eval-v2")
+    out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(20261214)
-    all_items = []
     tier1_total = 0
 
     per_film = {}
     for film in FILMS:
         data = {}
-        for run in ("base-1", "base-2", "v2-1", "v2-2"):
+        for run in (f"{arm_a}-1", f"{arm_a}-2", f"{arm_b}-1", f"{arm_b}-2"):
             data[run] = json.loads((RUNS_DIR / film / run / "translation.json").read_text(encoding="utf-8"))
-        bible = json.loads((RUNS_DIR / film / "base-1" / "translation.json.final-bible.json").read_text(encoding="utf-8"))["bible"]
+        bible = json.loads((RUNS_DIR / film / f"{arm_a}-1" / "translation.json.final-bible.json").read_text(encoding="utf-8"))["bible"]
 
         tier1, tier2 = [], []
-        for i in range(len(data["base-1"])):
-            p_b1 = extract_pronouns(data["base-1"][i]["vi"])
-            p_b2 = extract_pronouns(data["base-2"][i]["vi"])
-            p_v1 = extract_pronouns(data["v2-1"][i]["vi"])
-            p_v2 = extract_pronouns(data["v2-2"][i]["vi"])
-            if p_b1 == p_b2 and p_v1 == p_v2 and p_b1 != p_v1:
+        for i in range(len(data[f"{arm_a}-1"])):
+            p_a1 = extract_pronouns(data[f"{arm_a}-1"][i]["vi"])
+            p_a2 = extract_pronouns(data[f"{arm_a}-2"][i]["vi"])
+            p_b1 = extract_pronouns(data[f"{arm_b}-1"][i]["vi"])
+            p_b2 = extract_pronouns(data[f"{arm_b}-2"][i]["vi"])
+            if p_a1 == p_a2 and p_b1 == p_b2 and p_a1 != p_b1:
                 tier1.append((i, 1))
-            elif p_v1 == p_v2 and p_v1 != p_b1 and p_v1 != p_b2:
+            elif p_b1 == p_b2 and p_b1 != p_a1 and p_b1 != p_a2:
                 tier2.append((i, 2))
         tier1_total += len(tier1)
         per_film[film] = (data, bible, tier1, tier2)
 
     use_tier2 = tier1_total < 30
-    print(f"Tier 1 (both base agree != both v2 agree): {tier1_total} items; use_tier2={use_tier2}")
+    print(f"Tier 1 ({arm_a} vs {arm_b}): {tier1_total} items; use_tier2={use_tier2}")
 
     key_records = []
     for film in FILMS:
@@ -94,45 +94,51 @@ def build():
 
         frames_root = MAIN_WORK / "qa-vision" / film / "frames"
         for idx, tier in selected:
-            base_vi = data["base-1"][idx]["vi"]
-            v2_vi = data["v2-1"][idx]["vi"]
-            v2_is_a = rng.choice([True, False])
-            a_vi, b_vi = (v2_vi, base_vi) if v2_is_a else (base_vi, v2_vi)
+            a1_vi = data[f"{arm_a}-1"][idx]["vi"]
+            b1_vi = data[f"{arm_b}-1"][idx]["vi"]
+            b_is_a = rng.choice([True, False])
+            shown_a, shown_b = (b1_vi, a1_vi) if b_is_a else (a1_vi, b1_vi)
             item_id = f"{film}-L{idx + 1}"
             key_records.append({
                 "id": item_id,
                 "film": film,
                 "line": idx + 1,
                 "tier": tier,
-                "A_arm": "v2" if v2_is_a else "base",
-                "B_arm": "base" if v2_is_a else "v2",
-                "base_1_vi": base_vi,
-                "base_2_vi": data["base-2"][idx]["vi"],
-                "v2_1_vi": v2_vi,
-                "v2_2_vi": data["v2-2"][idx]["vi"],
-                "base_1_sp": data["base-1"][idx].get("speaker_guess", ""),
-                "v2_1_sp": data["v2-1"][idx].get("speaker_guess", ""),
-                "v2_1_seen": data["v2-1"][idx].get("speaker_seen", ""),
+                "A_arm": arm_b if b_is_a else arm_a,
+                "B_arm": arm_a if b_is_a else arm_b,
+                f"{arm_a}_1_vi": a1_vi,
+                f"{arm_a}_2_vi": data[f"{arm_a}-2"][idx]["vi"],
+                f"{arm_b}_1_vi": b1_vi,
+                f"{arm_b}_2_vi": data[f"{arm_b}-2"][idx]["vi"],
+                f"{arm_a}_1_sp": data[f"{arm_a}-1"][idx].get("speaker_guess", ""),
+                f"{arm_b}_1_sp": data[f"{arm_b}-1"][idx].get("speaker_guess", ""),
+                f"{arm_a}_1_seen": data[f"{arm_a}-1"][idx].get("speaker_seen", ""),
+                f"{arm_b}_1_seen": data[f"{arm_b}-1"][idx].get("speaker_seen", ""),
             })
-            row = data["base-1"][idx]
+            row = data[f"{arm_a}-1"][idx]
             frame_p = frames_root / frame_name(row)
             lines_out.append(f"### {item_id} (Tier {tier}, {format_time(row['start_ms'])}, [{row.get('gender', '?')}])")
             lines_out.append(f"- **Frame**: `{frame_p.as_posix()}`")
             lines_out.append("- **Chinese context (±4 lines)**:")
-            for k in range(max(0, idx - 4), min(len(data["base-1"]), idx + 5)):
-                r_k = data["base-1"][k]
+            for k in range(max(0, idx - 4), min(len(data[f"{arm_a}-1"]), idx + 5)):
+                r_k = data[f"{arm_a}-1"][k]
                 zh = r_k.get("zh_corrected") or r_k["zh"]
                 marker = ">>> " if k == idx else "    "
                 lines_out.append(f"  {marker}L{k + 1} [{r_k.get('gender', '?')}]: {zh}")
-            lines_out.append(f"- **A**: {a_vi}")
-            lines_out.append(f"- **B**: {b_vi}")
+            lines_out.append(f"- **A**: {shown_a}")
+            lines_out.append(f"- **B**: {shown_b}")
             lines_out.append("")
 
-        (OUT_DIR / f"blind-{film}.md").write_text("\n".join(lines_out), encoding="utf-8")
+        (out_dir / f"blind-{film}.md").write_text("\n".join(lines_out), encoding="utf-8")
 
-    (OUT_DIR / "key.json").write_text(json.dumps(key_records, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Wrote {len(key_records)} blind items to {OUT_DIR}")
+    (out_dir / "key.json").write_text(json.dumps(key_records, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {len(key_records)} blind items to {out_dir}")
 
 
 if __name__ == "__main__":
-    build()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--arm-a", default="base")
+    ap.add_argument("--arm-b", default="v2")
+    ap.add_argument("--out-dir", default=None)
+    args = ap.parse_args()
+    build(args.arm_a, args.arm_b, args.out_dir)
