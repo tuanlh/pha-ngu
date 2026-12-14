@@ -1118,16 +1118,20 @@ class BlockGroupsTests(unittest.TestCase):
         with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "4"}):
             self.assertEqual(ct.part_groups(9), 4)
 
-    def test_off_when_set_to_zero_and_segments_of_a_long_film_win(self):
+    def test_off_when_set_to_zero_and_segments_of_a_long_film_only_when_asked(self):
         with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "0"}):
             self.assertEqual(ct.plan_parallel_parts([line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)],
                                                     ct.plan_batches([line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(600)])),
                              (None, False))
         lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(20 * 70)]  # 70 minutes
         batches = ct.plan_batches(lines)
+        with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "3"}):
+            parts, drafted = ct.plan_parallel_parts(lines, batches)
+        self.assertTrue(drafted)  # block groups for a long film too since 2026-12-13 (T085)
+        self.assertEqual(len(parts), 3)
         with patch.dict(os.environ, {"DUB_CLOUD_PART_GROUPS": "3", "DUB_CLOUD_LONG_SEGMENTS": "1"}):
             parts, drafted = ct.plan_parallel_parts(lines, batches)
-        self.assertFalse(drafted)  # the 30-minute segments, read in Chinese only, as before
+        self.assertFalse(drafted)  # the 30-minute segments, read in Chinese only, when asked for
         self.assertEqual(parts, ct.plan_segments(lines, batches))
         with patch.dict(os.environ, {}):
             os.environ.pop("DUB_CLOUD_PART_GROUPS", None)
