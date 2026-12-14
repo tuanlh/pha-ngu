@@ -2,6 +2,17 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.2.1] - 2026-12-14
+
+Bản vá cải thiện trải nghiệm giao diện tiến trình và kết quả:
+
+- **Giới hạn tiến độ đang chạy tối đa 99%:** Khi bước cuối vẫn đang xử lý, thanh tiến độ và nhãn hiển thị dừng ở mức `99% hoàn thành` (`stage_progress` & `process_progress`) thay vì nhảy lên `100%` trước khi chuyển sang màn hình Kết quả (`T095`).
+- **Biểu tượng loading quay mượt (60 fps):** Thêm vòng quay hổ phách cạnh tiêu đề `"Đang thuyết minh"` trong suốt quá trình xử lý (tự dừng khi tạm dừng hoặc gặp lỗi) (`T095`).
+- **Biểu tượng tích xanh lớn khi hoàn thành:** Thay dấu tích nhỏ ở màn hình Kết quả bằng biểu tượng tròn xanh lớn, rõ nét cạnh `"Video đã sẵn sàng"` (`T095`).
+- **Cập nhật ảnh chụp giao diện** cho `README.md` và trang giới thiệu GitHub Pages.
+
+**Full Changelog**: https://github.com/tuanlh/pha-ngu/compare/v0.2.0...v0.2.1
+
 ## [0.2.0] - 2026-12-14
 
 Bản nâng cấp lớn, tập trung giải quyết lỗi **xưng hô sai vai vế**, **tên riêng/thuật ngữ nhảy loạn**, **tốc độ dịch phim dài** và **chất lượng âm thanh 3 lớp**.
