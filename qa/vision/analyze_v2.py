@@ -17,7 +17,16 @@ from qa.vision.score_pairs import answers as load_answers, score as score_truth
 
 
 FILMS = ["22496", "17992", "21052", "4588"]
-RUNS = ["base-1", "base-2", "v2-1", "v2-2"]
+BASE_RUNS = ["base-1", "base-2", "v2-1", "v2-2"]
+NONE_RUNS = ["none-1", "none-2"]
+
+
+def runs_for(film):
+    runs = list(BASE_RUNS)
+    for r in NONE_RUNS:
+        if (RUNS_DIR / film / r / "translation.json").is_file():
+            runs.append(r)
+    return runs
 
 
 def sign_test_two_sided(wins, losses):
@@ -45,7 +54,7 @@ def pair_breakdown():
     for film, truth in [("22496", a22), ("17992", a17)]:
         print(f"\nFilm {film} ({len(truth)} pairs):")
         run_correct = {}
-        for run in RUNS:
+        for run in runs_for(film):
             rows = json.loads((RUNS_DIR / film / run / "translation.json").read_text(encoding="utf-8"))
             sp = {i: r.get("speaker_guess") for i, r in enumerate(rows)}
             sc = score_truth(truth, sp)
@@ -83,12 +92,40 @@ def pair_breakdown():
             w = sum(1 for k in truth if run_correct[r_v][k] is True and run_correct[r_b][k] is not True)
             l = sum(1 for k in truth if run_correct[r_b][k] is True and run_correct[r_v][k] is not True)
             print(f"  {r_v} vs {r_b}: +{w} / -{l} (p={sign_test_two_sided(w, l):.4f})")
+        if "none-1" in run_correct and "none-2" in run_correct:
+            for other_name, other_runs in [("base", ("base-1", "base-2")), ("v2", ("v2-1", "v2-2"))]:
+                n_only = sum(1 for k in truth if run_correct["none-1"][k] is True and run_correct["none-2"][k] is True
+                             and run_correct[other_runs[0]][k] is not True and run_correct[other_runs[1]][k] is not True)
+                o_only = sum(1 for k in truth if run_correct[other_runs[0]][k] is True and run_correct[other_runs[1]][k] is True
+                             and run_correct["none-1"][k] is not True and run_correct["none-2"][k] is not True)
+                print(f"  Consistent both-none-right vs both-{other_name}-right: none_only={n_only}, {other_name}_only={o_only}, "
+                      f"two-sided sign p={sign_test_two_sided(n_only, o_only):.4f}")
+
+
+def frame_agreement():
+    has_none = any((RUNS_DIR / film / "none-1" / "translation.json.vision-labels.json").is_file() for film in FILMS)
+    if not has_none:
+        return
+    print("\n--- Frame-label agreement: none vs v2 ---")
+    for film in FILMS:
+        p_v = RUNS_DIR / film / "v2-1" / "translation.json.vision-labels.json"
+        p_n = RUNS_DIR / film / "none-1" / "translation.json.vision-labels.json"
+        if not (p_v.is_file() and p_n.is_file()):
+            continue
+        dv = json.loads(p_v.read_text(encoding="utf-8"))
+        dn = json.loads(p_n.read_text(encoding="utf-8"))
+        both = [k for k in dv if k in dn and dv[k]["seen"].split(">")[0] not in ("?", "")
+                and dn[k]["seen"].split(">")[0] not in ("?", "")]
+        agree = sum(1 for k in both if dv[k]["seen"].split(">")[0] == dn[k]["seen"].split(">")[0])
+        pct = 100.0 * agree / len(both) if both else 0.0
+        print(f"  {film}: v2-1 vs none-1 speaker agreement = {agree}/{len(both)} ({pct:.1f}%)")
 
 
 def targeted_cases_and_postcheck():
+    frame_agreement()
     print("\n=== 3B. TARGETED CASES & POST-CHECK AUDIT ===")
     print("\n--- 22496 forest disguise scene (lines 21-38, 1-based) ---")
-    for run in RUNS:
+    for run in runs_for("22496"):
         rows = json.loads((RUNS_DIR / "22496" / run / "translation.json").read_text(encoding="utf-8"))
         l34_38 = [rows[i] for i in range(33, 38)]
         hu_cnt = sum(1 for r in l34_38 if (r.get("speaker_guess") or "").split(">")[0].strip() == "胡堂主")
@@ -99,17 +136,17 @@ def targeted_cases_and_postcheck():
         print(f"    L35: sp={rows[34].get('speaker_guess')} | vi={rows[34]['vi']}")
 
     print("\n--- 21052 E6 'thuộc hạ' monologue slice (slice lines 145-184, 1-based = film 3094-3133) ---")
-    for run in RUNS:
+    for run in runs_for("21052"):
         rows = json.loads((RUNS_DIR / "21052" / run / "translation.json").read_text(encoding="utf-8"))
         seg = rows[144:184]
         th_lines = [145 + k for k, r in enumerate(seg) if "thuộc hạ" in r["vi"].lower() or "tại hạ" in r["vi"].lower()]
         all_th = [i + 1 for i, r in enumerate(rows) if "thuộc hạ" in r["vi"].lower() or "tại hạ" in r["vi"].lower()]
         print(f"  {run:6s}: L145-184 humble={len(th_lines)} {th_lines} | whole-slice humble={len(all_th)} {all_th[:10]}")
 
-    print("\n--- Post-check & deterministic problems across all 16 runs ---")
+    print("\n--- Post-check & deterministic problems across all runs ---")
     print(f"{'Film':5s} {'Run':6s} {'?':>3s} {'humble_unmk':>11s} {'self_inv':>8s} {'pair_err':>8s} {'line_prob':>9s}")
     for film in FILMS:
-        for run in RUNS:
+        for run in runs_for(film):
             p = RUNS_DIR / film / run
             rows = json.loads((p / "translation.json").read_text(encoding="utf-8"))
             bible = json.loads((p / "translation.json.final-bible.json").read_text(encoding="utf-8"))["bible"]
@@ -146,7 +183,7 @@ def cost_and_vision_cut_diagnosis():
 
     print(f"{'Film':5s} {'Run':6s} {'Wall':>6s} {'Tag%':>6s} {'VReq':>4s} {'VCut':>4s} {'InTok':>8s} {'Cache%':>6s} {'OutTok':>7s} {'ReasTok':>7s} {'USD':>6s} {'RevErr':>6s}")
     for film in FILMS:
-        for run in RUNS:
+        for run in runs_for(film):
             p = RUNS_DIR / film / run
             s = json.loads((p / "run-stats.json").read_text(encoding="utf-8"))
             tag_pct = 100.0 * s.get("vision_tagged", 0) / s["lines"] if s.get("vision_tagged") else 0.0
@@ -154,7 +191,7 @@ def cost_and_vision_cut_diagnosis():
             ca_t = s.get("cached_tokens", 0)
             out_t = s.get("output_tokens", 0)
             # Match pid in cloud-requests.jsonl using run label and exact input_tokens
-            arm = "vision" if run.startswith("v2") else "base"
+            arm = "vision-none" if run.startswith("none") else "vision" if run.startswith("v2") else "base"
             label = f"vision-replay-{arm}-{run}"
             matched_logs = []
             for (r_lbl, pid), items in by_run_pid.items():

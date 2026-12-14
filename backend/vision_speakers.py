@@ -32,6 +32,7 @@ CONTEXT_LINES = 6  # lines before a block that go with their frames, so the mode
 CHUNK_LINES = 24
 SPLIT_MIN = 6
 SURE = ("h", "m")
+REASONING_EFFORTS = ("none", "low", "medium", "high")
 LABEL = r"[㐀-鿿?？()（）·]{1,12}"
 ANSWER_RE = re.compile(rf"^\s*(\d+)\s*[|｜]\s*({LABEL})\s*[>＞]\s*({LABEL})\s*[|｜]\s*([hmlHML])\b", re.M)
 SEEN_TAG_RE = re.compile(r"[\[(（［【]\s*seen\s+[^\]）)］】]*[\])）］】]", re.I)
@@ -48,6 +49,14 @@ Answer only with one line per numbered line to label, formatted `number|speaker>
 
 def enabled():
     return (os.environ.get("DUB_CLOUD_VISION") or "0").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def reasoning_effort():
+    """Thinking effort for vision requests (DUB_CLOUD_VISION_REASONING, default 'low')."""
+    value = (os.environ.get("DUB_CLOUD_VISION_REASONING") or "low").strip().lower()
+    if value not in REASONING_EFFORTS:
+        raise CloudError(f"DUB_CLOUD_VISION_REASONING không hợp lệ: {value!r} (chọn none, low, medium hoặc high).")
+    return value
 
 
 def video_path(output):
@@ -150,25 +159,27 @@ def _hash(value):
 
 def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
     """{index: (speaker>listener, confidence)} for every line, one request per translation block (in parallel)."""
+    effort = reasoning_effort()
     folder = frames_dir(output)
     cut = cut_frames(video_path(output), lines, folder)
     if progress and cut:
         progress(f"Đã cắt {cut} khung hình để nhận người nói.")
     cache_path = Path(output).with_name(Path(output).name + ".cloud-vision.json")
-    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary")])
+    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary"),
+                 *([effort] if effort != "low" else [])])
     try:
         record = read_json(cache_path)
         saved = record["blocks"] if record.get("key") == key and isinstance(record.get("blocks"), dict) else {}
     except (OSError, ValueError, AttributeError, KeyError):
         saved = {}
     fmt = client.config["format"]
-    stats = {"vision_requests": 0, "vision_missing": 0, "vision_cut": 0}
+    stats = {"vision_requests": 0, "vision_missing": 0, "vision_cut": 0, "vision_reasoning": effort}
     lock = threading.Lock()
 
     def ask(start, end):
         content = block_content(lines, start, end, folder, bible, fmt, mandarin)
         text, truncated = client.chat(SYSTEM, content, max_tokens=800 + 60 * (end - start), temperature=0.2,
-                                      reasoning="low",
+                                      reasoning=effort,
                                       tag={"kind": "vision", "block": f"{start + 1}-{end}", "lines": end - start})
         found = parse(text, start, end)
         with lock:

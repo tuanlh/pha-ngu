@@ -32,14 +32,16 @@ def main():
     (out / "series").mkdir(exist_ok=True)
     main_work = Path(os.environ.get("DUB_MAIN_WORK", ROOT / "work"))
     source = json.loads((job / "job.json").read_text(encoding="utf-8"))["source"]
+    vision_on = arm in ("vision", "vision-none")
     os.environ.update({
-        "DUB_SETTINGS_DB": str(main_work / "pha-ngu.sqlite3"),
+        "DUB_SETTINGS_DB": os.environ.get("DUB_SETTINGS_DB") or str(main_work / "pha-ngu.sqlite3"),
         "DUB_CLOUD_LOCK_DIR": str(out / "slots"),
         "DUB_CLOUD_MAX_CONCURRENT": os.environ.get("DUB_CLOUD_MAX_CONCURRENT", "8"),
         "DUB_SERIES_DIR": str(out / "series"),
         "DUB_SERIES_TITLE": "replay",
         "DUB_TRANSLATION_PROFILE": "auto",
-        "DUB_CLOUD_VISION": "1" if arm == "vision" else "0",
+        "DUB_CLOUD_VISION": "1" if vision_on else "0",
+        "DUB_CLOUD_VISION_REASONING": "none" if arm == "vision-none" else "low",
         "DUB_CLOUD_VISION_VIDEO": source,
         "DUB_CLOUD_VISION_FRAMES": str(main_work / "qa-vision" / job.name / "frames"),
         "DUB_CLOUD_LOG_LABEL": f"vision-replay-{arm}-{out.name}",
