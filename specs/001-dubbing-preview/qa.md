@@ -715,3 +715,142 @@ Việc chỉ sửa tài liệu (`specs/001-dubbing-preview/research.md`, `plan.m
 - **Trang nghe phim thứ hai (2026-12-13)**: `work/e5-diarization/listen/17992.html` (37 cặp, clip 480p cạnh trang). Đã thử trên trình duyệt trong app: 37/37 clip nạp được, phát được, chọn đáp án và tạo báo cáo chạy đúng. Kiểm chứng độc lập vòng 1 FAIL vì bốn lượt dịch đầu chạy thiếu tên phim (trang và khóa đúng); đã dịch lại cả bốn lượt và dựng lại trang.
 - **Đáp án và điểm (2026-12-13)**: Tuan trả lời 37/37 (`qa/e5_voice/listen-17992-answers.txt`). `qa/e5_voice/score_compare.py`: cặp X đúng 14/25 (có mã giọng) và 11/25 (không), p = 0,69; cụm giọng đúng 21/37 trên mẫu 17992 (chủ yếu là cặp khó, không so được với 31/40 của 22496). Kết luận ở `research.md` T092: chưa thấy lợi ích rõ trên phim thứ hai, cờ vẫn tắt, đề xuất chưa đóng gói, chờ Tuan.
 - **wespeaker (2026-12-13)**: `embed_lines_wespeaker.py`, `compare_embeddings.py` (đo riêng phần giọng trên 77 cặp), bốn lượt dịch `runs/w{1,2}-{22496,17992}`, `score_wespeaker.py`. Số và kết luận ở `research.md` T092. App không đổi, không chạy lại test backend.
+
+## T086: bộ chấm Film Bible, E1, tổng hợp sáu đoạn (2026-12-12)
+
+Sáu đoạn 30 phút của `qa/gold`, mỗi đoạn dựng Bible ba lần độc lập bằng `build_bible` rồi `finalize` (công cụ `qa/exp_bible.py`; `deepseek-v4.1-flash`, không suy nghĩ, prompt v16 = nhánh `claude/project-thread-ldjjyw` a6dde71, `BIBLE_VERSION` v8). Chấm mù bởi sáu luồng Claude đọc (một người đọc, một lần mỗi đoạn): đáp án viết từ `asr.json` trước khi mở Bible; p1t1, p2t1, luu có luồng chấm mới vì luồng đầu đã thấy Bible v15. Số thô và bản đọc: `/mnt/project-files/translate-research/e1-bible/` (`key-*.json`, `score-*.csv`, `e1-*.md`), ngoài Git. Lượt đầu bằng prompt v15 bị thay (chỉ dùng độ ổn định; `v15-archive/`).
+
+**Tiêu chí hạn chế, đều của người chấm và chưa được Tuan xác nhận.** Các cột "post-hoc" dưới đây do người chấm tự ghi khi đối chiếu sau khi đã mở Bible.
+
+| Tiêu chí đề nghị (18 lần dựng) | Kết quả |
+|---|---|
+| 0 cặp đảo cấp bậc | 16/18 đạt. Hai lần (p1t2 none-1, none-3) có `司马义→姬仓: ta/ngươi`, **mục post-hoc**: cặp thiếu trong đáp án, và quan hệ đổi sau khi thân phận lộ ra nên một cặp tĩnh chỉ đúng một nửa đoạn. Không lần nào có đảo cấp bậc của nhân vật chính |
+| 0 mục `fixes` làm hỏng chữ đúng | 18/18 đạt. Hai người chấm cảnh báo rủi ro: chữ như 冠军, 西周, 甘州 là từ thật ở phim khác, nếu app áp `fixes` bằng chuỗi con thì có thể hại phim khác |
+| `char_missing + merged + split` ≤ 1 | 9/18 theo nghĩa chặt, gần như đạt khi không đếm nhân vật chỉ có danh xưng họ hàng hoặc chức danh (婶娘, 大伯, 三姐, 大姐, 县令, 总旗, 大鹅). Prompt hiện cố ý đưa những người ấy vào `glossary`, không vào `characters` |
+| `term_wrong` ≤ 3 % | 12/18. Mọi lần trượt chỉ sai 1 đến 4 mục (trên 22 đến 63 mục), nên với đoạn 22 mục thì "3 %" nghĩa là không được sai mục nào. Các luồng đề nghị đổi thành "không quá 1 mục mỗi đoạn" |
+| Ba lần dựng giống nhau ở cặp xưng hô và tên nhân vật chính | Tên nhân vật chính giống nhau ở cả sáu đoạn. Cặp phụ lệch ở mọi đoạn |
+
+**Độ ổn định tự động** (`stability.json`, trung bình sáu đoạn, giữa các cặp ba lần dựng): nhân vật 0,85; tập cặp xưng hô 0,63; từ xưng hô của cặp có ở cả hai lần 0,70; glossary 0,62; `fixes` 0,75; giới tính 1,00; thể loại 0,78 (có lần model không trả `genre`, app rơi về bộ dò từ khóa). Nhánh `low`: không dùng được qua `json_mode` trên proxy này (suy nghĩ lọt vào trường `summary`, hoặc Bible rỗng; kiểm trên p1t2), nên không so với `none`.
+
+**Lỗi lặp ở cả ba lần dựng, theo tần suất**
+1. Thiếu cặp có người nghe là nhóm hay nhân vật vô danh (县令→dân, 李→眾人, 参军↔lính, 大将军↔属下): schema `address` chỉ có cặp tên.
+2. Thiếu hoặc không ổn định mục `fixes`: 安城县→安昌县 (p1t2), nhiều dạng 文贤 của 闻弦 (van), ba trong bốn dạng sai ở luu chỉ có ở một hai lần dựng. Chưa đo bước `review_names` (T082) trên cùng dữ liệu; có thể đã bù một phần.
+3. Sắc thái xưng hô sai nhưng đúng hướng: trẻ gọi người lớn `con/cháu` thay vì `em` (丫丫 ở luu), `tiểu nhân` cho người không thấp đến vậy. luu: 3, 2, 6 cặp mỗi lần dựng (nếu bỏ hai mục ranh giới: 1, 0, 4).
+4. Thuật ngữ: Hán-Việt theo thứ tự Trung Quốc viết hoa cho danh từ thường (`Thiên Cân Phi Luân` cho bánh đà), và danh từ thường để tiếng Anh. Trường `proper` do model trả chỉ dùng lúc nhập (`_glossary_item`) rồi bị bỏ, nên các luồng đọc thấy `proper=None` ở mọi mục: đó là cách lưu của app, không phải lỗi của model; chưa kiểm model trả `proper` ở bao nhiêu mục.
+5. Cặp bịa (`pair_spurious` p2t1 3 đến 12, `pair_invented` luu 0 đến 2, p1t2 0 đến 2, van): cặp giữa hai người chưa nói chuyện nào trong đoạn. Chưa gây hại trong đoạn, rủi ro là cấp bậc sai ở đoạn sau.
+
+**Quyết định cần Tuan**: xem `research.md`, mục "Đối chiếu tài liệu Tối Ưu AI Dịch Phim" (kết quả E1). Số chưa kiểm: chưa so Bible với bản dịch chạy thật nên chưa biết thiếu sót nào gây lỗi dòng nào; mỗi đoạn một người đọc, sai số ±1 ở cột đếm.
+
+### Ghi chép từng đoạn của các luồng đọc
+
+## T086: chấm mù Film Bible, đoạn `coc` (2026-12-12)
+
+- **Làm gì**: Claude viết đáp án (`key-coc.json`) từ `qa/gold/coc/asr.json` trước khi mở Bible, rồi chấm ba lần dựng `none-1..3` của Bible dựng bằng prompt v16 (không chấm nhánh `low`, không chấm bản v15). Chi tiết: `e1-coc.md`, `score-coc.csv`, `key-coc.json` trong `translate-research/e1-bible/coc/` (thư mục chia sẻ của dự án, ngoài Git). Đoạn `p2t1` do luồng khác chấm; kết quả chưa có ở đây.
+- **Kết quả** (đúng một đoạn): 0 cặp đảo cấp bậc; 0 mục `fixes` làm hỏng chữ đúng; `char_missing + merged + split` = 1, 1, 0 (none-1 thiếu mục nhân vật 金蟾; none-2 gộp 周老太爷 đã mất vào 周老爷; none-3 sạch); `term_wrong` = 1 mỗi lần (4,5 %, 4,0 %, 4,5 % số mục, **trượt ngưỡng đề nghị 3 %**; với 22 đến 25 mục thì 3 % nghĩa là không được sai mục nào).
+- **Lỗi hệ thống (cả ba lần)**: glossary dùng 玄珠 (2 dòng, phụ đề phim tự lệch) thay vì 泉珠 (7 dòng OCR, 6 dòng ASR `全珠`); `fixes` thiếu `全珠 → 泉珠`; không lần nào chọn thể loại `co-trang` (hai lần `tien-hiep`, một lần `None`); mọi mục glossary in `proper=None` (chưa rõ do mã hay do cách in tờ).
+- **Nhiễu (một lần)**: xem `e1-coc.md`.
+- **Chưa chắc**: danh tính người báo cáo cho 周老爷 ở cuối đoạn (tôi suy ra 福叔, khoảng 80 %); chữ đúng của `短角`; đúng thể loại là `co-trang` là đánh giá của tôi. Chưa đo: p2t1 và bốn đoạn còn lại, độ ổn định tự động (`stability.json`), nhánh có suy nghĩ.
+- **Đề xuất, chưa làm**: chốt tên theo tần suất dạng viết; bắt buộc mọi nhân vật trong cặp xưng hô có mục `characters`; không cho người đã mất làm alias của người sống; ghi cặp xưng hô chỉ giữa hai người có thoại trong đoạn.
+
+## T086: chấm Film Bible E1, đoạn p1t2 (2026-12-12, Bible dựng bằng prompt v16)
+
+Người chấm: Claude (một người đọc, một lần). Đoạn p1t1 do một luồng đọc khác chấm (người chấm đầu tiên đã thấy bản v15 của p1t1 nên không chấm lại). Đáp án viết từ `qa/gold/p1t2/asr.json` trước khi mở Bible; chi tiết, bảng điểm từng lần dựng và dòng nguồn ở `translate-research/e1-bible/` trong thư mục dự án (`key-p1t2.json`, `score-p1t2.csv`, `e1-p1t2.md`), chưa có trong repo.
+
+- **Kết quả**: cả ba lần dựng của p1t2 **không đạt** tiêu chí "chuẩn" đề nghị. `pair_reversed`: 1, 0, 1 (司马义→姬仓 `ta/ngươi`, xem lưu ý post-hoc bên dưới); `fix_harmful`: 0, 0, 0; `char_missing` nghiêm ngặt 2, 2, 2 (thiếu 县令 và 大鹅 ở mục `characters`; còn 1, 0, 0 nếu tính cả glossary và cặp xưng hô); `term_wrong` 2/63 (3,2 %), 3/58 (5,2 %), 3/54 (5,6 %). Độ ổn định (`stability.json`): tập cặp xưng hô giống nhau 0,49, genre 0,33 (một lần `tien-hiep`, hai lần `None` rồi app rơi về `co-trang`).
+- **Lỗi hệ thống (cả ba lần dựng)**: thiếu cặp 县令 → dân (cặp nhiều lượt của phản diện); `缠绕术 → triền quấn thuật`, `朝天贡辣椒 → Ớt Triều Thiên Cống`; thiếu `安城县 → 安昌县` trong `homophone_fixes` (11 dòng thô); `狗剩子` gán nữ (không chắc, transcript gọi là 儿子); `proper=None` ở mọi mục glossary (chưa rõ lỗi thật hay do cách in `bible-sheet.md`).
+- **Nhiễu (một hoặc hai lần dựng)**: none-3 gán 羽山 làm người hầu của 姬仓 thay vì 二狗子 và bịa hai cặp; none-1 `丁青天→二狗子: đệ / nhị ca`; none-2 và none-3 `铁荆棘` viết sai (Cật, giật); thiếu `欠条` ở none-1 và none-2; tên mục `丁青` ở none-2.
+- **Post-hoc, phải ghi**: đáp án gốc bỏ sót cặp `司马义 → 姬仓` và các lệch chữ chỉ có trong ASR thô; tôi thêm khi so với Bible (không sửa đáp án gốc). Bỏ các mục này thì `pair_reversed` = 0, 0, 0 và `fix_missing` = 0.
+- **Chưa đo**: chấm người đọc thứ hai; ảnh hưởng thật của các lỗi Bible lên bản dịch (chưa dịch lại với Bible đã sửa); p1t1 và bốn đoạn còn lại.
+- **Không quyết định gì ở đây**: việc giữ hay đổi model dựng Bible (mục "Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash`" trong `research.md`) chờ đủ số đoạn và Tuan xác nhận tiêu chí.
+
+## T086 (E1): chấm mù Film Bible v16, đoạn p1t1 (2026-12-12)
+
+- **Làm gì**: đáp án `key-p1t1.json` viết từ `qa/gold/p1t1/asr.json` trước khi mở Bible; chấm ba lần dựng `none` (prompt v16, `deepseek-v4.1-flash`) theo `HUONG-DAN-DOC.md`. Chi tiết, từng dòng nguồn và điểm: `translate-research/e1-bible/p1t1/e1-p1t1.md` và `score-p1t1.csv` (thư mục dự án). Không dùng LLM cục bộ, không sửa mã; chưa mở bản v15 và đoạn khác.
+- **Số đo (ba lần dựng)**: `pair_reversed` 0/0/0; `fix_harmful` 0/0/0; `term_wrong` 0/0/0 trên 12/38/48 mục; `char_missing` 2/2/2 (婶娘 và 大伯, chỉ có danh xưng, không tên riêng); `char_split` 0/1/1 (小文 tách khỏi 张有信, đáp án ghi unsure); `pair_register_wrong` 0/1/0 (二狗子→李半仙 `con`, ranh giới); thể loại `tien-hiep` đúng cả ba.
+- **Theo tiêu chí đề nghị**: đạt 0 đảo cấp bậc, 0 `fix_harmful`, `term_wrong`; **không đạt** `char_missing + merged + split` ≤ 1 (2/3/3; còn 0/1/1 nếu không tính nhân vật chỉ có danh xưng họ hàng, quyết định của Tuan) và độ ổn định cặp xưng hô giữa ba lần dựng (cùng từ 0,758; glossary 12/38/48 mục, giống nhau 0,283).
+- **Lỗi hệ thống**: không có 婶娘 và 大伯 trong `characters`; glossary không có đơn vị tiền và thể tích 升/石/担/斗; mô tả 张有信 là học võ. **Nhiễu**: 小文 tách riêng, cách tự xưng của 二狗子 với 黄老爷 và 李半仙, cách dịch 老犟驴, 火耗, 一贯, 麻布, 葛布 (xem md).
+- **Chưa chắc / chưa đo**: 小文 và 张有信 có phải một người; thiếu sót trong Bible chưa được so với bản dịch thật nên chưa biết gây lỗi dòng nào; một đoạn, chưa đủ kết luận về Flash (cần cả sáu đoạn).
+
+## T086 (E1): chấm mù Film Bible v16, đoạn luu (2026-12-12)
+
+- **Làm gì**: đáp án `key-luu.json` viết từ `qa/gold/luu/asr.json` trước khi mở Bible (người viết khác, người chấm dùng nguyên văn); chấm ba lần dựng `none-1..3` (prompt v16, `deepseek-v4.1-flash`) theo `HUONG-DAN-DOC.md`. Chi tiết, dòng nguồn, điểm: `translate-research/e1-bible/luu/e1-luu.md` và `score-luu.csv` (thư mục dự án, ngoài Git). Không dùng LLM cục bộ, không sửa mã; không mở bản v15 và đoạn khác.
+- **Số đo (ba lần dựng)**: `pair_reversed` 0/0/0; `fix_harmful` 0/0/0 (18 cặp `fixes` khác nhau đều đúng ở phim này); `char_missing + merged + split` 0/0/0 (总旗 chỉ có ở glossary và cặp xưng hô, không có mục `characters`); `pair_register_wrong` 3/2/6 (nặng nhất none-3: `李→陈时珍`, `李→马远`, `李→周先生` đều `ta / ngươi` với người được gọi lịch sự); `term_wrong` 2/54 (3,7 %), 4/59 (6,8 %), 1/57 (1,8 %); thể loại `xuyen-khong` đúng cả ba. Độ giống nhau tự động: tập cặp xưng hô 0,66; glossary 0,61; `fixes` 0,36.
+- **Theo tiêu chí đề nghị**: đạt 0 đảo cấp bậc, 0 `fix_harmful`, `char_*`; **không đạt** `term_wrong` ≤ 3 % ở none-1 và none-2, và không đạt ổn định cặp xưng hô giữa ba lần dựng (tên nhân vật chính ổn định).
+- **Lỗi hệ thống**: không có cặp `李 → 营地众人` (ít nhất 10 lượt); `丫丫 → 李` tự xưng `con`/`cháu` thay vì `em`; `石头 → 李` tự xưng `tiểu nhân` (nhẹ); tên chuẩn của nhân vật chính là một xưng hô (`李大哥 → Lý Đại Ca`, alias `李先生`); mọi mục glossary in `proper=None`; `fixes` thiếu và không ổn định giữa các lần dựng.
+- **Nhiễu**: `李 → X: ta / ngươi` ở none-3; `陈时珍 → 李: tiểu nhân` ở none-1 và none-3; `陈时珍 ↔ 马远` không có thoại ở none-2 và none-3; `辽饷 → lương tiễu Liêu`, `silicon dioxide` để tiếng Anh, `流贼 → giặc lưu manh`, `红谷 → lúa đỏ`; none-3 viết Hoa nhiều danh từ thường theo trật tự Trung Quốc (không tính vào `term_wrong`).
+- **Chưa chắc / chưa đo**: các `acceptable` của cặp xưng hô do người viết đáp án đặt (bỏ `tiểu nhân` cho 石头 và `con` cho 丫丫 thì `pair_register_wrong` còn 1/0/4); `n` của thuật ngữ trong đáp án lớn hơn số đếm lại trên `zh`; chưa biết `proper=None` do model hay do mã; chưa dịch lại với Bible đã sửa nên chưa biết các lỗi này gây lỗi dòng nào. Một đoạn, chưa đủ để quyết định giữ Flash.
+
+## T087: đọc mù thay đổi của lượt soát (2026-12-12)
+
+Dữ liệu: `qa/translate_gold.py` với mã v16 trên sáu đoạn vàng, sidecar `*.review-diffs.json` (361 mục). Gói đọc và điểm của từng người đọc: `translate-research/e2-review/` (`e2-<đoạn>.md`, `score-<đoạn>.csv`). Giải mã A/B bằng khóa riêng (không đưa người đọc).
+
+| Đoạn | Dòng | Thay đổi | Tốt hơn | Ngang | Tệ hơn | Cả hai sai |
+|---|---|---|---|---|---|---|
+| van | 602 | 37 | 24 | 10 | 3 | 0 |
+| coc | 654 | 73 | 40 | 13 | 19 | 1 |
+| p1t1 | 618 | 39 | 25 | 8 | 6 | 0 |
+| p1t2 | 880 | 73 | 45 | 22 | 6 | 0 |
+| p2t1 | 825 | 60 | 32 | 13 | 14 | 1 |
+| luu | 904 | 79 | 52 | 11 | 16 | 0 |
+| **Cộng** | 4 483 | 361 | **218** | 77 | **64** | 2 |
+
+Tệ hơn: 37/64 là câu ngắn đi, 27 trong số đó ở dòng đã vượt `[≤N]`. Số liệu tính bằng mã từ `review-diffs.json` và `reading_slots` của bản dịch cuối. Phát hiện phụ (chưa sửa): `quantity_note` báo 47 dòng (1 %) vì số trong tên chưa có trong Film Bible (二狗, 三阳郡, 十三爪 viết Nhị Cẩu, Tam Dương, Thập Tam Trảo); mỗi dòng như vậy tốn thêm vòng sửa. Kiểm tra lại sau khi sửa Bible sẽ biết còn bao nhiêu thật sự sai.
+
+## T087 (E2b): luật bổ sung cho lượt soát, đọc mù (2026-12-12)
+
+- **Chạy**: máy của Tuan, worktree của `claude/translate-experiments` (`c973c0e`; phần chạy tiếp ở `fc4eb57`), `qa/translate_gold.py`, mỗi đoạn một tiến trình, `DUB_CLOUD_PART_GROUPS=0`, `deepseek-v4.1-flash`, `low`, `max_concurrent` 8. Lượt có luật: `DUB_CLOUD_REVIEW_RULES=1`. Đối chứng: chép `cloud-bible.json` và `cloud-names.json` của lượt có luật, không đặt cờ.
+- **Đọc mù**: mỗi đoạn mỗi lượt một subagent Claude Sonnet, A/B xáo từng mục, ngữ cảnh 2 dòng trước 1 dòng sau ghi bản trước soát, đáp án để ngoài gói. Gói và điểm: `C:\Users\ad\Exp\e2b-review\`, `e2bc-review\`, `e2bc-rest\` (28 mục của phần chạy tiếp), `luu-mixed\` (lần đọc trộn); đáp án `C:\Users\ad\Exp\*-key.json`; script `e2b_packet.py`, `e2b_score.py`, `e2b_rebuild.py`, `e2bc_rest.py`, `luu_mixed.py` cùng thư mục (ngoài Git).
+
+| Đoạn | Có luật: thay đổi / tốt / ngang / tệ / cả hai sai | Đối chứng: thay đổi / tốt / ngang / tệ / cả hai sai |
+|---|---|---|
+| van | 52 / 39 / 3 / 9 / 1 | 48 / 35 / 5 / 8 / 0 |
+| coc | 77 / 59 / 8 / 10 / 0 | 52 / 34 / 9 / 9 / 0 |
+| p1t1 | 49 / 34 / 2 / 13 / 0 | 42 / 27 / 2 / 12 / 1 |
+| p1t2 | 71 / 48 / 4 / 19 / 0 | 60 / 41 / 3 / 16 / 0 |
+| p2t1 | 67 / 48 / 2 / 15 / 2 | 55 / 32 / 7 / 16 / 0 |
+| luu | 113 / 95 / 10 / 8 / 0 | 81 / 45 / 6 / 30 / 0 |
+| **Cộng** | 429 / 323 / 29 / 74 / 3 | 338 / 214 / 32 / 91 / 1 |
+
+- Cờ `sev` 1: 4 mục (có luật), 2 mục (đối chứng).
+- Lỗi API: từ 13:25:45 key cũ trả `429 {"code":"TOKEN_PACKAGE_EXHAUSTED","message":"token package exhausted"}`; chỉ đối chứng bị ảnh hưởng, không khối đã lưu nào thiếu lượt soát. `review_errors` của năm lượt chạy tiếp: 0.
+- Chi phí theo giá 0,30 / 0,006 / 1,20 USD mỗi triệu token: có luật 1,66; đối chứng 1,52 + 0,24.
+
+### Thời gian và token tốn thêm của luật soát (tính 2026-12-13)
+
+Tính từ `cloud-requests.jsonl` và `cloud-stats.json` của hai lượt trên (`C:\Users\ad\Exp\review_cost.py`), không chạy thêm. Mỗi đoạn dịch tuần tự một luồng, nên tổng thời gian các request khớp thời gian đồng hồ (`van`: 808 so với 809 s). Request lỗi bị loại. Thời gian đối chứng của năm đoạn bị 429 = đoạn từ request đầu đến hết khối cuối đã lưu của lượt đầu + `translate_seconds` của lượt chạy tiếp; request của khối đang dở (phải làm lại) không tính. Film Bible không tính.
+
+| Sáu đoạn, 66 khối | Đối chứng | Có luật |
+|---|---|---|
+| Request soát: số, tổng giây, trung bình | 80; 1.483 s; 18,5 s | 74; 1.640 s; 22,2 s |
+| Request soát: token vào / ra (trong đó suy nghĩ) | 1.610.584 / 319.212 (310.341) | 1.567.360 / 321.078 (305.309) |
+| Request sửa dòng: số, tổng giây | 32; 439 s | 31; 424 s |
+| Cả lượt dịch: thời gian | 4.647 s | 4.873 s (+4,9 %) |
+| Cả lượt dịch: token ra | 1.005.620 | 1.005.527 |
+| Tốc độ model (token ra/giây, mọi request) | 219 | 207 |
+| Chi phí | 1,70 USD | 1,63 USD |
+
+Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 / 809, coc 912 / 703, p1t1 822 / 576, p1t2 786 / 915, p2t1 820 / 923, luu 773 / 947.
+
+- **So cặp theo cùng khối (66 khối)**: request soát có luật lâu hơn trung bình 2 s một khối (độ lệch chuẩn 19 s, sai số chuẩn khoảng 2,3 s), token ra chênh trung bình +28 (độ lệch chuẩn 4.146). Không phân biệt được với 0.
+- **Kết luận**: luật không làm lượt soát sinh thêm token, nên không thấy tốn thêm thời gian hay tiền. Thô: phần soát chậm hơn 157 s, bằng +3,4 % cả lượt dịch; nhưng lượt có luật chạy lúc model trả chậm hơn khoảng 5 % (chạy cùng lúc với E6). Phần thêm chắc chắn chỉ là đoạn luật trong prompt soát, ước khoảng 150 đến 200 token vào mỗi request (ước lượng, chưa đếm), dưới 0,01 USD cho cả sáu đoạn.
+- **Nhiễu**: mỗi nhánh một lượt, hai lượt chạy ở hai thời điểm; thời gian một đoạn chênh tới 275 s theo cả hai chiều do request bị cắt và tốc độ model.
+
+## T085 (E6): nhóm khối cho phim dài (2026-12-12)
+
+- **Chạy**: phim 3.712 dòng (job `…-21052`, chép ra `C:\Users\ad\Exp\e6\input\`, thư mục job không bị ghi), `backend/worker.py translate`, ba nhánh cùng Film Bible và tên đã chốt; `DUB_CLOUD_PART_GROUPS=6`; `=2` với `DUB_CLOUD_GROUP_MAX_LINES=0`; không đặt (phần 30 phút). Kết quả từng nhánh ở `C:\Users\ad\Exp\e6\{a,b,c}\`; số đo tính bằng `e6_metrics.py` ra `e6\metrics.json`. Bảng số ở `research.md` §8.
+- **`review_errors`**: 0 ở cả ba nhánh (kiểm bằng log request và trace; nhánh (b) có một lần `RemoteDisconnected` ở request sửa dòng, thử lại thành công).
+- **Đọc mù quanh ranh giới** (hai subagent Claude Sonnet, A/B xáo theo khối, đáp án `e6-key.json`, gói `e6-review\`): 
+
+| Khối (dòng) | Người 1: điểm phạt (a) / (c) | Người 2: điểm phạt (a) / (c) |
+|---|---|---|
+| 1 (604 đến 643) | 2 / 2 | 4 / 8 |
+| 2 (1249 đến 1288) | 3 / 8 | 13 / 19 |
+| 3 (1869 đến 1908) | 4 / 2 | 8 / 7 |
+| 4 (2503 đến 2542) | 1 / 2 | 2 / 4 |
+| 5 (3094 đến 3133) | 2 / 68 | 2 / 68 |
+| **Cộng** | **12 / 82** | **29 / 106** |
+
+- Hậu kiểm của nhánh `claude/project-thread-7pgrj2` chạy trên ba kết quả: `self_humble_unmarked` (a) 11, (b) 23, (c) 24 dòng; `pair_self_register` (a) 27, (b) 0, (c) 18. Chưa chấm đúng sai các cờ này.
+- **Trần dòng mỗi nhóm**: `plan_parallel_parts` với `DUB_CLOUD_PART_GROUPS=6` trên phim này ra nhóm 591 đến 645 dòng khi `max_concurrent` 8, nhưng 1.210 đến 1.254 dòng khi `max_concurrent` 3 (trần đặt 800). Lỗi chưa sửa.
+- **Kiểm thử**: `python -m unittest test_cloud` (đặt `PYTHONUTF8=1`) 97 test OK sau khi lấy `fc4eb57`. Không đổi mã ở lượt này.
+- Chi phí E6: 3,50 USD. Tổng E2b, đối chứng và E6: khoảng 6,9 USD (trần 10 USD).

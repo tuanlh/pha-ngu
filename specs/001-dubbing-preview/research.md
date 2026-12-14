@@ -77,7 +77,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Lượt dịch chính không suy nghĩ (chỉ soát dùng `low`) | **Loại** | "Mức suy nghĩ" dưới đây |
 | Chia phim thành các phần 10 phút dịch song song (`DUB_CLOUD_PART_MINUTES`) | **Loại** (mã còn, tắt mặc định) | "Dịch song song phần 10 phút" dưới đây |
 | Tách đôi khối khi request bị cắt vì hết token (`DUB_CLOUD_SPLIT_CUT`) | Mặc định bật | "Request bị cắt" dưới đây, `plan.md` |
-| Chia song song theo khối cân bằng | **Đã duyệt, bật mặc định 2026-12-12** (T081) | "Chia song song theo khối cân bằng" dưới đây |
+| Chia song song theo khối cân bằng | **Đã duyệt, bật mặc định 2026-12-12** (T081); **mở rộng cho mọi độ dài phim từ 2026-12-13** (T085b/E6, trần 800 dòng) | "Chia song song theo khối cân bằng" và "8. Kết quả E6" dưới đây |
 | Một tên riêng chỉ một cách viết trong cả phim: một lượt cloud (`deepseek-v4.1-flash`, suy nghĩ `low`) chốt nhóm tên chỉ khác một chữ từ số dòng OCR và ASR, câu ngữ cảnh, Film Bible và tên đã chốt ở series (chỉ để tham khảo, tên Tuan sửa luôn thắng) | Tuan chọn 2026-12-11 (T082) | "Chốt tên riêng một cách viết" dưới đây, `qa.md` T082 |
 | Kho series khóa tên của phim chạy trước | **Loại** (Tuan 2026-12-11) | "Chốt tên riêng một cách viết" dưới đây |
 | Chọn lại tên theo cả series rồi sửa lại các phim đã xuất | **Loại** (Tuan 2026-12-11: không hợp lý khi phải sửa phim cũ) | "Chốt tên riêng một cách viết" dưới đây |
@@ -88,13 +88,16 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | E5/T091: gợi ý "đổi giọng" trong lượt soát (`DUB_CLOUD_VOICE_HINTS`, CAM++ theo dòng) | **Giữ tắt** 2026-12-12: chỉ tách được 1–3 trong 17 cặp sai, không sửa được ca Hồ đường chủ; không tách nhầm | "T091" dưới đây, `qa.md` T091 |
 | T092: mã giọng `[voice X]` trên từng dòng (`DUB_CLOUD_VOICE_IDS`) | **Giữ tắt** 2026-12-13: sửa được ca Hồ đường chủ (0/10 thành 20/20) nhưng trên phim thứ hai **chưa chứng minh được lợi ích** (25 cặp hai kiểu trái nhau: 14 so với 11, p = 0,69). Thử thêm một mô hình giọng khác (wespeaker): **chưa thấy bản dịch đúng hơn**, trên 22496 để trống người nói nhiều hơn (94–95 dòng); mô hình nhúng khác nữa chưa thử. **Tuan quyết 2026-12-13: dừng hướng nhận giọng**, không thử ERes2NetV2, không đóng gói; chuyển sang hướng thêm khung hình. Quy tắc prompt, sửa Bible, suy nghĩ `high`, glm: **Loại** | "T092" dưới đây, `qa.md` T092 |
 | Nhật ký mọi request cloud `work/cloud-requests.jsonl` | Đã làm (T079) | `plan.md`, `qa.md` T079 |
-| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073) | `plan.md`, `qa.md` T073 |
+| Phim trên 60 phút dịch theo phần 30 phút, phần cuối dưới 30 phút gộp vào phần trước | Đã làm (T073); **thay bằng nhóm khối từ 2026-12-13** (T085b/E6, `DUB_CLOUD_LONG_SEGMENTS=1` bật lại cách cũ) | `plan.md`, `qa.md` T073 |
 | Một giọng đọc duy nhất, mặc định Hải Đăng; đổi giọng sau khi xuất | Tuan chọn 2026-12-11 | `tts-voice.md`, `qa.md` T076 |
 | Trộn 3 stem thích ứng, M&E ba dải, master -16 LUFS | Đã làm (T074) | `mix.md`, `qa.md` T074 |
 | Khóa cứng việc dọn file trung gian của job đã xong | Đã làm (T075), chỉ chủ dự án đổi được | `plan.md`, `qa.md` T075 |
 | Tự chạy tiếp job báo lỗi, không bao giờ chạy tiếp job người dùng đã dừng | Đã làm (T078) | `plan.md`, `qa.md` T078 |
 | Phát hành bằng bộ cài mỏng, dữ liệu ở `%LOCALAPPDATA%\PhaNgu`, ký mã và tự cập nhật để sau | Tuan chọn 2026-12-09 (T071) | `de-xuat-dong-goi.md`, `qa.md` T071 |
 | Ngân sách âm tiết mặc định bật; tên Latin chỉ ở profile hiện đại; MetricX loại | Tuan chọn 2026-12-09 (T069) | `de-xuat-cai-tien.md`, `qa.md` T069 |
+| Film Bible tiếp tục dựng bằng `deepseek-v4.1-flash` (chưa có API V4 Pro); giữ nếu bộ chấm Bible đạt | **Đã đo E1** (18 Bible, không đảo cấp bậc chính; khuyến nghị giữ Flash, chờ Tuan chốt tiêu chí) (T086) | mục "5. Kết quả E1" dưới đây, `qa.md` T086 |
+| Phim trên 60 phút dịch theo nhóm khối thay cho phần 30 phút, kèm trần ngữ cảnh mỗi nhóm | **Đã làm, mặc định từ 2026-12-13** (Tuan chọn "Bật cả hai" sau E6; trần 800 dòng; `DUB_CLOUD_LONG_SEGMENTS=1` bật lại phần 30 phút) (T085b) | "8. Kết quả E6" dưới đây |
+| Luật bổ sung cho lượt soát (`DUB_CLOUD_REVIEW_RULES`) | **Đã làm, mặc định bật từ 2026-12-13** (Tuan chọn "Bật cả hai"; PROMPT v17; thời gian thêm không phân biệt được với 0, xem `qa.md` T087) (T087) | "7. Kết quả E2b" dưới đây |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -446,3 +449,152 @@ Tuan đồng ý dừng hướng nhận giọng và tiếp tục hướng thêm k
 - **Lý do dừng:** lợi ích không thấy rõ trên phim thứ hai, với cả CAM++ lẫn wespeaker; wespeaker còn để trống người nói nhiều ở 22496.
 - **Chưa biết:** mô hình nhúng khác có khá hơn không (chưa thử).
 - **Còn lại trong repo:** cờ `DUB_CLOUD_VOICE_IDS` và `DUB_CLOUD_VOICE_HINTS` tắt mặc định, app chạy như trước khi có hai cờ. 77 cặp dòng Tuan đã nghe (`qa/e5_voice/listen-22496-answers.txt`, `listen-17992-answers.txt`, kèm tệp khóa) dùng được làm mốc đo cho hướng khác về gán người nói: cùng người hay khác người giữa hai dòng liền nhau; mẫu không ngẫu nhiên.
+
+## Đối chiếu tài liệu "Tối Ưu AI Dịch Phim" (2026-12-12)
+
+Người soạn: Claude. Người đọc: Tuan. Nguồn: tệp `Tối Ưu AI Dịch Phim.txt` (khoảng 480 dòng, đề xuất quy trình 5 request trên DeepSeek-V4.1-Flash). Đối chiếu với `origin/main` (PROMPT v15, Bible v8) và với bản đang sửa dở trên máy của Tuan (chưa vào Git, đọc ở chế độ chỉ đọc: PROMPT v16 có quy tắc cấp bậc, `review_names` chốt tên bằng cloud, Bible `address` hai chiều theo một thứ hạng). Nhánh `claude/parallel-parts` (nhóm khối, chưa đẩy lên GitHub) đọc qua commit `e8132e3`.
+
+**Cách đọc tài liệu**: nhiều số trong tài liệu là mô phỏng hoặc từ nguồn tôi chưa mở (bảng chi phí tự ghi "mô phỏng", một nguồn ghi `unknown_url`, các nghiên cứu năm 2026 tôi không kiểm chứng được). Tôi chỉ coi là chứng cứ những gì đo trong repo; còn lại là giả thuyết cần đo. Điểm yếu lớn nhất: tài liệu mô tả một pipeline *dịch xong rồi mới hỏi người nói, bật suy nghĩ mặc định, nhồi cả khối trước, tự sửa hai vòng*; app hiện tại không làm như vậy (bảng dưới), nên phần lớn "điểm nghẽn" của tài liệu không áp dụng.
+
+### 1. Năm điểm nghẽn của tài liệu so với app
+
+| Điểm nghẽn tài liệu nêu | Thực tế trong app | Kết luận |
+|---|---|---|
+| 1. Thinking bật mặc định làm tăng 2,5 lần chi phí, nên tắt ở lượt dịch chính | App đã đặt mức tường minh `low` (Tuan chọn 2026-12-08). Đo đọc mù Lưu Dân 325 câu: tắt 11,4 %, `low` 4,5 %, `medium` 4,1 %, `high` 3,2 % câu lỗi; lượt chính không suy nghĩ thử lại 2026-12-11 vẫn lỗi gấp khoảng hai | **Giữ**. Không thử lại (đã loại, số đo ở mục "Mức suy nghĩ"). Chưa kiểm: proxy có bỏ qua `temperature` khi suy nghĩ bật như API chính thức không (app gửi 0,2 / 0,35) |
+| 2. Bible một request trên Flash bị Context Rot, nên Map-Reduce bằng V4-Pro | Bible một request không suy nghĩ, tách phần khi quá 60.000 ký tự (`BIBLE_PART_CHARS`), phần sau chỉ trả cái mới (`BIBLE_PRIOR`); sau đó có lớp app: `reconcile_names`, `clean_aliases`, kho tên series, và (bản đang sửa) `review_names`. Tuan chưa có API V4 Pro | **Chưa đổi**; xem T086: phải đo xem Bible Flash có chuẩn không, không giả định |
+| 3. Khối 80 dòng cố định, nhồi cả khối trước | Khối cắt theo khoảng lặng cảnh (48 đến 96 dòng, `plan_batches`), lịch sử *đã sửa* của mọi khối trước, đọc trước 4 dòng. Đo T066 trên DeepSeek: 40 dòng 11,2 %, 60 dòng 8,0 %, 80 dòng 8,0 %, 120 dòng 10,4 %; 50 dòng thử lại 2026-12-11 tệ hơn. Số liệu của tài liệu về 10 đến 100 dòng là của Qwen2.5 7B/72B trên phụ đề không có ID | **Giữ 80**, không đề nghị 35 (cửa sổ ±5 thay lịch sử cũng đã bị loại: Tuan ưu tiên chất lượng, model thấy toàn bộ lịch sử) |
+| 4. Hỏi nhãn người nói *sau* khi dịch | Mỗi dòng trả lời `số|người nói>người nghe|tiếng Việt`; luật prompt buộc quyết định ai nói với ai trước khi chọn xưng hô; thiếu cột nhãn thì hỏi lại (`label_retries`); `speaker_notes` và `address_notes` đưa nghi ngờ về cho model dưới dạng gợi ý | **Không áp dụng**. Phần đáng lấy từ ý này là *tín hiệu giọng nói thật* (T088) |
+| 5. Tự soát toàn khối rồi sửa hai vòng bằng cùng model | Một lượt soát cả khối (chỉ trả dòng cần đổi, không giải thích), chỉ nhận khi số vấn đề tất định không tăng và không mất tên/thuật ngữ của Bible; các vòng sau chỉ gửi lại dòng có lỗi *tất định* kèm ghi chú, tối đa hai vòng | **Phần lớn đã có**. Chưa biết lượt soát giúp hay hại: xem T087 |
+
+### 2. Những ý khác của tài liệu, đã có hoặc không đáng làm lúc này
+
+- **Ngân sách âm tiết `[≤N]`, trần 1,15 lần, dòng vượt bị gửi lại**: đã làm và bật mặc định (T069). Tài liệu đặt hệ số theo 4,8 âm tiết/giây; app đo trực tiếp giọng đọc thật. Việc chưa làm: kéo dài khe đọc theo khoảng lặng phía sau (T089).
+- **Cổng cứng / cờ mềm**: `line_problems` (cứng: dòng rỗng, chữ Hán, Pinyin, từ ngoại, mất phủ định, mất số lượng, `ngươi` với bề trên, quá dài) và `speaker_notes`/`address_notes` (mềm, hỏi lại một lần rồi theo model) đã tách đúng như tài liệu khuyên. Cổng phủ định cố ý hẹp (chỉ 不是 trần thuật) để tránh báo oan (不得不 nằm trong danh sách miễn của `postcheck_rules`; 差点没 và 好不容易 tôi chưa thấy trong danh sách đó, chưa kiểm xem luật cứng nào của app có báo oan chúng). Còn thiếu rất nhỏ: nghĩa của `打X折` (打八折 là giảm 20 %); số 万/亿 đã có `missing_numbers`. Chỉ đáng thêm kèm test khi có phim hiện đại (hiện chưa có mẫu).
+- **Bible theo thể loại, cặp xưng hô có hướng, tên chuẩn một cách viết, kho tên theo series**: đã có (`profiles/*.json`, `address`, `series_glossary.py`). Bản đang sửa dở bắt thêm lỗi đảo cấp bậc, đúng loại lỗi tài liệu coi là nghiêm trọng nhất; không đề xuất gì thêm ở đây.
+- **Bảng bẫy "convert" (把, 被, trật tự định ngữ, viết tắt như 北大)**: một phần nằm trong luật prompt và profile; các bẫy viết tắt và `被` chủ yếu nảy sinh ở phim hiện đại mà repo chưa có mẫu để đo. Không thêm luật vào prompt khi không đo được (prompt dài thêm là rủi ro đã được chính tài liệu cảnh báo).
+- **Giờ thấp điểm giảm 50 %**: khớp với bảng giá trong bộ nhớ dự án (peak 0,30 / 0,006 / 1,20; off-peak 0,15 / 0,003 / 0,60 mỗi 1 triệu token). Tuan ưu tiên chất lượng trước chi phí nên chưa làm.
+- **MetricX, đo bằng BLEU, giám khảo LLM làm điểm tuyệt đối**: đã loại hoặc không dùng (T069). Ý hay là cho **code** cộng điểm phạt cố định (nặng −10, vừa −5, nhẹ −1) thay vì để LLM cộng; áp dụng vào cách chấm thí nghiệm (T090).
+
+### 3. Đề xuất, xếp theo ưu tiên
+
+Tất cả đều cần đo trước khi đổi mặc định. Chưa đề xuất nào trái quy tắc dự án; cái nào chạm vào hướng đã bị loại hoặc đã đo thì ghi rõ.
+
+**T085 (ưu tiên 1) Nhóm khối cho phim trên 60 phút, kèm trần ngữ cảnh** (Tuan đồng ý hướng này 2026-12-12, điều kiện: giữ chất lượng và không chạm giới hạn đầu vào của model).
+- *Làm gì*: bỏ cách cắt phần 30 phút (`plan_segments`, đuôi 40 dòng chỉ có tiếng Trung, phần cuối gộp tới khoảng 63 phút) và dùng chung `plan_block_groups` với phim ngắn, tức nhóm cân theo số dòng và đuôi 40 dòng có bản nháp tiếng Việt. Số nhóm = max(làm tròn(số khối / 3) giới hạn 2 đến 6, ⌈số dòng / `DUB_CLOUD_GROUP_MAX_LINES`⌉), với trần mặc định đề nghị **800 dòng mỗi nhóm**; các nhóm vượt `max_concurrent` thì xếp hàng. `history_from` giữ làm lưới an toàn thứ hai.
+- *Vì sao có trần*: mỗi dòng lịch sử tốn khoảng **46 token** đầu vào (đo từ `work/cloud-requests.jsonl`, 17 lượt chạy khối đầu đến khối cuối, 42 đến 49 token/dòng, phần cố định khoảng 3.000 đến 3.700). Với `blocks/3` giới hạn 6 nhóm, phim 6 giờ (khoảng 7.200 dòng, 20 dòng/phút) sẽ có nhóm 1.200 dòng, khối cuối đọc khoảng 58.000 token; phim 10.000 dòng thành 6 nhóm 1.700 dòng, khoảng 82.000 token, **lớn hơn đỉnh 70.086 token** có trong log hiện tại và lớn hơn mọi nhóm của cách 30 phút (tối đa khoảng 1.300 dòng, 63.000 token). Trần 800 dòng ≈ 40.000 token, thấp hơn cả hai. Giới hạn 1 triệu token của model (theo tài liệu và bài báo, tôi chưa kiểm) không phải ràng buộc; ràng buộc là chất lượng đọc hiểu khi ngữ cảnh dài (tài liệu dẫn LongBench-V2 45,2 của Flash, chưa kiểm chứng), nên 800 là điểm xuất phát để đo chứ không phải hằng số đã chứng minh.
+- *Dữ liệu sẵn có*: trên máy Tuan có hai lượt dịch của phim 3.712 dòng (rất có thể cùng một phim, chưa kiểm): tuần tự 12,6 triệu token vào / 4.500 s, và theo phần 30 phút 4,1 triệu token vào / 1.497 s, cả hai 49 khối. Chưa ai đọc so hai bản. Phim 3.859 dòng một luồng: 14,1 triệu token vào / 3.459 s.
+- *Rủi ro chính*: các nhóm không thấy lịch sử của nhau, nên nhân vật phụ hoặc vật phẩm không có trong Bible có thể bị dịch khác nhau giữa các nhóm; số ranh giới nhiều hơn cách 30 phút khi phim 1 đến 2 giờ (6 nhóm thay vì 2 đến 4 phần). Đây là lý do 10 phút song song từng bị loại (`DUB_CLOUD_PART_MINUTES`, token ra +30 đến 60 %, mỗi phần chỉ thấy lịch sử riêng).
+- *Đo (E6)*: xem mục 4.
+
+**T086 (ưu tiên 1) Bộ chấm Bible, để quyết định giữ Flash**
+- *Làm gì*: Claude tự đọc transcript chuẩn của sáu đoạn (`qa/gold`) *trước khi mở Bible*, ghi đáp án (nhân vật có tên nói từ 3 lần trở lên, bí danh, giới tính, cặp xưng hô hai chiều có cấp bậc, thuật ngữ riêng); rồi chấm Bible do app dựng. Ba lần dựng cho mỗi đoạn để đo độ ổn định (ghi nhận hiện nay: dựng lại Bible có thể đổi tên).
+- *Tiêu chí đề nghị cho "chuẩn"* (Tuan xác nhận hoặc đổi): 0 cặp đảo cấp bậc; 0 mục `fixes` làm hỏng một từ đúng; nhân vật nói nhiều bị bỏ sót hoặc bị gộp nhầm không quá 1 mỗi đoạn; mục thuật ngữ sai không quá 3 % số mục; ba lần dựng không khác nhau ở cặp xưng hô hoặc tên nhân vật chính. Nếu đạt thì giữ Flash và không cần V4 Pro. Nếu không đạt thì ghi rõ lỗi nằm ở loại nào (điển cố, cấp bậc, tên) rồi mới quyết định thêm bước hay xin API Pro.
+- *Chuẩn bị sẵn*: tách biến môi trường model riêng cho Bible (`DUB_CLOUD_BIBLE_MODEL`, mặc định bằng model chính) để khi có API Pro chỉ cần đặt một biến; chưa đổi hành vi nào. Thử Bible có suy nghĩ đã đo ở T069 (không bên nào rõ ràng hơn, một đoạn 326 dòng); đo lại bằng bộ chấm mới vì cỡ mẫu trước nhỏ.
+
+**T087 (ưu tiên 2) Đo xem lượt soát hiện tại giúp hay hại, rồi mới thiết kế lại**
+- *Dữ kiện*: lượt soát đổi khoảng 3 đến 14 % số dòng (thường quanh 6 %: 246/3.859, 203/3.712, 729/10.713, 69/505; từ `*.cloud-stats.json` trong thư mục job, ngoài Git). Chưa có số nào cho biết các thay đổi đó đúng hay sai.
+- *Làm gì*: ghi mọi cặp (nguồn, trước soát, sau soát) của lượt chạy cơ sở; Claude đọc mù từng thay đổi: tốt hơn, ngang nhau, hay tệ hơn (sai nghĩa, mất phủ định, đảo xưng hô). Chỉ khi tỷ lệ "tệ hơn" đáng kể (đề nghị > 10 % số thay đổi) hoặc có lỗi nặng còn sót mà soát bỏ qua thì thử biến thể nhẹ hơn của tài liệu: lượt critic chỉ trả `id|loại|mức|lý do ≤ 15 từ`, rồi một lượt vá chỉ chạm đúng các dòng được nêu (app ghép lại). Biến thể này thêm một request cho khoảng một nửa số khối.
+- *Cảnh báo về chứng cứ*: tài liệu dẫn các con số (31,5 %, +2,63 xCOMET, +3,04 COMET) từ các bài tôi không kiểm; chúng đo trên tác vụ khác (dịch văn bản, không phải thuyết minh Trung–Việt), nên không dùng làm lý do đổi.
+
+**T088 (ưu tiên 2) Nhãn giọng nói [S1]/[S2] từ tách người nói (diarization)**
+- *Vì sao*: app chỉ biết nam/nữ của từng câu, không biết hai người nam là một hay hai người. Lỗi "sai chủ thể" và gán nhầm người nói là loại còn sót trong T068 (p2t1 dòng 743, 745) và là loại lỗi nặng ở lượt đọc 07-12 (92 trên 922 câu lỗi). Bản dịch hiện suy ra người nói từ ngữ cảnh và nam/nữ; một nhãn cụm giọng ổn định (cùng giọng = cùng người) là tín hiệu mà prompt chưa có, và app đã có sẵn `vocals.wav` đã tách nền.
+- *Làm gì (chỉ khả thi, chưa nối vào pipeline)*: chạy CAM++ (3D-Speaker) hoặc pyannote trên `vocals.wav` của 2 đến 3 đoạn gold, gán cụm cho từng dòng, so với nhãn người nói của model và với đọc của Claude ở những dòng hai bên bất đồng. Đo độ tinh khiết cụm và số dòng sửa được. Số DER trong tài liệu (4,7 % hai người, 8,0 % nhiều người) là số của tác giả mô hình, chưa kiểm trên phim của dự án. Chỉ nối vào Request nếu đo cho thấy cụm giúp thật; phải chạy GPU nối tiếp (một GPU duy nhất) và là luồng chạy trên máy Tuan.
+- *Ghi chú*: bước này thêm một mô hình cần tải; Tuan đã cho phép tải tài nguyên tự do cho dự án.
+
+**T089 (ưu tiên 3) Khe đọc dài hơn khi có khoảng lặng**
+- `SLOT_TAIL_MS` cố định 650 ms (`reading_slots` và bước xuất `fit` phải giống nhau). Khi khoảng lặng sau thẻ dài (vài giây), cho khe dài tới một trần (đề nghị 1,5 s) để dòng ngắn bớt phải rút gọn. Còn lại 6,4 % dòng bị tăng tốc quá 1,15 lần ở Cóc Vàng (T069), chủ yếu là thẻ rất ngắn; đây là phần có thể cải thiện mà không đụng vào lời dịch. Đổi cả `backend/cloud_translate.py` và `src/media.rs`, nên cần test hai bên cùng khe; hiệu quả cần đo bằng báo cáo `qa/speedup_report.py`.
+
+**T090 (ưu tiên 3) Cách chấm thí nghiệm có thể so sánh**
+- Dòng mô hình trả lời khác nhau giữa hai lượt chạy cùng cấu hình khoảng 45 % (đo ở thí nghiệm phần song song), nên một so sánh trên một đoạn 300 dòng không phân biệt nổi chênh 2 điểm phần trăm: với tỷ lệ lỗi khoảng 8 % và 600 dòng mỗi nhánh, sai số chuẩn khoảng 1,6 điểm; trên cả sáu đoạn (4.357 dòng) khoảng 0,6 điểm. Vì vậy: mỗi nhánh chạy cả sáu đoạn; Claude chỉ đọc mù các dòng hai nhánh khác nhau (`qa/blind_pairs.py`); mỗi lỗi ghi `loại`, `mức` như `errors.csv`; code tự cộng điểm phạt (nặng −10, vừa −5, nhẹ −1 trên 100 dòng); lỗi đảo cấp bậc xưng hô luôn tính nặng. Kiểm định đảo vai (đảo cấp trên và cấp dưới thử xem câu còn xuôi không) của tài liệu dùng làm quy tắc khi đọc xưng hô.
+
+### 4. Vòng thí nghiệm gộp (một lượt, theo yêu cầu của Tuan)
+
+Chạy được trên cloud (không GPU) trừ E5. Ước tính chi phí: phim 602 dòng tốn 0,10 đến 0,20 USD (đo 2026-12-09), nên mỗi nhánh sáu đoạn khoảng 1 đến 1,5 USD, cả vòng dưới 10 USD nếu không tính E6 dài (một phim khoảng 3.700 dòng cỡ 2 đến 4 USD mỗi nhánh).
+
+| Mã | Câu hỏi | Nhánh | Đo | Quyết định phụ thuộc |
+|---|---|---|---|---|
+| E1 | Bible Flash có chuẩn và ổn định không (T086) | 6 đoạn × 3 lần dựng, `none` so với `low` | bộ chấm Bible ở trên; độ lệch giữa ba lần dựng | Giữ Flash, hay bổ sung bước, hay xin API Pro |
+| E2 | Lượt soát giúp hay hại (T087) | lượt cơ sở có ghi diff soát | Claude đọc mù từng thay đổi | Có thiết kế lại soát hay không |
+| E3 | Critic nhẹ + vá tối thiểu (chỉ chạy nếu E2 cho thấy cần) | cơ sở so với critic | điểm phạt, số request, token | Có bật biến thể không |
+| E5 | Nhãn cụm giọng có giúp không (T088) | khả thi trên 2 đến 3 đoạn, máy Tuan | độ tinh khiết cụm; số dòng sửa được | Có nối vào Request không |
+| E6 | Nhóm khối cho phim dài giữ được chất lượng và an toàn ngữ cảnh không (T085) | phim 3.712 dòng: tuần tự (có sẵn), phần 30 phút (có sẵn), nhóm 6, nhóm 2 (đẩy ngữ cảnh lên khoảng 85.000 token để thấy giới hạn) | số cách viết khác nhau của cùng tên và thuật ngữ giữa các nhóm; lệch `ta`/`tôi` theo cặp; vấn đề tất định; Claude đọc mù mẫu quanh ranh giới nhóm và các dòng khác nhau; token vào tối đa mỗi request; thời gian | Có thay `plan_segments`; giá trị trần 800 dòng |
+
+E4 (khe đọc dài hơn, T089) chạy riêng bằng `qa/speedup_report.py` sau khi nhánh có số dòng của E1 đến E3 ổn định. Không thử lại: lô 35 hoặc 50 dòng, tắt suy nghĩ ở lượt chính, `[≤N]` bỏ, cửa sổ ±5 thay lịch sử, Bible Map-Reduce bằng V4 Pro (không có API), MetricX.
+
+**Chưa đo ở lượt này**: toàn bộ số trong mục 3 về lượt soát (3 đến 14 %) lấy từ file thống kê của job, chưa kiểm chất lượng; 46 token/dòng đo trên 17 lượt chạy từ log gần đây; chưa chạy lại bất kỳ nhánh nào từ tài liệu.
+
+### 5. Kết quả E1: Film Bible bằng Flash (2026-12-12, T086)
+
+Chi tiết số đo và hạn chế ở `qa.md` T086. Tóm tắt: sáu đoạn × ba lần dựng (18 Bible), chấm mù bởi các luồng Claude đọc.
+
+- **Điểm chính**: không có lần dựng nào đảo cấp bậc của nhân vật chính, không có mục `fixes` nào làm hỏng chữ đúng, tên nhân vật chính giống nhau ở cả sáu đoạn, thể loại gần như luôn đúng. Hai lần dựng ở p1t2 có `司马义→姬仓: ta/ngươi`, nhưng đó là mục người chấm tự thêm sau khi mở Bible, và quan hệ ấy đổi giữa đoạn (lộ thân phận) nên một cặp tĩnh không biểu diễn đúng.
+- **Chỗ không đạt**: thiếu nhân vật chỉ có danh xưng (婶娘, 大伯, 三姐, 县令), cặp có người nghe là nhóm vô danh, vài thuật ngữ sai hình thức hoặc nghĩa (1 đến 4 mục mỗi đoạn), sắc thái xưng hô lệch ở cặp phụ (trẻ gọi người lớn `con/cháu`), và **độ ổn định thấp giữa các lần dựng** (cặp xưng hô giống nhau 0,63, glossary 0,62, `fixes` 0,75).
+- **Khuyến nghị**: **giữ Flash cho Bible, chưa cần V4 Pro.** Lỗi quan sát được là độ phủ và nhiễu, không phải sai cấp bậc hay sai tên chính; chưa có bằng chứng V4 Pro sửa được loại lỗi này (loại lỗi "thiếu người chỉ có danh xưng" là hệ quả của chính luật prompt hiện tại). Tiêu chí đề nghị cần chỉnh để dùng được: `term_wrong` tính "không quá 1 mục mỗi đoạn" thay vì 3 %; nhân vật chỉ có danh xưng không tính vào `char_missing` (hoặc đổi luật prompt, xem dưới). Tuan quyết.
+- **Chưa kiểm**: mức ảnh hưởng của các thiếu sót lên bản dịch (chưa so Bible với bản dịch thật; E2 cho các thay đổi của lượt soát, không cho Bible); bước `review_names` (T082) có bù lỗi `fixes` không; model trả `proper` ở bao nhiêu mục.
+- **Thử tiếp, rẻ và đo được trên đúng bộ chấm này** (xếp theo kỳ vọng, đều chạy cloud, mỗi lần dựng khoảng 15 đến 60 giây): (a) dựng ba lần song song rồi gộp (hợp của nhân vật, glossary và `fixes` đã lọc theo tần suất, bỏ phiếu đa số cho từ xưng hô của cặp, cặp chỉ có ở một lần dựng thì giữ nếu có thoại làm chứng) để giảm nhiễu; (b) thêm một luật vào `address` cho trẻ và người nhỏ tuổi gọi người lớn (哥/姐 là em/anh/chị, không phải con/cháu) và cho người nghe là nhóm; (c) cho phép cặp nhân vật chỉ có danh xưng vào `characters` nếu nói từ 5 lượt. Chưa làm: chưa có chứng cứ rằng (a) hay (b) tốt hơn trước khi chạy lại bộ chấm; việc chạy lại tốn thêm công của các luồng đọc (ba lần dựng × sáu đoạn).
+
+### 6. Kết quả E2: lượt soát của một khối giúp hay hại (2026-12-12, T087)
+
+- **Làm gì**: dịch lại sáu đoạn vàng (`van`, `coc`, `p1t1`, `p1t2`, `p2t1`, `luu`; 4 483 dòng) bằng mã v16 (PROMPT v16, BIBLE v8, `deepseek-v4.1-flash`, `low`, dịch tuần tự có lịch sử), ghi mọi thay đổi lượt soát đã nhận vào `translation.json.review-diffs.json` (gốc, trước, sau, nhãn người nói). Sáu luồng Claude đọc mù (A/B xáo ngẫu nhiên, đáp án để riêng), mỗi mục chấm A, B, `=` hoặc cả hai đều sai, và cờ `sev` 1 nếu bản được chọn vẫn sai nghĩa nặng. Gói đọc ở `translate-research/e2-review/`, đáp án ở `qa.md` T087.
+- **Số đo** (361 thay đổi trên 4 483 dòng, 8,1 %): sau soát **tốt hơn 218 (60 %)**, ngang 77 (21 %), **tệ hơn 64 (18 %)**, cả hai sai 2. Theo đoạn, tệ hơn: van 3/37, p1t1 6/39, p1t2 6/73, luu 16/79, p2t1 14/60, coc 19/73. Tăng ròng khoảng 154 dòng tốt hơn (3,4 % số dòng). Cờ `sev` 1: 5 mục, đều là dòng nguồn hỏng (ASR/OCR) hoặc cả hai bản cùng mất một mệnh đề điều kiện.
+- **Nguyên nhân chính của phần tệ hơn**: 37/64 là câu **ngắn đi** (trung bình −0,94 âm tiết; câu tốt hơn dài ra +0,42). 27 trong số 37 là dòng đã vượt ngân sách `[≤N]` (19 dòng vượt ngưỡng cứng 1,25N+1 nên có ghi chú "too long", 8 dòng vượt mềm), và bản soát bỏ chữ để vừa ngân sách: mất `若/既然/至少/再/又/也/连日`, mất chủ ngữ, bỏ thành ngữ. Chỉ 3 thay đổi ngắn đi quá ngân sách là tốt hơn. Nhóm khác: thêm họ vào tên khi gốc gọi tắt (coc: mẹ gọi con "小满" thành "Lâm Tiểu Mãn"), đổi xưng hô (属下 bị bỏ chủ ngữ), thuật ngữ chuẩn bị thay bằng cách nói chung (淬火, 硅酸盐, 九族).
+- **Giới hạn của phép đo**: dòng "Trước/Sau" đưa vào gói là bản cuối, nên với các mục liền nhau người đọc thấy bản sau của mục kề bên; cả sáu người đọc đều báo. Mù từng phần. Chỉ đo dòng bị đổi: lỗi nặng mà lượt soát bỏ sót ở dòng không đổi chưa đo (cần E3 mới biết).
+- **Kết luận tạm**: lượt soát vẫn có lợi (3,4 % dòng ròng) nhưng phần tệ hơn vượt ngưỡng 10 % đặt trước, nên theo kế hoạch cần thử cách giảm hại. Hướng thử trước E3 (rẻ hơn một critic): sửa chỉ dẫn lượt soát để ngân sách là giới hạn mềm, cấm bỏ điều kiện, phủ định, chủ ngữ và trạng từ, cấm thêm họ vào tên gốc gọi tắt (xem E2b ở `tasks.md` T087). Chưa đụng vào ngân sách `[≤N]` (quyết định T069 của Tuan: cần hỏi nếu muốn nới).
+- **Chưa đo lại**: số liệu cũ của batch size, thinking, ngân sách T069 giữ nguyên; trên sáu đoạn này mỗi cấu hình chỉ chạy một lần (chạy lại cùng cấu hình đổi ~45 % dòng), nên tỷ lệ 18 % có sai số vài điểm phần trăm.
+- **Lỗi app phát hiện khi chạy (2026-12-12, đã sửa)**: khi request soát của một khối lỗi (`CloudError`, ví dụ 429 hết gói), khối đó được giữ nguyên bản chưa soát và vẫn bị đếm là `reviews`, không có dòng log nào. Nay đếm riêng `review_errors` trong `cloud-stats.json`, ghi một dòng vào stderr (errors.log) với khoảng dòng, và báo tiến độ cuối lượt "N khối không soát được". Chưa đổi hành vi (vẫn chạy tiếp thay vì dừng job); dừng job hay soát lại khi chạy tiếp là quyết định cần hỏi Tuan. Test: `test_review_corrections_are_kept_only_when_no_worse`.
+
+### 7. Kết quả E2b: luật bổ sung cho lượt soát (2026-12-12, T087)
+
+Chạy trên máy của Tuan (Windows), mã ở commit `c973c0e`. Bằng chứng và bảng theo đoạn ở `qa.md` T087/E2b.
+
+- **Làm gì**: dịch lại sáu đoạn vàng (dịch tuần tự, `DUB_CLOUD_PART_GROUPS=0`, PROMPT v16, `deepseek-v4.1-flash`, `low`) với `DUB_CLOUD_REVIEW_RULES=1`. Chạy thêm một lượt **đối chứng** cùng Film Bible và cùng lượt chốt tên nhưng tắt luật, vì mốc 18 % của E2 chấm bằng người đọc và hướng dẫn khác (E2 chấm "ngang" 21 %, hai lượt này 7 đến 9 %) nên không so thẳng được. Mỗi đoạn của mỗi lượt do một subagent Claude Sonnet đọc mù, cùng một hướng dẫn; dòng ngữ cảnh ghi bản **trước soát**, hết lỗ rò của E2.
+- **Đối chứng**: lượt đầu dừng lúc 13:25:45 vì API trả `429 TOKEN_PACKAGE_EXHAUSTED` (xong 90 % số dòng); sau khi Tuan lưu key mới, năm đoạn dở chạy tiếp từ checkpoint bằng mã `fc4eb57` (`review_errors` 0). Thay đổi của phần dịch trước khi dừng được dựng lại từ trace và checkpoint; cách dựng này thử trên lượt E2b khớp 424/429 thay đổi thật, không dựng thừa mục nào.
+
+| Sáu đoạn, 4.483 dòng | Đối chứng (không luật) | Có luật |
+|---|---|---|
+| Số thay đổi của lượt soát | 338 | 429 |
+| Tốt hơn | 214 (63,3 %) | 323 (75,3 %) |
+| Ngang | 32 (9,5 %) | 29 (6,8 %) |
+| **Tệ hơn** | **91 (26,9 %)** | **74 (17,2 %)** |
+| Cả hai sai | 1 | 3 |
+| Tốt hơn trừ tệ hơn (dòng ròng) | 123 (2,7 % số dòng) | 249 (5,6 %) |
+| Thay đổi cắt ngắn ở dòng đã vượt `[≤N]` (đếm bằng code) | 37 | 18 |
+| Bản tệ hơn là câu ngắn đi | 42/91 | 18/74 |
+| Không tính đoạn `luu`: tệ hơn | 61/257 (23,7 %) | 66/316 (20,9 %) |
+
+- **Đọc kết quả thế nào**: trên cả sáu đoạn, tỷ lệ tệ hơn giảm khoảng 10 điểm phần trăm (khoảng 3 lần sai số chuẩn nếu coi các mục độc lập). Phần lớn mức giảm đó đến từ `luu` (37 % xuống 7 %); năm đoạn còn lại chỉ giảm khoảng 3 điểm, chưa phân biệt được với nhiễu. Để loại khả năng do hai người đọc khắt khe khác nhau, một người đọc thứ ba chấm lại `luu` với thay đổi của cả hai lượt trộn chung (193 mục, không biết mục nào thuộc lượt nào): tệ hơn 35,0 % (đối chứng, phần đã dịch trước khi dừng) so với 8,8 % (có luật).
+- **Phần tệ hơn còn lại khi có luật**: lượt soát đổi xưng hô sai ("thảo dân", "bổn quan" khi nói với bạn hoặc kêu cứu; bỏ "thuộc hạ"), thay biệt danh bằng tên riêng (小五 thành "Chu Nhi"), đổi giọng 老娘 thành "ta", thêm "lão trượng", đảo trật tự từ gượng.
+- **Kết luận**: luật có lợi (nhiều thay đổi tốt hơn, dòng ròng gấp đôi, cắt ngắn để vừa ngân sách giảm một nửa) và không thấy đoạn nào xấu đi. Phần tệ hơn (17 %) vẫn vượt ngưỡng 10 % đặt trước, nên theo kế hoạch bước sau vẫn là E3 (critic nhẹ) hoặc thêm luật cho xưng hô và biệt danh. **Đề nghị bật `DUB_CLOUD_REVIEW_RULES` mặc định; chờ Tuan quyết, hiện vẫn tắt.**
+- **Chưa đo**: mỗi cấu hình một lượt (hai lượt cùng cấu hình khác nhau khoảng 45 % số dòng); người đọc khác nhau giữa hai lượt (cùng mô hình và hướng dẫn), trừ lần trộn ở `luu`; không chấm các dòng lượt soát không đổi.
+
+### 8. Kết quả E6: nhóm khối cho phim dài (2026-12-12, T085)
+
+- **Làm gì**: phim 3.712 dòng, 146 phút, 49 khối (job `…-21052`, chỉ đọc; đầu vào là `translation.json` bỏ `vi` và `speaker_guess`, chữ Hán trùng `asr.json`). Cả ba nhánh dùng chung Film Bible và lượt chốt tên của nhánh (a). `DUB_SOURCE_TITLE` đặt bằng tên tệp (job gốc tắt gợi ý theo tên tệp). Nhánh: (a) 6 nhóm khối; (b) 2 nhóm, bỏ trần; (c) phần 30 phút (mặc định hiện tại). Ba nhánh chạy cùng lúc, mỗi nhánh một lượt, `max_concurrent` 8.
+
+| | (a) 6 nhóm | (b) 2 nhóm | (c) phần 30 phút |
+|---|---|---|---|
+| Số dòng mỗi nhóm | 591 đến 645 | 1.844 và 1.868 | 728 đến 1.386 |
+| Thời gian dịch | **612 s** | 1.698 s | 1.258 s |
+| Request | 171 | 147 | 153 |
+| Token vào tối đa một request | **41.121** | 92.231 | 70.359 |
+| Token vào / trúng cache | 3,29 triệu / 63 % | 6,94 triệu / 84 % | 4,46 triệu / 74 % |
+| Token ra | 677k | 667k | 650k |
+| Request hết `max_tokens` (suy nghĩ, được tách hoặc hỏi lại) | 13 | 11 | 12 |
+| Chi phí theo giá 0,30 / 0,006 / 1,20 USD | 1,19 | 1,17 | 1,14 |
+| Dòng còn vấn đề tất định | 17 | 12 | 11 |
+| 990 lượt nhắc 76 tên/thuật ngữ Bible: đúng dạng / viết khác / không nêu | 980 / 2 / 8 | 978 / 2 / 10 | 976 / 4 / 10 |
+| Cặp người nói đổi ta/tôi/mình giữa các vùng (trên số cặp đủ dữ liệu) | 0/5 | 1/7 | 0/7 |
+
+- **Đọc mù quanh ranh giới**: 40 dòng đầu sau mỗi ranh giới của (a) (200 dòng), so với cùng dòng ở (c), hai subagent đọc độc lập. Điểm phạt (nặng 10, vừa 5, nhẹ 1): người 1: (a) 12, (c) 82; người 2: (a) 29, (c) 106. Không khối nào (c) được chấm hơn (a). Phần lớn chênh lệch là khối 5 (dòng 3094 đến 3133): (c) để một đoạn độc thoại xưng "thuộc hạ" 6 dòng. Bỏ khối 5: (a) 10 và 27, (c) 14 và 38.
+- Đoạn "thuộc hạ" nằm cách đầu phần của (c) khoảng 770 dòng, nên không phải lỗi ranh giới; coi là lỗi ngẫu nhiên của một lượt (cùng loại lỗi gán nhầm người nói đã gặp ở Linh Hồ 22496). Hậu kiểm `self_humble_unmarked` (nhánh `claude/project-thread-7pgrj2`, chưa có ở nhánh này) bắt 4/6 dòng (3097, 3100, 3103, 3128), sót 3108 và 3126 vì luật bỏ qua cụm "của thuộc hạ". Số dòng nó gắn cờ: (a) 11, (b) 23, (c) 24, chưa ai chấm đúng sai.
+- **Giới hạn ngữ cảnh**: không request nào chạm giới hạn đầu vào của model, kể cả 92 nghìn token.
+- **Lỗi 429 và lượt soát bị bỏ im**: E2b và cả ba nhánh E6 chạy bằng mã cũ (chưa có `review_errors`); kiểm lại log request và trace thì mọi khối đã lưu đều có lượt soát được trả lời, tức `review_errors` = 0.
+- **Lỗi phát hiện trong mã**: trần `DUB_CLOUD_GROUP_MAX_LINES` không được giữ khi `max_concurrent` nhỏ, vì `plan_parallel_parts` cắt số nhóm xuống bằng `max_concurrent` thay vì cho nhóm dư xếp hàng như thiết kế ở mục 3. Với `max_concurrent` 3 (mặc định backend), phim này ra 3 nhóm 1.210 đến 1.254 dòng; phim 10.000 dòng với 8 luồng ra nhóm 1.250 dòng. **Chưa sửa.**
+- **Kết luận**: nhóm khối 6 nhóm (khoảng 620 dòng) nhanh gấp 2 lần phần 30 phút, ngữ cảnh mỗi request nhỏ hơn (41k so với 70k token), chi phí và độ nhất quán tên ngang, đọc mù quanh ranh giới không thấy kém. **Đề nghị thay `plan_segments` bằng nhóm khối trần 800 dòng, sau khi sửa lỗi trần ở trên; chờ Tuan quyết.** Trần 800 chưa được dò tối ưu (chỉ đo khoảng 620 và 1.850 dòng).
+- **Chưa đo**: (b) không đọc mù; chỉ một phim; mỗi nhánh một lượt; đọc mù 200 dòng quá ít để phân biệt chênh nhỏ; tên ngoài Bible chỉ quét bằng hậu tố địa danh/vật phẩm (không thấy lệch thật); thời gian bị ảnh hưởng bởi việc chạy chung.
+- **Lưu ý khi gộp nhánh**: `claude/parallel-parts` (đã đẩy, chưa vào `main`) ghi Tuan duyệt ngày 2026-12-12 việc bật nhóm khối mặc định cho phim dưới 60 phút (T081, commit `e8132e3`); dòng "Đề xuất, chưa duyệt" ở sổ quyết định của nhánh này chưa phản ánh điều đó. Phần chia nhóm của hai nhánh giống nhau; nhánh này thêm trần dòng và cho ép nhóm ở phim dài; `parallel-parts` có thêm `DUB_CLOUD_MAIN_BUDGET`, `qa/thinking_probe.py` và mặc định 8 luồng.
+- **Sửa lỗi trần dòng của nhóm khối (2026-12-12, sau E6)**: E6 thấy khi chỉ cho 3 request đồng thời thì nhóm lên ~1 250 dòng vì số nhóm bị cắt theo số request. Nay trần `DUB_CLOUD_GROUP_MAX_LINES` thắng: số nhóm = max(min(nhóm, request), ceil(dòng / trần)); mọi nhóm đều có luồng riêng và khe request của client giữ số request đang bay trong giới hạn (trước đây nhóm thừa phải đợi cả nhóm khác xong). Test `test_groups_follow_concurrency_but_keep_the_line_cap`. Thời gian chạy khi request thấp chưa đo lại.
+
+### 9. Quyết định sau E2b và E6 (2026-12-13)
+
+Tuan chọn "Bật cả hai" trên thẻ quyết định: luật soát (`DUB_CLOUD_REVIEW_RULES`, nay mặc định bật, PROMPT lên v17 vì lời nhắc soát đổi) và nhóm khối thay phần 30 phút cho phim trên 60 phút (trần 800 dòng, đã sửa lỗi trần bị cắt theo số request). Hướng còn để ngỏ: E3 critic nhẹ (chỉ khi đo thấy lỗi nặng lọt), dò giá trị trần tối ưu (mới đo khoảng 620 và 1.850 dòng), đo lặp để thu hẹp nhiễu của E2b (phần lớn mức giảm đến từ đoạn `luu`), có dừng job khi lượt soát lỗi API hay không (hiện chỉ đếm `review_errors` và cảnh báo). Chưa đo lại sau khi đổi mặc định.

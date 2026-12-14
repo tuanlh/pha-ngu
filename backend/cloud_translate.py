@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import threading
 import time
 import zipfile
@@ -36,7 +37,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v8"
-PROMPT_VERSION = "cloud-dialogue-v16"
+PROMPT_VERSION = "cloud-dialogue-v17"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -47,6 +48,7 @@ HISTORY_STEP = 1500
 # A film longer than twice this many seconds is translated in parts of this length (see plan_segments).
 SEGMENT_SECONDS = 1800
 PART_TAIL_LINES = 40  # lines of the part before that an even part (plan_even_parts) reads with a draft Vietnamese
+GROUP_MAX_LINES = 800  # most lines of one block group (group_max_lines): about 40k tokens of history
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
@@ -304,7 +306,7 @@ def _bible_update(parsed):
     return update
 
 
-def build_bible(client, lines, profile=None, title=""):
+def build_bible(client, lines, profile=None, title="", reasoning="none"):
     """The whole-film bible from one request, or a few sequential parts for a very long film.
 
     With no profile (auto genre) the bible also names the genre."""
@@ -332,9 +334,10 @@ def build_bible(client, lines, profile=None, title=""):
         last = None
         for attempt in range(3):
             with waiting(0.03 + 0.10 * (number - 1) / len(parts), label):
-                # The bible never thinks: one long-context JSON answer, and its cache key does not name the effort.
+                # The bible never thinks by default: one long-context JSON answer, and its cache key does not name the
+                # effort (`reasoning` is for QA runs that compare efforts, e.g. qa/exp_bible.py).
                 text, truncated = client.chat(BIBLE_SYSTEM, user, max_tokens=8000, temperature=0.1 + 0.1 * attempt,
-                                              json_mode=True, reasoning="none",
+                                              json_mode=True, reasoning=reasoning,
                                               tag={"kind": "bible", "lines": end - start, "part": number})
             try:
                 if truncated:
@@ -656,18 +659,35 @@ def plan_even_parts(lines, batches, minutes):
     return parts
 
 
-def part_groups(blocks=0):
-    """How many groups of whole blocks a film of up to an hour is translated in, side by side (see plan_block_groups).
+def part_groups(blocks=0, lines=0):
+    """How many groups of whole blocks a film is translated in, side by side (see plan_block_groups).
+
     DUB_CLOUD_PART_GROUPS = N forces N groups, 0 turns the groups off; unset, a film of `blocks` blocks gets
     round(blocks / 3) groups, at least 2 and at most 6 (measured 2026-12-12: 2 groups are 1.1-1.8x faster than one stream,
-    3 a little more, 4 no more). A film long enough for 30-minute segments keeps its segments."""
+    3 a little more, 4 no more). Whatever the count, a group never holds more than group_max_lines() lines, so
+    the history each request carries stays a few ten thousand tokens however long the film is (T085)."""
     value = os.environ.get("DUB_CLOUD_PART_GROUPS")
     if value is None or not value.strip():
-        return max(2, min(6, int(blocks / 3 + 0.5))) if blocks else 0
+        count = max(2, min(6, int(blocks / 3 + 0.5))) if blocks else 0
+    else:
+        try:
+            count = max(0, int(value))
+        except ValueError:
+            return 0
+    cap = group_max_lines()
+    if count and cap and lines:
+        count = max(count, -(-lines // cap))
+    return count
+
+
+def group_max_lines():
+    """Most lines in one block group (DUB_CLOUD_GROUP_MAX_LINES, 0 = no cap): about 46 prompt tokens per line, so 800
+    lines are about 40k tokens of history, far below a long-context model's limit and the point where history
+    stops helping."""
     try:
-        return max(0, int(value))
+        return max(0, int(os.environ.get("DUB_CLOUD_GROUP_MAX_LINES") or GROUP_MAX_LINES))
     except ValueError:
-        return 0
+        return GROUP_MAX_LINES
 
 
 def plan_block_groups(batches, count):
@@ -706,24 +726,39 @@ def plan_block_groups(batches, count):
     return groups[::-1]
 
 
+def long_segments():
+    """Off by default: DUB_CLOUD_LONG_SEGMENTS=1 translates a film longer than an hour in 30-minute segments (plan_segments,
+    the default until 2026-12-13) instead of block groups."""
+    return (os.environ.get("DUB_CLOUD_LONG_SEGMENTS") or "0").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def plan_parallel_parts(lines, batches, concurrent=None):
     """(parts, drafted): the parts a film is translated in side by side, or (None, False) for one sequential stream.
 
     `drafted` is True for parts that read a draft Vietnamese of the lines before them (even parts, block groups);
     the 30-minute segments of a long film read those lines in Chinese only. Block groups never outnumber `concurrent`
-    (the requests the client may have in flight): more groups than that would wait for each other."""
+    (the requests the client may have in flight): more groups than that would wait for each other.
+    A film of any length is cut into block groups (T085, E6: 2x faster than 30-minute segments for a 146-minute film,
+    41k instead of 70k tokens at most per request, not worse in a blind reading; Tuan 2026-12-13);
+    DUB_CLOUD_LONG_SEGMENTS=1 brings back the 30-minute segments of a film longer than an hour."""
     if not history_mode():
         return None, False
     if part_minutes() > 0:
         parts = plan_even_parts(lines, batches, part_minutes())
         if parts and len(parts) > 1:
             return parts, True
-    parts = plan_segments(lines, batches)
-    if parts and len(parts) > 1:
-        return parts, False
-    count = part_groups(len(batches))
+    if long_segments():
+        parts = plan_segments(lines, batches)
+        if parts and len(parts) > 1:
+            return parts, False
+    count = part_groups(len(batches), len(lines))
     if concurrent is not None:
         count = min(count, concurrent)
+        # The line cap wins over the request limit: a group of 1 250 lines (3 requests allowed) would carry 60k tokens
+        # of history. Groups beyond the limit wait for a free request slot instead (E6, 2026-12-12).
+        cap = group_max_lines()
+        if count > 1 and cap:
+            count = max(count, -(-len(lines) // cap))
     if count > 1:
         parts = plan_block_groups(batches, count)
         if parts and len(parts) > 1:
@@ -1149,6 +1184,20 @@ Look for: a wrong meaning or a lost negation/number; an idiom, slang word or set
 Answer only with the lines that need a change, formatted `number|speaker>listener|corrected Vietnamese`. Keep every listed name and term. If every line is fine, answer OK."""
 
 
+# T087 / E2b: what the blind reading of 361 review changes found hurting (60 % better, 18 % worse; the worse ones mostly
+# dropped words to meet a [≤N] budget or added a surname). On by default since E2b (worse changes 26.9 % -> 17.2 %, Tuan
+# 2026-12-13); DUB_CLOUD_REVIEW_RULES=0 turns them off.
+REVIEW_RULES = """Do not make a line worse while fixing another thing:
+- Never drop a condition or reason (若/如果/既然), a negation, a number, the subject of a sentence, or a small adverb that carries meaning (再, 又, 也, 才, 连日, 至少) to meet a [≤N] budget. The budget is soft: a line may be a little over it; shorten only by removing filler and repeated words.
+- Do not add a surname or title that the Chinese line leaves out (a mother who says 小满 does not say a full name).
+- Keep a standard term as it is (淬火, 九族, 放虎归山, 硅酸盐); never replace it with a looser phrase.
+- If a line is already correct, leave it out of the answer."""
+
+
+def review_rules_enabled():
+    return (os.environ.get("DUB_CLOUD_REVIEW_RULES") or "1").strip().lower() not in {"0", "false", "no", "off"}
+
+
 def names_review_enabled():
     """One cloud review of near-identical names before translating (DUB_CLOUD_NAME_REVIEW=0 uses the counting rule)."""
     return os.environ.get("DUB_CLOUD_NAME_REVIEW", "1") != "0"
@@ -1291,7 +1340,7 @@ def review_user(lines, start, end, done, bible, profile, labels, notes, lessons=
     parts.append("Lines to review (Chinese, then the current Vietnamese):\n" + "\n".join(rows))
     if suspects:
         parts.append(VOICE_REQUEST)
-    parts.append(REVIEW_REQUEST)
+    parts.append(REVIEW_REQUEST + ("\n" + REVIEW_RULES if review_rules_enabled() else ""))
     return "\n\n".join(parts)
 
 
@@ -1300,6 +1349,10 @@ def _kept_terms(vi, bible):
     folded = vi.lower()
     return {str(item.get("vi")).lower() for group in ("characters", "glossary") for item in bible.get(group) or []
             if item.get("vi") and len(str(item["vi"])) >= 3 and str(item["vi"]).lower() in folded}
+
+
+REVIEW_DIFFS = []
+REVIEW_DIFFS_LOCK = threading.Lock()
 
 
 def translate_batch(client, lines, start, end, done, bible, profile, system, labels=None, stats=None, lessons=None,
@@ -1462,9 +1515,13 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 said = {}
                 text = review_text(start, end, current, open_notes)
                 fixes = parse_batch(text, [i for i in range(start, end) if not numeric_line(mandarin(lines[i]))], said)
-            except CloudError:
+            except CloudError as error:
+                # Never silent: the block ships unreviewed, so count it, log it and say so at the end of the run.
                 fixes, said = {}, {}
-            stats["reviews"] = stats.get("reviews", 0) + 1
+                stats["review_errors"] = stats.get("review_errors", 0) + 1
+                print(f"review of lines {start + 1}-{end} failed, block kept unreviewed: {error}", file=sys.stderr, flush=True)
+            else:
+                stats["reviews"] = stats.get("reviews", 0) + 1
             # The review saw the speaker doubts next to the lines: its answer settles them.
             settled.update(i for i in advice if start <= i < end)
             for i, vi in fixes.items():
@@ -1479,6 +1536,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 if _score(problems) <= _score(best[i][1]) and not lost:
                     if _words(vi) != _words(best[i][0]):
                         review_log.append((mandarin(lines[i]), best[i][0], vi))
+                        with REVIEW_DIFFS_LOCK:  # sidecar for QA (T087): what every accepted review change did
+                            REVIEW_DIFFS.append({"line": i + 1, "zh": mandarin(lines[i]), "before": best[i][0], "after": vi,
+                                                 "speaker": speakers.get(i, "")})
                     best[i] = (vi, problems)
                     settled.add(i)
                     stats["review_changes"] = stats.get("review_changes", 0) + 1
@@ -1736,6 +1796,7 @@ def run(source, output, client=None):
                      *([["drafted-parts", part_minutes(), [part[0][0] for part in parts], part_tail_lines()]] if drafts else []),
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
                      *([["main-budget", False]] if not main_budget() else []),
+                     *([["review-rules", True]] if review_rules_enabled() else []),
                      *([["voice-hints", _hash(sorted(voice_hints()))]] if voice_hints() else []),
                      *([["voice-ids", _hash(sorted((k, [round(float(x), 4) for x in (() if v is None else v)])
                                                    for k, v in voice_embeddings().items()))]] if voice_ids_path() else [])])
@@ -1828,7 +1889,8 @@ def run(source, output, client=None):
         if parts:
             progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
                             f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")
-        with ThreadPoolExecutor(max_workers=min(len(streams), client.max_concurrent) if parts else len(streams)) as pool:
+        # Every part gets a thread; the client's request slots keep the requests in flight within the limit.
+        with ThreadPoolExecutor(max_workers=len(streams)) as pool:
             for future in [pool.submit(stream, s, bool(parts), n) for n, s in enumerate(streams)]:
                 future.result()
         if tail_log:
@@ -1836,6 +1898,10 @@ def run(source, output, client=None):
     rows = [{**{k: v for k, v in line.items() if k != "budget"}, "vi": results[i],
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)
+    if REVIEW_DIFFS:
+        write_json(output.with_name(output.name + ".review-diffs.json"), sorted(REVIEW_DIFFS, key=lambda d: d["line"]))
+    if counts.get("review_errors"):
+        progress(0.99, f"Cảnh báo: {counts['review_errors']} khối không soát được vì lỗi API; bản dịch các khối đó chưa qua lượt soát.")
     write_json(output.with_name(output.name + ".cloud-stats.json"), {
         "model": client.model, "format": client.config["format"], "lines": len(lines), "batches": len(batches),
         "translate_seconds": round(time.monotonic() - started, 1), "review": review_enabled(),
