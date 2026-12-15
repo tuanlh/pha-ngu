@@ -451,15 +451,45 @@ impl Runtime {
         // Decode on NVDEC but let frames come back to system memory: keeping them on the GPU makes ffmpeg fail
         // with "Error reinitializing filters" when the stream changes parameters mid-file (e.g. joined clips).
         report.check(Some(0.96), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
-        report.run(
-            self.ffmpeg()
-                .args(["-v", "verbose", "-xerror"])
-                .args(DECODE_CHECK_HWACCEL)
-                .arg("-i")
-                .arg(draft)
-                .args(["-map", "0:v:0", "-map", "0:a:0", "-f", "null", "NUL"]),
-            Some(duration),
-        )?;
+        let windows = decode_check_windows(duration);
+        if windows.is_empty() {
+            report.run_ranged(
+                self.ffmpeg()
+                    .args(["-v", "verbose", "-xerror"])
+                    .args(DECODE_CHECK_HWACCEL)
+                    .arg("-i")
+                    .arg(draft)
+                    .args(["-map", "0:v:0", "-map", "0:a:0", "-f", "null", "NUL"]),
+                Some((duration, 0.96, 0.99)),
+            )?;
+        } else {
+            report.run_ranged(
+                self.ffmpeg()
+                    .args(["-v", "error", "-xerror", "-i"])
+                    .arg(draft)
+                    .args([
+                        "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-f", "null", "NUL",
+                    ]),
+                Some((duration, 0.96, 0.975)),
+            )?;
+            let mut tasks = Vec::with_capacity(windows.len());
+            for (start_sec, len_sec) in windows {
+                let mut cmd = self.ffmpeg();
+                cmd.args(["-v", "verbose", "-xerror"])
+                    .args(DECODE_CHECK_HWACCEL)
+                    .args([
+                        "-ss",
+                        &format!("{start_sec:.3}"),
+                        "-t",
+                        &format!("{len_sec:.3}"),
+                        "-i",
+                    ])
+                    .arg(draft)
+                    .args(["-map", "0:v:0", "-map", "0:a:0", "-f", "null", "NUL"]);
+                tasks.push((cmd, len_sec));
+            }
+            report.run_parallel(tasks, (0.975, 0.99))?;
+        }
         publication.publish()
     }
 
@@ -526,36 +556,42 @@ impl Runtime {
             fit_stats.over_soft += usize::from(fit.over_soft);
             fit_stats.over_hard += usize::from(fit.over_hard);
             fit_stats.tempo_max = fit_stats.tempo_max.max(fit.tempo);
-            let tempo_filter = if fit.tempo <= 2.0 {
-                format!("atempo={:.5}", fit.tempo)
-            } else {
-                format!("atempo=2,atempo={:.5}", fit.tempo / 2.0)
-            };
-            let fitted = dir.join("fit-line.wav");
-            report.run(
-                self.ffmpeg()
-                    .arg("-i")
-                    .arg(&source)
-                    .args([
-                        "-af",
-                        &tempo_filter,
-                        "-ar",
-                        "48000",
-                        "-ac",
-                        "1",
-                        "-c:a",
-                        "pcm_f32le",
-                    ])
-                    .arg(&fitted),
-                None,
-            )?;
-            let mut samples = hound::WavReader::open(&fitted)?;
             let room = frames - begin;
             let allowed = ((fit.max_seconds * 48_000.0) as u64).min(room) as usize;
-            let mut saved = samples
-                .samples::<f32>()
-                .take(allowed.saturating_add(1))
-                .collect::<std::result::Result<Vec<_>, _>>()?;
+            let mut saved = if (fit.tempo - 1.0).abs() < 1e-4
+                && let Some(direct) = read_wav_f32_direct(&source, allowed.saturating_add(1))?
+            {
+                direct
+            } else {
+                let tempo_filter = if fit.tempo <= 2.0 {
+                    format!("atempo={:.5}", fit.tempo)
+                } else {
+                    format!("atempo=2,atempo={:.5}", fit.tempo / 2.0)
+                };
+                let fitted = dir.join("fit-line.wav");
+                report.run(
+                    self.ffmpeg()
+                        .arg("-i")
+                        .arg(&source)
+                        .args([
+                            "-af",
+                            &tempo_filter,
+                            "-ar",
+                            "48000",
+                            "-ac",
+                            "1",
+                            "-c:a",
+                            "pcm_f32le",
+                        ])
+                        .arg(&fitted),
+                    None,
+                )?;
+                let mut samples = hound::WavReader::open(&fitted)?;
+                samples
+                    .samples::<f32>()
+                    .take(allowed.saturating_add(1))
+                    .collect::<std::result::Result<Vec<_>, _>>()?
+            };
             if saved.len() > allowed {
                 fit_stats.truncated += 1;
                 saved.truncate(allowed);
@@ -689,23 +725,126 @@ impl Runtime {
         mix::write_envelope(&envelopes.me_mid, frames, &mid, music_shape, &mut tick)?;
         mix::write_envelope(&envelopes.me_edge, frames, &edge, music_shape, &mut tick)?;
 
-        report.check(Some(0.66), "Đo độ lớn toàn bộ bản trộn")?;
-        let mut measure = self.ffmpeg();
-        add_stems(&mut measure, backing, vocals, narration, &envelopes);
-        measure
-            .args(["-filter_complex", &mix::measure_graph(mix::Inputs::from(0))])
-            .args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
-        report.run(&mut measure, None)?;
-        let measured = mix::parse_loudness(&mix::log_tail(report.log)?)
-            .context("Không đọc được độ lớn bản trộn")?;
+        let chunks = mix::plan_chunks(frames, export_workers());
+        let mut chunk_paths = Vec::with_capacity(chunks.len());
+        let mut vo_paths = Vec::with_capacity(chunks.len());
+        let measured = if !chunks.is_empty() {
+            report.check(Some(0.66), "Trộn trước 3-stem song song đa nhân")?;
+            let mut tasks = Vec::with_capacity(chunks.len());
+            for chunk in &chunks {
+                let chunk_path = dir.join(format!("mix-chunk-{:02}.f32", chunk.index));
+                let vo_path = dir.join(format!("vo-chunk-{:02}.f32", chunk.index));
+                let read_dur_sec =
+                    ((chunk.trim_start_samples + chunk.frames) as f64 / mix::RATE as f64) + 0.25;
+                let mut cmd = self.ffmpeg();
+                add_stems_window(
+                    &mut cmd,
+                    backing,
+                    vocals,
+                    narration,
+                    &envelopes,
+                    chunk.read_start_sec,
+                    read_dur_sec,
+                );
+                cmd.args([
+                    "-filter_complex",
+                    &mix::chunk_premix_graph(
+                        mix::Inputs::from(0),
+                        chunk.trim_start_samples,
+                        chunk.frames,
+                    ),
+                ])
+                .args([
+                    "-map",
+                    "[out]",
+                    "-f",
+                    "f32le",
+                    "-c:a",
+                    "pcm_f32le",
+                    "-ar",
+                    "48000",
+                    "-ac",
+                    "2",
+                ])
+                .arg(&chunk_path)
+                .args([
+                    "-map",
+                    "[vo_out]",
+                    "-f",
+                    "f32le",
+                    "-c:a",
+                    "pcm_f32le",
+                    "-ar",
+                    "48000",
+                    "-ac",
+                    "1",
+                ])
+                .arg(&vo_path);
+                let task_dur = chunk.frames as f64 / mix::RATE as f64;
+                chunk_paths.push(chunk_path);
+                vo_paths.push(vo_path);
+                tasks.push((cmd, task_dur));
+            }
+            report.run_parallel(tasks, (0.66, 0.73))?;
+            for ((chunk, chunk_path), vo_path) in chunks.iter().zip(&chunk_paths).zip(&vo_paths) {
+                let expected_bytes = chunk.frames * 2 * 4;
+                let actual_bytes = fs::metadata(chunk_path)
+                    .with_context(|| format!("Thiếu tệp trộn {}", chunk_path.display()))?
+                    .len();
+                ensure!(
+                    actual_bytes == expected_bytes,
+                    "Kích thước tệp trộn {} không khớp ({actual_bytes} != {expected_bytes})",
+                    chunk_path.display()
+                );
+                let expected_vo = chunk.frames * 4;
+                let actual_vo = fs::metadata(vo_path)
+                    .with_context(|| format!("Thiếu tệp thoại {}", vo_path.display()))?
+                    .len();
+                ensure!(
+                    actual_vo == expected_vo,
+                    "Kích thước tệp thoại {} không khớp ({actual_vo} != {expected_vo})",
+                    vo_path.display()
+                );
+            }
+            report.check(Some(0.73), "Đo độ lớn toàn bộ bản trộn")?;
+            let mut measure = self.ffmpeg();
+            add_chunk_inputs(&mut measure, &chunk_paths);
+            measure
+                .args([
+                    "-filter_complex",
+                    &mix::chunks_measure_graph(0, chunk_paths.len()),
+                ])
+                .args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
+            report.run_ranged(&mut measure, Some((duration, 0.73, 0.745)))?;
+            mix::parse_loudness(&mix::log_tail(report.log)?)
+                .context("Không đọc được độ lớn bản trộn")?
+        } else {
+            report.check(Some(0.66), "Đo độ lớn toàn bộ bản trộn")?;
+            let mut measure = self.ffmpeg();
+            add_stems(&mut measure, backing, vocals, narration, &envelopes);
+            measure
+                .args(["-filter_complex", &mix::measure_graph(mix::Inputs::from(0))])
+                .args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
+            report.run_ranged(&mut measure, Some((duration, 0.66, 0.745)))?;
+            mix::parse_loudness(&mix::log_tail(report.log)?)
+                .context("Không đọc được độ lớn bản trộn")?
+        };
         // The narration alone, through its own chain: its gated loudness is what a listener hears as "the voice".
         let mut voice = self.ffmpeg();
-        voice
-            .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
-            .arg(&narration.track)
-            .args(["-filter_complex", &mix::narration_measure_graph(0)])
-            .args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
-        report.run(&mut voice, None)?;
+        if !vo_paths.is_empty() {
+            add_mono_chunk_inputs(&mut voice, &vo_paths);
+            voice.args([
+                "-filter_complex",
+                &mix::chunks_vo_measure_graph(0, vo_paths.len()),
+            ]);
+        } else {
+            voice
+                .args(["-f", "s16le", "-ar", "48000", "-ac", "1", "-i"])
+                .arg(&narration.track)
+                .args(["-filter_complex", &mix::narration_measure_graph(0)]);
+        }
+        voice.args(["-map", "[out]", "-t", duration_arg, "-f", "null", "-"]);
+        report.run_ranged(&mut voice, Some((duration, 0.745, 0.76)))?;
         let narration_level = mix::parse_loudness(&mix::log_tail(report.log)?)
             .context("Không đọc được độ lớn giọng thuyết minh")?;
         let mut gain = mix::master_gain_db(
@@ -715,49 +854,116 @@ impl Runtime {
         let mut limit = mix::LIMIT_DEFAULT;
 
         let mut result = None;
+        let mut final_audio: Option<PathBuf> = None;
         for attempt in 0..2 {
+            let (enc_start, enc_end, qc_start, qc_end) = if attempt == 0 {
+                (0.76_f32, 0.88_f32, 0.88_f32, 0.91_f32)
+            } else {
+                (0.86_f32, 0.90_f32, 0.90_f32, 0.92_f32)
+            };
+            report.check(Some(enc_start), "Trộn 3-stem, chuẩn hóa độ lớn và xuất MP4")?;
+            let qc_target = if !chunks.is_empty() {
+                let enc_mid = enc_start + (enc_end - enc_start) * 0.90;
+                let mut aac_paths = Vec::with_capacity(chunks.len());
+                let mut aac_tasks = Vec::with_capacity(chunks.len());
+                for (k, chunk) in chunks.iter().enumerate() {
+                    let aac_path = dir.join(format!("mix-aac-{attempt}-{:02}.aac", chunk.index));
+                    let mut cmd = self.ffmpeg();
+                    let has_preroll = k > 0;
+                    let has_tail = k + 1 < chunks.len();
+                    if has_preroll {
+                        cmd.args([
+                            "-sseof", "-0.5", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i",
+                        ])
+                        .arg(&chunk_paths[k - 1]);
+                    }
+                    cmd.args(["-f", "f32le", "-ar", "48000", "-ac", "2", "-i"])
+                        .arg(&chunk_paths[k]);
+                    if has_tail {
+                        cmd.args(["-t", "0.1", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i"])
+                            .arg(&chunk_paths[k + 1]);
+                    }
+                    cmd.args([
+                        "-filter_complex",
+                        &mix::chunk_limit_aac_graph(
+                            has_preroll,
+                            has_tail,
+                            gain,
+                            limit,
+                            chunk.frames,
+                        ),
+                    ])
+                    .args([
+                        "-map", "[out]", "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-ac", "2",
+                        "-f", "adts",
+                    ])
+                    .arg(&aac_path);
+                    let task_dur = chunk.frames as f64 / mix::RATE as f64;
+                    aac_paths.push(aac_path);
+                    aac_tasks.push((cmd, task_dur));
+                }
+                report.run_parallel(aac_tasks, (enc_start, enc_mid))?;
+                let stitched_aac = dir.join(format!("mix-master-{attempt}.aac"));
+                mix::stitch_adts_chunks(&aac_paths, &chunks, &stitched_aac)?;
+                let audio_draft = dir.join(format!("mix-master-{attempt}.m4a"));
+                let mut wrap = self.ffmpeg();
+                wrap.arg("-i")
+                    .arg(&stitched_aac)
+                    .args([
+                        "-c:a",
+                        "copy",
+                        "-bsf:a",
+                        "aac_adtstoasc",
+                        "-t",
+                        duration_arg,
+                        "-f",
+                        "mp4",
+                    ])
+                    .arg(&audio_draft);
+                report.run_ranged(&mut wrap, Some((duration, enc_mid, enc_end)))?;
+                final_audio = Some(audio_draft.clone());
+                audio_draft
+            } else {
+                let mut encode = self.ffmpeg();
+                encode.args(["-copyts", "-start_at_zero", "-i"]).arg(video);
+                add_stems(&mut encode, backing, vocals, narration, &envelopes);
+                encode
+                    .args([
+                        "-filter_complex",
+                        &mix::master_graph(mix::Inputs::from(1), gain, limit),
+                    ])
+                    .args([
+                        "-map",
+                        "0:v:0",
+                        "-map",
+                        "[mix]",
+                        "-t",
+                        duration_arg,
+                        "-c:v",
+                        "copy",
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        "224k",
+                        "-ar",
+                        "48000",
+                        "-ac",
+                        "2",
+                        "-metadata:s:a:0",
+                        "language=vie",
+                        "-movflags",
+                        "+faststart",
+                    ])
+                    .arg(draft);
+                report.run_ranged(&mut encode, Some((duration, enc_start, enc_end)))?;
+                draft.to_path_buf()
+            };
             report.check(
-                Some(0.72 + 0.10 * attempt as f32),
-                "Trộn 3-stem, chuẩn hóa độ lớn và xuất MP4",
-            )?;
-            let mut encode = self.ffmpeg();
-            encode.args(["-copyts", "-start_at_zero", "-i"]).arg(video);
-            add_stems(&mut encode, backing, vocals, narration, &envelopes);
-            encode
-                .args([
-                    "-filter_complex",
-                    &mix::master_graph(mix::Inputs::from(1), gain, limit),
-                ])
-                .args([
-                    "-map",
-                    "0:v:0",
-                    "-map",
-                    "[mix]",
-                    "-t",
-                    duration_arg,
-                    "-c:v",
-                    "copy",
-                    "-c:a",
-                    "aac",
-                    "-b:a",
-                    "224k",
-                    "-ar",
-                    "48000",
-                    "-ac",
-                    "2",
-                    "-metadata:s:a:0",
-                    "language=vie",
-                    "-movflags",
-                    "+faststart",
-                ])
-                .arg(draft);
-            report.run(&mut encode, None)?;
-            report.check(
-                Some(0.86 + 0.04 * attempt as f32),
+                Some(qc_start),
                 "Kiểm tra độ lớn và đỉnh thực sau khi nén AAC",
             )?;
             let mut qc = self.ffmpeg();
-            qc.arg("-i").arg(draft).args([
+            qc.arg("-i").arg(&qc_target).args([
                 "-vn",
                 "-af",
                 "ebur128=peak=true:framelog=quiet",
@@ -765,7 +971,7 @@ impl Runtime {
                 "null",
                 "-",
             ]);
-            report.run(&mut qc, Some(duration))?;
+            report.run_ranged(&mut qc, Some((duration, qc_start, qc_end)))?;
             let output = mix::parse_loudness(&mix::log_tail(report.log)?)
                 .context("Không đọc được độ lớn thành phẩm")?;
             result = Some((gain, limit, output));
@@ -781,8 +987,9 @@ impl Runtime {
 
         // Mono fold-down (power-preserving sum): a phone speaker or a mono TV adds the channels, so phase trouble
         // shows up as lost level. Dual-mono narration and centred content read as a gain here, never a loss.
+        let mono_target = final_audio.as_deref().unwrap_or(draft);
         let mut mono = self.ffmpeg();
-        mono.arg("-i").arg(draft).args([
+        mono.arg("-i").arg(mono_target).args([
             "-vn",
             "-af",
             "pan=mono|c0=0.7071*FL+0.7071*FR,ebur128=peak=true:framelog=quiet",
@@ -790,8 +997,35 @@ impl Runtime {
             "null",
             "-",
         ]);
-        report.run(&mut mono, Some(duration))?;
+        report.run_ranged(&mut mono, Some((duration, 0.92, 0.935)))?;
         let folded = mix::parse_loudness(&mix::log_tail(report.log)?);
+        if let Some(audio_path) = &final_audio {
+            report.check(Some(0.935), "Ghép âm thanh đã chuẩn hóa vào MP4")?;
+            let mut remux = self.ffmpeg();
+            remux
+                .args(["-copyts", "-start_at_zero", "-i"])
+                .arg(video)
+                .arg("-i")
+                .arg(audio_path)
+                .args([
+                    "-map",
+                    "0:v:0",
+                    "-map",
+                    "1:a:0",
+                    "-t",
+                    duration_arg,
+                    "-c:v",
+                    "copy",
+                    "-c:a",
+                    "copy",
+                    "-metadata:s:a:0",
+                    "language=vie",
+                    "-movflags",
+                    "+faststart",
+                ])
+                .arg(draft);
+            report.run_ranged(&mut remux, Some((duration, 0.935, 0.955)))?;
+        }
 
         if std::env::var_os("DUB_MIX_DIAG").is_some() {
             report.check(Some(0.94), "Xuất bed và giọng thuyết minh riêng để đo")?;
@@ -864,6 +1098,18 @@ struct Envelopes {
     me_edge: PathBuf,
 }
 
+fn export_workers() -> usize {
+    let raw = std::env::var("DUB_EXPORT_WORKERS")
+        .ok()
+        .and_then(|value| value.trim().parse::<usize>().ok())
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(usize::from)
+                .unwrap_or(1)
+        });
+    raw.clamp(1, mix::PARALLEL_MAX_WORKERS)
+}
+
 /// Add the seven stem inputs in the order `mix::Inputs` numbers them.
 fn add_stems(
     command: &mut Command,
@@ -889,6 +1135,98 @@ fn add_stems(
             .args(["-f", "f32le", "-ar", "2000", "-ac", "1", "-i"])
             .arg(envelope);
     }
+}
+
+fn add_stems_window(
+    command: &mut Command,
+    backing: &Path,
+    vocals: &Path,
+    narration: &Narration,
+    envelopes: &Envelopes,
+    read_start_sec: u64,
+    read_dur_sec: f64,
+) {
+    let start_arg = read_start_sec.to_string();
+    let dur_arg = format!("{read_dur_sec:.6}");
+    command
+        .args(["-ss", &start_arg, "-t", &dur_arg, "-i"])
+        .arg(backing)
+        .args(["-ss", &start_arg, "-t", &dur_arg, "-i"])
+        .arg(vocals)
+        .args([
+            "-ss", &start_arg, "-t", &dur_arg, "-f", "s16le", "-ar", "48000", "-ac", "1", "-i",
+        ])
+        .arg(&narration.track);
+    for envelope in [
+        &envelopes.ov_open,
+        &envelopes.ov_bed,
+        &envelopes.me_mid,
+        &envelopes.me_edge,
+    ] {
+        command
+            .args([
+                "-ss", &start_arg, "-t", &dur_arg, "-f", "f32le", "-ar", "2000", "-ac", "1", "-i",
+            ])
+            .arg(envelope);
+    }
+}
+
+fn add_chunk_inputs(command: &mut Command, chunk_paths: &[PathBuf]) {
+    for path in chunk_paths {
+        command
+            .args(["-f", "f32le", "-ar", "48000", "-ac", "2", "-i"])
+            .arg(path);
+    }
+}
+
+fn add_mono_chunk_inputs(command: &mut Command, chunk_paths: &[PathBuf]) {
+    for path in chunk_paths {
+        command
+            .args(["-f", "f32le", "-ar", "48000", "-ac", "1", "-i"])
+            .arg(path);
+    }
+}
+
+fn read_wav_f32_direct(path: &Path, limit: usize) -> Result<Option<Vec<f32>>> {
+    let mut reader = hound::WavReader::open(path)?;
+    let spec = reader.spec();
+    if spec.sample_rate != 48_000 || spec.channels != 1 {
+        return Ok(None);
+    }
+    let samples = match (spec.sample_format, spec.bits_per_sample) {
+        (hound::SampleFormat::Float, 32) => reader
+            .samples::<f32>()
+            .take(limit)
+            .collect::<std::result::Result<Vec<_>, _>>()?,
+        (hound::SampleFormat::Int, 16) => reader
+            .samples::<i16>()
+            .take(limit)
+            .map(|s| s.map(|v| f32::from(v) / 32_768.0))
+            .collect::<std::result::Result<Vec<_>, _>>()?,
+        (hound::SampleFormat::Int, 24) => reader
+            .samples::<i32>()
+            .take(limit)
+            .map(|s| s.map(|v| v as f32 / 8_388_608.0))
+            .collect::<std::result::Result<Vec<_>, _>>()?,
+        (hound::SampleFormat::Int, 32) => reader
+            .samples::<i32>()
+            .take(limit)
+            .map(|s| s.map(|v| v as f32 / 2_147_483_648.0))
+            .collect::<std::result::Result<Vec<_>, _>>()?,
+        _ => return Ok(None),
+    };
+    Ok(Some(samples))
+}
+
+fn decode_check_windows(duration: f64) -> Vec<(f64, f64)> {
+    if duration <= 300.0 || std::env::var_os("DUB_FULL_DECODE_CHECK").is_some() {
+        return Vec::new();
+    }
+    vec![
+        (0.0, 15.0),
+        ((duration * 0.5 - 7.5).max(0.0), 15.0),
+        ((duration - 15.0).max(0.0), 15.0),
+    ]
 }
 
 /// NVDEC decode without `-hwaccel_output_format cuda`: frames return to system memory, so a stream that
@@ -1046,5 +1384,63 @@ mod tests {
         let mut mutated = source.clone();
         mutated.gender = Some("female".into());
         assert!(verify_continuity(&[source], &[mutated]).is_err());
+    }
+
+    #[test]
+    fn decode_check_windows_samples_long_videos_and_skips_short() {
+        assert!(decode_check_windows(300.0).is_empty());
+        let w = decode_check_windows(1_000.0);
+        assert_eq!(w.len(), 3);
+        assert_eq!(w[0], (0.0, 15.0));
+        assert_eq!(w[1], (492.5, 15.0));
+        assert_eq!(w[2], (985.0, 15.0));
+    }
+
+    #[test]
+    fn read_wav_f32_direct_reads_48k_mono_and_skips_other_formats() {
+        let dir = std::env::temp_dir().join(format!(
+            "pha-ngu-directwav-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let ok_path = dir.join("mono48.wav");
+        let mut w = hound::WavWriter::create(
+            &ok_path,
+            hound::WavSpec {
+                channels: 1,
+                sample_rate: 48_000,
+                bits_per_sample: 16,
+                sample_format: hound::SampleFormat::Int,
+            },
+        )
+        .unwrap();
+        w.write_sample(16_384_i16).unwrap();
+        w.write_sample(-16_384_i16).unwrap();
+        w.finalize().unwrap();
+        let direct = read_wav_f32_direct(&ok_path, 10).unwrap().unwrap();
+        assert_eq!(direct.len(), 2);
+        assert!((direct[0] - 0.5).abs() < 1e-4);
+        assert!((direct[1] + 0.5).abs() < 1e-4);
+
+        let stereo_path = dir.join("stereo48.wav");
+        let mut ws = hound::WavWriter::create(
+            &stereo_path,
+            hound::WavSpec {
+                channels: 2,
+                sample_rate: 48_000,
+                bits_per_sample: 16,
+                sample_format: hound::SampleFormat::Int,
+            },
+        )
+        .unwrap();
+        ws.write_sample(0_i16).unwrap();
+        ws.write_sample(0_i16).unwrap();
+        ws.finalize().unwrap();
+        assert!(read_wav_f32_direct(&stereo_path, 10).unwrap().is_none());
+        let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -103,6 +103,11 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T095: cải thiện UX giao diện tiến trình và kết quả (trần 99% khi đang chạy, spinner động ở `Đang thuyết minh`, tích xanh lớn ở `Video đã sẵn sàng`) | **Đã làm 2026-12-14 (Tuan yêu cầu)**; `stage_progress` (`src/lib.rs`) và `process_progress` (`src/ui/mod.rs`) kẹp tối đa `0.99` (`99%`) khi đang chạy (chỉ lên `1.0` khi `Status::Complete` chuyển sang trang Kết quả); `draw_loading_spinner` (vòng quay hổ phách 60 fps, căn giữa theo chiều dọc dòng tiêu đề 43px, chỉ chạy khi `self.working`) và `draw_success_check` (tròn xanh `#28C76F` + hào quang + dấu tích trắng) trong `src/ui/theme.rs` | `tasks.md` T095, `qa.md` T095 |
 | T096: xử lý toàn diện các lỗi dịch thuật phát hiện trên job `00000000000001797244088334504600-23792` (lọc thẻ OCR chuyển cảnh 1 khung, giữ nickname khi tên chuẩn có chức danh, sửa chính tả `ất→ắt` & từ Hán-Việt gượng ở `finish_line`, chặn gộp số nhiều và tự xưng chức danh trong độc thoại, siết prompt Bible/dịch/soát/`[seen]`, bổ sung từ vựng/cặp đồng âm vào `co-trang`/`tien-hiep`) | **Đã làm 2026-12-15 (Tuan yêu cầu)**; `BIBLE_VERSION = cloud-bible-v9`, `PROMPT_VERSION = cloud-dialogue-v18` (giữ `co-trang@2` cho tương thích test); không patch tay file kết quả trong `work/` | mục "T096" dưới đây, `tasks.md` T096, `qa.md` T096 |
 | T097: sửa lỗi nặng đảo vai vế ở câu đáp vâng lệnh (`是`/`遵命`) và ràng buộc cứng không bỏ qua lỗi nặng trong `AGENTS.md` | **Đã làm 2026-12-15 (Tuan yêu cầu)**; `PROMPT_VERSION = cloud-dialogue-v19`; `sanitize_seen` + `compliance_inversion_notes` (`cloud_translate.py`) và `compliance_role_reversed` (`postcheck_rules.py`); xuất lại `Tập 498-546` (`_thuyetminh_v2.mp4`) và chạy + soát `Tập 547-576` (`_thuyetminh.mp4`) | mục "T097" dưới đây, `tasks.md` T097, `qa.md` T097 |
+| T098: lưu thời gian thực hiện từng stage (`stage_elapsed_ms`) vào `Job` và SQLite (`user_version = 3`) + thử nghiệm lại cỡ lô 25 dòng vs 80 dòng | **Đã làm 2026-12-15 (Tuan yêu cầu)**; thêm `stage_elapsed_ms` vào `src/lib.rs` và cột `stage_elapsed_ms TEXT` vào `src/store.rs` (tự backfill từ `health.log` khi mở job cũ); **loại cỡ lô 25 dòng** (chậm hơn +30%, tốn +97% output token, trôi xưng hô `ta`/`tôi` và `bà`/`ngài` giữa các nhóm), giữ mặc định 80 dòng | mục "T098" dưới đây, `tasks.md` T098, `qa.md` T098 |
+| T099: hỗ trợ đọc tệp WAVE chuẩn `RF64` (>4 GB) trong `src/mix.rs` (`open_wave` cho `kweighted_energy`) | **Đã làm 2026-12-15**; thay `hound::WavReader::open` bằng `open_wave` đọc cả `RIFF` và `RF64` (`ds64` 64-bit `data_size`, `WAVE_FORMAT_EXTENSIBLE`, 16/24/32-bit PCM & 32-bit float, seek 64-bit) cho phim dài nhiều giờ có stem > 4 GB | `tasks.md` T099, `qa.md` T099 |
+| T100: tối ưu Export đa nhân song song (`plan_chunks`, `chunk_premix_graph`, `Reporter::run_parallel`) và cập nhật `%` theo `out_time_us` (`Reporter::run_ranged`) | **Đã làm 2026-12-15 (Tuan chọn Phương án 2)**; chạy `stems_graph` 1 lần song song tối đa 8 nhân với preroll 2 s cắt bằng `atrim` thành `mix-chunk-XX.f32`, rồi `chunks_measure_graph` + `chunks_master_graph`; **loại** chạy lại `stems_graph` 2–3 lần đơn luồng, gộp chunk thành 1 tệp `f32le` trùng lặp 10 GB, và giao thức `concat:` Windows | mục "T100" dưới đây, `tasks.md` T100, `qa.md` T100 |
+| T101: tối ưu nốt 4 nút thắt Export (song song `kweighted_energy`, đọc thẳng WAV 48 kHz mono khi `tempo=1`, xuất kép `[vo_out]`, `.m4a` + `4× alimiter` song song + 1 lần remux, và kiểm tra gói toàn phim + 3 cửa sổ CUDA) | **Đã làm 2026-12-15 (Tuan duyệt)**; bỏ `chunks_master_graph` thay bằng `chunk_limit_graph` (preroll 0,5 s `-sseof -0.5`) + `chunks_aac_concat_graph` ra `.m4a`, remux video đúng 1 lần; kiểm tra gói `-c copy` toàn phim + 3 cửa sổ 15 s CUDA (`DUB_FULL_DECODE_CHECK` ép giải mã toàn bộ nếu cần); hạ `Export` phim 7h28m từ **61m38s** xuống **34m16s** | mục "T101" dưới đây, `tasks.md` T101, `qa.md` T101 |
+| T102: nén AAC 224k song song 8 nhân + ghép khung ADTS (`CHUNK_ALIGN_SECONDS = 16`, `chunk_limit_aac_graph`, `stitch_adts_chunks`, `-bsf:a aac_adtstoasc`) | **Đã làm 2026-12-15 (Tuan chọn Hướng 1)**; căn mốc chia đoạn theo bội 16 s (`750 × 1024` mẫu), gọt chính xác 1 khung priming + 2 khung preroll + khung đuôi ADTS; phần `alimiter + aac` 2 lượt giảm từ **1.370,6 s** (22m51s) xuống **510,7 s** (8m31s, **2,7×**), chất lượng `-15,7 LUFS` / `-1,7 dBTP` giữ nguyên | mục "T102" dưới đây, `tasks.md` T102, `qa.md` T102 |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -739,3 +744,62 @@ Tuan chọn "Bật cả hai" trên thẻ quyết định: luật soát (`DUB_CLO
   - Unit test: **302/302 OK** (`independent-verifier` verdict `PASS`).
   - `Tập 498-546` (`work/qa-t097-retest/` + job `00000000000001797300000000000000-99097`): `#536–#541` sửa sạch (`Ta tự sẽ ra tay`, `Ta cũng không ra tay.`, `#541: Vâng.`), `postcheck_rules` **0 lỗi**, xuất hoàn tất `..._thuyetminh_v2.mp4` (TTS + Describe + Export: 4m48s).
   - `Tập 547-576` (job `00000000000001797308924050236300-21940`, 364 dòng): chạy đủ pipeline 16m36s ra `..._thuyetminh.mp4`; `postcheck_rules` **0 lỗi, 0 cảnh báo**; soát đủ 364/364 dòng không còn lỗi nặng.
+
+
+### T098: lưu thời gian từng stage vào SQLite và thử nghiệm cỡ lô 25 dòng vs 80 dòng (2026-12-15)
+
+- **Lưu `stage_elapsed_ms` vào `Job` và SQLite**:
+  - `src/lib.rs`: thêm `stage_elapsed_ms: BTreeMap<String, u64>` vào `Job`, ghi nhận `stage_elapsed_ms.insert(stage.slug(), stage_ms)` và gọi `self.save(job)?` ngay khi mỗi stage kết thúc trong `execute_inner`; tách `parse_stage_elapsed(log)` dùng chung với `estimate_elapsed`, tự backfill từ `health.log` trong `load_checkpoint` cho job cũ.
+  - `src/store.rs`: nâng `user_version` lên `3`, thêm cột `stage_elapsed_ms TEXT` vào bảng `jobs`, lưu JSON `stage_elapsed_ms` ở `write_job`.
+  - Kiểm thử Rust: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets` (**58/58** `lib` + **1/1** `main` = **59/59 OK**), `independent-verifier` kết luận **PASS**.
+- **Thử nghiệm cỡ lô 25 dòng vs 80 dòng (`Tập 547-576`, 364 dòng, cùng Film Bible và Vision)**:
+  - **80 dòng** (6 khối, 40 request): `translate_seconds = 270,6 s`, `320.307` input / `80.501` output (`73.728` cached), `cut_requests = 1`, `review_changes = 18`; hậu kiểm thực chất **0 lỗi nặng**, xưng hô nhất quán hoàn toàn (`张有信→狼母`: `ta`/`bà`).
+  - **25 dòng** (`DUB_CLOUD_BATCH_LINES=25`, 15 khối, 5 nhóm, 76 request): `translate_seconds = 353,0 s` (**+30%**, wall 6m19s), `476.660` input (**+49%**) / `158.342` output (**+97%**), `cut_requests = 2`, `review_changes = 41`; chất lượng **kém hơn** do cắt nhiều nhóm ngắn làm trôi xưng hô (`#272` đổi `bà`→`ngài`, `#335/#355/#357` trôi `ta`→`tôi`), sót ý (`#271` `没问题` → `Được thôi`), `term_not_followed` tăng `2 → 4`.
+  - **Kết luận**: Giữ mặc định **80 dòng/khối**, loại hướng giảm xuống 20–30 dòng.
+
+
+### T099–T100: đọc `RF64` (>4 GB) và tối ưu Export trộn âm thanh đa nhân + tiến độ `out_time_us` (2026-12-15)
+
+- **T099 (`RF64` reader trong `src/mix.rs`)**:
+  - Phim 7 giờ 28 phút (`YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4`, `26.892,1 s`) tạo `original.wav`, `backing.wav`, `vocals.wav` đều ~4,74 GB (`RF64`), khiến `hound::WavReader::open` báo lỗi `Ill-formed WAVE file: no RIFF tag found` ở `kweighted_energy`.
+  - Thay bằng `open_wave` hỗ trợ cả `RIFF` và `RF64` (đọc chunk `ds64` 64-bit `data_size`, `0xFFFFFFFF`, `WAVE_FORMAT_EXTENSIBLE`, 16/24/32-bit PCM & 32-bit float, seek 64-bit). Không cần gọi FFmpeg phụ để cắt WAV.
+- **T100 (Trộn song song đa nhân + tiến độ `out_time_us`)**:
+  - **Vấn đề cũ**: `Runtime::export` chạy toàn bộ `stems_graph` (3-band `acrossover`, `acompressor`, 4× `aresample`, 5× `amultiply`, `amix`, `vo_chain`) **đơn luồng 2–3 lần** (`measure`, `encode` attempt 0, và `attempt 1` nếu vượt đỉnh thực), ở ~11,9× (~38 phút cho `measure` + ~40 phút cho `encode` trên phim 7h28m) và truyền `time_scale = None` nên thanh `%` đứng yên ở `95,1%` / `96,0%` và báo giả `"Chưa có tiến độ mới"`.
+  - **Giải pháp chọn**:
+    1. `src/process.rs`: thêm `map_out_time`, `Reporter::run_ranged` (ánh xạ `out_time_us` vào dải `[start, end]` cho mọi bước `measure`, `voice`, `encode`, `qc`, `mono`) và `Reporter::run_parallel` (chạy `std::thread::scope`, mỗi worker gắn `ProcessTree` Windows riêng để hủy sạch khi pause/lỗi, tổng hợp `out_time_us` toàn cục, ghi log từ luồng điều phối).
+    2. `src/mix.rs`: thêm `plan_chunks` (tách phim `>= 120 s` thành tối đa 8 đoạn theo mốc giây nguyên, mỗi đoạn sau đoạn đầu có preroll 2 s và tổng số khung khớp chính xác `frames`), `chunk_premix_graph` (`stems_graph` + `atrim=start_sample=...`), `chunks_measure_graph` (`concat` + `ebur128`) và `chunks_master_graph` (`concat` + `volume` + `4× alimiter` + `apad`).
+    3. `src/media.rs`: với phim `>= 120 s` và `export_workers() >= 2` (hoặc `DUB_EXPORT_WORKERS`), chạy `chunk_premix_graph` song song 1 lần duy nhất ra `mix-chunk-XX.f32` (stereo `f32le` 48 kHz, kiểm tra khớp kích thước `frames * 8` byte, giữ lại trong `work/<id>/` theo Quy tắc 5), rồi dùng lại cho `measure` và mọi lượt `encode`. Phim ngắn giữ nhánh đơn luồng.
+  - **Phương án đã loại**: chạy `stems_graph` đơn luồng 2–3 lần; gộp các `mix-chunk-*.f32` thành thêm một tệp `10 GB` nữa; hoặc dùng giao thức `concat:` trên đường dẫn Windows dài.
+  - **Kết quả đo thực tế trên `YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4` (26.892,1 s / 7h28m)**:
+    - Trộn trước `stems_graph` song song 8 nhân: **137,8 s** (~2m18s, nhanh gấp ~16× so với ~38 phút đơn luồng).
+    - `chunks_measure_graph`: **76,2 s**; `narration_measure_graph`: **486,4 s**; `encode` (2 lượt vì `correction` chỉnh đỉnh thực, copy video 7,2 GB + AAC + `+faststart`): **666,2 s** + **674,7 s**; `qc`: **90,3 s** + **91,7 s**; `mono`: **58,8 s**; kiểm tra giải mã CUDA: **839,2 s**.
+    - Tổng stage `Export`: **3.697,5 s** (61m38s cho cả 2 lượt encode + CUDA decode check); thanh `%` cập nhật liên tục (`no_progress=0s`, `stale=false`).
+    - `mix-report.json`: `output.lufs = -15,7 LUFS` (mục tiêu `-16,0`), `true_peak_db = -1,7 dBTP` (`<= -1,0`), `mono_fold_extra_loss_lu = -2,91 LU`.
+
+
+### T101: tối ưu 4 nút thắt còn lại của stage Export (2026-12-15)
+
+- **Thay đổi đã làm (được Tuan duyệt)**:
+  1. `src/mix.rs`: song song hóa `kweighted_energy` (`kweighted_energy_slice` trên `std::thread::scope`, tối đa 8 luồng khi `spans.len() >= 64`); `chunk_premix_graph` xuất đồng thời `[out]` (stereo mix) và `[vo_out]` (mono narration sau `vo_chain`); thêm `chunks_vo_measure_graph`, `chunk_limit_graph` (4× `alimiter` song song với preroll 0,5 s `-sseof -0.5` cho chunk > 0), `chunks_aac_concat_graph`.
+  2. `src/media.rs`:
+     - `render_narration`: thêm `read_wav_f32_direct` đọc thẳng WAV 48 kHz mono không cần gọi `ffmpeg` khi `tempo ≈ 1.0`.
+     - `mix_and_encode`: dùng `vo-chunk-XX.f32` đo loudness giọng thuyết minh (thay `narration_measure_graph` đơn luồng); chạy vòng `attempt` (`4× alimiter` song song → `mix-master-{attempt}.m4a` → `qc` → `mono`) hoàn toàn trên audio, chỉ remux video 7,2 GB đúng **1 lần duy nhất**.
+     - `Runtime::export`: với video `> 300 s` (`-c:v copy`), chạy kiểm tra toàn vẹn gói `-c copy -f null` toàn phim + **3 cửa sổ 15 s giải mã CUDA song song** (`decode_check_windows`; đặt `DUB_FULL_DECODE_CHECK=1` để ép giải mã toàn bộ như cũ).
+- **Kết quả đo đối chứng trên cùng phim 7h28m (`YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4`, job `00000000000001797399999999999900-102`)**:
+  - Tổng `Export`: **2.055,9 s (34m16s)** so với **3.697,5 s (61m38s)** ở T100 (**nhanh hơn 1,80×**; nhanh hơn ~4,4× so với trước T100).
+  - Số tiến trình con sinh ra trong `export.log`: `18.017` → **`1.359`** (nhờ `read_wav_f32_direct`).
+  - `chunks_vo_measure_graph`: **77,0 s** (trước `486,4 s`, **6,3×**).
+  - `chunk_limit_graph` 8 nhân: **25,9–38,5 s**/lượt; remux cuối 1 lần: **47,4 s**; kiểm tra gói + 3 cửa sổ CUDA: **7,0 s + 1,25 s = 8,3 s** (trước `839,2 s`, **100×**).
+  - `mix-report.json`: `mix_before_master = -16,8`, `narration_before_master_lufs = -20,6`, `output.lufs = -15,7`, `true_peak_db = -1,5`, `mono_fold_extra_loss_lu = -2,91`.
+  - Phần còn lại không song song được bằng một encoder AAC FFmpeg duy nhất là `aac` 224k đơn luồng (~654 s/lượt × 2 lượt ≈ 21,8 phút).
+
+
+### T102: nén AAC 224k song song 8 nhân + ghép khung ADTS (2026-12-15)
+
+- **Thiết kế (Hướng 1)**:
+  - `src/mix.rs`: căn các mốc chia đoạn ở `plan_chunks` theo bội số `CHUNK_ALIGN_SECONDS = 16` (`16 × 48.000 = 768.000 = 750 × 1024` mẫu — bội nguyên của khung MDCT AAC 1024 mẫu, WAV 44,1 kHz và envelope 2 kHz). Gộp `4× alimiter` + `aac 224k -f adts` vào `chunk_limit_aac_graph` (preroll `2.048` mẫu = 2 khung AAC cho đoạn `k > 0`, tail `1.024` mẫu = 1 khung cho đoạn `k < K - 1`). Thêm `parse_adts_frames` và `stitch_adts_chunks` giữ 1 khung priming + đúng số khung payload ở đoạn 0, bỏ `1 + 2` khung đầu ở các đoạn sau.
+  - `src/media.rs`: chạy `chunk_limit_aac_graph` song song 8 nhân → `stitch_adts_chunks` → bọc `.m4a` không nén lại bằng `-c:a copy -bsf:a aac_adtstoasc`.
+- **Kết quả đo trên `YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4` (job `00000000000001797399999999999900-103`)**:
+  - **Phần `alimiter + aac` 2 lượt**: `205,8 s + 48,8 s` (lượt 0) và `206,1 s + 50,0 s` (lượt 1) = **510,7 s (8m31s)** so với **1.370,6 s (22m51s)** ở T101 (**nhanh hơn 2,68×**).
+  - **Chất lượng âm thanh**: `output.lufs = -15,7 LUFS`, `true_peak_db = -1,7 dBTP`, `mono_fold_extra_loss_lu = -2,91 LU` (khớp T100/T101, không đứt đoạn ở mối nối).
+  - **Ghi nhận trung thực về tổng thời gian lượt đo `103`**: tổng `Export` ở lượt đo này là `2.386,9 s` (`39m47s`) do bước `chunk_premix_graph` (`704,6 s` vs `137,8 s`), `qc` (`197,2 s` vs `87,0 s`) và `mono` (`127,8 s` vs `58,2 s`) bị chậm ~2–5× bởi nghẽn I/O đĩa `C:` / cache khi chạy liên tiếp 3 lần phim 7,5 giờ.

@@ -15,6 +15,7 @@ pub use layout::Layout;
 use process::{Reporter, hidden};
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::BTreeMap,
     fs::{self, File, OpenOptions},
     io::Write,
     path::{Path, PathBuf},
@@ -172,6 +173,8 @@ pub struct Job {
     #[serde(default)]
     pub elapsed_ms: Option<u64>,
     #[serde(default)]
+    pub stage_elapsed_ms: BTreeMap<String, u64>,
+    #[serde(default)]
     pub elapsed_estimated: bool,
     #[serde(default)]
     pub full_source: bool,
@@ -245,21 +248,30 @@ impl JobTimer {
     }
 }
 
-fn estimate_elapsed(log: &str) -> Option<u64> {
-    let mut times = [None; Stage::ALL.len()];
+fn parse_stage_elapsed(log: &str) -> BTreeMap<String, u64> {
+    let mut times = BTreeMap::new();
     for line in log.lines() {
         let mut fields = line.split_whitespace();
         if let (Some(_), Some("finished"), Some(stage), Some(seconds)) =
             (fields.next(), fields.next(), fields.next(), fields.next())
-            && let Some(stage) = Stage::ALL.into_iter().find(|item| item.slug() == stage)
+            && Stage::ALL.into_iter().any(|item| item.slug() == stage)
             && let Some(seconds) = seconds
                 .strip_suffix('s')
                 .and_then(|value| value.parse::<f64>().ok())
             && seconds.is_finite()
             && seconds >= 0.0
         {
-            times[stage.index()] = Some((seconds * 1000.0).round() as u64);
+            times.insert(stage.to_string(), (seconds * 1000.0).round() as u64);
         }
+    }
+    times
+}
+
+fn estimate_elapsed(log: &str) -> Option<u64> {
+    let parsed = parse_stage_elapsed(log);
+    let mut times = [None; Stage::ALL.len()];
+    for stage in Stage::ALL {
+        times[stage.index()] = parsed.get(stage.slug()).copied();
     }
     // Older logs contain all the original stages but no description stage.
     times[Stage::Describe.index()].get_or_insert(0);
@@ -572,6 +584,7 @@ impl Runtime {
             message: "Sẵn sàng xử lý video".into(),
             checkpoint_at: clock().as_secs(),
             elapsed_ms: Some(0),
+            stage_elapsed_ms: BTreeMap::new(),
             elapsed_estimated: false,
             full_source,
             source_length,
@@ -602,12 +615,17 @@ impl Runtime {
             File::open(&path).with_context(|| path.display().to_string())?,
         )?;
         ensure!(job.id == id, "Mã checkpoint không khớp");
-        if job.elapsed_ms.is_none()
+        if (job.elapsed_ms.is_none() || job.stage_elapsed_ms.is_empty())
             && job.status == Status::Complete
             && let Ok(log) = fs::read_to_string(path.with_file_name("health.log"))
         {
-            job.elapsed_ms = estimate_elapsed(&log);
-            job.elapsed_estimated = job.elapsed_ms.is_some();
+            if job.stage_elapsed_ms.is_empty() {
+                job.stage_elapsed_ms = parse_stage_elapsed(&log);
+            }
+            if job.elapsed_ms.is_none() {
+                job.elapsed_ms = estimate_elapsed(&log);
+                job.elapsed_estimated = job.elapsed_ms.is_some();
+            }
         }
         Ok(job)
     }
@@ -926,6 +944,11 @@ impl Runtime {
             if stage == Stage::Describe {
                 job.description = Some(media::read_description(&dir.join("description.json"))?);
             }
+            let stage_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+            job.stage_elapsed_ms.insert(stage.slug().into(), stage_ms);
+            job.checkpoint_at = clock().as_secs();
+            timer.record(job);
+            self.save(job)?;
             self.health(
                 Some(&job.id),
                 &format!(
@@ -1168,6 +1191,7 @@ mod voice_tests {
                 message: "xong".into(),
                 checkpoint_at: 1,
                 elapsed_ms: Some(1000),
+                stage_elapsed_ms: BTreeMap::new(),
                 elapsed_estimated: false,
                 full_source: true,
                 voice: "hai-dang".into(),
@@ -1327,5 +1351,22 @@ mod voice_tests {
         let mid = stage_progress(Stage::Translate, 0.5);
         assert!((0.0..=0.99).contains(&start));
         assert!(mid > start && mid < 0.99);
+    }
+
+    #[test]
+    fn parse_stage_elapsed_reads_health_log_and_legacy_job_loads() {
+        let log = "100 finished preview 1.250s\n101 finished separate 42.500s\n102 ignored line\n";
+        let parsed = parse_stage_elapsed(log);
+        assert_eq!(parsed.get("preview").copied(), Some(1250));
+        assert_eq!(parsed.get("separate").copied(), Some(42500));
+        assert!(!parsed.contains_key("translate"));
+
+        let legacy = serde_json::json!({
+            "id": "legacy-1", "source": "a.mp4", "output": "b.mp4",
+            "status": "Complete", "stage": "Export", "progress": 1.0,
+            "message": "done", "checkpoint_at": 1, "source_length": 1, "source_modified": 1
+        });
+        let job: Job = serde_json::from_value(legacy).unwrap();
+        assert!(job.stage_elapsed_ms.is_empty());
     }
 }

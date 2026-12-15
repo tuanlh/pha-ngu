@@ -5,11 +5,16 @@
 //! (see `specs/001-dubbing-preview/mix.md`). Loudness is ITU-R BS.1770 K-weighted, summed over channels, so a
 //! number here means the same thing as an `ebur128` reading of the mixed file.
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use std::{
     fs::File,
-    io::{BufWriter, Read, Seek, SeekFrom, Write},
-    path::Path,
+    io::{BufReader, BufWriter, Read, Seek, SeekFrom, Write},
+    path::{Path, PathBuf},
+    sync::{
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+        mpsc,
+    },
+    time::Duration,
 };
 
 /// Sample rate of every stem and of the narration track.
@@ -173,6 +178,221 @@ pub(crate) fn gated_mean_square(samples: &[f32], rate: f64) -> f64 {
     }
 }
 
+#[derive(Clone, Copy)]
+enum WaveSample {
+    Pcm16,
+    Pcm24,
+    Pcm32,
+    Float32,
+}
+
+struct WaveStream {
+    reader: BufReader<File>,
+    channels: usize,
+    sample_rate: u32,
+    sample: WaveSample,
+    scale: f64,
+    bytes_per_frame: u64,
+    data_offset: u64,
+    total_frames: u64,
+}
+
+fn open_wave(path: &Path) -> Result<WaveStream> {
+    let file = File::open(path).with_context(|| path.display().to_string())?;
+    let mut reader = BufReader::new(file);
+    let mut header = [0_u8; 12];
+    reader
+        .read_exact(&mut header)
+        .with_context(|| path.display().to_string())?;
+    ensure!(
+        (&header[0..4] == b"RIFF" || &header[0..4] == b"RF64") && &header[8..12] == b"WAVE",
+        "{}: không phải tệp WAVE/RF64 hợp lệ",
+        path.display()
+    );
+
+    let mut ds64_data_size: Option<u64> = None;
+    let mut fmt_parsed: Option<(u16, u16, u32, u16)> = None;
+    let mut data_offset: Option<u64> = None;
+    let mut data_size: Option<u64> = None;
+
+    loop {
+        let mut chunk_hdr = [0_u8; 8];
+        if reader.read_exact(&mut chunk_hdr).is_err() {
+            break;
+        }
+        let id = &chunk_hdr[0..4];
+        let size = u32::from_le_bytes(chunk_hdr[4..8].try_into().unwrap());
+        if id == b"ds64" {
+            ensure!(size >= 24, "{}: ds64 quá ngắn", path.display());
+            let mut buf = [0_u8; 24];
+            reader.read_exact(&mut buf)?;
+            let dsize = u64::from_le_bytes(buf[8..16].try_into().unwrap());
+            ds64_data_size = Some(dsize);
+            let skip = i64::from(size - 24) + i64::from(size & 1);
+            if skip > 0 {
+                reader.seek(SeekFrom::Current(skip))?;
+            }
+        } else if id == b"fmt " {
+            ensure!(size >= 16, "{}: fmt quá ngắn", path.display());
+            let mut buf = vec![0_u8; size as usize];
+            reader.read_exact(&mut buf)?;
+            let mut audio_format = u16::from_le_bytes(buf[0..2].try_into().unwrap());
+            let channels = u16::from_le_bytes(buf[2..4].try_into().unwrap());
+            let sample_rate = u32::from_le_bytes(buf[4..8].try_into().unwrap());
+            let bits_per_sample = u16::from_le_bytes(buf[14..16].try_into().unwrap());
+            if audio_format == 0xFFFE && buf.len() >= 40 {
+                audio_format = u16::from_le_bytes(buf[24..26].try_into().unwrap());
+            }
+            fmt_parsed = Some((audio_format, channels, sample_rate, bits_per_sample));
+            if (size & 1) != 0 {
+                reader.seek(SeekFrom::Current(1))?;
+            }
+        } else if id == b"data" {
+            data_offset = Some(reader.stream_position()?);
+            data_size = Some(if size == u32::MAX {
+                ds64_data_size
+                    .with_context(|| format!("{}: RF64 thiếu ds64 data_size", path.display()))?
+            } else {
+                u64::from(size)
+            });
+            break;
+        } else {
+            ensure!(
+                size != u32::MAX,
+                "{}: chunk không phải data có kích thước 0xFFFFFFFF",
+                path.display()
+            );
+            reader.seek(SeekFrom::Current(i64::from(size) + i64::from(size & 1)))?;
+        }
+    }
+
+    let (audio_format, channels, sample_rate, bits_per_sample) =
+        fmt_parsed.with_context(|| format!("{}: thiếu chunk fmt", path.display()))?;
+    let data_offset =
+        data_offset.with_context(|| format!("{}: thiếu chunk data", path.display()))?;
+    let data_size = data_size.unwrap_or(0);
+    let (sample, scale) = match (audio_format, bits_per_sample) {
+        (1, 16) => (WaveSample::Pcm16, (1_i64 << 15) as f64),
+        (1, 24) => (WaveSample::Pcm24, (1_i64 << 23) as f64),
+        (1, 32) => (WaveSample::Pcm32, (1_i64 << 31) as f64),
+        (3, 32) => (WaveSample::Float32, 1.0),
+        _ => bail!(
+            "{}: định dạng WAVE không hỗ trợ (format={audio_format}, bits={bits_per_sample})",
+            path.display()
+        ),
+    };
+    let channels = usize::from(channels.max(1));
+    let bytes_per_sample = usize::from(bits_per_sample / 8);
+    let bytes_per_frame = (channels * bytes_per_sample) as u64;
+    let total_frames = data_size / bytes_per_frame;
+    Ok(WaveStream {
+        reader,
+        channels,
+        sample_rate: sample_rate.max(1),
+        sample,
+        scale,
+        bytes_per_frame,
+        data_offset,
+        total_frames,
+    })
+}
+
+fn kweighted_energy_slice(
+    path: &Path,
+    spans: &[(u64, u64)],
+    cancel: Option<&AtomicBool>,
+    done: Option<&AtomicUsize>,
+    tick: &mut dyn FnMut() -> Result<()>,
+) -> Result<Vec<f64>> {
+    let mut wave = open_wave(path)?;
+    let channels = wave.channels;
+    let rate = f64::from(wave.sample_rate);
+    let total = wave.total_frames;
+    let scale = wave.scale;
+    let bytes_per_sample = match wave.sample {
+        WaveSample::Pcm16 => 2,
+        WaveSample::Pcm24 => 3,
+        WaveSample::Pcm32 | WaveSample::Float32 => 4,
+    };
+    let to_stem = |frame: u64| ((frame as f64) * rate / RATE as f64) as u64;
+    let run_in = (rate * 0.4) as u64;
+    let chunk_frames = 16_384_usize;
+    let mut buf = vec![0_u8; chunk_frames * wave.bytes_per_frame as usize];
+    let mut out = Vec::with_capacity(spans.len());
+
+    for &(start, end) in spans {
+        if cancel.is_some_and(|c| c.load(Ordering::Acquire)) {
+            bail!("Đã yêu cầu tạm dừng");
+        }
+        let (from, to) = (to_stem(start).min(total), to_stem(end).min(total));
+        if to <= from {
+            out.push(0.0);
+            if let Some(done) = done {
+                done.fetch_add(1, Ordering::Relaxed);
+            }
+            continue;
+        }
+        let warm = from.saturating_sub(run_in);
+        wave.reader.seek(SeekFrom::Start(
+            wave.data_offset + warm * wave.bytes_per_frame,
+        ))?;
+        let mut filters = vec![KWeight::new(rate); channels];
+        let mut sum = 0.0_f64;
+        let mut frame = warm;
+        let mut ticks = 0_u32;
+
+        while frame < to {
+            let need_frames = usize::try_from(to - frame)
+                .unwrap_or(chunk_frames)
+                .min(chunk_frames);
+            let need_bytes = need_frames * wave.bytes_per_frame as usize;
+            let slice = &mut buf[..need_bytes];
+            if wave.reader.read_exact(slice).is_err() {
+                break;
+            }
+            for frame_bytes in slice.chunks_exact(wave.bytes_per_frame as usize) {
+                for (ch, sbytes) in frame_bytes.chunks_exact(bytes_per_sample).enumerate() {
+                    let raw = match wave.sample {
+                        WaveSample::Pcm16 => {
+                            f64::from(i16::from_le_bytes(sbytes.try_into().unwrap()))
+                        }
+                        WaveSample::Pcm24 => {
+                            let v = i32::from(sbytes[0])
+                                | (i32::from(sbytes[1]) << 8)
+                                | (i32::from(sbytes[2]) << 16);
+                            f64::from((v << 8) >> 8)
+                        }
+                        WaveSample::Pcm32 => {
+                            f64::from(i32::from_le_bytes(sbytes.try_into().unwrap()))
+                        }
+                        WaveSample::Float32 => {
+                            f64::from(f32::from_le_bytes(sbytes.try_into().unwrap()))
+                        }
+                    };
+                    let y = filters[ch].process(raw / scale);
+                    if frame >= from {
+                        sum += y * y;
+                    }
+                    ticks += 1;
+                    if ticks >= 1 << 20 {
+                        ticks = 0;
+                        if cancel.is_some_and(|c| c.load(Ordering::Acquire)) {
+                            bail!("Đã yêu cầu tạm dừng");
+                        }
+                        tick()?;
+                    }
+                }
+                frame += 1;
+            }
+        }
+        out.push(sum / (to - from) as f64);
+        if let Some(done) = done {
+            done.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+    Ok(out)
+}
+
 /// K-weighted mean-square energy, summed over channels, of each `[start, end)` interval given in 48 kHz frames.
 /// Reads only the intervals (with a short filter run-in), so a three-hour stem costs a fraction of a full read.
 pub(crate) fn kweighted_energy(
@@ -180,73 +400,69 @@ pub(crate) fn kweighted_energy(
     spans: &[(u64, u64)],
     tick: &mut dyn FnMut() -> Result<()>,
 ) -> Result<Vec<f64>> {
-    let mut reader = hound::WavReader::open(path).with_context(|| path.display().to_string())?;
-    let spec = reader.spec();
-    let channels = usize::from(spec.channels.max(1));
-    let rate = f64::from(spec.sample_rate.max(1));
-    let total = u64::from(reader.duration());
-    let scale = match spec.sample_format {
-        hound::SampleFormat::Int => {
-            (1_i64 << spec.bits_per_sample.saturating_sub(1).min(62)) as f64
+    let workers = std::thread::available_parallelism()
+        .map(usize::from)
+        .unwrap_or(1)
+        .clamp(1, PARALLEL_MAX_WORKERS);
+    if spans.len() < 64 || workers <= 1 {
+        return kweighted_energy_slice(path, spans, None, None, tick);
+    }
+
+    let chunk_size = spans.len().div_ceil(workers);
+    let slices: Vec<&[(u64, u64)]> = spans.chunks(chunk_size).collect();
+    let count = slices.len();
+    let cancel = AtomicBool::new(false);
+    let done = AtomicUsize::new(0);
+    let (tx, rx) = mpsc::channel::<(usize, Result<Vec<f64>>)>();
+    let mut parts: Vec<Option<Vec<f64>>> = vec![None; count];
+    let mut first_error: Option<anyhow::Error> = None;
+
+    let scope_res: Result<()> = std::thread::scope(|scope| {
+        for (idx, slice) in slices.into_iter().enumerate() {
+            let tx = tx.clone();
+            let cancel = &cancel;
+            let done = &done;
+            scope.spawn(move || {
+                let mut noop = || Ok(());
+                let res = kweighted_energy_slice(path, slice, Some(cancel), Some(done), &mut noop);
+                let _ = tx.send((idx, res));
+            });
         }
-        hound::SampleFormat::Float => 1.0,
-    };
-    let to_stem = |frame: u64| ((frame as f64) * rate / RATE as f64) as u64;
-    let run_in = (rate * 0.4) as u64;
+        drop(tx);
+
+        let mut completed = 0_usize;
+        while completed < count {
+            match rx.recv_timeout(Duration::from_millis(100)) {
+                Ok((idx, Ok(vals))) => {
+                    parts[idx] = Some(vals);
+                    completed += 1;
+                }
+                Ok((_, Err(err))) => {
+                    completed += 1;
+                    if first_error.is_none() {
+                        first_error = Some(err);
+                    }
+                    cancel.store(true, Ordering::Release);
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    if let Err(err) = tick() {
+                        cancel.store(true, Ordering::Release);
+                        return Err(err);
+                    }
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+        Ok(())
+    });
+
+    scope_res?;
+    if let Some(err) = first_error {
+        return Err(err);
+    }
     let mut out = Vec::with_capacity(spans.len());
-    for &(start, end) in spans {
-        let (from, to) = (to_stem(start).min(total), to_stem(end).min(total));
-        if to <= from {
-            out.push(0.0);
-            continue;
-        }
-        let warm = from.saturating_sub(run_in);
-        reader.seek(warm as u32)?;
-        let mut filters = vec![KWeight::new(rate); channels];
-        let mut sum = 0.0_f64;
-        let mut frame = warm;
-        let mut channel = 0;
-        let mut ticks = 0_u32;
-        let mut visit = |value: f64, frame: &mut u64, channel: &mut usize| {
-            let y = filters[*channel].process(value / scale);
-            if *frame >= from {
-                sum += y * y;
-            }
-            *channel += 1;
-            if *channel == channels {
-                *channel = 0;
-                *frame += 1;
-            }
-        };
-        match spec.sample_format {
-            hound::SampleFormat::Int => {
-                for sample in reader.samples::<i32>() {
-                    visit(f64::from(sample?), &mut frame, &mut channel);
-                    if frame >= to {
-                        break;
-                    }
-                    ticks += 1;
-                    if ticks >= 1 << 20 {
-                        ticks = 0;
-                        tick()?;
-                    }
-                }
-            }
-            hound::SampleFormat::Float => {
-                for sample in reader.samples::<f32>() {
-                    visit(f64::from(sample?), &mut frame, &mut channel);
-                    if frame >= to {
-                        break;
-                    }
-                    ticks += 1;
-                    if ticks >= 1 << 20 {
-                        ticks = 0;
-                        tick()?;
-                    }
-                }
-            }
-        }
-        out.push(sum / (to - from) as f64);
+    for part in parts {
+        out.extend(part.context("Thiếu kết quả đo độ lớn song song")?);
     }
     Ok(out)
 }
@@ -560,6 +776,212 @@ pub(crate) fn master_graph(i: Inputs, gain_db: f64, limit: f64) -> String {
 /// Diagnostic render: bed and narration as two separate files with the master gain applied, no limiter.
 pub(crate) fn diagnostic_graph(i: Inputs, gain_db: f64) -> String {
     stems_graph(i) + &format!("[bed]volume={gain_db:.3}dB[bed_o];[vo]volume={gain_db:.3}dB[vo_o]")
+}
+
+pub(crate) const PARALLEL_MIN_SECONDS: u64 = 120;
+pub(crate) const PARALLEL_MIN_CHUNK_SECONDS: u64 = 60;
+pub(crate) const PARALLEL_MAX_WORKERS: usize = 8;
+pub(crate) const PREROLL_SECONDS: u64 = 2;
+/// 16 s at 48 kHz = 768,000 samples = 750 * 1024 (exact AAC frame multiple, integer 44.1 kHz & 2 kHz boundary).
+pub(crate) const CHUNK_ALIGN_SECONDS: u64 = 16;
+pub(crate) const AAC_FRAME_SAMPLES: u64 = 1_024;
+pub(crate) const AAC_PREROLL_FRAMES: usize = 2;
+pub(crate) const AAC_TAIL_SAMPLES: u64 = 1_024;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct MixChunk {
+    pub index: usize,
+    pub start_sec: u64,
+    pub read_start_sec: u64,
+    pub trim_start_samples: u64,
+    pub frames: u64,
+}
+
+/// Split a long timeline into 16-second-aligned chunks with a short preroll so each parallel worker warms up
+/// its filter states before the trimmed chunk boundary, every non-last chunk is an exact AAC-frame multiple,
+/// and all chunk frame counts sum exactly to `frames`.
+pub(crate) fn plan_chunks(frames: u64, max_workers: usize) -> Vec<MixChunk> {
+    let total_whole_secs = frames / RATE;
+    if total_whole_secs < PARALLEL_MIN_SECONDS || max_workers <= 1 {
+        return Vec::new();
+    }
+    let count = max_workers
+        .clamp(1, PARALLEL_MAX_WORKERS)
+        .min((total_whole_secs / PARALLEL_MIN_CHUNK_SECONDS) as usize);
+    if count <= 1 {
+        return Vec::new();
+    }
+    let starts: Vec<u64> = (0..count)
+        .map(|i| {
+            if i == 0 {
+                0
+            } else {
+                (((total_whole_secs * i as u64) / count as u64) / CHUNK_ALIGN_SECONDS)
+                    * CHUNK_ALIGN_SECONDS
+            }
+        })
+        .collect();
+    let mut chunks = Vec::with_capacity(count);
+    for i in 0..count {
+        let start_sec = starts[i];
+        let end_frames = if i + 1 == count {
+            frames
+        } else {
+            starts[i + 1] * RATE
+        };
+        let start_frames = start_sec * RATE;
+        let preroll_sec = if i == 0 {
+            0
+        } else {
+            PREROLL_SECONDS.min(start_sec)
+        };
+        chunks.push(MixChunk {
+            index: i,
+            start_sec,
+            read_start_sec: start_sec - preroll_sec,
+            trim_start_samples: preroll_sec * RATE,
+            frames: end_frames - start_frames,
+        });
+    }
+    chunks
+}
+
+pub(crate) const LIMITER_PREROLL_SAMPLES: u64 = 24_000;
+
+pub(crate) fn chunk_premix_graph(i: Inputs, trim_start_samples: u64, frames: u64) -> String {
+    let end_sample = trim_start_samples + frames;
+    stems_graph(i)
+        + &format!(
+            "[vo]asplit=2[vo_m][vo_s];[bed][vo_m]amix=inputs=2:duration=longest:normalize=0,apad,atrim=start_sample={trim_start_samples}:end_sample={end_sample},asetpts=PTS-STARTPTS[out];[vo_s]pan=mono|c0=c0,apad,atrim=start_sample={trim_start_samples}:end_sample={end_sample},asetpts=PTS-STARTPTS[vo_out]"
+        )
+}
+
+fn concat_inputs(first: usize, count: usize) -> String {
+    let mut g = String::new();
+    for idx in first..first + count {
+        g += &format!("[{idx}:a]");
+    }
+    g
+}
+
+pub(crate) fn chunks_measure_graph(first: usize, count: usize) -> String {
+    format!(
+        "{}concat=n={count}:v=0:a=1,ebur128=peak=true:framelog=quiet[out]",
+        concat_inputs(first, count)
+    )
+}
+
+pub(crate) fn chunks_vo_measure_graph(first: usize, count: usize) -> String {
+    format!(
+        "{}concat=n={count}:v=0:a=1,pan=stereo|c0=c0|c1=c0,ebur128=peak=true:framelog=quiet[out]",
+        concat_inputs(first, count)
+    )
+}
+
+pub(crate) fn chunk_limit_aac_graph(
+    has_preroll: bool,
+    has_tail: bool,
+    gain_db: f64,
+    limit: f64,
+    frames: u64,
+) -> String {
+    let aac_preroll = u64::try_from(AAC_PREROLL_FRAMES).unwrap_or(2) * AAC_FRAME_SAMPLES;
+    let (prefix, start, end) = match (has_preroll, has_tail) {
+        (false, true) => (
+            format!(
+                "[1:a]atrim=end_sample={AAC_TAIL_SAMPLES},asetpts=PTS-STARTPTS[tail];[0:a][tail]concat=n=2:v=0:a=1,"
+            ),
+            0,
+            frames + AAC_TAIL_SAMPLES,
+        ),
+        (true, true) => (
+            format!(
+                "[2:a]atrim=end_sample={AAC_TAIL_SAMPLES},asetpts=PTS-STARTPTS[tail];[0:a][1:a][tail]concat=n=3:v=0:a=1,"
+            ),
+            LIMITER_PREROLL_SAMPLES - aac_preroll,
+            LIMITER_PREROLL_SAMPLES + frames + AAC_TAIL_SAMPLES,
+        ),
+        (true, false) => (
+            "[0:a][1:a]concat=n=2:v=0:a=1,".to_owned(),
+            LIMITER_PREROLL_SAMPLES - aac_preroll,
+            LIMITER_PREROLL_SAMPLES + frames,
+        ),
+        (false, false) => ("[0:a]".to_owned(), 0, frames),
+    };
+    format!(
+        "{prefix}volume={gain_db:.3}dB,aresample=192000,alimiter=limit={limit:.4}:attack=5:release=50:asc=1:asc_level=0.5:level=0:latency=1,aresample=48000,apad,atrim=start_sample={start}:end_sample={end},asetpts=PTS-STARTPTS[out]"
+    )
+}
+
+fn parse_adts_frames(data: &[u8]) -> Result<Vec<&[u8]>> {
+    let mut frames = Vec::new();
+    let mut pos = 0_usize;
+    while pos + 7 <= data.len() {
+        ensure!(
+            data[pos] == 0xFF && (data[pos + 1] & 0xF0) == 0xF0,
+            "Lỗi đồng bộ khung ADTS tại byte {pos}"
+        );
+        let flen = ((usize::from(data[pos + 3]) & 0x03) << 11)
+            | (usize::from(data[pos + 4]) << 3)
+            | ((usize::from(data[pos + 5]) & 0xE0) >> 5);
+        ensure!(
+            flen >= 7 && pos + flen <= data.len(),
+            "Độ dài khung ADTS không hợp lệ ({flen}) tại byte {pos}"
+        );
+        frames.push(&data[pos..pos + flen]);
+        pos += flen;
+    }
+    ensure!(pos == data.len(), "Dư byte ở cuối luồng ADTS");
+    Ok(frames)
+}
+
+pub(crate) fn stitch_adts_chunks(
+    chunk_aac_paths: &[PathBuf],
+    chunks: &[MixChunk],
+    output: &Path,
+) -> Result<()> {
+    ensure!(
+        !chunks.is_empty() && chunk_aac_paths.len() == chunks.len(),
+        "Số đoạn AAC không khớp kế hoạch chia đoạn"
+    );
+    let mut writer = BufWriter::new(File::create(output)?);
+    let skip_frames = 1 + AAC_PREROLL_FRAMES;
+    for (k, (path, chunk)) in chunk_aac_paths.iter().zip(chunks).enumerate() {
+        let bytes = std::fs::read(path).with_context(|| path.display().to_string())?;
+        let frames = parse_adts_frames(&bytes)?;
+        let is_first = k == 0;
+        let is_last = k + 1 == chunks.len();
+        let slice = if is_first {
+            let keep = 1 + (chunk.frames / AAC_FRAME_SAMPLES) as usize;
+            ensure!(
+                frames.len() >= keep,
+                "Đoạn AAC đầu thiếu khung ({} < {keep})",
+                frames.len()
+            );
+            &frames[..keep]
+        } else if !is_last {
+            let payload = (chunk.frames / AAC_FRAME_SAMPLES) as usize;
+            ensure!(
+                frames.len() >= skip_frames + payload,
+                "Đoạn AAC giữa [{k}] thiếu khung ({} < {})",
+                frames.len(),
+                skip_frames + payload
+            );
+            &frames[skip_frames..skip_frames + payload]
+        } else {
+            ensure!(
+                frames.len() > skip_frames,
+                "Đoạn AAC cuối [{k}] thiếu khung ({} <= {skip_frames})",
+                frames.len()
+            );
+            &frames[skip_frames..]
+        };
+        for frame in slice {
+            writer.write_all(frame)?;
+        }
+    }
+    writer.flush()?;
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1006,5 +1428,246 @@ mod tests {
             true_peak: -3.0,
         };
         assert!((correction(2.0, LIMIT_DEFAULT, loud).unwrap().0 - -0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn kweighted_energy_reads_rf64_and_matches_riff() {
+        let frames = 48_000_usize;
+        let mut pcm = Vec::with_capacity(frames * 4);
+        for n in 0..frames {
+            let v = ((2.0 * std::f64::consts::PI * 1000.0 * n as f64 / RATE as f64).sin()
+                * 16_000.0) as i16;
+            pcm.extend_from_slice(&v.to_le_bytes());
+            pcm.extend_from_slice(&v.to_le_bytes());
+        }
+        let data_bytes = pcm.len() as u32;
+        let mut fmt = Vec::new();
+        fmt.extend_from_slice(&1_u16.to_le_bytes()); // PCM
+        fmt.extend_from_slice(&2_u16.to_le_bytes()); // stereo
+        fmt.extend_from_slice(&(RATE as u32).to_le_bytes());
+        fmt.extend_from_slice(&((RATE as u32) * 4).to_le_bytes());
+        fmt.extend_from_slice(&4_u16.to_le_bytes());
+        fmt.extend_from_slice(&16_u16.to_le_bytes());
+
+        let dir = std::env::temp_dir().join(format!(
+            "pha-ngu-rf64-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let riff_path = dir.join("riff.wav");
+        let rf64_path = dir.join("rf64.wav");
+
+        let mut riff = Vec::new();
+        riff.extend_from_slice(b"RIFF");
+        riff.extend_from_slice(&(4 + 8 + fmt.len() as u32 + 8 + data_bytes).to_le_bytes());
+        riff.extend_from_slice(b"WAVE");
+        riff.extend_from_slice(b"fmt ");
+        riff.extend_from_slice(&(fmt.len() as u32).to_le_bytes());
+        riff.extend_from_slice(&fmt);
+        riff.extend_from_slice(b"data");
+        riff.extend_from_slice(&data_bytes.to_le_bytes());
+        riff.extend_from_slice(&pcm);
+        std::fs::write(&riff_path, &riff).unwrap();
+
+        let mut rf64 = Vec::new();
+        rf64.extend_from_slice(b"RF64");
+        rf64.extend_from_slice(&u32::MAX.to_le_bytes());
+        rf64.extend_from_slice(b"WAVE");
+        rf64.extend_from_slice(b"ds64");
+        rf64.extend_from_slice(&28_u32.to_le_bytes());
+        rf64.extend_from_slice(
+            &(36 + 28 + 8 + fmt.len() as u64 + 8 + u64::from(data_bytes)).to_le_bytes(),
+        );
+        rf64.extend_from_slice(&u64::from(data_bytes).to_le_bytes());
+        rf64.extend_from_slice(&(frames as u64).to_le_bytes());
+        rf64.extend_from_slice(&0_u32.to_le_bytes());
+        rf64.extend_from_slice(b"fmt ");
+        rf64.extend_from_slice(&(fmt.len() as u32).to_le_bytes());
+        rf64.extend_from_slice(&fmt);
+        rf64.extend_from_slice(b"data");
+        rf64.extend_from_slice(&u32::MAX.to_le_bytes());
+        rf64.extend_from_slice(&pcm);
+        std::fs::write(&rf64_path, &rf64).unwrap();
+
+        let spans = [(24_000, 48_000)];
+        let e_riff = kweighted_energy(&riff_path, &spans, &mut || Ok(())).unwrap();
+        let e_rf64 = kweighted_energy(&rf64_path, &spans, &mut || Ok(())).unwrap();
+        assert!((e_riff[0] - e_rf64[0]).abs() < 1e-12);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn plan_chunks_skips_short_or_single_worker_and_preserves_exact_frames() {
+        assert!(plan_chunks(119 * RATE, 8).is_empty());
+        assert!(plan_chunks(1_000 * RATE, 1).is_empty());
+
+        let total_frames = 1_290_820_800; // 26892.1s
+        let chunks = plan_chunks(total_frames, 8);
+        assert_eq!(chunks.len(), 8);
+        assert_eq!(chunks[0].start_sec, 0);
+        assert_eq!(chunks[0].read_start_sec, 0);
+        assert_eq!(chunks[0].trim_start_samples, 0);
+        for chunk in &chunks[1..] {
+            assert_eq!(chunk.start_sec % CHUNK_ALIGN_SECONDS, 0);
+            assert_eq!(
+                chunk.read_start_sec + chunk.trim_start_samples / RATE,
+                chunk.start_sec
+            );
+            assert_eq!(chunk.trim_start_samples, PREROLL_SECONDS * RATE);
+        }
+        for chunk in &chunks[..chunks.len() - 1] {
+            assert_eq!(chunk.frames % AAC_FRAME_SAMPLES, 0);
+        }
+        let sum_frames: u64 = chunks.iter().map(|c| c.frames).sum();
+        assert_eq!(sum_frames, total_frames);
+    }
+
+    #[test]
+    fn chunk_graphs_include_trim_concat_ebur128_and_limiter() {
+        let premix = chunk_premix_graph(Inputs::from(0), 96_000, 480_000);
+        assert!(premix.contains("[vo]asplit=2[vo_m][vo_s];"));
+        assert!(
+            premix.contains("atrim=start_sample=96000:end_sample=576000,asetpts=PTS-STARTPTS[out]")
+        );
+        assert!(premix.contains("[vo_s]pan=mono|c0=c0,apad,atrim=start_sample=96000:end_sample=576000,asetpts=PTS-STARTPTS[vo_out]"));
+        let measure = chunks_measure_graph(0, 8);
+        assert!(measure.starts_with("[0:a][1:a]"));
+        assert!(measure.contains("concat=n=8:v=0:a=1,ebur128=peak=true:framelog=quiet[out]"));
+        let vo_measure = chunks_vo_measure_graph(0, 8);
+        assert!(
+            vo_measure.contains("pan=stereo|c0=c0|c1=c0,ebur128=peak=true:framelog=quiet[out]")
+        );
+        let lim0 = chunk_limit_aac_graph(false, true, -1.5, LIMIT_DEFAULT, 768_000);
+        assert!(lim0.contains("[1:a]atrim=end_sample=1024"));
+        assert!(lim0.contains("atrim=start_sample=0:end_sample=769024"));
+        let lim_mid = chunk_limit_aac_graph(true, true, -1.5, LIMIT_DEFAULT, 768_000);
+        assert!(lim_mid.contains("[0:a][1:a][tail]concat=n=3:v=0:a=1,volume=-1.500dB"));
+        assert!(lim_mid.contains("atrim=start_sample=21952:end_sample=793024"));
+        let lim_last = chunk_limit_aac_graph(true, false, -1.5, LIMIT_DEFAULT, 500_000);
+        assert!(lim_last.starts_with("[0:a][1:a]concat=n=2:v=0:a=1,volume=-1.500dB"));
+        assert!(lim_last.contains("atrim=start_sample=21952:end_sample=524000"));
+    }
+
+    #[test]
+    fn stitch_adts_chunks_trims_priming_and_overlap_frames_exactly() {
+        let make_frame = |tag: u8| -> Vec<u8> {
+            let flen = 8_usize;
+            let mut f = vec![0_u8; flen];
+            f[0] = 0xFF;
+            f[1] = 0xF1;
+            f[2] = 0x50;
+            f[3] = 0x80;
+            f[4] = ((flen >> 3) & 0xFF) as u8;
+            f[5] = ((flen & 0x07) << 5) as u8;
+            f[6] = 0xFC;
+            f[7] = tag;
+            f
+        };
+        let dir = std::env::temp_dir().join(format!(
+            "pha-ngu-adts-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let chunks = vec![
+            MixChunk {
+                index: 0,
+                start_sec: 0,
+                read_start_sec: 0,
+                trim_start_samples: 0,
+                frames: 2 * AAC_FRAME_SAMPLES,
+            },
+            MixChunk {
+                index: 1,
+                start_sec: 16,
+                read_start_sec: 14,
+                trim_start_samples: 96_000,
+                frames: 2 * AAC_FRAME_SAMPLES,
+            },
+            MixChunk {
+                index: 2,
+                start_sec: 32,
+                read_start_sec: 30,
+                trim_start_samples: 96_000,
+                frames: 2 * AAC_FRAME_SAMPLES,
+            },
+        ];
+        // c0: priming(1) + payload(2) + tail(1) + pad(1) = tags 10..15
+        let c0: Vec<u8> = [10, 11, 12, 13, 14]
+            .into_iter()
+            .flat_map(make_frame)
+            .collect();
+        // c1: priming(1) + preroll(2) + payload(2) + tail(1) = tags 20..26
+        let c1: Vec<u8> = [20, 21, 22, 23, 24, 25]
+            .into_iter()
+            .flat_map(make_frame)
+            .collect();
+        // c2: priming(1) + preroll(2) + payload(2) + pad(1) = tags 30..36
+        let c2: Vec<u8> = [30, 31, 32, 33, 34, 35]
+            .into_iter()
+            .flat_map(make_frame)
+            .collect();
+        let paths = vec![dir.join("0.aac"), dir.join("1.aac"), dir.join("2.aac")];
+        std::fs::write(&paths[0], c0).unwrap();
+        std::fs::write(&paths[1], c1).unwrap();
+        std::fs::write(&paths[2], c2).unwrap();
+        let out_path = dir.join("stitched.aac");
+        stitch_adts_chunks(&paths, &chunks, &out_path).unwrap();
+        let stitched = std::fs::read(&out_path).unwrap();
+        let out_frames = parse_adts_frames(&stitched).unwrap();
+        let tags: Vec<u8> = out_frames.iter().map(|f| f[7]).collect();
+        assert_eq!(tags, vec![10, 11, 12, 23, 24, 33, 34, 35]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn kweighted_energy_parallel_matches_sequential() {
+        let dir = std::env::temp_dir().join(format!(
+            "pha-ngu-kwpar-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let wav_path = dir.join("test.wav");
+        let frames = 96_000_usize;
+        let spec = hound::WavSpec {
+            channels: 2,
+            sample_rate: RATE as u32,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut writer = hound::WavWriter::create(&wav_path, spec).unwrap();
+        for n in 0..frames {
+            let v = ((2.0 * std::f64::consts::PI * 660.0 * n as f64 / RATE as f64).sin() * 12_000.0)
+                as i16;
+            writer.write_sample(v).unwrap();
+            writer.write_sample(-v / 2).unwrap();
+        }
+        writer.finalize().unwrap();
+
+        let spans: Vec<(u64, u64)> = (0..80)
+            .map(|i| {
+                let start = (i * 1_000) as u64;
+                (start, start + 800)
+            })
+            .collect();
+        let parallel = kweighted_energy(&wav_path, &spans, &mut || Ok(())).unwrap();
+        let sequential =
+            kweighted_energy_slice(&wav_path, &spans, None, None, &mut || Ok(())).unwrap();
+        assert_eq!(parallel.len(), sequential.len());
+        for (a, b) in parallel.iter().zip(&sequential) {
+            assert!((a - b).abs() < 1e-12, "parallel {a} vs sequential {b}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

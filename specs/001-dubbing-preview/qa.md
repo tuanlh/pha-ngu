@@ -903,3 +903,46 @@ Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 
 - **Video 2 (`Tập 547-576`)**:
   - Chạy toàn bộ pipeline (`qa.exe run`, job `00000000000001797308924050236300-21940`, 16m36s, `364` dòng): xuất hoàn tất `...\[Phần 2] - Linh Hồ Tiên Duyên - Phàm Phu Vấn Đạo (Cập nhật Tập 547-576)_thuyetminh.mp4` (`Status: Complete`, kiểm tra giải mã CUDA OK).
   - Soát lỗi bản dịch: `postcheck_rules` **0 lỗi, 0 cảnh báo**; `0` dòng rỗng/chữ Hán/cụt/`ất`; đọc rà toàn bộ 364/364 dòng không phát hiện lỗi nghiêm trọng (còn 1 chỗ diễn đạt hơi thoát ở `#206` `背驴学` → `vào quân doanh chịu khổ`).
+
+
+## T098: lưu `stage_elapsed_ms` vào SQLite và thử nghiệm cỡ lô 25 dòng vs 80 dòng (2026-12-15)
+
+- **Rust & SQLite**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets` (**58/58** `lib` + **1/1** `main` = **59/59 OK**), `independent-verifier` kết luận **PASS**.
+- **So sánh cỡ lô `80` dòng vs `25` dòng (`work/qa-batch25-exp/` trên `Tập 547-576`, 364 dòng, cùng Film Bible và Vision)**:
+  - `80` dòng: `6` khối, `40` request, `translate_seconds = 270.6`, `320.307` in / `80.501` out (`73.728` cached), `cut_requests = 1`, `review_changes = 18`, `warns = 6`.
+  - `25` dòng: `15` khối, `76` request, `translate_seconds = 353.0` (`6m19s` wall), `476.660` in / `158.342` out (`139.520` cached), `cut_requests = 2`, `review_changes = 41`, `warns = 8`; phát sinh trôi xưng hô (`ta`→`tôi` ở `#335/#355/#357`, `bà`→`ngài` ở `#272`) và `#271` (`没问题` → `Được thôi`).
+
+
+## T099–T100: đọc `RF64` (>4 GB), tối ưu Export đa nhân và hoàn tất phim `YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4` (2026-12-15)
+
+- **Kiểm thử Rust & xác minh độc lập**:
+  - T099 (`open_wave` RF64 trong `src/mix.rs`): `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets` (**60/60 OK**, có `kweighted_energy_reads_rf64_and_matches_riff`), `independent-verifier` kết luận **PASS**.
+  - T100 (`src/process.rs`, `src/mix.rs`, `src/media.rs`): `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets` (**62/62** `lib` + **1/1** `main` = **63/63 OK**, có `maps_out_time_within_subrange_and_clamps_bounds`, `plan_chunks_skips_short_or_single_worker_and_preserves_exact_frames`, `chunk_graphs_include_trim_concat_ebur128_and_limiter`), `independent-verifier` kết luận **PASS**.
+- **Chạy thực tế phim 7h28m (`YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4`, job `00000000000001797320302751288900-9928`, `26.892,1 s`, `8.997` dòng)**:
+  - Hoàn tất xuất `C:\Users\ad\Downloads\PhimAI\Phim_XuyenKhong_DoDa\YuanGuQiuShengLu_P1-3_Original_ZH_1080p_thuyetminh.mp4` (`7.536.904.989` byte, `Status: Complete`, kiểm tra giải mã CUDA OK).
+  - Thời gian từng stage (`stage_elapsed_ms` trong `job.json` / SQLite): `preview` `22,97 s`, `separate` `5.090,10 s`, `asr` `1.048,63 s`, `translate` `3.111,24 s`, `voice` `1.882,05 s`, `describe` `128,28 s`, `export` `3.697,53 s` (`61m38s` cho cả 2 lượt encode + CUDA decode check; trong đó trộn trước `stems_graph` 8 nhân chỉ mất **137,76 s**).
+  - `health.log` trong suốt lượt Export mới ghi nhận `no_progress=0s stale=false` ở mọi nhịp kiểm tra.
+  - `mix-report.json`: `output.lufs = -15,7`, `output.true_peak_db = -1,7`, `mono_fold_extra_loss_lu = -2,91`, `fit = { lines: 8997, over_hard: 0, over_soft: 245, tempo_max: 1.3043, truncated: 2 }`.
+  - Soát bản dịch `translation.json` (8.997 dòng): `0` lỗi rỗng, `0` chữ Hán lọt, `0` lỗi chính tả `ất`, `0` lỗi `compliance_role_reversed`; `0` lỗi nghiêm trọng.
+
+
+## T101: tối ưu 4 nút thắt Export và benchmark đối chứng 7h28m (2026-12-15)
+
+- **Kiểm thử Rust & xác minh độc lập**:
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`: **65/65** `lib` + **1/1** `main` = **66/66 OK** (thêm `kweighted_energy_parallel_matches_sequential`, `decode_check_windows_samples_long_videos_and_skips_short`, `read_wav_f32_direct_reads_48k_mono_and_skips_other_formats`).
+  - `independent-verifier`: kết luận **PASS**.
+- **Benchmark đối chứng trên `YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4` (`26.892,1 s`, job `00000000000001797399999999999900-102`, xuất ra `work/qa-t101-bench-out.mp4`, `Status: Complete`)**:
+  - Tổng stage `Export`: **`2.055,89 s` (`34m16s`)** (so với `3.697,53 s` / `61m38s` ở T100).
+  - Số lượt gọi `exit` trong `export.log`: `18.017 → 1.359`; đo loudness giọng thuyết minh `chunks_vo_measure_graph`: `486,4 s → 77,0 s`; `chunk_limit_graph` 8 nhân: `25,9–38,5 s`/lượt; remux 1 lần: `47,4 s`; kiểm tra gói + 3 cửa sổ CUDA: `7,0 s + 1,25 s = 8,3 s` (so với `839,2 s`).
+  - `mix-report.json`: `mix_before_master = -16,8`, `narration_before_master_lufs = -20,6`, `output.lufs = -15,7`, `output.true_peak_db = -1,5`, `mono_fold_extra_loss_lu = -2,91`.
+
+
+## T102: nén AAC 224k song song 8 nhân + ghép khung ADTS (2026-12-15)
+
+- **Kiểm thử Rust & xác minh độc lập**:
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`: **66/66** `lib` + **1/1** `main` = **67/67 OK** (thêm `stitch_adts_chunks_trims_priming_and_overlap_frames_exactly`, kiểm tra căn 16 s & bội 1024 mẫu).
+  - `independent-verifier`: kết luận **PASS**.
+- **Chạy thực tế phim 7h28m (`00000000000001797399999999999900-103`, xuất ra `work/qa-t102-bench-out.mp4`, `Status: Complete`)**:
+  - Phần `alimiter + aac` 2 lượt: **`510,7 s` (`8m31s`)** gồm `205,8 s + 48,8 s` (lượt 0) và `206,1 s + 50,0 s` (lượt 1), so với `1.370,6 s` (`22m51s`) ở T101 (**nhanh hơn 2,68×**).
+  - `mix-report.json`: `output.lufs = -15,7`, `true_peak_db = -1,7`, `mono_fold_extra_loss_lu = -2,91`.
+  - Tổng `Export` ở lượt `103` là `2.386,9 s` (`39m47s`) do bước trộn trước I/O đĩa `C:` chậm hơn bình thường (`704,6 s` so với `137,8 s` ở T100).

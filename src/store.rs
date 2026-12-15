@@ -17,7 +17,7 @@ impl Store {
         let migration = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
         ensure!(
-            version <= 2,
+            version <= 3,
             "Cơ sở dữ liệu thuộc phiên bản Phá Ngữ mới hơn"
         );
         if version == 0 {
@@ -40,6 +40,10 @@ impl Store {
         if version < 2 {
             migration.execute_batch("ALTER TABLE jobs ADD COLUMN elapsed_ms INTEGER;")?;
             migration.pragma_update(None, "user_version", 2)?;
+        }
+        if version < 3 {
+            migration.execute_batch("ALTER TABLE jobs ADD COLUMN stage_elapsed_ms TEXT;")?;
+            migration.pragma_update(None, "user_version", 3)?;
         }
         migration.commit()?;
         Ok(store)
@@ -124,17 +128,20 @@ impl Store {
 }
 
 fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
+    let stage_elapsed = (!job.stage_elapsed_ms.is_empty())
+        .then(|| serde_json::to_string(&job.stage_elapsed_ms))
+        .transpose()?;
     let query = if update {
-        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
+        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,snapshot)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)
          ON CONFLICT(id) DO UPDATE SET source=excluded.source, output=excluded.output,
          voice=excluded.voice, status=excluded.status, checkpoint_at=excluded.checkpoint_at,
-         elapsed_ms=excluded.elapsed_ms, snapshot=excluded.snapshot"
+         elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms, snapshot=excluded.snapshot"
     } else {
-        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8) ON CONFLICT(id) DO UPDATE
+        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,snapshot)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9) ON CONFLICT(id) DO UPDATE
          SET status=excluded.status, checkpoint_at=excluded.checkpoint_at,
-         elapsed_ms=excluded.elapsed_ms, snapshot=excluded.snapshot
+         elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms, snapshot=excluded.snapshot
          WHERE excluded.status='Complete' AND
             (jobs.status<>'Complete' OR (jobs.elapsed_ms IS NULL AND excluded.elapsed_ms IS NOT NULL))"
     };
@@ -148,8 +155,70 @@ fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
             serde_json::to_value(job.status)?.as_str(),
             i64::try_from(job.checkpoint_at)?,
             job.elapsed_ms.map(i64::try_from).transpose()?,
+            stage_elapsed,
             serde_json::to_string(job)?,
         ],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn migrates_v2_database_and_persists_stage_elapsed_ms() {
+        let root = std::env::temp_dir().join(format!(
+            "pha-ngu-store-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let db_path = root.join("pha-ngu.sqlite3");
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+                 CREATE TABLE jobs (
+                     id TEXT PRIMARY KEY, source TEXT NOT NULL, output TEXT NOT NULL,
+                     voice TEXT NOT NULL, status TEXT NOT NULL, checkpoint_at INTEGER NOT NULL,
+                     snapshot TEXT NOT NULL, elapsed_ms INTEGER
+                 );
+                 PRAGMA user_version = 2;",
+            )
+            .unwrap();
+        }
+        let store = Store::initialize(&root).unwrap();
+        let mut stages = BTreeMap::new();
+        stages.insert("translate".to_string(), 12345_u64);
+        let job: Job = serde_json::from_value(serde_json::json!({
+            "id": "job-1", "source": "s.mp4", "output": "o.mp4",
+            "status": "Complete", "stage": "Export", "progress": 1.0,
+            "message": "done", "checkpoint_at": 10, "elapsed_ms": 12345,
+            "stage_elapsed_ms": stages, "source_length": 1, "source_modified": 1
+        }))
+        .unwrap();
+        store.save(&job).unwrap();
+
+        let loaded = store.job("job-1").unwrap().unwrap();
+        assert_eq!(
+            loaded.stage_elapsed_ms.get("translate").copied(),
+            Some(12345)
+        );
+        let raw: Option<String> = store
+            .connect()
+            .unwrap()
+            .query_row(
+                "SELECT stage_elapsed_ms FROM jobs WHERE id='job-1'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(raw.as_deref(), Some("{\"translate\":12345}"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

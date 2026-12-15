@@ -30,6 +30,14 @@ Tách âm, OCR, ASR, tạo giọng và ghép MP4 chạy ngay trên GPU của b�
 - **Vision đọc khung hình (`[seen NgườiNói>NgườiNghe]`):** Gửi kèm ảnh tĩnh 768px của câu thoại để biết đúng ai đang nói với ai khi chuyển cảnh. Trên 24 lượt chạy 4 phim thật, tỷ lệ đúng cặp chuyển người nói tăng **20–24/40 → 34/40** (`22496`, `p = 0,0078`) và **24/37 → 30–33/37** (`17992`, `p = 0,0156`), chỉ thêm **~0,02–0,08 USD**/đoạn 20–30 phút.
 - **Dịch 3 tầng (`Dịch chính` → `Review` → `Fix`):** Mọi LLM đều khó hoàn hảo trong 1 lượt sinh trái→phải khi phải gánh cùng lúc nghĩa, xưng hô, tên riêng và ngân sách âm tiết `[≤N]`. Phá Ngữ chia khối ~80 dòng có lịch sử (nhóm song song tăng tốc 1,5–2,3×) → `review` biên tập lại cả cảnh với `REVIEW_RULES` và cổng chặn bằng code (**75,3%** tốt hơn ở `E2b`; riêng 80 dòng xưng hô đã bật Vision vẫn đạt **63,8%** tốt hơn) → `fix` bằng Python bắt 100% lỗi cứng (sót chữ Hán/Pinyin, mất phủ định, gọi bề trên *"ngươi"*, vượt `[≤N]`).
 
+### Vì sao dùng Cloud API (DeepSeek V4.1 Flash) thay vì model chuyên dịch nhẹ?
+
+Các model chuyên dịch nhẹ thường **"gãy"** khi bước vào bài toán thuyết minh phim Trung–Việt vì ba lý do:
+
+- **Giới hạn ngữ cảnh (*Context Window*):** Thuyết minh phim cần toàn bộ kịch bản (hoặc *Film Bible* + lịch sử thoại) để giữ nhất quán đại từ xưng hô (*ta/ngươi*, *huynh/đệ*, *anh/em*, *tôi/cậu*) và tên riêng xuyên suốt. Với mức trần 8K token như các model chuyên dịch nhẹ (ví dụ *Hy-MT3*), không thể đưa kịch bản dài kèm *prompt caching* để đối chiếu xuyên suốt cả tập phim.
+- **Bài toán không chỉ là dịch, mà là suy luận ngôn ngữ:** Phụ đề OCR/ASR thực tế thường dính lỗi đồng âm, thiếu chủ ngữ, câu cụt hoặc từ lóng/tu tiên. Model chuyên MT (7B–14B) được tối ưu để bám sát câu nguồn theo từng đoạn ngắn, nên rất yếu ở khâu tự suy luận sửa lỗi nguồn, gán nhãn người nói và viết lại câu cho vừa thời lượng đọc (*lip-sync / pacing*) mà không làm mất sắc thái.
+- **Hiệu quả kinh tế thực tế:** Nhờ cơ chế *prompt caching* cực rẻ (**\$0,003–\$0,006 / 1M token**) và giá giờ thấp điểm (*off-peak*) giảm 50% của **DeepSeek V4.1 Flash**, chi phí API cho mỗi tập phim thực tế rất thấp — khi kiểm soát chặt chế độ *thinking* (tắt ở *Film Bible* & *Vision*, giữ mức `low` vừa đủ ở dịch/soát thoại để không bị đội tiền `reasoning_tokens`).
+
 ## Đã đo thật — và đã bỏ gì?
 
 Mọi hướng đều được thử nghiệm đối chứng trên phim thật ([Sổ quyết định](specs/001-dubbing-preview/research.md) · [Bằng chứng QA](specs/001-dubbing-preview/qa.md)):
