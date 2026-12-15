@@ -2,6 +2,18 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.2.3] - 2026-12-15
+
+Bản tối ưu hiệu năng toàn diện cho bước **Xuất video (`Export`)**, hỗ trợ phim dài nhiều giờ (>4 GB) và ghi nhận thời gian xử lý từng bước:
+
+- **Trộn âm thanh 3-stem & nén AAC 224k song song đa nhân (`T100`–`T102`):** Chia các phim dài ($\ge 120$ s) thành tối đa 8 đoạn theo bội 16 giây (`CHUNK_ALIGN_SECONDS = 16`, vừa tròn khung AAC 1024 mẫu), chạy `stems_graph` 1 lần duy nhất (`chunk_premix_graph` xuất kép `[out]` và `[vo_out]`), đo `kweighted_energy` song song, đọc thẳng WAV 48 kHz mono khi `tempo = 1` (`read_wav_f32_direct`), chạy `4× alimiter` + nén `aac 224k` song song 8 nhân rồi ghép khung ADTS liền mạch (`stitch_adts_chunks`, `-bsf:a aac_adtstoasc`), chỉ remux video đúng 1 lần duy nhất.
+- **Kiểm tra giải mã nhanh & thanh tiến độ mượt (`T100`, `T101`):** Với video dài $> 300$ s (`-c:v copy`), kiểm tra toàn vẹn gói `-c copy -f null` toàn phim kèm 3 cửa sổ giải mã CUDA 15 s song song (`decode_check_windows`; đặt `DUB_FULL_DECODE_CHECK=1` nếu cần giải mã toàn bộ); ánh xạ `out_time_us` vào từng bước (`Reporter::run_ranged`, `Reporter::run_parallel`) để thanh `%` cập nhật liên tục, không báo giả đứng tiến độ.
+- **Hỗ trợ tệp WAVE `RF64` (> 4 GB) (`T099`):** Thay thế trình đọc RIFF giới hạn 4 GB bằng `open_wave` hỗ trợ cả `RF64` (`ds64` 64-bit `data_size`, `WAVE_FORMAT_EXTENSIBLE`, seek 64-bit) cho phim dài nhiều giờ.
+- **Ghi thời gian từng stage vào SQLite (`T098`):** Lưu `stage_elapsed_ms` vào `Job` và bảng `jobs` (`user_version = 3`), tự động backfill từ `health.log` cho job cũ.
+- **Cập nhật `README.md`:** Bổ sung giải thích lý do dùng Cloud API (`DeepSeek V4.1 Flash`) thay vì model chuyên dịch nhẹ.
+
+**Full Changelog**: https://github.com/tuanlh/pha-ngu/compare/v0.2.2...v0.2.3
+
 ## [0.2.2] - 2026-12-15
 
 Bản vá nâng cao độ chính xác dịch thuật, xử lý lỗi xưng hô đảo vai vế và lọc thẻ OCR chuyển cảnh:
