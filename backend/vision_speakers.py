@@ -234,10 +234,11 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
     return labels, stats
 
 
-RULE = ("\n- A row tagged [seen A>B] carries what a look at the video frames suggests: A is speaking to B. It is often "
-        "right but not always (one still frame per line). Use it to decide who speaks when the words do not settle it, "
-        "and take that pair's xưng hô; a name or title the line says still names the listener. Never write the tag "
-        "in your answer.")
+RULE = ("\n- A row tagged [seen A>B] carries what a look at the video frames suggests: A is speaking to B. It is advisory, "
+        "not an order (one still frame cannot show who moves their lips). Use it when the words do not settle who speaks, "
+        "and take that pair's xưng hô; a name or title the line says still names the listener, and you MUST override [seen] "
+        "whenever the line's content, rank/cultivation level, or a brief subordinate reply (是, 属下遵命 right after a "
+        "superior's command) clearly shows a different speaker. Never write the tag in your answer.")
 
 
 def seen_tags(labels):

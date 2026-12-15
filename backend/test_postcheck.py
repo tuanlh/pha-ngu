@@ -384,6 +384,23 @@ class StageBlameTests(unittest.TestCase):
         self.assertEqual(summary["by_stage"]["bible"]["error"], 1)
         self.assertEqual(summary["by_stage"]["translate"]["error"], 1)
 
+    def test_compliance_role_reversed_is_error(self):
+        bible = {
+            **TIEN_HIEP,
+            "characters": [{"zh": "家主", "vi": "Gia Chủ"}, {"zh": "护卫", "vi": "Hộ Vệ"}],
+            "relationships": [
+                {"pair": "家主 → 护卫", "self_vi": "ta", "other_vi": "ngươi"},
+                {"pair": "护卫 → 家主", "self_vi": "thuộc hạ", "other_vi": "gia chủ"},
+            ],
+        }
+        bad = line("是。", "Được.", speaker_guess="家主>护卫")
+        _, issues = run_checks([bad], bible)
+        self.assertIn(("discourse", "compliance_role_reversed"), codes(issues, 0))
+        self.assertEqual([i.severity for i in issues if i.code == "compliance_role_reversed"], ["error"])
+        good = line("是。", "Vâng.", speaker_guess="护卫>家主")
+        _, good_issues = run_checks([good], bible)
+        self.assertNotIn(("discourse", "compliance_role_reversed"), codes(good_issues, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -172,6 +172,17 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(hanviet.name_mismatches("阿贵", "A Quý"), [])
         self.assertTrue(hanviet.name_mismatches("阿贵", "A Quế"))
 
+    def test_historical_terms_and_confusions_present(self):
+        co_trang = load_profile("co-trang")
+        self.assertTrue(co_trang.version.startswith("co-trang@2"))
+        terms = {item["zh"]: item["vi"] for item in co_trang.terms}
+        for zh, expected in (("育婴馆", "dục anh đường"), ("摊派", "phụ thu"), ("矿脉", "mạch khoáng"), ("作坊", "công phường"), ("高姓大名", "cao tính đại danh")):
+            self.assertEqual(terms.get(zh), expected)
+        self.assertIn(("界石", "届时"), co_trang.confusions)
+        self.assertIn(("逐张", "逐章"), co_trang.confusions)
+        tien_hiep = load_profile("tien-hiep")
+        self.assertIn(("炼气", "炼天"), tien_hiep.confusions)
+
 
 class SeriesGlossaryTests(unittest.TestCase):
     def test_series_key_strips_episode_and_format_tags(self):

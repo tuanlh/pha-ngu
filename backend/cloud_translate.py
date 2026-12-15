@@ -37,8 +37,8 @@ from translate import (
     quantity_note, scene_bible,
 )
 
-BIBLE_VERSION = "cloud-bible-v8"
-PROMPT_VERSION = "cloud-dialogue-v17"
+BIBLE_VERSION = "cloud-bible-v9"
+PROMPT_VERSION = "cloud-dialogue-v19"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -208,9 +208,9 @@ BIBLE_SYSTEM = (
 BIBLE_INSTRUCTION = """Build the film bible as JSON with these keys:
 "summary": 4-6 English sentences on the whole story so far: who is who, their relationships, the main events.
 "characters": [{{"zh": name exactly as written in the transcript, "vi": Sino-Vietnamese (Hán-Việt) name, one capitalised syllable per Chinese character, "gender": "male"|"female", "role": short English role and kinship to other characters, "aliases": [other ways the transcript names this same person: nickname, short or given name, name with a title or kinship word such as X哥, 老X, X先生, 阿X; never a bare title or kinship word that could mean someone else (先生, 大人, 哥, 娘)]}}] for named people and speaking beings only (also nicknames such as 小X, X儿, 阿X); not generic words like 娘, 大哥, 师父. For a person from outside China whose name the Chinese writes by sound (汤姆 = Tom, 海伦 = Helen), add "foreign": true and make "vi" that person's original name in Latin letters, but only when you are sure of the original spelling; never set "foreign" for a Chinese person.
-"glossary": [{{"zh": term as written, "proper": true for a proper name (a named place, sect, technique, artifact, pill, realm) and false for a common noun or title, "vi": the word a Vietnamese translator would write in a sentence (capitalised Hán-Việt for proper names: Thanh Châu, Thanh Vân Tông; lowercase ordinary Vietnamese for common nouns and titles: tơ nhện, hồ lô, kinh thành, tổng binh; never a syllable-by-syllable Hán-Việt calque in Chinese word order that Vietnamese does not say: 巡逻队 is 'đội tuần tra' not 'tuần la đội', 新马车 is 'xe ngựa mới' not 'tân mã xa'), "meaning": short English gloss}}] for places, sects, titles, techniques, artifacts, pills (…丹, …丸), herbs and genre terms that recur or matter, a named pill or herb even when it appears once (还真丹 is one name: never split into 还 and 真丹); skip everyday words. Also list here (proper false) a recurring person or creature that is only called by a title or a common noun (先生 for one teacher, 老黄牛 for a family's ox), with the word to use for them.
+"glossary": [{{"zh": term as written, "proper": true for a proper name (a named place, sect, technique, artifact, pill, realm) and false for a common noun or title, "vi": the word a Vietnamese translator would write in a sentence (capitalised Hán-Việt for proper names: Thanh Châu, Thanh Vân Tông; lowercase ordinary Vietnamese for common nouns and titles: tơ nhện, hồ lô, kinh thành, tổng binh; for historical/xianxia settings, use period-appropriate Vietnamese and never modern words like 'nhà trẻ', 'hồ sơ', 'phân bổ', or awkward calques in Chinese word order: 巡逻队 is 'đội tuần tra' not 'tuần la đội', 新马车 is 'xe ngựa mới' not 'tân mã xa', 矿脉 is 'mạch khoáng' not 'mỏ mạch'), "meaning": short English gloss}}] for places, sects, titles, techniques, artifacts, pills (…丹, …丸), herbs and genre terms that recur or matter, a named pill or herb even when it appears once (还真丹 is one name: never split into 还 and 真丹); skip everyday words. Also list here (proper false) a recurring person or creature that is only called by a title or a common noun (先生 for one teacher, 老黄牛 for a family's ox), with the word to use for them.
 "address": [{{"speaker": zh name, "listener": zh name, "self_vi": how the speaker calls themself in Vietnamese, "other_vi": how the speaker calls the listener}}] for each pair that talks to each other, chosen from their relationship, age, status and the genre (e.g. ta/ngươi, huynh/muội, sư phụ/đệ tử, con/mẹ, tôi/anh, em/anh). Self and other must match in register: whoever calls the listener by a respectful term (chủ nhân, sư phụ, lão gia, tiền bối) calls himself humbly (tiểu nhân, thuộc hạ, đệ tử, con, vãn bối), never 'ta'; 'ngươi' only toward an inferior, an enemy or in contempt. Decide who is above whom first (employer, officer, master, elder, ruler above servant, soldier, apprentice, younger sibling) and write BOTH directions of the pair from that one ranking: the lower one says tiểu nhân/thuộc hạ/con/cháu/vãn bối/đệ and calls the higher one by a respectful term, the higher one says ta/lão phu/bổn tướng and calls the lower one by name or 'ngươi'; two people who call each other 'huynh' or 'ca' are equals or the ranking is wrong. A person addressed with 哥 or 前辈 by someone is the older or higher one in that pair, never the other way round. List every such pair that talks in the transcript, also the minor ones (a tenant, a smith, a servant, a messenger with the boss or the hero).
-"fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names or terms that the OCR/ASR misread (same length, near homophone or look-alike), so names stay consistent. A place or pill written several ways with one different character (安昌县, 安城县, 安平县 for one county) is one name: give the form the story uses most as "right" and list each other form as "wrong"; do not make a second glossary entry for a misspelling. Check every recurring name, item or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
+"fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names, common nouns, or quantity expressions that the OCR/ASR misread (same length, near homophone or look-alike, or an inconsistent number unit against the surrounding scene), so names and terms stay consistent. A place or pill written several ways with one different character (安昌县, 安城县, 安平县 for one county) is one name: give the form the story uses most as "right" and list each other form as "wrong"; do not make a second glossary entry for a misspelling. Check every recurring name, item, common noun or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石, 届时 beside 界石, 逐章 beside 逐张) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
 "genre": one of {genres}.
 Rules: list only what the transcript supports; keep zh exactly as the correct Chinese; never Pinyin; at most 40 characters, 60 glossary items, 60 address pairs, 30 fixes.
 {genre}{prior}
@@ -795,7 +795,10 @@ Rules:
 - A line marked ↪ continues into the next line: they are one spoken sentence. Translate the whole sentence first, then cut it into the same number of natural, speakable pieces in Vietnamese word order. Keep every negation, condition and number in the sentence, never repeat content in two lines and never move content outside that sentence.
 - First decide who speaks each line and to whom (from the voice gender, the scene and the story), then use that pair's xưng hô. [M]/[F] is the voice of the speaker; [?] is unknown.
 - A name, title or kinship word the line says to someone (王哥, 爹, 师父, 大人, 李叔) names the listener: address them that way, and the speaker is someone else. It overrides the conventions list.
-- The xưng hô conventions apply only when that speaker talks to that listener. Talking to oneself, thinking aloud, an unknown listener or a crowd: use a neutral self-reference for the genre (ta, mình, tôi, or drop the pronoun), never a kinship self-term (con, cháu, em, muội) meant for one particular listener.
+- The xưng hô conventions apply only when that speaker talks to that listener. Talking to oneself, thinking aloud, an unknown listener or a crowd: use a neutral self-reference for the genre ('ta', 'mình', 'tôi', or drop the pronoun), NEVER a formal title self-reference like 'bổn tướng' or 'bản quan' unless the Chinese line explicitly writes 本将/本官, and NEVER a subordinate/kinship self-term (thuộc hạ, tiểu nhân, con, cháu, em, muội) meant for one particular listener.
+- Explicit plural first-person pronouns (我们, 咱们, 我等, 吾等) are ALWAYS plural ('chúng ta', 'bọn ta', 'chúng tôi', 'bọn thuộc hạ'): never collapse them to singular 'ta' or 'bổn tướng'.
+- Preserve active vs passive subject direction (never turn an active clause like 那边盯得更紧了 into passive 'bị nhòm ngó'); translate contextual senses accurately (e.g. 保 someone to a realm = guarantee/cover all resources, not 'order'; 慢慢熬 = patiently accumulate over time, not 'endure suffering'); do not copy a stray ASR '?' onto a declarative statement or correlative clause (等哪一方…我便帮哪一方).
+- Keep recurring fraction/ratio terms (X成) consistent across the film ('X thành' or 'X phần'); spell out spoken numbers and code numbers in Vietnamese words rather than raw Arabic digits; render animal sounds and onomatopoeia naturally by species; include clipped leading/trailing words from (ASR heard: ...) when no adjacent subtitle card carries them; and never shorten a line into a broken 2-word fragment or drop a key noun (e.g. 粮种 = 'thóc giống', never just 'giống').
 - 'ngươi' only toward an inferior, an enemy or in contempt; never toward a parent, an elder relative, a teacher, a master or anyone the speaker respects.
 - Rank decides the words, line by line. A speaker who is below the listener (servant, tenant, soldier, subordinate officer, younger brother, apprentice, junior) never says 'ta' or 'ngươi' to them: 属下, 卑职, 小人, 小的 and 末将 are always humble (thuộc hạ, tiểu nhân, mạt tướng toward a superior), while 老夫, 本座, 本官, 本将, 本王 and 朕 are always the superior's (lão phu, ta, bổn tướng, trẫm), and a superior speaking to his subordinates never calls himself 'thuộc hạ' or 'mạt tướng'. When the line itself does not say the rank, take it from the pair: the person others call 哥 or 大人 or 前辈 is above the one who calls them that.
 - Keep each pair of characters' xưng hô consistent through the film; choose it from who is speaking to whom, their age, status and relationship.
@@ -986,6 +989,29 @@ def parse_batch(text, wanted, speakers=None):
     return found
 
 
+PLURAL_ZH_RE = re.compile(r"(?:我们|咱们|我等|吾等)")
+SINGULAR_ZH_RE = re.compile(r"(?<![您他她它])我(?![们等])|咱(?!们)|本将|本官|本座|本王|老夫|在下|属下|小人|卑职|末将")
+VI_PLURAL_SELF_RE = re.compile(
+    r"\b(?:chúng\s+(?:ta|tôi|mình|thuộc\s+hạ|tiểu\s+nhân|thần|đệ\s+tử)|"
+    r"bọn\s+(?:ta|tôi|thuộc\s+hạ|tiểu\s+nhân|mình)|"
+    r"mọi\s+người|đôi\s+ta|hai\s+ta|cả\s+đám|anh\s+em\s+ta|huynh\s+đệ\s+ta)\b",
+    re.IGNORECASE,
+)
+VI_SINGULAR_ROLE_RE = re.compile(
+    r"(?<!chúng )(?<!bọn )(?<!các )\b(?:(?:bổn|bản)\s+(?:tướng|quan|vương|tọa)|tại\s+hạ|thuộc\s+hạ|tiểu\s+nhân)\b",
+    re.IGNORECASE,
+)
+
+
+def _plural_collapsed(source, vi):
+    """True when an exclusively plural first-person Chinese pronoun was translated as singular."""
+    if not PLURAL_ZH_RE.search(source) or SINGULAR_ZH_RE.search(source):
+        return False
+    if VI_PLURAL_SELF_RE.search(vi):
+        return False
+    return bool(self_words(vi) & {"ta", "tôi"} or VI_SINGULAR_ROLE_RE.search(vi))
+
+
 def line_problems(line, vi, bible, grouped=False):
     """Deterministic problems of one translated line, as retry notes (hard problems first).
 
@@ -1010,6 +1036,8 @@ def line_problems(line, vi, bible, grouped=False):
         problems.append("non-Vietnamese words " + ", ".join(f"'{w}'" for w in foreign))
     if not grouped:
         problems += meaning_problems(source, vi, bible)
+        if _plural_collapsed(source, vi):
+            problems.append("the Chinese uses plural first-person (我们/咱们/我等) — keep it plural (e.g. 'chúng ta', 'bọn thuộc hạ'), not singular")
     hail = respectful_hail(source)
     if hail and re.search(r"\bngươi\b", vi.lower()):
         problems.append(f"the line respectfully addresses {hail}; do not call them 'ngươi'")
@@ -1096,6 +1124,76 @@ def self_words(vi):
     return words
 
 
+HUMBLE_SELF = frozenset({"thuộc hạ", "tiểu nhân", "mạt tướng", "đệ tử", "vãn bối", "nô tài", "nô tỳ", "tiểu nữ", "tiểu đệ", "thần"})
+SUPERIOR_SELF = frozenset({"ta", "lão phu", "bổn tướng", "bản tướng", "bản quan", "bổn quan", "bản vương", "bổn vương", "bản tọa", "bổn tọa", "trẫm"})
+BARE_COMPLIANCE_RE = re.compile(r"^(?:是|遵命|领命|属下遵命|卑职遵命|小人遵命|弟子遵命|谨遵[\u4e00-\u9fff]{0,6})[。！!，,\s]*$")
+HUMBLE_ZH_MARKER_RE = re.compile(r"(?:属下|卑职|小人|小的|末将|弟子|晚辈|家主|大人|将军|老爷|主公|殿下|陛下|师父|师尊|前辈)")
+
+
+def is_superior_over(a, b, pairs):
+    """True when the Film Bible strictly ranks `a` above `b` (`b->a` is humble self, `a->b` is superior self or 'ngươi')."""
+    if not a or not b or a == b:
+        return False
+    rev = pairs.get((b, a))
+    fwd = pairs.get((a, b))
+    if not rev or not fwd:
+        return False
+    rev_self = str(rev.get("self_vi", "")).strip().lower()
+    fwd_self = str(fwd.get("self_vi", "")).strip().lower()
+    fwd_other = str(fwd.get("other_vi", "")).strip().lower()
+    return rev_self in HUMBLE_SELF and (fwd_self in SUPERIOR_SELF or fwd_other == "ngươi")
+
+
+def sanitize_seen(lines, tags, bible):
+    """Flip reversed `[seen A>B]` on bare compliance replies (是/遵命) and drop misleading reaction-shot tags before them."""
+    clean = dict(tags)
+    pairs = address_pairs(bible)
+    for i, line in enumerate(lines):
+        if not BARE_COMPLIANCE_RE.match(mandarin(line).strip()) or i not in clean:
+            continue
+        a, _, b = str(clean[i]).partition(">")
+        a, b = a.strip(), b.strip()
+        if not (a and b and is_superior_over(a, b, pairs)):
+            continue
+        clean[i] = f"{b}>{a}"
+        for j in range(i - 1, max(-1, i - 7), -1):
+            if lines[j + 1]["start_ms"] - lines[j]["end_ms"] > 3000:
+                break
+            if clean.get(j) == f"{b}>{a}" and not HUMBLE_ZH_MARKER_RE.search(mandarin(lines[j])):
+                clean.pop(j, None)
+            else:
+                break
+    return clean
+
+
+def compliance_inversion_notes(lines, start, end, speakers, pairs):
+    """Return {index: [note, ...]} when a superior is labelled as speaking a bare compliance reply (是/遵命)."""
+    notes = {}
+    for i in range(start, end):
+        zh = mandarin(lines[i]).strip()
+        if not BARE_COMPLIANCE_RE.match(zh):
+            continue
+        a, _, b = str(speakers.get(i) or "").partition(">")
+        a, b = a.strip(), b.strip()
+        if not (a and b and is_superior_over(a, b, pairs)):
+            continue
+        notes.setdefault(i, []).append(
+            f"'{a}' is superior to '{b}': a superior does not answer bare compliance '{zh}' to a subordinate; "
+            f"swap speaker to {b}>{a} and translate as a subordinate's reply ('Vâng.' / 'Tuân lệnh.')"
+        )
+        for j in range(i - 1, max(start - 1, i - 7), -1):
+            if lines[j + 1]["start_ms"] - lines[j]["end_ms"] > 3000:
+                break
+            if str(speakers.get(j) or "").strip() == f"{b}>{a}" and not HUMBLE_ZH_MARKER_RE.search(mandarin(lines[j])):
+                notes.setdefault(j, []).append(
+                    f"line {i + 1} is subordinate {b}'s compliance reply '{zh}', so this preceding order/reassurance line "
+                    f"is spoken by superior {a}>{b}, not {b}>{a}; fix speaker and xưng hô (never humble 'thuộc hạ')"
+                )
+            else:
+                break
+    return notes
+
+
 def address_pairs(bible):
     """{(speaker zh, listener zh): relationship} from the bible's address pairs."""
     pairs = {}
@@ -1106,11 +1204,17 @@ def address_pairs(bible):
     return pairs
 
 
-def address_notes(vi, label, pairs):
+MONOLOGUE_TITLE_SELF_RE = re.compile(r"\b(?:bổn|bản)\s+(?:tướng|quan|vương|tọa)\b", re.IGNORECASE)
+ZH_TITLE_SELF_RE = re.compile(r"(?:本将|本官|本座|本王|老夫|朕)")
+
+
+def address_notes(vi, label, pairs, source=""):
     """Advisory note when a line calls the speaker 'ta' (or 'tôi') where the bible's pair for that speaker and
     listener says the other word: the pair has to hold for the whole film."""
     speaker, _, listener = str(label or "").partition(">")
     speaker, listener = speaker.strip(), listener.strip()
+    if listener in {"", "?", "？", speaker} and not ZH_TITLE_SELF_RE.search(source or "") and MONOLOGUE_TITLE_SELF_RE.search(vi):
+        return ["this is a monologue/inner thought and the Chinese does not say 本将/本官/本座 — use neutral 'ta', not 'bổn tướng'/'bản quan'"]
     pair = pairs.get((speaker, listener))
     wanted = str((pair or {}).get("self_vi", "")).strip().lower()
     if pair is None and speaker and listener in {"", "?", "？", speaker}:
@@ -1154,12 +1258,20 @@ def _score(problems):
 NICKNAME_RE = re.compile(r"^[小老阿][\u4e00-\u9fff]$")
 
 
+TITLE_SUFFIXES = ("郡守", "县令", "总兵")
+
+
+def _has_title_zh(zh, profile):
+    return any(zh.endswith(t["zh"]) for t in getattr(profile, "titles", ()) if t.get("zh")) or zh.endswith(TITLE_SUFFIXES)
+
+
 def unify_nicknames(source, vi, bible, profile):
     """A character's 小X / 老X / 阿X nickname (listed as an alias) is written with the character's own name:
-    the model otherwise gives one person three spellings (Chu Nhi, Tiểu Ngũ, Lão Ngũ) over a long film."""
+    the model otherwise gives one person three spellings (Chu Nhi, Tiểu Ngũ, Lão Ngũ) over a long film.
+    Skip title-based canonical names (e.g. 王将军) so informal self-references like 老王 are not overwritten."""
     for item in bible.get("characters") or []:
         name, zh = str(item.get("vi", "")).strip(), str(item.get("zh", "")).strip()
-        if not name or not zh or zh in source:
+        if not name or not zh or zh in source or _has_title_zh(zh, profile):
             continue
         for alias in item.get("aliases") or []:
             if alias in source and NICKNAME_RE.match(alias):
@@ -1169,11 +1281,34 @@ def unify_nicknames(source, vi, bible, profile):
     return vi
 
 
+AT_TYPO_RE = re.compile(
+    r"\b(ất)\b(?=\s+(?:sẽ|phải|có|là|không|chẳng|hẳn|nhất\s+định|thành|bị|được|sắp|đã|gặp|chết|thua|mất|nhận|tự)\b)",
+    re.IGNORECASE,
+)
+
+
+def _match_case(template, replacement):
+    if template.isupper():
+        return replacement.upper()
+    if template[:1].isupper():
+        return replacement[:1].upper() + replacement[1:]
+    return replacement
+
+
+def _fix_common_typos(vi, historical=False):
+    vi = AT_TYPO_RE.sub(lambda m: _match_case(m.group(1), "ắt"), vi)
+    if historical:
+        vi = re.sub(r"\b(mỏ mạch)\b", lambda m: _match_case(m.group(1), "mạch khoáng"), vi, flags=re.IGNORECASE)
+        vi = re.sub(r"\b(cao danh đại tính)\b", lambda m: _match_case(m.group(1), "cao tính đại danh"), vi, flags=re.IGNORECASE)
+    return vi
+
+
 def finish_line(line, vi, profile):
     source = mandarin(line)
     vi = fix_approx_tens(source, vi)
     if profile.historical:
         vi = fix_register_mix(vi)
+    vi = _fix_common_typos(vi, historical=profile.historical)
     if HAN.search(vi):
         vi = " ".join(HAN.sub("", vi).split())
     # Every line is a separate voice-over card: start it with a capital like the subtitle exports expect.
@@ -1185,7 +1320,7 @@ def finish_line(line, vi, profile):
 
 
 REVIEW_REQUEST = """Review the Vietnamese of the lines above as a native Vietnamese dubbing editor who also reads the Chinese.
-Look for: a wrong meaning or a lost negation/number; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural or broken Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom (above all a reversed hierarchy: a subordinate, tenant, servant or younger person saying 'ta'/'ngươi' to a superior, or a superior saying 'thuộc hạ', 'tiểu nhân' or 'mạt tướng' to an inferior; 老夫/本座/本官 must be lordly and 属下/卑职/小人 humble; the person called 哥/大人/前辈 is the higher one); a sentence cut over ↪ lines that does not read as one sentence.
+Look for: a wrong meaning or a lost negation/number; an active/passive subject reversal (e.g. active 那边盯得更紧了 turned into passive 'bị nhòm ngó'); a plural first-person pronoun (我们/咱们/我等) collapsed to singular 'ta' or 'bổn tướng'; a formal title self-reference ('bổn tướng'/'bản quan') used in a monologue/inner thought when the Chinese does not say 本将/本官; a stray '?' on a declarative statement; modern words or awkward calques in historical settings; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural, broken or overly clipped fragment Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom (above all a reversed hierarchy: a subordinate, tenant, servant or younger person saying 'ta'/'ngươi' to a superior, or a superior saying 'thuộc hạ', 'tiểu nhân' or 'mạt tướng' to an inferior; 老夫/本座/本官 must be lordly and 属下/卑职/小人 humble; the person called 哥/大人/前辈 is the higher one); a sentence cut over ↪ lines that does not read as one sentence.
 Answer only with the lines that need a change, formatted `number|speaker>listener|corrected Vietnamese`. Keep every listed name and term. If every line is fine, answer OK."""
 
 
@@ -1194,6 +1329,7 @@ Answer only with the lines that need a change, formatted `number|speaker>listene
 # 2026-12-13); DUB_CLOUD_REVIEW_RULES=0 turns them off.
 REVIEW_RULES = """Do not make a line worse while fixing another thing:
 - Never drop a condition or reason (若/如果/既然), a negation, a number, the subject of a sentence, or a small adverb that carries meaning (再, 又, 也, 才, 连日, 至少) to meet a [≤N] budget. The budget is soft: a line may be a little over it; shorten only by removing filler and repeated words.
+- Never replace plural first-person ('chúng ta', 'bọn thuộc hạ') with singular 'ta', never turn monologue 'ta' into 'bổn tướng', and never introduce spelling typos ('ắt', not 'ất').
 - Do not add a surname or title that the Chinese line leaves out (a mother who says 小满 does not say a full name).
 - Keep a standard term as it is (淬火, 九族, 放虎归山, 硅酸盐); never replace it with a looser phrase.
 - If a line is already correct, leave it out of the answer."""
@@ -1412,9 +1548,15 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             for note in group_problems(lines, first, last, best, bible):
                 for k in range(first, last):
                     best[k] = (best[k][0], best[k][1] + [note])
+        for k, cnotes in compliance_inversion_notes(lines, start, end, speakers, pairs).items():
+            if k in best:
+                for note in cnotes:
+                    if note not in best[k][1]:
+                        best[k] = (best[k][0], best[k][1] + [note])
         for i in range(start, end):
             if i in best and i in speakers and i not in advice:
-                found = speaker_notes(lines[i], speakers[i], characters) + address_notes(best[i][0], speakers[i], pairs)
+                found = speaker_notes(lines[i], speakers[i], characters) + address_notes(
+                    best[i][0], speakers[i], pairs, mandarin(lines[i]))
                 if found:
                     advice[i] = found
             if i in advice and i not in settled:
@@ -1800,7 +1942,7 @@ def run(source, output, client=None):
         progress(0.15, "Đang xem khung hình để nhận người nói.")
         seen, vision_counts = vision_speakers.label_lines(client, lines, batches, bible, output, mandarin,
                                                          lambda message: progress(0.15, message))
-        tags = vision_speakers.seen_tags(seen)
+        tags = sanitize_seen(lines, vision_speakers.seen_tags(seen), bible)
         lines = [{**line, "seen": tags[i]} if i in tags else line for i, line in enumerate(lines)]
         vision_counts["vision_tagged"] = len(tags)
         write_json(output.with_name(output.name + ".vision-labels.json"),

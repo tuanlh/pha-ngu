@@ -619,6 +619,12 @@ def check_register(i, line, bible=None, pairs=None):
         return issues
     names = _pair_names(bible)
     speaker, listener = (names.get(part.strip()) for part in spoken.split(">", 1))
+    from cloud_translate import BARE_COMPLIANCE_RE, is_superior_over
+    if speaker and listener and BARE_COMPLIANCE_RE.match(source.strip()) and is_superior_over(speaker, listener, pairs):
+        issues.append(Issue(i, "discourse", "compliance_role_reversed", "error",
+                            f"{speaker} ở vai trên nhưng lại nói câu vâng lệnh '{source.strip()}' với {listener}.",
+                            {"speaker": speaker, "listener": listener, "zh": source, "vi": vi}))
+        return issues
     pair = pairs.get((speaker, listener)) if speaker and listener else None
     if not pair or not re.search(r"[我咱俺]", source) and not (hard_in or soft_in or lord_in):
         return issues

@@ -164,6 +164,53 @@
     {
       "zh": "京城",
       "vi": "kinh thành"
+    },
+    {
+      "zh": "育婴馆",
+      "vi": "dục anh đường",
+      "alt": [
+        "viện nuôi trẻ mồ côi",
+        "cô nhi viện"
+      ],
+      "note": "historical orphanage, NEVER modern 'nhà trẻ'"
+    },
+    {
+      "zh": "育婴堂",
+      "vi": "dục anh đường",
+      "alt": [
+        "viện nuôi trẻ mồ côi",
+        "cô nhi viện"
+      ],
+      "note": "historical orphanage, NEVER modern 'nhà trẻ'"
+    },
+    {
+      "zh": "摊派",
+      "vi": "phụ thu",
+      "alt": [
+        "bổ thuế",
+        "tạp thuế",
+        "thuế phụ"
+      ],
+      "note": "historical tax levy, NEVER modern 'phân bổ'"
+    },
+    {
+      "zh": "矿脉",
+      "vi": "mạch khoáng",
+      "alt": [
+        "mỏ khoáng"
+      ],
+      "note": "NEVER 'mỏ mạch'"
+    },
+    {
+      "zh": "作坊",
+      "vi": "công phường",
+      "alt": [
+        "xưởng nghề"
+      ]
+    },
+    {
+      "zh": "高姓大名",
+      "vi": "cao tính đại danh"
     }
   ],
   "titles": [
@@ -342,6 +389,14 @@
     [
       "本官",
       "本关"
+    ],
+    [
+      "界石",
+      "届时"
+    ],
+    [
+      "逐张",
+      "逐章"
     ]
   ]
 }

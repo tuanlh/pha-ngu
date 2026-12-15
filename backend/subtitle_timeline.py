@@ -463,6 +463,27 @@ def _is_dialogue_track(cues, lines):
     return agree >= len(steady) * TRACK_AGREEMENT
 
 
+def _drop_transition_overlaps(proposals):
+    """Drop short OCR transition cues that concatenate the previous and next OCR cues during a fade/cut."""
+    if len(proposals) < 3:
+        return proposals
+    kept = []
+    for k, proposal in enumerate(proposals):
+        if 0 < k < len(proposals) - 1:
+            prev_row, mid_row, next_row = proposals[k - 1][0], proposal[0], proposals[k + 1][0]
+            if (prev_row.get("subtitle_primary") == "ocr"
+                    and mid_row.get("subtitle_primary") == "ocr"
+                    and next_row.get("subtitle_primary") == "ocr"
+                    and mid_row["end_ms"] - mid_row["start_ms"] <= 500
+                    and mid_row["start_ms"] - prev_row["end_ms"] <= 200
+                    and next_row["start_ms"] - mid_row["end_ms"] <= 200):
+                a, m, b = compact(prev_row["zh"]), compact(mid_row["zh"]), compact(next_row["zh"])
+                if len(a) >= 3 and len(b) >= 3 and len(m) >= len(a) + len(b) - 2 and m.startswith(a) and m.endswith(b):
+                    continue
+        kept.append(proposal)
+    return kept
+
+
 def fuse(lines, evidence, audio_ms, retry):
     """Prefer verified cues and preserve ASR in the gaps. Retry is an audio-only decoder."""
     kind = evidence.get("kind")
@@ -652,6 +673,7 @@ def fuse(lines, evidence, audio_ms, retry):
     # A heard line belongs to the card it overlaps most. A card may also match the same words said again a
     # moment later (石像怎么会说话 / 石像不会说话, a shout repeated); that must not drop the second card.
     proposals.sort(key=lambda proposal: proposal[0]["start_ms"])
+    proposals = _drop_transition_overlaps(proposals)
     owner = {}
     for number, (row, indices) in enumerate(proposals):
         for i in indices:

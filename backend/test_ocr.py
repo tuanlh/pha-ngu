@@ -231,6 +231,34 @@ class ReconcileVariantTests(unittest.TestCase):
         self.assertEqual([row["zh"] for row in fused][-2:], ["泉珠所化之物是白银", "这是泉珠"])
         self.assertEqual(fused[-1]["subtitle_asr"], ["这是全珠"])
 
+    def test_fuse_drops_short_ocr_transition_overlap_cue(self):
+        cues = [
+            {"start_ms": 1000, "end_ms": 3000, "text": "带领全村人来到这里", "confidence": 0.99, "samples": 6},
+            {"start_ms": 3000, "end_ms": 3333, "text": "带领全村人来到这里他们原本求咱们打县城", "confidence": 0.99, "samples": 1},
+            {"start_ms": 3333, "end_ms": 5000, "text": "他们原本求咱们打县城", "confidence": 0.99, "samples": 5},
+        ]
+        lines = [
+            {"start_ms": 1000, "end_ms": 3000, "zh": "带领全村人来到这里"},
+            {"start_ms": 3333, "end_ms": 5000, "zh": "他们原本求咱们打县城"},
+        ]
+        fused = subtitle_timeline.fuse(lines, {"kind": "ocr", "cues": cues}, 6000, lambda rows: [""] * len(rows))
+        self.assertEqual([row["zh"] for row in fused], ["带领全村人来到这里", "他们原本求咱们打县城"])
+        self.assertEqual(fused[1]["subtitle_asr"], ["他们原本求咱们打县城"])
+
+    def test_fuse_keeps_normal_short_ocr_cue(self):
+        cues = [
+            {"start_ms": 1000, "end_ms": 2000, "text": "快走吧", "confidence": 0.99, "samples": 3},
+            {"start_ms": 2050, "end_ms": 2400, "text": "别回头", "confidence": 0.99, "samples": 2},
+            {"start_ms": 2450, "end_ms": 4000, "text": "前面危险", "confidence": 0.99, "samples": 4},
+        ]
+        lines = [
+            {"start_ms": 1000, "end_ms": 2000, "zh": "快走吧"},
+            {"start_ms": 2050, "end_ms": 2400, "zh": "别回头"},
+            {"start_ms": 2450, "end_ms": 4000, "zh": "前面危险"},
+        ]
+        fused = subtitle_timeline.fuse(lines, {"kind": "ocr", "cues": cues}, 5000, lambda rows: [""] * len(rows))
+        self.assertEqual([row["zh"] for row in fused], ["快走吧", "别回头", "前面危险"])
+
 
 if __name__ == "__main__":
     unittest.main()

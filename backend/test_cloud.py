@@ -1973,3 +1973,91 @@ class NoFilenameContextTests(unittest.TestCase):
         for system, user in fake.prompts:
             self.assertNotIn("SecretFilmTitleXYZ", str(system))
             self.assertNotIn("SecretFilmTitleXYZ", str(user))
+
+
+class TranslationQualityRegressionTests(unittest.TestCase):
+    def test_unify_nicknames_skips_title_based_canonical_names(self):
+        profile = load_profile("tien-hiep")
+        bible = {
+            "characters": [
+                {"zh": "王将军", "vi": "Vương tướng quân", "aliases": ["老王"]},
+                {"zh": "蛛儿", "vi": "Chu Nhi", "aliases": ["老五", "小五"]},
+            ]
+        }
+        self.assertEqual(ct.unify_nicknames("老王在此", "Lão Vương ở đây", bible, profile), "Lão Vương ở đây")
+        self.assertEqual(ct.unify_nicknames("老五你疯了", "Lão Ngũ, muội điên rồi!", bible, profile), "Chu Nhi, muội điên rồi!")
+
+    def test_finish_line_fixes_at_typo_and_historical_calques(self):
+        hist = load_profile("co-trang")
+        modern = load_profile("hien-dai")
+        self.assertEqual(ct.finish_line(line(0, "自会归还"), "Ất sẽ trả lại", hist), "Ắt sẽ trả lại")
+        self.assertEqual(ct.finish_line(line(0, "必有蹊跷"), "ất phải có uẩn khúc", hist), "Ắt phải có uẩn khúc")
+        self.assertEqual(ct.finish_line(line(0, "乙丑年"), "Năm Ất Sửu", hist), "Năm Ất Sửu")
+        self.assertEqual(ct.finish_line(line(0, "乙等"), "Hạng Ất", hist), "Hạng Ất")
+        self.assertEqual(ct.finish_line(line(0, "矿脉"), "mỏ mạch này", hist), "Mạch khoáng này")
+        self.assertEqual(ct.finish_line(line(0, "高姓大名"), "Dám hỏi cao danh đại tính?", hist), "Dám hỏi cao tính đại danh?")
+        self.assertEqual(ct.finish_line(line(0, "矿脉"), "mỏ mạch", modern), "Mỏ mạch")
+
+    def test_line_problems_flags_plural_collapsed_to_singular(self):
+        bible = {"summary": "S", "genre": "co-trang", "characters": [], "glossary": [], "relationships": []}
+        self.assertTrue(any("plural" in p for p in ct.line_problems(line(0, "没有，我们一直盯着"), "Không, ta vẫn luôn canh chừng.", bible)))
+        self.assertTrue(any("plural" in p for p in ct.line_problems(line(0, "咱们先停手"), "Bổn tướng dừng tay trước.", bible)))
+        self.assertFalse(any("plural" in p for p in ct.line_problems(line(0, "没有，我们一直盯着"), "Không, chúng ta vẫn luôn canh chừng.", bible)))
+        self.assertFalse(any("plural" in p for p in ct.line_problems(line(0, "我们不是坏军心"), "Bọn thuộc hạ không làm loạn quân tâm.", bible)))
+        self.assertFalse(any("plural" in p for p in ct.line_problems(line(0, "咱们走吧"), "Đi thôi.", bible)))
+        self.assertFalse(any("plural" in p for p in ct.line_problems(line(0, "我和我们的人"), "Ta và người của chúng ta.", bible)))
+
+    def test_address_notes_flags_monologue_formal_title_self_reference(self):
+        notes = ct.address_notes("Lúc bổn tướng nói câu này", "王将军>?", {}, source="我当初说这话时")
+        self.assertTrue(any("monologue" in n for n in notes))
+        self.assertEqual(ct.address_notes("Bổn tướng nói câu này", "王将军>?", {}, source="本将当初说这话时"), [])
+        self.assertEqual(ct.address_notes("Lúc ta nói câu này", "王将军>?", {}, source="我当初说这话时"), [])
+
+    def test_prompts_include_plural_monologue_and_vision_override_rules(self):
+        import vision_speakers as vs
+        system = ct.dialogue_system({}, load_profile("co-trang"), vision=True)
+        self.assertIn("我们, 咱们, 我等, 吾等", system)
+        self.assertIn("bổn tướng", system)
+        self.assertIn("MUST override [seen]", vs.RULE)
+
+    def test_sanitize_seen_flips_bare_compliance_and_drops_reaction_tags(self):
+        bible = {
+            "relationships": [
+                {"pair": "家主 → 护卫", "self_vi": "ta", "other_vi": "ngươi"},
+                {"pair": "护卫 → 家主", "self_vi": "thuộc hạ", "other_vi": "gia chủ"},
+            ]
+        }
+        rows = [
+            {"start_ms": 0, "end_ms": 1500, "zh": "属下参见家主"},      # 0: humble marker stops walk-back
+            {"start_ms": 2000, "end_ms": 3000, "zh": "他若出手"},        # 1: reaction shot -> drop
+            {"start_ms": 3000, "end_ms": 4000, "zh": "我自会出手"},      # 2: reaction shot -> drop
+            {"start_ms": 4500, "end_ms": 5200, "zh": "是。"},            # 3: bare compliance -> flip to 护卫>家主
+            {"start_ms": 10000, "end_ms": 11000, "zh": "遵命"},          # 4: >3s gap from #3, alone
+        ]
+        tags = {0: "护卫>家主", 1: "护卫>家主", 2: "护卫>家主", 3: "家主>护卫", 4: "家主>护卫"}
+        clean = ct.sanitize_seen(rows, tags, bible)
+        self.assertEqual(clean[0], "护卫>家主")
+        self.assertNotIn(1, clean)
+        self.assertNotIn(2, clean)
+        self.assertEqual(clean[3], "护卫>家主")
+        self.assertEqual(clean[4], "护卫>家主")
+
+    def test_compliance_inversion_notes_flags_compliance_and_preceding_lines(self):
+        bible = {
+            "relationships": [
+                {"pair": "家主 → 护卫", "self_vi": "ta", "other_vi": "ngươi"},
+                {"pair": "护卫 → 家主", "self_vi": "thuộc hạ", "other_vi": "gia chủ"},
+            ]
+        }
+        pairs = ct.address_pairs(bible)
+        rows = [
+            {"start_ms": 1000, "end_ms": 2000, "zh": "他若出手"},
+            {"start_ms": 2000, "end_ms": 3000, "zh": "我自会出手"},
+            {"start_ms": 3200, "end_ms": 3900, "zh": "是。"},
+        ]
+        speakers = {0: "护卫>家主", 1: "护卫>家主", 2: "家主>护卫"}
+        notes = ct.compliance_inversion_notes(rows, 0, 3, speakers, pairs)
+        self.assertIn(0, notes)
+        self.assertIn(1, notes)
+        self.assertIn(2, notes)
+        self.assertIn("护卫>家主", notes[2][0])
