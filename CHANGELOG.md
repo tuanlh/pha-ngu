@@ -2,6 +2,17 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.2.2] - 2026-12-15
+
+Bản vá nâng cao độ chính xác dịch thuật, xử lý lỗi xưng hô đảo vai vế và lọc thẻ OCR chuyển cảnh:
+
+- **Sửa lỗi đảo vai vế ở câu đáp vâng lệnh (`是`/`遵命`):** Tự động lật lại nhãn `[seen]` bị ngược khi cấp trên bị gán nói câu đáp vâng lệnh với cấp dưới (`sanitize_seen`), gỡ nhãn phản ứng gây nhiễu ngay trước đó và ép vòng sửa xử lý lại cả cụm thoại (`compliance_inversion_notes`); bổ sung lỗi hậu kiểm `compliance_role_reversed` (`T097`).
+- **Lọc thẻ OCR chuyển cảnh 1 khung (`_drop_transition_overlaps`):** Loại bỏ các thẻ phụ đề OCR ngắn (`<= 500 ms`) bị dính chữ của cả câu trước lẫn câu sau trong khoảnh khắc chuyển cảnh để tránh làm cụt hoặc cắt đôi câu thoại kế tiếp (`T096`).
+- **Bảo toàn số nhiều, độc thoại & biệt danh:** Ngăn việc gộp đại từ số nhiều (`我们`/`咱们`/`我等`) thành số ít (`_plural_collapsed`), ngăn tự xưng chức danh (`bổn tướng`/`bản quan`) trong độc thoại nội tâm khi nguyên văn không có `本将`/`本官`, và giữ nguyên biệt danh suồng sã cho nhân vật có chức danh trong `unify_nicknames` (`T096`).
+- **Sửa chính tả, siết prompt & bổ sung từ vựng cổ trang/tiên hiệp:** Tự động sửa lỗi chính tả `ất→ắt` trước vị từ và các cụm Hán-Việt gượng (`mỏ mạch` → `mạch khoáng`, `cao danh đại tính` → `cao tính đại danh`) trong `finish_line`; siết prompt `cloud-bible-v9`, `cloud-dialogue-v19` và `vision_speakers.RULE`; bổ sung thuật ngữ (`育婴馆`, `摊派`, `矿脉`, `作坊`, `高姓大名`) cùng cặp đồng âm (`界石/届时`, `逐张/逐章`, `炼气/炼天`) vào profile `co-trang` và `tien-hiep` (`T096`).
+
+**Full Changelog**: https://github.com/tuanlh/pha-ngu/compare/v0.2.1...v0.2.2
+
 ## [0.2.1] - 2026-12-14
 
 Bản vá cải thiện trải nghiệm giao diện tiến trình và kết quả:
