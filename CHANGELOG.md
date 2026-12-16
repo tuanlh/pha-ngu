@@ -2,6 +2,21 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.2.4] - 2026-12-16
+
+Bản nâng cấp trải nghiệm giao diện, tối ưu tốc độ OCR/TTS và chất lượng trộn nhạc nền M&E:
+
+- **Cải thiện UX giao diện & cấu hình Cloud API (`T107`):**
+  - Tự động mở hộp thoại **Cấu hình API dịch cloud** kèm ghi chú bắt buộc và giải thích lý do không dùng model nhỏ chạy local khi bắt đầu thuyết minh mà chưa có API key, hoặc bất cứ khi nào API báo hết quota / lỗi xác thực (`HTTP 401/402/403/429`, `TOKEN_PACKAGE_EXHAUSTED`), và tự chạy tiếp ngay sau khi lưu key hợp lệ.
+  - Bấm trực tiếp vào tên **Giọng đọc** ngay trên màn hình chọn video để mở hộp thoại chọn giọng.
+  - Dời phần cài đặt lên thanh **Menu Bar** (`File`: *Mở video…*, *Cài đặt…*, *Cấu hình API dịch cloud…*, *Lịch sử*, *Thoát*; `Help`: liên kết GitHub, Releases và trang giới thiệu).
+- **Chống phập phồng nhạc nền M&E (`T104`):** Giảm độ hạ dải giữa tối đa xuống `7,5 dB` (giữ gần như nguyên vẹn dải trầm/cao `<= 1,875 dB`), nối khoảng ngắt thoại tới `3,0 s` với thời gian vào `200 ms` và nhả mượt `1,2 s` để nhạc nền ổn định giữa các câu thoại.
+- **Tăng tốc GPU VieNeu TTS `2,45×` (`T105`):** Nâng batch mặc định lên `16` (`SUPER_BATCH_FACTOR = 4`), ghi WAV và lưu checkpoint chồng lấp I/O song song với lượt GPU tiếp theo.
+- **Bỏ bước `Describe` (`T106`):** Rút gọn quy trình xuống 6 bước (vẫn giữ tương thích ngược khi mở checkpoint cũ).
+- **OCR CPU đa luồng & thuật ngữ cổ trang (`T103`):** Chạy OCR song song nhiều luồng CPU (`DUB_OCR_WORKERS`), sửa lỗi ngắt oan stall 120s bằng heartbeat theo từng khung và ngưỡng `300 s`, bổ sung quy tắc 2 lớp `Vu sư / Vu y / Đại Vu` (cấm `thầy mo`) và bảo vệ đồng âm ASR đơn âm tiết (`巫` vs `乌`/`屋`/`五`).
+
+**Full Changelog**: https://github.com/tuanlh/pha-ngu/compare/v0.2.3...v0.2.4
+
 ## [0.2.3] - 2026-12-15
 
 Bản tối ưu hiệu năng toàn diện cho bước **Xuất video (`Export`)**, hỗ trợ phim dài nhiều giờ (>4 GB) và ghi nhận thời gian xử lý từng bước:
