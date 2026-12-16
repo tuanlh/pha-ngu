@@ -43,21 +43,20 @@ pub(crate) const OV_MAX_CUT_DB: f64 = 34.0;
 /// voices have finished, before the release starts.
 pub(crate) const DUCK_HOLD_FRAMES: u64 = 12_000; // 250 ms
 pub(crate) const OV_GAP_MERGE_FRAMES: u64 = 24_000; // 500 ms: a breath is not a reason to bring the original back
-pub(crate) const ME_GAP_MERGE_FRAMES: u64 = 48_000; // 1 s: music stays under a conversation
+pub(crate) const ME_GAP_MERGE_FRAMES: u64 = 144_000; // 3.0 s: bridge conversational pauses so music does not pump
 pub(crate) const DUCK_ATTACK_FRAMES: u64 = 3_840; // 80 ms: the whole ramp lands before the first syllable
+pub(crate) const ME_ATTACK_FRAMES: u64 = 9_600; // 200 ms: gentle onset for music & effects
 pub(crate) const OV_RELEASE_FRAMES: u64 = 21_600; // 450 ms
-pub(crate) const ME_RELEASE_FRAMES: u64 = 26_400; // 550 ms
+pub(crate) const ME_RELEASE_FRAMES: u64 = 57_600; // 1.2 s: smooth release avoids audible music pumping
 
-/// The narration should sit this far above the music and effects (Fraunhofer IIS: at least 10 LU over music).
-const ME_TARGET_DBR: f64 = 12.0;
-const ME_MIN_CUT_DB: f64 = 3.0;
-const ME_MAX_CUT_DB: f64 = 26.0;
-/// The cut is applied to 300-4500 Hz, which is where K-weighted energy and the voice both live, so the full-band
-/// loudness drops by less than the cut; the factor makes up for it.
-const ME_CUT_FACTOR: f64 = 1.5;
-const ME_EDGE_SHARE: f64 = 0.8;
-const ME_EDGE_MIN_DB: f64 = 2.0;
-const ME_EDGE_MAX_DB: f64 = 20.0;
+/// Carve only a gentle mid-band vocal pocket (300-4500 Hz) in M&E while keeping bass and treble steady.
+const ME_TARGET_DBR: f64 = 8.0;
+const ME_MIN_CUT_DB: f64 = 0.0;
+const ME_MAX_CUT_DB: f64 = 7.5;
+const ME_CUT_FACTOR: f64 = 0.85;
+const ME_EDGE_SHARE: f64 = 0.25;
+const ME_EDGE_MIN_DB: f64 = 0.0;
+const ME_EDGE_MAX_DB: f64 = 2.0;
 
 pub(crate) const MASTER_TARGET_LUFS: f64 = -16.0;
 /// Narration alone (BS.1770 gated) is never left under this, even when loud action scenes pull the whole film's
@@ -1216,17 +1215,16 @@ mod tests {
     }
 
     #[test]
-    fn loud_music_is_cut_deeper_than_quiet_music_and_always_a_little() {
+    fn loud_music_is_cut_deeper_than_quiet_music_without_pumping() {
         let (quiet_mid, quiet_edge) = music_cut_db(-18.0, -45.0);
-        assert_eq!(quiet_mid, ME_MIN_CUT_DB);
-        assert!(quiet_edge >= ME_EDGE_MIN_DB && quiet_edge <= quiet_mid);
+        assert_eq!((quiet_mid, quiet_edge), (0.0, 0.0));
         let (loud_mid, loud_edge) = music_cut_db(-18.0, -12.0);
         assert!(loud_mid > quiet_mid && loud_edge > quiet_edge);
-        assert!(loud_edge < loud_mid);
+        assert!(loud_edge < loud_mid && loud_edge <= ME_EDGE_MAX_DB);
         let (mid, edge) = music_cut_db(-18.0, 0.0);
-        assert_eq!((mid, edge), (ME_MAX_CUT_DB, ME_EDGE_MAX_DB));
-        // Music already 11 LU under the voice needs only the minimum.
-        assert_eq!(music_cut_db(-18.0, -29.0).0, ME_MIN_CUT_DB);
+        assert_eq!((mid, edge), (ME_MAX_CUT_DB, ME_MAX_CUT_DB * ME_EDGE_SHARE));
+        // Music already 8 LU under the voice needs no cut at all.
+        assert_eq!(music_cut_db(-18.0, -26.0), (0.0, 0.0));
     }
 
     #[test]

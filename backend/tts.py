@@ -1,5 +1,6 @@
 """VieNeu v3 Turbo CUDA synthesis with one narrator voice for every line."""
 
+from concurrent.futures import ThreadPoolExecutor
 import os
 
 from common import (
@@ -10,7 +11,8 @@ from tts_text import prepare_text
 from voices import selected_voice
 
 
-DEFAULT_BATCH_SIZE = 8
+DEFAULT_BATCH_SIZE = 16
+SUPER_BATCH_FACTOR = 4
 # The export lets a line run this long past its end (when the next line allows), see media.rs.
 SLOT_TAIL_MS = 650
 # Bump when the text handed to the engine changes, so finished voice folders are made again.
@@ -95,16 +97,15 @@ def run(source, output):
         import numpy as np
         model = load_model(batch_size)
         preset = model.get_preset_voice(voice["name"])
+        super_batch = batch_size * SUPER_BATCH_FACTOR
         progress(
             0.03,
             f"VieNeu v3 Turbo CUDA đang tạo giọng {voice['name']} cho mọi đoạn (batch {batch_size}).",
         )
-        for start, batch in batches(lines, len(journal.entries), batch_size):
-            torch.manual_seed(2026 + start)
-            waveforms = model.infer_batch(texts[start:start + len(batch)], voice=preset, batch_size=batch_size)
-            for index, (line, wave) in enumerate(zip(batch, waveforms, strict=True), start=start + 1):
-                if wave.size == 0 or not np.isfinite(wave).all() or np.max(np.abs(wave)) < 0.001:
-                    raise RuntimeError(f"VieNeu không tạo được sóng âm cho đoạn {index}.")
+
+        def _flush_chunk(chunk_start, chunk_lines, chunk_waves):
+            for offset, (line, wave) in enumerate(zip(chunk_lines, chunk_waves, strict=True)):
+                index = chunk_start + offset + 1
                 filename = f"{index:06}.wav"
                 temporary = output / (filename + ".tmp")
                 soundfile.write(temporary, wave, 48000, subtype="PCM_16", format="WAV")
@@ -116,8 +117,23 @@ def run(source, output):
                     "audio": filename,
                     "audio_ms": round(wave.size / 48),
                 })
-                journal.save()
-                progress(min(0.99, max(0.03, index / len(lines))), f"Đã tạo giọng {index}/{len(lines)} đoạn.")
+            journal.save()
+
+        pending_io = None
+        with ThreadPoolExecutor(max_workers=1) as io_pool:
+            for start, batch in batches(lines, len(journal.entries), super_batch):
+                torch.manual_seed(2026 + start)
+                waveforms = model.infer_batch(texts[start:start + len(batch)], voice=preset, batch_size=batch_size)
+                for offset, wave in enumerate(waveforms):
+                    if wave.size == 0 or not np.isfinite(wave).all() or np.max(np.abs(wave)) < 0.001:
+                        raise RuntimeError(f"VieNeu không tạo được sóng âm cho đoạn {start + offset + 1}.")
+                if pending_io is not None:
+                    pending_io.result()
+                pending_io = io_pool.submit(_flush_chunk, start, list(batch), list(waveforms))
+                done = start + len(batch)
+                progress(min(0.99, max(0.03, done / len(lines))), f"Đã tạo giọng {done}/{len(lines)} đoạn.")
+            if pending_io is not None:
+                pending_io.result()
 
     write_json(output / "manifest.json", journal.entries)
     progress(1.0, f"Đã lưu {len(journal.entries)} đoạn thuyết minh.")

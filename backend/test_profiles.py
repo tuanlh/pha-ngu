@@ -217,6 +217,15 @@ class SeriesGlossaryTests(unittest.TestCase):
             self.assertEqual(applied["characters"][0]["vi"], "Cơ Thương Nhi")
             self.assertEqual(applied["characters"][0]["vi_source"], "user")
 
+    def test_historical_profiles_include_two_layer_shaman_terms(self):
+        for pid in ("co-trang", "xuyen-khong", "tien-hiep"):
+            prof = load_profile(pid)
+            self.assertEqual(prof.term("大巫")["vi"], "Đại Vu")
+            self.assertEqual(prof.term("巫师")["vi"], "Vu sư")
+            self.assertEqual(prof.term("巫医")["vi"], "Vu y")
+            self.assertEqual(prof.term("巫术")["vi"], "vu thuật")
+        self.assertTrue(load_profile("co-trang").version.startswith("co-trang@2"))
+
 
 if __name__ == "__main__":
     unittest.main()

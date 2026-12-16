@@ -453,6 +453,10 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
             if re.search(forbidden_pronoun_pattern(word), low):
                 issues.append(Issue(i, "translate", "forbidden_pronoun", "error",
                                     f"Đại từ hiện đại '{word}' trong phim {profile.label.lower()}.", {"word": word}))
+        if re.search(r"\bthầy\s+mo\b", low):
+            issues.append(Issue(i, "translate", "thay_mo_in_historical", "warn",
+                                "Dùng 'thầy mo' trong phim Trung Quốc cổ trang/xuyên không/tiên hiệp; dùng 'Vu sư', 'Vu y' hoặc 'Đại Vu'.",
+                                {"vi": vi}))
     if re.search(r"\btôi\b", low) and re.search(r"\bngươi\b", low):
         issues.append(Issue(i, "translate", "register_mix", "error", "Trộn 'tôi' với 'ngươi' trong một câu."))
     disc = line.get("discourse") or {}

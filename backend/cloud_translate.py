@@ -37,8 +37,8 @@ from translate import (
     quantity_note, scene_bible,
 )
 
-BIBLE_VERSION = "cloud-bible-v9"
-PROMPT_VERSION = "cloud-dialogue-v19"
+BIBLE_VERSION = "cloud-bible-v10"
+PROMPT_VERSION = "cloud-dialogue-v20"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -207,8 +207,8 @@ BIBLE_SYSTEM = (
 
 BIBLE_INSTRUCTION = """Build the film bible as JSON with these keys:
 "summary": 4-6 English sentences on the whole story so far: who is who, their relationships, the main events.
-"characters": [{{"zh": name exactly as written in the transcript, "vi": Sino-Vietnamese (Hán-Việt) name, one capitalised syllable per Chinese character, "gender": "male"|"female", "role": short English role and kinship to other characters, "aliases": [other ways the transcript names this same person: nickname, short or given name, name with a title or kinship word such as X哥, 老X, X先生, 阿X; never a bare title or kinship word that could mean someone else (先生, 大人, 哥, 娘)]}}] for named people and speaking beings only (also nicknames such as 小X, X儿, 阿X); not generic words like 娘, 大哥, 师父. For a person from outside China whose name the Chinese writes by sound (汤姆 = Tom, 海伦 = Helen), add "foreign": true and make "vi" that person's original name in Latin letters, but only when you are sure of the original spelling; never set "foreign" for a Chinese person.
-"glossary": [{{"zh": term as written, "proper": true for a proper name (a named place, sect, technique, artifact, pill, realm) and false for a common noun or title, "vi": the word a Vietnamese translator would write in a sentence (capitalised Hán-Việt for proper names: Thanh Châu, Thanh Vân Tông; lowercase ordinary Vietnamese for common nouns and titles: tơ nhện, hồ lô, kinh thành, tổng binh; for historical/xianxia settings, use period-appropriate Vietnamese and never modern words like 'nhà trẻ', 'hồ sơ', 'phân bổ', or awkward calques in Chinese word order: 巡逻队 is 'đội tuần tra' not 'tuần la đội', 新马车 is 'xe ngựa mới' not 'tân mã xa', 矿脉 is 'mạch khoáng' not 'mỏ mạch'), "meaning": short English gloss}}] for places, sects, titles, techniques, artifacts, pills (…丹, …丸), herbs and genre terms that recur or matter, a named pill or herb even when it appears once (还真丹 is one name: never split into 还 and 真丹); skip everyday words. Also list here (proper false) a recurring person or creature that is only called by a title or a common noun (先生 for one teacher, 老黄牛 for a family's ox), with the word to use for them.
+"characters": [{{"zh": name exactly as written in the transcript, "vi": Sino-Vietnamese (Hán-Việt) name, one capitalised syllable per Chinese character, "gender": "male"|"female", "role": short English role and kinship to other characters, "aliases": [other ways the transcript names this same person: nickname, short or given name, name with a title or kinship word such as X哥, 老X, X先生, 阿X; never a bare title or kinship word that could mean someone else (先生, 大人, 哥, 娘), and never an ASR homophone of a title (e.g. 五爷 when ASR misheard 巫)]}}] for named people and speaking beings only (also nicknames such as 小X, X儿, 阿X); not generic words like 娘, 大哥, 师父, and not generic faction-title phrases like X部落首领. For a person from outside China whose name the Chinese writes by sound (汤姆 = Tom, 海伦 = Helen), add "foreign": true and make "vi" that person's original name in Latin letters, but only when you are sure of the original spelling; never set "foreign" for a Chinese person.
+"glossary": [{{"zh": term as written, "proper": true for a proper name (a named place, sect, technique, artifact, pill, realm) and false for a common noun or title, "vi": the word a Vietnamese translator would write in a sentence (capitalised Hán-Việt for proper names: Thanh Châu, Thanh Vân Tông; lowercase ordinary Vietnamese for common nouns and titles: tơ nhện, hồ lô, kinh thành, tổng binh; for historical/xianxia/tribal settings, use period-appropriate Vietnamese and never modern words like 'nhà trẻ', 'hồ sơ', 'phân bổ', or awkward calques in Chinese word order: 巡逻队 is 'đội tuần tra' not 'tuần la đội', 新马车 is 'xe ngựa mới' not 'tân mã xa', 矿脉 is 'mạch khoáng' not 'mỏ mạch'; for shaman roles 巫/巫师/巫医/大巫, NEVER write 'thầy mo' — use 'Vu sư' for the class/profession, 'Vu y' for a healer, and 'Đại Vu' for the supreme/sole shaman or direct address), "meaning": short English gloss}}] for places, sects, titles, techniques, artifacts, pills (…丹, …丸), herbs and genre terms that recur or matter, a named pill or herb even when it appears once (还真丹 is one name: never split into 还 and 真丹); skip everyday words. Also list here (proper false) a recurring person or creature that is only called by a title or a common noun (先生 for one teacher, 老黄牛 for a family's ox), with the word to use for them.
 "address": [{{"speaker": zh name, "listener": zh name, "self_vi": how the speaker calls themself in Vietnamese, "other_vi": how the speaker calls the listener}}] for each pair that talks to each other, chosen from their relationship, age, status and the genre (e.g. ta/ngươi, huynh/muội, sư phụ/đệ tử, con/mẹ, tôi/anh, em/anh). Self and other must match in register: whoever calls the listener by a respectful term (chủ nhân, sư phụ, lão gia, tiền bối) calls himself humbly (tiểu nhân, thuộc hạ, đệ tử, con, vãn bối), never 'ta'; 'ngươi' only toward an inferior, an enemy or in contempt. Decide who is above whom first (employer, officer, master, elder, ruler above servant, soldier, apprentice, younger sibling) and write BOTH directions of the pair from that one ranking: the lower one says tiểu nhân/thuộc hạ/con/cháu/vãn bối/đệ and calls the higher one by a respectful term, the higher one says ta/lão phu/bổn tướng and calls the lower one by name or 'ngươi'; two people who call each other 'huynh' or 'ca' are equals or the ranking is wrong. A person addressed with 哥 or 前辈 by someone is the older or higher one in that pair, never the other way round. List every such pair that talks in the transcript, also the minor ones (a tenant, a smith, a servant, a messenger with the boss or the hero).
 "fixes": [{{"wrong": a misread form in the transcript, "right": the correct form}}] only for names, common nouns, or quantity expressions that the OCR/ASR misread (same length, near homophone or look-alike, or an inconsistent number unit against the surrounding scene), so names and terms stay consistent. A place or pill written several ways with one different character (安昌县, 安城县, 安平县 for one county) is one name: give the form the story uses most as "right" and list each other form as "wrong"; do not make a second glossary entry for a misspelling. Check every recurring name, item, common noun or term against the (ASR: …) hints: where the same thing is written two ways in the transcript (玄珠 beside 泉珠, 玄心石 beside 泉心石, 届时 beside 界石, 逐章 beside 逐张) and one way is a one-character misread, list the misread form too, every variant, not only the first you notice.
 "genre": one of {genres}.
@@ -803,7 +803,8 @@ Rules:
 - Rank decides the words, line by line. A speaker who is below the listener (servant, tenant, soldier, subordinate officer, younger brother, apprentice, junior) never says 'ta' or 'ngươi' to them: 属下, 卑职, 小人, 小的 and 末将 are always humble (thuộc hạ, tiểu nhân, mạt tướng toward a superior), while 老夫, 本座, 本官, 本将, 本王 and 朕 are always the superior's (lão phu, ta, bổn tướng, trẫm), and a superior speaking to his subordinates never calls himself 'thuộc hạ' or 'mạt tướng'. When the line itself does not say the rank, take it from the pair: the person others call 哥 or 大人 or 前辈 is above the one who calls them that.
 - Keep each pair of characters' xưng hô consistent through the film; choose it from who is speaking to whom, their age, status and relationship.
 - Names in Sino-Vietnamese (Hán-Việt) as listed; never Pinyin; no Chinese characters, no English words.
-- The Chinese comes from subtitle OCR and speech recognition and may contain a wrong sound-alike or look-alike character (他 and 她 sound the same: choose by who is meant); when the text does not make sense, translate what the context and the ASR hint require, and never turn a garbled word into a person's or place's name.
+- The Chinese comes from subtitle OCR and speech recognition and may contain a wrong sound-alike or look-alike character (他 and 她 sound the same: choose by who is meant); when the text does not make sense, translate what the context and the ASR hint require, and never turn a garbled word into a person's or place's name. Likewise, when ASR mishears a single-syllable title as a homophone (e.g. 巫 heard as 乌, 屋, or 五 in a title or vocative position), render the intended title in context ('Đại Vu' / 'Vu sư'), never literally as 'Ô', 'ông U', or 'Năm'.
+- For Chinese historical/tribal/xianxia shaman roles (巫, 巫师, 巫医, 大巫), NEVER use 'thầy mo': use 'Vu sư' for the general class or profession (or 'Vu y' when strictly a healer), and 'Đại Vu' for the supreme shaman, a tribe's sole shaman, or direct address.
 - A speaker's own way of saying "I" (老子, 老娘, 老汉, 本座, 在下) is a pronoun: render it as one that fits (ta, ông đây, bà đây, lão, tại hạ), never as a name such as 'Lão Tử' or 'Lão Hán'.
 - A listed name or term applies only when its Chinese word appears in that line.
 - One person, one name: write a listed name exactly as listed in every line, and keep one Vietnamese form for every way the film calls the same person (小五 and 老五, X哥 and X). A recurring creature, mount, pet, pill, herb or technique (大鹅, 还真丹) also keeps one rendering through the film, and a pill or technique name is one name: never split it into words.
@@ -1050,6 +1051,16 @@ def line_problems(line, vi, bible, grouped=False):
     return problems
 
 
+def _is_historical_bible(bible):
+    if not isinstance(bible, dict):
+        return False
+    if bible.get("setting") == "historical":
+        return True
+    profile = bible.get("profile")
+    pid = profile.get("id") if isinstance(profile, dict) else profile
+    return pid in ("co-trang", "xuyen-khong", "tien-hiep")
+
+
 def meaning_problems(source, vi, bible):
     problems = []
     if detect_dropped_negation(source, vi):
@@ -1057,6 +1068,11 @@ def meaning_problems(source, vi, bible):
     note = quantity_note(source, vi, bible)
     if note:
         problems.append(note.replace("CRITICAL: ", ""))
+    if _is_historical_bible(bible) and re.search(r"\bthầy\s+mo\b", vi, re.I):
+        problems.append(
+            "never use 'thầy mo' in a Chinese historical/tribal/xianxia setting; "
+            "use 'Vu sư' (class/profession), 'Vu y' (healer), or 'Đại Vu' (supreme shaman or direct address)"
+        )
     return problems
 
 
@@ -1320,7 +1336,7 @@ def finish_line(line, vi, profile):
 
 
 REVIEW_REQUEST = """Review the Vietnamese of the lines above as a native Vietnamese dubbing editor who also reads the Chinese.
-Look for: a wrong meaning or a lost negation/number; an active/passive subject reversal (e.g. active 那边盯得更紧了 turned into passive 'bị nhòm ngó'); a plural first-person pronoun (我们/咱们/我等) collapsed to singular 'ta' or 'bổn tướng'; a formal title self-reference ('bổn tướng'/'bản quan') used in a monologue/inner thought when the Chinese does not say 本将/本官; a stray '?' on a declarative statement; modern words or awkward calques in historical settings; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural, broken or overly clipped fragment Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom (above all a reversed hierarchy: a subordinate, tenant, servant or younger person saying 'ta'/'ngươi' to a superior, or a superior saying 'thuộc hạ', 'tiểu nhân' or 'mạt tướng' to an inferior; 老夫/本座/本官 must be lordly and 属下/卑职/小人 humble; the person called 哥/大人/前辈 is the higher one); a sentence cut over ↪ lines that does not read as one sentence.
+Look for: a wrong meaning or a lost negation/number; an active/passive subject reversal (e.g. active 那边盯得更紧了 turned into passive 'bị nhòm ngó'); a plural first-person pronoun (我们/咱们/我等) collapsed to singular 'ta' or 'bổn tướng'; a formal title self-reference ('bổn tướng'/'bản quan') used in a monologue/inner thought when the Chinese does not say 本将/本官; a stray '?' on a declarative statement; modern words or awkward calques in historical settings; 'thầy mo' used for 巫/巫师/大巫 in a Chinese historical/tribal/xianxia setting (replace with 'Vu sư', 'Vu y', or 'Đại Vu'); a single-syllable title homophone from ASR (e.g. 乌/屋/五 for 巫) translated literally as 'Ô', 'ông U', or 'Năm'; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural, broken or overly clipped fragment Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom (above all a reversed hierarchy: a subordinate, tenant, servant or younger person saying 'ta'/'ngươi' to a superior, or a superior saying 'thuộc hạ', 'tiểu nhân' or 'mạt tướng' to an inferior; 老夫/本座/本官 must be lordly and 属下/卑职/小人 humble; the person called 哥/大人/前辈 is the higher one); a sentence cut over ↪ lines that does not read as one sentence.
 Answer only with the lines that need a change, formatted `number|speaker>listener|corrected Vietnamese`. Keep every listed name and term. If every line is fine, answer OK."""
 
 
@@ -1593,20 +1609,25 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         text, cut = ask_cut(user, temperature, count, effort, kind)
         return ask_again(user, temperature, count, effort, kind) if cut else text
 
-    def translate_wanted(user, indices, base, labels, said, depth=0):
+    def translate_wanted(user, indices, base, labels, said, depth=0, req_notes=None):
         """{index: Vietnamese} for `indices`; a cut-off answer is split in two halves, the second reading the first."""
-        text, cut = ask_cut(user, 0.2, len(indices), main_reasoning())
+        temp = 0.2 if req_notes is None else 0.35
+        effort = main_reasoning() if req_notes is None else None
+        kind = "main" if req_notes is None else "fix"
+        text, cut = ask_cut(user, temp, len(indices), effort, kind)
         if not cut:
             return parse_batch(text, indices, said)
         if len(indices) < 2 * SPLIT_MIN or depth >= 3:
-            return parse_batch(ask_again(user, 0.2, len(indices), main_reasoning()), indices, said)
+            return parse_batch(ask_again(user, temp, len(indices), effort, kind), indices, said)
         stats["split_requests"] = stats.get("split_requests", 0) + 1
         half = len(indices) // 2
         found = {}
         for part in (indices[:half], indices[half:]):
-            sub = batch_user(lines, part[0], part[-1] + 1, {**base, **found}, bible, profile, part, None,
+            sub_notes = {i: req_notes[i] for i in part if i in req_notes} if req_notes is not None else None
+            sub_start, sub_end = (start, end) if req_notes is not None else (part[0], part[-1] + 1)
+            sub = batch_user(lines, sub_start, sub_end, {**base, **found}, bible, profile, part, sub_notes,
                              {**labels, **said}, lessons, first, voices)
-            found.update(translate_wanted(sub, part, {**base, **found}, labels, said, depth + 1))
+            found.update(translate_wanted(sub, part, {**base, **found}, labels, said, depth + 1, req_notes=sub_notes))
         return found
 
     def review_text(a, b, current, open_notes, depth=0):
@@ -1630,8 +1651,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         user = batch_user(lines, start, end, {**done, **{i: v for i, (v, _) in best.items()}}, bible, profile,
                           wanted, notes, speakers, lessons, first, voices)
         said = {}
-        if notes is None and split_on_cut():
-            answer = translate_wanted(user, wanted, {**done, **{i: v for i, (v, _) in best.items()}}, speakers, said)
+        if split_on_cut():
+            answer = translate_wanted(user, wanted, {**done, **{i: v for i, (v, _) in best.items()}},
+                                      speakers, said, req_notes=notes)
         else:
             answer = parse_batch(ask(user, 0.2 if notes is None else 0.35, len(wanted),
                                      main_reasoning() if notes is None else None,

@@ -24,7 +24,6 @@ def main():
         ("asr", "WAV to timestamped Mandarin JSON"),
         ("translate", "Mandarin JSON to translated Vietnamese JSON"),
         ("tts", "Vietnamese JSON to one voice and a WAV manifest"),
-        ("describe", "Full translated transcript to a short Vietnamese description"),
     ]:
         stage = stages.add_parser(name, help=help_text)
         stage.add_argument("--input", required=True, type=Path)
@@ -65,10 +64,11 @@ def main():
                         reader.start()
                     implementation.run(args.input, args.output, args.vocals_output)
                     reported = -1
+                    stall_seconds = max(60, common.bounded_env_int("DUB_OCR_STALL_SECONDS", default=300, maximum=1800))
                     while reader is not None and reader.is_alive():
                         reader.join(timeout=5)
                         count, last_seen = reading
-                        if time.monotonic() - last_seen >= 120 and reader.is_alive():
+                        if time.monotonic() - last_seen >= stall_seconds and reader.is_alive():
                             print("Đọc phụ đề không tiến triển. Tiếp tục bằng ASR.", file=sys.stderr)
                             break
                         if reader.is_alive() and count != reported:

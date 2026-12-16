@@ -18,13 +18,20 @@ const DELAYS: [Duration; MAX_ATTEMPTS as usize] = [
 ];
 
 /// Failures where trying again only repeats the same error.
-const PERMANENT: [&str; 6] = [
-    "API từ chối khóa",
-    "Không tìm thấy endpoint",
+const PERMANENT: [&str; 13] = [
+    "api từ chối khóa",
+    "không tìm thấy endpoint",
     "đã bị dọn",
-    "Hãy thuyết minh lại",
+    "hãy thuyết minh lại",
     "không hợp lệ",
     "đã thay đổi",
+    "chưa cấu hình dịch cloud",
+    "http 402",
+    "insufficient_quota",
+    "token_package_exhausted",
+    "hết hạn mức",
+    "insufficient balance",
+    "quota",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,7 +80,8 @@ impl AutoResume {
         if self.stopped_by_user.iter().any(|item| item == &job.id) {
             return Decision::Leave(Reason::StoppedByUser);
         }
-        if PERMANENT.iter().any(|text| job.message.contains(text)) {
+        let lower = job.message.to_lowercase();
+        if PERMANENT.iter().any(|text| lower.contains(text)) {
             return Decision::Leave(Reason::CannotBeFixedByRetrying);
         }
         let tries = self
@@ -208,6 +216,9 @@ mod tests {
             "API từ chối khóa truy cập (401).",
             "Công việc không còn translation.json (đã bị dọn hoặc xóa). Hãy thuyết minh lại video",
             "Video nguồn đã thay đổi",
+            "Chưa cấu hình dịch cloud. Mở File → Cài đặt để nhập Base URL, API key và model.",
+            "HTTP 402: TOKEN_PACKAGE_EXHAUSTED",
+            "Yêu cầu dịch cloud bị từ chối: HTTP 402: insufficient balance / quota exceeded",
         ] {
             let failed = job("1", Stage::Translate, Status::Failed, message);
             assert_eq!(

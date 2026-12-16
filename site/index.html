@@ -62,6 +62,7 @@
             <li>Miễn phí (GNU GPL v3)</li>
             <li>Windows 64-bit</li>
             <li>NVIDIA CUDA 12.8</li>
+            <li>29 video · ~43,5 giờ phim thực tế</li>
           </ul>
         </div>
 
@@ -105,8 +106,8 @@
             </div>
             <div class="ledger-solution">
               <span class="ledger-tag ledger-tag-ok">Giải pháp Phá Ngữ</span>
-              <h3>OCR 1080p + ASR đối chiếu + Hán Việt nhất quán</h3>
-              <p>Đọc phụ đề cứng nguyên độ phân giải (<code>PP-OCRv6</code> + tự xác minh <code>PP-OCRv5 server</code>), lọc nhạc hát bằng so mức nền/giọng. Lệch chữ chỉ <strong>0,28%</strong> trên 6 đoạn 30 phút và <strong>0/322 lỗi</strong> trên 45 khung chuẩn; tự dựng tên Hán Việt và gộp biến thể sai đồng âm về một tên duy nhất kế thừa theo series.</p>
+              <h3>OCR 1080p đa luồng + ASR đối chiếu + Hán Việt nhất quán</h3>
+              <p>Đọc phụ đề cứng nguyên độ phân giải (<code>PP-OCRv6</code> + tự xác minh <code>PP-OCRv5 server</code>) chạy song song nhiều luồng CPU, lọc nhạc hát bằng so mức nền/giọng. Lệch chữ chỉ <strong>0,28%</strong> trên 6 đoạn 30 phút và <strong>0/322 lỗi</strong> trên 45 khung chuẩn; đọc trọn phim <strong>7 giờ 28 phút</strong> (<strong>9.173</strong> câu phụ đề) không bị ngắt; tự dựng tên Hán Việt và giữ chuẩn thuật ngữ 2 lớp (<code>Vu sư / Vu y / Đại Vu</code>).</p>
             </div>
           </article>
 
@@ -118,8 +119,8 @@
             </div>
             <div class="ledger-solution">
               <span class="ledger-tag ledger-tag-ok">Giải pháp Phá Ngữ</span>
-              <h3>Trộn 3 lớp thích ứng (<code>BS-RoFormer</code>)</h3>
-              <p>Tách riêng nhạc nền 3 dải tần và giọng gốc trên GPU, tính đường hạ âm trước <strong>80 ms</strong> trước âm tiết đầu tiên, cân từng câu <strong>−18 LUFS</strong> và xuất master <strong>−16 LUFS (−1 dBTP)</strong>. Giọng Việt trội hơn nền <strong>12–15 LU</strong> mà vẫn giữ nguyên tiếng cười, khóc gốc.</p>
+              <h3>Trộn 3 lớp chống phập phồng (<code>BS-RoFormer</code>)</h3>
+              <p>Tách riêng nhạc nền 3 dải tần và giọng gốc trên GPU: dải giữa <code>300–4500 Hz</code> chỉ khoét nhẹ <strong>0–7,5 dB</strong>, giữ gần như nguyên dải trầm/cao (<strong>0–1,875 dB</strong>), nối khoảng ngắt <strong>3 s</strong> (vào 200 ms / nhả 1,2 s) để nhạc nền không bị phập phồng; cân từng câu <strong>−18 LUFS</strong>, xuất master <strong>−16 LUFS (≤ −1 dBTP)</strong> và giữ trọn tiếng cười, khóc gốc.</p>
             </div>
           </article>
 
@@ -191,7 +192,7 @@
           <aside class="stem-panel" aria-label="Kiến trúc âm thanh 3 lớp BS-RoFormer">
             <h3>Âm thanh 3 lớp (<code>BS-RoFormer</code>)</h3>
             <p class="stem-intro">
-              Đường hạ âm được tính trước <strong>80 ms</strong> trước âm tiết đầu tiên, giữ nguyên luồng hình gốc (<code>-c:v copy</code>).
+              Đường hạ âm được tính trước tự động, giữ nguyên luồng hình gốc (<code>-c:v copy</code>).
             </p>
 
             <div class="stem-tracks">
@@ -200,7 +201,7 @@
                   <span class="stem-dot stem-dot-me"></span>
                   <strong>Lớp 1 · Nhạc nền &amp; hiệu ứng</strong>
                 </div>
-                <p>Hạ vừa đủ theo đoạn (vài dB → ~26 dB) chia 3 dải tần để không bị <em>pumping</em>.</p>
+                <p>Dải giữa <code>300–4500 Hz</code> khoét nhẹ 0–7,5 dB; dải trầm/cao giữ 0–1,875 dB, nối khoảng ngắt 3 s (vào 200 ms / nhả 1,2 s) để không bị <em>pumping</em>.</p>
                 <div class="stem-meter" aria-hidden="true"><span style="width: 78%"></span></div>
               </div>
 
@@ -234,7 +235,7 @@
     <section class="section" id="giao-dien">
       <div class="container">
         <div class="section-head">
-          <h2>Giao diện thực tế &amp; 7 bước tự động</h2>
+          <h2>Giao diện thực tế &amp; 6 bước tự động</h2>
           <p>
             Luồng xử lý tách bạch Chọn phim → Xử lý → Kết quả, hỗ trợ Tạm dừng và Tiếp tục kể cả sau khi tắt máy.
           </p>
@@ -245,8 +246,8 @@
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/01-chon-phim.png" data-caption="1. Chọn phim — Thả hoặc chọn tệp MP4 tiếng Trung cần thuyết minh.">Chọn phim</button>
             <button class="screen-tab is-active" type="button" role="tab" aria-selected="true" data-src="./images/03-san-sang.png" data-caption="Sẵn sàng — Chọn thể loại dịch (Tiên hiệp, Cổ trang, Xuyên không, Hiện đại hoặc Tự động) và bấm Thuyết minh video.">Sẵn sàng</button>
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/02-giong-doc.png" data-caption="Chọn giọng đọc — Nghe thử và chọn trong 25 giọng Việt (14 nam, 11 nữ).">Chọn giọng đọc</button>
-            <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/04-dang-xu-ly.png" data-caption="2. Đang xử lý — 7 bước tự động với thanh tiến độ chi tiết và nút Tạm dừng / Tiếp tục.">Đang xử lý</button>
-            <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/05-ket-qua.png" data-caption="3. Kết quả — Phát video, mở thư mục chứa MP4 đã xuất và xem tóm tắt nội dung.">Kết quả</button>
+            <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/04-dang-xu-ly.png" data-caption="2. Đang xử lý — 6 bước tự động với thanh tiến độ chi tiết và nút Tạm dừng / Tiếp tục.">Đang xử lý</button>
+            <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/05-ket-qua.png" data-caption="3. Kết quả — Phát video, mở thư mục chứa MP4 đã xuất hoặc đổi giọng đọc.">Kết quả</button>
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/07-doi-giong.png" data-caption="Đổi giọng đọc — Đọc lại video đã xuất bằng giọng khác mà không phải dịch lại từ đầu.">Đổi giọng đọc</button>
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/06-lich-su.png" data-caption="Lịch sử — Mở lại các video đã thuyết minh và xem thời gian xử lý từng tập.">Lịch sử</button>
           </div>
@@ -257,14 +258,13 @@
           </figure>
         </div>
 
-        <ol class="pipeline-strip" aria-label="7 bước xử lý tự động">
+        <ol class="pipeline-strip" aria-label="6 bước xử lý tự động">
           <li><span>1</span>Chuẩn bị âm thanh</li>
           <li><span>2</span>Tách 3-stem (BS-RoFormer)</li>
           <li><span>3</span>OCR + ASR + Nam/Nữ</li>
           <li><span>4</span>Dịch 3 tầng + Vision</li>
           <li><span>5</span>Tạo giọng (25 giọng Việt)</li>
-          <li><span>6</span>Tạo mô tả</li>
-          <li><span>7</span>Trộn 3-stem &amp; xuất MP4</li>
+          <li><span>6</span>Trộn 3-stem &amp; xuất MP4</li>
         </ol>
       </div>
     </section>
@@ -274,8 +274,42 @@
         <div class="section-head">
           <h2>Đã đo thật — và đã bỏ gì?</h2>
           <p>
-            Mọi hướng đi trong Phá Ngữ đều được thử nghiệm đối chứng trên phim thật trước khi giữ lại hoặc loại bỏ.
+            Mọi hướng đi đều được thử nghiệm đối chứng trên <strong>29 video đầy đủ (~43,5 giờ phim thực tế)</strong> thuộc <strong>7 bộ phim</strong> (gồm cả tập dài tới <strong>7 giờ 28 phút</strong>, qua <strong>85 lượt xuất hoàn chỉnh</strong>) trước khi giữ lại hoặc loại bỏ.
           </p>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: 24px;">
+          <table class="evidence-table">
+            <thead>
+              <tr>
+                <th scope="col">Câu gốc / Ngữ cảnh</th>
+                <th scope="col">Dịch rời rạc / ASR thuần</th>
+                <th scope="col">Sau OCR + Film Bible + Vision + Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>你是大部落巫的弟子</code> <em>(thẩm vấn người lạ)</em></td>
+                <td><em>“Ngài là đệ tử thầy mo bộ lạc lớn.”</em> (ASR nghe <code>巫→屋</code>, đảo vai)</td>
+                <td><strong>Ngươi là đệ tử của Vu sư đại bộ lạc.</strong></td>
+              </tr>
+              <tr>
+                <td><code>巫走了7个月了</code> <em>(nói về Vu sư bộ lạc)</em></td>
+                <td><em>“Thầy mo / Ô / Năm đi đã bảy tháng.”</em> (lệch đồng âm <code>巫/乌/五</code>)</td>
+                <td><strong>Vu sư đi bảy tháng rồi.</strong></td>
+              </tr>
+              <tr>
+                <td><code>你以为我看不出来那是抢的吗</code> <em>(thủ lĩnh mắng thuộc hạ)</em></td>
+                <td><em>“Thủ lĩnh nghĩ thuộc hạ không nhìn ra là cướp sao?”</em> (đảo người nói)</td>
+                <td><strong>Ngươi tưởng ta không thấy đó là đồ cướp à?</strong></td>
+              </tr>
+              <tr>
+                <td><code>是。</code> <em>(thuộc hạ đáp lệnh gia chủ)</em></td>
+                <td><em>“Được.”</em> (nhầm người nói là gia chủ)</td>
+                <td><strong>Vâng.</strong> <em>(đúng vai thuộc hạ → gia chủ)</em></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="table-wrap">
@@ -342,7 +376,7 @@
             <h3>4 bước sử dụng</h3>
             <ol class="step-list">
               <li>Tải <code>PhaNgu-Setup-0.2.0.exe</code> (~150 MB) và chạy cài đặt (SmartScreen: <em>Thông tin thêm → Vẫn chạy</em>).</li>
-              <li>Mở app để tải thành phần lần đầu, sau đó vào <strong>Cài đặt nâng cao → Dịch bằng cloud</strong> nhập API key và bấm <strong>Kiểm tra kết nối</strong>.</li>
+              <li>Mở app để tải thành phần lần đầu; khi bắt đầu thuyết minh (hoặc vào <strong>File → Cấu hình API dịch cloud…</strong>) nhập API key và bấm <strong>Kiểm tra kết nối</strong>.</li>
               <li><strong>Chọn video</strong> (MP4) → chọn <strong>Thể loại dịch</strong> (giữ <em>Ưu tiên phụ đề khi dịch</em>) → bấm <strong>Thuyết minh video</strong>.</li>
               <li>Bấm <strong>Phát video</strong> khi hoàn tất — tệp <code>Phim_thuyetminh.mp4</code> nằm ngay cạnh phim gốc.</li>
             </ol>
@@ -367,7 +401,7 @@
 
             <details>
               <summary>Thời gian xử lý mất bao lâu?</summary>
-              <p>Mẫu 75 giây mất khoảng ~2 phút; đoạn 30 phút mất khoảng ~10–15 phút cho bước dịch. Bạn có thể bấm <strong>Tạm dừng</strong> và <strong>Tiếp tục</strong> bất cứ lúc nào.</p>
+              <p>Đo thực tế trên RTX 5060 Ti 16 GB: mẫu 60–75 giây mất ~2 phút; tập 30 phút mất ~10–15 phút cho bước dịch; phim dài <strong>7 giờ 28 phút</strong> (<code>9.060</code> câu) có bước tạo giọng VieNeu tối ưu batch (nhanh hơn <strong>2,45×</strong>) chỉ mất <strong>~25 phút</strong> và bước Export song song 8 nhân mất <strong>~19 phút</strong>. Bạn có thể bấm <strong>Tạm dừng</strong> và <strong>Tiếp tục</strong> bất cứ lúc nào.</p>
             </details>
 
             <details>

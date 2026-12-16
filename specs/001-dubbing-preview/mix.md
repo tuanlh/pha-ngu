@@ -18,8 +18,10 @@ Tài liệu mô tả cách `src/mix.rs` và `export()` trong `src/media.rs` tr�
 2. **Tốc độ đọc**: `plan_fit` cho mượn tối đa 400 ms khe trống phía sau, mềm 1,25 lần, cứng 1,6 lần; vượt khe được phép tới 1500 ms trước khi cắt. Thống kê vượt ngưỡng được ghi vào `mix-report.json`.
 3. **Đường bao hạ nền** tất định (cosine nâng) từ thời điểm đọc đã biết, thay cho `sidechaincompress`: hạ xong 80 ms trước âm tiết đầu (attack), giữ 250 ms sau câu, nhả 450 ms (giọng gốc) hoặc 550 ms (M&E).
    - Giọng gốc: hạ thích ứng để giọng Việt hơn giọng gốc khoảng 18 LU (kẹp 12 đến 34 dB). Mỗi đoạn đo loudness giọng gốc thật rồi mới tính độ hạ.
-   - M&E: tách 3 dải (300 và 4500 Hz), nhân từng dải với đường bao riêng. Giữa câu hạ theo độ to của nhạc (3 đến 26 dB, hệ số 1,5 trên mức dư so với DBR mục tiêu 12 LU), vùng biên (đầu và cuối câu) hạ 80 % của mức đó (2 đến 20 dB).
-   - Các câu cách nhau dưới 500 ms (giọng gốc) hoặc 1 s (M&E) gộp thành một đoạn hạ liên tục.
+   - M&E: tách 3 dải (300 và 4500 Hz), nhân từng dải với đường bao riêng (T104 chỉnh lại để không gây cảm giác phập phồng nhạc nền):
+     - Nối các câu cách nhau dưới **3,0 s** (`ME_GAP_MERGE_FRAMES`), vào mượt **200 ms** (`ME_ATTACK_FRAMES`), nhả mượt **1,2 s** (`ME_RELEASE_FRAMES`).
+     - M&E giữa câu (300–4500 Hz) chỉ hạ nhẹ tạo khoảng trống cho giọng nói (**0 đến 7,5 dB**, hệ số `0,85` trên mức dư so với DBR mục tiêu `8,0 LU`); hai dải trầm (<300 Hz) và cao (>4500 Hz) gần như giữ nguyên (**0 đến 1,875 dB**, `ME_EDGE_SHARE = 0,25`) để nhạc nền không bị phập phồng.
+   - Các câu cách nhau dưới 500 ms (giọng gốc) hoặc **3,0 s** (M&E) gộp thành một đoạn hạ liên tục.
    - Giọng gốc ở phần thoại còn lại đi qua nhánh "bed" (EQ giảm 2,2 kHz, lowpass 5,5 kHz) để bớt tranh formant.
 4. **Chuỗi giọng Việt**: highpass 85 Hz, EQ nhẹ (250 Hz -1,5 dB, 3,2 kHz +1,5 dB), nén 2,5:1; đổi dual-mono bằng `pan=stereo|c0=c0|c1=c0` (không còn mất 3 dB).
 5. **Master**: lượt 1 đo `ebur128` của bản trộn và của riêng giọng Việt; gain tuyến tính để bản trộn đạt khoảng -16 LUFS nhưng giọng Việt không dưới -18 LUFS và nền không quá -14 LUFS (khoảng gain -6 đến +8 dB). `alimiter` 0,794 (-2 dBFS) chạy ở 192 kHz để true peak thật nằm dưới -1 dBTP. Mã hóa AAC 224k 48 kHz stereo.

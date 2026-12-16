@@ -130,7 +130,7 @@ def require_config(config=None):
     missing = [label for field, label in (("base_url", "Base URL"), ("api_key", "API key"), ("model", "model"))
                if not config.get(field)]
     if missing:
-        raise CloudError("Chưa cấu hình dịch cloud (" + ", ".join(missing) + "). Mở Cài đặt nâng cao để nhập.")
+        raise CloudError("Chưa cấu hình dịch cloud (" + ", ".join(missing) + "). Mở File → Cài đặt để nhập.")
     return config
 
 
@@ -450,7 +450,7 @@ class Client:
                     json_mode = False
                     continue
                 if exc.code in (401, 403):
-                    raise CloudError(f"API từ chối khóa truy cập ({exc.code}). Kiểm tra API key trong Cài đặt nâng cao.") from exc
+                    raise CloudError(f"API từ chối khóa truy cập ({exc.code}). Kiểm tra API key trong File → Cài đặt.") from exc
                 if exc.code == 404:
                     raise CloudError(f"Không tìm thấy endpoint hoặc model ({url}, {self.model}): {detail}") from exc
                 # The proxy answers 400 for an upstream hiccup too (`openai_error`): try such a request again.

@@ -40,20 +40,6 @@ struct Line {
     audio: Option<PathBuf>,
 }
 
-pub(crate) fn read_description(path: &Path) -> Result<String> {
-    #[derive(Deserialize)]
-    struct Description {
-        description: String,
-    }
-    let result: Description = serde_json::from_reader(File::open(path)?)?;
-    let text = result.description.trim();
-    ensure!(
-        !text.is_empty() && text.len() <= 10_000 && text.split_whitespace().count() <= 500,
-        "Mô tả video phải có nội dung và dài tối đa 500 từ"
-    );
-    Ok(text.to_owned())
-}
-
 impl Probe {
     fn duration(&self) -> Result<f64> {
         let seconds: f64 = self.format.duration.parse()?;
@@ -192,15 +178,6 @@ impl Runtime {
                     &read_lines(&base.join("translation.json"), Stage::Translate, end_ms)?,
                     &read_lines(&output.join("manifest.json"), Stage::Voice, end_ms)?,
                 )?;
-                Ok(())
-            }
-            Stage::Describe => {
-                let output = dir.join("description.json");
-                report.run(
-                    &mut self.model("describe", &base.join("translation.json"), &output),
-                    None,
-                )?;
-                read_description(&output)?;
                 Ok(())
             }
             Stage::Export => {
@@ -717,6 +694,7 @@ impl Runtime {
             ..open_shape
         };
         let music_shape = Shape {
+            attack: mix::ME_ATTACK_FRAMES,
             release: mix::ME_RELEASE_FRAMES,
             ..open_shape
         };

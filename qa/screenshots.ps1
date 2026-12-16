@@ -49,7 +49,7 @@ try {
     Start-Sleep 3
     Save-Window $process (Join-Path $Out '01-chon-phim.png')
 
-    Click-Element (Wait-Element $process 'Cài đặt nâng cao' 'Button')
+    Click-Element (Wait-Element $process 'Giọng đọc:' 'Button')
     $null = Wait-Element $process 'Nghe thử' 'Button'
     Start-Sleep 1
     Save-Window $process (Join-Path $Out '02-giong-doc.png')
@@ -75,6 +75,7 @@ try {
         if (-not $root) { throw 'Cửa sổ Phá Ngữ đã đóng' }
         if (Find-Element $root 'Video đã sẵn sàng' 'Text') { break }
         if (Find-Element $root 'Cần xử lý lỗi' 'Text') { throw 'Lượt thuyết minh mẫu bị lỗi; xem màn hình để biết lý do' }
+        if (Find-Element $root 'Cấu hình API dịch cloud' 'Text') { throw 'API dịch cloud trong DB mẫu chưa dùng được hoặc đã hết hạn mức' }
         $step = Find-Element $root 'Bước ' 'Text'
         $percent = Find-Element $root '% hoàn thành' 'Text'
         if ($step -and $percent -and -not $captured) {

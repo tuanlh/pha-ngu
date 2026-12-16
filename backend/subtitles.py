@@ -10,16 +10,20 @@ Five-stage CPU OCR pipeline:
 5. Temporal merging of consecutive frames & JSON export.
 """
 
+import collections
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from functools import lru_cache
 from html import unescape
 import json
 import os
 from pathlib import Path
+import queue
 import re
 import subprocess
 import sys
+import threading
 import time
 
 from common import (
@@ -213,11 +217,18 @@ def _ensure_keys_file(model_dir, cache_name):
     return keys_path
 
 
-def _load_ocr_engines():
+def _ocr_workers():
+    """Number of parallel CPU OCR worker threads (DUB_OCR_WORKERS, clamped [1, 8]; 1 = sequential)."""
+    default = min(4, max(1, (os.cpu_count() or 4) // 4))
+    return bounded_env_int("DUB_OCR_WORKERS", default=default, maximum=8)
+
+
+def _load_ocr_engines(threads=None):
     """Load fast full-frame engine (PP-OCRv6 small rec) and PP-OCRv5 server verifier."""
     from rapidocr_onnxruntime import RapidOCR
 
-    threads = min(6, max(2, (os.cpu_count() or 4) // 3))
+    if threads is None:
+        threads = min(6, max(2, (os.cpu_count() or 4) // 3))
     mode = os.environ.get("DUB_OCR_MODE", "hybrid").strip().lower()
     base = dict(
         det_limit_type="min",
@@ -441,17 +452,20 @@ class SubtitleStyle:
 
     def __init__(self):
         self.samples = []  # (fill, box height, centre y)
+        self._lock = threading.Lock()
 
     def observe(self, fill, height, cy):
-        self.samples.append((fill, height, cy))
-        del self.samples[:-400]
+        with self._lock:
+            self.samples.append((fill, height, cy))
+            del self.samples[:-400]
 
     def typical(self):
-        if len(self.samples) < STYLE_SAMPLES:
-            return None
-        middle = len(self.samples) // 2
-        fill, height, cy = (sorted(sample[i] for sample in self.samples)[middle] for i in range(3))
-        return (fill, height, cy) if fill >= STYLE_MIN_FILL else None
+        with self._lock:
+            if len(self.samples) < STYLE_SAMPLES:
+                return None
+            middle = len(self.samples) // 2
+            fill, height, cy = (sorted(sample[i] for sample in self.samples)[middle] for i in range(3))
+            return (fill, height, cy) if fill >= STYLE_MIN_FILL else None
 
     def keep(self, boxes, fill_of, frame_w):
         """The boxes of one frame that can be subtitle text; a box is (cy, cx, height, width, points)."""
@@ -584,6 +598,24 @@ def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh
     return text, confidence
 
 
+def _infer_keyframe(engine_pool, image, y_min, y_max, style, cv2, np):
+    """Run fast OCR + optional server verification on one changed frame using a pooled engine tuple."""
+    fast_ocr, server_ocr, det_max = engine_pool.get()
+    try:
+        text, conf = infer_full_frame(
+            fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True
+        )
+        if server_ocr is not None and text and conf < VERIFY_THRESHOLD:
+            v_text, v_conf = infer_full_frame(
+                server_ocr, image, y_min, y_max, 640, cv2, np, style=style
+            )
+            if v_text and v_conf >= conf - 0.05:
+                text, conf = v_text, v_conf
+        return text, conf
+    finally:
+        engine_pool.put((fast_ocr, server_ocr, det_max))
+
+
 def scan_frames(source, video, ffmpeg, on_frames):
     import cv2
     import numpy as np
@@ -604,7 +636,7 @@ def scan_frames(source, video, ffmpeg, on_frames):
     frame_ms = round(1000 / fps)
     frame_bytes = width * height * 3
 
-    fast_ocr, server_ocr, det_max = _load_ocr_engines()
+    workers = _ocr_workers()
     args = [
         ffmpeg, "-nostdin", "-v", "error", "-threads", "4", "-i", str(source),
         "-map", f"0:{video['index']}", "-an", "-filter_threads", "2",
@@ -618,8 +650,75 @@ def scan_frames(source, video, ffmpeg, on_frames):
     outlined_seen = False
     kernel = np.ones((3, 3), np.uint8)
 
-    with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
+    if workers <= 1:
+        fast_ocr, server_ocr, det_max = _load_ocr_engines()
+        with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
+            try:
+                index = 0
+                while data := process.stdout.read(frame_bytes):
+                    if len(data) != frame_bytes:
+                        raise ValueError("OCR video frame was truncated")
+                    image = np.frombuffer(data, dtype=np.uint8).reshape(height, width, 3)
+                    sig = _subtitle_band_mask(image, diff_y_min, y_max, cv2, np)
+                    if int(sig[0].sum()) >= 20:
+                        outlined_seen = True
+                    changed, has_signal = _band_changed(prev_sig, sig, cv2, np, kernel, outlined_seen)
+                    if changed:
+                        if not has_signal:
+                            last_text, last_conf = "", 0.0
+                        else:
+                            last_text, last_conf = infer_full_frame(
+                                fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True
+                            )
+                            if server_ocr is not None and last_text and last_conf < VERIFY_THRESHOLD:
+                                v_text, v_conf = infer_full_frame(
+                                    server_ocr, image, y_min, y_max, 640, cv2, np, style=style
+                                )
+                                if v_text and v_conf >= last_conf - 0.05:
+                                    last_text, last_conf = v_text, v_conf
+                        prev_sig = sig
+                    at_ms = round(index * 1000 / fps)
+                    add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms)
+                    index += 1
+                    on_frames(index)
+                if process.wait():
+                    raise ValueError("FFmpeg could not decode frames for OCR")
+                add_frame(group, cues, round(index * 1000 / fps), "", 0.0, frame_ms=frame_ms)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+        return cues
+
+    per_worker_threads = max(2, min(4, (os.cpu_count() or 4) // (workers * 2)))
+    engine_pool = queue.Queue()
+    for _ in range(workers):
+        engine_pool.put(_load_ocr_engines(threads=per_worker_threads))
+
+    pending = collections.deque()
+    in_flight = 0
+    max_in_flight = workers * 3
+
+    def _drain(force_all=False):
+        nonlocal last_text, last_conf, in_flight
+        while pending:
+            item_idx, payload, is_future = pending[0]
+            if not force_all and is_future and not payload.done() and in_flight < max_in_flight:
+                break
+            pending.popleft()
+            if is_future:
+                last_text, last_conf = payload.result()
+                in_flight -= 1
+            elif payload is not None:
+                last_text, last_conf = payload
+            at_ms = round(item_idx * 1000 / fps)
+            add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms)
+            on_frames(item_idx + 1)
+
+    with ThreadPoolExecutor(max_workers=workers) as executor, subprocess.Popen(
+        args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    ) as process:
         try:
             index = 0
             while data := process.stdout.read(frame_bytes):
@@ -631,24 +730,20 @@ def scan_frames(source, video, ffmpeg, on_frames):
                     outlined_seen = True
                 changed, has_signal = _band_changed(prev_sig, sig, cv2, np, kernel, outlined_seen)
                 if changed:
-                    if not has_signal:
-                        last_text, last_conf = "", 0.0
-                    else:
-                        last_text, last_conf = infer_full_frame(
-                            fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True
-                        )
-                        if server_ocr is not None and last_text and last_conf < VERIFY_THRESHOLD:
-                            v_text, v_conf = infer_full_frame(
-                                server_ocr, image, y_min, y_max, 640, cv2, np, style=style
-                            )
-                            if v_text and v_conf >= last_conf - 0.05:
-                                last_text, last_conf = v_text, v_conf
                     prev_sig = sig
-                at_ms = round(index * 1000 / fps)
-                add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms)
+                    if not has_signal:
+                        pending.append((index, ("", 0.0), False))
+                    else:
+                        future = executor.submit(
+                            _infer_keyframe, engine_pool, image.copy(), y_min, y_max, style, cv2, np
+                        )
+                        pending.append((index, future, True))
+                        in_flight += 1
+                else:
+                    pending.append((index, None, False))
                 index += 1
-                if index % 45 == 0:
-                    on_frames(index)
+                _drain(force_all=False)
+            _drain(force_all=True)
             if process.wait():
                 raise ValueError("FFmpeg could not decode frames for OCR")
             add_frame(group, cues, round(index * 1000 / fps), "", 0.0, frame_ms=frame_ms)

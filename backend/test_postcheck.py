@@ -401,6 +401,18 @@ class StageBlameTests(unittest.TestCase):
         _, good_issues = run_checks([good], bible)
         self.assertNotIn(("discourse", "compliance_role_reversed"), codes(good_issues, 0))
 
+    def test_thay_mo_in_historical_warns_only_for_historical_profiles(self):
+        xuyen_khong = {**TIEN_HIEP, "profile": {"id": "xuyen-khong"}}
+        _, issues = run_checks([line("他是部落的巫。", "Hắn là thầy mo của bộ lạc.")], xuyen_khong)
+        self.assertIn(("translate", "thay_mo_in_historical"), codes(issues, 0))
+
+        _, ok_issues = run_checks([line("他是部落的巫。", "Hắn là Vu sư của bộ lạc.")], xuyen_khong)
+        self.assertNotIn(("translate", "thay_mo_in_historical"), codes(ok_issues, 0))
+
+        modern = {"setting": "modern", "profile": {"id": "hien-dai"}}
+        _, mod_issues = run_checks([line("他是部落的巫。", "Hắn là thầy mo của bộ lạc.")], modern)
+        self.assertNotIn(("translate", "thay_mo_in_historical"), codes(mod_issues, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

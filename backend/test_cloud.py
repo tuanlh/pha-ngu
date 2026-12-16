@@ -1008,6 +1008,35 @@ class SplitOnCutTests(unittest.TestCase):
         self.assertEqual(len(rows), 60)
         self.assertGreaterEqual(stats.get("split_requests", 0), 1)
 
+    def test_a_cut_off_fix_request_is_split_too(self):
+        lines = [line(i * 3000, f"台词{i}", end=i * 3000 + 1500) for i in range(40)]
+        seen = []
+
+        class CuttingFix(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                tag = kwargs.get("tag") or {}
+                kind = tag.get("kind")
+                seen.append((kind, tag.get("lines")))
+                if kind == "main":
+                    # Return only the first 5 lines so 35 lines enter 'fix'
+                    full = super().chat(system, user, **kwargs)
+                    return "\n".join(full[0].splitlines()[:5]), False
+                if kind == "fix" and (tag.get("lines") or 0) >= 30:
+                    return "", True
+                return super().chat(system, user, **kwargs)
+
+        fake = CuttingFix(self.BIBLE, lambda n: f"Câu {n}.")
+        env = {"DUB_TRANSLATION_PROFILE": "auto", "DUB_CLOUD_SPLIT_CUT": "1"}
+        with TemporaryDirectory() as folder, patch("cloud_translate.progress"), patch.dict(os.environ, {**env, "DUB_SERIES_DIR": folder}):
+            source, output = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(source, lines)
+            ct.run(source, output, client=fake)
+            rows = read_json(output)
+            stats = read_json(output.with_name(output.name + ".cloud-stats.json"))
+        self.assertEqual([r["vi"] for r in rows], [f"Câu {i + 1}." for i in range(40)])
+        self.assertGreaterEqual(stats.get("split_requests", 0), 1)
+        self.assertIn(("fix", 19), seen)
+
 
 class MainReasoningTests(unittest.TestCase):
     def test_only_the_first_translation_of_a_block_uses_the_main_effort(self):
@@ -2061,3 +2090,21 @@ class TranslationQualityRegressionTests(unittest.TestCase):
         self.assertIn(1, notes)
         self.assertIn(2, notes)
         self.assertIn("护卫>家主", notes[2][0])
+
+
+class ShamanTerminologyTests(unittest.TestCase):
+    def test_prompts_enforce_two_layer_shaman_terminology(self):
+        self.assertIn("Vu sư", ct.BIBLE_INSTRUCTION)
+        self.assertIn("Đại Vu", ct.BIBLE_INSTRUCTION)
+        self.assertIn("thầy mo", ct.BIBLE_INSTRUCTION)
+        self.assertIn("Vu sư", ct.DIALOGUE_SYSTEM)
+        self.assertIn("Đại Vu", ct.DIALOGUE_SYSTEM)
+
+    def test_line_problems_flags_thay_mo_in_historical_only(self):
+        hist_bible = {"setting": "historical", "profile": {"id": "xuyen-khong"}}
+        modern_bible = {"setting": "modern", "profile": {"id": "hien-dai"}}
+        row = {"start_ms": 0, "end_ms": 3000, "zh": "他是部落的巫。"}
+        probs = ct.line_problems(row, "Hắn là thầy mo của bộ lạc.", hist_bible)
+        self.assertTrue(any("thầy mo" in p for p in probs))
+        self.assertEqual(ct.line_problems(row, "Hắn là Vu sư của bộ lạc.", hist_bible), [])
+        self.assertEqual(ct.line_problems(row, "Hắn là thầy mo của bộ lạc.", modern_bible), [])

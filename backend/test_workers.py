@@ -229,7 +229,7 @@ class WorkerTests(unittest.TestCase):
             journal_engine(default, DEFAULT_BATCH_SIZE),
             f"{TTS_REVISION}:{CODEC_REVISION}:voice={DEFAULT_VOICE_ID}:v3:t1",
         )
-        self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE * 2).endswith(":batch=16"))
+        self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE * 2).endswith(f":batch={DEFAULT_BATCH_SIZE * 2}"))
         with patch.dict(os.environ, {"DUB_VOICE_ID": "mai-anh"}, clear=True):
             other = selected_voice()
         self.assertEqual(other["name"], "Mai Anh")
@@ -646,8 +646,7 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(
                 calls,
                 [
-                    ("voice:Hải Đăng", ["Nam một", "Nam hai", "Nữ một"], 3),
-                    ("voice:Hải Đăng", ["Di sản"], 3),
+                    ("voice:Hải Đăng", ["Nam một", "Nam hai", "Nữ một", "Di sản"], 3),
                 ],
             )
 
@@ -664,7 +663,7 @@ class WorkerTests(unittest.TestCase):
                  patch("tts.load_model", return_value=FakeModel()), \
                  patch("tts.progress"):
                 run_tts(source, output)
-            self.assertEqual([call[0] for call in calls], ["voice:Quang Sơn", "voice:Quang Sơn"])
+            self.assertEqual([call[0] for call in calls], ["voice:Quang Sơn"])
             self.assertEqual({row["voice_id"] for row in read_json(output / "manifest.json")}, {"quang-son"})
 
     def test_tts_reads_the_prepared_text_and_records_it(self):

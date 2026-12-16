@@ -260,5 +260,74 @@ class ReconcileVariantTests(unittest.TestCase):
         self.assertEqual([row["zh"] for row in fused], ["快走吧", "别回头", "前面危险"])
 
 
+class ParallelScanTests(unittest.TestCase):
+    def test_scan_frames_parallel_matches_sequential_and_reports_every_frame(self):
+        import io
+        import os
+        from unittest import mock
+
+        w, h, n_frames = 320, 240, 6
+        raw_frames = []
+        for idx in range(n_frames):
+            frame = np.zeros((h, w, 3), dtype=np.uint8)
+            if idx in (0, 1, 2):
+                frame[210:230, 100:220] = 255
+                frame[208:210, 100:220] = 0
+            elif idx in (4, 5):
+                frame[205:225, 110:210] = 255
+                frame[203:205, 110:210] = 0
+            raw_frames.append(frame.tobytes())
+        stream_bytes = b"".join(raw_frames)
+
+        class FakeProc:
+            def __init__(self, data):
+                self.stdout = io.BytesIO(data)
+            def wait(self):
+                return 0
+            def poll(self):
+                return 0
+            def kill(self):
+                pass
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        def fake_infer(ocr, img, y_min, y_max, det_max, cv2_mod, np_mod, **kwargs):
+            # Distinguish frames by bright pixel x-range in bottom band
+            if img[210:230, 100:105].mean() > 200:
+                return ("这是第一句", 0.99)
+            return ("这是第二句", 0.99)
+
+        video = {"index": 0, "width": w, "height": h}
+        results = {}
+        callbacks = {}
+        for workers in ("1", "3"):
+            seen_frames = []
+            with (
+                mock.patch.dict(os.environ, {"DUB_OCR_WORKERS": workers, "DUB_OCR_FPS": "3"}),
+                mock.patch.object(subtitles, "_load_ocr_engines", return_value=(object(), None, 640)),
+                mock.patch.object(subtitles, "infer_full_frame", side_effect=fake_infer),
+                mock.patch.object(subtitles.subprocess, "Popen", side_effect=lambda *a, **kw: FakeProc(stream_bytes)),
+            ):
+                results[workers] = subtitles.scan_frames("dummy.mp4", video, "ffmpeg", seen_frames.append)
+                callbacks[workers] = seen_frames
+
+        self.assertEqual(results["1"], results["3"])
+        self.assertEqual([c["text"] for c in results["3"]], ["这是第一句", "这是第二句"])
+        self.assertEqual(callbacks["1"], list(range(1, n_frames + 1)))
+        self.assertEqual(callbacks["3"], list(range(1, n_frames + 1)))
+
+    def test_subtitle_style_is_thread_safe(self):
+        import concurrent.futures
+
+        style = subtitles.SubtitleStyle()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            futs = [pool.submit(style.observe, 0.25, 90, 935) for _ in range(40)]
+            for f in futs:
+                f.result()
+        self.assertIsNotNone(style.typical())
+
+
 if __name__ == "__main__":
     unittest.main()

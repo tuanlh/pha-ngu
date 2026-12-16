@@ -9,6 +9,7 @@ use eframe::egui;
 use thuyet_minh::{CloudCheck, CloudSettings, Job, RunningJob, Runtime, TranslationProfile, Voice};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
+#[derive(Clone)]
 pub enum Request {
     Start {
         path: PathBuf,
@@ -22,6 +23,8 @@ pub enum Request {
         /// None when no voice list loaded: the cloud settings can still be saved.
         voice: Option<String>,
         cloud: CloudSettings,
+        /// When true, always verify and save cloud settings even if unchanged on disk.
+        force_cloud_check: bool,
     },
     /// Read a finished job again with another voice: only the voice, mix and export steps run.
     Revoice {
@@ -148,7 +151,11 @@ fn run(
                         .map_err(|error| format!("{error:#}")),
                 ));
             }
-            Ok(Request::SaveSettings { voice, cloud }) => {
+            Ok(Request::SaveSettings {
+                voice,
+                cloud,
+                force_cloud_check,
+            }) => {
                 // Checking the API takes seconds: keep the job poll loop running meanwhile.
                 let runtime = runtime.clone();
                 let send = send.clone();
@@ -156,7 +163,9 @@ fn run(
                 std::thread::spawn(move || {
                     let save = || -> anyhow::Result<Option<String>> {
                         let stored = runtime.cloud_settings().unwrap_or_default();
-                        if !cloud.is_blank() && !cloud.same_connection(&stored) {
+                        if force_cloud_check
+                            || (!cloud.is_blank() && !cloud.same_connection(&stored))
+                        {
                             runtime.save_cloud_settings(&cloud)?;
                         }
                         if let Some(voice) = &voice {
@@ -203,25 +212,40 @@ fn run(
                 }
             }
             Ok(request @ (Request::Start { .. } | Request::Resume(_))) if active.is_none() => {
-                let job = match request {
-                    Request::Start {
-                        path,
-                        use_subtitles,
-                        translation_profile,
-                    } => runtime.create_with_profile(&path, use_subtitles, translation_profile),
-                    Request::Resume(id) => runtime.load(&id),
-                    _ => unreachable!(),
+                let is_start = matches!(request, Request::Start { .. });
+                let ready = if is_start {
+                    runtime.ensure_cloud_ready()
+                } else {
+                    Ok(())
                 };
-                match job {
-                    Ok(job) => {
-                        let id = job.id.clone();
-                        notify(Event::Snapshot(job.clone()));
-                        match runtime.start(job) {
-                            Ok(running) => active = Some((id, running)),
-                            Err(error) => notify(Event::Error(error.to_string())),
+                match ready {
+                    Err(error) => notify(Event::Error(format!("{error:#}"))),
+                    Ok(()) => {
+                        let job = match request {
+                            Request::Start {
+                                path,
+                                use_subtitles,
+                                translation_profile,
+                            } => runtime.create_with_profile(
+                                &path,
+                                use_subtitles,
+                                translation_profile,
+                            ),
+                            Request::Resume(id) => runtime.load(&id),
+                            _ => unreachable!(),
+                        };
+                        match job {
+                            Ok(job) => {
+                                let id = job.id.clone();
+                                notify(Event::Snapshot(job.clone()));
+                                match runtime.start(job) {
+                                    Ok(running) => active = Some((id, running)),
+                                    Err(error) => notify(Event::Error(format!("{error:#}"))),
+                                }
+                            }
+                            Err(error) => notify(Event::Error(format!("{error:#}"))),
                         }
                     }
-                    Err(error) => notify(Event::Error(error.to_string())),
                 }
             }
             Ok(_) | Err(RecvTimeoutError::Timeout) => {}

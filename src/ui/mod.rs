@@ -34,7 +34,6 @@ pub struct DubbingApp {
     page: Page,
     history_return: Page,
     history: Option<Result<Vec<Job>, String>>,
-    description_popup: Option<(String, String)>,
     mark: egui::TextureHandle,
     worker: Worker,
     voices: Vec<Voice>,
@@ -58,6 +57,12 @@ pub struct DubbingApp {
     auto: AutoResume,
     /// A failed job that resumes by itself at this time unless the user acts first.
     retry_at: Option<(String, Instant)>,
+    /// Most recent start/resume request, so a cloud error can re-run it after the user fixes settings.
+    last_start: Option<Request>,
+    /// Queued start/resume to run automatically once the Cloud API dialog saves a working key.
+    pending_start: Option<Request>,
+    /// Page to return to if `Request::Start` fails on cloud preflight before a job starts running.
+    return_page_on_start_error: Option<Page>,
 }
 
 impl DubbingApp {
@@ -67,7 +72,6 @@ impl DubbingApp {
             page: Page::Select,
             history_return: Page::Select,
             history: None,
-            description_popup: None,
             mark: ctx.load_texture(
                 "pha_ngu_mark",
                 egui::ColorImage::from_rgba_unmultiplied([96, 96], &logo::raster_rgba(96)),
@@ -91,6 +95,9 @@ impl DubbingApp {
             stop_requested: false,
             auto: AutoResume::default(),
             retry_at: None,
+            last_start: None,
+            pending_start: None,
+            return_page_on_start_error: None,
         }
     }
 
@@ -102,10 +109,17 @@ impl DubbingApp {
                     self.initializing = false;
                     self.ready = true;
                 }
-                Event::Snapshot(job) => self.job = Some(job),
+                Event::Snapshot(job) => {
+                    if job.status == Status::Running {
+                        self.return_page_on_start_error = None;
+                    }
+                    upgrade_start_to_resume(&mut self.last_start, &job.id);
+                    self.job = Some(job);
+                }
                 Event::Stopped(mut job) => {
                     self.working = false;
                     self.pausing = false;
+                    self.return_page_on_start_error = None;
                     match job.status {
                         Status::Complete => self.page = Page::Result,
                         Status::Ready | Status::Running => {
@@ -118,13 +132,41 @@ impl DubbingApp {
                         Status::Paused | Status::Failed => {}
                     }
                     self.plan_retry(&job);
+                    if job.status == Status::Failed
+                        && !self.closing
+                        && !self.stop_requested
+                        && self.retry_at.is_none()
+                        && is_cloud_config_or_quota_error(&job.message)
+                        && self.voice_dialog.is_none()
+                    {
+                        self.pending_start = Some(Request::Resume(job.id.clone()));
+                        self.open_cloud_error_dialog(job.message.clone());
+                    }
                     self.job = Some(job);
                 }
                 Event::Error(error) => {
                     self.initializing = false;
                     self.working = false;
                     self.pausing = false;
-                    self.error = Some(error);
+                    if is_cloud_config_or_quota_error(&error) {
+                        self.error = None;
+                        if let Some(prev_page) = self.return_page_on_start_error.take()
+                            && self.job.is_none()
+                        {
+                            self.page = prev_page;
+                        }
+                        if let Some(req) = self.last_start.take() {
+                            self.pending_start = Some(req);
+                        }
+                        if is_missing_cloud_config(&error) {
+                            self.open_cloud_required_dialog();
+                        } else {
+                            self.open_cloud_error_dialog(error);
+                        }
+                    } else {
+                        self.return_page_on_start_error = None;
+                        self.error = Some(error);
+                    }
                 }
                 Event::BrowseResult(path) => {
                     self.browsing = false;
@@ -170,6 +212,9 @@ impl DubbingApp {
                             self.preferred_voice = voice;
                         }
                         self.close_voice_dialog();
+                        if let Some(pending) = self.pending_start.take() {
+                            self.begin(pending);
+                        }
                     }
                     Err(error) => {
                         if let Some(dialog) = &mut self.voice_dialog {
@@ -240,13 +285,28 @@ impl DubbingApp {
         self.voice_name(id).map(|name| format!("Giọng đọc: {name}"))
     }
 
-    fn open_voice_dialog(&mut self) {
-        let mut dialog = VoiceDialog::new();
+    fn open_settings_dialog(&mut self, mut dialog: VoiceDialog) {
         if !self.worker.send(Request::LoadVoices) {
             dialog.loading = false;
             dialog.error = Some("Không tải được danh sách giọng. Hãy mở lại ứng dụng.".into());
         }
         self.voice_dialog = Some(dialog);
+    }
+
+    fn open_voice_dialog(&mut self) {
+        self.open_settings_dialog(VoiceDialog::new());
+    }
+
+    fn open_cloud_dialog(&mut self) {
+        self.open_settings_dialog(VoiceDialog::cloud());
+    }
+
+    fn open_cloud_required_dialog(&mut self) {
+        self.open_settings_dialog(VoiceDialog::cloud_required());
+    }
+
+    fn open_cloud_error_dialog(&mut self, detail: String) {
+        self.open_settings_dialog(VoiceDialog::cloud_error(detail));
     }
 
     /// Choose another voice for the finished job `id`, read with `current` now.
@@ -338,7 +398,14 @@ impl DubbingApp {
 
     fn send_start(&mut self, request: Request) {
         self.error = None;
+        let previous_page = self.page;
+        let tracked =
+            matches!(request, Request::Start { .. } | Request::Resume(_)).then(|| request.clone());
         if self.worker.send(request) {
+            if let Some(tracked) = tracked {
+                self.last_start = Some(tracked);
+            }
+            self.return_page_on_start_error = Some(previous_page);
             self.page = Page::Process;
             self.working = true;
             self.pausing = false;
@@ -445,14 +512,14 @@ impl DubbingApp {
         }
         ui.add_space(18.0);
         ui.horizontal_wrapped(|ui| {
-            if button(ui, Icon::Settings, "Cài đặt nâng cao", false, self.ready) {
+            let voice_text = self
+                .voice_label(&self.preferred_voice)
+                .unwrap_or_else(|| "Giọng đọc".into());
+            if button(ui, Icon::Wave, &voice_text, false, self.ready) {
                 self.open_voice_dialog();
             }
             if button(ui, Icon::Clock, "Lịch sử", false, self.ready) {
                 self.open_history();
-            }
-            if let Some(label) = self.voice_label(&self.preferred_voice) {
-                ui.label(copy(&label, 14.0));
             }
         });
         if let Some(job) = self
@@ -598,7 +665,6 @@ impl DubbingApp {
             return;
         };
         let output = job.output.clone();
-        let description = job.description.clone();
         let voices = self.voice_label(&job.voice);
         let job_id = job.id.clone();
         let current_voice = job.voice.clone();
@@ -655,15 +721,6 @@ impl DubbingApp {
                     });
                 }
             });
-        if let Some(description) = description {
-            ui.add_space(20.0);
-            ui.label(heading("Mô tả video", 22.0));
-            ui.add(
-                egui::Label::new(copy(&description, 17.0))
-                    .wrap()
-                    .selectable(true),
-            );
-        }
         ui.add_space(22.0);
         ui.horizontal_wrapped(|ui| {
             if button(ui, Icon::Browse, "Chọn video khác", false, true) {
@@ -702,7 +759,6 @@ impl DubbingApp {
         };
         let mut open = None;
         let mut revoice = None;
-        let mut description_popup = None;
         for job in jobs {
             ui.push_id(&job.id, |ui| {
                 Frame::new()
@@ -754,12 +810,6 @@ impl DubbingApp {
                                 ) {
                                     revoice = Some((job.id.clone(), job.voice.clone()));
                                 }
-                                if let Some(description) = &job.description
-                                    && button(ui, Icon::Film, "Xem mô tả", false, true)
-                                {
-                                    description_popup =
-                                        Some((name(&job.source), description.clone()));
-                                }
                             });
                         }
                     });
@@ -770,9 +820,6 @@ impl DubbingApp {
         }
         if let Some((id, voice)) = revoice {
             self.open_revoice_dialog(&id, &voice);
-        }
-        if description_popup.is_some() {
-            self.description_popup = description_popup;
         }
     }
 }
@@ -810,6 +857,79 @@ impl eframe::App for DubbingApp {
             }
         }
         ctx.request_repaint_after(Duration::from_secs(1));
+
+        egui::TopBottomPanel::top("menu_bar")
+            .frame(
+                Frame::new()
+                    .fill(BACKDROP)
+                    .inner_margin(Margin::symmetric(16, 4))
+                    .stroke(Stroke::new(1.0_f32, BORDER)),
+            )
+            .show(ctx, |ui| {
+                egui::MenuBar::new().ui(ui, |ui| {
+                    ui.menu_button("File", |ui| {
+                        let can_browse = self.ready && !self.browsing && !self.working;
+                        if ui
+                            .add_enabled(can_browse, egui::Button::new("Mở video…"))
+                            .clicked()
+                        {
+                            ui.close();
+                            self.page = Page::Select;
+                            self.browse(ctx);
+                        }
+                        let can_settings = self.ready && self.voice_dialog.is_none();
+                        if ui
+                            .add_enabled(can_settings, egui::Button::new("Cài đặt…"))
+                            .clicked()
+                        {
+                            ui.close();
+                            self.open_voice_dialog();
+                        }
+                        if ui
+                            .add_enabled(
+                                can_settings,
+                                egui::Button::new("Cấu hình API dịch cloud…"),
+                            )
+                            .clicked()
+                        {
+                            ui.close();
+                            self.open_cloud_dialog();
+                        }
+                        if ui
+                            .add_enabled(self.ready && !self.working, egui::Button::new("Lịch sử"))
+                            .clicked()
+                        {
+                            ui.close();
+                            self.open_history();
+                        }
+                        ui.separator();
+                        if ui.button("Thoát").clicked() {
+                            ui.close();
+                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                    });
+                    ui.menu_button("Help", |ui| {
+                        if ui.button("GitHub — tuanlh/pha-ngu").clicked() {
+                            ui.close();
+                            ctx.open_url(egui::OpenUrl::new_tab(
+                                "https://github.com/tuanlh/pha-ngu",
+                            ));
+                        }
+                        if ui.button("Bản phát hành (Releases)").clicked() {
+                            ui.close();
+                            ctx.open_url(egui::OpenUrl::new_tab(
+                                "https://github.com/tuanlh/pha-ngu/releases",
+                            ));
+                        }
+                        if ui.button("Trang giới thiệu").clicked() {
+                            ui.close();
+                            ctx.open_url(egui::OpenUrl::new_tab(
+                                "https://tuanlh.github.io/pha-ngu/",
+                            ));
+                        }
+                    });
+                });
+            });
 
         let go_back = egui::TopBottomPanel::top("workflow")
             .frame(
@@ -859,33 +979,14 @@ impl eframe::App for DubbingApp {
         if let Some(dialog) = &mut self.voice_dialog {
             match dialog.show(ctx, &self.voices, &self.worker) {
                 Outcome::Open => {}
-                Outcome::Close => self.close_voice_dialog(),
+                Outcome::Close => {
+                    self.pending_start = None;
+                    self.close_voice_dialog();
+                }
                 Outcome::Revoice { job, voice } => {
                     self.close_voice_dialog();
                     self.begin(Request::Revoice { id: job, voice });
                 }
-            }
-        }
-        if let Some((title, description)) = &self.description_popup {
-            let modal = egui::Modal::new(egui::Id::new("video_description")).show(ctx, |ui| {
-                ui.set_width((ctx.content_rect().width() - 64.0).clamp(220.0, 580.0));
-                ui.label(heading("Mô tả video", 25.0));
-                ui.add(egui::Label::new(copy(title, 15.0)).wrap());
-                ui.separator();
-                egui::ScrollArea::vertical()
-                    .max_height(ctx.content_rect().height() * 0.55)
-                    .show(ui, |ui| {
-                        ui.add(
-                            egui::Label::new(copy(description, 17.0))
-                                .wrap()
-                                .selectable(true),
-                        );
-                    });
-                ui.add_space(12.0);
-                button(ui, Icon::Check, "Đóng", true, true)
-            });
-            if modal.inner || modal.should_close() {
-                self.description_popup = None;
             }
         }
     }
@@ -1089,9 +1190,69 @@ fn process_progress(raw: f32) -> (f32, u32) {
     (bar, percent)
 }
 
+fn upgrade_start_to_resume(last_start: &mut Option<Request>, job_id: &str) {
+    if matches!(last_start, Some(Request::Start { .. })) {
+        *last_start = Some(Request::Resume(job_id.to_owned()));
+    }
+}
+
+fn is_missing_cloud_config(message: &str) -> bool {
+    message.to_lowercase().contains("chưa cấu hình dịch cloud")
+}
+
+fn is_cloud_config_or_quota_error(message: &str) -> bool {
+    let lower = message.to_lowercase();
+    const PATTERNS: [&str; 17] = [
+        "chưa cấu hình dịch cloud",
+        "api từ chối khóa",
+        "api dịch cloud chưa dùng được",
+        "không chạy được bước kiểm tra kết nối cloud",
+        "không tìm thấy endpoint",
+        "yêu cầu dịch cloud bị từ chối",
+        "dịch cloud thất bại",
+        "http 401",
+        "http 402",
+        "http 403",
+        "http 429",
+        "quota",
+        "token_package_exhausted",
+        "insufficient balance",
+        "insufficient_quota",
+        "hết hạn mức",
+        "credit",
+    ];
+    PATTERNS.iter().any(|pattern| lower.contains(pattern))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::process_progress;
+    use std::path::PathBuf;
+
+    use thuyet_minh::TranslationProfile;
+
+    use super::{
+        Request, is_cloud_config_or_quota_error, is_missing_cloud_config, process_progress,
+        upgrade_start_to_resume,
+    };
+
+    #[test]
+    fn upgrades_start_request_to_resume_after_job_snapshot() {
+        let mut last_start = Some(Request::Start {
+            path: PathBuf::from("phim.mp4"),
+            use_subtitles: true,
+            translation_profile: TranslationProfile::Auto,
+        });
+        upgrade_start_to_resume(&mut last_start, "job-123");
+        assert!(matches!(last_start, Some(Request::Resume(ref id)) if id == "job-123"));
+
+        let mut already_resume = Some(Request::Resume("job-123".into()));
+        upgrade_start_to_resume(&mut already_resume, "job-999");
+        assert!(matches!(already_resume, Some(Request::Resume(ref id)) if id == "job-123"));
+
+        let mut none = None;
+        upgrade_start_to_resume(&mut none, "job-123");
+        assert!(none.is_none());
+    }
 
     #[test]
     fn process_progress_never_shows_100_percent() {
@@ -1102,5 +1263,32 @@ mod tests {
         assert_eq!(process_progress(1.0), (0.99, 99));
         assert_eq!(process_progress(-0.1), (0.0, 0));
         assert_eq!(process_progress(f32::NAN), (0.0, 0));
+    }
+
+    #[test]
+    fn detects_missing_cloud_config_and_quota_errors() {
+        let missing =
+            "Chưa cấu hình dịch cloud. Mở File → Cài đặt để nhập Base URL, API key và model.";
+        assert!(is_missing_cloud_config(missing));
+        assert!(is_cloud_config_or_quota_error(missing));
+
+        for err in [
+            "API từ chối khóa truy cập (401). Kiểm tra API key trong File → Cài đặt.",
+            "API dịch cloud chưa dùng được: HTTP 402: TOKEN_PACKAGE_EXHAUSTED",
+            "Yêu cầu dịch cloud bị từ chối: HTTP 402: insufficient balance",
+            "Dịch cloud thất bại sau 5 lần thử: HTTP 429: rate limit / quota",
+            "API hết hạn mức sử dụng",
+        ] {
+            assert!(!is_missing_cloud_config(err), "{err}");
+            assert!(is_cloud_config_or_quota_error(err), "{err}");
+        }
+
+        for non_cloud in [
+            "Không đọc được tệp nghe thử.",
+            "Video nguồn đã thay đổi",
+            "Tiến trình trả về exit code: 1",
+        ] {
+            assert!(!is_cloud_config_or_quota_error(non_cloud), "{non_cloud}");
+        }
     }
 }

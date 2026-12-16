@@ -69,17 +69,16 @@ pub enum Stage {
     Asr,
     Translate,
     Voice,
-    Describe,
+    #[serde(alias = "Describe")]
     Export,
 }
 impl Stage {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 6] = [
         Self::Preview,
         Self::Separate,
         Self::Asr,
         Self::Translate,
         Self::Voice,
-        Self::Describe,
         Self::Export,
     ];
     pub fn index(self) -> usize {
@@ -92,20 +91,11 @@ impl Stage {
             Self::Asr => "Nhận dạng tiếng Trung & Nam/Nữ",
             Self::Translate => "Dịch sang tiếng Việt",
             Self::Voice => "Tạo giọng thuyết minh",
-            Self::Describe => "Tạo mô tả video",
             Self::Export => "Trộn 3-stem và xuất MP4",
         }
     }
     fn slug(self) -> &'static str {
-        [
-            "preview",
-            "separate",
-            "asr",
-            "translate",
-            "voice",
-            "describe",
-            "export",
-        ][self.index()]
+        ["preview", "separate", "asr", "translate", "voice", "export"][self.index()]
     }
 }
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -273,8 +263,6 @@ fn estimate_elapsed(log: &str) -> Option<u64> {
     for stage in Stage::ALL {
         times[stage.index()] = parsed.get(stage.slug()).copied();
     }
-    // Older logs contain all the original stages but no description stage.
-    times[Stage::Describe.index()].get_or_insert(0);
     times
         .into_iter()
         .try_fold(0_u64, |sum, time| Some(sum.saturating_add(time?)))
@@ -314,9 +302,9 @@ pub fn first_run_pending() -> bool {
     discover_root().is_ok_and(|root| !setup::is_ready(&root, &Layout::from_environment(&root)))
 }
 
-/// Translation and the description only call the cloud model; every other stage can use the GPU.
+/// Translation only calls the cloud model; every other stage can use the GPU.
 fn stage_uses_gpu(stage: Stage) -> bool {
-    !matches!(stage, Stage::Preview | Stage::Translate | Stage::Describe)
+    !matches!(stage, Stage::Preview | Stage::Translate)
 }
 
 fn gpu_pipeline_enabled(value: Option<&std::ffi::OsStr>) -> bool {
@@ -480,11 +468,11 @@ impl Runtime {
     }
 
     /// Before a job uses the cloud: settings must exist and the API must answer now.
-    fn ensure_cloud_ready(&self) -> Result<()> {
+    pub fn ensure_cloud_ready(&self) -> Result<()> {
         let settings = self.cloud_settings()?;
         ensure!(
             settings.is_configured(),
-            "Chưa cấu hình dịch cloud. Mở Cài đặt nâng cao để nhập Base URL, API key và model."
+            "Chưa cấu hình dịch cloud. Mở File → Cài đặt để nhập Base URL, API key và model."
         );
         let check = self.check_cloud(&settings)?;
         ensure!(check.ok, "API dịch cloud chưa dùng được: {}", check.message);
@@ -685,9 +673,8 @@ impl Runtime {
         };
         let job = self.load(&job.id)?;
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
-        // Translation and the description run on the cloud model: check before hours of GPU work. A new voice for
-        // a finished job starts after the translation and reuses its description.
-        if job.stage.index() <= Stage::Translate.index() || !self.description_done(&job)? {
+        // Translation runs on the cloud model: check before hours of GPU work.
+        if job.stage.index() <= Stage::Translate.index() {
             self.ensure_cloud_ready()?;
         }
         if job.stage != Stage::Export {
@@ -707,13 +694,6 @@ impl Runtime {
                 runtime.execute(job, &signal);
             })?;
         Ok(RunningJob { pause, worker })
-    }
-
-    /// The video description of this job exists, so a run that starts after it need not ask the cloud again.
-    fn description_done(&self, job: &Job) -> Result<bool> {
-        Ok(job.stage.index() > Stage::Describe.index()
-            || (job.description.is_some()
-                && self.workspace(&job.id)?.join("description.json").is_file()))
     }
 
     /// Makes a finished job read with another voice: the next run starts at the voice step and goes on through
@@ -867,13 +847,6 @@ impl Runtime {
     fn execute_inner(&self, job: &mut Job, pause: &AtomicBool, timer: &JobTimer) -> Result<()> {
         let dir = self.workspace(&job.id)?;
         for stage in Stage::ALL.into_iter().skip(job.stage.index()) {
-            if stage == Stage::Describe && self.description_done(job)? {
-                self.health(
-                    Some(&job.id),
-                    "skipped describe: the description is already written",
-                )?;
-                continue;
-            }
             job.stage = stage;
             let _gpu = if Self::gpu_pipeline() && stage_uses_gpu(stage) {
                 job.message = "Đang chờ GPU".into();
@@ -941,9 +914,6 @@ impl Runtime {
             reporter.say("")?;
             self.run_stage(&snapshot, stage, &dir, &dir, &mut reporter)
                 .with_context(|| stage.label())?;
-            if stage == Stage::Describe {
-                job.description = Some(media::read_description(&dir.join("description.json"))?);
-            }
             let stage_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
             job.stage_elapsed_ms.insert(stage.slug().into(), stage_ms);
             job.checkpoint_at = clock().as_secs();
@@ -1089,7 +1059,7 @@ mod gpu_pipeline_tests {
             .into_iter()
             .filter(|s| !stage_uses_gpu(*s))
             .collect();
-        assert_eq!(cloud, [Stage::Preview, Stage::Translate, Stage::Describe]);
+        assert_eq!(cloud, [Stage::Preview, Stage::Translate]);
     }
 }
 #[cfg(test)]
@@ -1295,9 +1265,6 @@ mod voice_tests {
         );
         let saved = fixture.runtime.load("1").unwrap();
         assert_eq!((saved.stage, saved.status), (Stage::Voice, Status::Ready));
-        // The description exists, so the run does not go back to the cloud for it.
-        assert!(fixture.runtime.description_done(&saved).unwrap());
-        assert!(saved.stage.index() < Stage::Describe.index());
     }
 
     #[test]

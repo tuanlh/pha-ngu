@@ -946,3 +946,48 @@ Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 
   - Phần `alimiter + aac` 2 lượt: **`510,7 s` (`8m31s`)** gồm `205,8 s + 48,8 s` (lượt 0) và `206,1 s + 50,0 s` (lượt 1), so với `1.370,6 s` (`22m51s`) ở T101 (**nhanh hơn 2,68×**).
   - `mix-report.json`: `output.lufs = -15,7`, `true_peak_db = -1,7`, `mono_fold_extra_loss_lu = -2,91`.
   - Tổng `Export` ở lượt `103` là `2.386,9 s` (`39m47s`) do bước trộn trước I/O đĩa `C:` chậm hơn bình thường (`704,6 s` so với `137,8 s` ở T100).
+
+
+## T103: OCR CPU đa luồng, sửa stall 120s và thuật ngữ 2 lớp `Vu sư / Vu y / Đại Vu` (2026-12-16)
+
+- **Kiểm thử Python & xác minh độc lập**:
+  - `.\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py"`: **308/308 OK** (`17,55 s`), gồm các test mới ở `test_ocr.py` (`ParallelScanTests`), `test_profiles.py` (`test_historical_profiles_include_two_layer_shaman_terms`), `test_cloud.py` (`ShamanTerminologyTests`), `test_postcheck.py` (`test_thay_mo_in_historical_warns_only_for_historical_profiles`).
+  - `independent-verifier`: kết luận **PASS** (0 lỗi).
+- **Đối chứng OCR trên đoạn mẫu 3 phút (`work/qa-t103-ocr-3min/sample.mp4`, cắt từ `YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4`)**:
+  - `DUB_OCR_WORKERS=1`: `67` cue (`19,42 s`).
+  - `DUB_OCR_WORKERS=4`: `67` cue (`18,53 s`), khớp 100% từng cue với bản 1 luồng; trích xuất chuẩn 4/4 cue `巫` từ phụ đề đóng sẵn (`127333`, `130000`, `164333`, `177000`).
+- **Test nhanh end-to-end (`ASR + Cloud Translate`) trên đoạn mẫu 3 phút (`work/qa-t103-ocr-3min/`)**:
+  - `ASR` (tái dùng `vocals.wav` 180s + `subtitles-w4.json`): `65/65` dòng (`100% subtitle_primary`), kiểm tra âm thanh `7/7` câu phụ đề.
+  - `Translate` (`cloud-dialogue-v20` + `vision_tagged = 42/65`, `255,9 s`): `postcheck_rules` **0 lỗi**, **0** `'thầy mo'`, **0** `'Ô'`/`'ông U'`/`'Năm'`; 4/4 câu `巫` đều dịch chuẩn `Vu sư` (`L37`, `L38`, `L56`, `L63`), sửa luôn lỗi cũ gọi nhầm người lạ là *"Ngài"* ở `L38` thành *"Ngươi là đệ tử của Vu sư đại bộ lạc."*
+- **Chưa kiểm tra**: chạy lại trọn bộ phim 7h28m (`YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4`).
+- **Mở rộng `split_on_cut` cho nhánh `fix` và chạy lại trọn phim 7h28m (`job 00000000000001797400000000000000-103`, 2026-12-16)**:
+  - `.\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py"`: **309/309 OK** (`25,52 s`), thêm `test_a_cut_off_fix_request_is_split_too`; `independent-verifier` xác nhận implementation `split_on_cut` cho `fix` và toàn bộ 309 test đạt chuẩn.
+  - **Chạy trọn phim `YuanGuQiuShengLu_P1-3_Original_ZH_1080p.mp4`** (tái dùng `backing.wav` & `vocals.wav` có sẵn):
+    - `OCR` 4 luồng: `2.038,8 s` (`33m59s`), `9.173` cue.
+    - `ASR`: `911 s` (`15m11s`), `9.060` dòng, `8.923/9.060` (`98,5%`) `subtitle_primary`.
+    - `Translate`: rà soát toàn bộ `9.060` dòng trước khi xuất — `0` lỗi nặng, `0` `'thầy mo'`, `0` `'Ô'`/`'ông U'`/`'Năm'`, `516` `Vu sư`, `2` `Đại Vu`, `巫奶奶 → Vu bà bà`, `L8151` đúng vai; `description.json` sạch lỗi.
+    - `Voice`: `1.511,4 s` (`25m11s`); `Describe`: `122,1 s` (`2m02s`); `Export`: `1.153,7 s` (`19m14s`), xuất `YuanGuQiuShengLu_P1-3_Original_ZH_1080p_thuyetminh_v2.mp4` (`7.536.916.203` byte, `Status: Complete`, kiểm tra giải mã CUDA OK), `mix-report.json`: `output.lufs = -16,4`, `true_peak_db = -1,3`, `mono_fold_extra_loss_lu = -3,01`, `truncated = 0`.
+
+
+## T104–T106: chống phập phồng nhạc nền M&E, tối ưu GPU VieNeu TTS và bỏ bước `Describe` (2026-12-16)
+
+- **Kiểm thử Rust & Python**:
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`: **66/66** `lib` + **1/1** `main` = **67/67 OK**.
+  - `.\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py"`: **311/311 OK** (gồm `test_tts.py`).
+- **Đối chứng thực tế M&E trên `Linh Hồ Tập 577-606` (`work/00000000000001797400000000000000-577/result.mp4`)**:
+  - `music_spans`: `101 → 53`; `music_cut_mid_db`: trung vị `18,38 dB → 7,36 dB` (tối đa `7,5 dB`); `output.lufs = -14,3`, `true_peak_db = -1,5`, `mono_fold_extra_loss_lu = -2,71`, CUDA decode OK.
+- **Benchmark end-to-end VieNeu TTS (`work/qa-t105-tts-bench/`, 128 câu thật)**:
+  - `DUB_TTS_BATCH=8`: `18,11 s` (`7,07 câu/s`).
+  - `DUB_TTS_BATCH=16` (super-batch `64` + chồng lấp I/O): `7,39 s` (`17,32 câu/s`, **2,45×**).
+- **Ảnh chụp GUI (`docs/images/`, 2026-12-16)**:
+  - Build `cargo build --release --bin pha-ngu` và chạy `qa/screenshots.ps1` trên `work/qa-t103-ocr-3min/sample.mp4` (`60 s`, `EXIT=0`), chụp mới cả 7 ảnh `01..07` (`1250×951`); kiểm tra bằng mắt `04-dang-xu-ly.png` (hiển thị 6 bước, không còn `Tạo mô tả video`), `05-ket-qua.png` (không còn `Mô tả video`), `06-lich-su.png` (không còn nút `Xem mô tả`).
+
+
+## T107: UX cấu hình Cloud API, chọn giọng trực tiếp và Menu Bar (2026-12-16)
+
+- **Kiểm thử Rust & Python**:
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`: **66/66** `lib` + **4/4** `main` = **70/70 OK** (thêm `detects_missing_cloud_config_and_quota_errors`, `upgrades_start_request_to_resume_after_job_snapshot`, `voice_dialog_constructors_set_expected_section_and_prompt`, mở rộng `errors_a_retry_cannot_fix_are_left_to_the_user` cho `HTTP 402`, `TOKEN_PACKAGE_EXHAUSTED`, `quota`, `Chưa cấu hình dịch cloud`).
+  - `.\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py"`: **311/311 OK**.
+- **Ảnh chụp GUI (`docs/images/`, 2026-12-16)**:
+  - Build `cargo build --release --bin pha-ngu` và chạy `qa/screenshots.ps1` trên `work/qa-t103-ocr-3min/sample.mp4` (`60 s`, `EXIT=0`) dùng `work/pha-ngu.sqlite3`, chụp mới cả 7 ảnh `01..07` (`1250×951`) trong `2m30s`.
+  - Kiểm tra bằng mắt cả 7 ảnh (`01-chon-phim.png`, `02-giong-doc.png`, `03-san-sang.png`, `04-dang-xu-ly.png`, `05-ket-qua.png`, `06-lich-su.png`, `07-doi-giong.png`): thanh Menu Bar (`File`, `Help`) hiển thị gọn ở đầu cửa sổ trên mọi màn hình, bỏ nút `"Cài đặt nâng cao"` ở đáy màn hình chọn video, nút `"Giọng đọc: Hải Đăng"` bấm mở thẳng hộp thoại `"Cài đặt"`, tiến trình 6 bước sạch sẽ.

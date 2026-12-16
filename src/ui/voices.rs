@@ -18,6 +18,12 @@ enum Section {
     Cloud,
 }
 
+#[derive(Clone, PartialEq, Eq)]
+enum CloudPrompt {
+    Required,
+    Error(String),
+}
+
 /// What the dialog is for: the settings page, or choosing another voice for a finished video.
 enum Purpose {
     Settings,
@@ -43,6 +49,7 @@ pub struct VoiceDialog {
     pub checking: bool,
     pub check: Option<Result<CloudCheck, String>>,
     section: Section,
+    cloud_prompt: Option<CloudPrompt>,
     show_key: bool,
     pub saving: bool,
     pub selection: Option<String>,
@@ -55,6 +62,24 @@ pub struct VoiceDialog {
 impl VoiceDialog {
     pub fn new() -> Self {
         Self::with_purpose(Purpose::Settings)
+    }
+
+    pub fn cloud() -> Self {
+        let mut dialog = Self::with_purpose(Purpose::Settings);
+        dialog.section = Section::Cloud;
+        dialog
+    }
+
+    pub fn cloud_required() -> Self {
+        let mut dialog = Self::cloud();
+        dialog.cloud_prompt = Some(CloudPrompt::Required);
+        dialog
+    }
+
+    pub fn cloud_error(detail: String) -> Self {
+        let mut dialog = Self::cloud();
+        dialog.cloud_prompt = Some(CloudPrompt::Error(detail));
+        dialog
     }
 
     /// Choosing another narrator for the finished job `job`, which is read with `current` now.
@@ -75,6 +100,7 @@ impl VoiceDialog {
             checking: false,
             check: None,
             section: Section::Voices,
+            cloud_prompt: None,
             show_key: false,
             saving: false,
             selection: None,
@@ -128,7 +154,13 @@ impl VoiceDialog {
                 let width = (ctx.content_rect().width() - 84.0).clamp(260.0, 535.0);
                 ui.set_width(width);
                 ui.label(heading(
-                    if revoice { "Đổi giọng đọc" } else { "Cài đặt nâng cao" },
+                    if revoice {
+                        "Đổi giọng đọc"
+                    } else if self.cloud_prompt.is_some() {
+                        "Cấu hình API dịch cloud"
+                    } else {
+                        "Cài đặt"
+                    },
                     31.0,
                 ));
                 if !revoice {
@@ -157,7 +189,8 @@ impl VoiceDialog {
                 ui.add_space(8.0);
 
                 if self.section == Section::Cloud && !revoice {
-                    self.cloud_section(ui, worker);
+                    let max_height = (ctx.content_rect().height() - 250.0).clamp(180.0, 440.0);
+                    self.cloud_section(ui, worker, max_height);
                 } else if self.loading {
                     ui.horizontal(|ui| {
                         ui.spinner();
@@ -221,6 +254,8 @@ impl VoiceDialog {
                     } else {
                         let save = if self.saving {
                             "Đang kiểm tra & lưu…"
+                        } else if self.cloud_prompt.is_some() {
+                            "Lưu & tiếp tục"
                         } else {
                             "Lưu cài đặt"
                         };
@@ -233,13 +268,21 @@ impl VoiceDialog {
                             && let Some(cloud) = self.cloud.clone()
                         {
                             self.error = None;
-                            self.saving = worker.send(Request::SaveSettings {
-                                voice: self.selection.clone(),
-                                cloud,
-                            });
-                            if !self.saving {
-                                self.error =
-                                    Some("Không lưu được cài đặt. Hãy mở lại ứng dụng.".into());
+                            let force_cloud_check = self.cloud_prompt.is_some();
+                            if force_cloud_check
+                                && let Err(err) = cloud.normalized().validate()
+                            {
+                                self.error = Some(err.to_string());
+                            } else {
+                                self.saving = worker.send(Request::SaveSettings {
+                                    voice: self.selection.clone(),
+                                    cloud,
+                                    force_cloud_check,
+                                });
+                                if !self.saving {
+                                    self.error =
+                                        Some("Không lưu được cài đặt. Hãy mở lại ứng dụng.".into());
+                                }
                             }
                         }
                         button(ui, Icon::Close, "Hủy", false, !self.saving)
@@ -255,11 +298,63 @@ impl VoiceDialog {
         }
     }
 
-    fn cloud_section(&mut self, ui: &mut egui::Ui, worker: &Worker) {
+    fn cloud_section(&mut self, ui: &mut egui::Ui, worker: &Worker, max_height: f32) {
+        egui::ScrollArea::vertical()
+            .id_salt("cloud_section")
+            .max_height(max_height)
+            .show(ui, |ui| {
+                self.cloud_section_body(ui, worker);
+            });
+    }
+
+    fn cloud_section_body(&mut self, ui: &mut egui::Ui, worker: &Worker) {
+        if let Some(prompt) = &self.cloud_prompt {
+            let (stroke_color, title, body) = match prompt {
+                CloudPrompt::Required => (
+                    AMBER,
+                    "Bắt buộc cấu hình API dịch cloud trước khi thuyết minh".to_owned(),
+                    "Hãy nhập Base URL, API key và tên model bên dưới rồi bấm Lưu & tiếp tục."
+                        .to_owned(),
+                ),
+                CloudPrompt::Error(detail) => (
+                    ALERT,
+                    "API dịch cloud gặp lỗi hoặc đã hết hạn mức".to_owned(),
+                    format!(
+                        "{detail}\nHãy kiểm tra lại hoặc đổi sang API key / nhà cung cấp khác rồi bấm Lưu & tiếp tục."
+                    ),
+                ),
+            };
+            Frame::new()
+                .fill(BACKDROP)
+                .stroke(Stroke::new(1.0_f32, stroke_color))
+                .corner_radius(8.0)
+                .inner_margin(Margin::symmetric(12, 10))
+                .show(ui, |ui| {
+                    ui.label(heading(&title, 15.0).color(stroke_color));
+                    ui.label(copy(&body, 13.5));
+                });
+            ui.add_space(8.0);
+        }
+        Frame::new()
+            .fill(BACKDROP)
+            .stroke(Stroke::new(1.0_f32, BORDER))
+            .corner_radius(8.0)
+            .inner_margin(Margin::symmetric(12, 10))
+            .show(ui, |ui| {
+                ui.label(heading("Tại sao không dùng model nhỏ chạy trên máy?", 14.0));
+                ui.label(copy(
+                    "Model nhỏ 7B–14B chạy local thường giới hạn ngữ cảnh, dễ loạn xưng hô, lệch tên nhân vật \
+                     và dịch thô (~21% lỗi nặng/trung bình). Dịch bằng cloud với Film Bible và đọc khung hình \
+                     giảm lỗi xuống ~1,3%, chi phí rất thấp (~0,22–0,28 USD mỗi tập 30 phút với DeepSeek V4.1 Flash). \
+                     Chỉ lời thoại dạng chữ (và khung hình tĩnh 768px khi nhận diện người nói) được gửi đi; \
+                     video và âm thanh gốc ở lại máy.",
+                    13.5,
+                ));
+            });
+        ui.add_space(8.0);
         ui.label(copy(
-            "Bước dịch và mô tả video chạy trên model cloud. Chỉ lời thoại dạng chữ \
-             (cùng khung hình tĩnh 768px khi bật nhận người nói bằng hình) được gửi đi; video gốc và âm thanh ở lại máy.",
-            15.0,
+            "Bước dịch và nhận diện người nói chạy trên model cloud (tương thích OpenAI hoặc Anthropic).",
+            14.0,
         ));
         ui.add_space(8.0);
         let Some(cloud) = self.cloud.as_mut() else {
@@ -430,5 +525,32 @@ impl VoiceDialog {
                     });
                 });
             });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn voice_dialog_constructors_set_expected_section_and_prompt() {
+        let voices = VoiceDialog::new();
+        assert!(voices.section == Section::Voices);
+        assert!(voices.cloud_prompt.is_none());
+
+        let cloud = VoiceDialog::cloud();
+        assert!(cloud.section == Section::Cloud);
+        assert!(cloud.cloud_prompt.is_none());
+
+        let required = VoiceDialog::cloud_required();
+        assert!(required.section == Section::Cloud);
+        assert!(matches!(required.cloud_prompt, Some(CloudPrompt::Required)));
+
+        let err = VoiceDialog::cloud_error("HTTP 402: quota".into());
+        assert!(err.section == Section::Cloud);
+        assert!(matches!(
+            err.cloud_prompt,
+            Some(CloudPrompt::Error(ref msg)) if msg == "HTTP 402: quota"
+        ));
     }
 }

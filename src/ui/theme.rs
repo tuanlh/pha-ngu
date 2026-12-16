@@ -81,7 +81,6 @@ pub enum Icon {
     Arrow,
     Folder,
     Clock,
-    Settings,
     Stop,
     Close,
 }
@@ -157,13 +156,6 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
         Icon::Clock => {
             ui.painter().circle_stroke(center, size * 0.38, stroke);
             line(&[(0.0, -0.22), (0.0, 0.0), (0.15, 0.0)]);
-        }
-        Icon::Settings => {
-            for (y, x) in [(-0.25, -0.15), (0.0, 0.19), (0.25, -0.04)] {
-                line(&[(-0.39, y), (x - 0.10, y)]);
-                line(&[(x + 0.10, y), (0.39, y)]);
-                ui.painter().circle_stroke(at(x, y), size * 0.09, stroke);
-            }
         }
         Icon::Stop => rect(-0.26, -0.26, 0.26, 0.26, 1.0),
         Icon::Close => {

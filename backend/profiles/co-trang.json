@@ -211,6 +211,39 @@
     {
       "zh": "高姓大名",
       "vi": "cao tính đại danh"
+    },
+    {
+      "zh": "大巫",
+      "vi": "Đại Vu",
+      "universal": true,
+      "note": "người nắm thần quyền tối cao / xưng hô trực tiếp; KHÔNG dùng 'thầy mo'"
+    },
+    {
+      "zh": "巫师",
+      "vi": "Vu sư",
+      "universal": true,
+      "note": "giai tầng hoặc chức nghiệp; KHÔNG dùng 'thầy mo'"
+    },
+    {
+      "zh": "巫医",
+      "vi": "Vu y",
+      "universal": true,
+      "note": "vu sư chuyên chữa bệnh; KHÔNG dùng 'thầy mo'"
+    },
+    {
+      "zh": "巫术",
+      "vi": "vu thuật",
+      "universal": true,
+      "alt": [
+        "phép vu"
+      ]
+    },
+    {
+      "zh": "巫位",
+      "vi": "ngôi Đại Vu",
+      "alt": [
+        "ngôi Vu sư"
+      ]
     }
   ],
   "titles": [
@@ -370,7 +403,8 @@
   ],
   "prompt_rules": [
     "Setting register: This is an ancient/historical Chinese drama. Match Vietnamese xưng hô strictly to gender, age, rank, and hostility (e.g. 'ta / ngươi' only from a superior to an inferior, between enemies or rivals, or in contempt, never toward a parent, an elder relative, a teacher, a master or anyone the speaker respects; 'nương nương / ngài / đại nhân / điện hạ / tiền bối' when addressing superiors or deities; 'anh / em' ONLY for lovers or younger-to-older siblings). NEVER use modern casual 'cậu' or 'bạn', NEVER address a female superior/deity/lady or younger girl as 'anh', and NEVER mix 'tôi' with 'ngươi' in the same sentence.",
-    "Distinguish a personal name, place, sect, title and ordinary noun by its role in this scene. Reuse attested Vietnamese names. Preserve the place type and the hierarchy of ranks. Prefer the explicit title in this turn over inferred age or gender."
+    "Distinguish a personal name, place, sect, title and ordinary noun by its role in this scene. Reuse attested Vietnamese names. Preserve the place type and the hierarchy of ranks. Prefer the explicit title in this turn over inferred age or gender.",
+    "For Chinese historical/tribal/xianxia shaman roles (巫, 巫师, 巫医, 大巫), NEVER use the rustic Vietnamese 'thầy mo'. Separate into two layers: use 'Vu sư' for the general class or profession (or 'Vu y' when strictly a healer), and 'Đại Vu' for the supreme shaman, a tribe's sole shaman, or direct address (e.g. 'Hắn là Vu sư mới của bộ lạc Thanh Tước', 'Bẩm Đại Vu, ngoài rừng có thú dữ!')."
   ],
   "forbidden_pronouns": [
     "cậu",

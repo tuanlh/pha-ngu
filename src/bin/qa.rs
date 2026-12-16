@@ -7,7 +7,7 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5|describe>"
+            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5>"
         );
         return Ok(());
     }
@@ -46,14 +46,10 @@ fn main() -> Result<()> {
         Some("stage") => {
             let value = args.next().context("Missing stage index or name")?;
             let stage = match value.to_str() {
-                Some("describe") => Stage::Describe,
                 Some("5" | "export") => Stage::Export,
                 _ => {
                     let index: usize = value.to_string_lossy().parse()?;
-                    *Stage::ALL
-                        .get(..Stage::Describe.index())
-                        .and_then(|stages| stages.get(index))
-                        .context("Invalid stage")?
+                    *Stage::ALL.get(index).context("Invalid stage")?
                 }
             };
             println!("{}", runtime.verify_stage(id?, stage)?.display());
