@@ -158,6 +158,43 @@ def numeric_line(source):
     return text.translate(str.maketrans("。？！，", ".?!,")).strip()
 
 
+# A declarative "has never done X" can be over-compressed into "X is forbidden".
+# Look for experiential 过 after a common action, not lexical 过 in 过问/超过/反应过来.
+EXPERIENTIAL_NEGATION_RE = re.compile(
+    r"(?:从未|未曾|不曾|没(?:有)?(?:来|去|进|出|离开|到|见|遇见|听说|做|用|试|吃|喝|读|说|买|拿|接待|发生|经历)过(?!来|去))"
+)
+CHINESE_PROHIBITION_RE = re.compile(r"(?:别|不要|不许|不准|禁止|不得)")
+VI_PROHIBITION_RE = re.compile(r"\b(?:cấm|đừng|chớ|không được|không cho phép)\b", re.I)
+VI_PAST_EXPERIENCE_RE = re.compile(r"\b(?:chưa|từng|bao giờ|trước giờ|xưa nay|cho đến nay)\b", re.I)
+
+
+def experiential_negation_reversed(source, vi):
+    """Separate a claim about past events from a command banning an action."""
+    return bool(
+        EXPERIENTIAL_NEGATION_RE.search(source or "")
+        and not CHINESE_PROHIBITION_RE.search(source or "")
+        and VI_PROHIBITION_RE.search(vi or "")
+        and not VI_PAST_EXPERIENCE_RE.search(vi or "")
+    )
+
+
+AMBUSH_ZH_RE = re.compile(r"(?:劫杀|截杀|伏杀|埋伏截杀)")
+VI_KILL_RE = re.compile(r"\b(?:giết|sát hại|hạ sát|giết chết)\b", re.I)
+VI_AMBUSH_RE = re.compile(
+    r"\b(?:phục kích|mai phục|chặn(?: đường| đánh)?|chặn giết|đón đường|tập kích|đánh úp|"
+    r"cướp giết|ám sát|mưu|hòng|định|nhằm|toan|suýt|truy sát)\b", re.I
+)
+
+
+def ambush_reduced_to_killing(source, vi):
+    """A bare killing loses the ambush and may assert a death the speaker never reported."""
+    return bool(
+        AMBUSH_ZH_RE.search(source or "")
+        and VI_KILL_RE.search(vi or "")
+        and not VI_AMBUSH_RE.search(vi or "")
+    )
+
+
 def detect_dropped_negation(source_zh, vi_text):
     """Detect high-confidence negation loss in a declarative clause."""
     if source_zh and re.fullmatch(r"(?:我|臣|属下|小人|草民)?不是不敢[。.!！]*", source_zh.strip()):

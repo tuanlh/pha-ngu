@@ -157,3 +157,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T123 Dò biên và mã hóa hình cùng nhánh song song với trộn âm. Đo ba lượt trên mẫu T119, rà biên chữ Trung và so luồng hình/tiếng với T122.
 
 - [x] T124 Bật lịch T123 mặc định cho job phụ đề đủ dữ liệu, build release, thử cấu hình không đặt cờ trên mẫu T119 và commit.
+
+- [x] T126 Bật sẵn phụ đề Việt ở GUI, cập nhật ảnh và hậu kiểm bản dịch của job T125.

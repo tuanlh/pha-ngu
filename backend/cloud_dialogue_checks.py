@@ -4,8 +4,8 @@ import re
 
 from common import UNCLEAR_DIALOGUE
 
-from translate import (HAN, detect_dropped_negation, detect_english_leaks, detect_foreign_words,
-                       detect_pinyin_leaks, fix_approx_tens, fix_register_mix, mandarin, quantity_note)
+from translate import (HAN, ambush_reduced_to_killing, detect_dropped_negation, detect_english_leaks, detect_foreign_words,
+                       detect_pinyin_leaks, experiential_negation_reversed, fix_approx_tens, fix_register_mix, mandarin, quantity_note)
 
 SYLLABLES_PER_SECOND = 7.0
 
@@ -103,6 +103,30 @@ def guard_unclear_dialogue(line, vi):
     return UNCLEAR_DIALOGUE if unverified_short_fragment(line, mandarin(line)) else vi
 
 
+FUTURE_SELF_TITLE_RE = re.compile(
+    r"(?:有一天|总有一天|将来|迟早|日后|以后|早晚)[^，。！？]{0,16}叫我(?:一声)?(?:师兄|师姐|师叔|前辈)"
+)
+SENIOR_HAIL_RE = re.compile(r"(?:师兄|师姐|师叔|前辈)[，。！？、,.!?\s]*$")
+JUNIOR_LISTENER_RE = re.compile(
+    r"\b(?:đệ|muội|con|cháu|em)\s+(?:cũng\s+)?(?:(?:sẽ|phải)\s+){1,2}gọi\b", re.I
+)
+FUTURE_RANK_NOTE = "a future rank claim does not reverse how the speaker addresses the senior listener now"
+
+
+def future_rank_inversion(previous, line, vi, previous_label, label):
+    """Use an adjacent, short senior vocative from the same verified direction."""
+    if not label or label != previous_label or "?" in label or ">" not in label:
+        return False
+    previous_source = mandarin(previous)
+    return bool(
+        -100 <= line["start_ms"] - previous["end_ms"] <= 900
+        and len(HAN.findall(previous_source)) <= 9
+        and SENIOR_HAIL_RE.search(previous_source)
+        and FUTURE_SELF_TITLE_RE.search(mandarin(line))
+        and JUNIOR_LISTENER_RE.search(vi)
+    )
+
+
 def line_problems(line, vi, bible, grouped=False):
     """Deterministic problems of one translated line, as retry notes (hard problems first).
 
@@ -158,8 +182,14 @@ def _is_historical_bible(bible):
 
 def meaning_problems(source, vi, bible):
     problems = []
-    if detect_dropped_negation(source, vi):
+    if experiential_negation_reversed(source, vi):
+        problems.append("the Chinese negation describes a past experience, not a prohibition; "
+                        "keep who or what it concerns, the place if stated, and what has never happened")
+    elif detect_dropped_negation(source, vi):
         problems.append("the Chinese clause is negative but the Vietnamese is affirmative; keep the negation with its verb")
+    if ambush_reduced_to_killing(source, vi):
+        problems.append("the Chinese describes an ambush or interception; keep that action "
+                        "and do not assert the target was killed unless the scene establishes it")
     note = quantity_note(source, vi, bible)
     if note:
         problems.append(note.replace("CRITICAL: ", ""))

@@ -154,7 +154,7 @@ impl DubbingApp {
             job: None,
             source: None,
             use_subtitles: true,
-            burn_subtitles: false,
+            burn_subtitles: true,
             translation_profile: TranslationProfile::Auto,
             error: None,
             initializing: true,

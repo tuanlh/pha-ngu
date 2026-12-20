@@ -27,7 +27,9 @@ from cloud_batch_plan import (
     segment_seconds, split_on_cut,
 )
 from cloud_checkpoint import _hash, _source_key, restore_batches, save_batch
-from cloud_dialogue_checks import direct_address, finish_line, guard_unclear_dialogue, group_problems, line_problems, meaning_problems, respectful_hail, seconds, self_words
+from cloud_dialogue_checks import (FUTURE_RANK_NOTE, direct_address, finish_line, future_rank_inversion,
+                                   guard_unclear_dialogue, group_problems, line_problems, meaning_problems,
+                                   respectful_hail, seconds, self_words)
 from common import progress as _progress, read_json, write_json
 from profiles import PROFILE_IDS, compose_name, load_profile, resolve_profile_id
 from refine import (
@@ -46,7 +48,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v12"
-PROMPT_VERSION = "cloud-dialogue-v30"
+PROMPT_VERSION = "cloud-dialogue-v31"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -540,7 +542,7 @@ DIALOGUE_SYSTEM = """You translate Chinese film dialogue into Vietnamese for a v
 Film context: {summary}
 {address}
 Rules:
-- Keep the exact meaning, tone and sentence type (question, exclamation, command) and every negation, number and name.
+- Keep the exact meaning, tone and sentence type (question, exclamation, command) and every negation, number and name. Never turn a statement that something has not happened before (没…过, 从未, 未曾) into a rule or prohibition. Keep the stated subject and place, even for a very short subtitle. Preserve ambush/interception in 劫杀/截杀/伏杀. Check whether the scene establishes a death before saying that an attack killed its target.
 - Natural, idiomatic spoken Vietnamese, concise enough to be read in the seconds shown for the line (about 5 syllables per second).
 - Translate idioms, chengyu, proverbs, slang and set phrases by their meaning, as a Vietnamese speaker would say it; never word by word, and never a Sino-Vietnamese reading of an everyday word whose Vietnamese sense differs (方便 is convenient, not 'phương tiện'; 紧张 is nervous, not 'khẩn trương').
 - Exactly one Vietnamese line per numbered input line, never empty, never merged with another line.{budget}
@@ -553,7 +555,7 @@ Rules:
 - Keep recurring fraction/ratio terms (X成) consistent across the film ('X thành' or 'X phần'); spell out spoken numbers and code numbers in Vietnamese words rather than raw Arabic digits; render animal sounds and onomatopoeia naturally by species; include clipped leading/trailing words from (ASR heard: ...) when no adjacent subtitle card carries them; and never shorten a line into a broken 2-word fragment or drop a key noun (e.g. 粮种 = 'thóc giống', never just 'giống').
 - 'ngươi' only toward an inferior, an enemy or in contempt; never toward a parent, an elder relative, a teacher, a master or anyone the speaker respects.
 - Rank decides the words, line by line. A speaker who is below the listener (servant, tenant, soldier, subordinate officer, younger brother, apprentice, junior) never says 'ta' or 'ngươi' to them: 属下, 卑职, 小人, 小的 and 末将 are always humble (thuộc hạ, tiểu nhân, mạt tướng toward a superior), while 老夫, 本座, 本官, 本将, 本王 and 朕 are always the superior's (lão phu, ta, bổn tướng, trẫm), and a superior speaking to his subordinates never calls himself 'thuộc hạ' or 'mạt tướng'. When the line itself does not say the rank, take it from the pair: the person others call 哥 or 大人 or 前辈 is above the one who calls them that.
-- Keep each pair of characters' xưng hô consistent through the film; choose it from who is speaking to whom, their age, status and relationship.
+- Keep each pair of characters' xưng hô consistent through the film; choose it from who is speaking to whom, their age, status and relationship. A joke or prediction about outranking someone in the future never changes their current form of address.
 - Names in Sino-Vietnamese (Hán-Việt) as listed; never Pinyin; no Chinese characters, no English words.
 - Use a neutral polite first person for a stranger or when the exact relationship is uncertain. A respectful address does not establish kinship, military service or sworn allegiance.
 - A first-person introduction (我是 X / 我叫 X) names the speaker. Keep that identity for their next uninterrupted turn and distinguish the speakers who ask and answer.
@@ -1021,7 +1023,12 @@ def repeated_words(previous_line, previous_vi, line, vi):
 
 
 def _score(problems):
-    return sum(3 if p.startswith(("the line is empty", "it contains Chinese")) else 1 for p in problems)
+    return sum(
+        3 if p.startswith(("the line is empty", "it contains Chinese"))
+        or "negation describes a past experience" in p
+        or "Chinese describes an ambush or interception" in p or p == FUTURE_RANK_NOTE else 1
+        for p in problems
+    )
 
 
 NICKNAME_RE = re.compile(r"^[小老阿][\u4e00-\u9fff]$")
@@ -1257,10 +1264,16 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             numbers.add(i)
     wanted = [i for i in range(start, end) if i not in best]
 
+    def checks(i, vi):
+        problems = line_problems(lines[i], vi, bible, i in grouped)
+        if i > 0 and future_rank_inversion(lines[i - 1], lines[i], vi, speakers.get(i - 1), speakers.get(i)):
+            problems.append(FUTURE_RANK_NOTE)
+        return problems
+
     def absorb(answer):
         settled.update(i for i in answer if i in advice)
         for i, vi in answer.items():
-            problems = line_problems(lines[i], vi, bible, i in grouped)
+            problems = checks(i, vi)
             # A repair with no more problems than before replaces the earlier attempt.
             if i not in best or _score(problems) <= _score(best[i][1]):
                 best[i] = (vi, problems)
@@ -1268,7 +1281,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     def add_context_notes():
         for i in range(start, end):
             if i in best and i not in numbers:
-                best[i] = (best[i][0], line_problems(lines[i], best[i][0], bible, i in grouped))
+                best[i] = (best[i][0], checks(i, best[i][0]))
         # Words copied across a line boundary: both lines go back, so the model can split the sentence again.
         for i in range(start + 1, end):
             if i in best and i - 1 in best:
@@ -1440,7 +1453,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                                 key = "voice_relabels"
                             stats[key] = stats.get(key, 0) + 1
                     continue
-                problems = line_problems(lines[i], vi, bible, i in grouped)
+                problems = checks(i, vi)
                 lost = _kept_terms(best[i][0], bible) - _kept_terms(vi, bible)
                 if _score(problems) <= _score(best[i][1]) and not lost:
                     if _words(vi) != _words(best[i][0]):

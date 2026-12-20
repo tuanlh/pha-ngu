@@ -990,3 +990,9 @@ Kết quả T123 trên mẫu 180 giây: đưa bộ dò biên vào worker hình g
 ### T124 — Áp dụng lịch xuất song song mặc định
 
 Tuan duyệt sau số đo T123 trên mẫu T119. Bỏ yêu cầu đặt cờ `=1` để dùng lịch song song khi đã chọn ghi phụ đề Việt. Giữ đường tuần tự qua `=0` và khi job không đủ dữ liệu trộn. Chưa có số đo bổ sung trên phim dài.
+
+### T126 — Bật sẵn xuất phụ đề và rà bản dịch
+
+Tuan chọn bật sẵn phụ đề Việt cho job mới. Rà bản dịch T125 bằng hậu kiểm và đối chiếu câu nguồn, giữ bản MP4 và bản dịch hiện có trong khi kiểm.
+
+T126 xác nhận ba nguyên nhân: rút sai câu trải nghiệm phủ định thành lệnh cấm, bỏ nghĩa phục kích khi dịch động từ ghép và áp vai được nêu ở tương lai vào đại từ hiện tại. Chọn bổ sung các kiểm tra theo cấu trúc chung và cặp nói/nghe liền kề, không sửa bản dịch của một job bằng ngoại lệ theo tên phim. [Bằng chứng](qa.md#t126--bật-sẵn-phụ-đề-việt-và-hậu-kiểm-job-phục-hồi).

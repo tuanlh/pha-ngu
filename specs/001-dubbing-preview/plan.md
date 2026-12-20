@@ -171,3 +171,7 @@ Trong chế độ thử song song, chuyển chuẩn bị vùng phụ đề vào 
 ## T124 — Bật mặc định lịch xuất phụ đề song song
 
 Tuan duyệt đưa lịch T123 vào app. Khi bật xuất phụ đề Việt và job có thoại cùng stem, dò biên rồi mã hóa hình trong một worker, song song với trộn âm. `DUB_PARALLEL_CAPTION_EXPORT=0` chọn đường tuần tự để đối chiếu. Tùy chọn ghi phụ đề Việt trong GUI vẫn mặc định tắt.
+
+## T126 — Bật sẵn phụ đề Việt và hậu kiểm bản dịch
+
+Bật sẵn tùy chọn trên hai luồng tạo job GUI. Hậu kiểm bản dịch job đã phục hồi bằng dữ liệu lưu, đối chiếu cảnh báo với thoại gốc và ngữ cảnh. Sửa nguyên nhân hệ thống khi xác nhận lỗi nghiêm trọng.

@@ -15,7 +15,7 @@ import ocr_repair
 import vietphrase
 from profiles import compose_name, profile_for_bible
 from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
-from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, forbidden_pronoun_pattern, detect_english_leaks, detect_foreign_words, detect_pinyin_leaks, mandarin
+from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, ambush_reduced_to_killing, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, experiential_negation_reversed, forbidden_pronoun_pattern, detect_english_leaks, detect_foreign_words, detect_pinyin_leaks, mandarin
 
 STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
@@ -438,10 +438,18 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
                 for other, other_vi in proper_terms.items() if other != zh)
             issues.append(Issue(i, "translate", "term_not_followed", "error" if swapped else "warn",
                                 f"Thuật ngữ {zh} → '{vi_term}' không có trong bản dịch.", {"zh": zh, "expected": vi_term}))
-    if detect_dropped_negation(source, vi) or (
+    if experiential_negation_reversed(source, vi):
+        issues.append(Issue(i, "translate", "past_negation_as_prohibition", "error",
+                            "Câu nguồn nói việc chưa từng xảy ra, nhưng bản Việt biến thành lệnh cấm.",
+                            {"zh": source, "vi": vi}))
+    elif detect_dropped_negation(source, vi) or (
             ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", source)) and not VI_NEGATION.search(vi)
             and not VI_IMPLIED_NEGATION.search(vi) and not source.rstrip().endswith(("?", "？"))):
         issues.append(Issue(i, "translate", "negation_dropped", "error", "Câu nguồn phủ định nhưng bản Việt không có từ phủ định.",
+                            {"zh": source, "vi": vi}))
+    if ambush_reduced_to_killing(source, vi):
+        issues.append(Issue(i, "translate", "ambush_reduced_to_killing", "error",
+                            "Câu Việt mất ý chặn đường/phục kích và có thể khẳng định nhầm nạn nhân đã chết.",
                             {"zh": source, "vi": vi}))
     missing = missing_numbers(source, vi, list(names) + list(terms) + list(character_zh))
     if missing:
@@ -733,6 +741,8 @@ def check_ocr(lines, cues):
 
 def run_checks(lines, bible, cues=()):
     """All issues for one job, plus per-line records for the report."""
+    from cloud_dialogue_checks import future_rank_inversion
+
     profile = profile_for_bible(bible)
     bible = bible or {}
     names = {str(c["zh"]): str(c.get("vi", "")).strip() for c in bible.get("characters") or [] if c.get("zh")}
@@ -761,6 +771,12 @@ def run_checks(lines, bible, cues=()):
         issues += check_discourse(i, line, bible, profile)
         if "vi" in line and profile.historical:
             issues += check_register(i, line, bible, pairs)
+            if i > 0 and future_rank_inversion(
+                lines[i - 1], line, line["vi"], lines[i - 1].get("speaker_guess"), line.get("speaker_guess")
+            ):
+                issues.append(Issue(i, "discourse", "future_rank_inversion", "error",
+                                    "Bản Việt đảo vai hiện tại trong lời nói về vai vế tương lai.",
+                                    {"zh": mandarin(line), "vi": line["vi"]}))
             issues += check_unmarked_humble(i, line)
         if "vi" in line:
             issues += check_translation(i, line, profile, names, all_terms, character_zh, alternatives)

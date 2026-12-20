@@ -1236,3 +1236,17 @@ Cả ba lượt T123 giữ SHA-256 của H.264 và AAC so với MP4 T122, giữ 
 ## T124 — Release với lịch xuất song song mặc định
 
 Build release bằng `cargo build --release --locked`. Chạy QA Export trên mẫu cắt T119, bật phụ đề trên hình trong job và bỏ biến `DUB_PARALLEL_CAPTION_EXPORT` khỏi tiến trình thử. Log worker hình xác nhận dò biên và NVENC đều chạy trong nhánh song song. Một lượt Export mất 24,70 giây; 4.321 gói hình và 8.440 gói AAC có cùng SHA-256 luồng và timestamp từng gói với bản T123 đã rà biên. Rustfmt, Clippy và 86 test Rust đạt. Không đo lại phim dài. [Bằng chứng](../../work/qa-t124-release-20261220-130740/verification.txt).
+
+## T126 — Bật sẵn phụ đề Việt và hậu kiểm job phục hồi
+
+Kiểm bằng mắt hai ảnh release do `qa/screenshots.ps1` chụp. Ô phụ đề Việt đã tích mặc định ở màn hình chọn video và trong Project. Font có dấu, bố cục, tương phản và vùng thao tác đều thấy rõ. Job cũ tiếp tục dùng tùy chọn lưu trong checkpoint. [Màn hình chính](../../docs/images/03-san-sang.png), [Project](../../docs/images/10-phu-de-project.png).
+
+Hậu kiểm tự động toàn bộ 3.460 dòng job `00000000000001797747274791024600-22444`, đọc 18 mục mức lỗi với ngữ cảnh lân cận, xem các cảnh báo số lượng/xưng hô ưu tiên và thêm 55 dòng theo 11 lát thời gian. Xác nhận ba lỗi sau bằng câu gốc, ngữ cảnh và khung gốc/xuất. Chưa đánh giá ý nghĩa thủ công từng dòng ở toàn phim.
+
+- **1:22:11 (#2734).** “Cấm ngoài” làm câu “Từ đường họ Lý chưa từng có người ngoài vào” thành lệnh cấm và mất địa điểm.
+- **1:27:03 (#2898).** Lời đùa “Có ngày tỷ phải gọi đệ là sư huynh” đảo vai hiện tại thành “đệ phải gọi ta”. Câu ngay trước gọi người nghe là sư tỷ.
+- **1:41:27 (#3393).** “Từng giết ta” khẳng định người đang kể đã chết, trong câu gốc là nói về cặp vợ chồng chặn đường hòng giết mình.
+
+Các cảnh báo 30:30, 45:04 thực ra có vế/số lượng giữ ở câu liền kề. “Đệ tử của bổn tọa” ở 1:37:49 là quan hệ sở hữu, không phải người nói tự xưng đệ tử. Những mục còn lại gồm rút họ khi gọi tên, sửa đúng chữ gần âm có OCR/ASR làm căn cứ, hoặc cách giữ nghĩa phủ định bằng diễn đạt khác. Các cảnh báo khác trong báo cáo cần đọc theo ngữ cảnh.
+
+Đã thêm ba bộ kiểm vào bước dịch/sửa và hậu kiểm, điều chỉnh hướng dẫn ở `cloud-dialogue-v31`, bổ sung phản chứng để giữ câu đúng. Replay 97.151 dòng lưu trong 198 tệp bản dịch, ba quy tắc mới chỉ đánh dấu đúng ba dòng của job đang soát. 378 test Python, 88 test Rust, Rustfmt, Clippy và build release đạt. Chưa gọi cloud dịch lại các dòng hay xuất lại phim sau thay đổi, bản MP4 hiện tại vẫn có ba lỗi này. [Hậu kiểm job](../../work/qa-t126-translation-22444/postcheck.html), [replay](../../work/qa-t126-translation-22444/rule-replay-final.txt).

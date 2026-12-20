@@ -525,6 +525,55 @@ class FakeCloud:
 
 
 class CloudTranslateTests(unittest.TestCase):
+    def test_future_rank_claim_keeps_present_form_of_address(self):
+        from cloud_dialogue_checks import future_rank_inversion
+
+        previous = line(0, "林师姐！")
+        current = line(1500, "迟早你得叫我一声师兄。")
+        pair = "赵甲>林乙"
+        self.assertTrue(future_rank_inversion(
+            previous, current, "Có ngày đệ phải gọi ta là sư huynh.", pair, pair
+        ))
+        self.assertFalse(future_rank_inversion(
+            previous, current, "Có ngày tỷ phải gọi đệ là sư huynh.", pair, pair
+        ))
+        self.assertFalse(future_rank_inversion(
+            previous, current, "Có ngày đệ phải gọi ta là sư huynh.", "赵甲>王丙", pair
+        ))
+
+    def test_ambush_must_not_become_a_bare_completed_killing(self):
+        self.assertTrue(any(
+            "ambush" in problem
+            for problem in ct.line_problems(line(0, "他们在山中截杀我。"), "Họ đã giết ta.", {})
+        ))
+        for vi in ("Họ chặn đường định giết ta.", "Bọn họ phục kích hòng giết ta."):
+            self.assertFalse(any(
+                "ambush" in problem
+                for problem in ct.line_problems(line(0, "他们在山中截杀我。"), vi, {})
+            ))
+        self.assertFalse(any(
+            "ambush" in problem
+            for problem in ct.line_problems(line(0, "他们杀死了他。"), "Họ đã giết hắn.", {})
+        ))
+
+    def test_past_experience_must_not_be_shortened_into_a_ban(self):
+        input_line = line(0, "藏书阁没进过陌生人。")
+        bad = ct.line_problems(input_line, "Cấm người lạ vào.", {})
+        self.assertTrue(any("past experience" in problem for problem in bad))
+        self.assertGreater(ct._score(bad), ct._score(["too long"]))
+        self.assertEqual(
+            ct.line_problems(input_line, "Thư các chưa từng có người lạ vào.", {}), []
+        )
+        self.assertEqual(
+            ct.line_problems(line(0, "不要让陌生人进来。"), "Cấm người lạ vào.", {}), []
+        )
+        self.assertFalse(any(
+            "past experience" in problem
+            for problem in ct.line_problems(
+                line(0, "费用没超过限额，别再加钱。"), "Phí trong hạn mức, đừng trả thêm.", {}
+            )
+        ))
+
     def test_batches_cut_at_scene_gaps_and_streams_stay_contiguous(self):
         lines = [line(i * 2000, "你好") for i in range(60)] + [line(140_000 + i * 2000, "你好") for i in range(140)]
         batches = ct.plan_batches(lines)
