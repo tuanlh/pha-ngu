@@ -10,3 +10,6 @@
 **/__pycache__/
 /release/pha-ngu.ico
 /_site/
+
+node_modules/
+out/

@@ -1,0 +1,171 @@
+{
+  "fps": 30,
+  "totalFrames": 1123,
+  "scenes": [
+    {
+      "id": "s1",
+      "audioFile": "audio/s1.wav",
+      "durationMs": 3699,
+      "audioFrames": 111,
+      "startFrame": 0,
+      "durationFrames": 121,
+      "captions": [
+        {
+          "text": "Mê cày phim Trung Quốc,",
+          "startFrame": 0,
+          "durationFrames": 27
+        },
+        {
+          "text": "mà gặp bản thuyết minh AI dở tệ...",
+          "startFrame": 27,
+          "durationFrames": 40
+        },
+        {
+          "text": "nghe chỉ muốn tắt máy ngay đúng không?",
+          "startFrame": 67,
+          "durationFrames": 44
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "audioFile": "audio/s2.wav",
+      "durationMs": 8696,
+      "audioFrames": 261,
+      "startFrame": 121,
+      "durationFrames": 271,
+      "captions": [
+        {
+          "text": "Đệ tử thì gọi sư phụ là ngươi!",
+          "startFrame": 0,
+          "durationFrames": 46
+        },
+        {
+          "text": "Tên nhân vật đổi liên tục, nhạc phim giật cục.",
+          "startFrame": 46,
+          "durationFrames": 70
+        },
+        {
+          "text": "Dùng Phá Ngữ là khác hẳn luôn:",
+          "startFrame": 116,
+          "durationFrames": 46
+        },
+        {
+          "text": "tự biết ai đang nói với ai,",
+          "startFrame": 162,
+          "durationFrames": 41
+        },
+        {
+          "text": "giữ đúng vai vế & tên gọi suốt cả phim.",
+          "startFrame": 203,
+          "durationFrames": 58
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "audioFile": "audio/s3.wav",
+      "durationMs": 6263,
+      "audioFrames": 188,
+      "startFrame": 392,
+      "durationFrames": 198,
+      "captions": [
+        {
+          "text": "Tách riêng nhạc nền & tiếng cười khóc,",
+          "startFrame": 0,
+          "durationFrames": 64
+        },
+        {
+          "text": "rồi lồng giọng Việt êm ru lên trên.",
+          "startFrame": 64,
+          "durationFrames": 59
+        },
+        {
+          "text": "Xem phim vẫn đã tai như ngoài rạp luôn!",
+          "startFrame": 123,
+          "durationFrames": 65
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "audioFile": "audio/s4.wav",
+      "durationMs": 7051,
+      "audioFrames": 212,
+      "startFrame": 590,
+      "durationFrames": 222,
+      "captions": [
+        {
+          "text": "Cách dùng trên Windows cực đơn giản:",
+          "startFrame": 0,
+          "durationFrames": 64
+        },
+        {
+          "text": "1. Thả phim vào",
+          "startFrame": 64,
+          "durationFrames": 26
+        },
+        {
+          "text": "2. Chọn 25 giọng nam nữ bạn thích",
+          "startFrame": 90,
+          "durationFrames": 58
+        },
+        {
+          "text": "3. Bấm nút, chờ nhận phim ngay thôi!",
+          "startFrame": 148,
+          "durationFrames": 64
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "audioFile": "audio/s5.wav",
+      "durationMs": 5441,
+      "audioFrames": 164,
+      "startFrame": 812,
+      "durationFrames": 174,
+      "captions": [
+        {
+          "text": "Chính giọng bạn đang nghe lúc này",
+          "startFrame": 0,
+          "durationFrames": 40
+        },
+        {
+          "text": "cũng được tạo ngay từ Phá Ngữ đấy!",
+          "startFrame": 40,
+          "durationFrames": 41
+        },
+        {
+          "text": "Chạy ngay trên máy · Miễn phí hoàn toàn",
+          "startFrame": 81,
+          "durationFrames": 47
+        },
+        {
+          "text": "Cày tập dài mấy tiếng vẫn mượt.",
+          "startFrame": 128,
+          "durationFrames": 36
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "audioFile": "audio/s6.wav",
+      "durationMs": 3349,
+      "audioFrames": 101,
+      "startFrame": 986,
+      "durationFrames": 137,
+      "captions": [
+        {
+          "text": "Tải ngay Phá Ngữ về dùng thử,",
+          "startFrame": 0,
+          "durationFrames": 44
+        },
+        {
+          "text": "Phá rào ngôn ngữ — Cày phim sướng tai!",
+          "startFrame": 44,
+          "durationFrames": 57
+        }
+      ]
+    }
+  ]
+}
