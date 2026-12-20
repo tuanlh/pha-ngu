@@ -184,9 +184,11 @@ impl Runtime {
                 Ok(())
             }
             Stage::Translate => {
+                let end_ms = self.timeline_end(video, dir, report)?;
                 let output = dir.join("translation.json");
                 let mut cmd = self.model("translate", &base.join("asr.json"), &output);
-                cmd.env("DUB_JOB_METRICS", dir);
+                cmd.env("DUB_JOB_METRICS", dir)
+                    .env("DUB_VIDEO_END_MS", end_ms.to_string());
                 cmd.env(
                     "DUB_TRANSLATION_PROFILE",
                     job.translation_profile.env_value(),
@@ -224,7 +226,6 @@ impl Runtime {
                     }
                 }
                 report.run(&mut cmd, None)?;
-                let end_ms = self.timeline_end(video, dir, report)?;
                 verify_continuity(
                     &read_lines(&base.join("asr.json"), Stage::Asr, end_ms)?,
                     &read_lines(&output, Stage::Translate, end_ms)?,

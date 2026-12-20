@@ -268,11 +268,13 @@ def transfer_punctuation(caption, asr_texts):
         matcher = SequenceMatcher(None, cap_syl, asr_syl, autojunk=False)
 
     cap_punct = {}
+    aligned = {}
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
             for offset in range(i2 - i1):
                 a_idx = j1 + offset
                 c_idx = i1 + offset
+                aligned[c_idx] = a_idx
                 if a_idx in punct_after:
                     cap_punct[c_idx] = punct_after[a_idx]
         elif tag == "replace" and (i2 - i1) == (j2 - j1):
@@ -290,6 +292,13 @@ def transfer_punctuation(caption, asr_texts):
         out.append(ch)
         p = cap_punct.get(idx)
         if p:
+            if (p in "，," and idx == 0 and len(caption) >= 4
+                    and ch not in "爹娘爸妈哥姐弟妹爷奶巫喂哎啊欸嗯哦呸嘿哈呵哼哟好是对行不得"):
+                # A leading one-character fragment may be half of a misheard compound.
+                # Keep normal clause pauses and common one-character calls or interjections.
+                left = aligned.get(idx)
+                if left is None or aligned.get(idx + 1) != left + 1:
+                    continue
             # Never split inside an Arabic numeral run (e.g. 2800 -> 28，00).
             if caption[idx].isdigit() and idx + 1 < len(caption) and caption[idx + 1].isdigit():
                 continue

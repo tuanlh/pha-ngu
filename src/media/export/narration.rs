@@ -62,7 +62,8 @@ impl Runtime {
             let reader = hound::WavReader::open(&source)?;
             let seconds = reader.duration() as f64 / reader.spec().sample_rate as f64;
             drop(reader);
-            let fit = mix::plan_fit(seconds, slot, borrow, OVERFLOW_MS as f64 / 1000.0);
+            let planning_slot = closing_slot(seconds, slot, slot_end == end_ms);
+            let fit = mix::plan_fit(seconds, planning_slot, borrow, OVERFLOW_MS as f64 / 1000.0);
             fit_stats.over_soft += usize::from(fit.over_soft);
             fit_stats.over_hard += usize::from(fit.over_hard);
             fit_stats.tempo_max = fit_stats.tempo_max.max(fit.tempo);
@@ -104,6 +105,7 @@ impl Runtime {
             };
             if saved.len() > allowed {
                 fit_stats.truncated += 1;
+                fit_stats.truncated_start_ms.push(line.start_ms);
                 saved.truncate(allowed);
             }
             let length = saved.len();
@@ -165,7 +167,18 @@ pub(super) struct FitStats {
     over_soft: usize,
     over_hard: usize,
     truncated: usize,
+    truncated_start_ms: Vec<u64>,
     tempo_max: f64,
+}
+
+// FFmpeg's tempo filter operates in blocks. Reserve a little room when a sped-up
+// cue reaches the hard end of the movie, while leaving cues which already fit alone.
+fn closing_slot(natural: f64, slot: f64, at_video_end: bool) -> f64 {
+    if at_video_end && natural > slot {
+        (slot - 0.040).max(0.100)
+    } else {
+        slot
+    }
 }
 
 pub(in crate::media) fn read_wav_f32_direct(path: &Path, limit: usize) -> Result<Option<Vec<f32>>> {
@@ -212,4 +225,17 @@ fn write_silence(
         frames -= count;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::closing_slot;
+
+    #[test]
+    fn tempo_headroom_applies_only_to_an_overlong_closing_cue() {
+        assert_eq!(closing_slot(0.6, 0.7, true), 0.7);
+        assert_eq!(closing_slot(0.8, 0.7, false), 0.7);
+        assert!((closing_slot(0.8, 0.7, true) - 0.66).abs() < 1e-9);
+        assert_eq!(closing_slot(0.2, 0.11, true), 0.1);
+    }
 }

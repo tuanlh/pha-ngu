@@ -24,7 +24,7 @@ import threading
 from cloud import CloudError, strip_verbatim_prefix
 from common import read_json, write_json
 
-VISION_VERSION = "vision-speakers-v2"
+VISION_VERSION = "vision-speakers-v3"
 FRAME_WIDTH = 768  # about 230 tokens a frame (measured on 22496: 4,961 vs 609 input tokens for 19 lines)
 CONTEXT_LINES = 6  # lines before a block that go with their frames, so the model knows who is on screen already
 # T093 first run: 27 of 50 requests of whole 80-line blocks were cut off while thinking (finish_reason=length) and 23
@@ -43,6 +43,7 @@ How to decide:
 - In a frame the speaker is usually the one in close-up or in focus, facing the listener, gesturing or acting out what the line says. Over-the-shoulder shots usually show the listener's back and the speaker's face. A still frame cannot show moving lips: never give that as a reason.
 - Lines in a row with no cut and the same framing are often the same speaker; a shot change often means a new speaker. A new scene (other place, other people) resets who is present.
 - A voice-over, a narrator or someone off screen is possible: then say who you think it is or ?.
+- Never use the same person on both sides. Put ? for an unidentified participant, including an unknown listener or a monologue. The list may omit people in this scene, so do not assign an existing name just to fill a slot.
 - Use the characters' Chinese names from the list; for someone not on the list use a short Chinese role (守卫, 老者, 少女) or ?.
 Answer only with one line per numbered line to label, formatted `number|speaker>listener|confidence`, confidence h (the frames and text settle it), m (likely) or l (a guess). Nothing else."""
 
@@ -202,7 +203,7 @@ def parse(text, start, end):
     found = {}
     for number, speaker, listener, sure in ANSWER_RE.findall(text or ""):
         index = int(number) - 1
-        if start <= index < end and index not in found:
+        if start <= index < end and index not in found and not same_person_label(f"{speaker}>{listener}"):
             found[index] = (f"{speaker.replace('？', '?')}>{listener.replace('？', '?')}", sure.lower())
     return found
 
@@ -280,6 +281,16 @@ RULE = ("\n- A row tagged [seen A>B] carries what a look at the video frames sug
         "superior's command) clearly shows a different speaker. Never write the tag in your answer.")
 
 
+def same_person_label(label, characters=None):
+    """Both participants resolve to the same known name, including aliases."""
+    speaker, _, listener = label.partition(">")
+    speaker, listener = speaker.strip(), listener.strip()
+    if speaker in {"", "?", "？"} or listener in {"", "?", "？"}:
+        return False
+    known = characters or {}
+    return (known.get(speaker, {}).get("zh") or speaker) == (known.get(listener, {}).get("zh") or listener)
+
+
 def seen_tags(labels):
     """{index: "甲>乙"} for the labels sure enough to show (h or m), dropping ones that name nobody."""
-    return {i: who for i, (who, sure) in labels.items() if sure in SURE and who.split(">")[0] not in {"?", ""}}
+    return {i: who for i, (who, sure) in labels.items() if sure in SURE and who.split(">")[0] not in {"?", ""} and not same_person_label(who)}

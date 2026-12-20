@@ -536,6 +536,18 @@ class CloudTranslateTests(unittest.TestCase):
         self.assertLessEqual(len(streams), 3)
         self.assertEqual([b for s in streams for b in s], batches)
 
+    def test_vision_and_translation_reject_self_pairs_including_aliases(self):
+        import vision_speakers as vs
+
+        cast = {"characters": [{"zh": "李明", "aliases": ["小李"], "gender": "male"}]}
+        lines = [{"zh": "你过来"}, {"zh": "你是谁"}, {"zh": "我来看看"}]
+        self.assertEqual(vs.parse("1|李明>李明|h\n2|李明>小李|h\n3|李明>?|m", 0, 3),
+                         {1: ("李明>小李", "h"), 2: ("李明>?", "m")})
+        self.assertEqual(ct.sanitize_seen(lines, {0: "李明>李明", 1: "李明>小李", 2: "李明>?"}, cast),
+                         {2: "李明>?"})
+        self.assertTrue(ct.speaker_notes(lines[1], "李明>小李", ct.characters_by_name(cast)))
+        self.assertFalse(ct.speaker_notes(lines[2], "李明>?", ct.characters_by_name(cast)))
+
     def test_parse_batch_reads_speaker_and_plain_formats(self):
         speakers = {}
         found = ct.parse_batch("3|蛛儿>二狗|Em tin chàng.\n4|Được thôi\n9|ngoài lô\n3|lặp lại", [2, 3], speakers)
@@ -1759,6 +1771,30 @@ class ReadingBudgetTests(unittest.TestCase):
     def test_slot_follows_the_exporters_fit_rule(self):
         # Tail of 0.65 s, cut at the next card, never before the previous voice ended.
         self.assertEqual([round(s, 2) for s in ct.reading_slots(self.LINES)], [1.2, 1.45, 1.65])
+
+    def test_last_slot_does_not_budget_beyond_the_video(self):
+        slots = ct.reading_slots(self.LINES, self.LINES[-1]["end_ms"])
+        self.assertEqual([round(s, 2) for s in slots], [1.2, 1.45, 1.0])
+        self.assertLess(ct.syllable_budget(slots[-1]), ct.syllable_budget(ct.reading_slots(self.LINES)[-1]))
+
+    def test_clipped_ocr_fragment_does_not_support_an_invented_count(self):
+        line = {**self.LINES[0], "zh": "应四", "subtitle_primary": "ocr"}
+        check = lambda row, vi: any("invent a count" in issue for issue in ct.line_problems(row, vi, {}))
+        self.assertTrue(check(line, "Bốn người."))
+        self.assertTrue(check(line, "Còn bốn."))
+        self.assertTrue(check({**line, "subtitle_retry": "死。"}, "Còn bốn."))
+        self.assertFalse(check({**line, "subtitle_retry": "4"}, "Còn bốn."))
+        self.assertTrue(check({**line, "subtitle_asr": ["十四个人"]}, "Bốn người."))
+        self.assertEqual(ct.guard_unclear_dialogue({**line, "subtitle_retry": "死。"}, "Còn bốn."), "…")
+        self.assertEqual(ct.guard_unclear_dialogue({**line, "subtitle_retry": "死。"}, "Đi thôi."), "…")
+        self.assertEqual(ct.guard_unclear_dialogue({**line, "subtitle_retry": "4"}, "Còn bốn."), "Còn bốn.")
+        self.assertEqual(ct.finish_line(line, "Còn bốn.", load_profile("co-trang")), "…")
+        self.assertEqual(ct.finish_line({**line, "zh": "我"}, "Thuộc hạ...", load_profile("co-trang")), "Tôi…")
+        self.assertEqual(ct.finish_line({**line, "zh": "属下"}, "Thuộc hạ...", load_profile("co-trang")), "Thuộc hạ...")
+        self.assertFalse(check(line, "Hừ."))
+        self.assertFalse(check({**line, "subtitle_asr": ["应有四人"]}, "Bốn người."))
+        self.assertFalse(check({**line, "zh": "四个人"}, "Bốn người."))
+        self.assertFalse(check({**line, "zh": "三人"}, "Ba người."))
 
     def test_budget_grows_with_the_slot_and_never_drops_below_two(self):
         self.assertEqual(ct.syllable_budget(0.1), 2)

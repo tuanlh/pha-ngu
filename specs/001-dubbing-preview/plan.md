@@ -139,3 +139,7 @@ Ghi yêu cầu đồng bộ bền vững trong job, lưu mã yêu cầu đã áp
 ## T118 — Cấu trúc module và kiểm thử
 
 Tách điều phối Rust theo job, Project và cấu hình, tách chuẩn bị media khỏi xuất video, và tách ba trang Project theo nội dung. Backend tách kế hoạch dịch, checkpoint, kiểm tra câu, lưu Project Bible và ảnh tham chiếu. CI và máy phát triển dùng chung lệnh kiểm thử Windows.
+
+## T119 — Cổng release cho mẫu T103
+
+Chạy từ đầu qua Project với bản release. Đối chiếu OCR, lời dịch, vai nói và tệp xuất trên mẫu cắt. Kiểm tra SHA-256 của luồng hình, giải mã CPU và CUDA, đo độ lớn và đỉnh âm thanh sau AAC. Đồng bộ ngân sách lời dịch với thời điểm kết thúc video mà Rust đã đo bằng FFprobe. Lọc nhãn người nói và người nghe trùng nhau trước khi dùng cho dịch hoặc cập nhật ảnh tham chiếu.

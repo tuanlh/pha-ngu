@@ -274,7 +274,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(default["gender"], "male")
         self.assertEqual(
             journal_engine(default, DEFAULT_BATCH_SIZE),
-            f"{TTS_REVISION}:{CODEC_REVISION}:voice={DEFAULT_VOICE_ID}:v3:t1",
+            f"{TTS_REVISION}:{CODEC_REVISION}:voice={DEFAULT_VOICE_ID}:v3:t2",
         )
         self.assertTrue(journal_engine(default, DEFAULT_BATCH_SIZE * 2).endswith(f":batch={DEFAULT_BATCH_SIZE * 2}"))
         with patch.dict(os.environ, {"DUB_VOICE_ID": "mai-anh"}, clear=True):
@@ -728,7 +728,8 @@ class WorkerTests(unittest.TestCase):
 
         fake_torch = SimpleNamespace(manual_seed=lambda _seed: None)
         lines = [{"start_ms": 0, "end_ms": 2000, "zh": "甲", "vi": "Ta cứ nghĩ... khí linh còn đó"},
-                 {"start_ms": 2500, "end_ms": 3500, "zh": "乙", "vi": "Thế à"}]
+                 {"start_ms": 2500, "end_ms": 3500, "zh": "乙", "vi": "Thế à"},
+                 {"start_ms": 4000, "end_ms": 4500, "zh": "丙", "vi": "…"}]
         with TemporaryDirectory() as folder:
             source = Path(folder) / "translation.json"
             write_json(source, lines)
@@ -736,9 +737,13 @@ class WorkerTests(unittest.TestCase):
                  patch("tts.load_model", return_value=FakeModel()), patch("tts.progress"):
                 run_tts(source, Path(folder) / "voice")
             manifest = read_json(Path(folder) / "voice" / "manifest.json")
+            import soundfile
+            silence, rate = soundfile.read(Path(folder) / "voice" / manifest[-1]["audio"])
+            self.assertEqual(rate, 48000)
+            self.assertTrue(np.all(silence == 0))
         self.assertEqual(spoken, ["Ta cứ nghĩ, khí linh còn đó", "Thế à?"])
-        self.assertEqual([row["speech"] for row in manifest], spoken)
-        self.assertEqual([row["vi"] for row in manifest], ["Ta cứ nghĩ... khí linh còn đó", "Thế à"])
+        self.assertEqual([row["speech"] for row in manifest], [*spoken, ""])
+        self.assertEqual([row["vi"] for row in manifest], ["Ta cứ nghĩ... khí linh còn đó", "Thế à", "…"])
 
     def test_pinyin_guardrail_allows_homophones_and_blocks_rewrites(self):
         from refine import is_valid_homophone_edit, merge_bible
@@ -899,6 +904,20 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(normalize_ocr_text("何況山中一共只有9株"), "何况山中一共只有9株")
         self.assertEqual(normalize_ocr_text("养了你I0年"), "养了你10年")
         self.assertEqual(normalize_ocr_text("干了整整l2年"), "干了整整12年")
+
+    def test_punctuation_requires_aligned_context_on_both_sides(self):
+        from subtitle_timeline import transfer_punctuation
+
+        self.assertEqual(transfer_punctuation("块茎地下部分是连着的", ["快，棕地下部分是连着的。"]),
+                         "块茎地下部分是连着的。")
+        self.assertEqual(transfer_punctuation("道路前面有危险", ["道，绿前面有危险。"]),
+                         "道路前面有危险。")
+        self.assertEqual(transfer_punctuation("不行前面有危险", ["不行，前面有危险。"]),
+                         "不行，前面有危险。")
+        self.assertEqual(transfer_punctuation("娘你慢点走", ["娘，妳慢点走。"]),
+                         "娘，你慢点走。")
+        self.assertEqual(transfer_punctuation("得我再说一遍", ["得，好再说一遍。"]),
+                         "得，我再说一遍。")
 
     def test_fusion_handles_numerals_high_conf_homophones_and_punctuation_transfer(self):
         from subtitle_timeline import fuse, normalize_numbers, protected_conflict, transfer_punctuation

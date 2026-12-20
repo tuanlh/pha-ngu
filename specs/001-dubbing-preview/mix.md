@@ -37,3 +37,7 @@ Tài liệu mô tả cách `src/mix.rs` và `export()` trong `src/media.rs` tr�
 ## Chưa làm (có trong tài liệu nghiên cứu)
 
 Nén sidechain đa dải theo thời gian thực, de-esser động, reverb `afir`, xử lý Mid/Side, bảo vệ OST/VAD, ngân sách âm tiết Hán-Việt trong vòng rút gọn câu. Đường bao tất định đã cho DBR đạt mục tiêu mà không cần các bước này.
+
+## Giới hạn lời dịch ở mép cuối video
+
+T119 truyền thời điểm kết thúc video từ bộ xuất sang worker dịch. Ngân sách âm tiết của câu cuối bị chặn ở mốc đó trước khi gọi model. Những lần chạy dịch riêng không có mốc kết thúc vẫn dùng cơ chế ngân sách cũ. Kết quả đo trước và sau nằm trong qa.md.

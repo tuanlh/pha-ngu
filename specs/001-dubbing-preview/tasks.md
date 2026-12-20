@@ -145,3 +145,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T117 Đo thời gian, lượt gọi, retry, token và chi phí cloud theo job và công đoạn.
 
 - [x] T118 Tách module theo trách nhiệm, giữ hợp đồng checkpoint và GUI, chuẩn hóa kiểm thử Windows và hồi quy dữ liệu lưu.
+
+- [x] T119 Dựng release và chạy mẫu cắt T103 xuyên suốt Project, rà toàn bộ lời thoại, nghe bản trộn và kiểm tra MP4.

@@ -5,7 +5,7 @@ import os
 
 from common import (
     CODEC_FILES, CODEC_MODEL, CODEC_REVISION, Journal, TTS_FILES, TTS_MODEL, TTS_REVISION,
-    atomic_replace, bounded_env_int, progress, read_json, require_cuda, snapshot, write_json,
+    UNCLEAR_DIALOGUE, atomic_replace, bounded_env_int, progress, read_json, require_cuda, snapshot, write_json,
 )
 from tts_text import prepare_text
 from voices import selected_voice
@@ -16,7 +16,7 @@ SUPER_BATCH_FACTOR = 4
 # The export lets a line run this long past its end (when the next line allows), see media.rs.
 SLOT_TAIL_MS = 650
 # Bump when the text handed to the engine changes, so finished voice folders are made again.
-TEXT_VERSION = "t1"
+TEXT_VERSION = "t2"
 
 
 def load_model(batch_size):
@@ -46,6 +46,9 @@ def speech_texts(lines):
     """The text the engine reads for each line, in order."""
     texts = []
     for index, line in enumerate(lines):
+        if line["vi"] == UNCLEAR_DIALOGUE:
+            texts.append("")
+            continue
         if not text_preparation_enabled():
             texts.append(line["vi"])
             continue
@@ -123,9 +126,13 @@ def run(source, output):
         with ThreadPoolExecutor(max_workers=1) as io_pool:
             for start, batch in batches(lines, len(journal.entries), super_batch):
                 torch.manual_seed(2026 + start)
-                waveforms = model.infer_batch(texts[start:start + len(batch)], voice=preset, batch_size=batch_size)
+                chunk_texts = texts[start:start + len(batch)]
+                speak = [t for t in chunk_texts if t]
+                rendered = iter(model.infer_batch(speak, voice=preset, batch_size=batch_size)) if speak else iter(())
+                waveforms = [next(rendered) if t else np.zeros(480, dtype=np.float32) for t in chunk_texts]
                 for offset, wave in enumerate(waveforms):
-                    if wave.size == 0 or not np.isfinite(wave).all() or np.max(np.abs(wave)) < 0.001:
+                    if (wave.size == 0 or not np.isfinite(wave).all()
+                            or (chunk_texts[offset] and np.max(np.abs(wave)) < 0.001)):
                         raise RuntimeError(f"VieNeu không tạo được sóng âm cho đoạn {start + offset + 1}.")
                 if pending_io is not None:
                     pending_io.result()

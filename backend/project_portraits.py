@@ -73,7 +73,8 @@ def _extract_portraits(project_dir, project_bible, seen_labels, frames_dir, line
     by_zh = {str(c.get("zh") or "").strip(): c for c in project_bible.get("characters") or []}
     candidates_by_speaker = {}
     for idx, (who, sure) in sorted(seen_labels.items()):
-        if sure != "h" or ">" not in who or idx >= len(lines):
+        if (sure != "h" or ">" not in who or idx >= len(lines)
+                or vision_speakers.same_person_label(who)):
             continue
         speaker = who.split(">", 1)[0].strip()
         if speaker not in by_zh:

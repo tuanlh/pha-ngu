@@ -2,6 +2,8 @@
 
 import re
 
+from common import UNCLEAR_DIALOGUE
+
 from translate import (HAN, detect_dropped_negation, detect_english_leaks, detect_foreign_words,
                        detect_pinyin_leaks, fix_approx_tens, fix_register_mix, mandarin, quantity_note)
 
@@ -79,6 +81,28 @@ def direct_address(source, vi, characters):
                   r"\1", vi, count=1, flags=re.I)
 
 
+def unverified_short_fragment(line, source):
+    """A clipped OCR fragment with a modal and a bare numeral needs matching audio."""
+    fragment = re.fullmatch(r"[该該应應须須需]([〇零一二两兩三四五六七八九十0-9])[。！!…]*", source.strip())
+    if line.get("subtitle_primary") != "ocr" or not fragment:
+        return False
+    from subtitle_timeline import normalize_numbers
+
+    number = normalize_numbers(fragment[1])
+    heard = [*(line.get("subtitle_asr") or []), line.get("subtitle_retry") or ""]
+    return not any(number in re.findall(r"\d+", normalize_numbers(text)) for text in heard)
+
+
+def unsupported_short_count(line, source, vi):
+    if not unverified_short_fragment(line, source):
+        return False
+    return re.search(r"\b(?:[0-9]+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\b", vi, re.I) is not None
+
+
+def guard_unclear_dialogue(line, vi):
+    return UNCLEAR_DIALOGUE if unverified_short_fragment(line, mandarin(line)) else vi
+
+
 def line_problems(line, vi, bible, grouped=False):
     """Deterministic problems of one translated line, as retry notes (hard problems first).
 
@@ -88,6 +112,9 @@ def line_problems(line, vi, bible, grouped=False):
     if not vi or (HAN.search(source) and not any(ch.isalpha() for ch in vi)):
         return ["the line is empty"]
     problems = []
+    if unsupported_short_count(line, source, vi):
+        problems.append("this short OCR-only fragment has no evidence of a counted person or thing; "
+                        "do not invent a count, use context to render the uncertain utterance")
     if "\ufffd" in vi:
         # The API cut a multi-byte character in two: the line is cut off and would be read aloud as noise.
         problems.append("it contains a broken character (U+FFFD) and may be cut off; write the whole line again")
@@ -186,6 +213,12 @@ def _fix_common_typos(vi, historical=False):
 
 def finish_line(line, vi, profile, characters=()):
     source = mandarin(line)
+    if unsupported_short_count(line, source, vi):
+        return UNCLEAR_DIALOGUE
+    if re.fullmatch(r"\s*我[，,。…]*\s*", source) and re.fullmatch(
+            r"(?:thuộc hạ|nô tài|nô tỳ|tiểu nhân|mạt tướng|bề tôi)[.,…]*", vi.strip(), re.I):
+        # A lone "I" at a subtitle boundary provides no evidence of a formal status.
+        vi = "Tôi…"
     vi = direct_address(source, vi, characters)
     if re.match(r"^老夫(?!人)", source.strip()) and not re.search(r"\blão\s+phu\b", vi, re.I):
         # The wording is first-person even when Vision or the translator names the wrong speaker.

@@ -27,7 +27,7 @@ from cloud_batch_plan import (
     segment_seconds, split_on_cut,
 )
 from cloud_checkpoint import _hash, _source_key, restore_batches, save_batch
-from cloud_dialogue_checks import direct_address, finish_line, group_problems, line_problems, meaning_problems, respectful_hail, seconds, self_words
+from cloud_dialogue_checks import direct_address, finish_line, guard_unclear_dialogue, group_problems, line_problems, meaning_problems, respectful_hail, seconds, self_words
 from common import progress as _progress, read_json, write_json
 from profiles import PROFILE_IDS, compose_name, load_profile, resolve_profile_id
 from refine import (
@@ -46,7 +46,7 @@ from translate import (
 )
 
 BIBLE_VERSION = "cloud-bible-v12"
-PROMPT_VERSION = "cloud-dialogue-v28"
+PROMPT_VERSION = "cloud-dialogue-v30"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -138,14 +138,15 @@ def budget_enabled():
     return os.environ.get("DUB_CLOUD_BUDGET") != "0"
 
 
-def reading_slots(lines):
+def reading_slots(lines, end_ms=None):
     """Seconds each card's voice may take in the export: from its start (not before the previous voice ended) to its
     end plus a short tail, never past the next card's start (the same rule as the exporter's `fit` step)."""
     slots, last_end = [], 0
     for i, line in enumerate(lines):
         start = max(line["start_ms"], last_end)
         following = lines[i + 1]["start_ms"] if i + 1 < len(lines) else float("inf")
-        end = max(min(line["end_ms"] + SLOT_TAIL_MS, following), start)
+        end = max(min(line["end_ms"] + SLOT_TAIL_MS, following,
+                      end_ms if end_ms is not None else float("inf")), start)
         slots.append(max(0.1, (end - start) / 1000))
         last_end = end
     return slots
@@ -554,6 +555,9 @@ Rules:
 - Rank decides the words, line by line. A speaker who is below the listener (servant, tenant, soldier, subordinate officer, younger brother, apprentice, junior) never says 'ta' or 'ngươi' to them: 属下, 卑职, 小人, 小的 and 末将 are always humble (thuộc hạ, tiểu nhân, mạt tướng toward a superior), while 老夫, 本座, 本官, 本将, 本王 and 朕 are always the superior's (lão phu, ta, bổn tướng, trẫm), and a superior speaking to his subordinates never calls himself 'thuộc hạ' or 'mạt tướng'. When the line itself does not say the rank, take it from the pair: the person others call 哥 or 大人 or 前辈 is above the one who calls them that.
 - Keep each pair of characters' xưng hô consistent through the film; choose it from who is speaking to whom, their age, status and relationship.
 - Names in Sino-Vietnamese (Hán-Việt) as listed; never Pinyin; no Chinese characters, no English words.
+- Use a neutral polite first person for a stranger or when the exact relationship is uncertain. A respectful address does not establish kinship, military service or sworn allegiance.
+- A first-person introduction (我是 X / 我叫 X) names the speaker. Keep that identity for their next uninterrupted turn and distinguish the speakers who ask and answer.
+- A short, garbled OCR-only fragment without corroborating speech is uncertain. Preserve an established meaning when context supports it. Avoid inventing a person, count or action from an isolated character. A brief interjection is appropriate when the scene supports one.
 - The Chinese comes from subtitle OCR and speech recognition and may contain a wrong sound-alike or look-alike character (他 and 她 sound the same: choose by who is meant); when the text does not make sense, translate what the context and the ASR hint require, and never turn a garbled word into a person's or place's name. Likewise, when ASR mishears a single-syllable title as a homophone (e.g. 巫 heard as 乌, 屋, or 五 in a title or vocative position), render the intended title in context ('Đại Vu' / 'Vu sư'), never literally as 'Ô', 'ông U', or 'Năm'.
 - For Chinese historical/tribal/xianxia shaman roles (巫, 巫师, 巫医, 大巫), NEVER use 'thầy mo': use 'Vu sư' for the general class or profession (or 'Vu y' when strictly a healer), and 'Đại Vu' for the supreme shaman, a tribe's sole shaman, or direct address.
 - A speaker's own way of saying "I" (老子, 老娘, 老汉, 本座, 在下) is a pronoun: render it as one that fits (ta, ông đây, bà đây, lão, tại hạ), never as a name such as 'Lão Tử' or 'Lão Hán'.
@@ -567,7 +571,7 @@ Answer with exactly one line per numbered input, formatted `number|speaker>liste
 
 
 BUDGET_RULE = """
-- A row tagged [≤N] has room for at most N Vietnamese syllables (words as written, separated by spaces): the narrator cannot be sped up much, so keep the line at or under N by saying the same thing more briefly (drop filler words and particles, repeated pronouns and polite padding, merge clauses). Never drop a negation, number, name, question or the point of the line to fit; if it cannot fit without losing meaning, go over N by as few syllables as possible."""
+- A row tagged [≤N] has room for at most N Vietnamese syllables (words as written, separated by spaces): the narrator cannot be sped up much, so keep the line at or under N by saying the same thing more briefly (drop filler words and particles, repeated pronouns and polite padding, merge clauses). Never drop a negation, number, name, question or the point of the line to fit; if it cannot fit without losing meaning, go over N by as few syllables as possible. On a clipped closing cue, omit a redundant title used solely to get attention when required to keep the complete message audible."""
 
 
 def dialogue_system(bible, profile, vision=None):
@@ -774,6 +778,8 @@ def characters_by_name(bible):
 
 def speaker_notes(line, label, characters):
     """Advisory notes when the speaker the model named contradicts the voice or the line itself."""
+    if vision_speakers.same_person_label(label, characters):
+        return ["the speaker and listener must be different people; use ? when a participant is unknown"]
     speaker = label.partition(">")[0].strip()
     item = characters.get(speaker)
     if not item:
@@ -871,6 +877,9 @@ def sanitize_seen(lines, tags, bible):
         zh = mandarin(line).strip()
         a, _, b = str(clean[i]).partition(">")
         a, b = a.strip(), b.strip()
+        if vision_speakers.same_person_label(clean[i], characters):
+            clean.pop(i)
+            continue
         if not a:
             continue
         if BARE_COMPLIANCE_RE.match(zh) and b and is_superior_over(a, b, pairs):
@@ -1475,7 +1484,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 # The strong visual hint and translation disagree on the exact direction of this turn.
                 labels[i] = "?>?"
                 stats["vision_unresolved"] = stats.get("vision_unresolved", 0) + 1
-            elif who:
+            elif who and not vision_speakers.same_person_label(who, characters):
                 labels[i] = who
         translated[i] = finish_line(lines[i], vi, profile, bible.get("characters") or [])
     return translated, labels
@@ -1716,7 +1725,10 @@ def run(source, output, client=None):
     if confirmed_path:
         lines = attach_confirmed_dialogue(lines, read_json(Path(confirmed_path)))
     if budget_enabled():
-        lines = [{**line, "budget": syllable_budget(slot)} for line, slot in zip(lines, reading_slots(lines), strict=True)]
+        extent = os.environ.get("DUB_VIDEO_END_MS", "").strip()
+        video_end = int(extent) if extent.isdecimal() else None
+        slots = reading_slots(lines, video_end)
+        lines = [{**line, "budget": syllable_budget(slot)} for line, slot in zip(lines, slots, strict=True)]
     if not lines:
         write_json(output, [])
         progress(1.0, "Không có lời thoại để dịch.")
@@ -1785,6 +1797,9 @@ def run(source, output, client=None):
         seen, vision_counts = vision_speakers.label_lines(client, lines, batches, bible, output, mandarin,
                                                          lambda message: progress(0.15, message),
                                                          ref_sheet=ref_sheet, **portrait_options)
+        participants = characters_by_name(bible)
+        seen = {i: (who, sure) for i, (who, sure) in seen.items()
+                if not vision_speakers.same_person_label(who, participants)}
         tags = sanitize_seen(lines, vision_speakers.seen_tags(seen), bible)
         lines = [
             {**line, "seen": tags[i], "seen_high": seen[i] == (tags[i], "h")} if i in tags else line
@@ -1885,7 +1900,8 @@ def run(source, output, client=None):
                 future.result()
         if tail_log:
             write_json(output.with_name(output.name + ".part-tails.json"), {str(i): tail_log[i] for i in sorted(tail_log)})
-    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen", "seen_high")}, "vi": results[i],
+    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen", "seen_high")},
+             "vi": (results[i] if line.get("confirmed_dialogue") else guard_unclear_dialogue(line, results[i])),
              **({"speaker_seen": line["seen"]} if line.get("seen") else {}),
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)

@@ -60,6 +60,9 @@ def bounded_env_int(name, default, maximum):
     return number
 
 
+UNCLEAR_DIALOGUE = "…"
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
