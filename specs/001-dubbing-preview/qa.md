@@ -1150,3 +1150,53 @@ Tại 02:47 (câu 73), Tuan xác nhận người nói là quận thủ Trương 
 - Các lượt nối tiếp chỉ chạy lại từ bước Translate với OCR, ASR và stem đã kiểm. Lượt phát lại cuối dùng thêm checkpoint dịch tách riêng để so sánh tất định. Qua cổng kiểm tra API rồi phục hồi lô dịch, không phát sinh request dịch mới ở lượt này. Trong 65 dòng, duy nhất 00:06 đổi từ “Đi thôi” thành dấu lửng. ASR nhìn lại trả “死。” chứ không có số ba, phụ đề hiện “该三”, nên giữ âm gốc và không phát lời Việt. Kiểm manifest thấy WAV im lặng 10 ms và không có văn bản đưa vào VieNeu ở mốc này. Tự xưng ở 02:06 là “Tôi…”. Câu cuối “Có tiếng động” có WAV 720 ms, đã cân tốc độ, báo cáo không có âm mẫu nào bị cắt. Project Bible ghi đúng một biên nhận đồng bộ.
 - Kết quả cuối ở [MP4](../../work/qa-t119-20261220-100250/accepted/media/sample_thuyetminh.mp4), [hậu kiểm từng dòng](../../work/qa-t119-20261220-100250/accepted/postcheck.html) và [đối chiếu video](../../work/qa-t119-20261220-100250/accepted/video-audit.json). 0 lỗi hậu kiểm, còn 9 cảnh báo gồm mẩu OCR giữ âm gốc, tốc độ đọc, khác biệt OCR–ASR và cách viết danh xưng. Không gán cảnh báo tự động là lỗi đã xác nhận. Giải mã kiểm tra toàn bộ CPU và CUDA, hash luồng hình vẫn trùng. Audio AAC stereo 48 kHz đạt −16,4 LUFS, đỉnh thực −1,8 dBTP. Số câu bị cắt giảm từ 1 còn 0.
 - Đo riêng track giọng Việt và nền trên 40 khoảng thuyết minh. Trung vị giọng Việt cao hơn nền 16,43 LU. Có 4/40 khoảng dưới 6 LU. Track giọng Việt tại 00:06 có đỉnh bằng 0. Whisper cục bộ đọc được trọn câu cuối “Có tiếng động.” từ AAC và xác nhận cụm 35 người. Bốn câu ngắn có đối chiếu từ thấp, gồm một câu ở 00:18 và ba tiếng đệm. Kết quả ASR phụ chỉ là chỉ báo. Phiên này không có đầu vào nghe trực tiếp, nên chưa nghiệm thu cảm nhận độ rõ, giọng đọc hoặc cân nền bằng tai. [Báo cáo âm thanh](../../work/qa-t119-20261220-100250/accepted/audio-audit/audit.json).
+
+## T120 — Thử ghép track phụ đề Việt
+
+FFmpeg 9.0.2 Gyan full trên PATH có `mov_text`, `subtitles` và `h264_nvenc`. Fixture tổng hợp dài 4,000 giây, H.264/AAC, 2 cue Việt UTF-8 tại 0,200–1,500 và 2,100–3,500 giây, gồm dấu tiếng Việt và một cue hai dòng. Ghép bằng stream copy hình/tiếng và `mov_text` cho phụ đề, gắn `language=vie`, mất 0,059 giây tính cả khởi động FFmpeg trong một lượt. SHA-256 dữ liệu hai stream hình/tiếng trùng trước và sau. Trích track về SRT khớp cả văn bản và mốc thời gian. FFprobe đọc codec `mov_text`, ngôn ngữ `vie`, thời lượng 4,000 giây và vẫn báo `default=1` dù ghép với `-disposition:s:0 0`.
+
+Chưa đo trên mẫu phim, cue chồng thời gian, nguồn có start time lệch, bộ cài, trình phát, bản đóng chữ hay tốc độ với video dài. Chưa kiểm tra bằng mắt chữ trên hình. Giữ T120 mở.
+
+## T120 — Đo ghi chữ Việt lên khung hình
+
+RTX 5060 Ti, FFmpeg 9.0.2. Fixture tổng hợp 60 giây H.264 1920×1080 30 fps, 20 cue Trung đã ghi vào hình. Chạy tuần tự, xen kẽ ba lượt mỗi phương án. Cả hai dùng NVDEC, tải khung NV12 về RAM và mã hóa H.264 NVENC p4 CQ 21. Nhánh ghi chữ thêm dải đen đặc 114 px và ASS/libass. Mốc mã hóa lại không có lớp phủ: 3,065 / 3,066 / 3,079 giây. Mốc che và ghi chữ: 4,234 / 4,201 / 4,239 giây, trung vị 4,234 giây (14,17× thời gian thực, khoảng 425 fps), tăng 1,168 giây so với mốc mã hóa lại. Tuyến tính hóa tương ứng 127 giây/30 phút và 254 giây/60 phút cho riêng nhánh hình ở cùng tốc độ. Kiểm tra hai khung tại giây 1 và 2,5: câu Việt có dấu nằm trong dải đen và dải vẫn hiện ở khoảng trống.
+
+Chưa đo chênh lệch với đường stream copy của app, mux audio, OCR/dò vùng, HEVC/HDR/4K, hoặc tốc độ trên phim thật. Các phép chiếu thời gian không phải số đo đầu-cuối.
+
+### T120 — Mẫu phim cắt 180 giây
+
+Dùng bản nguồn và bản thuyết minh đã nghiệm thu ở T119. Quét RapidOCR CPU trên nửa dưới ảnh ở ba vị trí trong mỗi cue OCR có chữ Hán, đối chiếu văn bản nhận dạng với cue đã lưu rồi lấy hợp các tọa độ. Trên 200 khung mẫu, 196 hộp khớp thuộc 66/67 cue. Biên chữ theo trục Y là 880–995 trên ảnh 1080 px. Bản thử phủ dải đen rộng hết khung tại Y=868–1008, kể cả giữa các câu, và ghi 64 cue Việt từ bản dịch đã lưu. Câu giữ âm gốc tại 00:06 không ghi lời Việt. Xem cặp khung gốc/xuất tại 00:06, 00:57, 02:02 và 02:55. Chữ Trung được che trong cả bốn mẫu, chữ Việt ở ba khung có lời đọc rõ dấu và không bị cắt.
+
+RTX 5060 Ti, FFmpeg 9.0.2. Ba lượt tuần tự mỗi nhánh, dùng chung AAC đã trộn và +faststart. Mux kiểu hiện tại (video/audio stream copy) 0,160 / 0,164 / 0,159 s. Phủ và ghi chữ (NVDEC, drawbox + ASS/libass, H.264 NVENC p4 CQ 21) 8,966 / 8,843 / 8,946 s. Trung vị tăng 8,787 s. Quét OCR riêng mất 116,832 s, tính tuần tự thì thử nghiệm tăng khoảng 125,6 s gồm quét và phần xuất tăng thêm. Chưa đo theo cách lưu tọa độ trong lượt OCR sẵn có và chưa đo lại toàn pipeline. Kích thước 56.302.694 → 113.455.234 byte với cấu hình CQ 21 này.
+
+Lượt đầu có -t chung ở nhánh mã hóa lại làm thiếu khung cuối. Lượt đo trên dùng fps_mode passthrough và đọc hết nguồn video ở nhánh ghi chữ. FFprobe xác nhận cả hai bản 4.321 khung H.264 1920×1080, 24 fps, thời lượng hình 180,041667 s và container 180,053333 s. Hash video của bản mux trùng nguồn, hash AAC của hai bản trùng nhau. Giải mã đầy đủ bản ghi chữ không báo lỗi. [MP4 thử](../../work/qa-t120-film-20261220-120437/mau-phu-de-viet-v2.mp4), [ảnh đối chiếu](../../work/qa-t120-film-20261220-120437/doi-chieu.png), [số đo](../../work/qa-t120-film-20261220-120437/benchmark.json). Giữ T120 mở vì đây là prototype ngoài app.
+
+### T120 — Làm mờ theo thời gian, giữ dung lượng gần nguồn
+
+Tuan yêu cầu bỏ dải đen, chỉ làm mờ vùng chữ khi phụ đề Trung xuất hiện, dùng lại tọa độ đã lưu và nhắm bitrate nguồn. Mẫu T119 dài 180 giây dùng 196 hộp OCR đã lưu, không chạy lại OCR. Cue khoảng 00:06 thiếu hộp khớp dùng vùng giữa khung đã đối chiếu bằng ảnh. So khớp mẫu nét chữ để tinh chỉnh biên thời gian trên 66/67 cue, cue cuối dùng mốc OCR. Lớp mờ có biên mềm quanh hộp từng cue và chữ Việt viền đen đặt ngay dưới vùng mờ. Kiểm tra bằng mắt khung có chữ ở 00:06, 00:57, 02:02, 02:55 và khung trống 00:15. Vùng mờ vẫn để lại vệt sáng của chữ gốc trong các khung có chữ. Chưa rà từng khung chuyển câu.
+
+RTX 5060 Ti, ba lượt tuần tự mỗi nhánh. Luồng mux sao chép hình/tiếng (gồm lần đọc duration bằng ffprobe) mất 0,226 / 0,214 / 0,210 s. Làm mờ, ghi chữ Việt và xuất NVENC mất 10,536 / 10,473 / 10,506 s. Chênh trung vị 10,293 s. Đọc lại khung hình để chuẩn bị mask và tinh chỉnh thời gian mất thêm 11,402 s trong một lượt. Tổng phần tăng tuần tự khoảng 21,7 s. Không đo lại toàn pipeline hay ngoại suy sang phim dài.
+
+NVENC VBR mục tiêu 2.270.435 bit/s theo video đối chứng, đầu ra thực đạt 2.184.983 bit/s. MP4 mới 54.397.994 byte. Phim nguồn 54.098.760 byte và bản thuyết minh stream copy 56.302.694 byte. Giữ 4.321 khung 1920×1080 ở 24 fps, BT.709, thời lượng container 180,053333 s và hash AAC. Giải mã toàn tệp không lỗi. [MP4 mới](../../work/qa-t120-blur-20261220-121319/mau-phu-de-viet-lam-mo.mp4), [ảnh đối chiếu](../../work/qa-t120-blur-20261220-121319/doi-chieu.png), [số đo](../../work/qa-t120-blur-20261220-121319/benchmark.json). T120 vẫn mở để tích hợp.
+
+### T120 — Đặt chữ Việt ngay trên vùng mờ
+
+Theo yêu cầu Tuan, dịch vị trí chữ Việt từ Y=1030 lên Y=938 tại tâm vùng chữ Trung của mẫu 1080p. Dùng lại mask đã chuẩn bị. Một lượt xuất NVENC mất 10,653 giây, tệp 54.538.211 byte. 4.321 khung ở 24 fps, thời lượng 180,053333 giây, hash AAC trùng bản trước, giải mã toàn tệp đạt. Xem bằng mắt tại 00:57, 02:02, 02:55 và khoảng không chữ 00:15. Chữ Việt có dấu rõ trên cùng dòng đã làm mờ. Vệt sáng của chữ gốc còn thấy hai bên khi câu Việt ngắn hơn. [MP4](../../work/qa-t120-overlay-20261220-121714/mau-chu-viet-chong-vung-mo.mp4).
+
+### T120 — Thử nền trắng, chữ đen
+
+Theo yêu cầu Tuan, thử nền trắng đặc ôm câu Việt chữ đen, dùng ASS BorderStyle 3 với đệm 9 px, tại Y=938 trên vùng chữ Trung đã làm mờ. Dùng lại mask có sẵn. Xem ba khung thoại và khoảng nghỉ 00:15. Chữ dấu rõ, nền vừa chiều dài câu và biến mất ở khoảng nghỉ. Vệt mờ vẫn thấy hai bên khi câu Việt ngắn hơn chữ Trung. Một lượt NVENC 10,139 giây, tệp 54.769.908 byte, 4.321 khung 1080p24, AAC cùng hash và giải mã toàn tệp đạt. [MP4 mẫu](../../work/qa-t120-white-20261220-121910/mau-chu-den-nen-trang.mp4).
+
+### T120 — Thử nền đen 60% và chữ trắng
+
+Thử theo yêu cầu Tuan, cùng vị trí chồng lên vùng chữ Trung đã làm mờ và cùng khoảng đệm ôm câu. Chữ trắng đặc, nền đen 60% độ đục (ASS alpha 0x66). Kiểm tra bằng mắt khung thoại 00:57 và khung nghỉ 00:15. Một lượt NVENC 10,303 giây, MP4 54.763.797 byte, 4.321 khung 1080p24, AAC trùng hash, giải mã toàn tệp đạt. [MP4](../../work/qa-t120-black60-20261220-122134/mau-chu-trang-nen-den-60.mp4).
+
+### T120 — Tích hợp xuất MP4
+
+Đã nối tùy chọn mặc định tắt vào màn hình chọn video và Project. Trạng thái lưu theo job với mặc định tương thích checkpoint cũ. OCR ghi hộp chuẩn hóa cùng khoảng thời gian đã đọc. Khi nguồn có track chữ, nhánh dịch vẫn ưu tiên track như cũ, còn tùy chọn xuất đọc hình để lấy vùng làm mờ. Xuất dùng bản dịch cuối, ASS nền đen 60% chữ trắng, NVDEC/NVENC VBR theo bitrate luồng hình gốc và sao chép AAC từ bản đã trộn. Nếu OCR không có hộp hợp lệ, bản xuất không làm mờ vùng đoán. Biên bật/tắt của bản tích hợp bám mốc lấy mẫu OCR. Chưa rà từng khung chuyển câu, chưa thử 4K/HDR hay phim dài.
+
+Kiểm thử trên đúng mẫu cắt T119 dài 180 giây với bản dịch đã duyệt. OCR mới thu 67/67 hộp, 67/67 cue giữ nguyên văn bản và mốc so với bản QA trước. Chạy lại VieNeu 65 câu và tạo lại stem CUDA, rồi chạy entry point `qa stage <id> export` tuần tự trên cùng dữ liệu. Bật 25,77 giây, tắt 16,94 giây, chênh 8,83 giây qua một cặp lượt. Số này chỉ đo công đoạn Export khi đã có stem, TTS và OCR. Quét OCR riêng ở lần xác nhận mất 154,02 giây, chưa đo thêm bao nhiêu trên pipeline có OCR sẵn.
+
+Bản bật 54.856.018 byte so với video nguồn 54.098.760 byte và bản tắt 56.302.694 byte. Bitrate hình 2.205.335 so với 2.270.435 bit/s nguồn. Hai bản cùng 4.321 khung 1920×1080 24 fps, cùng 180,053333 giây container, AAC trùng SHA-256. Bản tắt giữ SHA-256 của luồng hình nguồn. App giải mã kiểm tra cả hai bản bằng CUDA trước khi công bố. Đã xem khung không có chữ 00:15 và khung có thoại 00:57, 02:02, 02:55 sau lượt bitrate cuối.
+
+Build release, Rustfmt, Clippy và test Rust đạt. Bộ Python chạy UTF-8 đạt 373 bài. `qa/screenshots.ps1` chụp trực tiếp bộ đệm cửa sổ của hai màn hình đã chọn video để tránh ảnh bị cửa sổ khác chắn. Đã kiểm bằng mắt font tiếng Việt, mặc định chưa tích, bố cục và tương phản. [Màn hình chính](../../docs/images/03-san-sang.png), [Project](../../docs/images/10-phu-de-project.png), [MP4 tích hợp](../../work/qa-t120-integrated-20261220-122626/00000000000001797736390152262900-27508/verify-export-1797744772734718200/result.mp4).

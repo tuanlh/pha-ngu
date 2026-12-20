@@ -25,12 +25,14 @@ pub enum Request {
     Start {
         path: PathBuf,
         use_subtitles: bool,
+        burn_subtitles: bool,
         translation_profile: TranslationProfile,
     },
     StartInProject {
         project_id: String,
         path: PathBuf,
         use_subtitles: bool,
+        burn_subtitles: bool,
         translation_profile: TranslationProfile,
     },
     Resume(String),
@@ -332,21 +334,25 @@ fn run(
                                 path,
                                 use_subtitles,
                                 translation_profile,
-                            } => runtime.create_with_profile(
+                                burn_subtitles,
+                            } => runtime.create_with_export_options(
                                 &path,
                                 use_subtitles,
                                 translation_profile,
+                                burn_subtitles,
                             ),
                             Request::StartInProject {
                                 project_id,
                                 path,
                                 use_subtitles,
                                 translation_profile,
-                            } => runtime.create_in_project(
+                                burn_subtitles,
+                            } => runtime.create_in_project_with_export_options(
                                 &project_id,
                                 &path,
                                 use_subtitles,
                                 translation_profile,
+                                burn_subtitles,
                             ),
                             Request::Resume(id) => runtime.load(&id),
                             _ => unreachable!(),

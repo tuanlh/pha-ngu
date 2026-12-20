@@ -19,6 +19,7 @@ param(
     [string]$Duration = '75',
     [int]$ProcessStep = 4,
     [switch]$SkipRun,
+    [Parameter(ParameterSetName = "Video")][switch]$ProjectReady,
     [string]$DemoRoot = 'C:\PhaNguDemo',
     [string]$Out = (Join-Path $PSScriptRoot '..\docs\images'),
     [string]$Exe = (Join-Path $PSScriptRoot '..\target\release\pha-ngu.exe'),
@@ -76,6 +77,34 @@ if ($LASTEXITCODE -ne 0) { throw 'Không chép được cấu hình dịch cloud
 $demoClip = $clip
 $process = $null
 try {
+    if ($ProjectReady -or $SkipRun) {
+        $argsForCapture = @()
+        $file = '03-san-sang.png'
+        if ($ProjectReady) {
+            $qa = Join-Path (Split-Path $Exe) 'qa.exe'
+            $created = & $qa project-create 'Chuyện xưa bên sông'
+            if ($LASTEXITCODE -ne 0 -or $created -notmatch '^project_id=(proj-[0-9-]+)$') { throw 'Không tạo được Project mẫu' }
+            $argsForCapture = @('--open-project', $Matches[1], '--tab', 'episodes')
+            $file = '10-phu-de-project.png'
+        }
+        New-Item -ItemType Directory -Force $Out | Out-Null
+        $env:DUB_QA_SCREENSHOT_SOURCE = $demoClip
+        $env:DUB_QA_SCREENSHOT_OUTPUT = Join-Path $Out $file
+        try {
+            $startArgs = @{FilePath = $Exe; PassThru = $true}
+            if ($argsForCapture.Count) { $startArgs.ArgumentList = $argsForCapture }
+            $process = Start-Process @startArgs
+            if (!$process.WaitForExit(60000) -or !(Test-Path $env:DUB_QA_SCREENSHOT_OUTPUT)) {
+                throw "Không chụp được ảnh $file từ bộ đệm của ứng dụng"
+            }
+            Write-Output $env:DUB_QA_SCREENSHOT_OUTPUT
+        }
+        finally {
+            Remove-Item Env:DUB_QA_SCREENSHOT_SOURCE, Env:DUB_QA_SCREENSHOT_OUTPUT -ErrorAction SilentlyContinue
+        }
+        return
+    }
+
     $process = Start-Process $Exe -PassThru
     $null = Wait-Element $process 'Chọn phim tiếng Trung' 'Text' 60
     Start-Sleep 3
@@ -96,7 +125,6 @@ try {
     $null = Wait-Element $process 'Sẵn sàng thuyết minh' 'Text' 30
     Start-Sleep 4
     Save-Window $process (Join-Path $Out '03-san-sang.png')
-    if ($SkipRun) { return }
 
     Click-Element (Wait-Element $process 'Thuyết minh video' 'Button')
     $captured = $false

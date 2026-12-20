@@ -109,6 +109,7 @@ Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất
 - **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), API key chuẩn OpenAI hoặc Anthropic (gợi ý `deepseek-v4.1-flash`).
 - **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) → chạy cài đặt (SmartScreen: *Thông tin thêm → Vẫn chạy*) → mở app để tải thành phần lần đầu → khi bắt đầu thuyết minh (hoặc vào **File → Cấu hình API dịch cloud…**) nhập API và bấm **Kiểm tra kết nối**.
 - **Cách dùng (4 bước):** **Chọn video** (MP4) → chọn **Thể loại dịch** (giữ *Ưu tiên phụ đề khi dịch*) → bấm **Thuyết minh video** → bấm **Phát video** (`Phim_thuyetminh.mp4` nằm cạnh phim gốc).
+- Bật **Ghi phụ đề Việt lên MP4** trước khi bắt đầu nếu muốn làm mờ chữ Trung mà OCR nhận ra và ghi chữ Việt trắng trên nền đen 60% ngay trên khung hình. Tùy chọn có ở màn hình chọn video và trong Project, mặc định tắt.
 
 ## Câu hỏi thường gặp
 

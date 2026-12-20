@@ -23,6 +23,7 @@ def main():
         ("separate", "Stereo WAV to isolated backing WAV"),
         ("asr", "WAV to timestamped Mandarin JSON"),
         ("translate", "Mandarin JSON to translated Vietnamese JSON"),
+        ("subtitles", "MP4 to source subtitle evidence"),
         ("tts", "Vietnamese JSON to one voice and a WAV manifest"),
     ]:
         stage = stages.add_parser(name, help=help_text)
@@ -83,6 +84,10 @@ def main():
                         if reader.is_alive() and count != reported:
                             common.progress(0.995, f"Đang hoàn tất đọc phụ đề ({count} khung).")
                             reported = count
+                elif args.stage == "subtitles":
+                    implementation.run(args.input, args.output)
+                    if not args.output.is_file():
+                        raise RuntimeError("OCR không tạo được tọa độ phụ đề Trung")
                 else:
                     implementation.run(args.input, args.output)
     except Exception:

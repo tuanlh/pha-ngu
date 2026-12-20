@@ -121,6 +121,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T111 — Đưa ảnh và tên nhân vật đã xác nhận tới Vision | Tuan xác nhận người cầm rìu là Hạ Minh Viễn. Ưu tiên ảnh xác nhận, giữ tên trong danh sách ứng viên và gửi ảnh kèm nhãn văn bản. | [Quyết định T111](#t111--ảnh-tham-chiếu-có-tên-đã-xác-nhận), `qa.md` T111 |
 | T112 — Lời thoại đã xác nhận có mốc thời gian | Đưa xác nhận người nói, người nghe, cặp xưng hô và câu Việt vào lần dịch lại ngay từ worker. | `plan.md` T112, `qa.md` T112 |
 | T113 — Dựng Film Bible từ lời thoại và phụ đề nguồn | Tái dùng dữ liệu theo mốc đã kiểm, quét những khoảng còn thiếu và tổng hợp cầu nối theo thứ tự phim. | `plan.md` T113, `qa.md` T113 |
+| T120 — Xuất phụ đề tiếng Việt | Tuan chốt phạm vi là che chữ Trung dính trên hình và ghi chữ Việt vào MP4. Đã đo phương án NVENC trên fixture 1080p30. | [Nghiên cứu T120](#t120--xuất-phụ-đề-tiếng-việt), `qa.md` T120 |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -940,3 +941,30 @@ Windows và CI dùng chung qa/test.ps1 với Python UTF-8. Giữ cổng rustfmt 
 - Lượt xác minh từ checkpoint giữ ASR/OCR đã kiểm. Nếu hậu kiểm vẫn thấy số đếm từ mẩu OCR dạng động từ tình thái đứng cạnh một chữ số trơ, lưu dấu lửng và phát WAV im lặng ngắn cho riêng câu này để giữ nguyên âm gốc. Với đại từ 我 đứng riêng trên một thẻ, không giữ cách tự xưng hàm ý thân phận khi đầu vào chỉ có đại từ đó. Dùng Tôi ở đường hoàn thiện. Lời thoại xác nhận bằng tay đi qua đường ưu tiên có sẵn.
 - Thêm biên dự trữ 40 ms khi lời đọc thực sự cần tăng tốc ở điểm cuối video, vì atempo xử lý theo khối. Không đổi giới hạn tốc độ. Báo cáo bản trộn ghi thêm mốc đầu câu bị giới hạn mẫu âm thanh để phân biệt nguyên nhân. Không đo nhận dạng Nam/Nữ có đáp án hoặc chất lượng nghe qua người.
 - Lượt thứ ba phát hiện kết quả nghe lại “死。” từng vô tình mở khóa số “ba”. Bằng chứng phải chứa cùng số sau chuẩn hóa số Trung, với ranh giới số đầy đủ để 14 không khớp 4. Kiểm tra cả sau khi đọc kết quả dịch đã lưu để bảo vệ đầu ra từ checkpoint cũ. Không ghi đè nội dung do người dùng xác nhận.
+
+## T120 — Xuất phụ đề tiếng Việt
+
+Phụ đề nguồn theo FR-007 là đầu vào hỗ trợ dịch. Phụ đề Việt đầu ra có thể lấy từ `translation.json` đã qua kiểm tra, dùng `vi`, `start_ms` và `end_ms`. Giữ mốc thoại trên timeline video. Câu Việt hiện cũng phục vụ TTS và có thể đã được rút gọn theo ngân sách phát âm. Bản đầu nên dùng chung câu chữ để người xem đọc đúng lời thuyết minh. Có thể ngắt dòng tại khoảng trắng để dễ đọc.
+
+| Cách xuất | Lợi ích | Đánh đổi |
+|---|---|---|
+| Track tiếng Việt trong MP4 (`mov_text`, mã `vie`) | Một tệp, có thể bật/tắt trên trình phát hỗ trợ, giữ nguyên dữ liệu hình và tiếng khi ghép | Hiển thị và tự bật tùy trình phát. Chữ Trung đã dính vào hình có thể đè lên chữ Việt |
+| SRT UTF-8 rời | Dễ sửa, dùng lại cho video đã xuất, hoặc nhập vào công cụ biên tập | Đi kèm MP4 thành hai tệp. Khả năng tự nhận tùy trình phát |
+| Đóng chữ vào hình bằng ASS/libass | Chữ luôn hiện, có thể chọn vị trí trên vùng chữ Trung hoặc đặt nền che | Phải mã hóa lại hình, cần kiểm tra phông tiếng Việt, hiệu năng CUDA/NVENC và vị trí trên nguồn dọc/ngang |
+| Track SRT hoặc ASS trong MKV | Có thể giữ phụ đề văn bản hoặc kiểu trình bày ASS | Thêm định dạng xuất ngoài MP4 hiện có. Để sau nếu phát sinh nhu cầu |
+
+**Phạm vi Tuan xác nhận.** Che chữ Trung đã dính vào hình bằng vùng phủ đặc và ghi chữ Việt trực tiếp vào MP4. Track MP4, SRT đầu ra và MKV đã loại vì không thay pixel chứa chữ Trung. Làm mờ cũng có thể để lộ nét chữ. Khôi phục nền bằng inpainting chưa đo và chưa cần cho mục tiêu che chữ. Phương án đã đo dùng FFmpeg drawbox + ASS/libass, giải mã NVDEC và mã hóa H.264 NVENC. Xem [bằng chứng](qa.md#t120--đo-ghi-chữ-việt-lên-khung-hình).
+
+Nguồn: [FFmpeg streamcopy và mapping](https://ffmpeg.org/ffmpeg.html), [FFmpeg subtitles/libass](https://www.ffmpeg.org/ffmpeg-filters.html#subtitles-1), [The Language Bank of Finland: MP4, MKV và phụ đề đóng vào hình](https://www.kielipankki.fi/support/subtitling-videos-with-ffmpeg-and-opensmile/).
+
+Trên mẫu cắt 180 giây T119, [thử nghiệm thực tế](qa.md#t120--mẫu-phim-cắt-180-giây) xác nhận cách che theo biên OCR và ghi chữ lên hình. Thời gian tăng ở mux cuối 8,79 giây, còn quét tọa độ riêng mất 116,83 giây. Nên lưu tọa độ ngay trong OCR đang chạy để tránh quét lại. Chưa đo chi phí tăng thêm của cách lưu tọa độ. Dải cố định đã thử che kín chữ ở các khung đối chứng nhưng che cả khi im lặng. Cấu hình CQ 21 làm dung lượng gần gấp đôi trên mẫu. Chưa đo cấu hình bitrate gần nguồn, vùng che theo thời gian hoặc video có chữ di chuyển.
+
+**Cập nhật theo yêu cầu Tuan.** Thay dải đen cố định bằng làm mờ cục bộ theo hộp và thời gian phụ đề Trung, dùng lại tọa độ OCR đã lưu. So khớp mẫu nét chữ gần biên cue để điều chỉnh mốc bật/tắt và mã hóa VBR gần bitrate nguồn. Dải đen luôn hiện đã loại vì che cảnh khi không có phụ đề. Bản thử mới gần dung lượng nguồn, có vệt mờ sáng nơi nguyên bản có chữ. [Số đo và kiểm tra trên mẫu](qa.md#t120--làm-mờ-theo-thời-gian-giữ-dung-lượng-gần-nguồn).
+
+Tuan chọn đặt chữ Việt ngay trên vùng chữ Trung đã làm mờ để dùng cùng một dòng hiển thị. Vị trí dưới vùng mờ trong thử nghiệm trước đã loại vì tạo cảm giác hai dòng. [Kết quả xuất và kiểm tra](qa.md#t120--đặt-chữ-việt-ngay-trên-vùng-mờ).
+
+Tuan yêu cầu xem thử chữ đen trên nền trắng ôm câu Việt. Đã xuất biến thể theo vị trí chồng vùng mờ và kiểm tra bằng mắt trên mẫu, [bằng chứng T120](qa.md#t120--thử-nền-trắng-chữ-đen). Kiểu nền đang ở mức thử, chưa chọn mặc định.
+
+Đã thử chữ trắng và nền đen 60% độ đục theo yêu cầu Tuan. [Bằng chứng và MP4](qa.md#t120--thử-nền-đen-60-và-chữ-trắng). Kiểu nền vẫn ở mức xem thử.
+
+**Tuan chọn tích hợp** chữ trắng nền đen 60%, đặt chồng trên đúng vùng OCR đã làm mờ. Bản app lưu hộp cùng cue OCR, giới hạn mask theo thời gian của cue, giữ đường dịch hiện tại khi có track chữ. Sau khi ghép AAC, nhánh tùy chọn thêm lượt mã hóa NVENC với VBR gần nguồn. Đường tắt tiếp tục sao chép hình. [Xác nhận T120 trên mẫu](qa.md#t120--tích-hợp-xuất-mp4).

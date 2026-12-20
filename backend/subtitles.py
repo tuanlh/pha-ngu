@@ -147,13 +147,13 @@ def _consensus(group):
 
     Look-alike readings are one subtitle. The majority can be a repeated misread, so a clearly surer
     look-alike wins; on a tie of votes the surer one wins."""
-    votes = Counter(k for _, k, _ in group)
+    votes = Counter(k for _, k, _, _ in group)
     winner, count = votes.most_common(1)[0]
     if len(winner) < 4:  # shorter readings are only grouped when equal
         return winner, count, count
 
     def mean(key):
-        scores = [score for _, k, score in group if k == key]
+        scores = [score for _, k, score, _ in group if k == key]
         return sum(scores) / len(scores)
 
     alike = [key for key in votes if key == winner or _look_alike(key, winner)]
@@ -163,17 +163,22 @@ def _consensus(group):
     return best, votes[best], sum(votes[key] for key in alike)
 
 
-def add_frame(group, cues, at, text, confidence, frame_ms=FRAME_MS):
+def union_rects(boxes):
+    return [min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+def add_frame(group, cues, at, text, confidence, frame_ms=FRAME_MS, rect=None):
     """Stage 5: Merge consecutive near-identical readings and retain consensus wording."""
     key = "".join(WORDS.findall(normalize_ocr_text(text)))
     if key and group:
         previous = group[-1][1]
         if at - group[-1][0] <= max(frame_ms, 500) + 15 and _same_reading(key, previous):
-            group.append((at, key, confidence))
+            group.append((at, key, confidence, rect))
             return
     if group:
         winner, count, shown = _consensus(group)
-        scores = [score for _, k, score in group if k == winner]
+        scores = [score for _, k, score, _ in group if k == winner]
         mean_score = sum(scores) / len(scores)
         keep = shown >= 2 and shown / len(group) > 0.60
         if keep or (len(group) == 1 and mean_score >= (0.90 if len(winner) >= 2 else SURE_THRESHOLD)):
@@ -184,6 +189,9 @@ def add_frame(group, cues, at, text, confidence, frame_ms=FRAME_MS):
                 "samples": count,
                 "confidence": mean_score,
             }
+            boxes = [box for _, _, _, box in group if box is not None]
+            if boxes:
+                cue["rect"] = union_rects(boxes)
             last = cues[-1] if cues else None
             # A stray bad sample splits one subtitle: a one-sample piece with the same words rejoins it.
             if (last and last["text"] == winner and min(last["samples"], count) == 1
@@ -192,11 +200,13 @@ def add_frame(group, cues, at, text, confidence, frame_ms=FRAME_MS):
                                       / (last["samples"] + count))
                 last["samples"] += count
                 last["end_ms"] = cue["end_ms"]
+                if "rect" in cue:
+                    last["rect"] = union_rects([last.get("rect", cue["rect"]), cue["rect"]])
             else:
                 cues.append(cue)
         group.clear()
     if key:
-        group.append((at, key, confidence))
+        group.append((at, key, confidence, rect))
 
 
 def _ensure_keys_file(model_dir, cache_name):
@@ -517,7 +527,7 @@ def _centred(item, frame_w):
 
 
 def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh=SCORE_THRESHOLD,
-                     style=None, learn=False):
+                     style=None, learn=False, geometry=None):
     """Stage 2 & 3: Full-frame detection (no pre-crop), spatial filter, full-res recognition."""
     h, w = img.shape[:2]
     scale = 1.0
@@ -595,6 +605,11 @@ def infer_full_frame(ocr, img, y_min, y_max, det_max_side, cv2, np, score_thresh
         if abs((left + right) / 2 - w / 2) <= 0.03 * w:
             for item in boxes:
                 style.observe(outlined_fill(img, item[4], cv2, np), item[2], item[0])
+    if geometry is not None:
+        points = np.concatenate([part[3][4] for parts in per_line.values() for part in parts])
+        low, high = points.min(axis=0), points.max(axis=0)
+        geometry[:] = [max(0.0, float(low[0]) / w), max(0.0, float(low[1]) / h),
+                       min(1.0, float(high[0]) / w), min(1.0, float(high[1]) / h)]
     return text, confidence
 
 
@@ -602,16 +617,18 @@ def _infer_keyframe(engine_pool, image, y_min, y_max, style, cv2, np):
     """Run fast OCR + optional server verification on one changed frame using a pooled engine tuple."""
     fast_ocr, server_ocr, det_max = engine_pool.get()
     try:
+        rect = []
         text, conf = infer_full_frame(
-            fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True
+            fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True, geometry=rect
         )
         if server_ocr is not None and text and conf < VERIFY_THRESHOLD:
+            verified_rect = []
             v_text, v_conf = infer_full_frame(
-                server_ocr, image, y_min, y_max, 640, cv2, np, style=style
+                server_ocr, image, y_min, y_max, 640, cv2, np, style=style, geometry=verified_rect
             )
             if v_text and v_conf >= conf - 0.05:
-                text, conf = v_text, v_conf
-        return text, conf
+                text, conf, rect = v_text, v_conf, verified_rect
+        return text, conf, rect or None
     finally:
         engine_pool.put((fast_ocr, server_ocr, det_max))
 
@@ -651,12 +668,13 @@ def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
     group, cues = [], []
     style = SubtitleStyle()
     prev_sig = None
-    last_text, last_conf = "", 0.0
+    last_text, last_conf, last_rect = "", 0.0, None
     outlined_seen = False
     kernel = np.ones((3, 3), np.uint8)
 
     if workers <= 1:
-        fast_ocr, server_ocr, det_max = _load_ocr_engines()
+        engine_pool = queue.Queue()
+        engine_pool.put(_load_ocr_engines())
         with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
             try:
@@ -671,20 +689,14 @@ def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
                     changed, has_signal = _band_changed(prev_sig, sig, cv2, np, kernel, outlined_seen)
                     if changed:
                         if not has_signal:
-                            last_text, last_conf = "", 0.0
+                            last_text, last_conf, last_rect = "", 0.0, None
                         else:
-                            last_text, last_conf = infer_full_frame(
-                                fast_ocr, image, y_min, y_max, det_max, cv2, np, style=style, learn=True
+                            last_text, last_conf, last_rect = _infer_keyframe(
+                                engine_pool, image, y_min, y_max, style, cv2, np
                             )
-                            if server_ocr is not None and last_text and last_conf < VERIFY_THRESHOLD:
-                                v_text, v_conf = infer_full_frame(
-                                    server_ocr, image, y_min, y_max, 640, cv2, np, style=style
-                                )
-                                if v_text and v_conf >= last_conf - 0.05:
-                                    last_text, last_conf = v_text, v_conf
                         prev_sig = sig
                     at_ms = round(index * 1000 / fps)
-                    add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms)
+                    add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms, rect=last_rect)
                     index += 1
                     on_frames(index)
                 if process.wait():
@@ -705,19 +717,19 @@ def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
     max_in_flight = workers * 3
 
     def _drain(force_all=False):
-        nonlocal last_text, last_conf, in_flight
+        nonlocal last_text, last_conf, last_rect, in_flight
         while pending:
             item_idx, payload, is_future = pending[0]
             if not force_all and is_future and not payload.done() and in_flight < max_in_flight:
                 break
             pending.popleft()
             if is_future:
-                last_text, last_conf = payload.result()
+                last_text, last_conf, last_rect = payload.result()
                 in_flight -= 1
             elif payload is not None:
-                last_text, last_conf = payload
+                last_text, last_conf, last_rect = payload
             at_ms = round(item_idx * 1000 / fps)
-            add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms)
+            add_frame(group, cues, at_ms, last_text, last_conf, frame_ms=frame_ms, rect=last_rect)
             on_frames(item_idx + 1)
 
     with ThreadPoolExecutor(max_workers=workers) as executor, subprocess.Popen(
@@ -737,7 +749,7 @@ def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
                 if changed:
                     prev_sig = sig
                     if not has_signal:
-                        pending.append((index, ("", 0.0), False))
+                        pending.append((index, ("", 0.0, None), False))
                     else:
                         future = executor.submit(
                             _infer_keyframe, engine_pool, image.copy(), y_min, y_max, style, cv2, np
@@ -782,19 +794,24 @@ def run(source, output, on_frames=lambda _: None, *, start_ms=0, end_ms=None):
                                      timeout=30))["streams"]
         cues = select_track(streams, source, ffmpeg)
         kind = "text"
-        if not cues:
+        burn_cues = None
+        if not cues or os.environ.get("DUB_BURN_SUBTITLES") == "1":
             video = next(s for s in streams if s.get("codec_type") == "video"
                          and not s.get("disposition", {}).get("attached_pic"))
+            scanned = scan_frames(source, video, ffmpeg, on_frames, start_ms, end_ms)
             if start_ms or end_ms is not None:
-                cues = scan_frames(source, video, ffmpeg, on_frames, start_ms, end_ms)
-                cues = crop_cues(cues, start_ms, end_ms, offset_ms=start_ms)
+                scanned = crop_cues(scanned, start_ms, end_ms, offset_ms=start_ms)
+            if cues:
+                burn_cues = scanned
             else:
-                cues = scan_frames(source, video, ffmpeg, on_frames)
-            kind = "ocr" if cues else "none"
-        elif start_ms or end_ms is not None:
+                cues = scanned
+                kind = "ocr" if cues else "none"
+        if kind == "text" and (start_ms or end_ms is not None):
             cues = crop_cues(cues, start_ms, end_ms)
-        write_json(output, {"kind": kind, "cues": cues,
-                            "elapsed_ms": round((time.monotonic() - started) * 1000)})
+        result = {"kind": kind, "cues": cues, "elapsed_ms": round((time.monotonic() - started) * 1000)}
+        if burn_cues is not None:
+            result["burn_cues"] = burn_cues
+        write_json(output, result)
     except (OSError, ValueError, ImportError, KeyError, StopIteration, subprocess.SubprocessError) as exc:
         # Keep audio processing usable when the optional reading fails. Do not cache the failure.
         print(f"Không đọc được phụ đề hỗ trợ: {exc}", file=sys.stderr)

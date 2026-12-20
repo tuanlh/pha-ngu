@@ -143,3 +143,15 @@ Tách điều phối Rust theo job, Project và cấu hình, tách chuẩn bị 
 ## T119 — Cổng release cho mẫu T103
 
 Chạy từ đầu qua Project với bản release. Đối chiếu OCR, lời dịch, vai nói và tệp xuất trên mẫu cắt. Kiểm tra SHA-256 của luồng hình, giải mã CPU và CUDA, đo độ lớn và đỉnh âm thanh sau AAC. Đồng bộ ngân sách lời dịch với thời điểm kết thúc video mà Rust đã đo bằng FFprobe. Lọc nhãn người nói và người nghe trùng nhau trước khi dùng cho dịch hoặc cập nhật ảnh tham chiếu.
+
+## T120 — Che chữ Trung và ghi chữ Việt lên MP4, phương án triển khai
+
+Dùng lời Việt và timeline từ bản dịch cuối. Với nguồn có chữ dính hình, xác định vùng chữ theo bằng chứng OCR nếu có đủ thông tin vị trí, ổn định vùng giữa các câu và kiểm tra sai lệch với mẫu dọc/ngang, chữ hai dòng hoặc đổi vị trí. Nếu thiếu bằng chứng, cho người dùng xác nhận vùng che từ khung mẫu trước khi xuất. Vùng phủ cố định đã đo là điểm chuẩn, cần thử vùng phủ chỉ trong khoảng có chữ gốc để giảm che hình ở quãng im.
+
+Ghi ASS làm đầu vào nội bộ cho libass, vẽ nền đặc trước chữ Việt, mã hóa trong lần xuất cuối bằng NVDEC/H.264 NVENC và ghép AAC đã chuẩn hóa. Kiểm tra dấu Việt, xuống dòng, vùng che kín chữ gốc, đồng bộ thoại và hình/tiếng trước công bố MP4. Đo riêng thời gian mã hóa và chênh lệch Export so với đường stream copy trên cùng mẫu phim đã cắt.
+
+Sau khi thử thực tế, hướng cho mẫu chữ Trung cố định là mask mềm theo hộp từng cue, giới hạn theo thời gian xuất hiện và giữ bitrate video gần nguồn khi mã hóa. Ưu tiên tái dùng tọa độ OCR và chỉ dò lại các biên thời gian cần làm rõ. Xem QA T120 về cue thiếu hộp và giới hạn xác minh chuyển câu.
+
+Căn chữ Việt vào tâm vùng chữ Trung đã làm mờ. Mẫu có vùng chữ ổn định dùng vị trí Y=938 ở chiều cao 1080 px. Nguồn có vị trí thay đổi cần căn theo vùng đã xác định cho cue đó.
+
+Thiết kế T120 đã triển khai bằng cờ `burn_subtitles` theo job. Giữ tọa độ chuẩn hóa ở `subtitles.json` (cue ảnh riêng khi còn ưu tiên track chữ cho dịch), tạo hai lớp ASS nội bộ từ tọa độ và bản dịch cuối, mã hóa sau khi đã chuẩn hóa AAC. Kiểm tra thành phẩm trước công bố. Tắt tùy chọn giữ đường stream copy sẵn có. Nếu OCR không tạo được bằng chứng ở bước tách âm, bước xuất thử đọc lại; nguồn không có hộp hợp lệ chỉ ghi chữ Việt theo timeline dịch.

@@ -52,6 +52,7 @@ pub struct DubbingApp {
     job: Option<Job>,
     source: Option<PathBuf>,
     use_subtitles: bool,
+    burn_subtitles: bool,
     translation_profile: TranslationProfile,
     error: Option<String>,
     initializing: bool,
@@ -82,6 +83,7 @@ pub struct DubbingApp {
     portrait_lightbox: Option<PortraitLightbox>,
     pending_cli_open: Option<(String, Option<WorkspaceTab>)>,
     pending_cli_lightbox: Option<String>,
+    pending_screenshot: Option<(PathBuf, PathBuf)>,
     workspace_tab: WorkspaceTab,
     bible_tab: BibleSubTab,
     bible_dirty: bool,
@@ -152,6 +154,7 @@ impl DubbingApp {
             job: None,
             source: None,
             use_subtitles: true,
+            burn_subtitles: false,
             translation_profile: TranslationProfile::Auto,
             error: None,
             initializing: true,
@@ -175,6 +178,9 @@ impl DubbingApp {
             portrait_lightbox: None,
             pending_cli_open,
             pending_cli_lightbox,
+            pending_screenshot: std::env::var_os("DUB_QA_SCREENSHOT_SOURCE")
+                .zip(std::env::var_os("DUB_QA_SCREENSHOT_OUTPUT"))
+                .map(|(source, output)| (source.into(), output.into())),
             workspace_tab: WorkspaceTab::Episodes,
             bible_tab: BibleSubTab::Summary,
             bible_dirty: false,
@@ -198,6 +204,46 @@ impl DubbingApp {
             add_char_modal: None,
             add_rel_modal: None,
             toast: None,
+        }
+    }
+
+    fn screenshot_fixture(&mut self, ctx: &egui::Context) {
+        let captured = ctx.input(|input| {
+            input.events.iter().find_map(|event| {
+                if let egui::Event::Screenshot {
+                    user_data, image, ..
+                } = event
+                {
+                    Some((
+                        user_data.data.as_ref()?.downcast_ref::<PathBuf>()?.clone(),
+                        image.clone(),
+                    ))
+                } else {
+                    None
+                }
+            })
+        });
+        if let Some((path, image)) = captured {
+            let _ = image::save_buffer(
+                path,
+                image.as_raw(),
+                image.width() as u32,
+                image.height() as u32,
+                image::ColorType::Rgba8,
+            );
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        if self.ready
+            && self.pending_cli_open.is_none()
+            && let Some((source, output)) = self.pending_screenshot.take()
+        {
+            if self.page != Page::Workspace {
+                self.page = Page::Select;
+            }
+            self.select(source);
+            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::new(
+                output,
+            )));
         }
     }
 
@@ -546,6 +592,14 @@ impl DubbingApp {
     }
 
     /// A start the user asked for. The job is theirs again: its stop mark and its retry count are cleared.
+    fn burn_subtitles_control(&mut self, ui: &mut egui::Ui) {
+        ui.checkbox(
+            &mut self.burn_subtitles,
+            heading("Ghi phụ đề Việt lên MP4", 15.0),
+        )
+        .on_hover_text("Làm mờ chữ Trung nhận dạng trên hình và ghi chữ Việt chồng lên.");
+    }
+
     fn begin(&mut self, request: Request) {
         if let Request::Resume(id) | Request::Revoice { id, .. } = &request {
             self.auto.user_started(id);
@@ -671,6 +725,7 @@ impl DubbingApp {
                         heading("Ưu tiên phụ đề khi dịch", 15.0),
                     )
                     .on_hover_text("Đọc track chữ hoặc nhận dạng phụ đề trên hình bằng CPU.");
+                    self.burn_subtitles_control(ui);
                     ui.add_space(12.0);
                 }
                 ui.horizontal_wrapped(|ui| {
@@ -691,6 +746,7 @@ impl DubbingApp {
                         self.begin(Request::Start {
                             path,
                             use_subtitles: self.use_subtitles,
+                            burn_subtitles: self.burn_subtitles,
                             translation_profile: self.translation_profile,
                         });
                     }
@@ -1038,6 +1094,7 @@ impl eframe::App for DubbingApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.worker.tick();
         self.receive_events();
+        self.screenshot_fixture(ctx);
         self.portraits.poll_decoded(ctx);
         self.tick_toast();
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
@@ -1477,6 +1534,7 @@ mod tests {
         let mut last_start = Some(Request::Start {
             path: PathBuf::from("phim.mp4"),
             use_subtitles: true,
+            burn_subtitles: false,
             translation_profile: TranslationProfile::Auto,
         });
         upgrade_start_to_resume(&mut last_start, "job-123");

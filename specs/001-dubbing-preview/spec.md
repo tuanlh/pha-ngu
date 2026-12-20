@@ -66,6 +66,8 @@ Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). T
 
 ## Hỗ trợ dịch bằng phụ đề
 
+- **FR-015 — Phụ đề Việt trên hình khi xuất MP4 (T120).** Người dùng có thể bật theo job trước khi bắt đầu. Dùng tọa độ và thời gian từ OCR để làm mờ vùng chữ Trung dính hình, đặt lời Việt đã dịch lên cùng vị trí bằng chữ trắng trên nền đen 60% độ đục. Xuất NVENC với bitrate gần luồng video nguồn. Giữ âm thanh đã trộn và video nguồn. Mặc định tắt.
+
 - **FR-007** — Người dùng có thể bật phụ đề hỗ trợ dịch theo từng video. Ưu tiên track văn bản tiếng Trung, sau đó đọc chữ trên hình bằng OCR cục bộ. Phụ đề hỗ trợ chọn cách viết khi câu có mốc thời gian và nội dung trùng khớp với ASR. Khi phần lớn thẻ phụ đề rõ của video khớp lời nghe được (ít nhất 20 thẻ, 75 %), phụ đề được coi là kịch bản thoại: thẻ rõ được giữ cả khi ASR nghe sai, hoặc không nhận ra gì nhưng giải mã riêng đoạn âm thanh đó có tiếng nói. Thẻ không thay lời thoại khác đang nói cùng lúc, trừ trường hợp chỉ có một câu ngắn, dài tương đương, nằm trọn trong thời gian thẻ (coi là ASR nghe sai); thẻ im lặng (tiêu đề, bảng hệ thống), biển hiệu đứng lâu, thẻ chủ yếu là chữ số và tiếng ho/cười vẫn không được thêm. Giữ nguyên thoại gốc, người nói, số lượng, phủ định và đại từ. Job tiếp tục khi phụ đề thiếu hoặc không đọc được.
 - **SC-006** — So sánh hai đoạn 10 phút với cấu hình cũ và mới, ghi số chỗ hiệu chỉnh, ví dụ có lợi hoặc gây lỗi và chi phí OCR thực tế. Kiểm tra cả đường lui khi không có dữ liệu phụ đề.
 

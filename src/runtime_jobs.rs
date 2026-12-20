@@ -15,13 +15,40 @@ impl Runtime {
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     ) -> Result<Job> {
-        self.create_job(source, true, use_subtitles, translation_profile, None, None)
+        self.create_with_export_options(source, use_subtitles, translation_profile, false)
+    }
+
+    pub fn create_with_export_options(
+        &self,
+        source: &Path,
+        use_subtitles: bool,
+        translation_profile: TranslationProfile,
+        burn_subtitles: bool,
+    ) -> Result<Job> {
+        self.create_job(
+            source,
+            true,
+            use_subtitles,
+            translation_profile,
+            None,
+            None,
+            burn_subtitles,
+        )
     }
 
     pub fn create_preview(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, false, false, TranslationProfile::Auto, None, None)
+        self.create_job(
+            source,
+            false,
+            false,
+            TranslationProfile::Auto,
+            None,
+            None,
+            false,
+        )
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn create_job(
         &self,
         source: &Path,
@@ -30,6 +57,7 @@ impl Runtime {
         translation_profile: TranslationProfile,
         project_id: Option<String>,
         episode_order: Option<u32>,
+        burn_subtitles: bool,
     ) -> Result<Job> {
         ensure!(
             source
@@ -69,6 +97,7 @@ impl Runtime {
             voice,
             earlier_outputs: Vec::new(),
             use_subtitles,
+            burn_subtitles,
             translation_profile,
             description: None,
             project_id,

@@ -184,6 +184,8 @@ pub struct Job {
     #[serde(default)]
     pub use_subtitles: bool,
     #[serde(default)]
+    pub burn_subtitles: bool,
+    #[serde(default)]
     pub translation_profile: TranslationProfile,
     #[serde(default)]
     pub description: Option<String>,
@@ -580,6 +582,7 @@ mod voice_tests {
                 voice_folder: voice_folder("hai-dang"),
                 earlier_outputs: Vec::new(),
                 use_subtitles: false,
+                burn_subtitles: false,
                 translation_profile: TranslationProfile::Auto,
                 project_id: None,
                 episode_order: None,

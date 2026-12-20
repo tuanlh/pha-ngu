@@ -56,7 +56,7 @@ Copy-Item LICENSE, THIRD_PARTY_NOTICES.md $stage
 $ffmpeg = if ($FfmpegDir) { Join-Path $FfmpegDir 'ffmpeg.exe' } else { Resolve-Tool 'ffmpeg' '' }
 $ffprobe = if ($FfmpegDir) { Join-Path $FfmpegDir 'ffprobe.exe' } else { Resolve-Tool 'ffprobe' '' }
 $buildConf = & $ffmpeg -hide_banner -buildconf 2>&1 | Out-String
-foreach ($needed in '--enable-nvenc', '--enable-gpl') {
+foreach ($needed in '--enable-nvenc', '--enable-gpl', '--enable-libass') {
     if ($buildConf -notmatch [regex]::Escape($needed)) { throw "FFmpeg build lacks $needed." }
 }
 Copy-Item $ffmpeg, $ffprobe "$stage\bin"

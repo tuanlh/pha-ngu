@@ -1,5 +1,6 @@
 mod encode;
 mod narration;
+mod subtitles;
 
 #[cfg(test)]
 pub(super) use narration::read_wav_f32_direct;
@@ -18,6 +19,7 @@ impl Runtime {
         vocals: &Path,
         voice: &Path,
         publication: &Publication<'_>,
+        subtitle_base: Option<&Path>,
         dir: &Path,
         report: &mut Reporter<'_>,
     ) -> Result<()> {
@@ -30,7 +32,34 @@ impl Runtime {
         let lines = read_lines(&voice.join("manifest.json"), Stage::Voice, end_ms)?;
         let frames = (duration * 48_000.0).round() as u64;
         let duration_arg = format!("{duration:.6}");
-        let draft = &publication.draft;
+        if let Some(base) = subtitle_base {
+            let evidence = base.join("subtitles.json");
+            if !evidence.is_file() {
+                report.say("Đọc tọa độ phụ đề Trung bằng OCR")?;
+                let mut cmd = self.model("subtitles", video, &evidence);
+                cmd.env("DUB_BURN_SUBTITLES", "1")
+                    .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
+                    .env("DUB_SUBTITLE_FFPROBE", self.probe().get_program());
+                report.run(&mut cmd, None)?;
+            }
+        }
+        let captions = subtitle_base
+            .map(|base| {
+                subtitles::Captions::load(
+                    base,
+                    &read_lines(&base.join("translation.json"), Stage::Translate, end_ms)?,
+                    &source_probe,
+                    end_ms,
+                )
+            })
+            .transpose()?
+            .flatten();
+        let uncaptioned = dir.join("mix-master-caption-source.mp4");
+        let draft = if captions.is_some() {
+            &uncaptioned
+        } else {
+            &publication.draft
+        };
         if lines.is_empty() || !vocals.is_file() {
             if !original.is_file() {
                 self.prepare_audio(video, original, duration, report)?;
@@ -81,6 +110,10 @@ impl Runtime {
                 report,
             )?;
         }
+        if let Some(captions) = captions {
+            captions.render(self, draft, &publication.draft, dir, duration, report)?;
+        }
+        let draft = &publication.draft;
         let final_probe = self.read_probe(draft, &dir.join("result-probe.json"), report)?;
         let source_video = source_probe.video()?;
         let result_video = final_probe.video()?;
@@ -98,7 +131,7 @@ impl Runtime {
         );
         // Decode on NVDEC but let frames come back to system memory: keeping them on the GPU makes ffmpeg fail
         // with "Error reinitializing filters" when the stream changes parameters mid-file (e.g. joined clips).
-        report.check(Some(0.96), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
+        report.check(Some(0.965), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
         let windows = decode_check_windows(duration);
         if windows.is_empty() {
             report.run_ranged(
@@ -108,7 +141,7 @@ impl Runtime {
                     .arg("-i")
                     .arg(draft)
                     .args(["-map", "0:v:0", "-map", "0:a:0", "-f", "null", "NUL"]),
-                Some((duration, 0.96, 0.99)),
+                Some((duration, 0.965, 0.99)),
             )?;
         } else {
             report.run_ranged(
@@ -118,7 +151,7 @@ impl Runtime {
                     .args([
                         "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-f", "null", "NUL",
                     ]),
-                Some((duration, 0.96, 0.975)),
+                Some((duration, 0.965, 0.975)),
             )?;
             let mut tasks = Vec::with_capacity(windows.len());
             for (start_sec, len_sec) in windows {

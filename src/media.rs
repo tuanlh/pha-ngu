@@ -16,6 +16,7 @@ struct Probe {
 #[derive(Deserialize)]
 struct Format {
     duration: String,
+    bit_rate: Option<String>,
 }
 #[derive(Deserialize)]
 struct Stream {
@@ -23,6 +24,8 @@ struct Stream {
     width: Option<u32>,
     height: Option<u32>,
     avg_frame_rate: Option<String>,
+    bit_rate: Option<String>,
+    pix_fmt: Option<String>,
 }
 #[derive(Clone, Deserialize)]
 struct Line {
@@ -109,7 +112,11 @@ impl Runtime {
                 }
                 let mut cmd = self.model("separate", &original, &backing_out);
                 cmd.arg("--vocals-output").arg(&vocals_out);
-                if job.use_subtitles {
+                if job.use_subtitles || job.burn_subtitles {
+                    cmd.env(
+                        "DUB_BURN_SUBTITLES",
+                        if job.burn_subtitles { "1" } else { "0" },
+                    );
                     cmd.arg("--subtitle-video")
                         .arg(video)
                         .arg("--subtitle-output")
@@ -262,6 +269,7 @@ impl Runtime {
                     &vocals,
                     &base.join(&job.voice_folder),
                     &publication,
+                    job.burn_subtitles.then_some(base),
                     dir,
                     report,
                 )
@@ -326,7 +334,7 @@ impl Runtime {
                     "-v",
                     "error",
                     "-show_entries",
-                    "format=duration:stream=codec_type,width,height,avg_frame_rate",
+                    "format=duration,bit_rate:stream=codec_type,width,height,avg_frame_rate,bit_rate,pix_fmt",
                     "-of",
                     "json",
                     "-o",

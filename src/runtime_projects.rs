@@ -8,6 +8,23 @@ impl Runtime {
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     ) -> Result<Job> {
+        self.create_in_project_with_export_options(
+            project_id,
+            source,
+            use_subtitles,
+            translation_profile,
+            false,
+        )
+    }
+
+    pub fn create_in_project_with_export_options(
+        &self,
+        project_id: &str,
+        source: &Path,
+        use_subtitles: bool,
+        translation_profile: TranslationProfile,
+        burn_subtitles: bool,
+    ) -> Result<Job> {
         let project = self
             .store
             .get_project(project_id)?
@@ -32,6 +49,7 @@ impl Runtime {
             translation_profile,
             Some(project.id),
             Some(order),
+            burn_subtitles,
         )
     }
 

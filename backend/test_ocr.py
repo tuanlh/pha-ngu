@@ -52,6 +52,19 @@ def cues_of(samples, step=333):
 
 
 class ReadingTests(unittest.TestCase):
+    def test_export_geometry_keeps_only_recognized_boxes_and_never_crosses_blank(self):
+        line = box(960, 980, 70, 400)
+        geometry = []
+        text = read([line], {760: ("大部落", 0.99)}, geometry=geometry)
+        self.assertEqual(text, "大部落")
+        self.assertAlmostEqual(geometry[0], 760 / 1920)
+        self.assertAlmostEqual(geometry[3], 1015 / 1080)
+        group, cues = [], []
+        subtitles.add_frame(group, cues, 0, text, 0.99, frame_ms=333, rect=geometry)
+        subtitles.add_frame(group, cues, 333, "", 0.0, frame_ms=333)
+        self.assertEqual(cues[0]["rect"], geometry)
+        self.assertEqual(cues[0]["end_ms"], 333)
+
     def test_leading_one_is_restored_only_when_the_wider_reading_adds_exactly_it(self):
         line = box(999, 1000, 74, 694)  # right of centre: the stroke on the left was not detected
         left, mirrored = 652, 1920 - 1346

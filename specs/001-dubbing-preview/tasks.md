@@ -147,3 +147,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T118 Tách module theo trách nhiệm, giữ hợp đồng checkpoint và GUI, chuẩn hóa kiểm thử Windows và hồi quy dữ liệu lưu.
 
 - [x] T119 Dựng release và chạy mẫu cắt T103 xuyên suốt Project, rà toàn bộ lời thoại, nghe bản trộn và kiểm tra MP4.
+
+- [x] T120 Che chữ Trung dính hình và ghi chữ Việt từ bản dịch cuối lên MP4 theo phương án T120. Đo trên mẫu cắt, kiểm tra vùng che, dấu Việt, thời gian và luồng xuất. Bằng chứng xuất bật/tắt, hồi quy OCR và ảnh GUI ở `qa.md` T120.

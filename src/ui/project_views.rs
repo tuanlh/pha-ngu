@@ -803,6 +803,9 @@ impl DubbingApp {
                     );
                 });
         }
+        if self.source.is_some() && !clear_source {
+            self.burn_subtitles_control(ui);
+        }
         if clear_source {
             self.source = None;
         }
@@ -815,6 +818,7 @@ impl DubbingApp {
                 project_id: proj.id.clone(),
                 path,
                 use_subtitles: proj.use_subtitles,
+                burn_subtitles: self.burn_subtitles,
                 translation_profile: proj.genre,
             });
         }

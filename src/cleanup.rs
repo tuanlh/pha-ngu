@@ -56,6 +56,12 @@ fn is_mix_or_export_temp(name: &str) -> bool {
     (name.starts_with("mix-chunk-") && name.ends_with(".f32"))
         || (name.starts_with("vo-chunk-") && name.ends_with(".f32"))
         || (name.starts_with("mix-aac-") && name.ends_with(".aac"))
+        || matches!(
+            name,
+            "mix-master-caption-source.mp4"
+                | "mix-master-caption-vi.ass"
+                | "mix-master-caption-mask.ass"
+        )
         || (name.starts_with("mix-master-") && (name.ends_with(".aac") || name.ends_with(".m4a")))
 }
 
