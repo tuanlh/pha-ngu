@@ -15,6 +15,31 @@ struct Cue {
     rect: Option<[f64; 4]>,
 }
 
+#[derive(Deserialize)]
+struct Boundaries {
+    cues: Vec<Boundary>,
+}
+
+#[derive(Deserialize)]
+struct Boundary {
+    start_ms: u64,
+    end_ms: u64,
+    mask_start_ms: u64,
+    mask_end_ms: u64,
+}
+
+impl Boundaries {
+    fn mask_interval(&self, start: u64, end: u64, clip_end: u64) -> (u64, u64) {
+        self.cues
+            .binary_search_by_key(&start, |cue| cue.start_ms)
+            .ok()
+            .map(|index| &self.cues[index])
+            .filter(|cue| cue.end_ms.min(clip_end) == end && cue.mask_start_ms < cue.mask_end_ms)
+            // The last presented frame can have a PTS beyond the container's nominal duration.
+            .map_or((start, end), |cue| (cue.mask_start_ms, cue.mask_end_ms))
+    }
+}
+
 pub(super) struct Captions {
     fps: String,
     bitrate: u64,
@@ -26,6 +51,7 @@ pub(super) struct Captions {
 impl Captions {
     pub(super) fn load(
         base: &Path,
+        boundaries: &Path,
         lines: &[Line],
         source: &Probe,
         end: u64,
@@ -58,6 +84,11 @@ impl Captions {
             })
             .collect();
         regions.sort_by_key(|(start, _, _)| *start);
+        let refined: Boundaries = serde_json::from_reader(File::open(boundaries)?)?;
+        let mut mask_regions = regions.clone();
+        for (start, finish, _) in &mut mask_regions {
+            (*start, *finish) = refined.mask_interval(*start, *finish, end);
+        }
         let font = (width.min(height) / 25).max(12);
         let mut text = ass_header(width, height, font, false);
         let mut rendered = false;
@@ -127,20 +158,20 @@ impl Captions {
                 .pix_fmt
                 .as_deref()
                 .is_some_and(|pix| pix.contains("10") || pix.contains("12")),
-            regions,
+            regions: mask_regions,
             text,
         }))
     }
 
-    pub(super) fn render(
-        self,
+    pub(super) fn command(
+        &self,
         runtime: &Runtime,
         input: &Path,
         output: &Path,
         dir: &Path,
         duration: f64,
-        report: &mut Reporter<'_>,
-    ) -> Result<()> {
+        with_audio: bool,
+    ) -> Result<std::process::Command> {
         const TEXT: &str = "mix-master-caption-vi.ass";
         const MASK: &str = "mix-master-caption-mask.ass";
         fs::write(dir.join(TEXT), &self.text)?;
@@ -167,7 +198,7 @@ impl Captions {
             let w = right - x;
             let h = bottom - y;
             let mut mask = ass_header(w, h, 20, true);
-            for (start, end, [left, top, right, bottom]) in self.regions {
+            for &(start, end, [left, top, right, bottom]) in &self.regions {
                 let _ = writeln!(
                     mask,
                     "Dialogue: 0,{},{},Default,,0,0,0,,{{\\an7\\pos({},{})\\blur4\\p1}}m 0 0 l {} 0 {} {} 0 {}",
@@ -210,8 +241,11 @@ impl Captions {
             &graph,
             "-map",
             "[out]",
-            "-map",
-            "0:a:0",
+        ]);
+        if with_audio {
+            cmd.args(["-map", "0:a:0", "-c:a", "copy"]);
+        }
+        cmd.args([
             "-fps_mode",
             "passthrough",
             "-c:v",
@@ -230,14 +264,11 @@ impl Captions {
             &self.bitrate.saturating_mul(2).to_string(),
             "-bufsize",
             &self.bitrate.saturating_mul(2).to_string(),
-            "-c:a",
-            "copy",
             "-movflags",
             "+faststart",
         ])
         .arg(std::path::absolute(output)?);
-        report.check(Some(0.955), "Làm mờ chữ Trung và ghi phụ đề Việt lên MP4")?;
-        report.run_ranged(&mut cmd, Some((duration, 0.955, 0.965)))
+        Ok(cmd)
     }
 }
 
@@ -320,6 +351,22 @@ mod tests {
             Some([0, 898, 1920, 1080])
         );
         assert_eq!(rect_pixels([0.8, 0.1, 0.4, 0.5], 1920, 1080), None);
+    }
+
+    #[test]
+    fn mask_keeps_probed_end_past_nominal_duration() {
+        let boundaries = Boundaries {
+            cues: vec![Boundary {
+                start_ms: 179_333,
+                end_ms: 180_333,
+                mask_start_ms: 179_250,
+                mask_end_ms: 180_166,
+            }],
+        };
+        assert_eq!(
+            boundaries.mask_interval(179_333, 180_042, 180_042),
+            (179_250, 180_166)
+        );
     }
 
     #[test]

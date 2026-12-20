@@ -8,7 +8,7 @@ impl Runtime {
     #[allow(clippy::too_many_arguments)]
     pub(super) fn mix_and_encode(
         &self,
-        video: &Path,
+        video: Option<&Path>,
         backing: &Path,
         vocals: &Path,
         narration: &Narration,
@@ -287,22 +287,27 @@ impl Runtime {
                 audio_draft
             } else {
                 let mut encode = self.ffmpeg();
-                encode.args(["-copyts", "-start_at_zero", "-i"]).arg(video);
+                if let Some(video) = video {
+                    encode.args(["-copyts", "-start_at_zero", "-i"]).arg(video);
+                }
                 add_stems(&mut encode, backing, vocals, narration, &envelopes);
+                encode.args([
+                    "-filter_complex",
+                    &mix::master_graph(
+                        mix::Inputs::from(usize::from(video.is_some())),
+                        gain,
+                        limit,
+                    ),
+                ]);
+                if video.is_some() {
+                    encode.args(["-map", "0:v:0", "-c:v", "copy"]);
+                }
                 encode
                     .args([
-                        "-filter_complex",
-                        &mix::master_graph(mix::Inputs::from(1), gain, limit),
-                    ])
-                    .args([
-                        "-map",
-                        "0:v:0",
                         "-map",
                         "[mix]",
                         "-t",
                         duration_arg,
-                        "-c:v",
-                        "copy",
                         "-c:a",
                         "aac",
                         "-b:a",
@@ -361,7 +366,7 @@ impl Runtime {
         ]);
         report.run_ranged(&mut mono, Some((duration, 0.92, 0.935)))?;
         let folded = mix::parse_loudness(&mix::log_tail(report.log)?);
-        if let Some(audio_path) = &final_audio {
+        if let (Some(video), Some(audio_path)) = (video, &final_audio) {
             report.check(Some(0.935), "Ghép âm thanh đã chuẩn hóa vào MP4")?;
             let mut remux = self.ffmpeg();
             remux
@@ -387,6 +392,8 @@ impl Runtime {
                 ])
                 .arg(draft);
             report.run_ranged(&mut remux, Some((duration, 0.935, 0.955)))?;
+        } else if let Some(audio_path) = &final_audio {
+            fs::copy(audio_path, draft)?;
         }
 
         if std::env::var_os("DUB_MIX_DIAG").is_some() {

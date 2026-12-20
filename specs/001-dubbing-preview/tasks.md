@@ -149,3 +149,11 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T119 Dựng release và chạy mẫu cắt T103 xuyên suốt Project, rà toàn bộ lời thoại, nghe bản trộn và kiểm tra MP4.
 
 - [x] T120 Che chữ Trung dính hình và ghi chữ Việt từ bản dịch cuối lên MP4 theo phương án T120. Đo trên mẫu cắt, kiểm tra vùng che, dấu Việt, thời gian và luồng xuất. Bằng chứng xuất bật/tắt, hồi quy OCR và ảnh GUI ở `qa.md` T120.
+
+- [x] T121 Thử export phụ đề song song với trộn âm trên mẫu 180 giây. So với bản có phụ đề chạy tuần tự, kiểm tra frame, âm AAC và timeline.
+
+- [x] T122 Tích hợp dò biên mask theo khung, kiểm tra chuyển câu, xuất và đo lại cùng mẫu T119 ở chế độ song song.
+
+- [x] T123 Dò biên và mã hóa hình cùng nhánh song song với trộn âm. Đo ba lượt trên mẫu T119, rà biên chữ Trung và so luồng hình/tiếng với T122.
+
+- [x] T124 Bật lịch T123 mặc định cho job phụ đề đủ dữ liệu, build release, thử cấu hình không đặt cờ trên mẫu T119 và commit.

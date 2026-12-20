@@ -7,7 +7,12 @@ pub(super) use narration::read_wav_f32_direct;
 
 use super::*;
 use narration::Narration;
-use std::io::Write;
+use std::{
+    io::Write,
+    sync::atomic::{AtomicBool, Ordering},
+    thread,
+    time::Duration,
+};
 
 impl Runtime {
     #[allow(clippy::too_many_arguments)]
@@ -32,35 +37,140 @@ impl Runtime {
         let lines = read_lines(&voice.join("manifest.json"), Stage::Voice, end_ms)?;
         let frames = (duration * 48_000.0).round() as u64;
         let duration_arg = format!("{duration:.6}");
-        if let Some(base) = subtitle_base {
-            let evidence = base.join("subtitles.json");
-            if !evidence.is_file() {
-                report.say("Đọc tọa độ phụ đề Trung bằng OCR")?;
-                let mut cmd = self.model("subtitles", video, &evidence);
-                cmd.env("DUB_BURN_SUBTITLES", "1")
-                    .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
-                    .env("DUB_SUBTITLE_FFPROBE", self.probe().get_program());
-                report.run(&mut cmd, None)?;
+        let parallel_requested =
+            std::env::var_os("DUB_PARALLEL_CAPTION_EXPORT").is_none_or(|value| value == "1");
+        let parallel_base =
+            subtitle_base.filter(|_| parallel_requested && !lines.is_empty() && vocals.is_file());
+        let captions = match (subtitle_base, parallel_base) {
+            (Some(base), None) => {
+                self.prepare_export_captions(video, base, dir, &source_probe, end_ms, report)?
             }
-        }
-        let captions = subtitle_base
-            .map(|base| {
-                subtitles::Captions::load(
-                    base,
-                    &read_lines(&base.join("translation.json"), Stage::Translate, end_ms)?,
-                    &source_probe,
-                    end_ms,
-                )
-            })
-            .transpose()?
-            .flatten();
+            _ => None,
+        };
         let uncaptioned = dir.join("mix-master-caption-source.mp4");
         let draft = if captions.is_some() {
             &uncaptioned
         } else {
             &publication.draft
         };
-        if lines.is_empty() || !vocals.is_file() {
+        if let Some(base) = parallel_base {
+            let encoded_video = dir.join("mix-master-caption-video.mp4");
+            let encoded_audio = dir.join("mix-master-caption-audio.m4a");
+            report.check(Some(0.01), "Làm mờ chữ Trung và ghi phụ đề Việt lên MP4")?;
+            let pause = report.pause;
+            let audio_log = report.log;
+            let video_log = dir.join("caption-video.log");
+            let cancel_video = AtomicBool::new(false);
+            let video_failed = AtomicBool::new(false);
+            let video_encoded = thread::scope(|scope| {
+                let background = scope.spawn(|| {
+                    let mut notify = |_: Option<f32>, _: &str| {
+                        ensure!(!cancel_video.load(Ordering::Acquire), "Đã dừng mã hóa hình");
+                        Ok(())
+                    };
+                    let mut video_report = Reporter {
+                        pause,
+                        log: &video_log,
+                        notify: &mut notify,
+                    };
+                    let result: Result<bool> = (|| {
+                        let Some(captions) = self.prepare_export_captions(
+                            video,
+                            base,
+                            dir,
+                            &source_probe,
+                            end_ms,
+                            &mut video_report,
+                        )?
+                        else {
+                            return Ok(false);
+                        };
+                        let mut command =
+                            captions.command(self, video, &encoded_video, dir, duration, false)?;
+                        video_report.run(&mut command, Some(duration))?;
+                        Ok(true)
+                    })();
+                    if result.is_err() {
+                        video_failed.store(true, Ordering::Release);
+                    }
+                    result
+                });
+                let audio: Result<()> = (|| {
+                    let mut notify = |progress, message: &str| {
+                        ensure!(!video_failed.load(Ordering::Acquire), "Mã hóa hình gặp lỗi");
+                        report.check(progress, message)
+                    };
+                    let mut audio_report = Reporter {
+                        pause,
+                        log: audio_log,
+                        notify: &mut notify,
+                    };
+                    let narration = self.render_narration(
+                        &lines,
+                        voice,
+                        vocals,
+                        dir,
+                        end_ms,
+                        frames,
+                        &mut audio_report,
+                    )?;
+                    self.mix_and_encode(
+                        None,
+                        backing,
+                        vocals,
+                        &narration,
+                        dir,
+                        &encoded_audio,
+                        frames,
+                        (&duration_arg, duration),
+                        &mut audio_report,
+                    )?;
+                    while !background.is_finished() {
+                        report.say("")?;
+                        thread::sleep(Duration::from_millis(100));
+                    }
+                    Ok(())
+                })();
+                let failed_first = video_failed.load(Ordering::Acquire);
+                if audio.is_err() {
+                    cancel_video.store(true, Ordering::Release);
+                }
+                let video = background
+                    .join()
+                    .map_err(|_| anyhow::anyhow!("Tiến trình mã hóa hình bị gián đoạn"))?;
+                if failed_first {
+                    let encoded = video?;
+                    audio?;
+                    Ok(encoded)
+                } else {
+                    audio?;
+                    video
+                }
+            })?;
+            report.check(Some(0.955), "Ghép âm thanh đã chuẩn hóa vào MP4")?;
+            let mut mux = self.ffmpeg();
+            mux.args(["-copyts", "-start_at_zero", "-i"])
+                .arg(if video_encoded { &encoded_video } else { video })
+                .arg("-i")
+                .arg(&encoded_audio);
+            if !video_encoded {
+                mux.args(["-t", &duration_arg]);
+            }
+            mux.args([
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+                "-c",
+                "copy",
+                "-metadata:s:a:0",
+                "language=vie",
+                "-movflags",
+                "+faststart",
+            ])
+            .arg(&publication.draft);
+            report.run_ranged(&mut mux, Some((duration, 0.955, 0.965)))?;
+        } else if lines.is_empty() || !vocals.is_file() {
             if !original.is_file() {
                 self.prepare_audio(video, original, duration, report)?;
             }
@@ -99,7 +209,7 @@ impl Runtime {
             let narration =
                 self.render_narration(&lines, voice, vocals, dir, end_ms, frames, report)?;
             self.mix_and_encode(
-                video,
+                Some(video),
                 backing,
                 vocals,
                 &narration,
@@ -111,7 +221,10 @@ impl Runtime {
             )?;
         }
         if let Some(captions) = captions {
-            captions.render(self, draft, &publication.draft, dir, duration, report)?;
+            let mut command =
+                captions.command(self, draft, &publication.draft, dir, duration, true)?;
+            report.check(Some(0.955), "Làm mờ chữ Trung và ghi phụ đề Việt lên MP4")?;
+            report.run_ranged(&mut command, Some((duration, 0.955, 0.965)))?;
         }
         let draft = &publication.draft;
         let final_probe = self.read_probe(draft, &dir.join("result-probe.json"), report)?;
@@ -172,6 +285,37 @@ impl Runtime {
             report.run_parallel(tasks, (0.975, 0.99))?;
         }
         publication.publish()
+    }
+
+    fn prepare_export_captions(
+        &self,
+        video: &Path,
+        base: &Path,
+        dir: &Path,
+        source: &Probe,
+        end_ms: u64,
+        report: &mut Reporter<'_>,
+    ) -> Result<Option<subtitles::Captions>> {
+        let evidence = base.join("subtitles.json");
+        if !evidence.is_file() {
+            report.say("Đọc tọa độ phụ đề Trung bằng OCR")?;
+            let mut cmd = self.model("subtitles", video, &evidence);
+            cmd.env("DUB_BURN_SUBTITLES", "1")
+                .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
+                .env("DUB_SUBTITLE_FFPROBE", self.probe().get_program());
+            report.run(&mut cmd, None)?;
+        }
+        let boundaries = dir.join("subtitle-boundaries.json");
+        let mut cmd = self.model("subtitle_boundaries", video, &boundaries);
+        cmd.arg("--evidence").arg(&evidence);
+        report.run(&mut cmd, None)?;
+        subtitles::Captions::load(
+            base,
+            &boundaries,
+            &read_lines(&base.join("translation.json"), Stage::Translate, end_ms)?,
+            source,
+            end_ms,
+        )
     }
 }
 

@@ -1200,3 +1200,39 @@ Kiểm thử trên đúng mẫu cắt T119 dài 180 giây với bản dịch đ�
 Bản bật 54.856.018 byte so với video nguồn 54.098.760 byte và bản tắt 56.302.694 byte. Bitrate hình 2.205.335 so với 2.270.435 bit/s nguồn. Hai bản cùng 4.321 khung 1920×1080 24 fps, cùng 180,053333 giây container, AAC trùng SHA-256. Bản tắt giữ SHA-256 của luồng hình nguồn. App giải mã kiểm tra cả hai bản bằng CUDA trước khi công bố. Đã xem khung không có chữ 00:15 và khung có thoại 00:57, 02:02, 02:55 sau lượt bitrate cuối.
 
 Build release, Rustfmt, Clippy và test Rust đạt. Bộ Python chạy UTF-8 đạt 373 bài. `qa/screenshots.ps1` chụp trực tiếp bộ đệm cửa sổ của hai màn hình đã chọn video để tránh ảnh bị cửa sổ khác chắn. Đã kiểm bằng mắt font tiếng Việt, mặc định chưa tích, bố cục và tương phản. [Màn hình chính](../../docs/images/03-san-sang.png), [Project](../../docs/images/10-phu-de-project.png), [MP4 tích hợp](../../work/qa-t120-integrated-20261220-122626/00000000000001797736390152262900-27508/verify-export-1797744772734718200/result.mp4).
+
+## T121 — Đo xuất phụ đề song song với trộn âm
+
+RTX 5060 Ti, cùng mẫu T119 cắt 180 giây, cùng OCR, bản dịch, stem và WAV TTS. Dùng `qa stage <id> export` với hai chế độ có phụ đề, theo thứ tự tuần tự / song song / song song / tuần tự / tuần tự / song song. Mỗi lượt chờ kết thúc cả kiểm tra giải mã CUDA trước khi chạy lượt tiếp theo. Thời gian này chỉ gồm Export và kiểm tra đầu ra.
+
+- Tuần tự: 25,51 / 24,26 / 22,00 giây, trung vị 24,26 giây.
+- Song song: 18,11 / 17,96 / 18,34 giây, trung vị 18,11 giây. Giảm 6,15 giây (25,4%).
+- Riêng lệnh mã hóa hình có trung vị 11,64 giây khi tuần tự và 13,25 giây khi chồng tải với CPU trộn âm. Hai nhánh kết thúc sớm hơn tính chung dù riêng nhánh hình chậm hơn.
+
+Cả sáu MP4 có cùng SHA-256 luồng H.264 và AAC. Toàn bộ PTS, DTS, thời lượng gói và thông tin bỏ mẫu AAC khớp cho 4.321 gói hình và 8.440 gói âm thanh. Container 180,053333 giây. Kiểm tra bằng mắt khung ở 00:15, 00:57, 02:02 và 02:55. Các cặp PNG của hai chế độ trùng hash. Giữ nguyên cách trình bày phụ đề đã duyệt. Chưa đo phim dài, khác phần cứng hoặc chạy cùng TTS. Rustfmt, Clippy và 85 bài kiểm thử Rust đạt.
+
+[MP4 song song](../../work/qa-t121-parallel-20261220-124327/00000000000001797736390152262900-27508/verify-export-1797745433258803000/result.mp4), [MP4 tuần tự](../../work/qa-t121-parallel-20261220-124327/00000000000001797736390152262900-27508/verify-export-1797745407931729300/result.mp4), [số đo và kiểm tra đồng bộ](../../work/qa-t121-parallel-20261220-124327/verification.json).
+
+Kiểm thêm một cặp lượt cùng mẫu với `DUB_EXPORT_WORKERS=1` để đi qua nhánh mixer không chia chunk. Hai tệp có cùng hash hình/AAC và timestamp mọi gói trong cấu hình này. Không đưa cặp bổ sung vào trung vị tốc độ. [Kết quả mixer một worker](../../work/qa-t121-parallel-20261220-124327/single-worker-verification.json).
+
+### T121 — Chẩn đoán chữ Trung lóe ở biên cue
+
+Khung 142 (5,917 giây ở 24 fps) hiện nguyên chữ Trung ở cả bản tuần tự và bản song song, hai ảnh cùng hash. Bản prototype nền đen 60% làm mờ ở đúng khung này. Mask tích hợp mở ở 6,000 giây theo cue lấy mẫu OCR 3 fps, còn prototype tinh chỉnh khung đầu và mở ở 5,830 giây. Vì thế so hash và timeline giữa hai cách xuất chỉ xác nhận không có lệch do chạy song song. Kiểm tra đó không xác nhận mask bao phủ mọi biên chữ Trung. Chưa thay thuật toán trong lượt chẩn đoán. [Khung bản song song](../../work/qa-t121-parallel-20261220-124327/flash-check-1.png), [khung prototype](../../work/qa-t121-parallel-20261220-124327/flash-check-2.png).
+
+## T122 — Xác nhận biên mặt nạ trên từng khung
+
+Tích hợp worker dò nét chữ ở cửa sổ ±450 ms quanh đầu/cuối từng cue OCR. Dùng timestamp của khung giải mã và hộp OCR đã lưu. File `subtitle-boundaries.json` giữ kết quả riêng cho mask, không đổi bằng chứng OCR gốc, câu Việt, vị trí chữ Việt hay âm thanh. Trong mẫu T119, khớp 67/67 mốc bắt đầu và 60/67 mốc kết thúc, bảy mốc còn lại dùng đệm an toàn 170 ms quanh biên OCR khi không chốt được bằng khung. Thử lượt đầu sửa được khung 5,917 giây nhưng lộ chữ ở khung cuối do mask bị cắt theo thời lượng container. Đã chỉnh giữ mốc kết thúc từ dữ liệu khung; khung trình chiếu cuối có PTS 180,125 giây dù container nguồn báo 180,042 giây.
+
+Rà bản cuối qua 1.975 khung quanh các điểm bật/tắt của 67 cue, đối chiếu nét chữ nguồn với đầu ra. Bộ đối chiếu độc lập nhận diện 1.307 cặp cue-khung chứa chữ và không còn cảnh báo chữ Trung rõ nét qua ngưỡng. Đã xem bằng mắt các khung tại biên đầu, biên đổi câu và biên cuối, gồm 5,917 giây và khung cuối từng lỗi. Bản sửa giữ 4.321 mốc trình chiếu hình, 8.440 gói AAC cùng timestamp và hash của T121, cùng ASS lời Việt. Kiểm tra này áp dụng cho mẫu cắt với chữ sáng có viền đậm và các cue OCR đã lưu.
+
+RTX 5060 Ti, `DUB_PARALLEL_CAPTION_EXPORT=1`, cùng OCR, stem và TTS. Ba lượt Export cuối 25,203 / 24,986 / 25,117 giây, trung vị 25,117 giây so với 18,110 giây ở T121 chưa dò biên. Worker dò biên 9,625 / 9,547 / 9,531 giây. Hai trung vị Export thuộc các đợt thử khác nhau. Chưa đo phim dài, kiểu chữ khác hay toàn pipeline. Release build, Rustfmt, Clippy, 86 test Rust và 375 test Python đạt. [MP4 mới](../../work/qa-t122-boundaries-20261220-125335/mau-3-phut-da-do-bien.mp4), [rà biên](../../work/qa-t122-boundaries-20261220-125335/boundary-audit.json), [số đo và đồng bộ](../../work/qa-t122-boundaries-20261220-125335/verification.json).
+
+## T123 — Đo dò biên và mã hóa hình chạy cùng trộn âm
+
+Dùng cùng mẫu cắt T119 1080p24, RTX 5060 Ti, cùng OCR, bản dịch, stem và WAV TTS. T123 bắt đầu dò biên trong worker hình cùng thời điểm bắt đầu nhánh âm. Worker hình chạy NVENC sau khi có biên. Không chạy thêm tác vụ GPU khác. Ba lượt Export qua entry point QA mất 24,539 / 23,763 / 23,527 giây, trung vị 23,763 giây. Trung vị T122 là 25,117 giây, chênh 1,354 giây (5,4%) giữa hai đợt thử. Dò biên vẫn tốn trung vị 9,609 giây; mã hóa hình theo log tốn 9,028 giây. Mức giảm đến từ thời gian chồng lấp, chưa đo trên phim dài hoặc toàn pipeline.
+
+Cả ba lượt T123 giữ SHA-256 của H.264 và AAC so với MP4 T122, giữ timestamp trình chiếu 4.321 khung, timestamp/thời lượng của 8.440 gói AAC và file ASS câu Việt. Audit độc lập trên lượt cuối rà 1.975 khung quanh biên 67 cue, không cảnh báo chữ Trung rõ nét ở ngưỡng đã dùng. Xem lại bằng mắt các khung ở điểm từng lóe, điểm chuyển sang lời Việt và khung cuối. Rustfmt, Clippy, 86 test Rust và build release đạt. [MP4](../../work/qa-t123-overlap-20261220-130347/mau-3-phut-do-bien-song-song.mp4), [số đo và đồng bộ](../../work/qa-t123-overlap-20261220-130347/verification.json), [rà biên](../../work/qa-t123-overlap-20261220-130347/boundary-audit.json).
+
+## T124 — Release với lịch xuất song song mặc định
+
+Build release bằng `cargo build --release --locked`. Chạy QA Export trên mẫu cắt T119, bật phụ đề trên hình trong job và bỏ biến `DUB_PARALLEL_CAPTION_EXPORT` khỏi tiến trình thử. Log worker hình xác nhận dò biên và NVENC đều chạy trong nhánh song song. Một lượt Export mất 24,70 giây; 4.321 gói hình và 8.440 gói AAC có cùng SHA-256 luồng và timestamp từng gói với bản T123 đã rà biên. Rustfmt, Clippy và 86 test Rust đạt. Không đo lại phim dài. [Bằng chứng](../../work/qa-t124-release-20261220-130740/verification.txt).

@@ -155,3 +155,19 @@ Sau khi thử thực tế, hướng cho mẫu chữ Trung cố định là mask 
 Căn chữ Việt vào tâm vùng chữ Trung đã làm mờ. Mẫu có vùng chữ ổn định dùng vị trí Y=938 ở chiều cao 1080 px. Nguồn có vị trí thay đổi cần căn theo vùng đã xác định cho cue đó.
 
 Thiết kế T120 đã triển khai bằng cờ `burn_subtitles` theo job. Giữ tọa độ chuẩn hóa ở `subtitles.json` (cue ảnh riêng khi còn ưu tiên track chữ cho dịch), tạo hai lớp ASS nội bộ từ tọa độ và bản dịch cuối, mã hóa sau khi đã chuẩn hóa AAC. Kiểm tra thành phẩm trước công bố. Tắt tùy chọn giữ đường stream copy sẵn có. Nếu OCR không tạo được bằng chứng ở bước tách âm, bước xuất thử đọc lại; nguồn không có hộp hợp lệ chỉ ghi chữ Việt theo timeline dịch.
+
+## T121 — Thử tách nhánh hình và tiếng khi xuất phụ đề
+
+Điều khiển thử bằng `DUB_PARALLEL_CAPTION_EXPORT=1`. Mã hóa hình trực tiếp từ video nguồn trong khi tạo AAC bằng bộ trộn hiện có. Chờ cả hai nhánh rồi ghép stream copy, kiểm tra timestamp và đầu-cuối trước khi công bố. Giữ đường tuần tự để so sánh và không thay lịch TTS.
+
+## T122 — Tinh chỉnh thời gian mask trước khi xuất
+
+Worker đọc vùng OCR ở các cửa sổ quanh biên, dùng dấu vết nét chữ để chốt khung bật và tắt. Lưu bằng chứng biên riêng, chỉ dùng cho mask hình. Giữ bản dịch, mốc Việt, dữ liệu OCR gốc và âm thanh. Kiểm mẫu T119 ở chế độ song song và rà các cửa sổ chuyển câu.
+
+## T123 — Chồng cả dò biên và mã hóa hình với trộn âm
+
+Trong chế độ thử song song, chuyển chuẩn bị vùng phụ đề vào cùng worker hình, giữ thứ tự dò biên → mã hóa. Worker âm dùng manifest TTS riêng. Chờ cả hai rồi ghép và kiểm tra trước khi công bố. Đường tuần tự giữ thứ tự hiện có.
+
+## T124 — Bật mặc định lịch xuất phụ đề song song
+
+Tuan duyệt đưa lịch T123 vào app. Khi bật xuất phụ đề Việt và job có thoại cùng stem, dò biên rồi mã hóa hình trong một worker, song song với trộn âm. `DUB_PARALLEL_CAPTION_EXPORT=0` chọn đường tuần tự để đối chiếu. Tùy chọn ghi phụ đề Việt trong GUI vẫn mặc định tắt.

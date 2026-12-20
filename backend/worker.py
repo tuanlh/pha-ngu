@@ -24,11 +24,14 @@ def main():
         ("asr", "WAV to timestamped Mandarin JSON"),
         ("translate", "Mandarin JSON to translated Vietnamese JSON"),
         ("subtitles", "MP4 to source subtitle evidence"),
+        ("subtitle_boundaries", "Refine the frame boundaries of saved subtitle boxes"),
         ("tts", "Vietnamese JSON to one voice and a WAV manifest"),
     ]:
         stage = stages.add_parser(name, help=help_text)
         stage.add_argument("--input", required=True, type=Path)
         stage.add_argument("--output", required=True, type=Path)
+        if name == "subtitle_boundaries":
+            stage.add_argument("--evidence", type=Path, required=True)
         if name == "separate":
             stage.add_argument("--vocals-output", type=Path)
             stage.add_argument("--subtitle-video", type=Path)
@@ -84,6 +87,8 @@ def main():
                         if reader.is_alive() and count != reported:
                             common.progress(0.995, f"Đang hoàn tất đọc phụ đề ({count} khung).")
                             reported = count
+                elif args.stage == "subtitle_boundaries":
+                    implementation.run(args.input, args.output, args.evidence)
                 elif args.stage == "subtitles":
                     implementation.run(args.input, args.output)
                     if not args.output.is_file():

@@ -59,6 +59,7 @@ fn is_mix_or_export_temp(name: &str) -> bool {
         || matches!(
             name,
             "mix-master-caption-source.mp4"
+                | "mix-master-caption-video.mp4"
                 | "mix-master-caption-vi.ass"
                 | "mix-master-caption-mask.ass"
         )

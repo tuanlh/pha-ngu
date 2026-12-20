@@ -968,3 +968,25 @@ Tuan yêu cầu xem thử chữ đen trên nền trắng ôm câu Việt. Đã x
 Đã thử chữ trắng và nền đen 60% độ đục theo yêu cầu Tuan. [Bằng chứng và MP4](qa.md#t120--thử-nền-đen-60-và-chữ-trắng). Kiểu nền vẫn ở mức xem thử.
 
 **Tuan chọn tích hợp** chữ trắng nền đen 60%, đặt chồng trên đúng vùng OCR đã làm mờ. Bản app lưu hộp cùng cue OCR, giới hạn mask theo thời gian của cue, giữ đường dịch hiện tại khi có track chữ. Sau khi ghép AAC, nhánh tùy chọn thêm lượt mã hóa NVENC với VBR gần nguồn. Đường tắt tiếp tục sao chép hình. [Xác nhận T120 trên mẫu](qa.md#t120--tích-hợp-xuất-mp4).
+
+### T121 — Thử mã hóa hình đồng thời với trộn âm
+
+So với export T120 tuần tự trên cùng mẫu T119, giữ nguyên nguồn, TTS, stem và OCR. Chỉ một tiến trình NVDEC/NVENC chạy cạnh trộn PCM/AAC trên CPU. Chưa bật mặc định trước khi có kết quả.
+
+Kết quả trên một mẫu: Export giảm từ 24,26 xuống 18,11 giây theo trung vị ba lượt mỗi chế độ. Lệnh hình chạy lâu hơn khi chồng tải, nhưng tổng thời gian giảm 25,4%. Bản có phụ đề song song giữ đúng dữ liệu và mốc của cả hai luồng so với bản có phụ đề tuần tự. Giữ cờ thử nghiệm mặc định tắt, chưa đo chồng với TTS hoặc ngoại suy phim dài. [Bằng chứng T121](qa.md#t121--đo-xuất-phụ-đề-song-song-với-trộn-âm).
+
+### T122 — Rà biên chữ Trung theo khung nguồn
+
+Mốc OCR 3 fps để chữ lóe ở biên dù hai chế độ xuất giống nhau. Dò lại quanh các cue đã có hộp bằng mẫu nét chữ và timestamp khung thật. Giữ mốc dịch/TTS riêng với mốc mask.
+
+Cách dùng nguyên mốc OCR để kích hoạt mask đã gây lóe ở đầu cue. Cách cắt mask theo thời lượng MP4 danh nghĩa gây lộ chữ ở khung cuối có timestamp lớn hơn giá trị báo. T122 dùng biên theo khung với đệm ngắn khi thiếu bằng chứng và giới hạn theo khung được giải mã, giữ riêng thời gian mask. [Bằng chứng và chi phí đo lại](qa.md#t122--xác-nhận-biên-mặt-nạ-trên-từng-khung).
+
+### T123 — Chồng cả dò biên với trộn âm
+
+So với T122, thử đưa bộ dò biên vào cùng worker mã hóa hình. Giữ nguyên thuật toán, kiểu chữ và dữ liệu đầu vào để đo ảnh hưởng của lịch chạy trên đúng mẫu T119.
+
+Kết quả T123 trên mẫu 180 giây: đưa bộ dò biên vào worker hình giảm trung vị Export 1,354 giây so với T122. Nhánh hình vẫn phải dò biên xong mới bắt đầu mã hóa, nên chỉ phần thời gian trùng với nhánh âm được che lấp. Giữ cấu hình thử `DUB_PARALLEL_CAPTION_EXPORT=1`; chưa có số đo trên phim dài. [Bằng chứng](qa.md#t123--đo-dò-biên-và-mã-hóa-hình-chạy-cùng-trộn-âm).
+
+### T124 — Áp dụng lịch xuất song song mặc định
+
+Tuan duyệt sau số đo T123 trên mẫu T119. Bỏ yêu cầu đặt cờ `=1` để dùng lịch song song khi đã chọn ghi phụ đề Việt. Giữ đường tuần tự qua `=0` và khi job không đủ dữ liệu trộn. Chưa có số đo bổ sung trên phim dài.
