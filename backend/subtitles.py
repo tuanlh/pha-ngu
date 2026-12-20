@@ -616,7 +616,7 @@ def _infer_keyframe(engine_pool, image, y_min, y_max, style, cv2, np):
         engine_pool.put((fast_ocr, server_ocr, det_max))
 
 
-def scan_frames(source, video, ffmpeg, on_frames):
+def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
     import cv2
     import numpy as np
 
@@ -637,8 +637,13 @@ def scan_frames(source, video, ffmpeg, on_frames):
     frame_bytes = width * height * 3
 
     workers = _ocr_workers()
-    args = [
-        ffmpeg, "-nostdin", "-v", "error", "-threads", "4", "-i", str(source),
+    args = [ffmpeg, "-nostdin", "-v", "error", "-threads", "4"]
+    if start_ms:
+        args += ["-ss", f"{start_ms / 1000:.3f}"]
+    args += ["-i", str(source)]
+    if end_ms is not None:
+        args += ["-t", f"{(end_ms - start_ms) / 1000:.3f}"]
+    args += [
         "-map", f"0:{video['index']}", "-an", "-filter_threads", "2",
         "-vf", f"fps={fps}", "-pix_fmt", "bgr24", "-f", "rawvideo", "-",
     ]
@@ -753,11 +758,26 @@ def scan_frames(source, video, ffmpeg, on_frames):
     return cues
 
 
-def run(source, output, on_frames=lambda _: None):
+def crop_cues(cues, start_ms, end_ms=None, offset_ms=0):
+    """Keep cue timestamps on the source video's timeline after a bounded scan."""
+    moved = []
+    for cue in cues:
+        lo = max(start_ms, cue["start_ms"] + offset_ms)
+        hi = cue["end_ms"] + offset_ms
+        if end_ms is not None:
+            hi = min(end_ms, hi)
+        if lo < hi:
+            moved.append({**cue, "start_ms": lo, "end_ms": hi})
+    return moved
+
+
+def run(source, output, on_frames=lambda _: None, *, start_ms=0, end_ms=None):
     started = time.monotonic()
     ffmpeg = os.environ.get("DUB_SUBTITLE_FFMPEG", "ffmpeg")
     ffprobe = os.environ.get("DUB_SUBTITLE_FFPROBE", "ffprobe")
     try:
+        if start_ms < 0 or (end_ms is not None and end_ms <= start_ms):
+            raise ValueError("Khoảng thời gian OCR không hợp lệ")
         streams = json.loads(command(ffprobe, "-v", "error", "-show_streams", "-of", "json", source,
                                      timeout=30))["streams"]
         cues = select_track(streams, source, ffmpeg)
@@ -765,8 +785,14 @@ def run(source, output, on_frames=lambda _: None):
         if not cues:
             video = next(s for s in streams if s.get("codec_type") == "video"
                          and not s.get("disposition", {}).get("attached_pic"))
-            cues = scan_frames(source, video, ffmpeg, on_frames)
+            if start_ms or end_ms is not None:
+                cues = scan_frames(source, video, ffmpeg, on_frames, start_ms, end_ms)
+                cues = crop_cues(cues, start_ms, end_ms, offset_ms=start_ms)
+            else:
+                cues = scan_frames(source, video, ffmpeg, on_frames)
             kind = "ocr" if cues else "none"
+        elif start_ms or end_ms is not None:
+            cues = crop_cues(cues, start_ms, end_ms)
         write_json(output, {"kind": kind, "cues": cues,
                             "elapsed_ms": round((time.monotonic() - started) * 1000)})
     except (OSError, ValueError, ImportError, KeyError, StopIteration, subprocess.SubprocessError) as exc:

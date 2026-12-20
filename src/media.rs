@@ -62,6 +62,18 @@ impl Probe {
     }
 }
 
+fn subtitle_evidence_path(base: &Path, job_id: &str) -> PathBuf {
+    let job_subtitles = base.join("subtitles.json");
+    if !job_subtitles.is_file() {
+        // Older workers wrote OCR next to the backing stem when stems moved to TEMP.
+        let cached_subtitles = crate::cleanup::stem_cache_dir(job_id).join("subtitles.json");
+        if cached_subtitles.is_file() {
+            return cached_subtitles;
+        }
+    }
+    job_subtitles
+}
+
 impl Runtime {
     pub(crate) fn run_stage(
         &self,
@@ -78,8 +90,6 @@ impl Runtime {
             &preview
         };
         let original = base.join("original.wav");
-        let backing = base.join("backing.wav");
-        let vocals = base.join("vocals.wav");
         match stage {
             Stage::Preview if job.full_source => {
                 let probe = self.read_probe(video, &dir.join("source-probe.json"), report)?;
@@ -89,13 +99,26 @@ impl Runtime {
             }
             Stage::Preview => self.make_preview(&job.source, dir, report),
             Stage::Separate => {
-                let backing_out = dir.join("backing.wav");
-                let vocals_out = dir.join("vocals.wav");
+                let (backing_out, vocals_out) = if base == dir {
+                    let stem_dir = crate::cleanup::stem_cache_dir(&job.id);
+                    fs::create_dir_all(&stem_dir)?;
+                    (stem_dir.join("backing.wav"), stem_dir.join("vocals.wav"))
+                } else {
+                    (dir.join("backing.wav"), dir.join("vocals.wav"))
+                };
+                if !original.is_file() {
+                    let probe = self.read_probe(video, &dir.join("source-probe.json"), report)?;
+                    probe.video()?;
+                    ensure!(probe.has_audio(), "MP4 không có kênh âm thanh");
+                    self.prepare_audio(video, &original, probe.duration()?, report)?;
+                }
                 let mut cmd = self.model("separate", &original, &backing_out);
                 cmd.arg("--vocals-output").arg(&vocals_out);
                 if job.use_subtitles {
                     cmd.arg("--subtitle-video")
                         .arg(video)
+                        .arg("--subtitle-output")
+                        .arg(dir.join("subtitles.json"))
                         .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
                         .env("DUB_SUBTITLE_FFPROBE", self.probe().get_program());
                 }
@@ -110,6 +133,7 @@ impl Runtime {
                 Ok(())
             }
             Stage::Asr => {
+                let (backing, vocals) = self.ensure_stems(job, base, dir, video, report)?;
                 let audio = dir.join("asr-input.wav");
                 // The isolated vocals reduce the music and effect bleed into timestamps.
                 report.run(
@@ -132,8 +156,32 @@ impl Runtime {
                 )?;
                 let output = dir.join("asr.json");
                 let mut cmd = self.model("asr", &audio, &output);
+                cmd.env("DUB_BACKING_WAV", backing)
+                    .env("DUB_JOB_METRICS", dir);
                 if job.use_subtitles {
-                    cmd.env("DUB_SUBTITLE_EVIDENCE", base.join("subtitles.json"));
+                    cmd.env(
+                        "DUB_SUBTITLE_EVIDENCE",
+                        subtitle_evidence_path(base, &job.id),
+                    );
+                }
+                if let Some(pid) = &job.project_id
+                    && let Ok(proj_dir) = crate::project::project_dir(&self.work, pid)
+                {
+                    let _ = fs::create_dir_all(proj_dir.join("portraits"));
+                    let _ = fs::create_dir_all(proj_dir.join("snapshots"));
+                    cmd.env("DUB_PROJECT_DIR", &proj_dir)
+                        .env("DUB_PROJECT_ID", pid)
+                        .env("DUB_EPISODE_ID", &job.id);
+                    if let Some(stem) = job.source.file_stem() {
+                        cmd.env("DUB_EPISODE_TITLE", stem);
+                    }
+                    if let Ok(Some(proj)) = self.store.get_project(pid) {
+                        cmd.env("DUB_PROJECT_POLICY", proj.update_policy.as_str());
+                        cmd.env(
+                            "DUB_PROJECT_VISION_REFS",
+                            if proj.use_vision_refs { "1" } else { "0" },
+                        );
+                    }
                 }
                 report.run(&mut cmd, None)?;
                 let end_ms = self.timeline_end(video, dir, report)?;
@@ -143,6 +191,7 @@ impl Runtime {
             Stage::Translate => {
                 let output = dir.join("translation.json");
                 let mut cmd = self.model("translate", &base.join("asr.json"), &output);
+                cmd.env("DUB_JOB_METRICS", dir);
                 cmd.env(
                     "DUB_TRANSLATION_PROFILE",
                     job.translation_profile.env_value(),
@@ -155,7 +204,29 @@ impl Runtime {
                     cmd.env("DUB_SERIES_TITLE", stem);
                 }
                 if job.use_subtitles {
-                    cmd.env("DUB_SUBTITLE_EVIDENCE", base.join("subtitles.json"));
+                    cmd.env(
+                        "DUB_SUBTITLE_EVIDENCE",
+                        subtitle_evidence_path(base, &job.id),
+                    );
+                }
+                if let Some(pid) = &job.project_id
+                    && let Ok(proj_dir) = crate::project::project_dir(&self.work, pid)
+                {
+                    let _ = fs::create_dir_all(proj_dir.join("portraits"));
+                    let _ = fs::create_dir_all(proj_dir.join("snapshots"));
+                    cmd.env("DUB_PROJECT_DIR", &proj_dir)
+                        .env("DUB_PROJECT_ID", pid)
+                        .env("DUB_EPISODE_ID", &job.id);
+                    if let Some(stem) = job.source.file_stem() {
+                        cmd.env("DUB_EPISODE_TITLE", stem);
+                    }
+                    if let Ok(Some(proj)) = self.store.get_project(pid) {
+                        cmd.env("DUB_PROJECT_POLICY", proj.update_policy.as_str());
+                        cmd.env(
+                            "DUB_PROJECT_VISION_REFS",
+                            if proj.use_vision_refs { "1" } else { "0" },
+                        );
+                    }
                 }
                 report.run(&mut cmd, None)?;
                 let end_ms = self.timeline_end(video, dir, report)?;
@@ -181,6 +252,7 @@ impl Runtime {
                 Ok(())
             }
             Stage::Export => {
+                let (backing, vocals) = self.ensure_stems(job, base, dir, video, report)?;
                 let output = if base == dir {
                     job.output.clone()
                 } else {
@@ -199,6 +271,56 @@ impl Runtime {
                 )
             }
         }
+    }
+
+    fn ensure_stems(
+        &self,
+        job: &Job,
+        base: &Path,
+        dir: &Path,
+        video: &Path,
+        report: &mut Reporter<'_>,
+    ) -> Result<(PathBuf, PathBuf)> {
+        let legacy_backing = base.join("backing.wav");
+        let legacy_vocals = base.join("vocals.wav");
+        if legacy_backing.is_file() && legacy_vocals.is_file() {
+            return Ok((legacy_backing, legacy_vocals));
+        }
+        let stem_dir = crate::cleanup::stem_cache_dir(&job.id);
+        let backing_out = stem_dir.join("backing.wav");
+        let vocals_out = stem_dir.join("vocals.wav");
+        if backing_out.is_file() && vocals_out.is_file() {
+            return Ok((backing_out, vocals_out));
+        }
+
+        report.say("Đang tạo lại tệp tách nhạc trong thư mục tạm...")?;
+        fs::create_dir_all(&stem_dir)?;
+        let base_original = base.join("original.wav");
+        let temp_original = stem_dir.join("original-regen.wav");
+        let original_path = if base_original.is_file() {
+            base_original
+        } else {
+            let probe = self.read_probe(video, &dir.join("source-probe.json"), report)?;
+            probe.video()?;
+            ensure!(probe.has_audio(), "MP4 không có kênh âm thanh");
+            self.prepare_audio(video, &temp_original, probe.duration()?, report)?;
+            temp_original.clone()
+        };
+
+        let mut cmd = self.model("separate", &original_path, &backing_out);
+        cmd.arg("--vocals-output").arg(&vocals_out);
+        report.run(&mut cmd, None)?;
+        for file in [&backing_out, &vocals_out] {
+            let audio = self.read_probe(file, &dir.join("stem-probe.json"), report)?;
+            ensure!(
+                audio.has_audio() && audio.duration()? > 0.0,
+                "Tệp âm thanh bị trống"
+            );
+        }
+        if temp_original.is_file() {
+            let _ = fs::remove_file(&temp_original);
+        }
+        Ok((backing_out, vocals_out))
     }
 
     fn read_probe(&self, video: &Path, json: &Path, report: &mut Reporter<'_>) -> Result<Probe> {
@@ -364,6 +486,9 @@ impl Runtime {
         let duration_arg = format!("{duration:.6}");
         let draft = &publication.draft;
         if lines.is_empty() || !vocals.is_file() {
+            if !original.is_file() {
+                self.prepare_audio(video, original, duration, report)?;
+            }
             let mix = "[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[mix]";
             report.check(Some(0.83), "Xuất MP4 với âm thanh gốc")?;
             report.run(
@@ -1301,6 +1426,26 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn subtitle_evidence_prefers_job_and_recovers_from_the_old_stem_location() -> Result<()> {
+        let id = format!("subtitle-routing-test-{}", crate::clock().as_nanos());
+        let cache = crate::cleanup::stem_cache_dir(&id);
+        let base = cache.join("test-job");
+        fs::create_dir_all(&base)?;
+        let job_evidence = base.join("subtitles.json");
+        let cached_evidence = cache.join("subtitles.json");
+        assert_eq!(subtitle_evidence_path(&base, &id), job_evidence);
+        fs::write(&cached_evidence, "{}")?;
+        assert_eq!(subtitle_evidence_path(&base, &id), cached_evidence);
+        fs::write(&job_evidence, "{}")?;
+        assert_eq!(subtitle_evidence_path(&base, &id), job_evidence);
+        fs::remove_file(job_evidence)?;
+        fs::remove_file(cached_evidence)?;
+        fs::remove_dir(base)?;
+        fs::remove_dir(cache)?;
+        Ok(())
+    }
 
     fn sample_line() -> Line {
         Line {

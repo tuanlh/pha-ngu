@@ -91,6 +91,16 @@ class DialogueTrackTests(unittest.TestCase):
                                  [heard_line(60_050, 61_300, "我不会放过你"), heard_line(61_700, 63_500, "我不会放过你全家")])
         self.assertEqual([row["zh"] for row in rows], ["我不会放过你", "我不会放过你全家"])
 
+    def test_clear_dialogue_card_over_competing_audio_requires_a_matching_retry(self):
+        cue = ocr_cue(60_000, 61_000, "不可回头")
+        lyric = heard_line(59_000, 63_200, "长风吹过山海再去远方")
+        accepted = fuse_after_script([cue], [lyric], decoded="不可回头")
+        card = next(row for row in accepted if row.get("subtitle_primary"))
+        self.assertEqual((card["zh"], card["subtitle_retry"]), ("不可回头", "不可回头"))
+        for retry in ("", "长风吹过山海"):
+            self.assertEqual([row["zh"] for row in fuse_after_script([cue], [lyric], decoded=retry)],
+                             [lyric["zh"]])
+
     def test_cards_that_do_not_match_the_speech_stay_unverified(self):
         unrelated = tuple("嗯好的知道了" for _ in SCRIPT)
         rows = fuse_after_script([ocr_cue(60_000, 61_000, "螳臂当车")], [], script_heard=unrelated)
@@ -123,6 +133,43 @@ class DialogueTrackTests(unittest.TestCase):
 
 
 class WorkerTests(unittest.TestCase):
+    def test_separate_writes_subtitles_to_the_job_with_stems_elsewhere(self):
+        import worker
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            job, stems = root / "job", root / "stems"
+            job.mkdir()
+            stems.mkdir()
+            source = job / "original.wav"
+            source.touch()
+            video = job / "video.mp4"
+            captured = Event()
+
+            def read_subtitles(source_video, output, on_frames):
+                self.assertEqual(source_video, video)
+                write_json(output, {"kind": "text", "cues": [ocr_cue(0, 1000, "我们回家")]})
+                on_frames(1)
+                captured.set()
+
+            for explicit in (True, False):
+                with self.subTest(explicit=explicit):
+                    dest = (job if explicit else stems) / "subtitles.json"
+                    args = ["worker.py", "separate", "--input", str(source), "--output", str(stems / "backing.wav"),
+                            "--subtitle-video", str(video)]
+                    if explicit:
+                        args.extend(["--subtitle-output", str(dest)])
+                    captured.clear()
+                    with patch.object(sys, "argv", args), patch.dict(os.environ), patch.dict(sys.modules, {
+                        "separate": SimpleNamespace(run=lambda *_: None),
+                        "subtitles": SimpleNamespace(run=read_subtitles),
+                    }):
+                        self.assertEqual(worker.main(), 0)
+                    self.assertTrue(captured.is_set())
+                    self.assertEqual(read_json(dest)["cues"][0]["text"], "我们回家")
+                    if explicit:
+                        self.assertFalse((stems / "subtitles.json").exists())
+
     def test_a_line_said_twice_in_a_row_keeps_both_cards(self):
         from subtitle_timeline import fuse
         cue = lambda start, end, text: {"start_ms": start, "end_ms": end, "text": text, "samples": 4, "confidence": 0.999}
@@ -755,6 +802,21 @@ class WorkerTests(unittest.TestCase):
             p = Path(tmp) / "subtitles.json"
             self.assertEqual(load_evidence(str(p)), {})
 
+    def test_bounded_ocr_cues_keep_absolute_times_and_clip_both_edges(self):
+        from subtitles import crop_cues
+
+        cues = [{"start_ms": 0, "end_ms": 300, "text": "开门"},
+                {"start_ms": 500, "end_ms": 900, "text": "关门"},
+                {"start_ms": 1000, "end_ms": 1400, "text": "稍等"}]
+        self.assertEqual(crop_cues(cues, 10100, 10700, offset_ms=10000), [
+            {**cues[0], "start_ms": 10100, "end_ms": 10300},
+            {**cues[1], "start_ms": 10500, "end_ms": 10700},
+        ])
+        self.assertEqual(crop_cues(cues, 200, 600), [
+            {**cues[0], "start_ms": 200},
+            {**cues[1], "end_ms": 600},
+        ])
+
     def test_subtitle_text_and_ocr_frame_consensus(self):
         from subtitles import add_frame, text_cues
 
@@ -892,6 +954,58 @@ class WorkerTests(unittest.TestCase):
             cleaned = filter_non_speech_and_singing(rows, vocals, backing_path)
         self.assertEqual([r["zh"] for r in cleaned], ["我只是想救娘", "我又不是地主老财"])
 
+    def test_asr_filters_louder_syllables_inside_sustained_background_singing(self):
+        import numpy as np
+        import soundfile
+        from asr import SAMPLE_RATE, filter_non_speech_and_singing
+
+        vocals = np.full(18 * SAMPLE_RATE, 0.28, dtype=np.float32)
+        backing = np.full_like(vocals, 0.05)
+        rows = []
+        for second in range(14):
+            start = second * 1000 + (2500 if second >= 6 else 0)
+            row = heard_line(start, start + 700, "我们回家")
+            rows.append(row)
+            if second < 5 or second == 12:
+                row["subtitle_primary"] = "ocr"
+            if 5 <= second <= 13 and second != 11:
+                span = slice(start * SAMPLE_RATE // 1000, (start + 1000) * SAMPLE_RATE // 1000)
+                vocals[span] = 0.09 if 6 <= second <= 9 else 0.16
+                backing[span] = 0.18 if 6 <= second <= 9 else 0.15
+                if second in (8, 9):
+                    vocals[span] = 0.13  # music dominates, but neither row would be dropped on its own
+                    backing[span] = 0.20
+
+        with TemporaryDirectory() as folder:
+            stem = Path(folder) / "backing.wav"
+            soundfile.write(stem, backing, SAMPLE_RATE, subtype="FLOAT")
+            cleaned = filter_non_speech_and_singing(rows, vocals, stem)
+
+        # Drop the two louder bouts along with the four quiet ones. Preserve foreground speech and
+        # the weak lines next to an OCR-confirmed turn, which are not part of a long lyric run.
+        self.assertEqual([row["start_ms"] for row in cleaned],
+                         [0, 1000, 2000, 3000, 4000, 13500, 14500, 15500])
+
+    def test_asr_filters_lyric_runs_split_into_three_long_rows(self):
+        import numpy as np
+        import soundfile
+        from asr import SAMPLE_RATE, filter_non_speech_and_singing
+
+        vocals = np.full(23 * SAMPLE_RATE, 0.28, dtype=np.float32)
+        backing = np.full_like(vocals, 0.05)
+        anchors = [{**heard_line(i * 1000, i * 1000 + 700, "我们回家"), "subtitle_primary": "ocr"} for i in range(5)]
+        music = [heard_line(6000, 8000, "一路向前"), heard_line(9000, 13000, "我们寻找月亮"),
+                 heard_line(14_000, 16_000, "不再回头")]
+        for row, vocal in zip(music, (0.13, 0.09, 0.09), strict=True):
+            span = slice(row["start_ms"] * SAMPLE_RATE // 1000, row["end_ms"] * SAMPLE_RATE // 1000)
+            vocals[span] = vocal
+            backing[span] = 0.20
+        speech = heard_line(18_000, 20_000, "走之前要把门锁好")
+        with TemporaryDirectory() as folder:
+            stem = Path(folder) / "backing.wav"
+            soundfile.write(stem, backing, SAMPLE_RATE, subtype="FLOAT")
+            self.assertEqual(filter_non_speech_and_singing(anchors + music + [speech], vocals, stem), anchors + [speech])
+
     def test_pronoun_guidance_is_source_gated_and_compound_commas_are_avoided(self):
         from subtitle_timeline import protected_conflict, transfer_punctuation
 
@@ -899,6 +1013,13 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(transfer_punctuation("你早就饿死了", ["你早就饿死。"]), "你早就饿死了。")
         self.assertEqual(transfer_punctuation("现在不种更多", ["现在不种更。"]), "现在不种更多。")
         self.assertFalse(protected_conflict("25文一升", "二叔，一声。"))
+
+    def test_dropped_negation_in_an_inability_to_continue(self):
+        from translate import detect_dropped_negation
+
+        self.assertTrue(detect_dropped_negation("实在撑不下去时", "Nếu còn trụ được."))
+        self.assertFalse(detect_dropped_negation("实在撑不下去时", "Nếu thật sự không trụ nổi."))
+        self.assertFalse(detect_dropped_negation("实在撑得下去时", "Nếu còn trụ được."))
 
     def test_numeral_syllable_fusion_bible_dedupe_and_scene_splitting(self):
         from refine import deduplicate_bible, is_near_homophone_phrase
@@ -959,6 +1080,24 @@ class WorkerTests(unittest.TestCase):
             lambda _: [],
         )
         self.assertEqual([r["zh"] for r in fused], ["静置一夜", "第二日清晨", "2800文上回一麻袋才800多文", "切6两肥膘"])
+
+    def test_fuse_collapses_a_flickering_long_caption_but_keeps_heard_repetition(self):
+        from subtitle_timeline import collapse_unvoiced_ocr_echoes
+
+        text = "巡查使重新翻阅库房的旧账"
+        rows = [
+            {"start_ms": 1000, "end_ms": 2800, "zh": text, "subtitle_primary": "ocr",
+             "subtitle_asr": [], "subtitle_retry": "啊！"},
+            {"start_ms": 2801, "end_ms": 3100, "zh": "库房的旧账", "subtitle_primary": "ocr",
+             "subtitle_asr": [], "subtitle_retry": "啊。"},
+            {"start_ms": 3101, "end_ms": 4100, "zh": text, "subtitle_primary": "ocr",
+             "subtitle_asr": [], "subtitle_retry": "嗯。"},
+        ]
+        self.assertEqual(collapse_unvoiced_ocr_echoes(rows), [{**rows[0], "end_ms": 4100}])
+        spoken = [*rows[:2], {**rows[2], "subtitle_asr": [text]}]
+        self.assertEqual(collapse_unvoiced_ocr_echoes(spoken), spoken)
+        separate = [rows[0], {**rows[2], "start_ms": 3300}]
+        self.assertEqual(collapse_unvoiced_ocr_echoes(separate), separate)
 
     def test_fuse_drops_phantom_boundary_and_bridge_asr_echoes_while_keeping_real_call(self):
         from subtitle_timeline import fuse

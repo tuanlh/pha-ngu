@@ -124,14 +124,42 @@ def cut_frames(video, lines, folder, workers=4):
 
 
 def cast(bible):
-    """The Film Bible's characters as prompt rows: name, Vietnamese name, gender, role, other names."""
+    """The Film Bible's characters as prompt rows: name, Vietnamese name, gender, role, other names.
+
+    Also includes characters referenced in `relationships` that are missing from `characters`
+    (for example a monarch pruned or only entered under `relationships`), and hides names superseded
+    by `homophone_fixes` when the canonical character is already listed.
+    """
     rows = []
-    for item in bible.get("characters") or []:
-        if not item.get("zh"):
+    known = set()
+    chars = [item for item in (bible.get("characters") or []) if item.get("zh")]
+    present = {str(item["zh"]).strip() for item in chars}
+    superseded = {
+        str(fix.get("wrong", "")).strip()
+        for fix in (bible.get("homophone_fixes") or [])
+        if str(fix.get("wrong", "")).strip() and str(fix.get("right", "")).strip() in present
+        and str(fix.get("wrong", "")).strip() != str(fix.get("right", "")).strip()
+    }
+    for item in chars:
+        zh = str(item["zh"]).strip()
+        if zh in superseded:
             continue
-        aliases = ", ".join(str(a) for a in item.get("aliases") or [] if a)
-        rows.append(f"- {item['zh']} ({item.get('vi', '')}; {item.get('gender', '?')}; {item.get('role', '')})"
-                    + (f"; also called {aliases}" if aliases else ""))
+        aliases = [str(a).strip() for a in item.get("aliases") or [] if str(a).strip()]
+        vis = str(item.get("visual_description") or "").strip()
+        rows.append(f"- {zh} ({item.get('vi', '')}; {item.get('gender', '?')}; {item.get('role', '')})"
+                    + (f"; also called {', '.join(aliases)}" if aliases else "")
+                    + (f"; appearance: {vis}" if vis else ""))
+        known.add(zh)
+        known.update(aliases)
+    for rel in bible.get("relationships") or []:
+        pair = str(rel.get("pair") or "")
+        left, _, right = pair.partition("→")
+        for raw in (left, right):
+            name = raw.strip()
+            if not name or name in known or name in superseded or name in {"?", "？"}:
+                continue
+            rows.append(f"- {name} (; ?; referenced in address pairs)")
+            known.add(name)
     return "\n".join(rows) or "(none listed)"
 
 
@@ -146,10 +174,17 @@ def _row(index, line, mandarin):
     return f"{index + 1}|{line['start_ms'] / 1000:.1f}s {mandarin(line)}"
 
 
-def block_content(lines, start, end, folder, bible, fmt, mandarin):
-    """The user message for lines[start:end]: the cast, context lines with frames, then the lines to label."""
+def block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=None, confirmed_portraits=()):
+    """The user message for lines[start:end]: optional character reference sheet, cast, context lines, lines to label."""
     content = [{"type": "text", "text": "Film context: " + (bible.get("summary") or "(none)")
                 + "\nCharacters:\n" + cast(bible)}]
+    for name, path in confirmed_portraits:
+        content.append({"type": "text", "text": f"User-confirmed portrait of {name}. If this person is speaking in a "
+                        "dialogue frame, use this exact name in the speaker column."})
+        content.append(_image(path, fmt))
+    if ref_sheet and Path(ref_sheet).is_file():
+        content.append({"type": "text", "text": "Character reference portraits from earlier episodes (match faces/outfits to names):"})
+        content.append(_image(ref_sheet, fmt))
     first = max(0, start - CONTEXT_LINES)
     if first < start:
         content.append({"type": "text", "text": "Lines just before (context, do not label):"})
@@ -176,7 +211,7 @@ def _hash(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
-def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
+def label_lines(client, lines, batches, bible, output, mandarin, progress=None, ref_sheet=None, confirmed_portraits=()):
     """{index: (speaker>listener, confidence)} for every line, one request per translation block (in parallel)."""
     effort = reasoning_effort()
     folder = frames_dir(output)
@@ -184,7 +219,10 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
     if progress and cut:
         progress(f"Đã cắt {cut} khung hình để nhận người nói.")
     cache_path = Path(output).with_name(Path(output).name + ".cloud-vision.json")
-    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary"), effort])
+    ref_sig = Path(ref_sheet).stat().st_mtime_ns if ref_sheet and Path(ref_sheet).is_file() else 0
+    portrait_sigs = [(name, Path(path).stat().st_mtime_ns) for name, path in confirmed_portraits]
+    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary"), effort, ref_sig,
+                 *([portrait_sigs] if portrait_sigs else [])])
     try:
         record = read_json(cache_path)
         saved = record["blocks"] if record.get("key") == key and isinstance(record.get("blocks"), dict) else {}
@@ -195,7 +233,8 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None):
     lock = threading.Lock()
 
     def ask(start, end):
-        content = block_content(lines, start, end, folder, bible, fmt, mandarin)
+        content = block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=ref_sheet,
+                                confirmed_portraits=confirmed_portraits)
         text, truncated = client.chat(SYSTEM, content, max_tokens=800 + 60 * (end - start), temperature=0.2,
                                       reasoning=effort,
                                       tag={"kind": "vision", "block": f"{start + 1}-{end}", "lines": end - start})

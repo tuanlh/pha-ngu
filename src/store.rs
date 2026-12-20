@@ -1,9 +1,11 @@
 use crate::Job;
+use crate::TranslationProfile;
+use crate::project::{LEGACY_PROJECT_ID, LEGACY_PROJECT_NAME, Project, ProjectUpdatePolicy};
 use anyhow::{Context, Result, ensure};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use std::{
     path::{Path, PathBuf},
-    time::Duration,
+    time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
 #[derive(Debug, Clone)]
@@ -17,7 +19,7 @@ impl Store {
         let migration = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
         ensure!(
-            version <= 3,
+            version <= 4,
             "Cơ sở dữ liệu thuộc phiên bản Phá Ngữ mới hơn"
         );
         if version == 0 {
@@ -44,6 +46,56 @@ impl Store {
         if version < 3 {
             migration.execute_batch("ALTER TABLE jobs ADD COLUMN stage_elapsed_ms TEXT;")?;
             migration.pragma_update(None, "user_version", 3)?;
+        }
+        if version < 4 {
+            migration.execute_batch(
+                "CREATE TABLE IF NOT EXISTS projects (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    genre TEXT NOT NULL,
+                    default_voice TEXT NOT NULL,
+                    update_policy TEXT NOT NULL,
+                    use_subtitles INTEGER NOT NULL,
+                    use_vision_refs INTEGER NOT NULL,
+                    notes TEXT NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
+                ALTER TABLE jobs ADD COLUMN project_id TEXT;
+                ALTER TABLE jobs ADD COLUMN episode_order INTEGER;",
+            )?;
+            let now = i64::try_from(
+                SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs(),
+            )
+            .unwrap_or(0);
+            let has_legacy: bool = migration.query_row(
+                "SELECT EXISTS(SELECT 1 FROM jobs WHERE project_id IS NULL)",
+                [],
+                |row| row.get(0),
+            )?;
+            if has_legacy {
+                migration.execute(
+                    "INSERT OR IGNORE INTO projects(id,name,genre,default_voice,update_policy,use_subtitles,use_vision_refs,notes,created_at,updated_at)
+                     VALUES (?1,?2,?3,?4,?5,1,1,?6,?7,?7)",
+                    params![
+                        LEGACY_PROJECT_ID,
+                        LEGACY_PROJECT_NAME,
+                        "auto",
+                        "hai-dang",
+                        ProjectUpdatePolicy::AutoMergeSafe.as_str(),
+                        "Tự động gom các video đã xử lý trước khi nâng cấp lên hệ thống Project.",
+                        now,
+                    ],
+                )?;
+                migration.execute(
+                    "UPDATE jobs SET project_id=?1 WHERE project_id IS NULL",
+                    [LEGACY_PROJECT_ID],
+                )?;
+            }
+            migration.pragma_update(None, "user_version", 4)?;
         }
         migration.commit()?;
         Ok(store)
@@ -125,6 +177,94 @@ impl Store {
             .map(|row| Ok(serde_json::from_str(&row?)?))
             .collect()
     }
+
+    pub fn jobs_for_project(&self, project_id: &str) -> Result<Vec<Job>> {
+        let db = self.connect()?;
+        let mut query = db.prepare(
+            "SELECT snapshot FROM jobs
+             WHERE project_id=?1 OR (?1=?2 AND project_id IS NULL)
+             ORDER BY COALESCE(episode_order, 0) ASC, id ASC",
+        )?;
+        let snapshots = query.query_map(params![project_id, LEGACY_PROJECT_ID], |row| {
+            row.get::<_, String>(0)
+        })?;
+        snapshots
+            .map(|row| Ok(serde_json::from_str(&row?)?))
+            .collect()
+    }
+
+    pub fn list_projects(&self) -> Result<Vec<Project>> {
+        let db = self.connect()?;
+        let mut query = db.prepare(
+            "SELECT id,name,genre,default_voice,update_policy,use_subtitles,use_vision_refs,notes,created_at,updated_at
+             FROM projects ORDER BY updated_at DESC, created_at DESC",
+        )?;
+        let rows = query.query_map([], row_to_project)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
+    }
+
+    pub fn get_project(&self, id: &str) -> Result<Option<Project>> {
+        let db = self.connect()?;
+        db.query_row(
+            "SELECT id,name,genre,default_voice,update_policy,use_subtitles,use_vision_refs,notes,created_at,updated_at
+             FROM projects WHERE id=?1",
+            [id],
+            row_to_project,
+        )
+        .optional()
+        .map_err(Into::into)
+    }
+
+    pub fn save_project(&self, project: &Project) -> Result<()> {
+        let genre = serde_json::to_value(project.genre)?;
+        let genre_str = genre.as_str().unwrap_or("auto");
+        self.connect()?.execute(
+            "INSERT INTO projects(id,name,genre,default_voice,update_policy,use_subtitles,use_vision_refs,notes,created_at,updated_at)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10)
+             ON CONFLICT(id) DO UPDATE SET
+               name=excluded.name,
+               genre=excluded.genre,
+               default_voice=excluded.default_voice,
+               update_policy=excluded.update_policy,
+               use_subtitles=excluded.use_subtitles,
+               use_vision_refs=excluded.use_vision_refs,
+               notes=excluded.notes,
+               updated_at=excluded.updated_at",
+            params![
+                project.id,
+                project.name,
+                genre_str,
+                project.default_voice,
+                project.update_policy.as_str(),
+                i64::from(project.use_subtitles),
+                i64::from(project.use_vision_refs),
+                project.notes,
+                i64::try_from(project.created_at)?,
+                i64::try_from(project.updated_at)?,
+            ],
+        )?;
+        Ok(())
+    }
+}
+
+fn row_to_project(row: &rusqlite::Row<'_>) -> rusqlite::Result<Project> {
+    let genre_str: String = row.get(2)?;
+    let genre: TranslationProfile =
+        serde_json::from_value(serde_json::Value::String(genre_str)).unwrap_or_default();
+    let policy_str: String = row.get(4)?;
+    Ok(Project {
+        id: row.get(0)?,
+        name: row.get(1)?,
+        genre,
+        default_voice: row.get(3)?,
+        update_policy: ProjectUpdatePolicy::from_str(&policy_str),
+        use_subtitles: row.get::<_, i64>(5)? != 0,
+        use_vision_refs: row.get::<_, i64>(6)? != 0,
+        notes: row.get(7)?,
+        created_at: u64::try_from(row.get::<_, i64>(8)?).unwrap_or(0),
+        updated_at: u64::try_from(row.get::<_, i64>(9)?).unwrap_or(0),
+    })
 }
 
 fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
@@ -132,16 +272,18 @@ fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
         .then(|| serde_json::to_string(&job.stage_elapsed_ms))
         .transpose()?;
     let query = if update {
-        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,snapshot)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)
+        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,project_id,episode_order,snapshot)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
          ON CONFLICT(id) DO UPDATE SET source=excluded.source, output=excluded.output,
          voice=excluded.voice, status=excluded.status, checkpoint_at=excluded.checkpoint_at,
-         elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms, snapshot=excluded.snapshot"
+         elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms,
+         project_id=excluded.project_id, episode_order=excluded.episode_order, snapshot=excluded.snapshot"
     } else {
-        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,snapshot)
-         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9) ON CONFLICT(id) DO UPDATE
+        "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,project_id,episode_order,snapshot)
+         VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11) ON CONFLICT(id) DO UPDATE
          SET status=excluded.status, checkpoint_at=excluded.checkpoint_at,
-         elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms, snapshot=excluded.snapshot
+         elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms,
+         project_id=excluded.project_id, episode_order=excluded.episode_order, snapshot=excluded.snapshot
          WHERE excluded.status='Complete' AND
             (jobs.status<>'Complete' OR (jobs.elapsed_ms IS NULL AND excluded.elapsed_ms IS NOT NULL))"
     };
@@ -156,6 +298,8 @@ fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
             i64::try_from(job.checkpoint_at)?,
             job.elapsed_ms.map(i64::try_from).transpose()?,
             stage_elapsed,
+            job.project_id.as_deref(),
+            job.episode_order.map(i64::from),
             serde_json::to_string(job)?,
         ],
     )?;
@@ -219,6 +363,43 @@ mod tests {
             )
             .unwrap();
         assert_eq!(raw.as_deref(), Some("{\"translate\":12345}"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn migrates_v3_database_to_v4_with_legacy_project() {
+        let root = std::env::temp_dir().join(format!(
+            "pha-ngu-store-v4-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let db_path = root.join("pha-ngu.sqlite3");
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+                 CREATE TABLE jobs (
+                     id TEXT PRIMARY KEY, source TEXT NOT NULL, output TEXT NOT NULL,
+                     voice TEXT NOT NULL, status TEXT NOT NULL, checkpoint_at INTEGER NOT NULL,
+                     snapshot TEXT NOT NULL, elapsed_ms INTEGER, stage_elapsed_ms TEXT
+                 );
+                 INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,snapshot)
+                 VALUES ('old-1','a.mp4','b.mp4','hai-dang','Complete',1,'{\"id\":\"old-1\",\"source\":\"a.mp4\",\"output\":\"b.mp4\",\"status\":\"Complete\",\"stage\":\"Export\",\"progress\":1.0,\"message\":\"done\",\"checkpoint_at\":1,\"source_length\":1,\"source_modified\":1}');
+                 PRAGMA user_version = 3;",
+            )
+            .unwrap();
+        }
+        let store = Store::initialize(&root).unwrap();
+        let projects = store.list_projects().unwrap();
+        assert_eq!(projects.len(), 1);
+        assert_eq!(projects[0].id, LEGACY_PROJECT_ID);
+        let legacy_jobs = store.jobs_for_project(LEGACY_PROJECT_ID).unwrap();
+        assert_eq!(legacy_jobs.len(), 1);
+        assert_eq!(legacy_jobs[0].id, "old-1");
         let _ = std::fs::remove_dir_all(&root);
     }
 }

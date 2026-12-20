@@ -991,3 +991,143 @@ Thời gian dịch từng đoạn (đối chứng / có luật, giây): van 534 
 - **Ảnh chụp GUI (`docs/images/`, 2026-12-16)**:
   - Build `cargo build --release --bin pha-ngu` và chạy `qa/screenshots.ps1` trên `work/qa-t103-ocr-3min/sample.mp4` (`60 s`, `EXIT=0`) dùng `work/pha-ngu.sqlite3`, chụp mới cả 7 ảnh `01..07` (`1250×951`) trong `2m30s`.
   - Kiểm tra bằng mắt cả 7 ảnh (`01-chon-phim.png`, `02-giong-doc.png`, `03-san-sang.png`, `04-dang-xu-ly.png`, `05-ket-qua.png`, `06-lich-su.png`, `07-doi-giong.png`): thanh Menu Bar (`File`, `Help`) hiển thị gọn ở đầu cửa sổ trên mọi màn hình, bỏ nút `"Cài đặt nâng cao"` ở đáy màn hình chọn video, nút `"Giọng đọc: Hải Đăng"` bấm mở thẳng hộp thoại `"Cài đặt"`, tiến trình 6 bước sạch sẽ.
+
+
+## T108: sửa gốc rễ lỗi đảo vai/xưng hô từ job `00000000000001797594950981872000-23996` (2026-12-19)
+
+- **Kiểm thử Python**:
+  - `.\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py"`: **323/323 OK** (`22,919 s`), thêm `SpeakerCastAndRegisterRegressionTests` (5 test hồi quy mới trong `backend/test_cloud.py`).
+- **Phạm vi sửa** (tổng quát, không hardcode tên/câu của phim):
+  - `backend/vision_speakers.py`: `cast(bible)` thêm nhân vật chỉ xuất hiện trong `relationships` và ẩn tên đã bị `homophone_fixes` thay thế.
+  - `backend/refine.py`: `_prune_unattested_bible()` gộp metadata nhân vật trùng theo `homophone_fixes` vào mục chuẩn.
+  - `backend/cloud_translate.py` (`BIBLE_VERSION = cloud-bible-v11`, `PROMPT_VERSION = cloud-dialogue-v21`): `fix_asymmetric_pairs()`, mở rộng `sanitize_seen()` (`多谢/感谢…`, `朕/寡人`, `臣/微臣/老臣`, `老前辈/前辈` gắn `Elder>?`), và mở rộng `address_notes()` (bắt `臣 → vãn bối/tại hạ`, bắt `vãn bối`/`tiền bối` dùng sót `ta`/`tôi`).
+- **Chạy lại thực tế trên tập `667-696` (`work/qa-t108-retest/`, 2026-12-19, `438` dòng, dùng `project_copy` cách ly)**:
+  - Thời gian tường: `7m53s` (`translate_seconds`: `577,3 → 338,6 s`, `requests`: `54 → 48`, `input_tokens`: `553.118 → 504.892`, `output_tokens`: `142.607 → 96.366`, `vision_missing`: `26 → 5`, `vision_tagged`: `409 → 429`).
+  - `final-bible.json`: có thêm `隆兴圣皇帝` và `齐王`, gộp chỉ còn 1 mục `司马懿` (`Tư Mã Ý` nhất quán toàn tập), **`hiền đệ` = `0` cặp** (đổi sang `ngươi` cho `姬松 → 钟永伯` và `姬松 → 二狗子`).
+  - Đối chiếu các lỗi cũ:
+    - **#148** (`臣亲自核验后发现`): `sanitize_seen` gỡ nhãn sai → `Lão nô đích thân kiểm tra mới thấy` (hết `vãn bối`).
+    - **#175** (`依你之见`): `隆兴圣皇帝>姬松` → `Theo ý khanh` (hết `hiền đệ`).
+    - **#194** (`朕陪你一起砍。`): `隆兴圣皇帝>姬松` → `Trẫm cùng khanh chém.` (đúng người nói).
+    - **#233/#237** (`杀我的` / `留在老前辈附近`): `钟永伯` → `tại hạ` / `lão tiền bối` (hết `lão phu`).
+    - **#401** (`多谢钟永伯提供如此重要的情报`): `sanitize_seen` gỡ nhãn ngược → `Đa tạ Chung Vĩnh Bá cung cấp tình báo trọng yếu như vậy.` (hết đảo chủ–khách).
+    - **#17** (`我奉皇命来送赏赐。`): `Tại hạ phụng hoàng mệnh đến ban thưởng.` (hết `thuộc hạ`).
+    - **#61–62**: `ông nội ngươi` / `ông nội đây` (hết `ông mày`); **#402/#418**: giữ `Long Hưng Thánh Hoàng Đế`; **#290/#351/#359/#379/#380/#383**: sạch `hiền đệ`.
+  - Còn sót: **#303** (`季前辈救过我` vẫn dùng `ta` thay vì `vãn bối`), **#312** (`未必到不了国库` dịch sát chữ ngược nhẹ do câu gốc ASR), **#402** (`老夫` dịch thành `Cơ Tùng`), và các câu nhiễu ASR gốc (`#147/#150` `十五万兆`, `#231` `朱儿大杰`, `#257` `还是太长`, `#438` `五寸。`). Chưa xuất lại MP4.
+- **Vá tiếp các lỗi nhỏ & 4 trường hợp biên (`cloud-dialogue-v22`, 2026-12-19)**:
+  - `backend/vision_speakers.py`: chặn `wrong != right` trong `superseded` của `cast()`.
+  - `backend/cloud_translate.py`: `MINISTER_SELF_RE` loại trừ `臣妾` (`(?![子服民妾])`); `monarchs` thêm `"quả nhân"`; `address_notes()` bắt cả trường hợp trộn `vãn bối` + `ta`/`tôi` trong cùng câu (và yêu cầu thay thẳng `ta` → `vãn bối`), và bắt `老夫` bị thay bằng tên riêng thay vì giữ `'lão phu'`.
+  - `.\.venv\Scripts\python.exe -m unittest discover -s backend -p "test_*.py"`: **324/324 OK** (`26,506 s`). Chưa chạy lại cloud sau bản vá `v22`.
+- **Xuất lại MP4 v2 từ bản dịch T108 (`job 00000000000001797594950981872000-23997`, 2026-12-19)**:
+  - Đầu ra: `[Phần 2] - Linh Hồ Tiên Duyên - Phàm Phu Vấn Đạo (Cập nhật Tập 667-696)_thuyetminh_v2.mp4` (`590.705.582` byte, `Status: Complete`, kiểm tra giải mã CUDA OK).
+  - Thời gian: `Voice` `54,3 s` (`438/438`, VieNeu v3 Turbo giọng Hải Đăng), `Export` `67,0 s`.
+  - `mix-report.json`: `output.lufs = -14,7`, `true_peak_db = -2,3`, `mono_fold_extra_loss_lu = -2,71`, `fit = { lines: 438, over_hard: 0, over_soft: 5, tempo_max: 1.25, truncated: 0 }`, `music_spans = 57`, `music_cut_mid_db = 7,5`.
+
+## Chạy tập 697-746 và soát lỗi dịch lần 1 (job 00000000000001797683457051186400-17200, 2026-12-19)
+
+- qa run toàn tệp (36 phút, 596 dòng): ASR 139 s, Separate 374 s, Translate 744 s (80 request, 690.067 token vào, 193.935 ra), Voice 39 s, Export 55 s; tổng 22m33s. mix-report.json: lufs = -14,3, 	rue_peak = -1,5,
+it.truncated = 1. MP4 đầu ra `_thuyetminh.mp4` là bản **chưa đạt**, không phải bản cuối.
+- Soát tay toàn bộ 	ranslation.json (bản đối chiếu ở work/run-697-746/review.txt), lỗi nặng còn lại, chưa sửa vì cần Tuan duyệt hướng:
+  1. **Film Bible gộp sai nhân vật**: 钟永博 (ASR sai âm của 钟永伯) bị coi là một người khác và gộp với 齐王 (hoàng tử, thiên phú đan điền 9 thước 9), kèm alias 一哥/义哥. Hệ quả: tên khi Chung Vĩnh Bác, khi Vĩnh Bác (#1), khi Nhất Ca (#254, #301, #357, #369); các tập trước dùng Chung Vĩnh Bá.
+  2. Xưng hô/vai lẫn: #37–39 (弟媳妇 thành em dâu rồi đảo người kể), #176 钟永伯的媳妇儿 do 胡老魔 nói nhưng mang nhãn 胡老魔>珠儿, #251 Túi trữ vật của đệ lớn hơn (nhãn người nói sai), #438 nhãn 钟永博>珠儿 cho câu của 张二狗.
+  3. Sai nghĩa: #146 蛛丝大阵 thành Trư Ty Đại Trận; #374 彩衣娘娘 thành Thái Y nương nương (bible đã chốt Thái Y, cần đối chiếu loạt trước); #478 筑基 thành Trúc Cơ đúng nhưng nhãn người nói 司马懿 cho đoạn của 夏明远; #223 câu bị cắt vỡ nghĩa.
+  4. Nhiễu ASR không có phụ đề: #120–122, #231–233, #427–429, #442–443, #474–475, #581–588 (lời hát/nhạc nền và câu cụt) đang được đọc lên như thoại.
+- Chưa sửa mã, chưa chạy lại cloud, chưa xuất MP4 cuối. Cần Tuan chọn hướng trước.
+
+## Chạy lại tập 697-746 trong project Linh Hồ Tiên Duyên - QA (job 00000000000001797685170731866000-13336, 2026-12-19)
+
+- Chạy bằng qa project-run (17m30s, 596 dòng, translate 348,8 s). Bản chạy ngoài project (job ...-17200) được đổi tên thành `_thuyetminh_v0-ngoai-project.mp4`, không xóa. MP4 trong project đã export nhưng **chưa duyệt**.
+- Cải thiện so với bản ngoài project (đếm trong
+eview.txt so với
+eview2.txt): Vĩnh Bác 6 → 0, Trư Ty 1 → 0; 钟永博 được sửa thành 钟永伯 qua homophone_fixes; nhãn người nói #36–39, #251, #438 đã đúng.
+- Lỗi nặng còn lại: (1) homophone_fixes của project có 司马懿 → 司马义 (count 6) nên 司马懿 bị dịch Tư Mã Nghĩa (#97, #139, #240, #447), trong khi bible cũng có mục 司马懿 = Tư Mã Ý; cần chặn đổi thành tên khác khi cả hai dạng đều là nhân vật có tên riêng, và phải dùng đúng một tên cho cả series; (2) 一哥/义哥/一格/野哥 vẫn dịch Nhất Ca (8 dòng), chưa rõ là ai; (3) còn nhiễu ASR #120–122, #427, #581–588; (4) #374 Thái Y nương nương chưa đối chiếu loạt trước; (5) #478 nhãn người nói 胡老魔 cho câu của kẻ cầm rìu (nghi 夏明远).
+- Bible project đã tự gộp từ tập này (snapshot ...-13336.json để quay lại). Chưa sửa mã, chưa xuất bản cuối.
+
+## T109 — Soát tập 697–746 trong lịch sử
+
+- Xác nhận từ SQLite rằng job `00000000000001797685170731866000-13336` là lượt hoàn thành mới nhất. Đọc đủ 596 câu Trung–Việt, xuất [transcript.txt](../../work/qa-history-697-746/transcript.txt) và [hậu kiểm tự động](../../work/qa-history-697-746/postcheck.html). Đối chiếu các ảnh gốc 1920×1080 và 591 cue trong `%TEMP%\pha-ngu\stems\<job_id>\subtitles.json`. Hai lượt hoàn thành của cùng tệp có ASR giống nhau và đều có 0 dòng `subtitle_primary`.
+- **Đảo nghĩa tại 02:52, câu 75.** Khung hình và cue `但活不下去时` nói đến lúc không sống nổi. ASR rớt `不`, dẫn tới “Nhưng nếu sống được”. Câu 73 có xung đột giữa Vision và nhãn người nói của lượt dịch, cần đối chiếu theo cả lượt hội thoại.
+- **Sai đối tượng tại 10:19, câu 207.** Khung hình và OCR đọc `还杀了黑市使者`, nghĩa là còn giết sứ giả chợ đen. ASR nhận thành `还杀黑市十成`, dẫn đến “Còn giết mười phần chợ đen”. Mẫu 77 giây từ 09:37 có 28/28 dòng ASR dùng OCR. Dịch cloud và xuất mẫu qua CUDA hoàn thành. Câu tương ứng thành “Còn giết sứ giả Hắc Thị”.
+- **Sai chủ thể tại 13:29, câu 265.** Khung hình và OCR đọc `这是我等了一千年的男人`, người đang nói đã đợi người đàn ông này một nghìn năm. ASR bỏ `我`, tạo lời Việt “người đàn ông đợi cả ngàn năm”. Phát lại ghép OCR từ hiện vật đã lưu và dịch cloud mẫu 40 giây (9 câu, 4 request), câu này thành “Đây là người đàn ông vãn bối chờ một ngàn năm.” Xem [bản dịch mẫu](../../work/qa-history-697-746/healer-v26/translation.json).
+- **Tên riêng.** Khung câu 97 và 6 cue mang tên đầy đủ (5 thẻ khác nhau) viết `司马义`, trong khi ASR viết `司马懿`. “Tư Mã Nghĩa” có bằng chứng trực tiếp tại tập này. Cue viết `义哥` nhiều lần, giải thích vì sao “Nhất Ca” từ ASR `一哥` cần đối chiếu lại. Cần thêm đối chiếu với lời thoại và tên đã chốt ở tập khác trước khi sửa dữ liệu Project.
+- **Lời hát, khoảng 35:07–35:21.** Sau khi nối `backing.wav`, bộ lọc từng câu bỏ 6/8 mẩu từ transcript gốc. Mẫu cắt 92 giây có 5 mẩu ASR ở đoạn đó, bộ lọc ban đầu lọt mẩu đầu `的沙河` vì cách mẩu sau 2,56 giây. Mở rộng ngắt cho cụm âm nền lên 3 giây và phát lại trên chính stem của mẫu đã đưa 20 dòng sau ghép còn 14 câu có OCR. Cả 5 mẩu nhạc biến mất và câu `大鹅加油` ở 35:29 vẫn có mặt. Xem [ending-final-replay.json](../../work/qa-history-697-746/ending-final-replay.json).
+- **Hồi quy dữ liệu cũ.** Chạy hậu kiểm và luật phủ định mới trên 9 transcript có sẵn của Linh Hồ, Cóc Vàng, Lưu Dân và các lượt S08, T096, T097, T103, T108. Không phát sinh cảnh báo mới cho cấu trúc `V + 不下去` trên các transcript đó. Phát lại ghép OCR và lọc ASR trên cửa sổ 180 giây từ tập 667–696 (40/40 câu có phụ đề) và lượt tập 697–746 ngoài project (81/81). Dữ liệu từng cửa sổ nằm ở [replay-regression.json](../../work/qa-history-697-746/replay-regression.json). Những tập cũ còn có cảnh báo đã ghi ở báo cáo riêng, lần này không chạy lại dịch cloud hoặc GPU trên toàn bộ các tập.
+- **Dịch lại các mẫu ngắn.** Ở mẫu 110 giây trước cửa ải, 48/48 câu dùng OCR. Bản `v26` giữ “Nhưng khi không sống nổi” và đánh dấu nhãn câu 73 là `?>?` sau khi hai lượt chọn vai vẫn mâu thuẫn (`vision_unresolved = 1`, 61,7 giây, 2 request, tái dùng gợi ý Vision). “Ngươi” ở lời người anh nói với người em còn cần kiểm tra trên mẫu có lời gọi vai trước đó. Ở mẫu chợ đen, lượt `v25` giữ “Lão phu” ở hai chỗ có `老夫` và gán lời gọi “Hồ Lão Ma” cho sứ giả (29,3 giây, 4 request). Ở mẫu cuối, chạy lại stage ASR CUDA độc lập cho 14/14 câu dùng OCR, lượt dịch sau đó có 14/14 câu (34,7 giây, 4 request), gồm lời động viên ở 35:29 và không có năm mẩu lời hát. Phát lại trên stem cảnh đánh nhau cũng bỏ hết các mẩu ở cửa sổ 05:38–05:49. Các bản dịch mẫu lần lượt ở [kho lương](../../work/qa-history-697-746/conversation-v26/translation.json), [chợ đen](../../work/qa-history-697-746/market-v25/translation.json) và [đoạn cuối](../../work/qa-history-697-746/ending-v25/translation.json).
+- **Đối chứng nhãn và xưng hô.** Trên 10 transcript đã lưu (9.303 dòng), bộ giữ `老夫` không đổi câu cũ. Bộ lọc bỏ ba gợi ý nhân vật tự gọi tên mình ở S08 và T108. Trường hợp “Ta là tâm phúc của …, Kim Ảnh” vẫn giữ nhãn vì là tự giới thiệu. Dữ liệu ở [translation-regression.json](../../work/qa-history-697-746/translation-regression.json). Báo số lượng tại câu 26 là báo oan với “một triệu thạch”, đã bổ sung nhận diện đơn vị `triệu` và unit test phân biệt “một triệu” với “hai triệu”.
+- **Kiểm thử và build.** `python -m unittest discover -s backend` đạt 339/339. `cargo test --all-targets` đạt 78/78. `rustfmt --edition 2024 --check src/media.rs` và `cargo build --release --bin pha-ngu` thành công.
+- QA chỉ chạy mẫu cắt và đọc hiện vật có sẵn. Không ghi đè MP4, `translation.json`, Film Bible hay bản ghi lịch sử của tập gốc. Chưa đo lại toàn phim và chưa duyệt MP4 lịch sử.
+
+### Xác nhận của Tuan cho cảnh kho lương
+
+Tại 02:47 (câu 73), Tuan xác nhận người nói là quận thủ Trương Nhị Cẩu, đang đáp lời Tư Mã Ý. Hai người nói chuyện thân tình trong cảnh này. Trương Nhị Cẩu xưng **đệ**, gọi **huynh**. Tư Mã Ý xưng **huynh**, gọi **đệ**.
+
+| Mốc | Người nói | Lời Việt đối chiếu |
+|---|---|---|
+| 02:45 | Tư Mã Ý | Đệ muốn chữa bệnh cho cả vương triều. |
+| 02:47 | Trương Nhị Cẩu | Đệ chỉ muốn sống yên ổn thôi. |
+| 02:50 | Tư Mã Ý | Huynh không cản đệ. |
+| 02:52 | Tư Mã Ý | Nhưng nếu có ngày đệ không trụ nổi… |
+
+Đây là chuẩn đối chiếu cho đoạn 02:45–02:55. Số liệu và bản chạy tự động ở trên vẫn là hiện vật của lượt kiểm thử trước khi Tuan xác nhận.
+
+## T110 — Soát chéo bổ sung tập 697–746
+
+Đối chiếu 596 câu với 591 cue OCR theo mốc thời gian. Có 108 câu cần xem thêm theo tiêu chí rộng gồm lệch chữ, thiếu cue, thay cách viết hoặc lệch nhãn người nói. Trong đó có 26 câu không chồng thời gian với cue. Các con số này mô tả ứng viên soát, không phải số lỗi đã xác nhận. Lưu [bảng đối chiếu toàn tập](../../work/qa-history-697-746/audit-alignment-round2.txt) và khung hình nguyên độ phân giải trong `work/qa-history-697-746/round2/`.
+
+| Mốc gốc | Bản trong lịch sử | Bằng chứng và kết quả |
+|---|---|---|
+| 00:01, 19:25 và 19:43 | Chung Vĩnh Bá | Khung hình viết `忠勇伯` (Trung Dũng Bá). Mẫu triều đình dùng bản sao Project Bible có sửa đồng âm cũ. Sau khi bảo vệ hai thẻ khác nhau, cả hai câu mẫu đọc **Trung Dũng Bá**. 25 dòng, 5 request, 20,5 giây ở pha dịch. |
+| 05:38–05:48 | Các mẩu “Hắn dựa”, “Vào kiếm xông vào vạn quân”, “Không phụ”… | Cảnh lẫn lời hát. Khung 05:41 viết `不能死` (Không thể chết), nhưng sáu cửa sổ ASR ngắn trên stem không xác nhận có câu thoại đó. Sau bản sửa, mẫu 170 giây hết mẩu hát còn sót ở 05:38, vẫn có 29 câu được OCR bảo chứng. Trạng thái câu 05:41 còn mở về âm thanh. |
+| 25:46 | Vào núi. | `他已经进山`. Mẫu dịch mới đọc **Hắn đã vào núi rồi.** |
+| 25:48 | Lối tới linh trận chỉ là mốc. | `聚灵阵只是路标`. Mẫu dịch mới giữ tên trận pháp **Tụ Linh Trận** và nghĩa “chỉ là mốc chỉ đường”. Hai câu cùng thuộc mẫu núi 20 dòng, 4 request, 36,8 giây ở pha dịch. |
+| 32:07 | Không biết. | Khung và OCR viết `不值当` (Không đáng). Ghép lại dữ liệu trên mẫu khôi phục đúng câu nguồn. Mốc này chưa gọi dịch cloud lại. |
+
+- **Điểm còn nghi vấn.** Ở 28:36–29:22, bản lịch sử gán người cầm rìu là Hồ Lão Ma. Trang phục và vũ khí giống người đối đầu ở cảnh Hạ Minh Viễn. Ảnh tự lưu cho Hạ Minh Viễn gồm một khung đông người có nhãn chỉ thân tín và một khung chỉ thấy cận mắt. Hai ảnh gắn Hồ Lão Ma lại cho thấy những khuôn mặt khác nhau. Chưa thể dùng bộ ảnh này để chốt danh tính người cầm rìu. Ở 20:59 và 21:21, có các câu rời “Cứu!” / “Làm gì?” / “Gì?”. Cần đối chiếu âm thanh với đoạn chen phụ đề kể chuyện. `义哥` trên hình tiếp tục hỗ trợ cách gọi vai anh. Chưa chốt cách viết tên chuẩn xuyên tập khi dữ liệu có cả `司马义` và `司马懿`.
+- **Hồi quy.** So sánh ghép OCR trên 10 bộ hiện vật chứa phụ đề của Linh Hồ, Cóc Vàng, Lưu Dân và các mẫu chuẩn. Không đổi câu nguồn hay danh sách nghe lại trên các bộ đó. 63 sửa đồng âm từ S08, T096, T097 và T103 có nguồn được OCR đối chiếu đều còn nguyên. Lưu [kết quả hồi quy OCR](../../work/qa-history-697-746/round2/subtitle-regression.json), [sửa đồng âm](../../work/qa-history-697-746/round2/name-regression.json) và [bằng chứng ghép lại từng mẫu](../../work/qa-history-697-746/round2/fused-evidence.json).
+- **Kiểm thử.** `python -m unittest discover -s backend` đạt 343/343, gồm bốn test mới cho ưu tiên phụ đề, giữ quyết định đã khóa, nghe lại thẻ mâu thuẫn và lọc cụm lời hát ba dòng.
+- **Phạm vi.** Mẫu triều đình và mẫu núi chạy dịch thật từ hiện vật đã ghép. Mẫu trận đánh chạy lại ASR CUDA trên đoạn stem 170 giây. Các tệp MP4 trong lịch sử và Film Bible đang dùng của người dùng chưa được sửa. Chưa chạy lại toàn tập.
+
+## T111 — Xác nhận người cầm rìu
+
+- Tuan xác nhận người cầm rìu ở 28:36–29:22 là **Hạ Minh Viễn** (`夏明远`). Khung tham chiếu lấy tại 29:22,600. Đã xem lại ảnh và bảng tên Hán–Việt sau khi thay phông.
+- Chạy bản sao Project với mẫu cắt 113 giây và 12 câu từ ASR/OCR đã lưu. Không có ảnh xác nhận, chỉ thêm ảnh xác nhận vào bảng gộp, và thêm tên vào danh sách nhưng vẫn gửi bảng gộp đều cho 0/5 câu có tên cụ thể. Khi gửi ảnh xác nhận riêng với tên bằng văn bản, Vision gán **夏明远** ở 5/5 lượt với mức chắc cao và bản dịch giữ đủ 5/5 nhãn. Pha dịch 15,3 giây, 3 request, tái dùng Film Bible. [Bản đối chiếu mẫu](../../work/qa-history-697-746/axe-identity/translation-direct.json).
+- Ở những câu Hạ Minh Viễn nói với Nhị Cẩu, mẫu giữ **bản tọa–ngươi**. Câu “Đứng lại!” ở 29:22 vẫn gán Hạ Minh Viễn làm người nói. Tiếng “Hừ” ở 28:45 còn lệch nhãn giữa Vision và lượt dịch, không tính vào năm câu Hạ Minh Viễn.
+- Đã thêm ảnh xác nhận vào Project đang dùng và đọc lại `bible.json` để kiểm tra bộ chọn ưu tiên đúng ảnh. Bản trước cập nhật nằm trong `snapshots/confirmed-ha-minh-vien-1762600-before.json`. Giữ các tệp ảnh đã có. `python -m unittest discover -s backend` đạt 346/346. Chưa tạo lại MP4 trong lịch sử.
+
+## T112 — Chạy và hậu kiểm bản xuất lại tập 697–746
+
+- Chạy lại toàn bộ 36:11 từ stem đã lưu và 591 cue OCR. ASR chạy CUDA từ 22:19:08 đến 22:21:05, nhận 596 đoạn. Dịch toàn tập dùng bản sao Project, có 568 đoạn mang gợi ý Vision. Phân tích Bible 21,4 giây. Pha dịch theo khối 468,7 giây, 11 khối được soát.
+- Ở 01:26, Trương Nhị Cẩu chào Tư Mã Ý. Ở 01:29, Tư Mã Ý nói “Đây hẳn là em dâu rồi.” Ở 02:47, Trương Nhị Cẩu nói “Đệ chỉ muốn sống yên ổn thôi.” Ở 02:52, lời Tư Mã Ý tiếp tục giữ phủ định “Nhưng nếu có ngày đệ không trụ nổi,”. Trong cảnh chữa trị, người bệnh tỉnh lúc 14:41 là Tư Mã Ý. Đối chiếu khung 13:29 khôi phục chủ thể Chu Nhi đã đợi người đàn ông một ngàn năm. Cảnh 28:36–29:22 giữ 5/5 lượt nói của Hạ Minh Viễn, với “bản tọa–ngươi”. Mốc 35:29 có “Đại Nga, cố lên!”.
+- OCR lặp 23:20 mất hai thẻ nháy, còn một câu dẫn đủ nghĩa. Lượt soát nghĩa độc lập đánh dấu 14 dòng. So lại câu nối, phụ đề và khung hình, trong đó hướng xưng hô được xác minh riêng bằng người nói từng lượt. Áp dụng 69 dòng bằng đầu vào có xác nhận cho worker dịch. Bản dựng chốt 594 đoạn, hậu kiểm tự động 0 mục mức lỗi. [Bản hậu kiểm](../../work/qa-history-697-746/full-export-v2/publish/postcheck.html).
+- Còn mở về âm thanh gốc ở 05:41, 20:59 và 21:21–21:22. 05:41 có chữ “Không thể chết” trên hình; hai mốc sau ASR ghi tiếng hô hoặc hồi đáp ngắn mà chưa đủ bằng chứng để gán nhân vật. Mốc 28:45 chưa chốt ai phát tiếng “Hừ”. Không dùng các nhãn chưa chắc để làm bằng chứng quan hệ trong Project.
+- `python -X utf8 -m unittest discover -s backend` đạt 349/349 và `cargo test --quiet` đạt 78/78. Phát lại bộ gộp OCR trên 10 bộ thoại cũ (Linh Hồ, Cóc Vàng, Lưu Dân, Vạn Yêu) giữ nguyên toàn bộ dòng. [Bằng chứng hồi quy](../../work/qa-history-697-746/full-export-v2/ocr-echo-regression.json).
+- MP4 riêng có hậu tố `_thuyetminh_v2.mp4`. Giọng Hải Đăng 39,1 giây, phối và xuất 158,0 giây. App kiểm tra giải mã CUDA và hoàn tất. File 975.127.362 byte, H.264 1920×1080, AAC stereo, 2.171,499 giây. Báo cáo mix ghi 0 câu bị cắt, 1 câu vượt ngưỡng thời lượng cứng, đầu ra −14,2 LUFS và −1,5 dBTP. [Thông số kiểm tra](../../work/qa-history-697-746/full-export-v2/published-probe.json). Chưa nghe liên tục từ đầu đến hết MP4.
+
+## T113 — Kiểm chứng luồng Film Bible ngoài GUI
+
+- Manifest 19 nguồn, 8 nguồn có ASR đủ và 5 đoạn cắt có dữ liệu sẵn. Tuan cho phép quét những khoảng còn thiếu trong 11 nguồn. Từ 13 bộ dữ liệu có sẵn, bản nháp ban đầu dùng 13 request và mất 68,83 giây. Lượt dựng lại đọc cache mất 0,52 giây. [Số đo lượt lạnh](../../work/qa-history-697-746/series-bible-rebuild/cold-run-metrics.json).
+- Đối chiếu 9 cửa sổ hình ảnh cho ba đoạn Phần 1 tập 1 khớp tuyệt đối tại offset nguồn. Hai mẫu 20 phút đối chiếu được 17/18 cue ở Phần 1 tập 2 và 18/18 cue ở Phần 2 tập 1–200. Mốc nối nằm trong manifest quét. [Căn mốc các đoạn cắt](../../work/qa-history-697-746/series-bible-rebuild/p1t1-clip-alignment-v2.json), [căn mốc các mẫu 20 phút](../../work/qa-history-697-746/series-bible-rebuild/partial-alignment/alignment.json).
+- Tập 201–237, 26:47, quét 594 cue trong 133,34 giây. Bộ phát hiện tiếng nói chọn 8 khoảng trong các chỗ thiếu phụ đề rõ. ASR CUDA chạy trên khoảng 21,8 giây âm thanh ghép (kể cả khoảng lặng ngăn đoạn) và giữ một câu có ít nhất ba chữ. [Hiện vật ASR theo mốc gốc](../../work/qa-history-697-746/series-bible-rebuild/audio/p2-201-237/recovered.json).
+- `python -X utf8 -m unittest discover -s backend` đạt 350/350 với kiểm thử quét cửa sổ và giữ mốc tuyệt đối. Lượt gom kiểm chứng đọc 12/19 nguồn đủ mốc quét tại thời điểm chạy và ghi rõ khoảng thiếu ở từng nguồn. Chưa chốt kiểm kê cuối hoặc nhập kết quả vào Project đang dùng.
+- Khi rà dữ liệu tập 697–746 để làm mốc Film Bible, thấy câu 07:38 có `蛛丝大阵` và MP4 v2 đọc “Châu Ty Đại Trận”. Đã ghi **Chu Ti Đại Trận** làm thuật ngữ xác nhận trong Film Bible dựng riêng. MP4 v2 vẫn mang câu đọc đã xuất trước lượt rà này.
+- Hoàn tất 19/19 nguồn, 22:17:49,781, không còn khoảng quét trống. Tái dùng 5:34:59,429 theo mốc đã kiểm chứng. Lượt dựng cuối gom 33.011 dòng từ 52 đoạn. Dựng từ cache và phần mới mất 70,33 giây, 23 request, chưa tính OCR, ASR và lượt rà cốt truyện. [Kiểm kê và số đo](../../work/qa-history-697-746/series-bible-rebuild/chronological-draft/bao-cao.md).
+- Lượt rà cốt truyện đọc lại câu nguồn đánh số và kiểm từng trích dẫn. Kết quả gồm 447 mục trong 52 đoạn. Một phản hồi bị cắt đã được gọi lại với dung lượng trả lời lớn hơn. Từ khung hình và câu gốc, đã xác nhận Tư Mã Ý là người nhận tội ở 19:31–19:46. Lượt chạy lại bảy dòng giữ nguyên lời Việt và sửa đúng nhãn người nói. Bản đối chiếu gồm [lượt lời nhận tội](../../work/qa-history-697-746/full-export-v2/translation-court-verified.json) và [cốt truyện có mốc](../../work/qa-history-697-746/series-bible-rebuild/story-review/chronology-vi.json).
+- Kiểm cả năm khung OCR viết `司马懿` và các cảnh đối thoại liên tiếp. Giữ `司马义` theo câu tự giới thiệu, ghi `司马懿` làm biến thể khi gọi cùng người. Đã kiểm các trường bắt buộc, hai chiều huynh–đệ, cách xưng bản tọa–ngươi, bốn ảnh và khóa tên. Bản dựng riêng có 211 mục nhân vật, 878 mục thuật ngữ, 5 quan hệ đã chốt, 48 lựa chọn còn rà và 60 mẩu nghe lại chưa đủ bằng chứng.
+- Tuan yêu cầu nạp bản dựng để duyệt trong app. Tạo Project riêng **Linh Hồ Tiên Duyên — Duyệt Film Bible** (`proj-1797731017717939500-26668`) và nạp hồ sơ cùng bốn ảnh. Kiểm tra trực tiếp trong Phá Ngữ thấy tóm tắt tiếng Việt, dòng thời gian, 211 nhân vật, 5 quan hệ và 48 mục cần duyệt. Mở sẵn mục **Bible → Xung đột** có hai lựa chọn **Giữ cũ** và **Dùng mới**.
+- Sau khi Tuan duyệt hết 48 mục, dùng bản chụp đã chốt để nạp vào **Linh Hồ Tiên Duyên - QA** (`proj-1797573978228064200-22140`). Lưu Bible trước khi nạp tại `snapshots/before-approved-import-20261220-092016-178205.json` trong Project chính. Đọc lại đủ 211 nhân vật, 878 mục thuật ngữ, 5 quan hệ, 52 mục dòng thời gian, 4 ảnh và 0 xung đột. Phá Ngữ mở đúng Project chính và hiển thị đủ 8 tập trong lịch sử Project.
+
+## T114 — Bảo vệ hồ sơ và kiểm tra hồi quy (2026-12-20)
+
+- cargo test --all-targets đạt 75 thư viện và 6 GUI, gồm 3 kiểm thử mới. Đã chạy kiểm thử Windows dùng Python trong .venv thử khóa khi Rust đang giữ khóa, rồi ghi từ Python, duyệt và lưu bằng Rust, đọc lại bằng Python.
+- .venv/Scripts/python.exe -X utf8 -B -m unittest discover -s backend đạt 355/355 trong 19,182 giây. Thêm 5 kiểm thử về hồ sơ lỗi, bản cũ, cập nhật trong lúc dịch, hai worker, đếm theo cặp và giữ dữ liệu cũ. Tổng 436/436.
+- Duyệt 171 tệp translation.json.final-bible.json trong work trước khi tạo fixture GUI. Hợp nhất mỗi hồ sơ hai lần với cùng mã tập, kiểm tra schema, so sánh homophone_fixes và pending_conflicts. 171/171 giữ nguyên ở lần hai, tổng 2.335 mục sửa. Đây là số tệp, có nhiều lượt chạy của cùng video.
+- Đọc và ghi lại hai hồ sơ v2 trên bản sao tạm. Mỗi hồ sơ có 211 nhân vật, 878 thuật ngữ, 5 quan hệ, 52 mục dòng thời gian. Kiểm tra byte hai tệp gốc giữ nguyên.
+- cargo build --bin pha-ngu thành công. Dùng qa/screenshots-lib.ps1 trên dự án thử riêng, tự kiểm [trước](../../work/t114-whj5cuaf/conflict.png) và [sau](../../work/t114-whj5cuaf/fix.png) khi bấm Dùng mới. Chữ Hán và dấu Việt rõ, không tràn hoặc chồng lớp. Đọc lại JSON bằng Python xác nhận phương án mới đã khóa, một phiếu từ tập 2 và hết xung đột. Giữ nguyên thiết kế và nhãn điều khiển.
+- Không gọi cloud, chạy phim, đánh giá lại nội dung dịch hay đo lại GPU. Chưa thử sự cố mất điện hoặc ổ đĩa đầy.
+
+## T115–T117 — Kiểm thử phục hồi, hồi quy và đo lường (2026-12-20)
+
+- cargo test --all-targets đạt 76 thư viện + 6 GUI. Python -X utf8 -B -m unittest discover -s backend đạt 366/366. Tổng 448/448, thêm 12 kiểm thử so với T114. Đã dựng bản debug của pha-ngu và qa.
+- T115 giả lập lỗi ghi, mất xác nhận sau ghi, nhầm Project hoặc tập và trạng thái hỏng. Giữ khung hình khi còn chờ. Chạy qa sync-project 115-1 hai lần trên dự án giả lập, kiểm chỉ có một mã ghi nhận. Dùng qa/screenshots.ps1 -SyncDemo với bản debug để bấm Đồng bộ lại và kiểm tra tóm tắt đã lưu. Soát bằng mắt [lúc chờ](../../docs/images/08-cho-dong-bo.png) và [sau khi lưu](../../docs/images/09-da-dong-bo.png). Nhãn, dấu Việt, biểu tượng, màu và nút hiển thị đúng, không cắt hay chồng chữ.
+- T116 chạy qa/series_quality.py work. [16/16 câu](../../work/qa-t115-117/quality.json) trong 4 job, gồm tên gọi, vai nói, số lượng, xưng hô và phủ định. Kiểm thử có lỗi giả để xác nhận phát hiện thiếu dòng, đảo người nói và sai nghĩa. [Hồi quy trên dữ liệu lưu](../../work/qa-t115-117/replay.json) dùng 152 cặp tệp translation.json và bản Bible cuối, 81.497 dòng. Chỉ 5 lần xuất hiện của cùng một câu bị gọi sai giới tính thay đổi, không đổi cờ phủ định trên dữ liệu đã lưu. Không chấm lại toàn bộ nội dung bằng người.
+- T117 chạy qa/job_metrics.py trên 11 thư mục job có checkpoint. [Báo cáo](../../work/qa-t115-117/metrics.json) có 10 job đủ thống kê dịch và 1 job thiếu. Trung vị theo giây trên 10 job lần lượt là 1,520 chuẩn bị, 304,910 tách, 133,949 ASR, 589,923 dịch, 48,537 đọc và 74,084 xuất. Có 6.458.500 token vào, trong đó 1.837.824 cache, 1.521.118 token ra, 677 request thành công, 0 retry được ghi. Đơn giá cũ lần lượt 0,30 cho đầu vào chưa cache, 0,006 cache, 1,20 đầu ra theo USD/triệu token. Ước tính 3,222571 USD cho phần dịch. Đã kiểm API giả với thống kê theo bước, giá cache, số lần thử và thiếu dữ liệu. Không gọi dịch vụ cloud thực, không chạy lại video hoặc đo lại GPU.
+- Kiểm tra cuối trước commit cục bộ theo yêu cầu gộp Project và P0/P1. cargo build --bins thành công. Kiểm tra [trang dự án của prototype](../../work/qa-t115-117/demo/preview.png) ở 1600 × 1063, không thấy lỗi hiển thị chữ hay bố cục. Chạy lại 171/171 tệp Bible với 2.335 mục sửa đồng âm và đối chiếu hai hồ sơ gốc trên bản sao. Cả hai tệp gốc giữ nguyên. Không thay bản release đang chạy.

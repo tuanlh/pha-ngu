@@ -6,8 +6,19 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
+use thuyet_minh::project::{Project, ProjectBible};
 use thuyet_minh::{CloudCheck, CloudSettings, Job, RunningJob, Runtime, TranslationProfile, Voice};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
+
+#[derive(Clone)]
+pub struct ProjectSummary {
+    pub project: Project,
+    pub episode_count: usize,
+    pub character_count: usize,
+    pub relationship_count: usize,
+    pub conflict_count: usize,
+    pub rolling_summary: String,
+}
 
 #[derive(Clone)]
 pub enum Request {
@@ -16,7 +27,14 @@ pub enum Request {
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     },
+    StartInProject {
+        project_id: String,
+        path: PathBuf,
+        use_subtitles: bool,
+        translation_profile: TranslationProfile,
+    },
     Resume(String),
+    RetrySync(String),
     Pause,
     LoadVoices,
     SaveSettings {
@@ -38,6 +56,21 @@ pub enum Request {
     },
     StopVoice,
     History,
+    LoadProjects,
+    CreateProject {
+        name: String,
+        genre: TranslationProfile,
+        use_subtitles: bool,
+        use_vision_refs: bool,
+        notes: String,
+    },
+    OpenProject(String),
+    SaveProject(Project),
+    SaveProjectBible {
+        expected: String,
+        project_id: String,
+        bible: ProjectBible,
+    },
 }
 
 pub struct VoiceOptions {
@@ -58,6 +91,11 @@ pub enum Event {
     CloudChecked(Result<CloudCheck, String>),
     VoicePlayback(String, Result<Duration, String>),
     History(Result<Vec<Job>, String>),
+    ProjectsLoaded(Result<Vec<ProjectSummary>, String>),
+    ProjectOpened(Result<(Project, ProjectBible, Vec<Job>, PathBuf), String>),
+    ProjectSaved(Result<Project, String>),
+    ProjectSynced(Result<(Job, ProjectBible), String>),
+    ProjectBibleSaved(String, String, Result<(), String>),
 }
 
 pub struct Worker {
@@ -96,7 +134,14 @@ impl Worker {
                     notify(Event::Error(error.to_string()));
                 }
             }
-            notify(Event::VoiceOptions(voice_options(&runtime)));
+            notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+            let voice_rt = runtime.clone();
+            let voice_send = send.clone();
+            let voice_repaint = repaint.clone();
+            std::thread::spawn(move || {
+                let _ = voice_send.send(Event::VoiceOptions(voice_options(&voice_rt)));
+                voice_repaint.request_repaint();
+            });
             run(
                 &runtime,
                 &incoming,
@@ -197,6 +242,63 @@ fn run(
             Ok(Request::History) => notify(Event::History(
                 runtime.history().map_err(|error| error.to_string()),
             )),
+            Ok(Request::LoadProjects) => {
+                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+            }
+            Ok(Request::CreateProject {
+                name,
+                genre,
+                use_subtitles,
+                use_vision_refs,
+                notes,
+            }) => {
+                let res = runtime
+                    .create_project(&name, genre, None, use_subtitles, use_vision_refs, &notes)
+                    .and_then(|proj| {
+                        let bible = runtime.load_project_bible(&proj.id)?;
+                        let jobs = runtime.project_jobs(&proj.id)?;
+                        let dir = runtime.project_dir(&proj.id)?;
+                        Ok((proj, bible, jobs, dir))
+                    })
+                    .map_err(|error| format!("{error:#}"));
+                notify(Event::ProjectOpened(res));
+                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+            }
+            Ok(Request::OpenProject(id)) => {
+                notify(Event::ProjectOpened(
+                    open_project_bundle(&runtime, &id).map_err(|error| format!("{error:#}")),
+                ));
+            }
+            Ok(Request::SaveProject(proj)) => {
+                let res = runtime
+                    .update_project(proj)
+                    .map_err(|error| format!("{error:#}"));
+                notify(Event::ProjectSaved(res));
+                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+            }
+            Ok(Request::SaveProjectBible {
+                project_id,
+                bible,
+                expected,
+            }) => {
+                let res = runtime
+                    .save_project_bible(&project_id, &bible, &expected)
+                    .map_err(|error| format!("{error:#}"));
+                notify(Event::ProjectBibleSaved(project_id, bible.revision, res));
+                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+            }
+            Ok(Request::RetrySync(id)) if active.is_none() => {
+                let result = runtime.retry_project_sync(&id).and_then(|()| {
+                    let job = runtime.load(&id)?;
+                    let bible = runtime
+                        .load_project_bible(job.project_id.as_deref().unwrap_or_default())?;
+                    Ok((job, bible))
+                });
+                notify(Event::ProjectSynced(
+                    result.map_err(|err| format!("{err:#}")),
+                ));
+                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+            }
             Ok(Request::Pause) => {
                 if let Some((_, running)) = &active {
                     running.pause();
@@ -211,8 +313,10 @@ fn run(
                     Err(error) => notify(Event::Error(format!("{error:#}"))),
                 }
             }
-            Ok(request @ (Request::Start { .. } | Request::Resume(_))) if active.is_none() => {
-                let is_start = matches!(request, Request::Start { .. });
+            Ok(
+                request @ (Request::Start { .. } | Request::StartInProject { .. } | Request::Resume(_)),
+            ) if active.is_none() => {
+                let is_start = !matches!(request, Request::Resume(_));
                 let ready = if is_start {
                     runtime.ensure_cloud_ready()
                 } else {
@@ -227,6 +331,17 @@ fn run(
                                 use_subtitles,
                                 translation_profile,
                             } => runtime.create_with_profile(
+                                &path,
+                                use_subtitles,
+                                translation_profile,
+                            ),
+                            Request::StartInProject {
+                                project_id,
+                                path,
+                                use_subtitles,
+                                translation_profile,
+                            } => runtime.create_in_project(
+                                &project_id,
                                 &path,
                                 use_subtitles,
                                 translation_profile,
@@ -280,6 +395,39 @@ fn run(
             heartbeat = Instant::now();
         }
     }
+}
+
+fn load_project_summaries(runtime: &Runtime) -> Result<Vec<ProjectSummary>, String> {
+    let projects = runtime.list_projects().map_err(|e| format!("{e:#}"))?;
+    let mut out = Vec::with_capacity(projects.len());
+    for project in projects {
+        let jobs = runtime.project_jobs(&project.id).unwrap_or_default();
+        let bible = runtime
+            .load_project_bible(&project.id)
+            .unwrap_or_else(|_| ProjectBible::empty(&project.id));
+        out.push(ProjectSummary {
+            episode_count: jobs.len(),
+            character_count: bible.characters.len(),
+            relationship_count: bible.relationships.len(),
+            conflict_count: bible.pending_conflicts.len(),
+            rolling_summary: bible.story_memory.rolling_summary,
+            project,
+        });
+    }
+    Ok(out)
+}
+
+fn open_project_bundle(
+    runtime: &Runtime,
+    id: &str,
+) -> anyhow::Result<(Project, ProjectBible, Vec<Job>, PathBuf)> {
+    let project = runtime
+        .get_project(id)?
+        .ok_or_else(|| anyhow::anyhow!("Không tìm thấy Project"))?;
+    let bible = runtime.load_project_bible(id)?;
+    let jobs = runtime.project_jobs(id)?;
+    let dir = runtime.project_dir(id)?;
+    Ok((project, bible, jobs, dir))
 }
 
 fn voice_options(runtime: &Runtime) -> Result<VoiceOptions, String> {

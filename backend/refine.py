@@ -117,6 +117,72 @@ def is_valid_homophone_edit(original_zh, corrected_zh):
     )
 
 
+NICKNAME_SUFFIXES = ("哥", "阁", "格")
+
+
+def drop_contradicted_fixes(fixes, characters, text):
+    """Drop a recurring-misread fix that would rewrite one cast member's name into another's.
+
+    A fix `wrong -> right` is only a repair when `wrong` is a misreading. When `wrong` is itself a cast member in
+    the Film Bible and the film says `wrong` more often than `right`, the text disagrees with the fix (an earlier
+    episode learned it from a different cast), so applying it would rename the character everywhere.
+    Fixes whose `wrong` is not a cast name, or is rarer than `right`, are kept.
+    """
+    names = {str(c.get("zh") or "").strip() for c in characters or [] if isinstance(c, dict)}
+    kept = []
+    for fix in fixes or []:
+        if not isinstance(fix, dict):
+            continue
+        wrong = str(fix.get("wrong") or "").strip()
+        right = str(fix.get("right") or "").strip()
+        if wrong in names and text.count(wrong) > text.count(right):
+            continue
+        kept.append(fix)
+    return kept
+
+
+def derive_nickname_fixes(characters, text, existing_fixes=()):
+    """Find ASR misspellings of a character's nickname (stem + 哥/阁/格) and return fixes plus new aliases.
+
+    A bible alias like `懿阁` is a stem character plus a kinship suffix. When the film contains `一哥`, `义哥`
+    or `一格` (same toneless pinyin as the alias, another stem character, a listed suffix) at least twice in total, and
+    that string is not already a name or alias, it is the same nickname misheard. Returns
+    `(fixes, aliases)` where `aliases` maps the character's `zh` to the canonical nickname spelling.
+    """
+    known = set()
+    for c in characters or []:
+        if isinstance(c, dict):
+            known.add(str(c.get("zh") or "").strip())
+            known.update(str(a).strip() for a in c.get("aliases") or [])
+    known.update(str(f.get("wrong") or "").strip() for f in existing_fixes or [] if isinstance(f, dict))
+    fixes, aliases = [], {}
+    for c in characters or []:
+        if not isinstance(c, dict):
+            continue
+        zh = str(c.get("zh") or "").strip()
+        for alias in c.get("aliases") or []:
+            alias = str(alias).strip()
+            if len(alias) != 2 or alias[1] not in NICKNAME_SUFFIXES or not HAN_CHAR.fullmatch(alias[0]):
+                continue
+            stem = alias[0]
+            target = stem + "哥"
+            stem_sounds = _pinyin_base_set(stem)
+            found = {}
+            for suffix in NICKNAME_SUFFIXES:
+                for match in set(re.findall(r"[㐀-䶿一-鿿]" + suffix, text)):
+                    first = match[0]
+                    if first == stem or match in known or match == target:
+                        continue
+                    if stem_sounds.intersection(_pinyin_base_set(first)):
+                        found[match] = text.count(match)
+            if sum(found.values()) < 2:
+                continue
+            for match in sorted(found):
+                fixes.append({"wrong": match, "right": target, "reason": "nickname misheard"})
+                known.add(match)
+            aliases.setdefault(zh, target)
+    return fixes, aliases
+
 def extract_json_object(text):
     """Extract the first valid JSON object from an LLM response (handles markdown fences)."""
     cleaned = text.strip()
@@ -361,15 +427,50 @@ ANIMAL_CLASSIFIER_RE = re.compile(r"[一二两三四五六七八九十百千万�
 
 def _prune_unattested_bible(bible, lines):
     """Drop Bible entries whose Chinese form no longer appears after Pass 2 typo repairs,
-    and remove generic roles or animal/flock nouns (e.g. '四十二只大鹅') mistakenly listed in characters."""
+    remove generic roles or animal/flock nouns (e.g. '四十二只大鹅') mistakenly listed in characters,
+    and merge character entries superseded by `homophone_fixes` (wrong -> right) into the canonical entry."""
     if not bible or not lines:
         return bible
     all_text = "\n".join(effective_zh(row) for row in lines)
     cleaned = dict(bible)
+    fix_map = {
+        str(fix.get("wrong", "")).strip(): str(fix.get("right", "")).strip()
+        for fix in (bible.get("homophone_fixes") or [])
+        if str(fix.get("wrong", "")).strip() and str(fix.get("right", "")).strip()
+        and str(fix.get("wrong", "")).strip() != str(fix.get("right", "")).strip()
+    }
+    char_by_zh = {
+        str(item.get("zh", "")).strip(): item
+        for item in (bible.get("characters") or [])
+        if str(item.get("zh", "")).strip()
+    }
+    superseded = {}
+    for wrong, right in fix_map.items():
+        if wrong in char_by_zh and right in char_by_zh:
+            superseded[wrong] = right
+    merged_meta = {}
+    for wrong, right in superseded.items():
+        src = char_by_zh[wrong]
+        dst = merged_meta.setdefault(right, {})
+        for field in ("gender", "role", "visual_description", "portrait"):
+            if src.get(field) and not char_by_zh[right].get(field) and not dst.get(field):
+                dst[field] = src[field]
+        src_aliases = [str(a).strip() for a in src.get("aliases") or [] if str(a).strip()]
+        if src_aliases:
+            dst.setdefault("aliases", []).extend(src_aliases)
     for group in ("characters", "glossary"):
         kept = []
         for item in (bible.get(group) or []):
             zh = str(item.get("zh", "")).strip()
+            if group == "characters" and zh in superseded:
+                continue
+            if group == "characters" and zh in merged_meta:
+                meta = merged_meta[zh]
+                combined_aliases = list(dict.fromkeys(
+                    [str(a).strip() for a in item.get("aliases") or [] if str(a).strip()]
+                    + meta.get("aliases", [])
+                ))
+                item = {**item, **{k: v for k, v in meta.items() if k != "aliases"}, "aliases": combined_aliases}
             aliases = [a for a in item.get("aliases") or [] if a in all_text] if group == "characters" else []
             if not zh or (zh not in all_text and not aliases):
                 continue

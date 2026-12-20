@@ -7,11 +7,32 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5>"
+            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa sync-project <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5> | qa project-create <name> [profile] | qa project-run <project_id> <mp4>"
         );
         return Ok(());
     }
     let runtime = Runtime::discover()?;
+    if mode == "project-create" {
+        let name = args.next().context("Missing project name")?;
+        let profile = match args.next().and_then(|v| v.into_string().ok()).as_deref() {
+            Some("tien-hiep") => thuyet_minh::TranslationProfile::Historical,
+            Some("co-trang") => thuyet_minh::TranslationProfile::CoTrang,
+            Some("xuyen-khong") => thuyet_minh::TranslationProfile::XuyenKhong,
+            Some("hien-dai") => thuyet_minh::TranslationProfile::HienDai,
+            _ => thuyet_minh::TranslationProfile::Auto,
+        };
+        let proj = runtime.create_project(&name.to_string_lossy(), profile, None, true, true, "")?;
+        println!("project_id={}", proj.id);
+        return Ok(());
+    }
+    if mode == "project-run" {
+        let pid = args.next().context("Missing project_id")?;
+        let pid = pid.to_str().context("Invalid project_id")?;
+        let mp4 = args.next().context("Missing mp4 path")?;
+        let proj = runtime.get_project(pid)?.context("Project not found")?;
+        let job = runtime.create_in_project(pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
+        return follow(&runtime, job, false);
+    }
     if mode == "voice" {
         if let Some(id) = args.next() {
             runtime.set_voice_preference(id.to_str().context("Invalid voice ID")?)?;
@@ -39,6 +60,7 @@ fn main() -> Result<()> {
             follow(&runtime, job, false)
         }
         Some("resume") => follow(&runtime, runtime.load(id?)?, false),
+        Some("sync-project") => runtime.retry_project_sync(id?),
         Some("status") => {
             println!("{}", serde_json::to_string_pretty(&runtime.load(id?)?)?);
             Ok(())

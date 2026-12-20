@@ -1,0 +1,115 @@
+{
+  "terms": {
+    "name": "Nhị Cẩu Tử",
+    "short": "Nhị Cẩu"
+  },
+  "episodes": {
+    "00000000000001797573983520078600-18276": [
+      {
+        "start_ms": 121000,
+        "zh": "二狗子你死哪去了",
+        "term": "name",
+        "require": "đâu",
+        "speaker": "婶娘>二狗子",
+        "forbid": "\\b(cô|chị|nàng|bà)\\b"
+      },
+      {
+        "start_ms": 264667,
+        "zh": "二狗子太阳都晒屁股了",
+        "term": "name",
+        "require": "mặt trời"
+      },
+      {
+        "start_ms": 457000,
+        "zh": "我二狗子再也不用跟猪抢食了",
+        "term": "name",
+        "require": "(không|chẳng).*(heo|lợn)"
+      },
+      {
+        "start_ms": 684667,
+        "zh": "二狗子",
+        "term": "name",
+        "require": ""
+      }
+    ],
+    "00000000000001797575011549769600-18740": [
+      {
+        "start_ms": 138333,
+        "zh": "我二狗子",
+        "term": "name",
+        "require": ""
+      },
+      {
+        "start_ms": 413667,
+        "zh": "哟二狗子换新衣服了",
+        "term": "name",
+        "require": "(áo|đồ).*mới"
+      },
+      {
+        "start_ms": 746000,
+        "zh": "黄精种子一百五十文",
+        "term": "",
+        "require": "(150|một trăm năm mươi) văn"
+      },
+      {
+        "start_ms": 890000,
+        "zh": "三百文就太贵了",
+        "term": "",
+        "require": "(300|ba trăm) văn.*(đắt|mắc)"
+      }
+    ],
+    "00000000000001797579306508035400-18680": [
+      {
+        "start_ms": 110667,
+        "zh": "二狗啊",
+        "term": "short",
+        "require": ""
+      },
+      {
+        "start_ms": 224667,
+        "zh": "二狗",
+        "term": "short",
+        "require": ""
+      },
+      {
+        "start_ms": 880667,
+        "zh": "二狗兄弟",
+        "term": "short",
+        "require": "huynh đệ|anh em"
+      },
+      {
+        "start_ms": 1219438,
+        "zh": "一百两",
+        "term": "",
+        "require": "(100|một trăm) lượng"
+      }
+    ],
+    "00000000000001797685170731866000-13336": [
+      {
+        "start_ms": 27238,
+        "zh": "属下明白。",
+        "term": "",
+        "require": "(thuộc hạ|hạ thần).*(hiểu|rõ)",
+        "speaker": "钟永伯>隆兴皇帝"
+      },
+      {
+        "start_ms": 92798,
+        "zh": "早就听二狗说起过是他的家人。",
+        "term": "short",
+        "require": "người nhà|gia đình"
+      },
+      {
+        "start_ms": 663998,
+        "zh": "也不敢杀我。",
+        "term": "",
+        "require": "(không|chẳng) dám giết"
+      },
+      {
+        "start_ms": 1306238,
+        "zh": "只让他不敢飞就够了。",
+        "term": "",
+        "require": "(không|chẳng) dám bay"
+      }
+    ]
+  }
+}

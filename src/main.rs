@@ -34,8 +34,8 @@ fn main() -> eframe::Result {
     }
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
-            .with_inner_size([1000.0, 730.0])
-            .with_min_inner_size([700.0, 620.0])
+            .with_inner_size([1240.0, 820.0])
+            .with_min_inner_size([960.0, 660.0])
             .with_icon(ui::window_icon()),
         ..Default::default()
     };

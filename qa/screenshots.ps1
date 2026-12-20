@@ -12,7 +12,8 @@
 # The run is real (about 3 minutes for the 75 s clip on the RTX GPU), so do not start another GPU job meanwhile.
 # Do not touch the mouse or keyboard while it runs: it clicks through the window. Save as UTF-8 with BOM.
 param(
-    [Parameter(Mandatory = $true)][string]$Source,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Video')][string]$Source,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Sync')][switch]$SyncDemo,
     [string]$Start = '150',
     [string]$Duration = '75',
     [int]$ProcessStep = 4,
@@ -27,6 +28,35 @@ $ErrorActionPreference = 'Stop'
 
 $Out = [IO.Path]::GetFullPath($Out)
 $Exe = [IO.Path]::GetFullPath($Exe)
+if ($SyncDemo) {
+    # Offline fixture, independent of the GPU, API settings and the user's database.
+    $oldWork = $env:DUB_WORK_DIR
+    $process = $null
+    try {
+        $env:DUB_WORK_DIR = Join-Path ([IO.Path]::GetTempPath()) ("pha-ngu-sync-" + [guid]::NewGuid())
+        $qa = Join-Path (Split-Path $Exe) 'qa.exe'
+        $project = & $qa project-create 'Chuyện xưa bên sông'
+        if ($LASTEXITCODE -ne 0 -or $project -notmatch '^project_id=(proj-[0-9-]+)$') { throw 'Project fixture failed' }
+        $projectId = $Matches[1]
+        $python = Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'
+        & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') sync $env:DUB_WORK_DIR $projectId
+        if ($LASTEXITCODE -ne 0) { throw 'Sync fixture failed' }
+        $process = Start-Process $Exe -WindowStyle Hidden -ArgumentList '--open-project',$projectId,'--tab','episodes' -PassThru
+        $retry = Wait-Element $process 'Đồng bộ lại' $null 10
+        Save-Window $process (Join-Path $Out '08-cho-dong-bo.png')
+        Click-Element $retry
+        $null = Wait-Element $process 'Video thuyết minh đã sẵn sàng' $null 12
+        Save-Window $process (Join-Path $Out '09-da-dong-bo.png')
+        $bible = Get-Content -Raw -Encoding utf8 (Join-Path $env:DUB_WORK_DIR "projects\$projectId\bible.json") | ConvertFrom-Json
+        if ($bible.sync_receipts.Count -ne 1 -or $bible.story_memory.rolling_summary -ne 'Hai người bạn gặp lại nhau.') {
+            throw 'Missing sync receipt or summary'
+        }
+    } finally {
+        if ($process -and -not $process.HasExited) { $null = $process.CloseMainWindow() }
+        $env:DUB_WORK_DIR = $oldWork
+    }
+    return
+}
 if ((Split-Path $DemoRoot -Leaf) -ne 'PhaNguDemo') { throw '-DemoRoot phải là thư mục tên PhaNguDemo vì script xóa cả thư mục này' }
 $demo = $DemoRoot
 Remove-Item -Recurse -Force $demo -ErrorAction SilentlyContinue

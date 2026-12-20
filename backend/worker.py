@@ -31,26 +31,35 @@ def main():
         if name == "separate":
             stage.add_argument("--vocals-output", type=Path)
             stage.add_argument("--subtitle-video", type=Path)
+            stage.add_argument("--subtitle-output", type=Path)
     cloud_stage = stages.add_parser("cloud-check", help="List the cloud models and send one tiny request")
     cloud_stage.add_argument("--output", required=True, type=Path)
+    sync = stages.add_parser("sync-project", help="Retry a saved Project Bible update offline")
+    sync.add_argument("--input", required=True, type=Path)
+    sync.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if args.stage != "cloud-check" and not args.input.is_file():
         parser.error(f"Input file does not exist: {args.input}")
 
+    os.environ["DUB_JOB_STAGE"] = args.stage
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     import importlib
     import common  # noqa: F401 - capture the protocol stream before redirecting libraries
     try:
         with redirect_stdout(sys.stderr):
-            if args.stage == "cloud-check":
+            if args.stage == "sync-project":
+                import project_sync
+                project_sync.retry(args.input.parent, args.output, os.environ["DUB_PROJECT_ID"],
+                                   os.environ["DUB_EPISODE_ID"])
+            elif args.stage == "cloud-check":
                 import cloud
                 cloud.check(args.output)
             else:
                 implementation = importlib.import_module(args.stage)
                 if args.stage == "separate":
                     reader = None
-                    subtitle_output = args.output.with_name("subtitles.json")
+                    subtitle_output = args.subtitle_output or args.output.with_name("subtitles.json")
                     if args.subtitle_video and not subtitle_output.is_file():
                         import subtitles
                         reading = (0, time.monotonic())

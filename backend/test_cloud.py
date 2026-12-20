@@ -439,6 +439,16 @@ class RequestLogTests(unittest.TestCase):
         self.assertIsInstance(event["headers"], dict)
         self.assertGreater(event["max_tokens"], 0)
 
+    def test_job_metrics_keep_usage_without_key_headers_or_text(self):
+        with FakeServer("openai") as server, patch.dict(os.environ, {
+                "DUB_JOB_METRICS": self.temp.name, "DUB_JOB_STAGE": "translate"}):
+            client = cloud.Client(config(server.url, "openai"))
+            client.chat("secret prompt", "dialogue", tag={"kind": "review", "private": "no"})
+        event = json.loads((Path(self.temp.name) / "cloud-usage.jsonl").read_text(encoding="utf8"))
+        self.assertEqual((event["stage"], event["kind"], event["input_tokens"], event["cached_tokens"],
+                          event["output_tokens"], event["usage_reported"]), ("translate", "review", 5, 3, 2, True))
+        self.assertFalse({"key", "private", "headers", "body", "response_id"} & event.keys())
+
     def test_a_broken_log_path_never_fails_a_request(self):
         with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_LOG": str(Path(self.temp.name))}):
             client = cloud.Client(config(server.url, "openai"))
@@ -577,6 +587,35 @@ class CloudTranslateTests(unittest.TestCase):
         self.assertEqual(described["characters"][0]["vi"], "đại nhân Trấn Ma Ty")
         self.assertEqual(described["characters"][1]["vi"], "")  # the app writes Trần tướng quân itself
 
+    def test_confirmed_subtitle_spelling_outweighs_an_automatic_rename(self):
+        edit = {"宁远侯": "宁元侯"}
+        first = {**line(0, "宁远侯来了"), "subtitle_primary": "ocr", "subtitle_asr": ["宁元侯来了"]}
+        second = {**line(2000, "请宁远侯进来"), "subtitle_primary": "ocr"}
+        self.assertEqual(ct.keep_ocr_spellings([first, second], edit), {})
+        self.assertEqual(ct.keep_ocr_spellings([first, {**first, "start_ms": 2000}], edit), edit)
+        self.assertEqual(ct.keep_ocr_spellings([first, line(2000, second["zh"])], edit), edit)
+        self.assertEqual(ct.keep_ocr_spellings([first, second, {**second, "zh": "请宁元侯进来"}], edit), edit)
+        self.assertEqual(ct.keep_ocr_spellings([first, second], edit, locked_names={"宁元侯"}), edit)
+        self.assertEqual(ct.keep_ocr_spellings([first, second], edit, locked_edits={("宁远侯", "宁元侯")}), edit)
+
+    def test_stage_protects_subtitle_spelling_from_both_bible_and_name_review(self):
+        first = {**line(0, "宁远侯来了"), "subtitle_primary": "ocr"}
+        second = {**line(2000, "请宁远侯进来"), "subtitle_primary": "ocr"}
+        edit = {"wrong": "宁远侯", "right": "宁元侯"}
+        bible = {"homophone_fixes": [edit]}
+        profile = load_profile("co-trang")
+        fake = FakeCloud({}, {1: "Ninh Viễn Hầu tới rồi.", 2: "Mời Ninh Viễn Hầu vào."}.get)
+        fake.model, fake.max_concurrent = "fake", 1
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_CLOUD_VISION": "0", "DUB_PROJECT_DIR": ""}):
+            inp, out = Path(folder) / "asr.json", Path(folder) / "translation.json"
+            write_json(inp, [first, second])
+            with patch.object(ct, "prepare_bible", return_value=(bible, profile)), patch.object(
+                    ct, "review_names", return_value=({edit["wrong"]: edit["right"]}, [])):
+                ct.run(inp, out, client=fake)
+            saved = read_json(out)
+            self.assertEqual([ct.mandarin(row) for row in saved], [first["zh"], second["zh"]])
+            self.assertEqual(read_json(out.with_name(out.name + ".final-bible.json"))["bible"]["homophone_fixes"], [])
+
     def test_prompt_lists_only_terms_the_batch_says(self):
         profile = load_profile("tien-hiep")
         bible = {"characters": [{"zh": "蛛儿", "vi": "Chu Nhi"}, {"zh": "夏明远", "vi": "Hạ Minh Viễn"}],
@@ -631,6 +670,27 @@ def run_batch(fake, lines, bible=None, profile="base", start=0, end=None, labels
 
 
 class RootCauseRegressionTests(unittest.TestCase):
+    def test_confirmed_dialogue_survives_reversed_cloud_labels_and_review(self):
+        lines = [line(1000, "我想回家。"), line(3000, "我送你回去。")]
+        tagged = ct.attach_confirmed_dialogue(lines, [
+            {"start_ms": 1100, "zh": "我想回家", "speaker": "乙", "listener": "甲",
+             "self_vi": "đệ", "other_vi": "huynh", "vi": "Đệ muốn về nhà."},
+            {"start_ms": 3000, "zh": "我送你回去", "speaker": "乙", "listener": "甲",
+             "self_vi": "đệ", "other_vi": "huynh"},
+        ])
+        fake = FakeCloud({}, lambda _: "Đệ đưa huynh về.", review=lambda _: "1|甲>乙|Ta muốn về nhà.")
+        vi, speakers, _ = run_batch(fake, tagged, {})
+        self.assertEqual(vi[0], "Đệ muốn về nhà.")
+        self.assertEqual(speakers, {0: "乙>甲", 1: "乙>甲"})
+        self.assertIn("[confirmed 乙>甲; self 'đệ', address 'huynh']", fake.prompts[0][1])
+
+    def test_confirmed_dialogue_rejects_an_unmatched_or_ambiguous_row(self):
+        entry = {"start_ms": 1250, "zh": "走吧", "vi": "Đi thôi."}
+        with self.assertRaises(ct.CloudError):
+            ct.attach_confirmed_dialogue([line(1000, "回来吧")], [entry])
+        with self.assertRaises(ct.CloudError):
+            ct.attach_confirmed_dialogue([line(1000, "走吧"), line(1500, "走吧")], [entry])
+
     """T066: the root causes found on the six 30-minute clips (labels, xưng hô, split sentences, speakers)."""
 
     def test_speaker_label_never_lands_in_the_vietnamese(self):
@@ -850,6 +910,68 @@ class RootCauseRegressionTests(unittest.TestCase):
         vi, _, stats = run_batch(FakeCloud({}, answers.get, review=review), lines, bible)
         self.assertEqual(vi, {0: "Lâm Động tới rồi.", 1: "Ừ, được.", 2: "Đi."})  # a lost name or Chinese is refused
         self.assertEqual((stats["reviews"], stats["review_changes"]), (1, 1))
+
+    def test_review_can_correct_only_a_label_when_the_source_calls_that_speaker(self):
+        bible = {"characters": [{"zh": "甲", "vi": "Giáp", "aliases": ["甲兄"]},
+                                {"zh": "乙", "vi": "Ất"}]}
+        lines = [line(0, "甲兄，留步。")]
+        fake = FakeCloud({}, lambda _: "Giáp huynh, xin dừng bước.",
+                         review=lambda _: "1|乙>甲|Giáp huynh, xin dừng bước.")
+        vi, labels, stats = run_batch(fake, lines, bible)
+        self.assertEqual(vi[0], "Giáp huynh, xin dừng bước.")
+        self.assertEqual(labels[0], "乙>甲")
+        self.assertEqual(stats.get("source_relabels"), 1)
+
+    def test_own_vocative_cannot_be_a_speaker_label_after_review(self):
+        bible = {"characters": [{"zh": "甲", "vi": "Giáp", "aliases": ["甲兄", "任刚"]},
+                                {"zh": "乙", "vi": "Ất"}]}
+        lines = [line(0, "甲兄，留步。"), line(2000, "我甲兄说到做到。"), line(4000, "我是管事的心腹，任刚。")]
+        hints = {0: "甲>乙", 1: "甲>乙", 2: "甲>乙"}
+        self.assertEqual(ct.sanitize_seen(lines, hints, bible), {1: "甲>乙", 2: "甲>乙"})
+        answers = {1: "Giáp huynh, xin dừng bước.", 2: "Ta nói được làm được.", 3: "Ta là tâm phúc của quản sự, Nhậm Cương."}
+        fake = FakeCloud({}, answers.get)
+        _, labels, _ = run_batch(fake, lines, bible)
+        self.assertEqual(labels, {0: "?>甲", 1: "甲>乙", 2: "甲>乙"})
+
+    def test_explicit_elder_self_pronoun_does_not_become_a_character_name(self):
+        profile = load_profile("co-trang")
+        vi = "Triệu viên ngoại vẫn nhớ."
+        cast = [{"zh": "赵员外", "vi": "Triệu viên ngoại", "aliases": ["赵先生"]}]
+        self.assertEqual(ct.finish_line(line(0, "老夫还记得。"), vi, profile, cast),
+                         "Lão phu vẫn nhớ.")
+        self.assertEqual(ct.finish_line(line(0, "赵员外还记得。"), vi, profile, cast), vi)
+        self.assertEqual(ct.finish_line(line(0, "老夫人说赵员外还记得。"), vi, profile, cast), vi)
+        talk_to_zhao = "Triệu viên ngoại, lão phu có lời muốn nói."
+        self.assertEqual(ct.finish_line(line(0, "老夫跟赵先生说几句。"), talk_to_zhao, profile, cast), talk_to_zhao)
+        self.assertEqual(
+            ct.clean_aliases({"characters": [{"zh": "赵员外", "aliases": ["老夫", "赵先生", "本座"]}]})
+            ["characters"][0]["aliases"],
+            ["赵先生"],
+        )
+
+    def test_review_rechecks_a_complete_turn_that_reverses_a_high_confidence_frame(self):
+        first = {**line(0, "我只想回去。"), "seen": "乙>甲", "seen_high": True}
+        fake = FakeCloud({}, lambda _: "Ta chỉ muốn trở về.", review=lambda _: "1|乙>甲|Ta chỉ muốn trở về.")
+        _, labels, stats = run_batch(fake, [first])
+        self.assertTrue(any("the frame strongly suggests 乙>甲" in user for _, user in fake.prompts))
+        self.assertEqual(labels, {0: "乙>甲"})
+        self.assertEqual(stats.get("vision_relabels"), 1)
+        unchanged = FakeCloud({}, lambda _: "Ta chỉ muốn trở về.")
+        _, labels, stats = run_batch(unchanged, [first])
+        self.assertEqual(labels, {0: "?>?"})
+        self.assertEqual(stats.get("vision_unresolved"), 1)
+        self.assertFalse(ct.reversed_high_seen([{**first, "seen_high": False}], 0, "甲>乙"))
+        split = [{**line(0, "因为", end=1250)}, {**first, "start_ms": 1300, "end_ms": 2000}]
+        self.assertFalse(ct.reversed_high_seen(split, 1, "甲>乙"))
+        cards = [{**first, "zh": "我只想回去", "end_ms": 1500}, line(2050, "我不拦你。")]
+        self.assertTrue(ct.reversed_high_seen(cards, 0, "甲>乙"))
+        cards[1]["start_ms"] = 1501
+        self.assertFalse(ct.reversed_high_seen(cards, 0, "甲>乙"))
+
+    def test_failed_review_is_reported_and_keeps_the_draft(self):
+        bible = {"summary": "", "characters": [], "glossary": [], "relationships": []}
+        lines = [line(0, "好吧。"), line(2000, "好吧。"), line(4000, "走吧。")]
+        answers = {1: "Được thôi.", 2: "Được thôi.", 3: "Đi."}
 
         def broken(user):
             raise ct.CloudError("timeout")
@@ -1778,6 +1900,52 @@ class BlockGroupTests(unittest.TestCase):
         self.assertEqual([len(g) for g in groups], [2, 2])
 
 
+
+class NameEvidenceRegressionTests(unittest.TestCase):
+    """T109: a learned misread fix must not rename one cast member into another, and a nickname the ASR keeps
+    mishearing is joined to its character from the film's own text (no film-specific names in the code path)."""
+
+    CHARS = [
+        {"zh": "司马懿", "vi": "Tư Mã Ý", "aliases": ["懿阁"]},
+        {"zh": "司马义", "vi": "Tư Mã Nghĩa"},
+        {"zh": "钟永伯", "vi": "Chung Vĩnh Bá"},
+    ]
+
+    def test_fix_between_two_cast_members_is_dropped_when_wrong_is_the_common_form(self):
+        text = "司马懿来了\n司马懿说话\n司马懿走了\n司马义一次"
+        fixes = [{"wrong": "司马懿", "right": "司马义"}]
+        self.assertEqual(ct.drop_contradicted_fixes(fixes, self.CHARS, text), [])
+
+    def test_fix_is_kept_when_wrong_is_rare_or_not_a_cast_member(self):
+        text = "钟永伯来了\n钟永伯说话\n钟永博一次"
+        chars = self.CHARS + [{"zh": "钟永博", "vi": "x"}]
+        fixes = [{"wrong": "钟永博", "right": "钟永伯"}, {"wrong": "沈娘", "right": "婶娘"}]
+        self.assertEqual(ct.drop_contradicted_fixes(fixes, chars, text), fixes)
+
+    def test_nickname_misspellings_join_the_character(self):
+        text = "一哥来了\n义哥走了\n一格在\n一个人\n一哥好"
+        fixes, aliases = ct.derive_nickname_fixes(self.CHARS, text)
+        self.assertEqual({f["wrong"] for f in fixes}, {"一哥", "义哥", "一格"})
+        self.assertTrue(all(f["right"] == "懿哥" for f in fixes))
+        self.assertEqual(aliases, {"司马懿": "懿哥"})
+
+    def test_rare_or_known_strings_are_not_nicknames(self):
+        fixes, _ = ct.derive_nickname_fixes(self.CHARS, "一哥来了\n一个人\n大哥好\n钟哥好")
+        self.assertEqual(fixes, [])
+        known = [{"zh": "司马懿", "aliases": ["懿阁", "一哥"]}]
+        fixes, _ = ct.derive_nickname_fixes(known, "一哥来了\n一哥走了")
+        self.assertEqual(fixes, [])
+
+    def test_repair_name_evidence_end_to_end_keeps_the_correct_name_and_fixes_the_nickname(self):
+        bible = {"characters": self.CHARS, "homophone_fixes": [{"wrong": "司马懿", "right": "司马义"}]}
+        text = "司马懿来了\n司马懿说话\n一哥来了\n义哥走了"
+        new_bible, trusted = ct.repair_name_evidence(bible, text)
+        self.assertEqual(new_bible["homophone_fixes"], [])
+        self.assertIn("懿哥", new_bible["characters"][0]["aliases"])
+        lines = [{"start_ms": 0, "end_ms": 1, "zh": "司马懿来了"}, {"start_ms": 2, "end_ms": 3, "zh": "一哥走了"}]
+        fixed = ct.apply_fixes(lines, new_bible["homophone_fixes"], trusted)
+        self.assertEqual([ct.mandarin(x) for x in fixed], ["司马懿来了", "懿哥走了"])
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -1790,6 +1958,21 @@ class VisionSpeakerTests(unittest.TestCase):
         found = vs.parse("3|胡堂主>张二狗|h\n4|张二狗＞胡堂主|M extra\n9|甲>乙|h\n5|?>?|l\n3|甲>乙|h", 2, 6)
         self.assertEqual(found, {2: ("胡堂主>张二狗", "h"), 3: ("张二狗>胡堂主", "m"), 4: ("?>?", "l")})
         self.assertEqual(vs.seen_tags(found), {2: "胡堂主>张二狗", 3: "张二狗>胡堂主"})  # l and ? are not shown
+
+    def test_confirmed_portrait_is_sent_with_its_exact_name_in_text(self):
+        import vision_speakers as vs
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            face = root / "confirmed.jpg"
+            face.write_bytes(b"confirmed jpeg")
+            row = line(0, "你来了。")
+            (root / vs.frame_name(row)).write_bytes(b"dialogue jpeg")
+            parts = vs.block_content([row], 0, 1, root, {}, "openai", ct.mandarin,
+                                     confirmed_portraits=[("周行", face)])
+            self.assertIn("User-confirmed portrait of 周行.", parts[1]["text"])
+            self.assertEqual([part for part in parts if part["type"] == "image_url"],
+                             [vs._image(face, "openai"), vs._image(root / vs.frame_name(row), "openai")])
 
     def test_seen_tag_in_row_and_stripped_from_answer(self):
         row = ct.source_row(0, {**line(0, "我已经凑齐4种"), "seen": "胡堂主>张二狗"})
@@ -2108,3 +2291,124 @@ class ShamanTerminologyTests(unittest.TestCase):
         self.assertTrue(any("thầy mo" in p for p in probs))
         self.assertEqual(ct.line_problems(row, "Hắn là Vu sư của bộ lạc.", hist_bible), [])
         self.assertEqual(ct.line_problems(row, "Hắn là thầy mo của bộ lạc.", modern_bible), [])
+
+
+class SpeakerCastAndRegisterRegressionTests(unittest.TestCase):
+    def test_vision_cast_includes_relationship_only_characters_and_hides_superseded(self):
+        import vision_speakers
+        bible = {
+            "characters": [
+                {"zh": "甲将", "vi": "Giáp Tướng", "gender": "male", "role": "general"},
+                {"zh": "乙错", "vi": "Ất Sai", "gender": "male", "role": "wrong spelling"},
+                {"zh": "乙正", "vi": "Ất Chính", "gender": "male", "role": "censor"},
+            ],
+            "relationships": [
+                {"pair": "甲将 → 圣皇", "self_vi": "thần", "other_vi": "bệ hạ"},
+                {"pair": "圣皇 → 甲将", "self_vi": "trẫm", "other_vi": "khanh"},
+            ],
+            "homophone_fixes": [{"wrong": "乙错", "right": "乙正"}],
+        }
+        rendered = vision_speakers.cast(bible)
+        self.assertIn("圣皇", rendered)
+        self.assertIn("乙正", rendered)
+        self.assertNotIn("乙错", rendered)
+
+    def test_prune_unattested_bible_merges_superseded_homophone_character(self):
+        import refine
+        bible = {
+            "characters": [
+                {"zh": "司马错", "vi": "Sai", "gender": "male", "role": "censor", "aliases": ["老司马"]},
+                {"zh": "司马正", "vi": "Chính", "gender": "", "role": "", "aliases": []},
+            ],
+            "glossary": [],
+            "homophone_fixes": [{"wrong": "司马错", "right": "司马正"}],
+        }
+        lines = [{"zh": "司马正来了。老司马也在。"}]
+        pruned = refine._prune_unattested_bible(bible, lines)
+        chars = pruned["characters"]
+        self.assertEqual([c["zh"] for c in chars], ["司马正"])
+        self.assertEqual(chars[0]["vi"], "Chính")
+        self.assertEqual(chars[0]["gender"], "male")
+        self.assertEqual(chars[0]["role"], "censor")
+        self.assertIn("老司马", chars[0]["aliases"])
+
+    def test_fix_asymmetric_pairs_replaces_hien_de_toward_junior(self):
+        rels = [
+            {"pair": "老者 → 青年", "self_vi": "lão phu", "other_vi": "hiền đệ"},
+            {"pair": "青年 → 老者", "self_vi": "vãn bối", "other_vi": "tiền bối"},
+        ]
+        fixed = ct.fix_asymmetric_pairs(rels)
+        self.assertEqual(fixed[0]["other_vi"], "ngươi")
+        self.assertEqual(fixed[1]["self_vi"], "vãn bối")
+
+    def test_sanitize_seen_handles_thanks_emperor_minister_and_elder_refs(self):
+        bible = {
+            "characters": [
+                {"zh": "老者", "vi": "Lão Giả"},
+                {"zh": "青年", "vi": "Thanh Niên"},
+                {"zh": "甲将", "vi": "Giáp Tướng"},
+                {"zh": "圣皇", "vi": "Thánh Hoàng"},
+            ],
+            "relationships": [
+                {"pair": "青年 → 老者", "self_vi": "vãn bối", "other_vi": "tiền bối"},
+                {"pair": "老者 → 青年", "self_vi": "lão phu", "other_vi": "ngươi"},
+                {"pair": "圣皇 → 甲将", "self_vi": "trẫm", "other_vi": "khanh"},
+                {"pair": "甲将 → 圣皇", "self_vi": "thần", "other_vi": "bệ hạ"},
+            ],
+        }
+        lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "多谢甲将提供情报"},
+            {"start_ms": 1000, "end_ms": 2000, "zh": "多谢甲将提供情报"},
+            {"start_ms": 2000, "end_ms": 3000, "zh": "朕陪你一起去。"},
+            {"start_ms": 3000, "end_ms": 4000, "zh": "臣亲自查验过。"},
+            {"start_ms": 4000, "end_ms": 5000, "zh": "往后留在老前辈附近安全。"},
+        ]
+        tags = {
+            0: "甲将>老者",     # speaker named as thanks target -> flip to 老者>甲将
+            1: "青年>老者",     # different listener than 多谢甲将 -> drop
+            2: "青年>甲将",     # 朕 with non-monarch speaker -> drop
+            3: "青年>老者",     # 臣 with pair self_vi != thần -> drop
+            4: "老者>?",        # 老前辈 ref tagged as elder>? -> drop
+        }
+        clean = ct.sanitize_seen(lines, tags, bible)
+        self.assertEqual(clean.get(0), "老者>甲将")
+        self.assertNotIn(1, clean)
+        self.assertNotIn(2, clean)
+        self.assertNotIn(3, clean)
+        self.assertNotIn(4, clean)
+
+    def test_address_notes_flags_minister_van_boi_and_junior_ta(self):
+        pairs = {
+            ("青年", "老者"): {"self_vi": "vãn bối", "other_vi": "tiền bối"},
+            ("甲将", "圣皇"): {"self_vi": "thần", "other_vi": "bệ hạ"},
+        }
+        n1 = ct.address_notes("Vãn bối đích thân kiểm tra.", "青年>老者", pairs, "臣亲自查验过")
+        self.assertTrue(any("臣" in n for n in n1))
+        n2 = ct.address_notes("Tiền bối đã cứu ta.", "青年>老者", pairs, "前辈救过我")
+        self.assertTrue(any("vãn bối" in n for n in n2))
+        n_mixed = ct.address_notes("Vãn bối biết rồi, tiền bối cứu ta đi.", "青年>老者", pairs, "晚辈知道了，前辈救我")
+        self.assertTrue(any("vãn bối" in n for n in n_mixed))
+        n_elder = ct.address_notes("Trương Nhị về kinh sẽ bẩm báo.", "老者>青年", pairs, "老夫回京后会禀报。")
+        self.assertTrue(any("lão phu" in n for n in n_elder))
+        self.assertEqual(ct.address_notes("Lão phu về kinh sẽ bẩm báo.", "老者>青年", pairs, "老夫回京后会禀报。"), [])
+        self.assertEqual(ct.address_notes("Tiền bối đã cứu vãn bối.", "青年>老者", pairs, "前辈救过我"), [])
+
+    def test_vision_cast_ignores_self_fix_and_sanitize_seen_edge_cases(self):
+        import vision_speakers
+        bible = {
+            "characters": [{"zh": "甲将", "vi": "Giáp Tướng", "gender": "male", "role": "general"}],
+            "relationships": [
+                {"pair": "君上 → 甲将", "self_vi": "quả nhân", "other_vi": "khanh"},
+                {"pair": "青年 → 老者", "self_vi": "vãn bối", "other_vi": "tiền bối"},
+            ],
+            "homophone_fixes": [{"wrong": "甲将", "right": "甲将"}],
+        }
+        self.assertIn("甲将", vision_speakers.cast(bible))
+        lines = [
+            {"start_ms": 0, "end_ms": 1000, "zh": "寡人准了。"},
+            {"start_ms": 1000, "end_ms": 2000, "zh": "臣妾遵旨。"},
+        ]
+        tags = {0: "君上>甲将", 1: "青年>老者"}
+        clean = ct.sanitize_seen(lines, tags, bible)
+        self.assertEqual(clean.get(0), "君上>甲将")
+        self.assertEqual(clean.get(1), "青年>老者")

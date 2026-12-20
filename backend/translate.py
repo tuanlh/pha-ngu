@@ -114,6 +114,7 @@ def detect_pinyin_leaks(source_zh, vi_text):
 
 
 RHETORICAL_BUSHI_RE = re.compile(r"(?:是不是|岂不是|莫不是|若不是|要不是|可不是|哪不是|还不都是|不就是|不会是|难道不是)")
+POTENTIAL_NEGATION_RE = re.compile(r"[㐀-鿿]不下去")
 VI_NEGATION_RE = re.compile(
     r"\b(?:không|chẳng|chả|chưa|đừng|chớ|nào phải|đâu phải|nào có|đâu có|vô|phi|bất|khỏi|miễn|thiếu|mất|ngoại trừ|trừ khi|chỉ là)\b",
     re.IGNORECASE,
@@ -158,8 +159,16 @@ def numeric_line(source):
 
 
 def detect_dropped_negation(source_zh, vi_text):
-    """Detect unambiguous declarative '不是' negation dropped into an affirmative Vietnamese line."""
-    if not source_zh or not vi_text or "不是" not in source_zh:
+    """Detect high-confidence negation loss in a declarative clause."""
+    if source_zh and re.fullmatch(r"(?:我|臣|属下|小人|草民)?不是不敢[。.!！]*", source_zh.strip()):
+        return False
+    # A direct claim of daring reverses 不敢. Avoid questions, double negatives
+    # and idioms like "nào dám" that already express a refusal.
+    if (source_zh and vi_text and re.search(r"^(?:属下|小人|草民|奴才|卑职|我|臣)?(?:也|再)?不敢[。.!！]*$", source_zh.strip())
+            and re.fullmatch(r"(?:thuộc hạ|thảo dân|hạ thần|nô tài|tiểu nhân|ta|tôi|thần|con)?\s*(?:cũng\s+)?dám[.!]*",
+                             vi_text.strip(), re.I)):
+        return True
+    if not source_zh or not vi_text or ("不是" not in source_zh and not POTENTIAL_NEGATION_RE.search(source_zh)):
         return False
     if "?" in source_zh or "？" in source_zh or RHETORICAL_BUSHI_RE.search(source_zh):
         return False

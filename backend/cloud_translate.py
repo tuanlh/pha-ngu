@@ -24,10 +24,12 @@ from cloud import Client, CloudError
 from common import progress as _progress, read_json, write_json
 from profiles import PROFILE_IDS, compose_name, load_profile, resolve_profile_id
 from refine import (
+    derive_nickname_fixes, drop_contradicted_fixes,
     GENERIC_ROLE_ONLY, KINSHIP_TERMS, _empty_bible, _prune_unattested_bible, deduplicate_bible, extract_json_object,
     finalize_bible_names, is_named_character_candidate, is_valid_homophone_edit, merge_bible,
 )
 import name_variants
+import project_bible
 import vision_speakers
 import series_glossary
 from subtitle_evidence import apply_evidence, load_evidence
@@ -37,8 +39,8 @@ from translate import (
     quantity_note, scene_bible,
 )
 
-BIBLE_VERSION = "cloud-bible-v10"
-PROMPT_VERSION = "cloud-dialogue-v20"
+BIBLE_VERSION = "cloud-bible-v12"
+PROMPT_VERSION = "cloud-dialogue-v28"
 # Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
 # prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
 BATCH_LINES = 80
@@ -179,7 +181,14 @@ def source_row(index, line, joined=False, voices=None):
     who = f"[voice {voices[index]}]" if voices and index in voices else ""
     mark = " ↪" if joined else ""
     limit = f"[≤{line['budget']}]" if line.get("budget") else ""
-    seen = f"[seen {line['seen']}]" if line.get("seen") else ""  # T093: who the video frames suggest speaks
+    confirmed = line.get("confirmed_dialogue") or {}
+    if confirmed.get("speaker"):
+        seen = f"[confirmed {confirmed['speaker']}>{confirmed['listener']}"
+        if confirmed.get("self_vi"):
+            seen += f"; self '{confirmed['self_vi']}', address '{confirmed['other_vi']}'"
+        seen += "]"
+    else:
+        seen = f"[seen {line['seen']}]" if line.get("seen") else ""  # T093: who the video frames suggest speaks
     return f"{index + 1}|{seen}{who}[{voice(line)}][{seconds(line):.1f}s]{limit} {mandarin(line)}{mark}{hint}"
 
 
@@ -304,11 +313,36 @@ def _bible_update(parsed):
     # self word that fits (dropping the pair instead lets the model write 'Ta ... Đông gia' line by line).
     update["relationships"] = [
         {**pair, "self_vi": _humble_self(pair)} if _register_mismatch(pair) else pair for pair in update["relationships"]]
+    update["relationships"] = fix_asymmetric_pairs(update["relationships"])
     update["homophone_fixes"] = [item for item in parsed.get("fixes") or [] if isinstance(item, dict)]
     return update
 
 
-def build_bible(client, lines, profile=None, title="", reasoning="none"):
+def fix_asymmetric_pairs(relationships):
+    """Fix senior->junior pairs calling a deferential junior 'hiền đệ' (e.g. B->A uses vãn bối/tiền bối)."""
+    by_pair = {}
+    for item in relationships or []:
+        sp, _, ls = str(item.get("pair", "")).partition("→")
+        if sp.strip() and ls.strip():
+            by_pair[(sp.strip(), ls.strip())] = item
+    fixed = []
+    for item in relationships or []:
+        sp, _, ls = str(item.get("pair", "")).partition("→")
+        sp, ls = sp.strip(), ls.strip()
+        other = str(item.get("other_vi", "")).strip().lower()
+        rev = by_pair.get((ls, sp))
+        if rev and other == "hiền đệ":
+            rev_self = str(rev.get("self_vi", "")).strip().lower()
+            rev_other = str(rev.get("other_vi", "")).strip().lower()
+            if rev_self in ("vãn bối", "đệ tử", "thuộc hạ", "thần", "lão nô", "tiểu nhân") or rev_other in (
+                "tiền bối", "sư phụ", "sư tôn", "lão gia", "chủ nhân", "bệ hạ"
+            ):
+                item = {**item, "other_vi": "ngươi"}
+        fixed.append(item)
+    return fixed
+
+
+def build_bible(client, lines, profile=None, title="", reasoning="none", prior_bible=None):
     """The whole-film bible from one request, or a few sequential parts for a very long film.
 
     With no profile (auto genre) the bible also names the genre."""
@@ -322,12 +356,13 @@ def build_bible(client, lines, profile=None, title="", reasoning="none"):
             end += 1
         parts.append((start, end))
         start = end
-    bible = _empty_bible()
+    has_prior = bool(prior_bible and any(prior_bible.get(k) for k in ("characters", "glossary", "relationships", "summary")))
+    bible = merge_bible(_empty_bible(), prior_bible) if has_prior else _empty_bible()
     genre = f"Genre: {profile.prompt_rules[0]}\n" if profile and profile.prompt_rules else ""
     genres = "; ".join(f'"{key}" ({text})' for key, text in GENRES.items())
     votes = []
     for number, (start, end) in enumerate(parts, 1):
-        prior = (BIBLE_PRIOR + json.dumps(bible, ensure_ascii=False) + "\n") if number > 1 else ""
+        prior = (BIBLE_PRIOR + json.dumps(bible, ensure_ascii=False) + "\n") if (number > 1 or has_prior) else ""
         user = BIBLE_INSTRUCTION.format(genre=genre, genres=genres, prior=prior,
                                         transcript=bible_transcript(lines[start:end], start))
         label = "Đang phân tích ngữ cảnh toàn phim bằng cloud" + (f" ({number}/{len(parts)})" if len(parts) > 1 else "")
@@ -484,9 +519,13 @@ def review_names(client, lines, bible, series_entries, output):
     return mapping, uncertain
 
 
-def apply_fixes(lines, fixes):
-    """Write the bible's recurring misread corrections into zh_corrected when they are near-homophone edits."""
-    usable = [(str(f.get("wrong", "")).strip(), str(f.get("right", "")).strip()) for f in fixes or []]
+def apply_fixes(lines, fixes, trusted=()):
+    """Write the bible's recurring misread corrections into zh_corrected when they are near-homophone edits.
+
+    `trusted` fixes (found from the film's own text, e.g. nickname misspellings) skip the numeral guard that
+    would otherwise refuse a repair such as 一哥 -> 懿哥."""
+    usable = [(str(f.get("wrong", "")).strip(), str(f.get("right", "")).strip()) for f in list(fixes or []) + list(trusted or [])]
+    trusted_wrong = {str(f.get("wrong", "")).strip() for f in trusted or []}
     usable = sorted([(w, r) for w, r in usable if len(w) >= 2 and len(w) == len(r) and w != r], key=lambda p: -len(p[0]))
     result = []
     for line in lines:
@@ -495,10 +534,20 @@ def apply_fixes(lines, fixes):
         for wrong, right in usable:
             if wrong in fixed:
                 candidate = fixed.replace(wrong, right)
-                if is_valid_homophone_edit(fixed, candidate):
+                if wrong in trusted_wrong or is_valid_homophone_edit(fixed, candidate):
                     fixed = candidate
         result.append({**line, "zh_corrected": fixed} if fixed != text else line)
     return result
+
+
+def keep_ocr_spellings(lines, replacements, locked_names=(), locked_edits=()):
+    """Reject an automatic rewrite when distinct verified cards repeatedly show its source spelling only."""
+    cards = {name_variants._han(line["zh"]) for line in lines if line.get("subtitle_primary") in {"ocr", "text"}}
+    return {
+        wrong: right for wrong, right in replacements.items()
+        if right in locked_names or (wrong, right) in locked_edits
+        or sum(wrong in card for card in cards) < 2 or any(right in card for card in cards)
+    }
 
 
 # ---------------------------------------------------------------------------------------------
@@ -807,6 +856,7 @@ Rules:
 - For Chinese historical/tribal/xianxia shaman roles (巫, 巫师, 巫医, 大巫), NEVER use 'thầy mo': use 'Vu sư' for the general class or profession (or 'Vu y' when strictly a healer), and 'Đại Vu' for the supreme shaman, a tribe's sole shaman, or direct address.
 - A speaker's own way of saying "I" (老子, 老娘, 老汉, 本座, 在下) is a pronoun: render it as one that fits (ta, ông đây, bà đây, lão, tại hạ), never as a name such as 'Lão Tử' or 'Lão Hán'.
 - A listed name or term applies only when its Chinese word appears in that line.
+- Translate an explicitly spoken noble title or formal office as a title. A similar-sounding personal name from the cast must not replace that title, even if both identify the same person.
 - One person, one name: write a listed name exactly as listed in every line, and keep one Vietnamese form for every way the film calls the same person (小五 and 老五, X哥 and X). A recurring creature, mount, pet, pill, herb or technique (大鹅, 还真丹) also keeps one rendering through the film, and a pill or technique name is one name: never split it into words.
 - A bare kinship call (哥, 姐, 弟, 妹, 嫂) is the word that pair's xưng hô uses (anh/huynh/đại ca, chị/tỷ, em/đệ/muội), written the same way each time: never the bare Hán-Việt 'ca' or 'tỷ' alone, and not 'anh' in one line and 'huynh' in the next. 姬哥 is 'Cơ huynh' (or the pair's word), not 'Cơ ca'.
 - Use the self and other words the conventions list for a pair in every line of that pair; do not drift between 'tôi' and 'ta', or between 'huynh' and 'chàng', inside one pair.
@@ -833,6 +883,9 @@ def dialogue_system(bible, profile, vision=None):
         "\nAnswer with exactly one line",
         (vision_speakers.RULE if vision_on else "")
         + (VOICE_ID_RULE if voice_ids_path() else "")
+        + ("\n- [confirmed speaker>listener; self '…', address '…'] is a human-verified label for that row. "
+           "Keep the direction and use those Vietnamese forms when a pronoun is spoken or implied."
+           if os.environ.get("DUB_CONFIRMED_DIALOGUE") else "")
         + "\nAnswer with exactly one line")
 
 
@@ -1013,6 +1066,25 @@ def _plural_collapsed(source, vi):
     return bool(self_words(vi) & {"ta", "tôi"} or VI_SINGULAR_ROLE_RE.search(vi))
 
 
+def direct_address(source, vi, characters):
+    """Drop a mismatched redundant pronoun only after an unambiguous named vocative."""
+    if not re.search(r"[你您](?!们)", source):
+        return vi
+    matches = [c for c in characters if any(
+        len(form) >= 2 and re.match(rf"^\s*{re.escape(form)}[\s，,！!、]*[你您](?!们|的)", source)
+        for form in [c.get("zh") or "", *(c.get("aliases") or [])] if form)]
+    if len(matches) != 1:
+        return vi
+    name = matches[0].get("vi")
+    wrong = {"male": "cô|chị|nàng|bà", "female": "anh|chàng|ông"}.get(matches[0].get("gender"))
+    if not name or not wrong:
+        return vi
+    # Do not eat kinship nouns or titles such as cô nương, anh trai, ông nội.
+    verbs = r"đã|đang|sẽ|chết|đi|đến|làm|sao|đừng|hãy|có|muốn|biết|mau|ở|về|chạy|nghe"
+    return re.sub(rf"^(\s*{re.escape(name)}\s*[,!]\s*)(?:{wrong})\s+(?=(?:{verbs})\b)",
+                  r"\1", vi, count=1, flags=re.I)
+
+
 def line_problems(line, vi, bible, grouped=False):
     """Deterministic problems of one translated line, as retry notes (hard problems first).
 
@@ -1039,6 +1111,8 @@ def line_problems(line, vi, bible, grouped=False):
         problems += meaning_problems(source, vi, bible)
         if _plural_collapsed(source, vi):
             problems.append("the Chinese uses plural first-person (我们/咱们/我等) — keep it plural (e.g. 'chúng ta', 'bọn thuộc hạ'), not singular")
+    if direct_address(source, vi, (bible or {}).get("characters") or []) != vi:
+        problems.append("the pronoun conflicts with the named listener's gender. Keep the name and omit the pronoun")
     hail = respectful_hail(source)
     if hail and re.search(r"\bngươi\b", vi.lower()):
         problems.append(f"the line respectfully addresses {hail}; do not call them 'ngươi'")
@@ -1064,7 +1138,7 @@ def _is_historical_bible(bible):
 def meaning_problems(source, vi, bible):
     problems = []
     if detect_dropped_negation(source, vi):
-        problems.append("the Chinese says 不是 (negation) but the Vietnamese is affirmative")
+        problems.append("the Chinese clause is negative but the Vietnamese is affirmative; keep the negation with its verb")
     note = quantity_note(source, vi, bible)
     if note:
         problems.append(note.replace("CRITICAL: ", ""))
@@ -1100,6 +1174,33 @@ def group_problems(lines, first, last, best, bible):
     return [f"in the sentence over lines {first + 1}-{last}: {p}" for p in problems]
 
 
+def speaker_is_called(source, item, explicit=False):
+    from postcheck_rules import _is_vocative
+
+    forms = [*_name_forms(item["zh"]), *(item.get("aliases") or [])]
+    if explicit:
+        # Before removing a label, require a name that opens the turn, as in “师兄，留步”.
+        # A name after a comma can be the speaker introducing themself.
+        return any(
+            len(form) >= 2
+            and re.match(rf"\s*{re.escape(form)}(?=$|[，,。！!？?、]|[你您])", source)
+            for form in forms
+        )
+    return any(
+        len(form) >= 2 and form in source and _is_vocative(source, form)
+        and not re.search(rf"(?:我|俺|在下|本|老子|我叫|我是){re.escape(form)}", source)
+        for form in forms
+    )
+
+
+def characters_by_name(bible):
+    characters = {item["zh"]: item for item in bible.get("characters") or [] if item.get("zh")}
+    for item in tuple(characters.values()):
+        for alias in item.get("aliases") or []:
+            characters.setdefault(alias, item)
+    return characters
+
+
 def speaker_notes(line, label, characters):
     """Advisory notes when the speaker the model named contradicts the voice or the line itself."""
     speaker = label.partition(">")[0].strip()
@@ -1111,14 +1212,25 @@ def speaker_notes(line, label, characters):
     if gender and item.get("gender") in ("male", "female") and item["gender"] != gender:
         notes.append(f"the voice is {gender} but you named {speaker} ({item['gender']}) as the speaker; "
                      "check who says this line")
-    source = mandarin(line)
-    from postcheck_rules import _is_vocative
-
-    forms = [f for f in [*_name_forms(item["zh"]), *(item.get("aliases") or [])] if len(f) >= 2]
-    if any(f in source and _is_vocative(source, f) and not re.search(rf"(?:我|俺|在下|本|老子|我叫|我是){re.escape(f)}", source)
-           for f in forms):
+    if speaker_is_called(mandarin(line), item):
         notes.append(f"the line calls {speaker} by name, so {speaker} is the listener, not the speaker")
     return notes
+
+
+def reversed_high_seen(lines, i, label):
+    """Flag a complete reply whose guessed speaker and listener reverse strong visual evidence."""
+    row = lines[i]
+    source = mandarin(row).rstrip()
+    if not row.get("seen_high") or not source:
+        return False
+    # Burned-in cards often lack punctuation. A real pause after the row can still close the turn.
+    if (source[-1] not in TERMINAL and i + 1 < len(lines)
+            and lines[i + 1]["start_ms"] - row["end_ms"] < 350):
+        return False
+    if (i > 0 and continues(lines, i - 1)) or continues(lines, i):
+        return False
+    speaker, _, listener = row["seen"].partition(">")
+    return speaker not in {"", "?"} and listener not in {"", "?", speaker} and label == f"{listener}>{speaker}"
 
 
 # "ta" that is not the speaker's own: chúng ta, người ta, hắn ta, ông ta ...
@@ -1144,6 +1256,11 @@ HUMBLE_SELF = frozenset({"thuộc hạ", "tiểu nhân", "mạt tướng", "đ�
 SUPERIOR_SELF = frozenset({"ta", "lão phu", "bổn tướng", "bản tướng", "bản quan", "bổn quan", "bản vương", "bổn vương", "bản tọa", "bổn tọa", "trẫm"})
 BARE_COMPLIANCE_RE = re.compile(r"^(?:是|遵命|领命|属下遵命|卑职遵命|小人遵命|弟子遵命|谨遵[\u4e00-\u9fff]{0,6})[。！!，,\s]*$")
 HUMBLE_ZH_MARKER_RE = re.compile(r"(?:属下|卑职|小人|小的|末将|弟子|晚辈|家主|大人|将军|老爷|主公|殿下|陛下|师父|师尊|前辈)")
+EMPEROR_SELF_RE = re.compile(r"(?:朕|寡人)")
+MINISTER_SELF_RE = re.compile(r"(?:^|[，,。！!？?]\s*)(?:微臣|老臣|臣)(?![子服民妾])")
+ELDER_SELF_ZH_RE = re.compile(r"老夫")
+THANKS_TARGET_RE = re.compile(r"(?:多谢|感谢|有劳|拜托|劳烦|请教|恭喜|见过|参见|拜见)\s*([\u4e00-\u9fff]{2,5})")
+ELDER_THIRD_REF_RE = re.compile(r"(?:老前辈|前辈)(?![，,！!？?。]*$)")
 
 
 def is_superior_over(a, b, pairs):
@@ -1160,25 +1277,92 @@ def is_superior_over(a, b, pairs):
     return rev_self in HUMBLE_SELF and (fwd_self in SUPERIOR_SELF or fwd_other == "ngươi")
 
 
+def _known_character_names(bible):
+    """Map every canonical name and alias in the bible to its canonical zh name."""
+    mapping = {}
+    for item in (bible.get("characters") or []):
+        zh = str(item.get("zh", "")).strip()
+        if not zh:
+            continue
+        mapping[zh] = zh
+        for alias in item.get("aliases") or []:
+            a = str(alias).strip()
+            if a:
+                mapping[a] = zh
+    return mapping
+
+
 def sanitize_seen(lines, tags, bible):
-    """Flip reversed `[seen A>B]` on bare compliance replies (是/遵命) and drop misleading reaction-shot tags before them."""
+    """Flip or drop `[seen A>B]` tags that directly contradict strong Chinese text cues:
+    1) Bare compliance replies (是/遵命) attributed to a superior -> flip to subordinate.
+    2) Explicit gratitude/greeting naming the speaker (e.g. 多谢X attributed to X>Y) -> flip to Y>X (or drop if Y unknown).
+    3) Ruler self-pronoun (朕/寡人) attributed to a non-monarch -> drop.
+    4) Minister self-pronoun (臣/微臣/老臣) attributed to a pair whose self_vi is not 'thần' -> drop.
+    5) Reference to '老前辈/前辈' attributed to an elder with unknown listener (`Elder>?`) -> drop.
+    6) A named vocative attributed to the person being called -> drop.
+    """
     clean = dict(tags)
     pairs = address_pairs(bible)
+    names = _known_character_names(bible)
+    characters = characters_by_name(bible)
+    elders = {
+        ls for (_, ls), item in pairs.items()
+        if str(item.get("other_vi", "")).strip().lower() == "tiền bối"
+    }
+    monarchs = {
+        sp for (sp, _), item in pairs.items()
+        if str(item.get("self_vi", "")).strip().lower() in ("trẫm", "quả nhân")
+    }
     for i, line in enumerate(lines):
-        if not BARE_COMPLIANCE_RE.match(mandarin(line).strip()) or i not in clean:
+        if i not in clean:
             continue
+        zh = mandarin(line).strip()
         a, _, b = str(clean[i]).partition(">")
         a, b = a.strip(), b.strip()
-        if not (a and b and is_superior_over(a, b, pairs)):
+        if not a:
             continue
-        clean[i] = f"{b}>{a}"
-        for j in range(i - 1, max(-1, i - 7), -1):
-            if lines[j + 1]["start_ms"] - lines[j]["end_ms"] > 3000:
-                break
-            if clean.get(j) == f"{b}>{a}" and not HUMBLE_ZH_MARKER_RE.search(mandarin(lines[j])):
-                clean.pop(j, None)
-            else:
-                break
+        if BARE_COMPLIANCE_RE.match(zh) and b and is_superior_over(a, b, pairs):
+            clean[i] = f"{b}>{a}"
+            for j in range(i - 1, max(-1, i - 7), -1):
+                if lines[j + 1]["start_ms"] - lines[j]["end_ms"] > 3000:
+                    break
+                if clean.get(j) == f"{b}>{a}" and not HUMBLE_ZH_MARKER_RE.search(mandarin(lines[j])):
+                    clean.pop(j, None)
+                else:
+                    break
+            continue
+        # Explicit gratitude/greeting naming `target`: speaker cannot be `target`,
+        # and a line opening with 多谢/感谢<target> cannot have a different known listener.
+        m_thanks = THANKS_TARGET_RE.search(zh)
+        if m_thanks:
+            raw_target = m_thanks.group(1)
+            target = next((names[k] for k in sorted(names, key=len, reverse=True) if raw_target.startswith(k)), "")
+            if target:
+                if names.get(a, a) == target:
+                    if b and b not in {"?", "？"} and names.get(b, b) != target:
+                        clean[i] = f"{b}>{a}"
+                    else:
+                        clean.pop(i, None)
+                    continue
+                if zh.startswith(("多谢", "感谢")) and b and b not in {"?", "？"} and names.get(b, b) != target:
+                    clean.pop(i, None)
+                    continue
+        # Emperor self-pronoun 朕/寡人 cannot belong to a non-monarch.
+        if EMPEROR_SELF_RE.search(zh) and a not in monarchs and not any(ch in a for ch in "皇帝君王"):
+            clean.pop(i, None)
+            continue
+        # Minister self-pronoun 臣/微臣/老臣 cannot use a pair whose self_vi is not 'thần'.
+        if MINISTER_SELF_RE.search(zh):
+            pair = pairs.get((a, b))
+            if pair and str(pair.get("self_vi", "")).strip().lower() != "thần":
+                clean.pop(i, None)
+                continue
+        # Third-person reference to 老前辈/前辈 should not be tagged as the elder speaking to `?`.
+        if b in {"", "?", "？"} and a in elders and ELDER_THIRD_REF_RE.search(zh) and "晚辈" not in zh:
+            clean.pop(i, None)
+            continue
+        if a in characters and speaker_is_called(zh, characters[a], explicit=True):
+            clean.pop(i, None)
     return clean
 
 
@@ -1231,8 +1415,16 @@ def address_notes(vi, label, pairs, source=""):
     speaker, listener = speaker.strip(), listener.strip()
     if listener in {"", "?", "？", speaker} and not ZH_TITLE_SELF_RE.search(source or "") and MONOLOGUE_TITLE_SELF_RE.search(vi):
         return ["this is a monologue/inner thought and the Chinese does not say 本将/本官/本座 — use neutral 'ta', not 'bổn tướng'/'bản quan'"]
+    if MINISTER_SELF_RE.search(source or "") and re.search(r"\b(?:vãn\s+bối|tại\s+hạ)\b", vi, re.IGNORECASE):
+        return ["source uses minister self-pronoun '臣' (speaking to a monarch) — use 'thần', not 'vãn bối'/'tại hạ'"]
+    if ELDER_SELF_ZH_RE.search(source or "") and not re.search(r"\blão\s+phu\b", vi, re.IGNORECASE):
+        return ["source uses elder self-pronoun '老夫' — keep 'lão phu', do not replace it with the speaker's name"]
     pair = pairs.get((speaker, listener))
     wanted = str((pair or {}).get("self_vi", "")).strip().lower()
+    if pair is not None and wanted == "vãn bối" and str(pair.get("other_vi", "")).strip().lower() == "tiền bối":
+        used = self_words(vi)
+        if used:
+            return [f"{speaker} calls themself 'vãn bối' when speaking to {listener}, never '{next(iter(used))}'; replace '{next(iter(used))}' with 'vãn bối'"]
     if pair is None and speaker and listener in {"", "?", "？", speaker}:
         # Nobody to talk to (thinking aloud, an unknown listener): a speaker whose every pair says the same
         # 'ta' / 'tôi' keeps that word, so one character does not switch between the two inside the film.
@@ -1319,8 +1511,18 @@ def _fix_common_typos(vi, historical=False):
     return vi
 
 
-def finish_line(line, vi, profile):
+def finish_line(line, vi, profile, characters=()):
     source = mandarin(line)
+    vi = direct_address(source, vi, characters)
+    if re.match(r"^老夫(?!人)", source.strip()) and not re.search(r"\blão\s+phu\b", vi, re.I):
+        # The wording is first-person even when Vision or the translator names the wrong speaker.
+        for item in characters:
+            name = item.get("vi") or ""
+            if name and not any(form and form in source for form in (item.get("zh"), *(item.get("aliases") or []))):
+                revised = re.sub(rf"^\s*{re.escape(name)}(?=\s|[,.!?]|$)", "Lão phu", vi, count=1, flags=re.I)
+                if revised != vi:
+                    vi = revised
+                    break
     vi = fix_approx_tens(source, vi)
     if profile.historical:
         vi = fix_register_mix(vi)
@@ -1519,14 +1721,12 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     stats = stats if stats is not None else {}
     best = {}
     speakers = dict(labels or {})
+    confirmed = {i: lines[i]["confirmed_dialogue"] for i in range(start, end) if lines[i].get("confirmed_dialogue")}
+    approved = {i: entry["vi"] for i, entry in confirmed.items() if entry.get("vi")}
     voices = voice_letters(lines, start, end, voice_embeddings())
     if voices:
         stats["voice_tagged"] = stats.get("voice_tagged", 0) + len(voices)
-    characters = {}
-    for item in bible.get("characters") or []:
-        for name in [item.get("zh"), *(item.get("aliases") or [])]:
-            if name:
-                characters.setdefault(str(name), item)
+    characters = characters_by_name(bible)
     sentence_groups = groups(lines, start, end)
     grouped = {i for first, last in sentence_groups if last - first > 1 for i in range(first, last)}
     # Speaker doubts are advisory: a line goes back once with them, and the model's next answer stands
@@ -1535,6 +1735,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     pairs = address_pairs(bible)
     numbers = set()
     for i in range(start, end):
+        if i in approved:
+            best[i] = (approved[i], [])
+            continue
         number = numeric_line(mandarin(lines[i]))
         if number:
             best[i] = (number, [])
@@ -1570,9 +1773,12 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                     if note not in best[k][1]:
                         best[k] = (best[k][0], best[k][1] + [note])
         for i in range(start, end):
-            if i in best and i in speakers and i not in advice:
+            if i in best and i in speakers and i not in advice and i not in confirmed:
                 found = speaker_notes(lines[i], speakers[i], characters) + address_notes(
                     best[i][0], speakers[i], pairs, mandarin(lines[i]))
+                if reversed_high_seen(lines, i, speakers[i]):
+                    found.append(f"the frame strongly suggests {lines[i]['seen']}. Recheck this complete turn: "
+                                 "the first-person reply may switch speaker even when the previous line continues the topic")
                 if found:
                     advice[i] = found
             if i in advice and i not in settled:
@@ -1694,11 +1900,32 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
             # The review saw the speaker doubts next to the lines: its answer settles them.
             settled.update(i for i in advice if start <= i < end)
             for i, vi in fixes.items():
+                if i in approved:
+                    continue
                 if vi == best[i][0]:
-                    # A voice check may be answered by a corrected label alone.
-                    if i in checked and said.get(i) and said[i] != speakers.get(i):
-                        speakers[i] = said[i]
-                        stats["voice_relabels"] = stats.get("voice_relabels", 0) + 1
+                    revised = said.get(i)
+                    if revised and revised != speakers.get(i):
+                        source = mandarin(lines[i])
+                        speaker = revised.partition(">")[0]
+                        resolves_source = (
+                            speaker in characters
+                            and speaker_notes(lines[i], speakers.get(i, ""), characters)
+                            and not speaker_notes(lines[i], revised, characters)
+                            and not address_notes(vi, revised, pairs, source)
+                        )
+                        resolves_vision = (
+                            revised == lines[i].get("seen")
+                            and reversed_high_seen(lines, i, speakers.get(i, ""))
+                            and not speaker_notes(lines[i], revised, characters)
+                            and not address_notes(vi, revised, pairs, source)
+                        )
+                        # A corrected label can settle a source contradiction even when the Vietnamese needs no edit.
+                        if resolves_source or resolves_vision or i in checked:
+                            speakers[i] = revised
+                            key = "source_relabels" if resolves_source else "vision_relabels"
+                            if i in checked:
+                                key = "voice_relabels"
+                            stats[key] = stats.get(key, 0) + 1
                     continue
                 problems = line_problems(lines[i], vi, bible, i in grouped)
                 lost = _kept_terms(best[i][0], bible) - _kept_terms(vi, bible)
@@ -1714,7 +1941,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                     if said.get(i):
                         speakers[i] = said[i]
             add_context_notes()
-        wanted = [i for i in range(start, end) if i not in best or best[i][1]]
+        wanted = [i for i in range(start, end) if i not in approved and (i not in best or best[i][1])]
         missing = [i for i in wanted if i not in best]
         if attempt >= REPAIR_ROUNDS and not missing:
             break  # soft problems after two repair rounds: keep the best attempt
@@ -1724,9 +1951,30 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         raise CloudError(f"Cloud không trả bản dịch cho các dòng {missing}.")
     if lessons is not None:
         lessons.extend(review_log)  # the next batch of this stream sees them, after the cached earlier lines
-    return ({i: finish_line(lines[i], unify_nicknames(mandarin(lines[i]), best[i][0], bible, profile), profile)
-             for i in range(start, end)},
-            {i: who for i, who in speakers.items() if start <= i < end})
+    translated, labels = {}, {}
+    for i in range(start, end):
+        human = confirmed.get(i, {})
+        if human.get("speaker"):
+            labels[i] = human["speaker"] + ">" + human["listener"]
+        if i in approved:
+            translated[i] = approved[i]
+            continue
+        source = mandarin(lines[i])
+        who = speakers.get(i, "")
+        speaker = who.partition(">")[0].strip()
+        item = characters.get(speaker, {})
+        vi = unify_nicknames(source, best[i][0], bible, profile)
+        if i not in labels:
+            if item and speaker_is_called(source, item, explicit=True):
+                labels[i] = f"?>{speaker}"
+            elif reversed_high_seen(lines, i, who):
+                # The strong visual hint and translation disagree on the exact direction of this turn.
+                labels[i] = "?>?"
+                stats["vision_unresolved"] = stats.get("vision_unresolved", 0) + 1
+            elif who:
+                labels[i] = who
+        translated[i] = finish_line(lines[i], vi, profile, bible.get("characters") or [])
+    return translated, labels
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1742,14 +1990,39 @@ def _source_key(lines):
                                       "gender")} for line in lines]
 
 
-def prepare_bible(client, lines, output, title=""):
+def attach_confirmed_dialogue(lines, entries):
+    """Match human review data by source text and time, even if alignment changed slightly."""
+    def text_key(value):
+        return re.sub(r"[\W_]+", "", value or "")
+
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        raise CloudError("Dữ liệu xác nhận lời thoại phải là danh sách các dòng.")
+    tagged = list(lines)
+    for entry in entries:
+        start = entry.get("start_ms")
+        zh = text_key(entry["zh"]) if isinstance(entry.get("zh"), str) else ""
+        matches = [i for i, line in enumerate(lines) if zh and isinstance(start, int)
+                   and abs(line["start_ms"] - start) <= 750 and text_key(mandarin(line)) == zh]
+        if len(matches) != 1 or tagged[matches[0]].get("confirmed_dialogue"):
+            raise CloudError(f"Không khớp lời thoại đã xác nhận tại {start} ms: {entry.get('zh', '')}")
+        fields = {key: str(entry.get(key) or "").strip()
+                  for key in ("speaker", "listener", "self_vi", "other_vi", "vi")}
+        if (not (fields["speaker"] or fields["vi"]) or bool(fields["speaker"]) != bool(fields["listener"])
+                or bool(fields["self_vi"]) != bool(fields["other_vi"])):
+            raise CloudError(f"Dữ liệu xác nhận lời thoại thiếu vai hoặc cặp xưng hô tại {start} ms.")
+        i = matches[0]
+        tagged[i] = {**tagged[i], "confirmed_dialogue": fields}
+    return tagged
+
+
+def prepare_bible(client, lines, output, title="", prior_bible=None):
     """The raw cloud bible, cached next to the output so a resumed job reuses the same names and batches."""
     transcript = "\n".join(mandarin(row) for row in lines)
     requested = (os.environ.get("DUB_TRANSLATION_PROFILE") or "auto").strip()
     chosen = None if requested == "auto" else load_profile(resolve_profile_id(requested, transcript))
     path = output.with_name(output.name + ".cloud-bible.json")
     key = _hash([BIBLE_VERSION, BIBLE_SYSTEM, BIBLE_INSTRUCTION, chosen.prompt_rules if chosen else None, client.model,
-                 requested, "", _source_key(lines)])
+                 requested, "", prior_bible or {}, _source_key(lines)])
     bible = None
     try:
         cached = read_json(path)
@@ -1759,7 +2032,7 @@ def prepare_bible(client, lines, output, title=""):
         pass
     if bible is None:
         started = time.monotonic()
-        bible = build_bible(client, lines, chosen)
+        bible = build_bible(client, lines, chosen, prior_bible=prior_bible)
         write_json(path, {"key": key, "model": client.model, "seconds": round(time.monotonic() - started, 1),
                           "bible": bible})
     if chosen is None:
@@ -1810,7 +2083,8 @@ def clean_aliases(bible):
     for item in characters:
         for alias in set(item.get("aliases") or []):
             claims[alias] = claims.get(alias, 0) + 1
-    generic = set(GENERIC_ROLE_ONLY) | set(KINSHIP_TERMS) | set(GENERIC_ADDRESS) | COMMON_ADDRESS
+    generic = (set(GENERIC_ROLE_ONLY) | set(KINSHIP_TERMS) | set(GENERIC_ADDRESS) | COMMON_ADDRESS
+               | {"老夫", "本座", "本官", "本将", "本王", "在下", "朕", "寡人"})
     cleaned = []
     for item in characters:
         # 马某 is how 马 names himself modestly; 小子 / 丫头 are said to anyone of that kind.
@@ -1910,6 +2184,21 @@ def foreign_names(bible, profile):
     return {**bible, "characters": characters}
 
 
+def repair_name_evidence(bible, transcript):
+    """Before the misread fixes are applied: drop fixes that would rename one cast member into another, and
+    add fixes (plus the alias) for nickname misspellings the film itself shows. Returns (bible, trusted_fixes)."""
+    chars = bible.get("characters") or []
+    fixes = drop_contradicted_fixes(bible.get("homophone_fixes"), chars, transcript)
+    trusted, aliases = derive_nickname_fixes(chars, transcript, fixes)
+    if aliases:
+        chars = [
+            {**c, "aliases": list(dict.fromkeys([*(c.get("aliases") or []), aliases[str(c.get("zh") or "").strip()]]))}
+            if str(c.get("zh") or "").strip() in aliases else c
+            for c in chars
+        ]
+    return {**bible, "characters": chars, "homophone_fixes": fixes}, trusted
+
+
 def finalize(bible, lines, profile, series_entries):
     bible = foreign_names(bible, profile)
     bible = deduplicate_bible(_prune_unattested_bible(clean_aliases(bible), lines), lines)
@@ -1928,6 +2217,9 @@ def run(source, output, client=None):
     evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
     if evidence:
         lines = apply_evidence(lines, evidence)
+    confirmed_path = os.environ.get("DUB_CONFIRMED_DIALOGUE")
+    if confirmed_path:
+        lines = attach_confirmed_dialogue(lines, read_json(Path(confirmed_path)))
     if budget_enabled():
         lines = [{**line, "budget": syllable_budget(slot)} for line, slot in zip(lines, reading_slots(lines), strict=True)]
     if not lines:
@@ -1937,35 +2229,72 @@ def run(source, output, client=None):
     check_voice_file(lines)  # before the first paid request
 
     progress(0.02, f"Đang dịch bằng cloud ({client.model}).")
-    raw_bible, profile = prepare_bible(client, lines, output)
-    lines = apply_fixes(lines, raw_bible.get("homophone_fixes"))
+    proj_dir = (os.environ.get("DUB_PROJECT_DIR") or "").strip()
+    proj_id = (os.environ.get("DUB_PROJECT_ID") or "").strip()
+    proj_bible = project_bible.load(proj_dir, proj_id) if proj_dir else None
+    use_vision = vision_speakers.active(output)
+    references = []
+    if use_vision and proj_bible is not None and (os.environ.get("DUB_PROJECT_VISION_REFS") or "1") != "0":
+        references = project_bible.reference_portraits(proj_dir, proj_bible)
+    confirmed_references = {item["zh"] for item, _, manual in references if manual and item.get("zh")}
+    transcript_raw = "\n".join(mandarin(row) for row in lines)
+    prior_bible, locked_names = (
+        project_bible.to_translation_prior(proj_bible, transcript_raw, confirmed_references)
+        if proj_bible is not None else (None, {})
+    )
+    raw_bible, profile = prepare_bible(client, lines, output, prior_bible=prior_bible)
     series_title = os.environ.get("DUB_SERIES_TITLE", "")
     series = series_glossary.series_key(series_title)
     series_entries = series_glossary.load(series)
+    locked_spellings = set(locked_names) | {zh for zh, entry in series_entries.items() if entry.get("source") == "user"}
+    locked_edits = {(fix.get("wrong"), fix.get("right")) for fix in (proj_bible or {}).get("homophone_fixes") or []
+                    if fix.get("locked")}
+    raw_bible, trusted_fixes = repair_name_evidence(raw_bible, transcript_raw)
+    recorded_fixes = raw_bible.get("homophone_fixes") or []
+    allowed = keep_ocr_spellings(lines, {fix["wrong"]: fix["right"] for fix in recorded_fixes + trusted_fixes},
+                                locked_spellings, locked_edits)
+    recorded_fixes = [fix for fix in recorded_fixes if allowed.get(fix["wrong"]) == fix["right"]]
+    trusted_fixes = [fix for fix in trusted_fixes if allowed.get(fix["wrong"]) == fix["right"]]
+    raw_bible = {**raw_bible, "homophone_fixes": recorded_fixes}
+    lines = apply_fixes(lines, recorded_fixes, trusted_fixes)
     if names_review_enabled():
         merged_names, unsure = review_names(client, lines, raw_bible, series_entries, output)
-        lines = name_variants.apply_mapping(lines, merged_names)
     else:
-        lines, merged_names = name_variants.consolidate(lines, raw_bible)
+        _, merged_names = name_variants.consolidate(lines, raw_bible)
         unsure = []
+    merged_names = keep_ocr_spellings(lines, merged_names, locked_spellings, locked_edits)
     if merged_names:
+        lines = name_variants.apply_mapping(lines, merged_names)
         raw_bible = {**raw_bible, "name_variants": merged_names, **({"name_variants_unsure": unsure} if unsure else {})}
         progress(0.14, f"Gộp {len(merged_names)} cách viết lệch của tên riêng thành một.")
     bible = finalize(raw_bible, lines, profile, series_entries)
+    if locked_names:
+        bible = project_bible.enforce_locked_names(bible, locked_names)
+    if confirmed_references:
+        bible = project_bible.add_confirmed_reference_cast(bible, references)
     write_json(output.with_name(output.name + ".final-bible.json"), {"bible": bible})
     progress(0.15, f"Film Bible: {len(bible.get('characters') or [])} nhân vật, "
                    f"{len(bible.get('glossary') or [])} thuật ngữ, {len(bible.get('relationships') or [])} cặp xưng hô.")
 
-    use_vision = vision_speakers.active(output)
     system = dialogue_system(bible, profile, vision=use_vision)
     batches = plan_batches(lines)
     vision_counts = {}
+    seen = {}
     if use_vision:
+        automatic_refs = [entry for entry in references if not entry[2]]
+        confirmed_portraits = [(item["zh"], path) for item, path, manual in references if manual and item.get("zh")]
+        ref_sheet = (project_bible.build_reference_sheet(proj_dir, proj_bible, references=automatic_refs)
+                     if automatic_refs else None)
+        portrait_options = {"confirmed_portraits": confirmed_portraits} if confirmed_portraits else {}
         progress(0.15, "Đang xem khung hình để nhận người nói.")
         seen, vision_counts = vision_speakers.label_lines(client, lines, batches, bible, output, mandarin,
-                                                         lambda message: progress(0.15, message))
+                                                         lambda message: progress(0.15, message),
+                                                         ref_sheet=ref_sheet, **portrait_options)
         tags = sanitize_seen(lines, vision_speakers.seen_tags(seen), bible)
-        lines = [{**line, "seen": tags[i]} if i in tags else line for i, line in enumerate(lines)]
+        lines = [
+            {**line, "seen": tags[i], "seen_high": seen[i] == (tags[i], "h")} if i in tags else line
+            for i, line in enumerate(lines)
+        ]
         vision_counts["vision_tagged"] = len(tags)
         write_json(output.with_name(output.name + ".vision-labels.json"),
                    {str(i): {"zh": mandarin(lines[i]), "seen": who, "sure": sure} for i, (who, sure) in sorted(seen.items())})
@@ -1977,10 +2306,12 @@ def run(source, output, client=None):
                      *([["main-reasoning", main_reasoning()]] if main_reasoning() else []),
                      *([["main-budget", False]] if not main_budget() else []),
                      *([["review-rules", True]] if review_rules_enabled() else []),
+                     *([["confirmed-dialogue", [line.get("confirmed_dialogue") for line in lines]]] if confirmed_path else []),
                      *([["voice-hints", _hash(sorted(voice_hints()))]] if voice_hints() else []),
                      *([["voice-ids", _hash(sorted((k, [round(float(x), 4) for x in (() if v is None else v)])
                                                    for k, v in voice_embeddings().items()))]] if voice_ids_path() else []),
-                     *([["vision", vision_speakers.VISION_VERSION, [line.get("seen") for line in lines]]]
+                     *([["vision", vision_speakers.VISION_VERSION,
+                         [(line.get("seen"), line.get("seen_high")) for line in lines]]]
                        if use_vision else [])])
     saved = {}
     try:
@@ -2077,7 +2408,7 @@ def run(source, output, client=None):
                 future.result()
         if tail_log:
             write_json(output.with_name(output.name + ".part-tails.json"), {str(i): tail_log[i] for i in sorted(tail_log)})
-    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen")}, "vi": results[i],
+    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen", "seen_high")}, "vi": results[i],
              **({"speaker_seen": line["seen"]} if line.get("seen") else {}),
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     write_json(output, rows)
@@ -2090,6 +2421,18 @@ def run(source, output, client=None):
         "translate_seconds": round(time.monotonic() - started, 1), "review": review_enabled(),
         "reasoning": getattr(client, "reasoning", "none"), **counts, **vision_counts,
         **client.usage})
+    if proj_dir and proj_bible is not None:
+        import project_sync
+        ep_id = (os.environ.get("DUB_EPISODE_ID") or output.parent.name).strip()
+        ep_title = (os.environ.get("DUB_EPISODE_TITLE") or series_title or ep_id).strip()
+        policy = (os.environ.get("DUB_PROJECT_POLICY") or "auto_merge_safe").strip()
+        project_sync.queue(output.parent, proj_bible, bible, ep_id, ep_title, policy,
+                           seen if use_vision else None, lines)
+        try:
+            project_sync.retry(output.parent, proj_dir, proj_id, ep_id,
+                               vision_speakers.frames_dir(output) if use_vision else None)
+        except (OSError, ValueError) as exc:
+            progress(0.99, f"Chờ đồng bộ Project Bible: {exc}")
     if series:
         try:
             series_glossary.record(series, bible, "\n".join(mandarin(row) for row in lines),

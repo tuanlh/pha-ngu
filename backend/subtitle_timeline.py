@@ -484,6 +484,36 @@ def _drop_transition_overlaps(proposals):
     return kept
 
 
+def collapse_unvoiced_ocr_echoes(rows):
+    """Join a flickering long OCR card when its repeats have no words confirmed by speech."""
+    def weak(row):
+        retry = compact(row.get("subtitle_retry") or "")
+        return (row.get("subtitle_primary") == "ocr" and not row.get("subtitle_asr")
+                and 0 < len(retry) <= 2)
+
+    def abuts(left, right):
+        return 0 <= right["start_ms"] - left["end_ms"] <= 200
+
+    kept = []
+    i = 0
+    while i < len(rows):
+        row = rows[i]
+        words = compact(row["zh"])
+        if len(words) >= 8 and weak(row):
+            j = i + 1
+            if j + 1 < len(rows) and weak(rows[j]) and abuts(row, rows[j]):
+                fragment = compact(rows[j]["zh"])
+                if 3 <= len(fragment) < len(words) and words.endswith(fragment) and abuts(rows[j], rows[j + 1]):
+                    j += 1
+            if j < len(rows) and weak(rows[j]) and abuts(rows[j - 1], rows[j]) and words == compact(rows[j]["zh"]):
+                kept.append({**row, "end_ms": rows[j]["end_ms"]})
+                i = j + 1
+                continue
+        kept.append(row)
+        i += 1
+    return kept
+
+
 def fuse(lines, evidence, audio_ms, retry):
     """Prefer verified cues and preserve ASR in the gaps. Retry is an audio-only decoder."""
     kind = evidence.get("kind")
@@ -603,6 +633,11 @@ def fuse(lines, evidence, audio_ms, retry):
                                     or not near_match(text, spoken))
         if (protected_conflict(text, spoken) and not single_char_ocr_override and not homophone_num_override
                 and not split_covered and not card_stands):
+            if dialogue_track and not digits and cue["samples"] >= 3 and cue["confidence"] >= 0.98 and 2 <= len(text) <= 12:
+                # A longer ASR utterance can contain competing audio (for instance lyrics). Ask for just
+                # this card's audio and require a lexical match; unrelated sound does not confirm dialogue.
+                row = _card_row(cue, start, end, [lines[i]["zh"] for i in overlapping], kind)
+                pending.append((row, set()))
             continue
         if any(len(compact(lines[i]["zh"])) >= len(text) + 4
                and normalize_numbers(text) in normalize_numbers(compact(lines[i]["zh"]))
@@ -823,4 +858,4 @@ def fuse(lines, evidence, audio_ms, retry):
                 else:
                     continue
         cleaned.append(row)
-    return ocr_repair.reconcile_variants(cleaned, _same_syllable) if kind == "ocr" else cleaned
+    return ocr_repair.reconcile_variants(collapse_unvoiced_ocr_echoes(cleaned), _same_syllable) if kind == "ocr" else cleaned

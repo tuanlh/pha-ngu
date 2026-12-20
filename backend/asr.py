@@ -197,14 +197,38 @@ def filter_non_speech_and_singing(lines, vocals_16k, backing_path=None):
             anchor_dbs = vocal_dbs
         median_vocal_db = float(np.median(anchor_dbs))
 
-        filtered = []
-        for row, v_db in zip(kept, vocal_dbs, strict=True):
-            if not row.get("subtitle_primary"):
-                b_db = backing_rms_db(row["start_ms"], row["end_ms"])
-                if (b_db - v_db) >= -5.5 and v_db <= (median_vocal_db - 7.5):
-                    continue
-            filtered.append(row)
-        return filtered
+        dropped = set()
+        weak_run = []
+
+        def finish_weak_run():
+            # Lyrics can briefly be louder than neighbouring syllables. Only extend the filter across a
+            # sustained unsubtitled run when most of its rows are quiet and the backing clearly dominates.
+            music_rows = sum(dominant for _, dominant in weak_run)
+            enough_rows = len(weak_run) >= 4
+            if len(weak_run) == 3:
+                first, last = (kept[weak_run[k][0]] for k in (0, -1))
+                enough_rows = last["end_ms"] - first["start_ms"] >= 8000
+            if enough_rows and music_rows * 3 >= len(weak_run) * 2:
+                dropped.update(i for i, _ in weak_run)
+            weak_run.clear()
+
+        for i, (row, v_db) in enumerate(zip(kept, vocal_dbs, strict=True)):
+            if row.get("subtitle_primary"):
+                finish_weak_run()
+                continue
+            gap = row["start_ms"] - kept[i - 1]["end_ms"] if i else 0
+            if gap > 3000:
+                finish_weak_run()
+            ratio = backing_rms_db(row["start_ms"], row["end_ms"]) - v_db
+            quiet = v_db <= median_vocal_db - 7.5
+            if ratio >= -5.5 and quiet:
+                dropped.add(i)
+            if len(anchor_dbs) >= 5 and ratio >= -2.5 and v_db <= median_vocal_db - 4:
+                weak_run.append((i, v_db <= median_vocal_db - 6 and ratio >= 3))
+            else:
+                finish_weak_run()
+        finish_weak_run()
+        return [row for i, row in enumerate(kept) if i not in dropped]
 
 
 def run(source, output):

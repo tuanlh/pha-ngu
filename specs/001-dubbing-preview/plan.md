@@ -104,3 +104,34 @@ Bộ cài mỏng (Inno Setup, khoảng 142 MB) cộng chuẩn bị lần đầu 
 
 Lượt soát của mỗi khối có thêm luật `REVIEW_RULES` (mặc định bật từ 2026-12-13, T087, `DUB_CLOUD_REVIEW_RULES=0` để tắt; PROMPT v17): ngân sách `[≤N]` là giới hạn mềm, không bỏ điều kiện, phủ định, số, chủ ngữ, trạng từ mang nghĩa; không thêm họ hay danh xưng mà câu gốc không nói; giữ thuật ngữ chuẩn; không đổi dòng đã đúng. Khi request soát lỗi, khối giữ bản chưa soát và được đếm `review_errors`.
 - **Chia song song theo khối (2026-12-12, T081):** phim dưới 60 phút được dịch thành nhóm khối liền nhau chạy song song, số nhóm = làm tròn(số khối / 3) kẹp 2 đến 6 và không vượt `max_concurrent`; mỗi nhóm có lịch sử riêng, khối đầu của nhóm sau đọc bản nháp tiếng Việt của 40 dòng cuối nhóm trước. `DUB_CLOUD_PART_GROUPS=0` tắt. Từ 2026-12-13 áp dụng cho mọi độ dài kèm trần 800 dòng (T085b). Xem `research.md`.
+
+### Bằng chứng phụ đề và âm nền sau khi chuyển stem sang thư mục tạm (T109)
+
+- Rust truyền `--subtitle-output` cho worker `Separate` để ghi `subtitles.json` trong thư mục job hoặc thư mục kiểm chứng tương ứng. `Asr` và `Translate` ưu tiên đường dẫn trong job, sau đó đọc bản OCR ở thư mục stem cũ nếu còn. `Asr` nhận chính xác đường dẫn `backing.wav` do `ensure_stems` trả về qua `DUB_BACKING_WAV`.
+- Bộ lọc ASR dùng các câu đã ghép phụ đề làm mốc âm lượng. Với một cụm liên tiếp chưa có phụ đề, bộ lọc chỉ mở rộng vùng bỏ tiếng hát khi đủ câu và phần lớn các câu đều yếu, có âm nền lấn rõ. Phụ đề đã đối chiếu và lời nói có mức giọng nổi rõ kết thúc cụm.
+- T110 bổ sung trường hợp ba mẩu ASR kéo dài ít nhất 8 giây cho cùng bộ lọc cụm. Khi câu ngắn từ thẻ OCR rõ trên một track thoại gặp một đoạn ASR mâu thuẫn, bộ ghép nghe lại đúng cửa sổ của thẻ. Giữ thẻ nếu lượt nghe lại khớp lời, giữ ranh giới câu và bỏ qua thẻ chứa chữ số trong nhánh nghe lại này.
+- T110 bảo vệ cách viết xuất hiện trên ít nhất hai thẻ phụ đề đã xác nhận có nội dung khác nhau. Sửa đồng âm tự động và lượt gộp tên đều kiểm tra bằng chứng đó trước khi thay bằng cách viết vắng mặt ở phụ đề. Giữ quyền ưu tiên của mục người dùng khóa.
+
+### Ảnh tham chiếu được người dùng xác nhận (T111)
+
+- Vision chọn tối đa chín nhân vật có ảnh, ưu tiên ảnh đã được xác nhận trước ảnh tự chọn. Tên gắn với ảnh đã xác nhận được giữ trong hồ sơ của đoạn cắt dù không được gọi thành tiếng.
+- Vision nhận từng ảnh đã xác nhận với tên nhân vật dưới dạng văn bản trong yêu cầu nhận diện. Ảnh tự chọn vẫn dùng bảng gộp. Bảng dùng phông hỗ trợ chữ Hán và tiếng Việt để tên khớp với danh sách nhân vật.
+
+### Lời thoại đã xác nhận khi chạy lại (T112)
+
+- Worker dịch đọc danh sách xác nhận tùy chọn từ `DUB_CONFIRMED_DIALOGUE`. Ghép mỗi dòng bằng câu nguồn và mốc bắt đầu lệch tối đa 750 ms. Dừng khi không tìm được đúng một dòng hoặc hai mục xác nhận cùng trỏ vào một dòng.
+- Cặp người nói, người nghe và cách xưng hô theo lượt đi vào cả lời nhắc dịch lẫn lời nhắc hậu kiểm. Nếu có câu Việt được duyệt, worker giữ nguyên câu đó qua các lần sửa tự động. Thay đổi dữ liệu xác nhận làm mất hiệu lực bộ nhớ đệm của bản dịch cũ.
+- Khâu ghép OCR gộp thẻ dài nhấp nháy có cùng câu đầy đủ, cách nhau tối đa 200 ms giữa các mẩu và chỉ có tiếng đệm khi nghe lại. Không gộp lượt có lời thoại đối chiếu.
+
+### Dựng Film Bible riêng từ nguồn đã kiểm kê (T113)
+
+- `qa/series_bible_scan.py` quét các khoảng trong danh sách đã duyệt và lưu cue theo thời gian tuyệt đối của video gốc. Khôi phục bằng JSON của các cửa sổ đã xong. `qa/series_bible_audio.py` dùng bộ phát hiện tiếng nói để chọn đoạn thiếu chữ; ASR chạy tuần tự trên GPU và đưa dòng trở về mốc nguồn.
+- `qa/series_bible_collect.py` lấp các khoảng bằng dữ liệu đã lưu trước khi nhận OCR mới hoặc ASR kiểm tra, xuất danh sách khoảng còn trống. `qa/series_bible.py` phân tích từng đoạn độc lập song song. Cộng dồn theo thứ tự thời gian và giữ tệp ứng viên để kiểm tra tên, quan hệ và tóm tắt trước khi dùng cho Project chính.
+
+## T114 — Toàn vẹn Project Bible
+
+Rust và Python dùng chung khóa tệp bible.lock trên Windows. Mỗi lần ghi kiểm tra phiên bản, giữ bản trước, thay nguyên tử. Worker đọc lại dưới khóa khi hợp nhất. GUI từ chối ghi bản cũ. Lưu bằng chứng đồng âm theo phương án và tập, tương thích hồ sơ v2.
+
+## T115–T117 — Đồng bộ, chất lượng và chi phí
+
+Ghi yêu cầu đồng bộ bền vững trong job, lưu mã yêu cầu đã áp dụng cùng giao dịch với Project Bible. Thử lại sau xuất và qua CLI cục bộ. Theo dõi các chỉ số API theo công đoạn, tách số đo khỏi đơn giá do người dùng cung cấp. Kiểm tra xuyên tập dùng câu nguồn và đáp án cố định độc lập với model dịch.

@@ -79,6 +79,13 @@ class NumberTests(unittest.TestCase):
         self.assertIn("hai mươi mốt", spell_vi(21))
         self.assertIn("một nghìn", spell_vi(1000))
 
+    def test_million_units_distinguish_a_missing_quantity_from_a_correct_translation(self):
+        from postcheck_rules import missing_numbers
+
+        self.assertEqual(vi_numbers("Dân số một triệu người"), {1_000_000})
+        self.assertEqual(missing_numbers("大约一百万人", "Khoảng một triệu người."), [])
+        self.assertEqual(missing_numbers("大约一百万人", "Khoảng hai triệu người."), [1_000_000])
+
     def test_thirty_minute_round_numbers(self):
         # 两 after an Arabic numeral is the tael unit; 一两七钱 is one tael seven qian.
         self.assertEqual(zh_numbers("一年接近3000两。"), {3000})

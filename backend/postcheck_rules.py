@@ -55,7 +55,7 @@ ZH_NUMBER_IDIOMS = re.compile(
 ZH_NUMBER = re.compile(r"[零〇一二两三四五六七八九十百千万]{1,8}|\d+")
 VI_DIGITS = {"không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5,
              "sáu": 6, "bảy": 7, "tám": 8, "chín": 9}
-VI_UNITS = {"mười": 10, "mươi": 10, "trăm": 100, "nghìn": 1000, "ngàn": 1000, "vạn": 10000}
+VI_UNITS = {"mười": 10, "mươi": 10, "trăm": 100, "nghìn": 1000, "ngàn": 1000, "vạn": 10000, "triệu": 1_000_000}
 # Explicit vocatives that fix the addressee's rank or kinship; "ngươi" contradicts all of them.
 RESPECTFUL_VOCATIVES = ("哥", "兄", "姐", "师父", "师傅", "师尊", "师兄", "师姐", "前辈", "大人", "殿下", "陛下",
                         "娘娘", "王爷", "老爷", "爹", "娘", "爷爷", "奶奶", "叔", "伯", "婶", "姑", "舅", "公子", "将军")
@@ -144,7 +144,10 @@ def vi_numbers(text):
             seen = True
         elif word in VI_UNITS:
             unit = VI_UNITS[word]
-            if unit >= 100:
+            if word == "triệu":
+                total = max(total + current, 1) * unit
+                current = 0
+            elif unit >= 100:
                 total += max(current, 1) * unit
                 current = 0
             else:
@@ -161,7 +164,7 @@ VI_ONES = ("không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "t�
 
 
 def spell_vi(n):
-    """Spelled Vietnamese forms of an integer below one million (several accepted variants)."""
+    """Spelled Vietnamese forms of an integer (several accepted variants)."""
     if n < 10:
         return {VI_ONES[n]}
     if n < 100:
@@ -171,11 +174,11 @@ def spell_vi(n):
             return {head}
         tail = {1: "mốt" if tens > 1 else "một", 4: "tư" if tens > 1 else "bốn", 5: "lăm"}.get(ones, VI_ONES[ones])
         return {f"{head} {tail}", f"{head} {VI_ONES[ones]}"}
-    for unit, names in ((1000, ("nghìn", "ngàn")), (100, ("trăm",))):
+    for unit, names in ((1_000_000, ("triệu",)), (1000, ("nghìn", "ngàn")), (100, ("trăm",))):
         if n >= unit:
             high, rest = divmod(n, unit)
             heads = {f"{h} {name}" for h in spell_vi(high) for name in names}
-            if high == 1:
+            if high == 1 and unit < 1_000_000:
                 heads |= set(names)
             if rest == 0:
                 return heads

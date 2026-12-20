@@ -313,6 +313,17 @@ class Client:
             event = {"t": datetime.now(LOCAL_TZ).isoformat(timespec="milliseconds"), "pid": os.getpid(), **event}
             if os.environ.get("DUB_CLOUD_LOG_LABEL"):  # QA runs name themselves so a report can tell them apart
                 event["run"] = os.environ["DUB_CLOUD_LOG_LABEL"]
+            folder = os.environ.get("DUB_JOB_METRICS")
+            if folder:
+                fields = ("t", "kind", "model", "ok", "attempt", "ms", "input_tokens", "output_tokens",
+                          "cached_tokens", "cache_write_tokens", "usage_reported")
+                sample = {k: event[k] for k in fields if k in event}
+                sample.update(stage=os.environ.get("DUB_JOB_STAGE"), format=self.config["format"])
+                try:
+                    with self.lock, (Path(folder) / "cloud-usage.jsonl").open("a", encoding="utf8") as handle:
+                        handle.write(json.dumps(sample) + "\n")
+                except OSError:
+                    pass
             with open(request_log_path(), "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(event, ensure_ascii=False) + "\n")
         except Exception:  # noqa: BLE001
@@ -474,6 +485,10 @@ class Client:
                              ttfb_ms=first_byte, request_bytes=len(data), reasoning=reasoning,
                              max_tokens=body.get("max_tokens"), model=self.model, input_tokens=usage["input"],
                              cached_tokens=usage["cached"], output_tokens=usage["output"],
+                             usage_reported=all((result.get("usage") or {}).get(k) is not None for k in
+                                                (("input_tokens", "output_tokens") if self.format == "anthropic"
+                                                 else ("prompt_tokens", "completion_tokens"))),
+                             cache_write_tokens=(result.get("usage") or {}).get("cache_creation_input_tokens", 0),
                              reasoning_tokens=usage["reasoning"], finish_reason=usage["finish"],
                              truncated=truncated, answer_chars=len(text or ""), response_id=usage["id"],
                              tokens_per_s=round(usage["output"] / elapsed, 1) if elapsed > 0 else None,

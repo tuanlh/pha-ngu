@@ -131,3 +131,15 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T105 Tối ưu tốc độ GPU VieNeu TTS (`backend/tts.py`: `DEFAULT_BATCH_SIZE=16`, `SUPER_BATCH_FACTOR=4`, `journal.save()` mỗi super-batch + ghi WAV chồng lấp I/O 1 luồng; thêm `backend/test_tts.py`), benchmark end-to-end 128 câu nhanh hơn **2,45×** (`18,11 s → 7,39 s`).
 - [x] T106 Bỏ bước `Describe` (`src/lib.rs` giữ `#[serde(alias = "Describe")]` & `Job.description`, `src/media.rs`, `src/bin/qa.rs`, `src/ui/mod.rs`, `backend/worker.py`).
 - [x] T107 Cải thiện UX GUI: tự mở hộp thoại Cloud API (kèm ghi chú bắt buộc + lý do không dùng model nhỏ local) khi chưa cấu hình hoặc gặp lỗi/hết quota và tự chạy tiếp sau khi lưu; bấm trực tiếp tên giọng ở màn hình đầu; dời Cài đặt lên Menu Bar (`File`, `Help`) (`src/ui/{mod,voices,worker,theme}.rs`, `src/auto_resume.rs`, `src/lib.rs`, `backend/cloud.py`, `qa/screenshots.ps1`).
+- [x] T108 Sửa 4 nguyên nhân gốc rễ lỗi đảo vai/xưng hô phát hiện trên job `00000000000001797594950981872000-23996` (`backend/vision_speakers.py`, `backend/refine.py`, `backend/cloud_translate.py` v11/v21, `backend/test_cloud.py`): bổ sung nhân vật chỉ có ở `relationships` vào `cast(bible)` & ẩn tên bị `homophone_fixes` thay thế; gộp nhân vật trùng theo `homophone_fixes`; sửa cặp bất đối xứng `hiền đệ` ngược `vãn bối`/`tiền bối`; mở rộng `sanitize_seen()` và `address_notes()` cho `多谢/感谢…`, `朕/寡人`, `臣/微臣/老臣`, `老前辈/前辈` và sót `ta` ở vai `vãn bối`. Đã chạy lại dịch cloud trên tập `667-696` (`work/qa-t108-retest/`, `qa.md` T108); chưa xuất lại MP4.
+- [x] T109 Soát job tập 697–746. Sửa đường dẫn OCR và âm nền sau khi dời stem, lọc cụm tiếng hát, kiểm tra phủ định và nhãn người nói có căn cứ, bổ sung hồi quy và kiểm chứng bằng mẫu cắt (FR-007, FR-014). Bằng chứng và các điểm chưa duyệt trên toàn tập ở `qa.md` T109.
+- [x] T110 Đối chiếu toàn bộ transcript tập 697–746 với OCR đã lưu, bảo vệ cách viết từ phụ đề, sửa nghe lại thẻ ngắn cạnh lời hát và lọc cụm hát được ASR gộp thành ba dòng dài. Đã kiểm chứng trên mẫu cắt và chạy hồi quy. Bằng chứng và các điểm chưa xác nhận ở `qa.md` T110.
+- [x] T111 Ghi nhận người cầm rìu là Hạ Minh Viễn, ưu tiên ảnh đã xác nhận trong danh sách Vision và kiểm chứng lại nhãn người nói cùng xưng hô trên mẫu cắt. Bằng chứng ở `qa.md` T111.
+- [x] T112 Chạy lại toàn tập 697–746 từ stem và OCR đã lưu, truyền lời thoại đã xác nhận qua worker, hậu kiểm và xuất MP4 riêng. Bằng chứng ở `qa.md` T112.
+- [x] T113 Dựng Film Bible và cốt truyện ngoài GUI từ OCR/ASR đã lưu, quét các khoảng thiếu được duyệt, kiểm kê phần còn cần đối chiếu và đo thời gian dựng. Bằng chứng ở `qa.md` T113.
+
+- [x] T114 Bảo vệ Project Bible khi ghi từ GUI và worker, chống đếm trùng và xử lý xung đột đồng âm. Kiểm thử hồi quy trên bản sao.
+
+- [x] T115 Lưu yêu cầu đồng bộ Project Bible, thử lại riêng, bảo toàn video và ảnh khi chưa đồng bộ.
+- [x] T116 Đánh giá xuyên tập bằng đáp án độc lập, hồi quy giới tính người được gọi và lỗi nghiêm trọng.
+- [x] T117 Đo thời gian, lượt gọi, retry, token và chi phí cloud theo job và công đoạn.

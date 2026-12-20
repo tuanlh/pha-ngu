@@ -94,6 +94,16 @@ Kết quả: giọng Việt rõ ràng trên nền mà nhạc nền vẫn liền 
 
 **6 bước tự động:** `1. Chuẩn bị âm thanh` → `2. Tách 3-stem (BS-RoFormer)` → `3. OCR + ASR + Nam/Nữ` → `4. Dịch 3 tầng + Vision` → `5. Tạo giọng (25 giọng Việt)` → `6. Trộn 3-stem & xuất MP4`. Có thể **Tạm dừng** và **Tiếp tục** kể cả sau khi tắt máy.
 
+### Quản lý phim nhiều tập
+
+Tạo một **Dự án** cho mỗi bộ phim rồi thêm video ở trang **Tập phim**. Các tập dùng chung hồ sơ nhân vật và thuật ngữ. Mở **Nhân vật** để xem thông tin và ảnh tham chiếu, **Sơ đồ** để xem quan hệ, hoặc **Bible** để rà tóm tắt, quy tắc sửa OCR và các phương án còn xung đột.
+
+Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất. Bấm **Đồng bộ lại** để cập nhật hồ sơ từ dữ liệu đã lưu. Bước này không gọi API dịch.
+
+| [Chờ đồng bộ](docs/images/08-cho-dong-bo.png) | [Đã cập nhật hồ sơ](docs/images/09-da-dong-bo.png) |
+| --- | --- |
+| ![Nút Đồng bộ lại bên cạnh tập phim](docs/images/08-cho-dong-bo.png) | ![Tập phim đã đồng bộ thành công](docs/images/09-da-dong-bo.png) |
+
 ## Yêu cầu & Cài đặt nhanh
 
 - **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), API key chuẩn OpenAI hoặc Anthropic (gợi ý `deepseek-v4.1-flash`).

@@ -5,6 +5,7 @@ pub mod layout;
 mod media;
 mod mix;
 mod process;
+pub mod project;
 mod publish;
 pub mod setup;
 mod store;
@@ -28,6 +29,7 @@ use std::{
 };
 
 pub const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(120);
+pub const PENDING_SYNC_MESSAGE: &str = "Đã xuất video, chưa đồng bộ hồ sơ phim";
 pub const PREVIEW_SECONDS: f64 = 180.0;
 
 /// The narrator every line is read with unless the user picks another: Hải Đăng, a deep warm male
@@ -182,6 +184,12 @@ pub struct Job {
     pub translation_profile: TranslationProfile,
     #[serde(default)]
     pub description: Option<String>,
+    #[serde(default)]
+    pub project_id: Option<String>,
+    #[serde(default)]
+    pub episode_order: Option<u32>,
+    #[serde(default)]
+    pub project_sync_pending: bool,
     source_length: u64,
     source_modified: u128,
 }
@@ -512,11 +520,123 @@ impl Runtime {
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     ) -> Result<Job> {
-        self.create_job(source, true, use_subtitles, translation_profile)
+        self.create_job(source, true, use_subtitles, translation_profile, None, None)
+    }
+
+    pub fn create_in_project(
+        &self,
+        project_id: &str,
+        source: &Path,
+        use_subtitles: bool,
+        translation_profile: TranslationProfile,
+    ) -> Result<Job> {
+        let project = self
+            .store
+            .get_project(project_id)?
+            .context("Không tìm thấy Project")?;
+        let mut existing = self.store.jobs_for_project(project_id)?;
+        existing.sort_by_key(|j| j.episode_order);
+        for prior in existing.iter().filter(|j| j.status == Status::Complete) {
+            if project::sync_pending(&self.workspace(&prior.id)?)? {
+                self.retry_project_sync(&prior.id).with_context(|| {
+                    format!(
+                        "Chưa đồng bộ hồ sơ tập {}. Thử lại trước khi dịch tập mới",
+                        prior.id
+                    )
+                })?;
+            }
+        }
+        let order = u32::try_from(existing.len() + 1).unwrap_or(u32::MAX);
+        self.create_job(
+            source,
+            true,
+            use_subtitles,
+            translation_profile,
+            Some(project.id),
+            Some(order),
+        )
+    }
+
+    pub fn list_projects(&self) -> Result<Vec<project::Project>> {
+        self.store.list_projects()
+    }
+
+    pub fn get_project(&self, id: &str) -> Result<Option<project::Project>> {
+        self.store.get_project(id)
+    }
+
+    pub fn create_project(
+        &self,
+        name: &str,
+        genre: TranslationProfile,
+        default_voice: Option<&str>,
+        use_subtitles: bool,
+        use_vision_refs: bool,
+        notes: &str,
+    ) -> Result<project::Project> {
+        let trimmed = name.trim();
+        ensure!(!trimmed.is_empty(), "Tên Project không được để trống");
+        let now = clock().as_secs();
+        let id = format!("proj-{}-{}", clock().as_nanos(), std::process::id());
+        let voice = default_voice
+            .map(ToOwned::to_owned)
+            .unwrap_or_else(|| self.voice_preference().unwrap_or_else(|_| crate::default_voice()));
+        let proj = project::Project {
+            id: id.clone(),
+            name: trimmed.to_string(),
+            genre,
+            default_voice: voice,
+            update_policy: project::ProjectUpdatePolicy::AutoMergeSafe,
+            use_subtitles,
+            use_vision_refs,
+            notes: notes.trim().to_string(),
+            created_at: now,
+            updated_at: now,
+        };
+        self.store.save_project(&proj)?;
+        let mut bible = project::ProjectBible::empty(&id);
+        if !proj.notes.is_empty() {
+            bible.story_memory.rolling_summary = proj.notes.clone();
+        }
+        let expected = bible.advance_revision();
+        project::save_bible(&self.work, &id, &bible, &expected)?;
+        Ok(proj)
+    }
+
+    pub fn update_project(&self, mut proj: project::Project) -> Result<project::Project> {
+        proj.updated_at = clock().as_secs();
+        self.store.save_project(&proj)?;
+        Ok(proj)
+    }
+
+    pub fn project_jobs(&self, project_id: &str) -> Result<Vec<Job>> {
+        self.store.jobs_for_project(project_id)
+    }
+
+    pub fn load_project_bible(&self, project_id: &str) -> Result<project::ProjectBible> {
+        project::load_bible(&self.work, project_id)
+    }
+
+    pub fn project_dir(&self, project_id: &str) -> Result<PathBuf> {
+        project::project_dir(&self.work, project_id)
+    }
+
+    pub fn save_project_bible(
+        &self,
+        project_id: &str,
+        bible: &project::ProjectBible,
+        expected: &str,
+    ) -> Result<()> {
+        project::save_bible(&self.work, project_id, bible, expected)?;
+        if let Some(mut proj) = self.store.get_project(project_id)? {
+            proj.updated_at = clock().as_secs();
+            self.store.save_project(&proj)?;
+        }
+        Ok(())
     }
 
     pub fn create_preview(&self, source: &Path) -> Result<Job> {
-        self.create_job(source, false, false, TranslationProfile::Auto)
+        self.create_job(source, false, false, TranslationProfile::Auto, None, None)
     }
 
     fn create_job(
@@ -525,6 +645,8 @@ impl Runtime {
         full_source: bool,
         use_subtitles: bool,
         translation_profile: TranslationProfile,
+        project_id: Option<String>,
+        episode_order: Option<u32>,
     ) -> Result<Job> {
         ensure!(
             source
@@ -566,6 +688,9 @@ impl Runtime {
             use_subtitles,
             translation_profile,
             description: None,
+            project_id,
+            episode_order,
+            project_sync_pending: false,
             status: Status::Ready,
             stage: Stage::Preview,
             progress: 0.0,
@@ -714,17 +839,20 @@ impl Runtime {
             "Video này đã đọc bằng giọng đó. Hãy chọn giọng khác"
         );
         let dir = self.workspace(id)?;
-        // The voice, mix and export steps read these; a job whose intermediate files were cleaned away cannot be
-        // read again without running the earlier steps.
-        for file in [
-            "translation.json",
-            "original.wav",
-            "backing.wav",
-            "vocals.wav",
-        ] {
+        // `translation.json` is preserved in Group 1 debug files. Stems live in the user temp cache
+        // (or legacy job dir) and are auto-regenerated from `job.source` if the temp folder was cleared.
+        ensure!(
+            dir.join("translation.json").is_file(),
+            "Công việc không còn translation.json (đã bị dọn hoặc xóa), nên không đọc lại bằng giọng khác được. Hãy thuyết minh lại video"
+        );
+        let stem_dir = cleanup::stem_cache_dir(id);
+        let has_stems = (dir.join("backing.wav").is_file() && dir.join("vocals.wav").is_file())
+            || (stem_dir.join("backing.wav").is_file() && stem_dir.join("vocals.wav").is_file());
+        if !has_stems {
             ensure!(
-                dir.join(file).is_file(),
-                "Công việc không còn {file} (đã bị dọn hoặc xóa), nên không đọc lại bằng giọng khác được. Hãy thuyết minh lại video"
+                job.source.is_file(),
+                "Không còn tệp tách nhạc trong thư mục tạm và cũng không tìm thấy video nguồn {}, nên không đọc lại bằng giọng khác được.",
+                job.source.display()
             );
         }
         let first_output = if job.full_source {
@@ -827,14 +955,45 @@ impl Runtime {
         }
     }
 
+    fn sync_episode(&self, job: &Job) -> Result<()> {
+        let dir = self.workspace(&job.id)?;
+        if !project::sync_pending(&dir)? {
+            return Ok(());
+        }
+        let pid = job.project_id.as_deref().context("Thiếu mã Project")?;
+        let project = project::project_dir(&self.work, pid)?;
+        let output = self
+            .model("sync-project", &dir.join("project-sync.json"), &project)
+            .env("DUB_PROJECT_ID", pid)
+            .env("DUB_EPISODE_ID", &job.id)
+            .output()?;
+        ensure!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        ensure!(!project::sync_pending(&dir)?, "Đồng bộ chưa hoàn tất");
+        Ok(())
+    }
+
+    pub fn retry_project_sync(&self, id: &str) -> Result<()> {
+        let mut job = self.load(id)?;
+        ensure!(job.status == Status::Complete, "Hãy chờ xuất video xong");
+        ensure!(
+            self.workspace(id)?.join("project-sync.json").is_file(),
+            "Không có yêu cầu đồng bộ"
+        );
+        self.sync_episode(&job)?;
+        job.project_sync_pending = false;
+        job.message = "Video thuyết minh đã sẵn sàng".into();
+        self.save(&job)
+    }
+
     fn clean_completed(&self, job: &Job) {
-        // Locked off (see `cleanup::LOCKED`): finished jobs keep every intermediate file, and nothing sweeps old
-        // jobs at start-up. `cleanup::completed` is a no-op while the lock is on.
         if cleanup::LOCKED {
             return;
         }
         if job.full_source
-            && publish::output_path(&job.source).is_ok_and(|path| path == job.output)
             && job.output.is_file()
             && let Err(error) = self
                 .workspace(&job.id)
@@ -930,7 +1089,15 @@ impl Runtime {
         }
         job.status = Status::Complete;
         job.progress = 1.0;
-        job.message = "Video thuyết minh đã sẵn sàng".into();
+        job.project_sync_pending = false;
+        job.message = match self.sync_episode(job) {
+            Ok(()) => "Video thuyết minh đã sẵn sàng".into(),
+            Err(error) => {
+                let _ = self.health(Some(&job.id), &format!("Project Bible pending: {error:#}"));
+                job.project_sync_pending = true;
+                PENDING_SYNC_MESSAGE.into()
+            }
+        };
         job.checkpoint_at = clock().as_secs();
         timer.record(job);
         self.save(job)
@@ -1169,6 +1336,9 @@ mod voice_tests {
                 earlier_outputs: Vec::new(),
                 use_subtitles: false,
                 translation_profile: TranslationProfile::Auto,
+                project_id: None,
+                episode_order: None,
+                project_sync_pending: false,
                 description: Some("Mô tả".into()),
                 source_length: 6,
                 source_modified: 0,
@@ -1272,16 +1442,31 @@ mod voice_tests {
         let fixture = Fixture::new("cleaned");
         fixture.finished_job("1");
         let dir = fixture.runtime.workspace("1").unwrap();
-        fs::remove_file(dir.join("vocals.wav")).unwrap();
+        fs::remove_file(dir.join("translation.json")).unwrap();
         let error = fixture
             .runtime
             .restart_with_voice("1", "quang-son")
             .unwrap_err();
-        assert!(format!("{error:#}").contains("vocals.wav"));
+        assert!(format!("{error:#}").contains("translation.json"));
         let saved = fixture.runtime.load("1").unwrap();
         assert_eq!(
             (saved.status, saved.voice.as_str()),
             (Status::Complete, "hai-dang")
+        );
+    }
+
+    #[test]
+    fn revoice_allows_missing_temp_stems_when_source_and_translation_exist() {
+        let fixture = Fixture::new("regen-stems");
+        fixture.finished_job("1");
+        let dir = fixture.runtime.workspace("1").unwrap();
+        for f in ["original.wav", "backing.wav", "vocals.wav"] {
+            fs::remove_file(dir.join(f)).unwrap();
+        }
+        let restarted = fixture.runtime.restart_with_voice("1", "quang-son").unwrap();
+        assert_eq!(
+            (restarted.stage, restarted.status, restarted.voice.as_str()),
+            (Stage::Voice, Status::Ready, "quang-son")
         );
     }
 

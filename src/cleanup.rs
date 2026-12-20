@@ -3,45 +3,30 @@ use std::{
     fs::{self, Metadata},
     io::ErrorKind,
     os::windows::fs::MetadataExt,
-    path::Path,
+    path::{Path, PathBuf},
 };
 use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
 
-/// Deleting intermediate files of finished jobs is switched off for good until the owner re-enables it by
-/// editing this constant. There is deliberately no environment variable, setting or command-line flag, so
-/// nothing (a QA tool, a stray build, a different checkout) can trigger a sweep by accident.
-pub(crate) const LOCKED: bool = true;
+/// Automatic Group 2A cleanup is enabled after a full-source job finishes.
+/// Group 1 debug JSONs and logs are always preserved; Group 2B stems live in the user temp cache.
+pub(crate) const LOCKED: bool = false;
 
-const STAGE_FILES: &[&str] = &[
+pub(crate) fn stem_cache_dir(job_id: &str) -> PathBuf {
+    let root = std::env::var_os("DUB_STEM_CACHE_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join("pha-ngu").join("stems"));
+    root.join(job_id)
+}
+
+const GROUP_2A_FILES: &[&str] = &[
     "preview.mp4",
     "preview.partial.mp4",
-    "source-probe.json",
-    "preview-probe.json",
     "original.wav",
-    "backing.wav",
+    "asr-input.wav",
     "backing.wav.tmp",
     "backing.wav.model-vocals.tmp",
-    "vocals.wav",
     "vocals.wav.tmp",
-    "stem-probe.json",
-    "asr-input.wav",
-    "asr.json",
-    "asr.json.tmp",
-    "timeline-probe.json",
-    "subtitles.json",
-    "subtitles.json.tmp",
-    "translation.json",
-    "translation.json.tmp",
-    "translation.json.checkpoint.json",
-    "translation.json.checkpoint.json.tmp",
-    "translation.json.bible.json",
-    "translation.json.bible.json.tmp",
-    "translation.json.refined.json",
-    "translation.json.refined.json.tmp",
-    "description.json",
-    "description.json.tmp",
-    "description.checkpoint.json",
-    "description.checkpoint.json.tmp",
     "narration.pcm",
     "narration.wav",
     "vocal-duck-env.pcm",
@@ -52,9 +37,28 @@ const STAGE_FILES: &[&str] = &[
     "bed.wav",
     "vo.wav",
     "fit-line.wav",
-    "export-source-probe.json",
     "result.partial.mp4",
+    "asr.json.tmp",
+    "subtitles.json.tmp",
+    "translation.json.tmp",
+    "translation.json.checkpoint.json",
+    "translation.json.checkpoint.json.tmp",
+    "translation.json.cloud-checkpoint.json",
+    "translation.json.cloud-checkpoint.json.tmp",
+    "translation.json.bible.json.tmp",
+    "translation.json.refined.json.tmp",
+    "description.json.tmp",
+    "description.checkpoint.json",
+    "description.checkpoint.json.tmp",
 ];
+
+fn is_mix_or_export_temp(name: &str) -> bool {
+    (name.starts_with("mix-chunk-") && name.ends_with(".f32"))
+        || (name.starts_with("vo-chunk-") && name.ends_with(".f32"))
+        || (name.starts_with("mix-aac-") && name.ends_with(".aac"))
+        || (name.starts_with("mix-master-")
+            && (name.ends_with(".aac") || name.ends_with(".m4a")))
+}
 
 fn metadata(path: &Path) -> Result<Option<Metadata>> {
     match fs::symlink_metadata(path) {
@@ -94,34 +98,52 @@ pub(crate) fn completed(work: &Path) -> Result<()> {
     if !metadata(work)?.is_some_and(|metadata| metadata.is_dir()) {
         return Ok(());
     }
-    let marker = work.join("cleanup.done");
-    if fs::symlink_metadata(&marker).is_ok() {
-        return Ok(());
-    }
-    for name in STAGE_FILES {
+    for name in GROUP_2A_FILES {
         remove_generated_file(&work.join(name))?;
     }
-    let voice = work.join("voice");
-    if metadata(&voice)?.is_some_and(|metadata| metadata.is_dir()) {
-        for entry in fs::read_dir(&voice)? {
-            let entry = entry?;
-            if entry.file_name().to_str().is_some_and(is_voice_artifact) {
-                remove_generated_file(&entry.path())?;
+    for entry in fs::read_dir(work)? {
+        let entry = entry?;
+        let path = entry.path();
+        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        let Some(meta) = metadata(&path)? else {
+            continue;
+        };
+        if meta.is_file() {
+            if is_mix_or_export_temp(&name) {
+                remove_generated_file(&path)?;
+            }
+        } else if meta.is_dir() {
+            if name == "voice" || name.starts_with("voice-") {
+                for sub in fs::read_dir(&path)? {
+                    let sub = sub?;
+                    if sub.file_name().to_str().is_some_and(is_voice_artifact) {
+                        remove_generated_file(&sub.path())?;
+                    }
+                }
+                if fs::read_dir(&path)?.next().is_none() {
+                    fs::remove_dir(&path)?;
+                }
+            } else if name == "vision-frames" && !crate::project::sync_pending(work).unwrap_or(true)
+            {
+                for sub in fs::read_dir(&path)? {
+                    let sub = sub?;
+                    if sub
+                        .file_name()
+                        .to_str()
+                        .is_some_and(|f| f.ends_with(".jpg") || f.ends_with(".png"))
+                    {
+                        remove_generated_file(&sub.path())?;
+                    }
+                }
+                if fs::read_dir(&path)?.next().is_none() {
+                    fs::remove_dir(&path)?;
+                }
             }
         }
-        if fs::read_dir(&voice)?.next().is_none() {
-            fs::remove_dir(&voice)?;
-        }
     }
-    match fs::OpenOptions::new()
-        .create_new(true)
-        .write(true)
-        .open(marker)
-    {
-        Ok(_) => Ok(()),
-        Err(error) if error.kind() == ErrorKind::AlreadyExists => Ok(()),
-        Err(error) => Err(error.into()),
-    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -129,31 +151,110 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cleanup_is_locked_and_deletes_nothing() {
-        const { assert!(LOCKED) };
-        let dir = std::env::temp_dir().join(format!("pha-ngu-cleanup-lock-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join("voice")).unwrap();
+    fn pending_or_unreadable_sync_keeps_frames_until_synced() {
+        let dir = std::env::temp_dir().join(format!("pha-ngu-sync-{}", std::process::id()));
+        let frame = dir.join("vision-frames/000000010.jpg");
+        fs::create_dir_all(frame.parent().unwrap()).unwrap();
+        fs::write(&frame, b"fixture").unwrap();
+        let record = dir.join("project-sync.json");
+        for raw in [r#"{"state":"pending"}"#, "{", r#"{"state":"unknown"}"#] {
+            fs::write(&record, raw).unwrap();
+            completed(&dir).unwrap();
+            assert!(frame.exists());
+        }
+        fs::write(&record, r#"{"state":"synced"}"#).unwrap();
+        completed(&dir).unwrap();
+        assert!(!frame.exists() && record.exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn cleanup_removes_group_2a_and_keeps_debug_files() {
+        const { assert!(!LOCKED) };
+        let dir =
+            std::env::temp_dir().join(format!("pha-ngu-cleanup-2a-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("voice-hai-dang")).unwrap();
+        std::fs::create_dir_all(dir.join("vision-frames")).unwrap();
         for name in [
+            // Group 2A (must be deleted)
+            "original.wav",
+            "asr-input.wav",
+            "narration.pcm",
+            "env-ov-open.pcm",
+            "env-me-mid.pcm",
+            "fit-line.wav",
+            "mix-chunk-00.f32",
+            "vo-chunk-00.f32",
+            "mix-aac-0-00.aac",
+            "mix-master-0.m4a",
+            "translation.json.cloud-checkpoint.json",
+            "voice-hai-dang/000001.wav",
+            "voice-hai-dang/manifest.json",
+            "vision-frames/000001000.jpg",
+            // Group 1 debug + Group 2B legacy (must be kept)
+            "translation.json",
+            "asr.json",
+            "subtitles.json",
+            "translation.json.vision-labels.json",
+            "mix-report.json",
+            "translate.log",
+            "job.json",
+            "source-probe.json",
             "backing.wav",
             "vocals.wav",
-            "narration.pcm",
-            "translation.json",
-            "voice/000001.wav",
         ] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         completed(&dir).unwrap();
-        for name in [
+        for deleted in [
+            "original.wav",
+            "asr-input.wav",
+            "narration.pcm",
+            "env-ov-open.pcm",
+            "env-me-mid.pcm",
+            "fit-line.wav",
+            "mix-chunk-00.f32",
+            "vo-chunk-00.f32",
+            "mix-aac-0-00.aac",
+            "mix-master-0.m4a",
+            "translation.json.cloud-checkpoint.json",
+        ] {
+            assert!(!dir.join(deleted).exists(), "{deleted} should be deleted");
+        }
+        assert!(!dir.join("voice-hai-dang").exists());
+        assert!(!dir.join("vision-frames").exists());
+        for kept in [
+            "translation.json",
+            "asr.json",
+            "subtitles.json",
+            "translation.json.vision-labels.json",
+            "mix-report.json",
+            "translate.log",
+            "job.json",
+            "source-probe.json",
             "backing.wav",
             "vocals.wav",
-            "narration.pcm",
-            "translation.json",
-            "voice/000001.wav",
         ] {
-            assert!(dir.join(name).is_file(), "{name} was deleted");
+            assert!(dir.join(kept).is_file(), "{kept} should be kept");
         }
-        assert!(!dir.join("cleanup.done").exists());
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn mix_and_export_temp_patterns_match() {
+        for name in [
+            "mix-chunk-00.f32",
+            "vo-chunk-07.f32",
+            "mix-aac-0-03.aac",
+            "mix-master-0.aac",
+            "mix-master-0.m4a",
+        ] {
+            assert!(is_mix_or_export_temp(name), "{name}");
+        }
+        for name in ["mix-report.json", "translation.json", "backing.wav"] {
+            assert!(!is_mix_or_export_temp(name), "{name}");
+        }
     }
 
     #[test]

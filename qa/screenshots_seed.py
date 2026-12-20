@@ -77,5 +77,23 @@ def seed_history(path: str) -> None:
     db.commit()
 
 
+def seed_sync(folder, project_id):
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+    import project_bible
+    import project_sync
+    root = Path(folder)
+    job = root / "115-1"
+    job.mkdir()
+    original = project_bible.load(root / "projects" / project_id, project_id)
+    data = dict(id=job.name, source="Tập 01 - Gặp lại cố nhân.mp4", output="Tập 01 - Thuyết minh.mp4",
+                status="Complete", stage="Export", progress=1, checkpoint_at=1, project_sync_pending=True,
+                message="Đã xuất video, chưa đồng bộ hồ sơ phim", full_source=True, project_id=project_id,
+                episode_order=1, source_length=1, source_modified=1)
+    (job / "job.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf8")
+    project_sync.queue(job, original, dict(summary="Hai người bạn gặp lại nhau."), job.name,
+                       "Tập 01", "auto_merge_safe", None, [])
+
+
 if __name__ == "__main__":
-    {"cloud": lambda: copy_cloud(sys.argv[2], sys.argv[3]), "history": lambda: seed_history(sys.argv[2])}[sys.argv[1]]()
+    {"sync": lambda: seed_sync(sys.argv[2], sys.argv[3]), "cloud": lambda: copy_cloud(sys.argv[2], sys.argv[3]), "history": lambda: seed_history(sys.argv[2])}[sys.argv[1]]()
