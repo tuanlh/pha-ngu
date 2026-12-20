@@ -1,0 +1,210 @@
+"""Deterministic checks and final text cleanup for translated dialogue."""
+
+import re
+
+from translate import (HAN, detect_dropped_negation, detect_english_leaks, detect_foreign_words,
+                       detect_pinyin_leaks, fix_approx_tens, fix_register_mix, mandarin, quantity_note)
+
+SYLLABLES_PER_SECOND = 7.0
+
+
+def seconds(line):
+    return max(0.1, (line["end_ms"] - line["start_ms"]) / 1000)
+
+
+PLURAL_ZH_RE = re.compile(r"(?:我们|咱们|我等|吾等)")
+SINGULAR_ZH_RE = re.compile(r"(?<![您他她它])我(?![们等])|咱(?!们)|本将|本官|本座|本王|老夫|在下|属下|小人|卑职|末将")
+VI_PLURAL_SELF_RE = re.compile(
+    r"\b(?:chúng\s+(?:ta|tôi|mình|thuộc\s+hạ|tiểu\s+nhân|thần|đệ\s+tử)|"
+    r"bọn\s+(?:ta|tôi|thuộc\s+hạ|tiểu\s+nhân|mình)|"
+    r"mọi\s+người|đôi\s+ta|hai\s+ta|cả\s+đám|anh\s+em\s+ta|huynh\s+đệ\s+ta)\b",
+    re.IGNORECASE,
+)
+VI_SINGULAR_ROLE_RE = re.compile(
+    r"(?<!chúng )(?<!bọn )(?<!các )\b(?:(?:bổn|bản)\s+(?:tướng|quan|vương|tọa)|tại\s+hạ|thuộc\s+hạ|tiểu\s+nhân)\b",
+    re.IGNORECASE,
+)
+
+
+# "ta" that is not the speaker's own: chúng ta, người ta, hắn ta, ông ta ...
+NOT_SELF_TA = ("chúng", "bọn", "người", "hắn", "y", "ông", "bà", "anh", "chị", "cô", "nàng", "gã", "lão", "ả", "họ",
+               "nó", "mọi", "ngài", "thị", "bác", "chú", "thím", "cậu", "mợ")
+SELF_TA_RE = re.compile(r"(?<!\w)ta(?!\w)", re.IGNORECASE)
+SELF_TOI_RE = re.compile(r"(?<!\w)tôi(?!\w)", re.IGNORECASE)
+
+
+def self_words(vi):
+    """{'ta', 'tôi'} for the first-person words of a Vietnamese line ('ta' after chúng/người/hắn ... is not one)."""
+    words = set()
+    if SELF_TOI_RE.search(vi):
+        words.add("tôi")
+    for match in SELF_TA_RE.finditer(vi):
+        before = re.findall(r"\w+", vi[:match.start()].lower())
+        if not before or before[-1] not in NOT_SELF_TA:
+            words.add("ta")
+    return words
+
+
+AT_TYPO_RE = re.compile(
+    r"\b(ất)\b(?=\s+(?:sẽ|phải|có|là|không|chẳng|hẳn|nhất\s+định|thành|bị|được|sắp|đã|gặp|chết|thua|mất|nhận|tự)\b)",
+    re.IGNORECASE,
+)
+
+
+def _plural_collapsed(source, vi):
+    """True when an exclusively plural first-person Chinese pronoun was translated as singular."""
+    if not PLURAL_ZH_RE.search(source) or SINGULAR_ZH_RE.search(source):
+        return False
+    if VI_PLURAL_SELF_RE.search(vi):
+        return False
+    return bool(self_words(vi) & {"ta", "tôi"} or VI_SINGULAR_ROLE_RE.search(vi))
+
+
+def direct_address(source, vi, characters):
+    """Drop a mismatched redundant pronoun only after an unambiguous named vocative."""
+    if not re.search(r"[你您](?!们)", source):
+        return vi
+    matches = [c for c in characters if any(
+        len(form) >= 2 and re.match(rf"^\s*{re.escape(form)}[\s，,！!、]*[你您](?!们|的)", source)
+        for form in [c.get("zh") or "", *(c.get("aliases") or [])] if form)]
+    if len(matches) != 1:
+        return vi
+    name = matches[0].get("vi")
+    wrong = {"male": "cô|chị|nàng|bà", "female": "anh|chàng|ông"}.get(matches[0].get("gender"))
+    if not name or not wrong:
+        return vi
+    # Do not eat kinship nouns or titles such as cô nương, anh trai, ông nội.
+    verbs = r"đã|đang|sẽ|chết|đi|đến|làm|sao|đừng|hãy|có|muốn|biết|mau|ở|về|chạy|nghe"
+    return re.sub(rf"^(\s*{re.escape(name)}\s*[,!]\s*)(?:{wrong})\s+(?=(?:{verbs})\b)",
+                  r"\1", vi, count=1, flags=re.I)
+
+
+def line_problems(line, vi, bible, grouped=False):
+    """Deterministic problems of one translated line, as retry notes (hard problems first).
+
+    In a sentence cut over several cards (`grouped`) negation and numbers may sit in a neighbouring piece:
+    group_problems checks those on the whole sentence instead."""
+    source = mandarin(line)
+    if not vi or (HAN.search(source) and not any(ch.isalpha() for ch in vi)):
+        return ["the line is empty"]
+    problems = []
+    if "\ufffd" in vi:
+        # The API cut a multi-byte character in two: the line is cut off and would be read aloud as noise.
+        problems.append("it contains a broken character (U+FFFD) and may be cut off; write the whole line again")
+    if re.search(r"[>＞]|\(\?\)", vi):
+        problems.append("it contains a speaker label; write only the Vietnamese in the last column")
+    if HAN.search(vi):
+        problems.append("it contains Chinese characters; write Vietnamese only")
+    leaks = detect_pinyin_leaks(source, vi)
+    if leaks:
+        problems.append("Pinyin " + ", ".join(f"'{w}' for {zh}" for w, zh in leaks) + "; use Sino-Vietnamese")
+    foreign = list(dict.fromkeys(detect_english_leaks(vi) + detect_foreign_words(vi)))
+    if foreign:
+        problems.append("non-Vietnamese words " + ", ".join(f"'{w}'" for w in foreign))
+    if not grouped:
+        problems += meaning_problems(source, vi, bible)
+        if _plural_collapsed(source, vi):
+            problems.append("the Chinese uses plural first-person (我们/咱们/我等) — keep it plural (e.g. 'chúng ta', 'bọn thuộc hạ'), not singular")
+    if direct_address(source, vi, (bible or {}).get("characters") or []) != vi:
+        problems.append("the pronoun conflicts with the named listener's gender. Keep the name and omit the pronoun")
+    hail = respectful_hail(source)
+    if hail and re.search(r"\bngươi\b", vi.lower()):
+        problems.append(f"the line respectfully addresses {hail}; do not call them 'ngươi'")
+    syllables = len(vi.split())
+    if line.get("budget"):
+        if syllables > line["budget"] * 1.25 + 1:
+            problems.append(f"too long: {syllables} syllables but the narrator has room for {line['budget']}; say it more briefly")
+    elif syllables > seconds(line) * SYLLABLES_PER_SECOND + 4:
+        problems.append(f"too long to read in {seconds(line):.1f}s; say it more briefly")
+    return problems
+
+
+def _is_historical_bible(bible):
+    if not isinstance(bible, dict):
+        return False
+    if bible.get("setting") == "historical":
+        return True
+    profile = bible.get("profile")
+    pid = profile.get("id") if isinstance(profile, dict) else profile
+    return pid in ("co-trang", "xuyen-khong", "tien-hiep")
+
+
+def meaning_problems(source, vi, bible):
+    problems = []
+    if detect_dropped_negation(source, vi):
+        problems.append("the Chinese clause is negative but the Vietnamese is affirmative; keep the negation with its verb")
+    note = quantity_note(source, vi, bible)
+    if note:
+        problems.append(note.replace("CRITICAL: ", ""))
+    if _is_historical_bible(bible) and re.search(r"\bthầy\s+mo\b", vi, re.I):
+        problems.append(
+            "never use 'thầy mo' in a Chinese historical/tribal/xianxia setting; "
+            "use 'Vu sư' (class/profession), 'Vu y' (healer), or 'Đại Vu' (supreme shaman or direct address)"
+        )
+    return problems
+
+
+def respectful_hail(source):
+    """The respectful form of address the line calls its listener by (师父，… / 大哥你…), or ''."""
+    from postcheck_rules import RESPECTFUL_VOCATIVES, _is_vocative  # postcheck imports translate: load lazily
+
+    plain = re.sub(r"[姑新]娘", "|", source)
+    return next((token for token in RESPECTFUL_VOCATIVES if token in plain and _is_vocative(plain, token)), "")
+
+
+def group_problems(lines, first, last, best, bible):
+    """Negation and numbers checked on one sentence cut over the cards lines[first:last]."""
+    if last - first < 2 or any(i not in best for i in range(first, last)):
+        return []
+    from postcheck_rules import VI_IMPLIED_NEGATION, VI_NEGATION, ZH_NEGATION, ZH_NEGATION_EXEMPT
+
+    zh = "".join(mandarin(lines[i]) for i in range(first, last))
+    vi = " ".join(best[i][0] for i in range(first, last))
+    problems = meaning_problems(zh, vi, bible)
+    negated = ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", zh))
+    if (negated and not re.search(r"[？?吗呢]", zh) and not VI_NEGATION.search(vi) and not VI_IMPLIED_NEGATION.search(vi)
+            and not any("negation" in p for p in problems)):
+        problems.append(f"the sentence says {negated.group(0)} (negation) but the Vietnamese pieces lost it")
+    return [f"in the sentence over lines {first + 1}-{last}: {p}" for p in problems]
+
+
+def _match_case(template, replacement):
+    if template.isupper():
+        return replacement.upper()
+    if template[:1].isupper():
+        return replacement[:1].upper() + replacement[1:]
+    return replacement
+
+
+def _fix_common_typos(vi, historical=False):
+    vi = AT_TYPO_RE.sub(lambda m: _match_case(m.group(1), "ắt"), vi)
+    if historical:
+        vi = re.sub(r"\b(mỏ mạch)\b", lambda m: _match_case(m.group(1), "mạch khoáng"), vi, flags=re.IGNORECASE)
+        vi = re.sub(r"\b(cao danh đại tính)\b", lambda m: _match_case(m.group(1), "cao tính đại danh"), vi, flags=re.IGNORECASE)
+    return vi
+
+
+def finish_line(line, vi, profile, characters=()):
+    source = mandarin(line)
+    vi = direct_address(source, vi, characters)
+    if re.match(r"^老夫(?!人)", source.strip()) and not re.search(r"\blão\s+phu\b", vi, re.I):
+        # The wording is first-person even when Vision or the translator names the wrong speaker.
+        for item in characters:
+            name = item.get("vi") or ""
+            if name and not any(form and form in source for form in (item.get("zh"), *(item.get("aliases") or []))):
+                revised = re.sub(rf"^\s*{re.escape(name)}(?=\s|[,.!?]|$)", "Lão phu", vi, count=1, flags=re.I)
+                if revised != vi:
+                    vi = revised
+                    break
+    vi = fix_approx_tens(source, vi)
+    if profile.historical:
+        vi = fix_register_mix(vi)
+    vi = _fix_common_typos(vi, historical=profile.historical)
+    if HAN.search(vi):
+        vi = " ".join(HAN.sub("", vi).split())
+    # Every line is a separate voice-over card: start it with a capital like the subtitle exports expect.
+    # (A line that opens on a figure, "98 người đều xếp trước ngươi", keeps its lowercase word.)
+    first = next((k for k, ch in enumerate(vi) if not ch.isspace() and not ch in "\"'“”‘’([«-—…"), None)
+    if first is not None and vi[first].isalpha() and vi[first].islower():
+        vi = vi[:first] + vi[first].upper() + vi[first + 1:]
+    return vi

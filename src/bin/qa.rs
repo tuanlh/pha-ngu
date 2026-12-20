@@ -21,7 +21,8 @@ fn main() -> Result<()> {
             Some("hien-dai") => thuyet_minh::TranslationProfile::HienDai,
             _ => thuyet_minh::TranslationProfile::Auto,
         };
-        let proj = runtime.create_project(&name.to_string_lossy(), profile, None, true, true, "")?;
+        let proj =
+            runtime.create_project(&name.to_string_lossy(), profile, None, true, true, "")?;
         println!("project_id={}", proj.id);
         return Ok(());
     }
@@ -30,7 +31,8 @@ fn main() -> Result<()> {
         let pid = pid.to_str().context("Invalid project_id")?;
         let mp4 = args.next().context("Missing mp4 path")?;
         let proj = runtime.get_project(pid)?.context("Project not found")?;
-        let job = runtime.create_in_project(pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
+        let job =
+            runtime.create_in_project(pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
         return follow(&runtime, job, false);
     }
     if mode == "voice" {

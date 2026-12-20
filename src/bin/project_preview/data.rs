@@ -191,13 +191,15 @@ pub fn apply_short_episode_simulation(project: &mut MockProject) -> String {
         faction: "Tán tu / Ẩn sĩ".into(),
         tier: "Kim Đan kỳ".into(),
         role: "Ẩn sĩ giữ bí mật hang cổ".into(),
-        visual_description: "Nam cao tuổi, râu bạc dài, áo bào xám rách gấu, mang hồ lô đồng.".into(),
+        visual_description: "Nam cao tuổi, râu bạc dài, áo bào xám rách gấu, mang hồ lô đồng."
+            .into(),
         portrait_label: "Trích từ Tập 5 (01:18)".into(),
         portrait_variant: 0,
         first_episode: "Tập 5".into(),
         last_episode: "Tập 5".into(),
         locked: false,
-        notes: "Mới phát hiện từ đoạn trích hang đá; cần giữ xưng hô kính trọng từ Diệp Phàm.".into(),
+        notes: "Mới phát hiện từ đoạn trích hang đá; cần giữ xưng hô kính trọng từ Diệp Phàm."
+            .into(),
     });
     if project.characters.iter().any(|c| c.id == "char-diep-pham") {
         project.relationships.push(MockRelationship {
@@ -234,11 +236,7 @@ pub fn apply_short_episode_simulation(project: &mut MockProject) -> String {
 }
 
 pub fn seed_projects() -> Vec<MockProject> {
-    vec![
-        seed_linh_ho(),
-        seed_dai_duong(),
-        seed_1998(),
-    ]
+    vec![seed_linh_ho(), seed_dai_duong(), seed_1998()]
 }
 
 fn seed_linh_ho() -> MockProject {

@@ -30,7 +30,7 @@ class SyncTests(unittest.TestCase):
         project_sync.retry(self.job, self.project, "p", "1")
 
     def test_write_failure_keeps_pending_and_local_retry_finishes(self):
-        with patch.object(project_bible, "_commit", side_effect=PermissionError):
+        with patch("project_bible_store._commit", side_effect=PermissionError):
             with self.assertRaises(PermissionError):
                 self.retry()
         self.assertEqual(json.loads(self.path.read_text())["state"], "pending")

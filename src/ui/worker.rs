@@ -243,7 +243,7 @@ fn run(
                 runtime.history().map_err(|error| error.to_string()),
             )),
             Ok(Request::LoadProjects) => {
-                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::CreateProject {
                 name,
@@ -262,11 +262,11 @@ fn run(
                     })
                     .map_err(|error| format!("{error:#}"));
                 notify(Event::ProjectOpened(res));
-                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::OpenProject(id)) => {
                 notify(Event::ProjectOpened(
-                    open_project_bundle(&runtime, &id).map_err(|error| format!("{error:#}")),
+                    open_project_bundle(runtime, &id).map_err(|error| format!("{error:#}")),
                 ));
             }
             Ok(Request::SaveProject(proj)) => {
@@ -274,7 +274,7 @@ fn run(
                     .update_project(proj)
                     .map_err(|error| format!("{error:#}"));
                 notify(Event::ProjectSaved(res));
-                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::SaveProjectBible {
                 project_id,
@@ -285,7 +285,7 @@ fn run(
                     .save_project_bible(&project_id, &bible, &expected)
                     .map_err(|error| format!("{error:#}"));
                 notify(Event::ProjectBibleSaved(project_id, bible.revision, res));
-                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::RetrySync(id)) if active.is_none() => {
                 let result = runtime.retry_project_sync(&id).and_then(|()| {
@@ -297,7 +297,7 @@ fn run(
                 notify(Event::ProjectSynced(
                     result.map_err(|err| format!("{err:#}")),
                 ));
-                notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::Pause) => {
                 if let Some((_, running)) = &active {
@@ -314,7 +314,9 @@ fn run(
                 }
             }
             Ok(
-                request @ (Request::Start { .. } | Request::StartInProject { .. } | Request::Resume(_)),
+                request @ (Request::Start { .. }
+                | Request::StartInProject { .. }
+                | Request::Resume(_)),
             ) if active.is_none() => {
                 let is_start = !matches!(request, Request::Resume(_));
                 let ready = if is_start {

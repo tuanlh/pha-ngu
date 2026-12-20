@@ -924,3 +924,9 @@ T115 giữ khả năng phát video đã xuất. Tự thử lại sau xuất, tr�
 T116 phát hiện bản cũ dùng “cô” gọi người nam ở câu 二狗子你死哪去了. Phân biệt giới tính người nghe với giới tính giọng nói. Với cấu trúc tên gọi trực tiếp kèm 你 hoặc 您 và tên Việt khớp duy nhất, yêu cầu dịch lại khi đại từ trái giới tính, sau đó bỏ đại từ thừa trong mẫu động từ rõ nghĩa. Tránh sửa danh xưng, tên mơ hồ, số nhiều và sở hữu. Tăng phiên bản checkpoint dịch lên v28. Kiểm thử đối chứng còn phát hiện bỏ sót 不敢 khi dịch thành “dám”, bổ sung phát hiện câu trả lời trực tiếp và loại trừ câu hỏi, phủ định kép. Không sửa tệp đầu ra cũ. Hồi quy 81.497 dòng chỉ thay đổi 5 bản sao của câu xưng hô nêu trên.
 
 T117 không suy giá từ tên model hay gán 0 khi thiếu dữ liệu. Tách chi phí cache theo định dạng OpenAI và Anthropic. Tổng thời gian request có thể lớn hơn thời gian thực do chạy song song. Không đo lại GPU, chi phí thực trên hóa đơn hoặc tốc độ xuất phim mới. Xem qa.md T115–T117.
+
+## T118 — Tách module và chuẩn hóa kiểm thử
+
+Tách theo trách nhiệm hiện có để giữ nguyên điểm gọi, tệp lưu và tham số dịch. Giữ định dạng checkpoint, không đổi phiên bản prompt. Kiểm tra nhãn người nói đã lưu theo độ dài lô để dữ liệu hỏng không tràn sang lô kế tiếp. Giữ API Project Bible làm điểm gọi chung, tách lưu trữ và ảnh tham chiếu khỏi logic hợp nhất.
+
+Windows và CI dùng chung qa/test.ps1 với Python UTF-8. Giữ cổng rustfmt và Clippy, sửa các lỗi định dạng và lint sẵn có để cổng kiểm tra chạy được. Chế độ kiểm tra đồng bộ qua UI Automation dùng InvokePattern, vì nhấp theo tọa độ thất bại khi ứng dụng bị cửa sổ khác che. Hai unit test mới, 450 phép thử qua. Không đo lại thời gian GPU, chi phí cloud hoặc chất lượng dịch bằng lượt gọi mới. Bằng chứng trong qa.md.

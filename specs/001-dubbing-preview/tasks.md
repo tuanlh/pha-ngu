@@ -143,3 +143,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T115 Lưu yêu cầu đồng bộ Project Bible, thử lại riêng, bảo toàn video và ảnh khi chưa đồng bộ.
 - [x] T116 Đánh giá xuyên tập bằng đáp án độc lập, hồi quy giới tính người được gọi và lỗi nghiêm trọng.
 - [x] T117 Đo thời gian, lượt gọi, retry, token và chi phí cloud theo job và công đoạn.
+
+- [x] T118 Tách module theo trách nhiệm, giữ hợp đồng checkpoint và GUI, chuẩn hóa kiểm thử Windows và hồi quy dữ liệu lưu.

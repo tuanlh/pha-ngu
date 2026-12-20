@@ -56,8 +56,7 @@ fn is_mix_or_export_temp(name: &str) -> bool {
     (name.starts_with("mix-chunk-") && name.ends_with(".f32"))
         || (name.starts_with("vo-chunk-") && name.ends_with(".f32"))
         || (name.starts_with("mix-aac-") && name.ends_with(".aac"))
-        || (name.starts_with("mix-master-")
-            && (name.ends_with(".aac") || name.ends_with(".m4a")))
+        || (name.starts_with("mix-master-") && (name.ends_with(".aac") || name.ends_with(".m4a")))
 }
 
 fn metadata(path: &Path) -> Result<Option<Metadata>> {
@@ -171,8 +170,7 @@ mod tests {
     #[test]
     fn cleanup_removes_group_2a_and_keeps_debug_files() {
         const { assert!(!LOCKED) };
-        let dir =
-            std::env::temp_dir().join(format!("pha-ngu-cleanup-2a-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("pha-ngu-cleanup-2a-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("voice-hai-dang")).unwrap();
         std::fs::create_dir_all(dir.join("vision-frames")).unwrap();

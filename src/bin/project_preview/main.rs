@@ -229,7 +229,11 @@ impl eframe::App for ProjectPreviewApp {
         match self.screen {
             Screen::Hub => {
                 egui::CentralPanel::default()
-                    .frame(Frame::new().fill(BACKDROP).inner_margin(Margin::symmetric(30, 24)))
+                    .frame(
+                        Frame::new()
+                            .fill(BACKDROP)
+                            .inner_margin(Margin::symmetric(30, 24)),
+                    )
                     .show(ctx, |ui| self.show_hub(ui));
             }
             Screen::Workspace => {
@@ -250,7 +254,10 @@ impl ProjectPreviewApp {
                 ui.horizontal(|ui| {
                     ui.label(heading("Phá Ngữ", 28.0));
                     pill_badge(ui, "Preview", AMBER);
-                    ui.label(muted("• Quản lý phim & trí nhớ nhân vật theo Project", 13.5));
+                    ui.label(muted(
+                        "• Quản lý phim & trí nhớ nhân vật theo Project",
+                        13.5,
+                    ));
                 });
             },
             |ui| {
@@ -356,19 +363,52 @@ impl ProjectPreviewApp {
                                         ui.horizontal(|ui| {
                                             ui.label(heading(&proj.name, 18.5));
                                             pill_badge(ui, &proj.genre, CYAN);
-                                            stat_chip(ui, Icon::Film, &proj.episodes.len().to_string(), "Số tập / đoạn video", MUTED);
-                                            stat_chip(ui, Icon::Users, &proj.characters.len().to_string(), "Số nhân vật đã lưu", CYAN);
-                                            stat_chip(ui, Icon::Graph, &proj.relationships.len().to_string(), "Số quan hệ xưng hô", GOOD);
+                                            stat_chip(
+                                                ui,
+                                                Icon::Film,
+                                                &proj.episodes.len().to_string(),
+                                                "Số tập / đoạn video",
+                                                MUTED,
+                                            );
+                                            stat_chip(
+                                                ui,
+                                                Icon::Users,
+                                                &proj.characters.len().to_string(),
+                                                "Số nhân vật đã lưu",
+                                                CYAN,
+                                            );
+                                            stat_chip(
+                                                ui,
+                                                Icon::Graph,
+                                                &proj.relationships.len().to_string(),
+                                                "Số quan hệ xưng hô",
+                                                GOOD,
+                                            );
                                             if !proj.conflicts.is_empty() {
-                                                stat_chip(ui, Icon::Warning, &proj.conflicts.len().to_string(), "Xung đột chờ duyệt", ALERT);
+                                                stat_chip(
+                                                    ui,
+                                                    Icon::Warning,
+                                                    &proj.conflicts.len().to_string(),
+                                                    "Xung đột chờ duyệt",
+                                                    ALERT,
+                                                );
                                             }
-                                            stat_chip(ui, Icon::Clock, &proj.updated_label, "Cập nhật gần nhất", MUTED);
+                                            stat_chip(
+                                                ui,
+                                                Icon::Clock,
+                                                &proj.updated_label,
+                                                "Cập nhật gần nhất",
+                                                MUTED,
+                                            );
                                         });
                                         ui.add_space(2.0);
                                         ui.label(
-                                            RichText::new(truncate_chars(&proj.rolling_summary, 115))
-                                                .size(12.5)
-                                                .color(MUTED),
+                                            RichText::new(truncate_chars(
+                                                &proj.rolling_summary,
+                                                115,
+                                            ))
+                                            .size(12.5)
+                                            .color(MUTED),
                                         );
                                     });
                                 });
@@ -417,8 +457,20 @@ impl ProjectPreviewApp {
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             pill_badge(ui, &proj.genre, CYAN);
-                            stat_chip(ui, Icon::Users, &proj.characters.len().to_string(), "Nhân vật", CYAN);
-                            stat_chip(ui, Icon::Graph, &proj.relationships.len().to_string(), "Quan hệ", GOOD);
+                            stat_chip(
+                                ui,
+                                Icon::Users,
+                                &proj.characters.len().to_string(),
+                                "Nhân vật",
+                                CYAN,
+                            );
+                            stat_chip(
+                                ui,
+                                Icon::Graph,
+                                &proj.relationships.len().to_string(),
+                                "Quan hệ",
+                                GOOD,
+                            );
                         });
                     });
 
@@ -429,17 +481,45 @@ impl ProjectPreviewApp {
                 let conf_count = proj.conflicts.len();
 
                 let nav_items = [
-                    (WorkspaceTab::Episodes, Icon::Film, "Tập phim", Some(ep_count), false),
-                    (WorkspaceTab::Characters, Icon::Users, "Nhân vật", Some(char_count), false),
-                    (WorkspaceTab::Graph, Icon::Graph, "Sơ đồ", Some(rel_count), false),
+                    (
+                        WorkspaceTab::Episodes,
+                        Icon::Film,
+                        "Tập phim",
+                        Some(ep_count),
+                        false,
+                    ),
+                    (
+                        WorkspaceTab::Characters,
+                        Icon::Users,
+                        "Nhân vật",
+                        Some(char_count),
+                        false,
+                    ),
+                    (
+                        WorkspaceTab::Graph,
+                        Icon::Graph,
+                        "Sơ đồ",
+                        Some(rel_count),
+                        false,
+                    ),
                     (
                         WorkspaceTab::Bible,
                         Icon::Book,
                         "Bible",
-                        if conf_count > 0 { Some(conf_count) } else { None },
+                        if conf_count > 0 {
+                            Some(conf_count)
+                        } else {
+                            None
+                        },
                         conf_count > 0,
                     ),
-                    (WorkspaceTab::Settings, Icon::Settings, "Cài đặt", None, false),
+                    (
+                        WorkspaceTab::Settings,
+                        Icon::Settings,
+                        "Cài đặt",
+                        None,
+                        false,
+                    ),
                 ];
 
                 for (tab, icon, label, badge_num, is_alert) in nav_items {
@@ -478,9 +558,11 @@ impl ProjectPreviewApp {
                                         );
                                         ui.add_space(4.0);
                                         ui.label(
-                                            RichText::new(label)
-                                                .size(14.0)
-                                                .color(if active { TEXT } else { MUTED }),
+                                            RichText::new(label).size(14.0).color(if active {
+                                                TEXT
+                                            } else {
+                                                MUTED
+                                            }),
                                         );
                                     });
                                 },
@@ -506,7 +588,11 @@ impl ProjectPreviewApp {
 
         // Main Workspace Area
         egui::CentralPanel::default()
-            .frame(Frame::new().fill(BACKDROP).inner_margin(Margin::symmetric(22, 16)))
+            .frame(
+                Frame::new()
+                    .fill(BACKDROP)
+                    .inner_margin(Margin::symmetric(22, 16)),
+            )
             .show(ctx, |ui| {
                 self.show_top_bar(ui);
                 ui.add_space(12.0);
@@ -594,7 +680,13 @@ impl ProjectPreviewApp {
         let conf_n = proj.conflicts.len();
 
         ui.horizontal_wrapped(|ui| {
-            compact_kpi(ui, Icon::Film, &format!("{completed}/{total}"), "Tập phim", AMBER);
+            compact_kpi(
+                ui,
+                Icon::Film,
+                &format!("{completed}/{total}"),
+                "Tập phim",
+                AMBER,
+            );
             compact_kpi(ui, Icon::Users, &char_n.to_string(), "Nhân vật", CYAN);
             compact_kpi(ui, Icon::Graph, &rel_n.to_string(), "Xưng hô", GOOD);
             compact_kpi(
@@ -620,8 +712,20 @@ impl ProjectPreviewApp {
                     |ui| {
                         ui.horizontal(|ui| {
                             ui.label(heading("Thêm tập / trích đoạn", 15.5));
-                            stat_chip(ui, Icon::Users, &char_n.to_string(), "Nhân vật sẽ được tiêm sẵn", CYAN);
-                            stat_chip(ui, Icon::Graph, &rel_n.to_string(), "Quan hệ xưng hô sẽ được tiêm sẵn", GOOD);
+                            stat_chip(
+                                ui,
+                                Icon::Users,
+                                &char_n.to_string(),
+                                "Nhân vật sẽ được tiêm sẵn",
+                                CYAN,
+                            );
+                            stat_chip(
+                                ui,
+                                Icon::Graph,
+                                &rel_n.to_string(),
+                                "Quan hệ xưng hô sẽ được tiêm sẵn",
+                                GOOD,
+                            );
                         });
                     },
                     |ui| {
@@ -637,10 +741,7 @@ impl ProjectPreviewApp {
                                 delta_summary: "Sẵn sàng tiêm trí nhớ Project".into(),
                                 sim_progress: 0.0,
                             });
-                            self.push_toast(
-                                format!("Đã thêm Tập {next_num} vào Project."),
-                                CYAN,
-                            );
+                            self.push_toast(format!("Đã thêm Tập {next_num} vào Project."), CYAN);
                         }
                     },
                 );
@@ -724,14 +825,13 @@ impl ProjectPreviewApp {
                     });
                 ui.add_space(8.0);
             }
-            if let Some(idx) = trigger_sim {
-                if let Some(ep) = self.active_project_mut().episodes.get_mut(idx) {
+            if let Some(idx) = trigger_sim
+                && let Some(ep) = self.active_project_mut().episodes.get_mut(idx) {
                     ep.status = EpisodeStatus::Simulating;
                     ep.sim_progress = 0.05;
                     self.simulating_ep = true;
                     self.sim_started = Some(Instant::now());
                 }
-            }
         });
     }
 
@@ -807,97 +907,112 @@ impl ProjectPreviewApp {
                 Vec2::new(list_w, ui.available_height()),
                 Layout::top_down(Align::Min),
                 |ui| {
-                    ScrollArea::vertical().id_salt("char_list_scroll").show(ui, |ui| {
-                        let q = self.char_search.trim().to_lowercase();
-                        let faction_f = self.char_faction_filter.clone();
-                        let lock_only = self.char_lock_only;
-                        let chars = self.active_project().characters.clone();
+                    ScrollArea::vertical()
+                        .id_salt("char_list_scroll")
+                        .show(ui, |ui| {
+                            let q = self.char_search.trim().to_lowercase();
+                            let faction_f = self.char_faction_filter.clone();
+                            let lock_only = self.char_lock_only;
+                            let chars = self.active_project().characters.clone();
 
-                        for ch in chars {
-                            if faction_f != "Tất cả" && ch.faction != faction_f {
-                                continue;
-                            }
-                            if lock_only && !ch.locked {
-                                continue;
-                            }
-                            if !q.is_empty()
-                                && !ch.vi.to_lowercase().contains(&q)
-                                && !ch.zh.contains(&q)
-                                && !ch.aliases.iter().any(|a| a.to_lowercase().contains(&q))
-                            {
-                                continue;
-                            }
-                            let selected = self.selected_char_id.as_deref() == Some(&ch.id);
-                            let f_col = faction_color(&ch.faction);
-                            let resp = Frame::new()
-                                .fill(if selected { SURFACE_ALT } else { SURFACE })
-                                .stroke(Stroke::new(
-                                    if selected { 1.6_f32 } else { 1.0_f32 },
-                                    if selected { AMBER } else { BORDER },
-                                ))
-                                .corner_radius(10.0)
-                                .inner_margin(Margin::symmetric(12, 10))
-                                .show(ui, |ui| {
-                                    ui.set_min_width(ui.available_width());
-                                    ui.horizontal(|ui| {
-                                        let tex = self.portraits.get_or_create(
-                                            ui.ctx(),
-                                            &ch.id,
-                                            ch.portrait_variant,
-                                            &ch.faction,
-                                            ch.gender == "female",
-                                        );
-                                        ui.add(
-                                            egui::Image::new((tex.id(), Vec2::splat(54.0)))
-                                                .corner_radius(8.0),
-                                        );
-                                        ui.add_space(6.0);
-                                        ui.vertical(|ui| {
-                                            ui.horizontal(|ui| {
-                                                ui.label(heading(&ch.vi, 15.5));
-                                                ui.label(muted(&ch.zh, 13.5));
-                                                let (grect, _) = ui.allocate_exact_size(
-                                                    Vec2::splat(14.0),
-                                                    egui::Sense::hover(),
-                                                );
-                                                let (g_icon, g_col) = if ch.gender == "female" {
-                                                    (Icon::Female, ALERT)
-                                                } else {
-                                                    (Icon::Male, CYAN)
-                                                };
-                                                draw_icon(ui, g_icon, grect.center(), 13.0, g_col);
-                                                pill_badge(ui, &ch.faction, f_col);
-                                                if ch.locked {
-                                                    let (lrect, lresp) = ui.allocate_exact_size(
-                                                        Vec2::splat(15.0),
+                            for ch in chars {
+                                if faction_f != "Tất cả" && ch.faction != faction_f {
+                                    continue;
+                                }
+                                if lock_only && !ch.locked {
+                                    continue;
+                                }
+                                if !q.is_empty()
+                                    && !ch.vi.to_lowercase().contains(&q)
+                                    && !ch.zh.contains(&q)
+                                    && !ch.aliases.iter().any(|a| a.to_lowercase().contains(&q))
+                                {
+                                    continue;
+                                }
+                                let selected = self.selected_char_id.as_deref() == Some(&ch.id);
+                                let f_col = faction_color(&ch.faction);
+                                let resp = Frame::new()
+                                    .fill(if selected { SURFACE_ALT } else { SURFACE })
+                                    .stroke(Stroke::new(
+                                        if selected { 1.6_f32 } else { 1.0_f32 },
+                                        if selected { AMBER } else { BORDER },
+                                    ))
+                                    .corner_radius(10.0)
+                                    .inner_margin(Margin::symmetric(12, 10))
+                                    .show(ui, |ui| {
+                                        ui.set_min_width(ui.available_width());
+                                        ui.horizontal(|ui| {
+                                            let tex = self.portraits.get_or_create(
+                                                ui.ctx(),
+                                                &ch.id,
+                                                ch.portrait_variant,
+                                                &ch.faction,
+                                                ch.gender == "female",
+                                            );
+                                            ui.add(
+                                                egui::Image::new((tex.id(), Vec2::splat(54.0)))
+                                                    .corner_radius(8.0),
+                                            );
+                                            ui.add_space(6.0);
+                                            ui.vertical(|ui| {
+                                                ui.horizontal(|ui| {
+                                                    ui.label(heading(&ch.vi, 15.5));
+                                                    ui.label(muted(&ch.zh, 13.5));
+                                                    let (grect, _) = ui.allocate_exact_size(
+                                                        Vec2::splat(14.0),
                                                         egui::Sense::hover(),
                                                     );
-                                                    draw_icon(ui, Icon::Lock, lrect.center(), 13.0, AMBER);
-                                                    lresp.on_hover_text("Hồ sơ đã khóa");
+                                                    let (g_icon, g_col) = if ch.gender == "female" {
+                                                        (Icon::Female, ALERT)
+                                                    } else {
+                                                        (Icon::Male, CYAN)
+                                                    };
+                                                    draw_icon(
+                                                        ui,
+                                                        g_icon,
+                                                        grect.center(),
+                                                        13.0,
+                                                        g_col,
+                                                    );
+                                                    pill_badge(ui, &ch.faction, f_col);
+                                                    if ch.locked {
+                                                        let (lrect, lresp) = ui
+                                                            .allocate_exact_size(
+                                                                Vec2::splat(15.0),
+                                                                egui::Sense::hover(),
+                                                            );
+                                                        draw_icon(
+                                                            ui,
+                                                            Icon::Lock,
+                                                            lrect.center(),
+                                                            13.0,
+                                                            AMBER,
+                                                        );
+                                                        lresp.on_hover_text("Hồ sơ đã khóa");
+                                                    }
+                                                });
+                                                ui.label(muted(
+                                                    &format!("{}  •  {}", ch.tier, ch.role),
+                                                    12.5,
+                                                ));
+                                                if !ch.aliases.is_empty() {
+                                                    ui.label(
+                                                        RichText::new(ch.aliases.join(", "))
+                                                            .size(12.0)
+                                                            .color(GOOD),
+                                                    );
                                                 }
                                             });
-                                            ui.label(muted(
-                                                &format!("{}  •  {}", ch.tier, ch.role),
-                                                12.5,
-                                            ));
-                                            if !ch.aliases.is_empty() {
-                                                ui.label(
-                                                    RichText::new(ch.aliases.join(", "))
-                                                        .size(12.0)
-                                                        .color(GOOD),
-                                                );
-                                            }
                                         });
-                                    });
-                                })
-                                .response
-                                .interact(egui::Sense::click());
-                            if resp.clicked() {
-                                self.selected_char_id = Some(ch.id.clone());
+                                    })
+                                    .response
+                                    .interact(egui::Sense::click());
+                                if resp.clicked() {
+                                    self.selected_char_id = Some(ch.id.clone());
+                                }
+                                ui.add_space(6.0);
                             }
-                            ui.add_space(6.0);
-                        }
-                    });
+                        });
                 },
             );
 
@@ -920,7 +1035,10 @@ impl ProjectPreviewApp {
             .show(ui, |ui| {
                 ui.set_min_size(Vec2::new(ui.available_width(), ui.available_height()));
                 let Some(selected_id) = self.selected_char_id.clone() else {
-                    ui.label(muted("Chọn một nhân vật để xem và chỉnh sửa chi tiết.", 13.5));
+                    ui.label(muted(
+                        "Chọn một nhân vật để xem và chỉnh sửa chi tiết.",
+                        13.5,
+                    ));
                     return;
                 };
 
@@ -947,149 +1065,175 @@ impl ProjectPreviewApp {
                 let mut jump_to_rel: Option<String> = None;
                 let mut open_portrait_toast = false;
 
-                ScrollArea::vertical().id_salt("char_inspector_scroll").show(ui, |ui| {
-                    let portraits = &mut self.portraits;
-                    let new_alias_input = &mut self.new_alias_input;
-                    let Some(ch) = self.projects[self.active_project_idx]
-                        .characters
-                        .iter_mut()
-                        .find(|c| c.id == selected_id)
-                    else {
-                        return;
-                    };
+                ScrollArea::vertical()
+                    .id_salt("char_inspector_scroll")
+                    .show(ui, |ui| {
+                        let portraits = &mut self.portraits;
+                        let new_alias_input = &mut self.new_alias_input;
+                        let Some(ch) = self.projects[self.active_project_idx]
+                            .characters
+                            .iter_mut()
+                            .find(|c| c.id == selected_id)
+                        else {
+                            return;
+                        };
 
-                    let tex_id = portraits
-                        .get_or_create(
-                            ui.ctx(),
-                            &ch.id,
-                            ch.portrait_variant,
-                            &ch.faction,
-                            ch.gender == "female",
-                        )
-                        .id();
-                    ui.horizontal(|ui| {
-                        ui.add(egui::Image::new((tex_id, Vec2::splat(68.0))).corner_radius(10.0));
-                        ui.vertical(|ui| {
-                            ui.label(heading(&ch.vi, 17.0));
-                            ui.label(muted(&format!("{} • {}", ch.zh, ch.portrait_label), 12.0));
-                            ui.horizontal(|ui| {
-                                if icon_button(
-                                    ui,
-                                    if ch.locked { Icon::Lock } else { Icon::Unlock },
-                                    if ch.locked {
-                                        "Đã khóa (bấm để mở khóa)"
-                                    } else {
-                                        "Chưa khóa (bấm để khóa bảo vệ)"
-                                    },
-                                    ch.locked,
-                                    false,
-                                    true,
-                                ) {
-                                    ch.locked = !ch.locked;
-                                }
-                                if icon_button(
-                                    ui,
-                                    Icon::Image,
-                                    "Đổi khung hình chân dung Vision",
-                                    false,
-                                    false,
-                                    true,
-                                ) {
-                                    ch.portrait_variant = (ch.portrait_variant + 1) % 3;
-                                    open_portrait_toast = true;
-                                }
-                                if icon_button(
-                                    ui,
-                                    if ch.gender == "female" { Icon::Female } else { Icon::Male },
-                                    if ch.gender == "female" {
-                                        "Giới tính: Nữ (bấm để đổi)"
-                                    } else {
-                                        "Giới tính: Nam (bấm để đổi)"
-                                    },
-                                    false,
-                                    false,
-                                    true,
-                                ) {
-                                    ch.gender = if ch.gender == "female" {
-                                        "male".into()
-                                    } else {
-                                        "female".into()
-                                    };
-                                }
+                        let tex_id = portraits
+                            .get_or_create(
+                                ui.ctx(),
+                                &ch.id,
+                                ch.portrait_variant,
+                                &ch.faction,
+                                ch.gender == "female",
+                            )
+                            .id();
+                        ui.horizontal(|ui| {
+                            ui.add(
+                                egui::Image::new((tex_id, Vec2::splat(68.0))).corner_radius(10.0),
+                            );
+                            ui.vertical(|ui| {
+                                ui.label(heading(&ch.vi, 17.0));
+                                ui.label(muted(
+                                    &format!("{} • {}", ch.zh, ch.portrait_label),
+                                    12.0,
+                                ));
+                                ui.horizontal(|ui| {
+                                    if icon_button(
+                                        ui,
+                                        if ch.locked { Icon::Lock } else { Icon::Unlock },
+                                        if ch.locked {
+                                            "Đã khóa (bấm để mở khóa)"
+                                        } else {
+                                            "Chưa khóa (bấm để khóa bảo vệ)"
+                                        },
+                                        ch.locked,
+                                        false,
+                                        true,
+                                    ) {
+                                        ch.locked = !ch.locked;
+                                    }
+                                    if icon_button(
+                                        ui,
+                                        Icon::Image,
+                                        "Đổi khung hình chân dung Vision",
+                                        false,
+                                        false,
+                                        true,
+                                    ) {
+                                        ch.portrait_variant = (ch.portrait_variant + 1) % 3;
+                                        open_portrait_toast = true;
+                                    }
+                                    if icon_button(
+                                        ui,
+                                        if ch.gender == "female" {
+                                            Icon::Female
+                                        } else {
+                                            Icon::Male
+                                        },
+                                        if ch.gender == "female" {
+                                            "Giới tính: Nữ (bấm để đổi)"
+                                        } else {
+                                            "Giới tính: Nam (bấm để đổi)"
+                                        },
+                                        false,
+                                        false,
+                                        true,
+                                    ) {
+                                        ch.gender = if ch.gender == "female" {
+                                            "male".into()
+                                        } else {
+                                            "female".into()
+                                        };
+                                    }
+                                });
                             });
                         });
-                    });
 
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        ui.vertical(|ui| {
-                            ui.label(muted("Tên Việt", 11.5));
-                            ui.add(egui::TextEdit::singleline(&mut ch.vi).desired_width(155.0));
+                        ui.add_space(8.0);
+                        ui.horizontal(|ui| {
+                            ui.vertical(|ui| {
+                                ui.label(muted("Tên Việt", 11.5));
+                                ui.add(egui::TextEdit::singleline(&mut ch.vi).desired_width(155.0));
+                            });
+                            ui.vertical(|ui| {
+                                ui.label(muted("Chữ Hán", 11.5));
+                                ui.add(egui::TextEdit::singleline(&mut ch.zh).desired_width(145.0));
+                            });
                         });
-                        ui.vertical(|ui| {
-                            ui.label(muted("Chữ Hán", 11.5));
-                            ui.add(egui::TextEdit::singleline(&mut ch.zh).desired_width(145.0));
+                        ui.horizontal(|ui| {
+                            ui.vertical(|ui| {
+                                ui.label(muted("Phe phái", 11.5));
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut ch.faction)
+                                        .desired_width(155.0),
+                                );
+                            });
+                            ui.vertical(|ui| {
+                                ui.label(muted("Cấp bậc", 11.5));
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut ch.tier).desired_width(145.0),
+                                );
+                            });
                         });
-                    });
-                    ui.horizontal(|ui| {
-                        ui.vertical(|ui| {
-                            ui.label(muted("Phe phái", 11.5));
-                            ui.add(egui::TextEdit::singleline(&mut ch.faction).desired_width(155.0));
-                        });
-                        ui.vertical(|ui| {
-                            ui.label(muted("Cấp bậc", 11.5));
-                            ui.add(egui::TextEdit::singleline(&mut ch.tier).desired_width(145.0));
-                        });
-                    });
 
-                    ui.label(muted("Vai trò", 11.5));
-                    ui.text_edit_singleline(&mut ch.role);
+                        ui.label(muted("Vai trò", 11.5));
+                        ui.text_edit_singleline(&mut ch.role);
 
-                    ui.label(muted("Mô tả ngoại hình (Vision)", 11.5));
-                    ui.add(
-                        egui::TextEdit::multiline(&mut ch.visual_description)
-                            .desired_rows(2)
-                            .desired_width(f32::INFINITY),
-                    );
+                        ui.label(muted("Mô tả ngoại hình (Vision)", 11.5));
+                        ui.add(
+                            egui::TextEdit::multiline(&mut ch.visual_description)
+                                .desired_rows(2)
+                                .desired_width(f32::INFINITY),
+                        );
 
-                    ui.label(muted("Biệt danh", 11.5));
-                    let mut remove_alias: Option<usize> = None;
-                    ui.horizontal_wrapped(|ui| {
-                        for (i, al) in ch.aliases.iter().enumerate() {
-                            if ui.small_button(format!("{al} ×")).clicked() {
-                                remove_alias = Some(i);
+                        ui.label(muted("Biệt danh", 11.5));
+                        let mut remove_alias: Option<usize> = None;
+                        ui.horizontal_wrapped(|ui| {
+                            for (i, al) in ch.aliases.iter().enumerate() {
+                                if ui.small_button(format!("{al} ×")).clicked() {
+                                    remove_alias = Some(i);
+                                }
+                            }
+                        });
+                        if let Some(i) = remove_alias {
+                            ch.aliases.remove(i);
+                        }
+                        ui.horizontal(|ui| {
+                            ui.add(
+                                egui::TextEdit::singleline(new_alias_input)
+                                    .hint_text("Thêm biệt danh...")
+                                    .desired_width(250.0),
+                            );
+                            if icon_button(
+                                ui,
+                                Icon::Plus,
+                                "Thêm biệt danh",
+                                false,
+                                false,
+                                !new_alias_input.trim().is_empty(),
+                            ) {
+                                ch.aliases.push(new_alias_input.trim().to_string());
+                                new_alias_input.clear();
+                            }
+                        });
+
+                        ui.add_space(10.0);
+                        ui.label(heading(&format!("Quan hệ ({})", rels.len()), 14.0));
+                        for (rel_id, other_name, rtype) in &rels {
+                            if ui
+                                .selectable_label(false, format!("→ {other_name} ({rtype})"))
+                                .clicked()
+                            {
+                                jump_to_rel = Some(rel_id.clone());
                             }
                         }
                     });
-                    if let Some(i) = remove_alias {
-                        ch.aliases.remove(i);
-                    }
-                    ui.horizontal(|ui| {
-                        ui.add(
-                            egui::TextEdit::singleline(new_alias_input)
-                                .hint_text("Thêm biệt danh...")
-                                .desired_width(250.0),
-                        );
-                        if icon_button(ui, Icon::Plus, "Thêm biệt danh", false, false, !new_alias_input.trim().is_empty()) {
-                            ch.aliases.push(new_alias_input.trim().to_string());
-                            new_alias_input.clear();
-                        }
-                    });
-
-                    ui.add_space(10.0);
-                    ui.label(heading(&format!("Quan hệ ({})", rels.len()), 14.0));
-                    for (rel_id, other_name, rtype) in &rels {
-                        if ui
-                            .selectable_label(false, format!("→ {other_name} ({rtype})"))
-                            .clicked()
-                        {
-                            jump_to_rel = Some(rel_id.clone());
-                        }
-                    }
-                });
 
                 if open_portrait_toast {
-                    self.push_toast("Đã chuyển ảnh chân dung tham chiếu Vision cho nhân vật.", CYAN);
+                    self.push_toast(
+                        "Đã chuyển ảnh chân dung tham chiếu Vision cho nhân vật.",
+                        CYAN,
+                    );
                 }
                 if let Some(rel_id) = jump_to_rel {
                     self.tab = WorkspaceTab::Graph;
@@ -1239,7 +1383,8 @@ impl ProjectPreviewApp {
                             (Icon::Edit, "Bấm nhãn trên đường nối để sửa xưng hô"),
                         ] {
                             ui.horizontal(|ui| {
-                                let (r, _) = ui.allocate_exact_size(Vec2::splat(18.0), egui::Sense::hover());
+                                let (r, _) =
+                                    ui.allocate_exact_size(Vec2::splat(18.0), egui::Sense::hover());
                                 draw_icon(ui, ic, r.center(), 15.0, AMBER);
                                 ui.label(muted(hint, 13.0));
                             });
@@ -1265,8 +1410,7 @@ impl ProjectPreviewApp {
                                 ch.gender == "female",
                             );
                             ui.add(
-                                egui::Image::new((tex.id(), Vec2::splat(60.0)))
-                                    .corner_radius(8.0),
+                                egui::Image::new((tex.id(), Vec2::splat(60.0))).corner_radius(8.0),
                             );
                             ui.vertical(|ui| {
                                 ui.label(heading(&ch.vi, 17.0));
@@ -1319,114 +1463,150 @@ impl ProjectPreviewApp {
                         let name_b = proj.character_name(&proj.relationships[idx].char_b_id);
                         let mut deleted = false;
 
-                        ScrollArea::vertical().id_salt("rel_insp_scroll").show(ui, |ui| {
-                            let rel = &mut proj.relationships[idx];
-                            right_aligned_row(
-                                ui,
-                                |ui| {
-                                    ui.vertical(|ui| {
-                                        ui.label(heading(&format!("{name_a} ↔ {name_b}"), 16.5));
-                                        ui.label(muted(&rel.evidence_episodes.join(", "), 12.0));
-                                    });
-                                },
-                                |ui| {
-                                    ui.horizontal(|ui| {
-                                        if icon_button(
-                                            ui,
-                                            Icon::Trash,
-                                            "Xóa quan hệ này",
-                                            false,
-                                            false,
-                                            true,
-                                        ) {
-                                            deleted = true;
-                                        }
-                                        if icon_button(
-                                            ui,
-                                            if rel.locked { Icon::Lock } else { Icon::Unlock },
-                                            if rel.locked {
-                                                "Đã khóa (bấm để mở khóa)"
-                                            } else {
-                                                "Chưa khóa (bấm để khóa)"
-                                            },
-                                            rel.locked,
-                                            false,
-                                            true,
-                                        ) {
-                                            rel.locked = !rel.locked;
-                                        }
-                                    });
-                                },
-                            );
-                            ui.add_space(8.0);
-
-                            if let Some(warn) = detect_hierarchy_inversion(rel) {
-                                slim_banner(ui, Icon::Warning, ALERT, &warn, &warn);
+                        ScrollArea::vertical()
+                            .id_salt("rel_insp_scroll")
+                            .show(ui, |ui| {
+                                let rel = &mut proj.relationships[idx];
+                                right_aligned_row(
+                                    ui,
+                                    |ui| {
+                                        ui.vertical(|ui| {
+                                            ui.label(heading(
+                                                &format!("{name_a} ↔ {name_b}"),
+                                                16.5,
+                                            ));
+                                            ui.label(muted(
+                                                &rel.evidence_episodes.join(", "),
+                                                12.0,
+                                            ));
+                                        });
+                                    },
+                                    |ui| {
+                                        ui.horizontal(|ui| {
+                                            if icon_button(
+                                                ui,
+                                                Icon::Trash,
+                                                "Xóa quan hệ này",
+                                                false,
+                                                false,
+                                                true,
+                                            ) {
+                                                deleted = true;
+                                            }
+                                            if icon_button(
+                                                ui,
+                                                if rel.locked { Icon::Lock } else { Icon::Unlock },
+                                                if rel.locked {
+                                                    "Đã khóa (bấm để mở khóa)"
+                                                } else {
+                                                    "Chưa khóa (bấm để khóa)"
+                                                },
+                                                rel.locked,
+                                                false,
+                                                true,
+                                            ) {
+                                                rel.locked = !rel.locked;
+                                            }
+                                        });
+                                    },
+                                );
                                 ui.add_space(8.0);
-                            }
 
-                            ui.label(muted("Loại quan hệ", 11.5));
-                            ui.text_edit_singleline(&mut rel.relation_type);
+                                if let Some(warn) = detect_hierarchy_inversion(rel) {
+                                    slim_banner(ui, Icon::Warning, ALERT, &warn, &warn);
+                                    ui.add_space(8.0);
+                                }
 
-                            ui.label(muted("Vai vế", 11.5));
-                            egui::ComboBox::from_id_salt("rel_hierarchy_cb")
-                                .selected_text(rel.hierarchy.label())
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(
-                                        &mut rel.hierarchy,
-                                        Hierarchy::AAboveB,
-                                        format!("{name_a} trên {name_b}"),
-                                    );
-                                    ui.selectable_value(
-                                        &mut rel.hierarchy,
-                                        Hierarchy::Equal,
-                                        "Ngang hàng",
-                                    );
-                                    ui.selectable_value(
-                                        &mut rel.hierarchy,
-                                        Hierarchy::BAboveA,
-                                        format!("{name_b} trên {name_a}"),
-                                    );
-                                });
+                                ui.label(muted("Loại quan hệ", 11.5));
+                                ui.text_edit_singleline(&mut rel.relation_type);
 
-                            ui.add_space(8.0);
-                            Frame::new()
-                                .fill(SURFACE_ALT)
-                                .corner_radius(8.0)
-                                .inner_margin(Margin::symmetric(10, 8))
-                                .show(ui, |ui| {
-                                    ui.label(RichText::new(format!("{name_a} → {name_b}")).size(13.0).color(CYAN));
-                                    ui.horizontal(|ui| {
-                                        ui.vertical(|ui| {
-                                            ui.label(muted("Tự xưng", 11.0));
-                                            ui.add(egui::TextEdit::singleline(&mut rel.a_to_b_self).desired_width(135.0));
-                                        });
-                                        ui.vertical(|ui| {
-                                            ui.label(muted("Gọi", 11.0));
-                                            ui.add(egui::TextEdit::singleline(&mut rel.a_to_b_other).desired_width(135.0));
+                                ui.label(muted("Vai vế", 11.5));
+                                egui::ComboBox::from_id_salt("rel_hierarchy_cb")
+                                    .selected_text(rel.hierarchy.label())
+                                    .show_ui(ui, |ui| {
+                                        ui.selectable_value(
+                                            &mut rel.hierarchy,
+                                            Hierarchy::AAboveB,
+                                            format!("{name_a} trên {name_b}"),
+                                        );
+                                        ui.selectable_value(
+                                            &mut rel.hierarchy,
+                                            Hierarchy::Equal,
+                                            "Ngang hàng",
+                                        );
+                                        ui.selectable_value(
+                                            &mut rel.hierarchy,
+                                            Hierarchy::BAboveA,
+                                            format!("{name_b} trên {name_a}"),
+                                        );
+                                    });
+
+                                ui.add_space(8.0);
+                                Frame::new()
+                                    .fill(SURFACE_ALT)
+                                    .corner_radius(8.0)
+                                    .inner_margin(Margin::symmetric(10, 8))
+                                    .show(ui, |ui| {
+                                        ui.label(
+                                            RichText::new(format!("{name_a} → {name_b}"))
+                                                .size(13.0)
+                                                .color(CYAN),
+                                        );
+                                        ui.horizontal(|ui| {
+                                            ui.vertical(|ui| {
+                                                ui.label(muted("Tự xưng", 11.0));
+                                                ui.add(
+                                                    egui::TextEdit::singleline(
+                                                        &mut rel.a_to_b_self,
+                                                    )
+                                                    .desired_width(135.0),
+                                                );
+                                            });
+                                            ui.vertical(|ui| {
+                                                ui.label(muted("Gọi", 11.0));
+                                                ui.add(
+                                                    egui::TextEdit::singleline(
+                                                        &mut rel.a_to_b_other,
+                                                    )
+                                                    .desired_width(135.0),
+                                                );
+                                            });
                                         });
                                     });
-                                });
 
-                            ui.add_space(8.0);
-                            Frame::new()
-                                .fill(SURFACE_ALT)
-                                .corner_radius(8.0)
-                                .inner_margin(Margin::symmetric(10, 8))
-                                .show(ui, |ui| {
-                                    ui.label(RichText::new(format!("{name_b} → {name_a}")).size(13.0).color(AMBER));
-                                    ui.horizontal(|ui| {
-                                        ui.vertical(|ui| {
-                                            ui.label(muted("Tự xưng", 11.0));
-                                            ui.add(egui::TextEdit::singleline(&mut rel.b_to_a_self).desired_width(135.0));
-                                        });
-                                        ui.vertical(|ui| {
-                                            ui.label(muted("Gọi", 11.0));
-                                            ui.add(egui::TextEdit::singleline(&mut rel.b_to_a_other).desired_width(135.0));
+                                ui.add_space(8.0);
+                                Frame::new()
+                                    .fill(SURFACE_ALT)
+                                    .corner_radius(8.0)
+                                    .inner_margin(Margin::symmetric(10, 8))
+                                    .show(ui, |ui| {
+                                        ui.label(
+                                            RichText::new(format!("{name_b} → {name_a}"))
+                                                .size(13.0)
+                                                .color(AMBER),
+                                        );
+                                        ui.horizontal(|ui| {
+                                            ui.vertical(|ui| {
+                                                ui.label(muted("Tự xưng", 11.0));
+                                                ui.add(
+                                                    egui::TextEdit::singleline(
+                                                        &mut rel.b_to_a_self,
+                                                    )
+                                                    .desired_width(135.0),
+                                                );
+                                            });
+                                            ui.vertical(|ui| {
+                                                ui.label(muted("Gọi", 11.0));
+                                                ui.add(
+                                                    egui::TextEdit::singleline(
+                                                        &mut rel.b_to_a_other,
+                                                    )
+                                                    .desired_width(135.0),
+                                                );
+                                            });
                                         });
                                     });
-                                });
-                        });
+                            });
 
                         if deleted {
                             proj.relationships.remove(idx);
@@ -1448,7 +1628,11 @@ impl ProjectPreviewApp {
                 (
                     BibleSubTab::Conflicts,
                     Icon::Warning,
-                    if conf_n > 0 { "Xung đột (!)" } else { "Xung đột" },
+                    if conf_n > 0 {
+                        "Xung đột (!)"
+                    } else {
+                        "Xung đột"
+                    },
                 ),
             ] {
                 if action_button(ui, icon, label, self.bible_tab == sub, true) {
@@ -1519,7 +1703,8 @@ impl ProjectPreviewApp {
                         "Thêm thuật ngữ vào Project Bible",
                         false,
                         true,
-                        !self.new_gloss_zh.trim().is_empty() && !self.new_gloss_vi.trim().is_empty(),
+                        !self.new_gloss_zh.trim().is_empty()
+                            && !self.new_gloss_vi.trim().is_empty(),
                     ) {
                         let item = MockGlossary {
                             zh: self.new_gloss_zh.trim().to_string(),
@@ -1574,8 +1759,16 @@ impl ProjectPreviewApp {
                                     |ui| {
                                         if icon_button(
                                             ui,
-                                            if item.locked { Icon::Lock } else { Icon::Unlock },
-                                            if item.locked { "Đã khóa" } else { "Chưa khóa" },
+                                            if item.locked {
+                                                Icon::Lock
+                                            } else {
+                                                Icon::Unlock
+                                            },
+                                            if item.locked {
+                                                "Đã khóa"
+                                            } else {
+                                                "Chưa khóa"
+                                            },
                                             item.locked,
                                             false,
                                             true,
@@ -1608,7 +1801,8 @@ impl ProjectPreviewApp {
                         "Thêm quy tắc sửa OCR/ASR",
                         false,
                         true,
-                        !self.new_fix_wrong.trim().is_empty() && !self.new_fix_right.trim().is_empty(),
+                        !self.new_fix_wrong.trim().is_empty()
+                            && !self.new_fix_right.trim().is_empty(),
                     ) {
                         let fix = MockHomophoneFix {
                             wrong: self.new_fix_wrong.trim().to_string(),
@@ -1635,9 +1829,13 @@ impl ProjectPreviewApp {
                                     ui,
                                     |ui| {
                                         ui.horizontal(|ui| {
-                                            ui.label(RichText::new(&fix.wrong).color(ALERT).size(15.0));
+                                            ui.label(
+                                                RichText::new(&fix.wrong).color(ALERT).size(15.0),
+                                            );
                                             ui.label("→");
-                                            ui.label(RichText::new(&fix.right).color(GOOD).size(15.0));
+                                            ui.label(
+                                                RichText::new(&fix.right).color(GOOD).size(15.0),
+                                            );
                                             pill_badge(ui, &format!("×{}", fix.count), MUTED);
                                         });
                                     },
@@ -1645,7 +1843,11 @@ impl ProjectPreviewApp {
                                         if icon_button(
                                             ui,
                                             if fix.locked { Icon::Lock } else { Icon::Unlock },
-                                            if fix.locked { "Đã khóa" } else { "Chưa khóa" },
+                                            if fix.locked {
+                                                "Đã khóa"
+                                            } else {
+                                                "Chưa khóa"
+                                            },
                                             fix.locked,
                                             false,
                                             true,
@@ -1686,8 +1888,12 @@ impl ProjectPreviewApp {
                                     pill_badge(ui, &conf.episode_label, AMBER);
                                 });
                                 ui.add_space(4.0);
-                                ui.label(RichText::new(format!("Cũ: {}", conf.old_value)).color(GOOD));
-                                ui.label(RichText::new(format!("Mới: {}", conf.new_value)).color(ALERT));
+                                ui.label(
+                                    RichText::new(format!("Cũ: {}", conf.old_value)).color(GOOD),
+                                );
+                                ui.label(
+                                    RichText::new(format!("Mới: {}", conf.new_value)).color(ALERT),
+                                );
                                 ui.add_space(8.0);
                                 ui.horizontal(|ui| {
                                     if action_button(ui, Icon::Lock, "Giữ cũ", true, true) {
@@ -1737,7 +1943,9 @@ impl ProjectPreviewApp {
                         egui::ComboBox::from_id_salt("set_genre")
                             .selected_text(&proj.genre)
                             .show_ui(ui, |ui| {
-                                for g in ["Tiên hiệp", "Cổ trang", "Xuyên không", "Hiện đại", "Khác"] {
+                                for g in
+                                    ["Tiên hiệp", "Cổ trang", "Xuyên không", "Hiện đại", "Khác"]
+                                {
                                     ui.selectable_value(&mut proj.genre, g.into(), g);
                                 }
                             });
@@ -2025,9 +2233,21 @@ impl ProjectPreviewApp {
                         egui::ComboBox::from_id_salt("add_rel_hier")
                             .selected_text(modal.hierarchy.label())
                             .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut modal.hierarchy, Hierarchy::AAboveB, "A trên B");
-                                ui.selectable_value(&mut modal.hierarchy, Hierarchy::Equal, "Ngang hàng");
-                                ui.selectable_value(&mut modal.hierarchy, Hierarchy::BAboveA, "B trên A");
+                                ui.selectable_value(
+                                    &mut modal.hierarchy,
+                                    Hierarchy::AAboveB,
+                                    "A trên B",
+                                );
+                                ui.selectable_value(
+                                    &mut modal.hierarchy,
+                                    Hierarchy::Equal,
+                                    "Ngang hàng",
+                                );
+                                ui.selectable_value(
+                                    &mut modal.hierarchy,
+                                    Hierarchy::BAboveA,
+                                    "B trên A",
+                                );
                             });
                         ui.horizontal(|ui| {
                             ui.vertical(|ui| {
@@ -2063,7 +2283,10 @@ impl ProjectPreviewApp {
                 keep = false;
             }
             if save_rel {
-                let rid = format!("rel-custom-{}", self.active_project().relationships.len() + 1);
+                let rid = format!(
+                    "rel-custom-{}",
+                    self.active_project().relationships.len() + 1
+                );
                 let rel = MockRelationship {
                     id: rid.clone(),
                     char_a_id: chars[modal.char_a_idx].id.clone(),

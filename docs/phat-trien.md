@@ -41,8 +41,7 @@ Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biê
 ```powershell
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
-.\.venv\Scripts\python.exe -m unittest discover -s backend
+.\qa\test.ps1
 cargo run --release --bin qa -- help
 .\qa\watchdog.ps1 -Build release
 ```
@@ -88,7 +87,7 @@ Khi một tập đã xuất nhưng hồ sơ chưa cập nhật, vào **Tập phi
 .\qa\screenshots.ps1 -SyncDemo
 ~~~
 
-Chế độ chụp này cần hai tệp thực thi pha-ngu và qa trong cùng thư mục. Nó dùng dự án giả lập riêng, không cần API hoặc GPU. Xem [trạng thái chờ](images/08-cho-dong-bo.png) và [kết quả](images/09-da-dong-bo.png).
+Thêm -VerifyOnly để kiểm tra thao tác qua Windows UI Automation khi cửa sổ khác đang che ứng dụng. Chế độ chụp này cần hai tệp thực thi pha-ngu và qa trong cùng thư mục. Nó dùng dự án giả lập riêng, không cần API hoặc GPU. Xem [trạng thái chờ](images/08-cho-dong-bo.png) và [kết quả](images/09-da-dong-bo.png).
 
 Chạy bộ kiểm tra nội dung từ thư mục gốc. Mỗi thư mục tập trong bộ dữ liệu phải có translation.json tương ứng với mã trong qa/gold/series.json. Dùng --gold để chọn bộ đáp án khác, --baseline để so với thư mục chạy trước có cùng mã tập. Khi câu nguồn hoặc mốc bị thay đổi, công cụ báo lỗi để người rà đối chiếu. Mã thoát khác 0 nếu còn lỗi.
 
@@ -99,3 +98,11 @@ $jobs = Get-ChildItem work -Directory | Where-Object { Test-Path (Join-Path $_.F
 ~~~
 
 Tệp rates-historical.json chứa đơn giá tham chiếu cũ của dự án theo USD trên một triệu token. Có thể thay bằng bảng giá của nhà cung cấp, gồm input, cached, output và write nếu có phí ghi cache. Bỏ --rates để xem riêng số đo. elapsed_ms là thời gian thực của bước, request_ms là tổng thời gian các cuộc gọi có thể chạy song song. Chỉ tính phí ước lượng cho phản hồi thành công có thống kê. Trường thiếu hoặc null biểu thị thiếu số liệu. Các job cũ dùng thống kê dịch tổng hợp nếu có. Tệp cloud-usage.jsonl mới tách lần thử, model và loại yêu cầu, không chứa lời thoại hoặc khóa API.
+
+Khi đang làm việc với một tính năng Spec Kit khác, có thể kiểm tra riêng đặc tả Phá Ngữ trong một phiên PowerShell mới bằng cấu hình chỉ áp dụng cho phiên đó.
+
+~~~powershell
+$env:SPECIFY_FEATURE_DIRECTORY = 'specs/001-dubbing-preview'
+$env:SPECIFY_FEATURE_NO_PERSIST = '1'
+.\.specify\scripts\powershell\check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks
+~~~

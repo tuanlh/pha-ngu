@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project_bible
+import project_bible_store
 
 
 class ProjectBibleTests(unittest.TestCase):
@@ -21,7 +22,7 @@ class ProjectBibleTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     project_bible.save(tmp, good)
                 self.assertEqual(path.read_text(encoding="utf8"), raw)
-            with patch.object(project_bible, "read_json", side_effect=PermissionError):
+            with patch("project_bible_store.read_json", side_effect=PermissionError):
                 with self.assertRaises(PermissionError):
                     project_bible.load(tmp, "p")
 
@@ -43,7 +44,7 @@ class ProjectBibleTests(unittest.TestCase):
             self.assertEqual(saved["story_memory"]["rolling_summary"], "Manual")
             self.assertEqual(saved["story_memory"]["episode_summaries"][0]["summary"], "Auto")
             self.assertEqual(saved["pending_conflicts"][0]["new_value"], "Khác")
-            self.assertEqual(project_bible.read_json(Path(tmp) / "snapshots/previous.json"), manual)
+            self.assertEqual(project_bible_store.read_json(Path(tmp) / "snapshots/previous.json"), manual)
 
     def test_two_workers_merge_without_losing_an_episode(self):
         from concurrent.futures import ThreadPoolExecutor

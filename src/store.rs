@@ -258,7 +258,7 @@ fn row_to_project(row: &rusqlite::Row<'_>) -> rusqlite::Result<Project> {
         name: row.get(1)?,
         genre,
         default_voice: row.get(3)?,
-        update_policy: ProjectUpdatePolicy::from_str(&policy_str),
+        update_policy: ProjectUpdatePolicy::from_storage(&policy_str),
         use_subtitles: row.get::<_, i64>(5)? != 0,
         use_vision_refs: row.get::<_, i64>(6)? != 0,
         notes: row.get(7)?,

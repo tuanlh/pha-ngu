@@ -61,9 +61,10 @@ pub fn configure(ctx: &egui::Context) {
             .find_map(|file| std::fs::read(font_dir.join(file)).ok())
     };
     if let Some(bytes) = load_first_font(&["msyh.ttc", "simsun.ttc", "YuGothR.ttc"]) {
-        fonts
-            .font_data
-            .insert("CJK Regular".into(), egui::FontData::from_owned(bytes).into());
+        fonts.font_data.insert(
+            "CJK Regular".into(),
+            egui::FontData::from_owned(bytes).into(),
+        );
         for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
             let list = fonts.families.entry(family).or_default();
             let idx = usize::from(!list.is_empty());
@@ -114,9 +115,11 @@ pub fn muted(label: &str, size: f32) -> RichText {
 
 pub fn faction_color(faction: &str) -> Color32 {
     let f = faction.to_lowercase();
-    if f.contains("chính") || f.contains("thanh vân") || f.contains("đại lý") || f.contains("tông") {
+    if f.contains("chính") || f.contains("thanh vân") || f.contains("đại lý") || f.contains("tông")
+    {
         CYAN
-    } else if f.contains("ma") || f.contains("huyết") || f.contains("địch") || f.contains("ác") {
+    } else if f.contains("ma") || f.contains("huyết") || f.contains("địch") || f.contains("ác")
+    {
         ALERT
     } else if f.contains("hoàng") || f.contains("triều") {
         AMBER
@@ -312,7 +315,8 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
         Icon::Warning => {
             line(&[(0.0, -0.36), (0.38, 0.32), (-0.38, 0.32), (0.0, -0.36)]);
             line(&[(0.0, -0.12), (0.0, 0.10)]);
-            ui.painter().circle_filled(at(0.0, 0.22), size * 0.05, color);
+            ui.painter()
+                .circle_filled(at(0.0, 0.22), size * 0.05, color);
         }
         Icon::Back => {
             line(&[(0.34, 0.0), (-0.34, 0.0)]);
@@ -342,7 +346,13 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
             rect(-0.38, -0.30, 0.38, 0.30, 2.0);
             ui.painter()
                 .circle_filled(at(-0.16, -0.10), size * 0.07, color);
-            line(&[(-0.32, 0.24), (-0.06, 0.02), (0.10, 0.14), (0.24, -0.02), (0.34, 0.24)]);
+            line(&[
+                (-0.32, 0.24),
+                (-0.06, 0.02),
+                (0.10, 0.14),
+                (0.24, -0.02),
+                (0.34, 0.24),
+            ]);
         }
         Icon::Edit => {
             line(&[
@@ -442,7 +452,9 @@ pub fn action_button(ui: &mut Ui, icon: Icon, title: &str, primary: bool, enable
             visuals.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, TEXT);
         }
         let color = if primary && enabled { BACKDROP } else { TEXT };
-        let label = RichText::new(format!("     {title}")).size(14.5).color(color);
+        let label = RichText::new(format!("     {title}"))
+            .size(14.5)
+            .color(color);
         let resp = ui.add_enabled(
             enabled,
             egui::Button::new(label)
@@ -798,7 +810,10 @@ pub(crate) fn decode_portrait_square(path: &Path) -> Option<ColorImage> {
     let cropped = img.crop_imm(x0, y0, side, side);
     let resized = cropped.resize_exact(160, 160, image::imageops::FilterType::Triangle);
     let rgba = resized.to_rgba8();
-    Some(ColorImage::from_rgba_unmultiplied([160, 160], rgba.as_raw()))
+    Some(ColorImage::from_rgba_unmultiplied(
+        [160, 160],
+        rgba.as_raw(),
+    ))
 }
 
 pub(crate) fn decode_portrait_full(path: &Path) -> Option<(ColorImage, [usize; 2])> {
@@ -817,10 +832,18 @@ pub(crate) fn decode_portrait_full(path: &Path) -> Option<(ColorImage, [usize; 2
     };
     let dims = [scaled.width() as usize, scaled.height() as usize];
     let rgba = scaled.to_rgba8();
-    Some((ColorImage::from_rgba_unmultiplied(dims, rgba.as_raw()), dims))
+    Some((
+        ColorImage::from_rgba_unmultiplied(dims, rgba.as_raw()),
+        dims,
+    ))
 }
 
-fn build_portrait_image(seed: &str, variant: usize, accent: Color32, is_female: bool) -> ColorImage {
+fn build_portrait_image(
+    seed: &str,
+    variant: usize,
+    accent: Color32,
+    is_female: bool,
+) -> ColorImage {
     let size = 128usize;
     let mut pixels = vec![Color32::TRANSPARENT; size * size];
     let hash = seed.bytes().fold(variant as u32 * 37 + 13, |acc, b| {
@@ -1014,7 +1037,8 @@ mod tests {
 
     #[test]
     fn decode_portrait_square_crops_and_resizes_image() {
-        let dir = std::env::temp_dir().join(format!("pha-ngu-portrait-test-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("pha-ngu-portrait-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("sample.jpg");
         let img = image::RgbImage::from_fn(320, 180, |x, y| {

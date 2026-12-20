@@ -59,9 +59,10 @@ pub fn configure(ctx: &egui::Context) {
             .find_map(|file| std::fs::read(font_dir.join(file)).ok())
     };
     if let Some(bytes) = load_first_font(&["msyh.ttc", "simsun.ttc", "YuGothR.ttc"]) {
-        fonts
-            .font_data
-            .insert("CJK Regular".into(), egui::FontData::from_owned(bytes).into());
+        fonts.font_data.insert(
+            "CJK Regular".into(),
+            egui::FontData::from_owned(bytes).into(),
+        );
         for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
             let list = fonts.families.entry(family).or_default();
             let idx = usize::from(!list.is_empty());
@@ -255,12 +256,7 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
         }
         Icon::Unlock => {
             rect(-0.28, -0.04, 0.28, 0.36, 2.0);
-            line(&[
-                (-0.16, -0.04),
-                (-0.16, -0.26),
-                (0.0, -0.36),
-                (0.16, -0.26),
-            ]);
+            line(&[(-0.16, -0.04), (-0.16, -0.26), (0.0, -0.36), (0.16, -0.26)]);
         }
         Icon::Play => {
             line(&[(-0.20, -0.32), (0.32, 0.0), (-0.20, 0.32), (-0.20, -0.32)]);
@@ -271,7 +267,8 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
         Icon::Warning => {
             line(&[(0.0, -0.36), (0.38, 0.32), (-0.38, 0.32), (0.0, -0.36)]);
             line(&[(0.0, -0.12), (0.0, 0.10)]);
-            ui.painter().circle_filled(at(0.0, 0.22), size * 0.05, color);
+            ui.painter()
+                .circle_filled(at(0.0, 0.22), size * 0.05, color);
         }
         Icon::Back => {
             line(&[(0.34, 0.0), (-0.34, 0.0)]);
@@ -301,10 +298,23 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
             rect(-0.38, -0.30, 0.38, 0.30, 2.0);
             ui.painter()
                 .circle_filled(at(-0.16, -0.10), size * 0.07, color);
-            line(&[(-0.32, 0.24), (-0.06, 0.02), (0.10, 0.14), (0.24, -0.02), (0.34, 0.24)]);
+            line(&[
+                (-0.32, 0.24),
+                (-0.06, 0.02),
+                (0.10, 0.14),
+                (0.24, -0.02),
+                (0.34, 0.24),
+            ]);
         }
         Icon::Edit => {
-            line(&[(-0.32, 0.32), (-0.26, 0.10), (0.18, -0.34), (0.34, -0.18), (-0.10, 0.26), (-0.32, 0.32)]);
+            line(&[
+                (-0.32, 0.32),
+                (-0.26, 0.10),
+                (0.18, -0.34),
+                (0.34, -0.18),
+                (-0.10, 0.26),
+                (-0.32, 0.32),
+            ]);
         }
         Icon::Trash => {
             line(&[(-0.32, -0.22), (0.32, -0.22)]);
@@ -312,19 +322,31 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
             rect(-0.24, -0.22, 0.24, 0.34, 1.5);
         }
         Icon::Sparkles => {
-            line(&[(0.0, -0.38), (0.08, -0.08), (0.38, 0.0), (0.08, 0.08), (0.0, 0.38), (-0.08, 0.08), (-0.38, 0.0), (-0.08, -0.08), (0.0, -0.38)]);
+            line(&[
+                (0.0, -0.38),
+                (0.08, -0.08),
+                (0.38, 0.0),
+                (0.08, 0.08),
+                (0.0, 0.38),
+                (-0.08, 0.08),
+                (-0.38, 0.0),
+                (-0.08, -0.08),
+                (0.0, -0.38),
+            ]);
         }
         Icon::Clock => {
             ui.painter().circle_stroke(center, size * 0.36, stroke);
             line(&[(0.0, -0.20), (0.0, 0.0), (0.16, 0.06)]);
         }
         Icon::Male => {
-            ui.painter().circle_stroke(at(-0.08, 0.10), size * 0.22, stroke);
+            ui.painter()
+                .circle_stroke(at(-0.08, 0.10), size * 0.22, stroke);
             line(&[(0.08, -0.06), (0.32, -0.30)]);
             line(&[(0.12, -0.30), (0.32, -0.30), (0.32, -0.10)]);
         }
         Icon::Female => {
-            ui.painter().circle_stroke(at(0.0, -0.12), size * 0.22, stroke);
+            ui.painter()
+                .circle_stroke(at(0.0, -0.12), size * 0.22, stroke);
             line(&[(0.0, 0.10), (0.0, 0.38)]);
             line(&[(-0.14, 0.25), (0.14, 0.25)]);
         }
@@ -356,7 +378,15 @@ pub fn draw_icon(ui: &Ui, icon: Icon, center: Pos2, size: f32, color: Color32) {
             line(&[(-0.26, 0.15), (0.14, 0.15)]);
         }
         Icon::Eye => {
-            line(&[(-0.40, 0.0), (-0.18, -0.22), (0.18, -0.22), (0.40, 0.0), (0.18, 0.22), (-0.18, 0.22), (-0.40, 0.0)]);
+            line(&[
+                (-0.40, 0.0),
+                (-0.18, -0.22),
+                (0.18, -0.22),
+                (0.40, 0.0),
+                (0.18, 0.22),
+                (-0.18, 0.22),
+                (-0.40, 0.0),
+            ]);
             ui.painter().circle_filled(center, size * 0.11, color);
         }
     }
@@ -502,7 +532,9 @@ pub fn action_button(ui: &mut Ui, icon: Icon, title: &str, primary: bool, enable
             visuals.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, TEXT);
         }
         let color = if primary && enabled { BACKDROP } else { TEXT };
-        let label = RichText::new(format!("     {title}")).size(14.5).color(color);
+        let label = RichText::new(format!("     {title}"))
+            .size(14.5)
+            .color(color);
         let resp = ui.add_enabled(
             enabled,
             egui::Button::new(label)
@@ -556,7 +588,11 @@ pub fn callout_banner(ui: &mut Ui, icon: Icon, accent: Color32, title: &str, bod
         });
 }
 
-pub fn right_aligned_row(ui: &mut Ui, add_left: impl FnOnce(&mut Ui), add_right: impl FnOnce(&mut Ui)) {
+pub fn right_aligned_row(
+    ui: &mut Ui,
+    add_left: impl FnOnce(&mut Ui),
+    add_right: impl FnOnce(&mut Ui),
+) {
     ui.horizontal(|ui| {
         add_left(ui);
         ui.with_layout(Layout::right_to_left(Align::Center), add_right);
@@ -596,7 +632,12 @@ impl PortraitCache {
     }
 }
 
-fn build_portrait_image(seed: &str, variant: usize, accent: Color32, is_female: bool) -> ColorImage {
+fn build_portrait_image(
+    seed: &str,
+    variant: usize,
+    accent: Color32,
+    is_female: bool,
+) -> ColorImage {
     let size = 128usize;
     let mut pixels = vec![Color32::TRANSPARENT; size * size];
     let hash = seed.bytes().fold(variant as u32 * 37 + 13, |acc, b| {
@@ -621,7 +662,8 @@ fn build_portrait_image(seed: &str, variant: usize, accent: Color32, is_female: 
             let fy = y as f32;
             let t = fy / size as f32;
             // Atmospheric gradient background
-            let bg_r = (18.0 + accent.r() as f32 * 0.22 * (1.0 - t) + (variant as f32) * 8.0).min(255.0) as u8;
+            let bg_r = (18.0 + accent.r() as f32 * 0.22 * (1.0 - t) + (variant as f32) * 8.0)
+                .min(255.0) as u8;
             let bg_g = (28.0 + accent.g() as f32 * 0.24 * (1.0 - t)).min(255.0) as u8;
             let bg_b = (38.0 + accent.b() as f32 * 0.28 * (1.0 - t)).min(255.0) as u8;
             let mut c = Color32::from_rgb(bg_r, bg_g, bg_b);

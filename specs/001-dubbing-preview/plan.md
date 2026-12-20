@@ -135,3 +135,7 @@ Rust và Python dùng chung khóa tệp bible.lock trên Windows. Mỗi lần gh
 ## T115–T117 — Đồng bộ, chất lượng và chi phí
 
 Ghi yêu cầu đồng bộ bền vững trong job, lưu mã yêu cầu đã áp dụng cùng giao dịch với Project Bible. Thử lại sau xuất và qua CLI cục bộ. Theo dõi các chỉ số API theo công đoạn, tách số đo khỏi đơn giá do người dùng cung cấp. Kiểm tra xuyên tập dùng câu nguồn và đáp án cố định độc lập với model dịch.
+
+## T118 — Cấu trúc module và kiểm thử
+
+Tách điều phối Rust theo job, Project và cấu hình, tách chuẩn bị media khỏi xuất video, và tách ba trang Project theo nội dung. Backend tách kế hoạch dịch, checkpoint, kiểm tra câu, lưu Project Bible và ảnh tham chiếu. CI và máy phát triển dùng chung lệnh kiểm thử Windows.

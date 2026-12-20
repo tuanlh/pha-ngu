@@ -118,3 +118,9 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 - **FR-013** — App chỉ lưu cấu hình vào SQLite (`settings.cloud_api`) sau khi API trả lời thử thành công, nạp lại ở lần mở sau, và kiểm tra lại API trước khi chạy stage dịch/mô tả; khi API không dùng được, job dừng trước stage đó với thông báo rõ ràng. Key không xuất hiện trong log, dòng lệnh hay Git.
 - **FR-014** — Dịch dùng ngữ cảnh dài: một request Hồ sơ phim cho cả transcript (tóm tắt, nhân vật, thuật ngữ, xưng hô, thể loại, sửa đồng âm), sau đó các lô khoảng 80 dòng cắt theo khoảng lặng cảnh (không cắt giữa một câu bị tách qua hai dòng phụ đề), mặc định bật suy luận mức low khi dịch và soát (`DUB_CLOUD_REASONING=none` để tắt; Hồ sơ phim, mô tả video và lệnh kiểm tra API không suy luận). Sau lần dịch đầu, mỗi lô có một lượt soát lại; bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không mất tên, thuật ngữ. App tự ghép tên Hán-Việt và thuật ngữ profile; prompt mỗi lô chỉ chứa tên và thuật ngữ được nhắc tới trong lô. Kiểm tra tất định từng dòng (rỗng, chữ Hán, Pinyin, từ ngoại, rớt phủ định, số lượng, quá dài, lặp ý giữa hai dòng) và gửi lại các dòng lỗi. Checkpoint theo lô để tiếp tục khi lỗi mạng.
 
+
+## Hồ sơ phim dùng chung giữa các tập
+
+- **FR-015** — Các tập trong cùng một Project dùng chung nhân vật, thuật ngữ, quan hệ, quy tắc sửa và ảnh tham chiếu. Chỉnh sửa đã khóa được bảo vệ khi hợp nhất. Một quy tắc đồng âm chỉ nhận một xác nhận cho mỗi phương án theo mã tập đã lưu.
+- **FR-016** — Khi không ghi được hồ sơ sau dịch, lưu yêu cầu cập nhật để thử lại. Video đã xuất vẫn mở được. Trang Tập phim hiển thị trạng thái chờ và cho phép thử lại riêng phần đồng bộ từ kết quả đã lưu.
+- **SC-007** — Kiểm tra việc ghi đồng thời, đọc hồ sơ cũ và thử lại sau khi mất xác nhận. Mỗi yêu cầu đồng bộ chỉ được áp dụng một lần. Bộ hồi quy xuyên tập phát hiện thay đổi tên, người nói, phủ định, số lượng hoặc xưng hô trên các câu có đáp án.

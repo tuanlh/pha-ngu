@@ -4,13 +4,10 @@ use std::path::Path;
 use eframe::egui::{
     self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2,
 };
-use thuyet_minh::project::{
-    Hierarchy, ProjectBible, ProjectCharacter, detect_hierarchy_inversion,
-};
+use thuyet_minh::project::{Hierarchy, ProjectBible, ProjectCharacter, detect_hierarchy_inversion};
 
 use super::theme::{
-    ALERT, AMBER, BACKDROP, BORDER, MUTED, PortraitCache, SURFACE, SURFACE_ALT, TEXT,
-    faction_color,
+    ALERT, AMBER, BACKDROP, BORDER, MUTED, PortraitCache, SURFACE, SURFACE_ALT, TEXT, faction_color,
 };
 
 #[derive(Clone, PartialEq, Eq)]
@@ -79,7 +76,11 @@ impl GraphState {
                 let mut placed = 0usize;
                 let mut ring = 0usize;
                 while placed < n {
-                    let cap = if ring == 0 && n > 12 { 1 } else { 10 + ring * 6 };
+                    let cap = if ring == 0 && n > 12 {
+                        1
+                    } else {
+                        10 + ring * 6
+                    };
                     let count = (n - placed).min(cap);
                     let radius = if count == 1 && ring == 0 {
                         0.0
@@ -127,8 +128,10 @@ impl GraphState {
                     });
                     let g_angle =
                         (gi as f32 / g_count) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
-                    let center =
-                        Vec2::new(g_angle.cos() * group_radius, g_angle.sin() * group_radius * 0.72);
+                    let center = Vec2::new(
+                        g_angle.cos() * group_radius,
+                        g_angle.sin() * group_radius * 0.72,
+                    );
                     let m_count = members.len();
                     if m_count <= 8 {
                         for (mi, ch) in members.into_iter().enumerate() {
@@ -252,7 +255,8 @@ pub fn show_relationship_graph(
         };
         let pa = to_screen(pos_a_w);
         let pb = to_screen(pos_b_w);
-        let selected = matches!(&state.selection, GraphSelection::Relationship(id) if id == &rel.id);
+        let selected =
+            matches!(&state.selection, GraphSelection::Relationship(id) if id == &rel.id);
         let inverted = detect_hierarchy_inversion(rel).is_some();
         let edge_active = !has_filter
             || (active_nodes.contains(&rel.char_a_id) && active_nodes.contains(&rel.char_b_id));
@@ -267,13 +271,13 @@ pub fn show_relationship_graph(
             MUTED
         };
         let alpha = if edge_active { 235 } else { 45 };
-        let line_color = Color32::from_rgba_unmultiplied(
-            base_color.r(),
-            base_color.g(),
-            base_color.b(),
-            alpha,
-        );
-        let width = if selected || inverted { 2.4_f32 } else { 1.5_f32 };
+        let line_color =
+            Color32::from_rgba_unmultiplied(base_color.r(), base_color.g(), base_color.b(), alpha);
+        let width = if selected || inverted {
+            2.4_f32
+        } else {
+            1.5_f32
+        };
 
         painter.line_segment([pa, pb], Stroke::new(width, line_color));
 
@@ -329,7 +333,14 @@ pub fn show_relationship_graph(
         painter.rect_stroke(
             pill_rect,
             CornerRadius::same(11),
-            Stroke::new(if selected || inverted { 1.5_f32 } else { 1.0_f32 }, pill_stroke),
+            Stroke::new(
+                if selected || inverted {
+                    1.5_f32
+                } else {
+                    1.0_f32
+                },
+                pill_stroke,
+            ),
             StrokeKind::Middle,
         );
         let label_color = if !edge_active {
@@ -383,8 +394,13 @@ pub fn show_relationship_graph(
             continue;
         };
         let pos = to_screen(world_pos);
-        let hit_rect = Rect::from_center_size(pos + Vec2::new(0.0, 12.0), Vec2::new(card_w, card_h));
-        let resp = ui.interact(hit_rect, ui.id().with(("node", &ch.id)), Sense::click_and_drag());
+        let hit_rect =
+            Rect::from_center_size(pos + Vec2::new(0.0, 12.0), Vec2::new(card_w, card_h));
+        let resp = ui.interact(
+            hit_rect,
+            ui.id().with(("node", &ch.id)),
+            Sense::click_and_drag(),
+        );
 
         if resp.drag_started() {
             state.dragging_node = Some(ch.id.clone());
@@ -435,8 +451,7 @@ pub fn show_relationship_graph(
         );
 
         let avatar_rect = Rect::from_center_size(pos, Vec2::splat(node_r * 2.0));
-        let img_path = project_dir
-            .and_then(|dir| ch.portraits.first().map(|p| dir.join(&p.path)));
+        let img_path = project_dir.and_then(|dir| ch.portraits.first().map(|p| dir.join(&p.path)));
         let tex = portraits.get_or_create(
             ui.ctx(),
             &ch.id,

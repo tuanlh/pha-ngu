@@ -381,7 +381,10 @@ impl DubbingApp {
                             let found = if target == "first" {
                                 bible.characters.iter().find(|c| !c.portraits.is_empty())
                             } else {
-                                bible.characters.iter().find(|c| c.id == target && !c.portraits.is_empty())
+                                bible
+                                    .characters
+                                    .iter()
+                                    .find(|c| c.id == target && !c.portraits.is_empty())
                             };
                             if let Some(ch) = found {
                                 self.selected_char_id = Some(ch.id.clone());
@@ -1200,7 +1203,9 @@ impl eframe::App for DubbingApp {
                                     }
                                     if let Some(error) = &self.error {
                                         ui.add_space(18.0);
-                                        ui.label(egui::RichText::new(error).size(16.0).color(ALERT));
+                                        ui.label(
+                                            egui::RichText::new(error).size(16.0).color(ALERT),
+                                        );
                                     }
                                 });
                             });

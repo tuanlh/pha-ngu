@@ -4,9 +4,7 @@ use eframe::egui::{
     self, Align2, Color32, CornerRadius, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2,
 };
 
-use crate::data::{
-    Hierarchy, MockCharacter, MockProject, detect_hierarchy_inversion,
-};
+use crate::data::{Hierarchy, MockCharacter, MockProject, detect_hierarchy_inversion};
 use crate::theme::{
     ALERT, AMBER, BACKDROP, BORDER, MUTED, PortraitCache, SURFACE, SURFACE_ALT, TEXT, faction_color,
 };
@@ -75,7 +73,8 @@ impl GraphState {
                 let n = chars.len().max(1) as f32;
                 let radius = (150.0 + n * 16.0).min(270.0);
                 for (i, ch) in chars.iter().enumerate() {
-                    let angle = (i as f32 / n) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+                    let angle =
+                        (i as f32 / n) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
                     self.positions.insert(
                         ch.id.clone(),
                         Vec2::new(angle.cos() * radius, angle.sin() * radius * 0.78),
@@ -94,8 +93,12 @@ impl GraphState {
                 let g_count = groups.len().max(1) as f32;
                 let group_radius = if groups.len() <= 1 { 0.0 } else { 255.0 };
                 for (gi, (_, members)) in groups.into_iter().enumerate() {
-                    let g_angle = (gi as f32 / g_count) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
-                    let center = Vec2::new(g_angle.cos() * group_radius, g_angle.sin() * group_radius * 0.72);
+                    let g_angle =
+                        (gi as f32 / g_count) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+                    let center = Vec2::new(
+                        g_angle.cos() * group_radius,
+                        g_angle.sin() * group_radius * 0.72,
+                    );
                     let m_count = members.len();
                     for (mi, ch) in members.into_iter().enumerate() {
                         let offset = if m_count == 1 {
@@ -200,7 +203,8 @@ pub fn show_relationship_graph(
         };
         let pa = to_screen(pos_a_w);
         let pb = to_screen(pos_b_w);
-        let selected = matches!(&state.selection, GraphSelection::Relationship(id) if id == &rel.id);
+        let selected =
+            matches!(&state.selection, GraphSelection::Relationship(id) if id == &rel.id);
         let inverted = detect_hierarchy_inversion(rel).is_some();
         let edge_active = !has_filter
             || (active_nodes.contains(&rel.char_a_id) && active_nodes.contains(&rel.char_b_id));
@@ -215,8 +219,13 @@ pub fn show_relationship_graph(
             MUTED
         };
         let alpha = if edge_active { 235 } else { 45 };
-        let line_color = Color32::from_rgba_unmultiplied(base_color.r(), base_color.g(), base_color.b(), alpha);
-        let width = if selected || inverted { 2.4_f32 } else { 1.5_f32 };
+        let line_color =
+            Color32::from_rgba_unmultiplied(base_color.r(), base_color.g(), base_color.b(), alpha);
+        let width = if selected || inverted {
+            2.4_f32
+        } else {
+            1.5_f32
+        };
 
         painter.line_segment([pa, pb], Stroke::new(width, line_color));
 
@@ -229,7 +238,11 @@ pub fn show_relationship_graph(
             let wing = 8.0 * state.zoom.clamp(0.75, 1.25);
             let p1 = tip - forward * (wing * 1.4) + perp * (wing * 0.65);
             let p2 = tip - forward * (wing * 1.4) - perp * (wing * 0.65);
-            painter.add(egui::Shape::convex_polygon(vec![tip, p1, p2], line_color, Stroke::NONE));
+            painter.add(egui::Shape::convex_polygon(
+                vec![tip, p1, p2],
+                line_color,
+                Stroke::NONE,
+            ));
         };
         let node_offset = 40.0 * state.zoom;
         if len > node_offset * 2.2 {
@@ -265,7 +278,14 @@ pub fn show_relationship_graph(
         painter.rect_stroke(
             pill_rect,
             CornerRadius::same(11),
-            Stroke::new(if selected || inverted { 1.5_f32 } else { 1.0_f32 }, pill_stroke),
+            Stroke::new(
+                if selected || inverted {
+                    1.5_f32
+                } else {
+                    1.0_f32
+                },
+                pill_stroke,
+            ),
             StrokeKind::Middle,
         );
         let label_color = if !edge_active {
@@ -320,8 +340,13 @@ pub fn show_relationship_graph(
             continue;
         };
         let pos = to_screen(world_pos);
-        let hit_rect = Rect::from_center_size(pos + Vec2::new(0.0, 12.0), Vec2::new(card_w, card_h));
-        let resp = ui.interact(hit_rect, ui.id().with(("node", &ch.id)), Sense::click_and_drag());
+        let hit_rect =
+            Rect::from_center_size(pos + Vec2::new(0.0, 12.0), Vec2::new(card_w, card_h));
+        let resp = ui.interact(
+            hit_rect,
+            ui.id().with(("node", &ch.id)),
+            Sense::click_and_drag(),
+        );
 
         if resp.drag_started() {
             state.dragging_node = Some(ch.id.clone());
@@ -357,7 +382,8 @@ pub fn show_relationship_graph(
         };
 
         // Subtle shadow & card plate below avatar
-        let plate = Rect::from_center_size(pos + Vec2::new(0.0, node_r + 18.0), Vec2::new(card_w, 34.0));
+        let plate =
+            Rect::from_center_size(pos + Vec2::new(0.0, node_r + 18.0), Vec2::new(card_w, 34.0));
         let plate_alpha = if node_active { 235 } else { 90 };
         painter.rect_filled(
             plate,

@@ -41,7 +41,7 @@ impl ProjectUpdatePolicy {
         }
     }
 
-    pub fn from_str(value: &str) -> Self {
+    pub fn from_storage(value: &str) -> Self {
         match value {
             "ask_before_overwrite" => Self::AskBeforeOverwrite,
             "strict_lock" => Self::StrictLock,
@@ -264,24 +264,23 @@ impl ProjectBible {
 
     pub fn resolve_conflict(&mut self, idx: usize, keep_old: bool) {
         let conflict = self.pending_conflicts.remove(idx);
-        if conflict.kind == "dong_am" {
-            if let Some(fix) = self
+        if conflict.kind == "dong_am"
+            && let Some(fix) = self
                 .homophone_fixes
                 .iter_mut()
                 .find(|f| f.wrong == conflict.target_label)
-            {
-                if !keep_old {
-                    fix.right = conflict.new_value;
-                    fix.count = conflict.count;
-                    fix.evidence_episodes = conflict.evidence_episodes;
-                    for other in &mut self.pending_conflicts {
-                        if other.kind == "dong_am" && other.target_label == fix.wrong {
-                            other.old_value = fix.right.clone();
-                        }
+        {
+            if !keep_old {
+                fix.right = conflict.new_value;
+                fix.count = conflict.count;
+                fix.evidence_episodes = conflict.evidence_episodes;
+                for other in &mut self.pending_conflicts {
+                    if other.kind == "dong_am" && other.target_label == fix.wrong {
+                        other.old_value = fix.right.clone();
                     }
                 }
-                fix.locked = true;
             }
+            fix.locked = true;
         }
     }
 

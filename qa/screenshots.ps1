@@ -14,6 +14,7 @@
 param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Video')][string]$Source,
     [Parameter(Mandatory = $true, ParameterSetName = 'Sync')][switch]$SyncDemo,
+    [Parameter(ParameterSetName = 'Sync')][switch]$VerifyOnly,
     [string]$Start = '150',
     [string]$Duration = '75',
     [int]$ProcessStep = 4,
@@ -43,10 +44,11 @@ if ($SyncDemo) {
         if ($LASTEXITCODE -ne 0) { throw 'Sync fixture failed' }
         $process = Start-Process $Exe -WindowStyle Hidden -ArgumentList '--open-project',$projectId,'--tab','episodes' -PassThru
         $retry = Wait-Element $process 'Đồng bộ lại' $null 10
-        Save-Window $process (Join-Path $Out '08-cho-dong-bo.png')
-        Click-Element $retry
+        if (-not $VerifyOnly) { Save-Window $process (Join-Path $Out '08-cho-dong-bo.png') }
+        $invoke = $retry.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
+        $invoke.Invoke()
         $null = Wait-Element $process 'Video thuyết minh đã sẵn sàng' $null 12
-        Save-Window $process (Join-Path $Out '09-da-dong-bo.png')
+        if (-not $VerifyOnly) { Save-Window $process (Join-Path $Out '09-da-dong-bo.png') }
         $bible = Get-Content -Raw -Encoding utf8 (Join-Path $env:DUB_WORK_DIR "projects\$projectId\bible.json") | ConvertFrom-Json
         if ($bible.sync_receipts.Count -ne 1 -or $bible.story_memory.rolling_summary -ne 'Hai người bạn gặp lại nhau.') {
             throw 'Missing sync receipt or summary'

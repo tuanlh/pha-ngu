@@ -10,7 +10,6 @@ then repair requests for the lines that still fail -> a checkpoint per batch for
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -21,6 +20,14 @@ import time
 import zipfile
 
 from cloud import Client, CloudError
+from cloud_batch_plan import (
+    BATCH_LINES, BATCH_MAX, PART_TAIL_LINES, TERMINAL, batch_size, continues, group_max_lines, history_from, history_mode,
+    history_step, long_segments, main_budget, main_reasoning, part_groups, part_minutes, part_tail_lines,
+    plan_batches, plan_block_groups, plan_even_parts, plan_parallel_parts, plan_segments, plan_streams,
+    segment_seconds, split_on_cut,
+)
+from cloud_checkpoint import _hash, _source_key, restore_batches, save_batch
+from cloud_dialogue_checks import direct_address, finish_line, group_problems, line_problems, meaning_problems, respectful_hail, seconds, self_words
 from common import progress as _progress, read_json, write_json
 from profiles import PROFILE_IDS, compose_name, load_profile, resolve_profile_id
 from refine import (
@@ -34,41 +41,30 @@ import vision_speakers
 import series_glossary
 from subtitle_evidence import apply_evidence, load_evidence
 from translate import (
-    GENERIC_ADDRESS, HAN, SCENE_GAP_MS, _name_forms, _place_forms, detect_dropped_negation, detect_english_leaks, detect_foreign_words,
-    detect_pinyin_leaks, fix_approx_tens, fix_register_mix, mandarin, normalize_dialogue, numeric_line,
+    GENERIC_ADDRESS, HAN, SCENE_GAP_MS, _name_forms, _place_forms, mandarin, normalize_dialogue, numeric_line,
     quantity_note, scene_bible,
 )
 
 BIBLE_VERSION = "cloud-bible-v12"
 PROMPT_VERSION = "cloud-dialogue-v28"
-# Measured on one 30-minute clip (T066): 60-80 lines read best; from about 110 the model starts copying the
-# prompt back (Chinese, tags) and quality drops. The hard ceiling is BATCH_MAX + 8.
-BATCH_LINES = 80
-BATCH_MIN = 48
-BATCH_MAX = 96
 CONTEXT_BEFORE = 8
-HISTORY_STEP = 1500
-# A film longer than twice this many seconds is translated in parts of this length (see plan_segments).
-SEGMENT_SECONDS = 1800
-PART_TAIL_LINES = 40  # lines of the part before that an even part (plan_even_parts) reads with a draft Vietnamese
-GROUP_MAX_LINES = 800  # most lines of one block group (group_max_lines): about 40k tokens of history
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
 BIBLE_PART_CHARS = 60_000
 REPAIR_ROUNDS = 2
-SYLLABLES_PER_SECOND = 7.0
+BUDGET_TAG_RE = re.compile(r"\[≤\d+\]")
+
+
+PLAIN_STREAMS = 3  # without history the batches run in at most this many independent streams, however many requests the key allows
+
+
+SPLIT_MIN = 12  # a block (or review) answer that was cut off is split in two once it holds at least twice this many lines
 # Reading budget (on by default, DUB_CLOUD_BUDGET=0 turns it off): VieNeu reads a line in about 0.27 s + 0.20 s per syllable (fitted on
 # 2,795 real lines, R2 0.93) and the export speeds the voice up to fit the slot between the card's start and the next card.
 TTS_BASE_SECONDS = 0.27
 TTS_SECONDS_PER_SYLLABLE = 0.20
 SLOT_TAIL_MS = 650
 SPEEDUP_TARGET = 1.15
-# Two subtitle cards are one spoken sentence when they follow within this gap (and the first does not end it).
-SPLIT_GAP_MS = 300
-TERMINAL = "。！？!?…"
-# A card ending on one of these cannot end a sentence: 的 / 把 / 因为 … needs what follows.
-OPEN_ENDINGS = ("的", "地", "得", "和", "跟", "把", "被", "因为", "如果", "要是", "虽然", "但", "但是", "就", "才",
-                "还", "也", "不", "没", "在", "给", "让", "对", "从", "向", "为了", "而", "与", "及", "或")
 # A label the model meant for the speaker>listener column: Chinese names or roles, ? and brackets only.
 LABEL = r"[\u3400-\u9fff?？()（）·]{1,12}"
 LABEL_RE = re.compile(rf"^\s*({LABEL})\s*[>＞]\s*({LABEL})\s*[:：]?\s*(?=\S)")
@@ -123,24 +119,8 @@ def heard(line):
     return asr if asr and _plain(asr) != _plain(mandarin(line)) else ""
 
 
-def seconds(line):
-    return max(0.1, (line["end_ms"] - line["start_ms"]) / 1000)
-
-
 def voice(line):
     return {"female": "F", "male": "M"}.get(line.get("gender"), "?")
-
-
-def continues(lines, index):
-    """True when line `index` and the next one are one spoken sentence cut into two subtitle cards."""
-    if index + 1 >= len(lines):
-        return False
-    line, following = lines[index], lines[index + 1]
-    text = mandarin(line).strip()
-    if not text or text[-1] in TERMINAL or following["start_ms"] - line["end_ms"] > SPLIT_GAP_MS:
-        return False
-    shared = set(line.get("subtitle_asr") or []) & set(following.get("subtitle_asr") or [])
-    return bool(shared) or text.rstrip("，,、").endswith(OPEN_ENDINGS)
 
 
 def groups(lines, start, end):
@@ -554,284 +534,6 @@ def keep_ocr_spellings(lines, replacements, locked_names=(), locked_edits=()):
 # Batches
 
 
-def history_mode():
-    """Sequential translation with the whole earlier film in the prompt (the default; DUB_CLOUD_HISTORY=0 for the
-    old 8-line context in parallel streams): one stream, and every request starts with the same growing
-    'earlier lines' block, so the API's prefix cache reuses it."""
-    return (os.environ.get("DUB_CLOUD_HISTORY") or "1").strip().lower() not in {"0", "false", "no"}
-
-
-def history_step():
-    """Lines per history block (DUB_CLOUD_HISTORY_STEP; 0 keeps the whole earlier film, however long)."""
-    try:
-        return max(0, int(os.environ.get("DUB_CLOUD_HISTORY_STEP") or HISTORY_STEP))
-    except ValueError:
-        return HISTORY_STEP
-
-
-def history_from(start):
-    """First line of the earlier-lines block of a batch that starts at `start`.
-
-    The whole film up to 2 * HISTORY_STEP lines (every film of up to about three hours: nothing changes for
-    them); after that the block starts at a multiple of the step, so it holds between one and two steps of lines,
-    stays the same for a whole step of batches (the API's prefix cache keeps hitting) and the prompt, its cost and
-    its drift stop growing with a six-hour film. Names, titles and who calls whom live in the bible, not the history."""
-    step = history_step()
-    return 0 if step == 0 or start < 2 * step else (start // step - 1) * step
-
-
-def batch_size():
-    """Target lines per batch: BATCH_LINES, or DUB_CLOUD_BATCH_LINES (QA: compare batch sizes)."""
-    try:
-        return max(10, min(2000, int(os.environ.get("DUB_CLOUD_BATCH_LINES") or BATCH_LINES)))
-    except ValueError:
-        return BATCH_LINES
-
-
-def plan_batches(lines, size=None):
-    """(start, end) batches: cut at a scene gap once a batch is long enough, never past the maximum
-    (BATCH_MIN / BATCH_MAX for the default size, the same proportions for another size)."""
-    size = size or batch_size()
-    low, high = (BATCH_MIN, BATCH_MAX) if size == BATCH_LINES else (round(size * 0.6), round(size * 1.3))
-    batches = []
-    start = 0
-    for index in range(1, len(lines) + 1):
-        length = index - start
-        if index == len(lines):
-            batches.append((start, index))
-            break
-        gap = lines[index]["start_ms"] - lines[index - 1]["end_ms"]
-        inside = continues(lines, index - 1)  # a cut here would split one spoken sentence
-        if ((length >= low and gap > SCENE_GAP_MS) or (length >= size and gap > 1500)
-                or (length >= high and not inside) or length >= high + 8):
-            batches.append((start, index))
-            start = index
-    return batches
-
-
-def segment_seconds():
-    """Length of one translation part (DUB_CLOUD_SEGMENT_SECONDS; 0 translates the film as one sequence)."""
-    try:
-        return max(0, int(os.environ.get("DUB_CLOUD_SEGMENT_SECONDS") or SEGMENT_SECONDS))
-    except ValueError:
-        return SEGMENT_SECONDS
-
-
-def plan_segments(lines, batches):
-    """Parts of a film longer than an hour, as lists of whole batches (None for a shorter film).
-
-    A part runs for about 30 minutes and ends at the first batch boundary past that (batches already end at scene
-    gaps). A last part shorter than 30 minutes joins the part before it, so no part is a few minutes with no
-    context: every part runs 30 to 60 minutes. Parts are translated side by side with the one film bible, each
-    with its own history from its first line, instead of one stream whose history grows with the whole film."""
-    length = segment_seconds()
-    if not lines or not batches or length <= 0:
-        return None
-    if (lines[-1]["end_ms"] - lines[0]["start_ms"]) / 1000 <= 2 * length:
-        return None
-
-    def seconds_of(part):
-        return (lines[part[-1][1] - 1]["end_ms"] - lines[part[0][0]]["start_ms"]) / 1000
-
-    parts = [[]]
-    for batch in batches:
-        parts[-1].append(batch)
-        if seconds_of(parts[-1]) >= length and batch is not batches[-1]:
-            parts.append([])
-    if len(parts) > 1 and seconds_of(parts[-1]) < length:
-        parts[-2].extend(parts.pop())
-    return parts
-
-
-def main_reasoning():
-    """Thinking effort of the first translation of a block (DUB_CLOUD_MAIN_REASONING = none, low, medium or high);
-    None keeps the configured effort. Review and repair requests always use the configured effort."""
-    value = (os.environ.get("DUB_CLOUD_MAIN_REASONING") or "").strip().lower()
-    return value if value in ("none", "low", "medium", "high") else None
-
-
-def main_budget():
-    """Experimental: DUB_CLOUD_MAIN_BUDGET=0 leaves the [≤N] reading budget (rule and row tags) out of the first
-    translation of a block. Review and repair requests keep it, and so does the deterministic 'too long' check."""
-    return (os.environ.get("DUB_CLOUD_MAIN_BUDGET") or "1").strip().lower() not in {"0", "false", "no", "off"}
-
-
-BUDGET_TAG_RE = re.compile(r"\[≤\d+\]")
-
-
-PLAIN_STREAMS = 3  # without history the batches run in at most this many independent streams, however many requests the key allows
-
-
-SPLIT_MIN = 12  # a block (or review) answer that was cut off is split in two once it holds at least twice this many lines
-
-
-def split_on_cut():
-    """On unless DUB_CLOUD_SPLIT_CUT is 0/false/no/off. When a request uses its whole token budget thinking and returns
-    no line at all, ask for each half of the block separately (the second half reading the first) instead of asking the
-    identical thing again. A block of under 2 * SPLIT_MIN lines is still asked again as before."""
-    return (os.environ.get("DUB_CLOUD_SPLIT_CUT") or "1").strip().lower() not in {"0", "false", "no", "off"}
-
-
-def part_minutes():
-    """Experimental (DUB_CLOUD_PART_MINUTES, 0 = off): translate any film of more than twice this many minutes in
-    parts of about this length, side by side, instead of one sequential stream (see plan_even_parts)."""
-    try:
-        return max(0, int(os.environ.get("DUB_CLOUD_PART_MINUTES") or 0))
-    except ValueError:
-        return 0
-
-
-def part_tail_lines():
-    """Lines of the part before that a part reads with their Vietnamese (DUB_CLOUD_PART_TAIL; 0 = Chinese only)."""
-    try:
-        return max(0, int(os.environ.get("DUB_CLOUD_PART_TAIL") or PART_TAIL_LINES))
-    except ValueError:
-        return PART_TAIL_LINES
-
-
-def plan_even_parts(lines, batches, minutes):
-    """Parts of about `minutes` each, as lists of whole batches (None when the film is not longer than two parts).
-
-    The film is cut into round(length / minutes) parts of equal length; each cut falls on the first batch boundary
-    past its share, and batches already end at scene gaps, so a cut is a silence between scenes."""
-    if not lines or not batches or minutes <= 0:
-        return None
-    total = (lines[-1]["end_ms"] - lines[0]["start_ms"]) / 1000
-    count = round(total / (minutes * 60))
-    if count < 2:
-        return None
-    parts = [[]]
-    for batch in batches:
-        parts[-1].append(batch)
-        elapsed = (lines[batch[1] - 1]["end_ms"] - lines[0]["start_ms"]) / 1000
-        if elapsed >= total * len(parts) / count and len(parts) < count and batch is not batches[-1]:
-            parts.append([])
-    return parts
-
-
-def part_groups(blocks=0, lines=0):
-    """How many groups of whole blocks a film is translated in, side by side (see plan_block_groups).
-
-    DUB_CLOUD_PART_GROUPS = N forces N groups, 0 turns the groups off; unset, a film of `blocks` blocks gets
-    round(blocks / 3) groups, at least 2 and at most 6 (measured 2026-12-12: 2 groups are 1.1-1.8x faster than one stream,
-    3 a little more, 4 no more). Whatever the count, a group never holds more than group_max_lines() lines, so
-    the history each request carries stays a few ten thousand tokens however long the film is (T085)."""
-    value = os.environ.get("DUB_CLOUD_PART_GROUPS")
-    if value is None or not value.strip():
-        count = max(2, min(6, int(blocks / 3 + 0.5))) if blocks else 0
-    else:
-        try:
-            count = max(0, int(value))
-        except ValueError:
-            return 0
-    cap = group_max_lines()
-    if count and cap and lines:
-        count = max(count, -(-lines // cap))
-    return count
-
-
-def group_max_lines():
-    """Most lines in one block group (DUB_CLOUD_GROUP_MAX_LINES, 0 = no cap): about 46 prompt tokens per line, so 800
-    lines are about 40k tokens of history, far below a long-context model's limit and the point where history
-    stops helping."""
-    try:
-        return max(0, int(os.environ.get("DUB_CLOUD_GROUP_MAX_LINES") or GROUP_MAX_LINES))
-    except ValueError:
-        return GROUP_MAX_LINES
-
-
-def plan_block_groups(batches, count):
-    """`count` contiguous groups of whole blocks with as equal a number of lines as the block sizes allow.
-
-    With blocks of about the same size that is the same number of blocks in each group (7 blocks in 3 groups: 2, 2, 3 in some order;
-    9 blocks: 3, 3, 3), so no group is much longer than the others and the film takes as long as one group. Every group
-    keeps at least two blocks, else its history would not be worth the part's extra requests (None when there are not
-    two such groups)."""
-    count = min(count, len(batches) // 2)
-    if count < 2:
-        return None
-    sizes = [b[1] - b[0] for b in batches]
-    total = len(batches)
-    prefix = [0]
-    for size in sizes:
-        prefix.append(prefix[-1] + size)
-    inf = float("inf")
-    # best[k][i]: the smallest possible longest group when the first i blocks form k groups of two or more blocks.
-    best = [[inf] * (total + 1) for _ in range(count + 1)]
-    cut = [[0] * (total + 1) for _ in range(count + 1)]
-    best[0][0] = 0
-    for k in range(1, count + 1):
-        for i in range(2 * k, total + 1):
-            for j in range(2 * (k - 1), i - 1):
-                longest = max(best[k - 1][j], prefix[i] - prefix[j])
-                if longest < best[k][i]:
-                    best[k][i], cut[k][i] = longest, j
-    if best[count][total] == inf:
-        return None
-    groups, i = [], total
-    for k in range(count, 0, -1):
-        j = cut[k][i]
-        groups.append(batches[j:i])
-        i = j
-    return groups[::-1]
-
-
-def long_segments():
-    """Off by default: DUB_CLOUD_LONG_SEGMENTS=1 translates a film longer than an hour in 30-minute segments (plan_segments,
-    the default until 2026-12-13) instead of block groups."""
-    return (os.environ.get("DUB_CLOUD_LONG_SEGMENTS") or "0").strip().lower() in {"1", "true", "yes", "on"}
-
-
-def plan_parallel_parts(lines, batches, concurrent=None):
-    """(parts, drafted): the parts a film is translated in side by side, or (None, False) for one sequential stream.
-
-    `drafted` is True for parts that read a draft Vietnamese of the lines before them (even parts, block groups);
-    the 30-minute segments of a long film read those lines in Chinese only. Block groups never outnumber `concurrent`
-    (the requests the client may have in flight): more groups than that would wait for each other.
-    A film of any length is cut into block groups (T085, E6: 2x faster than 30-minute segments for a 146-minute film,
-    41k instead of 70k tokens at most per request, not worse in a blind reading; Tuan 2026-12-13);
-    DUB_CLOUD_LONG_SEGMENTS=1 brings back the 30-minute segments of a film longer than an hour."""
-    if not history_mode():
-        return None, False
-    if part_minutes() > 0:
-        parts = plan_even_parts(lines, batches, part_minutes())
-        if parts and len(parts) > 1:
-            return parts, True
-    if long_segments():
-        parts = plan_segments(lines, batches)
-        if parts and len(parts) > 1:
-            return parts, False
-    count = part_groups(len(batches), len(lines))
-    if concurrent is not None:
-        count = min(count, concurrent)
-        # The line cap wins over the request limit: a group of 1 250 lines (3 requests allowed) would carry 60k tokens
-        # of history. Groups beyond the limit wait for a free request slot instead (E6, 2026-12-12).
-        cap = group_max_lines()
-        if count > 1 and cap:
-            count = max(count, -(-len(lines) // cap))
-    if count > 1:
-        parts = plan_block_groups(batches, count)
-        if parts and len(parts) > 1:
-            return parts, True
-    return None, False
-
-
-def plan_streams(batches, count):
-    """Split the batch list into at most `count` contiguous runs of similar line counts."""
-    if not batches:
-        return []
-    total = batches[-1][1] - batches[0][0]
-    streams = [[]]
-    target = total / max(1, count)
-    done = 0
-    for batch in batches:
-        if streams[-1] and done >= target * len(streams) and len(streams) < count:
-            streams.append([])
-        streams[-1].append(batch)
-        done += batch[1] - batch[0]
-    return streams
-
-
 DIALOGUE_SYSTEM = """You translate Chinese film dialogue into Vietnamese for a voice-over narration track (a male narrator reads [M] lines, a female narrator reads [F] lines).
 {genre}
 Film context: {summary}
@@ -1043,137 +745,6 @@ def parse_batch(text, wanted, speakers=None):
     return found
 
 
-PLURAL_ZH_RE = re.compile(r"(?:我们|咱们|我等|吾等)")
-SINGULAR_ZH_RE = re.compile(r"(?<![您他她它])我(?![们等])|咱(?!们)|本将|本官|本座|本王|老夫|在下|属下|小人|卑职|末将")
-VI_PLURAL_SELF_RE = re.compile(
-    r"\b(?:chúng\s+(?:ta|tôi|mình|thuộc\s+hạ|tiểu\s+nhân|thần|đệ\s+tử)|"
-    r"bọn\s+(?:ta|tôi|thuộc\s+hạ|tiểu\s+nhân|mình)|"
-    r"mọi\s+người|đôi\s+ta|hai\s+ta|cả\s+đám|anh\s+em\s+ta|huynh\s+đệ\s+ta)\b",
-    re.IGNORECASE,
-)
-VI_SINGULAR_ROLE_RE = re.compile(
-    r"(?<!chúng )(?<!bọn )(?<!các )\b(?:(?:bổn|bản)\s+(?:tướng|quan|vương|tọa)|tại\s+hạ|thuộc\s+hạ|tiểu\s+nhân)\b",
-    re.IGNORECASE,
-)
-
-
-def _plural_collapsed(source, vi):
-    """True when an exclusively plural first-person Chinese pronoun was translated as singular."""
-    if not PLURAL_ZH_RE.search(source) or SINGULAR_ZH_RE.search(source):
-        return False
-    if VI_PLURAL_SELF_RE.search(vi):
-        return False
-    return bool(self_words(vi) & {"ta", "tôi"} or VI_SINGULAR_ROLE_RE.search(vi))
-
-
-def direct_address(source, vi, characters):
-    """Drop a mismatched redundant pronoun only after an unambiguous named vocative."""
-    if not re.search(r"[你您](?!们)", source):
-        return vi
-    matches = [c for c in characters if any(
-        len(form) >= 2 and re.match(rf"^\s*{re.escape(form)}[\s，,！!、]*[你您](?!们|的)", source)
-        for form in [c.get("zh") or "", *(c.get("aliases") or [])] if form)]
-    if len(matches) != 1:
-        return vi
-    name = matches[0].get("vi")
-    wrong = {"male": "cô|chị|nàng|bà", "female": "anh|chàng|ông"}.get(matches[0].get("gender"))
-    if not name or not wrong:
-        return vi
-    # Do not eat kinship nouns or titles such as cô nương, anh trai, ông nội.
-    verbs = r"đã|đang|sẽ|chết|đi|đến|làm|sao|đừng|hãy|có|muốn|biết|mau|ở|về|chạy|nghe"
-    return re.sub(rf"^(\s*{re.escape(name)}\s*[,!]\s*)(?:{wrong})\s+(?=(?:{verbs})\b)",
-                  r"\1", vi, count=1, flags=re.I)
-
-
-def line_problems(line, vi, bible, grouped=False):
-    """Deterministic problems of one translated line, as retry notes (hard problems first).
-
-    In a sentence cut over several cards (`grouped`) negation and numbers may sit in a neighbouring piece:
-    group_problems checks those on the whole sentence instead."""
-    source = mandarin(line)
-    if not vi or (HAN.search(source) and not any(ch.isalpha() for ch in vi)):
-        return ["the line is empty"]
-    problems = []
-    if "\ufffd" in vi:
-        # The API cut a multi-byte character in two: the line is cut off and would be read aloud as noise.
-        problems.append("it contains a broken character (U+FFFD) and may be cut off; write the whole line again")
-    if re.search(r"[>＞]|\(\?\)", vi):
-        problems.append("it contains a speaker label; write only the Vietnamese in the last column")
-    if HAN.search(vi):
-        problems.append("it contains Chinese characters; write Vietnamese only")
-    leaks = detect_pinyin_leaks(source, vi)
-    if leaks:
-        problems.append("Pinyin " + ", ".join(f"'{w}' for {zh}" for w, zh in leaks) + "; use Sino-Vietnamese")
-    foreign = list(dict.fromkeys(detect_english_leaks(vi) + detect_foreign_words(vi)))
-    if foreign:
-        problems.append("non-Vietnamese words " + ", ".join(f"'{w}'" for w in foreign))
-    if not grouped:
-        problems += meaning_problems(source, vi, bible)
-        if _plural_collapsed(source, vi):
-            problems.append("the Chinese uses plural first-person (我们/咱们/我等) — keep it plural (e.g. 'chúng ta', 'bọn thuộc hạ'), not singular")
-    if direct_address(source, vi, (bible or {}).get("characters") or []) != vi:
-        problems.append("the pronoun conflicts with the named listener's gender. Keep the name and omit the pronoun")
-    hail = respectful_hail(source)
-    if hail and re.search(r"\bngươi\b", vi.lower()):
-        problems.append(f"the line respectfully addresses {hail}; do not call them 'ngươi'")
-    syllables = len(vi.split())
-    if line.get("budget"):
-        if syllables > line["budget"] * 1.25 + 1:
-            problems.append(f"too long: {syllables} syllables but the narrator has room for {line['budget']}; say it more briefly")
-    elif syllables > seconds(line) * SYLLABLES_PER_SECOND + 4:
-        problems.append(f"too long to read in {seconds(line):.1f}s; say it more briefly")
-    return problems
-
-
-def _is_historical_bible(bible):
-    if not isinstance(bible, dict):
-        return False
-    if bible.get("setting") == "historical":
-        return True
-    profile = bible.get("profile")
-    pid = profile.get("id") if isinstance(profile, dict) else profile
-    return pid in ("co-trang", "xuyen-khong", "tien-hiep")
-
-
-def meaning_problems(source, vi, bible):
-    problems = []
-    if detect_dropped_negation(source, vi):
-        problems.append("the Chinese clause is negative but the Vietnamese is affirmative; keep the negation with its verb")
-    note = quantity_note(source, vi, bible)
-    if note:
-        problems.append(note.replace("CRITICAL: ", ""))
-    if _is_historical_bible(bible) and re.search(r"\bthầy\s+mo\b", vi, re.I):
-        problems.append(
-            "never use 'thầy mo' in a Chinese historical/tribal/xianxia setting; "
-            "use 'Vu sư' (class/profession), 'Vu y' (healer), or 'Đại Vu' (supreme shaman or direct address)"
-        )
-    return problems
-
-
-def respectful_hail(source):
-    """The respectful form of address the line calls its listener by (师父，… / 大哥你…), or ''."""
-    from postcheck_rules import RESPECTFUL_VOCATIVES, _is_vocative  # postcheck imports translate: load lazily
-
-    plain = re.sub(r"[姑新]娘", "|", source)
-    return next((token for token in RESPECTFUL_VOCATIVES if token in plain and _is_vocative(plain, token)), "")
-
-
-def group_problems(lines, first, last, best, bible):
-    """Negation and numbers checked on one sentence cut over the cards lines[first:last]."""
-    if last - first < 2 or any(i not in best for i in range(first, last)):
-        return []
-    from postcheck_rules import VI_IMPLIED_NEGATION, VI_NEGATION, ZH_NEGATION, ZH_NEGATION_EXEMPT
-
-    zh = "".join(mandarin(lines[i]) for i in range(first, last))
-    vi = " ".join(best[i][0] for i in range(first, last))
-    problems = meaning_problems(zh, vi, bible)
-    negated = ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", zh))
-    if (negated and not re.search(r"[？?吗呢]", zh) and not VI_NEGATION.search(vi) and not VI_IMPLIED_NEGATION.search(vi)
-            and not any("negation" in p for p in problems)):
-        problems.append(f"the sentence says {negated.group(0)} (negation) but the Vietnamese pieces lost it")
-    return [f"in the sentence over lines {first + 1}-{last}: {p}" for p in problems]
-
-
 def speaker_is_called(source, item, explicit=False):
     from postcheck_rules import _is_vocative
 
@@ -1231,25 +802,6 @@ def reversed_high_seen(lines, i, label):
         return False
     speaker, _, listener = row["seen"].partition(">")
     return speaker not in {"", "?"} and listener not in {"", "?", speaker} and label == f"{listener}>{speaker}"
-
-
-# "ta" that is not the speaker's own: chúng ta, người ta, hắn ta, ông ta ...
-NOT_SELF_TA = ("chúng", "bọn", "người", "hắn", "y", "ông", "bà", "anh", "chị", "cô", "nàng", "gã", "lão", "ả", "họ",
-               "nó", "mọi", "ngài", "thị", "bác", "chú", "thím", "cậu", "mợ")
-SELF_TA_RE = re.compile(r"(?<!\w)ta(?!\w)", re.IGNORECASE)
-SELF_TOI_RE = re.compile(r"(?<!\w)tôi(?!\w)", re.IGNORECASE)
-
-
-def self_words(vi):
-    """{'ta', 'tôi'} for the first-person words of a Vietnamese line ('ta' after chúng/người/hắn ... is not one)."""
-    words = set()
-    if SELF_TOI_RE.search(vi):
-        words.add("tôi")
-    for match in SELF_TA_RE.finditer(vi):
-        before = re.findall(r"\w+", vi[:match.start()].lower())
-        if not before or before[-1] not in NOT_SELF_TA:
-            words.add("ta")
-    return words
 
 
 HUMBLE_SELF = frozenset({"thuộc hạ", "tiểu nhân", "mạt tướng", "đệ tử", "vãn bối", "nô tài", "nô tỳ", "tiểu nữ", "tiểu đệ", "thần"})
@@ -1486,54 +1038,6 @@ def unify_nicknames(source, vi, bible, profile):
                 reading = compose_name(alias, profile, "person")
                 if reading and reading.lower() != name.lower():
                     vi = re.sub(rf"(?<!\w){re.escape(reading)}(?!\w)", name, vi, flags=re.I)
-    return vi
-
-
-AT_TYPO_RE = re.compile(
-    r"\b(ất)\b(?=\s+(?:sẽ|phải|có|là|không|chẳng|hẳn|nhất\s+định|thành|bị|được|sắp|đã|gặp|chết|thua|mất|nhận|tự)\b)",
-    re.IGNORECASE,
-)
-
-
-def _match_case(template, replacement):
-    if template.isupper():
-        return replacement.upper()
-    if template[:1].isupper():
-        return replacement[:1].upper() + replacement[1:]
-    return replacement
-
-
-def _fix_common_typos(vi, historical=False):
-    vi = AT_TYPO_RE.sub(lambda m: _match_case(m.group(1), "ắt"), vi)
-    if historical:
-        vi = re.sub(r"\b(mỏ mạch)\b", lambda m: _match_case(m.group(1), "mạch khoáng"), vi, flags=re.IGNORECASE)
-        vi = re.sub(r"\b(cao danh đại tính)\b", lambda m: _match_case(m.group(1), "cao tính đại danh"), vi, flags=re.IGNORECASE)
-    return vi
-
-
-def finish_line(line, vi, profile, characters=()):
-    source = mandarin(line)
-    vi = direct_address(source, vi, characters)
-    if re.match(r"^老夫(?!人)", source.strip()) and not re.search(r"\blão\s+phu\b", vi, re.I):
-        # The wording is first-person even when Vision or the translator names the wrong speaker.
-        for item in characters:
-            name = item.get("vi") or ""
-            if name and not any(form and form in source for form in (item.get("zh"), *(item.get("aliases") or []))):
-                revised = re.sub(rf"^\s*{re.escape(name)}(?=\s|[,.!?]|$)", "Lão phu", vi, count=1, flags=re.I)
-                if revised != vi:
-                    vi = revised
-                    break
-    vi = fix_approx_tens(source, vi)
-    if profile.historical:
-        vi = fix_register_mix(vi)
-    vi = _fix_common_typos(vi, historical=profile.historical)
-    if HAN.search(vi):
-        vi = " ".join(HAN.sub("", vi).split())
-    # Every line is a separate voice-over card: start it with a capital like the subtitle exports expect.
-    # (A line that opens on a figure, "98 người đều xếp trước ngươi", keeps its lowercase word.)
-    first = next((k for k, ch in enumerate(vi) if not ch.isspace() and not ch in "\"'“”‘’([«-—…"), None)
-    if first is not None and vi[first].isalpha() and vi[first].islower():
-        vi = vi[:first] + vi[first].upper() + vi[first + 1:]
     return vi
 
 
@@ -1981,15 +1485,6 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
 # Stage
 
 
-def _hash(value):
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
-
-
-def _source_key(lines):
-    return [{k: line.get(k) for k in ("start_ms", "end_ms", "zh", "zh_corrected", "zh_punctuated", "subtitle_asr",
-                                      "gender")} for line in lines]
-
-
 def attach_confirmed_dialogue(lines, entries):
     """Match human review data by source text and time, even if alignment changed slightly."""
     def text_key(value):
@@ -2313,22 +1808,7 @@ def run(source, output, client=None):
                      *([["vision", vision_speakers.VISION_VERSION,
                          [(line.get("seen"), line.get("seen_high")) for line in lines]]]
                        if use_vision else [])])
-    saved = {}
-    try:
-        record = read_json(checkpoint_path)
-        if record.get("key") == run_key and isinstance(record.get("batches"), dict):
-            saved = record["batches"]
-    except (OSError, ValueError, AttributeError):
-        pass
-    results = {}
-    who = {}
-    for start, end in batches:
-        entry = saved.get(f"{start}-{end}")
-        if (isinstance(entry, dict) and entry.get("hash") == _hash(_source_key(lines[start:end]))
-                and isinstance(entry.get("vi"), list) and len(entry["vi"]) == end - start
-                and all(isinstance(v, str) and v.strip() for v in entry["vi"])):
-            results.update({start + k: v for k, v in enumerate(entry["vi"])})
-            who.update({start + k: w for k, w in enumerate(entry.get("who") or []) if isinstance(w, str) and w})
+    saved, results, who = restore_batches(checkpoint_path, run_key, lines, batches)
     lock = threading.Lock()
     finished = [len(results)]
     counts = {}
@@ -2337,10 +1817,7 @@ def run(source, output, client=None):
         with lock:
             results.update(translated)
             who.update(speakers)
-            saved[f"{start}-{end}"] = {"hash": _hash(_source_key(lines[start:end])),
-                                       "vi": [translated[i] for i in range(start, end)],
-                                       "who": [speakers.get(i, "") for i in range(start, end)]}
-            write_json(checkpoint_path, {"key": run_key, "model": client.model, "batches": saved})
+            save_batch(checkpoint_path, run_key, client.model, saved, lines, start, end, translated, speakers)
             finished[0] += end - start
             progress(0.15 + 0.83 * finished[0] / len(lines), f"Đã dịch {finished[0]}/{len(lines)} đoạn thoại.")
 
