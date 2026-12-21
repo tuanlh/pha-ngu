@@ -1237,6 +1237,12 @@ Cả ba lượt T123 giữ SHA-256 của H.264 và AAC so với MP4 T122, giữ 
 
 Build release bằng `cargo build --release --locked`. Chạy QA Export trên mẫu cắt T119, bật phụ đề trên hình trong job và bỏ biến `DUB_PARALLEL_CAPTION_EXPORT` khỏi tiến trình thử. Log worker hình xác nhận dò biên và NVENC đều chạy trong nhánh song song. Một lượt Export mất 24,70 giây; 4.321 gói hình và 8.440 gói AAC có cùng SHA-256 luồng và timestamp từng gói với bản T123 đã rà biên. Rustfmt, Clippy và 86 test Rust đạt. Không đo lại phim dài. [Bằng chứng](../../work/qa-t124-release-20261220-130740/verification.txt).
 
+## T125 — Kiểm FPS và phục hồi MP4 đã trộn
+
+Job `00000000000001797747274791024600-22444` có VP9 1920×1080, FPS danh định 30 và 188.103 khung. Bản MP4 tạm trước sửa có cùng SHA-256 của VP9 và toàn bộ PTS hình với nguồn. FFprobe báo hai phân số FPS trung bình `62701000/2090033` và `1924350691/64145016`, lệch khoảng 0,000001495 fps sau stream copy. Đã thêm kiểm sai số FPS theo thời lượng và kiểm số khung khi có, với regression cho hai phân số quan sát, lệch FPS thật và mất khung.
+
+Chạy toàn tệp theo yêu cầu Tuan qua `qa recover-subtitles`. Giữ bản trộn trước dưới tên riêng, bật `burn_subtitles`, dùng lại 3.156 cue OCR và bản dịch đã lưu. Không chạy lại tách stem, TTS hoặc trộn âm. Dò biên khoảng 503,55 giây, tổng Export phục hồi 1044,83 giây. App kiểm tra luồng và giải mã CUDA trên các cửa sổ, công bố MP4, đánh dấu Complete và đồng bộ Project. Bản H.264 dài 6.270,186667 giây, giữ đủ 188.103 khung, sai lệch PTS hình tối đa 0,667 ms so với nguồn. Cả 293.915 gói AAC cùng timestamp và SHA-256 với bản trộn tạm. Đầu ra có 3.460 dòng Việt và 3.156 vùng làm mờ; xem bằng mắt ba khung đầu/giữa/cuối, không chấm lại ngữ nghĩa bản dịch hay rà từng khung. Rustfmt, Clippy, 88 test Rust và build release đạt. [Số đo và đường dẫn tệp](../../work/00000000000001797747274791024600-22444/recovery-verification.json).
+
 ## T126 — Bật sẵn phụ đề Việt và hậu kiểm job phục hồi
 
 Kiểm bằng mắt hai ảnh release do `qa/screenshots.ps1` chụp. Ô phụ đề Việt đã tích mặc định ở màn hình chọn video và trong Project. Font có dấu, bố cục, tương phản và vùng thao tác đều thấy rõ. Job cũ tiếp tục dùng tùy chọn lưu trong checkpoint. [Màn hình chính](../../docs/images/03-san-sang.png), [Project](../../docs/images/10-phu-de-project.png).
@@ -1250,6 +1256,94 @@ Hậu kiểm tự động toàn bộ 3.460 dòng job `00000000000001797747274791
 Các cảnh báo 30:30, 45:04 thực ra có vế/số lượng giữ ở câu liền kề. “Đệ tử của bổn tọa” ở 1:37:49 là quan hệ sở hữu, không phải người nói tự xưng đệ tử. Những mục còn lại gồm rút họ khi gọi tên, sửa đúng chữ gần âm có OCR/ASR làm căn cứ, hoặc cách giữ nghĩa phủ định bằng diễn đạt khác. Các cảnh báo khác trong báo cáo cần đọc theo ngữ cảnh.
 
 Đã thêm ba bộ kiểm vào bước dịch/sửa và hậu kiểm, điều chỉnh hướng dẫn ở `cloud-dialogue-v31`, bổ sung phản chứng để giữ câu đúng. Replay 97.151 dòng lưu trong 198 tệp bản dịch, ba quy tắc mới chỉ đánh dấu đúng ba dòng của job đang soát. 378 test Python, 88 test Rust, Rustfmt, Clippy và build release đạt. Chưa gọi cloud dịch lại các dòng hay xuất lại phim sau thay đổi, bản MP4 hiện tại vẫn có ba lỗi này. [Hậu kiểm job](../../work/qa-t126-translation-22444/postcheck.html), [replay](../../work/qa-t126-translation-22444/rule-replay-final.txt).
+
+### Kiểm tra token API dịch DeepSeek
+
+Tổng hợp `work/cloud-requests.jsonl` cho `deepseek-v4.1-flash` từ 18/12 đến 14:18 ngày 20/12/2026 (UTC+7). Phạm vi gộp job và QA. Có 1.169 phản hồi HTTP 200 có số token và 60 phản hồi HTTP 429. Gộp hậu tố `-again` vào loại gốc. Số giây là trung vị từng request, các lượt có thể chồng lấp.
+
+| Lượt | HTTP 200 | Token vào | Token cache | Token ra | Token suy luận | Chạm trần / rỗng khi chạm trần | Giây trung vị |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dịch | 229 | 3.116.398 | 1.403.648 | 1.127.115 | 986.938 | 40 / 28 | 25,12 |
+| Soát | 228 | 3.393.728 | 2.042.880 | 992.161 | 957.419 | 33 / 33 | 23,34 |
+| Sửa | 198 | 3.238.360 | 1.872.640 | 490.760 | 391.585 | 7 / 4 | 10,80 |
+| Vision | 465 | 3.548.946 | 0 | 100.687 | 0 | 0 / 0 | 18,58 |
+
+Suy luận chiếm 2.335.942/2.610.036 token ra (89,5%) ở ba lượt xử lý thoại. 65 phản hồi chạm trần và rỗng dùng 552.200 token đầu ra, gần 21,2% token đầu ra của ba lượt. Trong 9 lần `review-again`, một lần vẫn bị cắt và rỗng. Đối chiếu mã cho thấy khi lần gọi cuối trả rỗng, parser có thể cho tập sửa rỗng và lượt soát vẫn được tính trong `reviews`. Số 33 đếm request, có chứa các lần được phục hồi, nên không biểu thị số khối mất soát cuối cùng.
+
+Kiểm, theo cấu trúc, bốn trace QA cũ `work/qa-vision/runs/{17992,21052,22496,4588}/none-2/trace.jsonl`. Trong 2.458 dòng có mã ở phản hồi dịch/soát/sửa, 2.456 dòng có cột nhãn vai. Không có dòng có cột thừa, dấu `=>` chép lại từ prompt, hoặc chữ Hán trong cột cuối. Đây là mẫu xác nhận định dạng, không phải đánh giá nội dung, và nhật ký gần nhất chỉ có độ dài chứ không lưu câu trả lời. Chưa gọi lại cloud, chạy video, đo thời gian tường mới hoặc đánh giá chất lượng của các phương án đề xuất.
+
+### A/B hợp đồng đầu ra lượt soát DeepSeek
+
+Mẫu cắt T119 dài 180 giây, 65 câu, một lô ở cấu hình mục tiêu 80. Cố định ASR, OCR, Film Bible cuối và nhãn Vision đã lưu để đo lượt thoại. Dùng `deepseek-v4.1-flash`, OpenAI-compatible, suy luận `low`, một request tại một thời điểm. Bốn lượt cloud theo thứ tự A1, B1, B2, A2. A dùng hợp đồng cũ, B bật `DUB_CLOUD_STRICT_REVIEW=1`. Không chạy OCR, ASR, Vision GPU, TTS, export hoặc phim gốc. [Harness và dữ liệu](../../work/qa-strict-review-20261220-170320/run.py).
+
+| Lượt | Giây tường | Token vào / cache / ra cả dịch | Giây lượt soát thành công | Token vào / cache / ra lượt soát | Suy luận lượt soát |
+|---|---:|---:|---:|---:|---:|
+| A1 | 132,36 | 23.892 / 6.144 / 11.906 | 37,91 | 6.875 / 512 / 3.903 | 3.724 |
+| A2 | 124,95 | 32.976 / 19.200 / 22.178 | 15,70 | 6.838 / 2.816 / 2.778 | 2.599 |
+| B1 | 114,16 | 23.843 / 10.752 / 19.958 | 53,39 | 6.905 / 0 / 9.466 | 9.357 |
+| B2 | 142,01 | 33.187 / 14.336 / 23.677 | 27,03 | 7.002 / 2.816 / 4.598 | 4.333 |
+
+A1 thử lại hai lần do WinError 10060, tổng thời gian hai request lỗi 42,09 giây chưa kể chờ thử lại. A2 và B2 có một request dịch chính chạm trần rồi chia lô. Bốn lô đều có phản hồi soát hợp lệ. Trung bình thời gian tường A/B là 128,66/128,09 giây. Riêng request soát thành công là 26,81/40,21 giây, đầu ra trung bình 3.341/7.032 token. Số lượt quá ít để tách biến thiên của model và đường truyền khỏi ảnh hưởng của prompt. [Số đo từng lượt](../../work/qa-strict-review-20261220-170320/metrics-verified.json).
+
+Gọi riêng lượt soát trên hai bản nháp giống nhau trong mỗi cặp, mỗi nhánh chỉ một request để đo khả năng hoàn thành lần đầu. Bản nháp A1: A/B mất 54,56/54,20 giây, cả hai dùng hết 9.946 token cho suy luận và trả nội dung rỗng. Bản nháp B2: A/B mất 20,23/29,19 giây, trả cấu trúc hợp lệ, tốn 3.670/5.425 token ra, trong đó 3.477/5.127 là suy luận. Tỷ lệ cache khác nhau giữa các lượt. Nhánh B chưa chứng minh giảm thời gian, giảm token hoặc giảm xác suất chạm trần. Phục hồi của B được xác nhận bằng test giả lập rỗng, sai mã, mã trùng, nội dung trộn `OK` với dòng sửa và cắt giữa phản hồi. [Log phép đo cùng bản nháp](../../work/qa-strict-review-20261220-170320/paired.py).
+
+Rà theo câu nguồn và bảng đối chiếu hoán vị 65 câu × 4 kết quả, đối chiếu khung hình ở các mốc tranh chấp. Sau sửa, phát lại chính phản hồi API qua `cloud_translate.run` và xác nhận prompt, loại request và mức suy luận khớp trace. Các bản dịch công bố trước và đầu ra gốc của A/B được giữ riêng. Cả bốn bản sau phát lại giữ phủ định ở 01:43 và 02:40, hai ngụm ở 02:29, bảy tháng và 35 người ở 02:44–02:48, cùng ý không còn ai ở 02:54. Đã sửa các ca ở 02:06–02:07 (tự xưng cấp trên hoặc lặp chủ ngữ sau thẻ `我`), 02:46 và 02:54 (mất sở hữu/ngôi thứ nhất số nhiều), và sửa nhãn đảo trong cụm tự giới thiệu và hỏi xuất thân ở 00:19–00:35. Kiểm tự động không báo `error`, nhưng đọc tay vẫn xác nhận nhãn sai trong phần đội săn bàn đưa người lạ về ở 00:39–01:01, nhất là B1 ở 00:39, 00:55 và 01:00, và B2 ở 00:39 và 00:55. Bản tiếng Việt còn nói đúng hành động, song nhãn gán người đang được nhắc đến thành người ra lệnh. Film Bible được cố định cho phép đo vẫn có metadata vai mâu thuẫn với tóm tắt và Vision thiếu nhãn người nói ở các dòng này. Cổng chất lượng còn mở. [Đối chiếu](../../work/qa-strict-review-20261220-170320/blind-verified.tsv), [khung 00:55](../../work/qa-strict-review-20261220-170320/source-55.7.png).
+
+387 test Python đạt. Phát lại hai nhóm kiểm đầu ra trên 2.535 câu lưu thuộc bốn tập cho 16/16 câu chuẩn, không có thay đổi ở dữ liệu các tập này. Chưa gọi lại cloud sau các sửa đầu ra vì phát lại đã xác nhận request không đổi trên mẫu một lô. Chưa thử nhiều lô sau sửa hoặc kiểm chất lượng nghe. [Hồi quy xuyên tập](../../work/qa-strict-review-20261220-170320/series-replay.json).
+
+### T119 — Kiểm lại danh tính theo ảnh và lời tự giới thiệu
+
+Chạy lại `backend/worker.py translate` trên đúng mẫu T119 180 giây và ASR/OCR đã kiểm, ở `deepseek-v4.1-flash`, suy luận `low`, mục tiêu 80 câu (65 câu thực tế), soát mặc định. Vision dùng `none` như cấu hình hiện tại. Lượt xác nhận cuối gọi Vision mới trên 65 khung đã cắt từ mẫu và giữ Film Bible từng gán sai vai để kiểm xem bằng chứng ảnh có vượt được mô tả sai. 129,94 giây tường, 9 request thành công, 56.869 token vào (14.080 cache), 22.595 token ra. Vision ba request, không cắt, còn ba dòng thiếu nhãn và 60 dòng có gợi ý sau lọc. Lượt dịch chính đầu chạm trần và chia đoạn để phục hồi. Request soát hoàn tất, không bị cắt. [Thống kê](../../work/qa-speaker-grounding-20261220-190508/v9/translation.json.cloud-stats.json), [nhật ký request](../../work/qa-speaker-grounding-20261220-190508/v9/requests.jsonl).
+
+Rà từng câu và khung chọn lọc. Trong 10 câu 00:39–01:01, vai nói đều thuộc đội săn, không còn gán câu ra lệnh hay thảo luận cho người đang được nhắc tới. Ở 02:02–02:13 nhãn phân biệt đúng người hỏi và người đáp sau khoảng ngắt. 02:06 dùng “Tôi…”, 02:29 giữ hai ngụm và xưng “tôi”, 02:44 giữ bảy tháng, 02:48 giữ 35 người. Phủ định và điều kiện chính còn đủ ở 01:43, 02:39–02:40 và 02:51–02:56. Không xác nhận được danh tính cá nhân qua mọi khung tĩnh có nhiều người hoặc cảnh cắt, như câu ngắn ở 01:30. Còn tiểu tiết chất lượng như `tôi` rồi `ta` ở đầu đoạn và dấu hỏi OCR thiếu ở 00:40. Hậu kiểm 0 lỗi mức `error`, 9 cảnh báo và 3 mục thông tin, 0 dòng tiếng Việt sót chữ Hán. Đọc tay không phát hiện lỗi nặng trên mẫu xác nhận. [65 câu](../../work/qa-speaker-grounding-20261220-190508/v9/review-all-lines.txt), [hậu kiểm](../../work/qa-speaker-grounding-20261220-190508/v9/postcheck.json), [khung 00:55](../../work/qa-speaker-grounding-20261220-190508/source-55.7.png), [khung 02:06](../../work/qa-speaker-grounding-20261220-190508/source-126.2.png).
+
+395 test Python đạt. Đối chiếu lại 16/16 ca chuẩn xuyên tập và phát lại bộ lọc mới trên 1.939 dòng lưu của các đoạn 22496, 17992, 21052, 4588. Phiên bản cuối cho cùng nhãn đã lọc ở cả bốn đoạn. Một biến thể lọc giới tính rộng đã bỏ nhãn `少女` ở 21052 dòng 73, nơi hình có cả người nam và nữ, nên thu hẹp luật về nhãn ngoại hình có mô tả cụ thể. Phát lại xác nhận thu hẹp này không đổi gợi ý Vision của lượt T119 đã đo. Chưa chạy lại API trên bốn đoạn hồi quy, chưa xuất MP4 hoặc kiểm chất lượng nghe. [Hồi quy Vision](../../work/qa-speaker-grounding-20261220-190508/vision-delta-final.json), [bộ ca xuyên tập](../../work/qa-speaker-grounding-20261220-190508/prior-regression.json).
+
+Dựng lại bản release 0.2.4 trên Windows bằng `cargo build --release --locked --bins`. `qa.exe help` chạy thành công. Dựng lại riêng `pha-ngu.exe` và xác nhận tệp được cập nhật lúc 19:23:39 ngày 20/12/2026. Chưa chạy lại video trong lượt dựng này.
+
+### Hậu kiểm Linh Hồ Tiên Duyên tập 747–796
+
+Job `26416` hoàn thành Export, video 2.197 giây. Đọc đối chiếu 502 dòng, lấy khung gốc ở các mốc nghi vấn bằng seek. Hậu kiểm lần đầu báo 4 lỗi và 23 cảnh báo. Cả bốn lỗi máy báo đều là báo nhầm (02:26 và 28:51 giữ ý phủ định bằng “còn ít”, “hết rồi”, 35:13 và 35:17 giữ đúng 300.000). Tên thành và danh xưng có số thứ bậc tạo thêm cảnh báo không phải lỗi dịch. Không đánh giá toàn bộ audio bằng tai. [Bản hậu kiểm](../../work/qa-linh-ho-747-796/postcheck.html), [bảng 502 câu](../../work/qa-linh-ho-747-796/song-ngu.txt).
+
+Xác nhận lỗi nghĩa ở 00:19 và 29:05, cùng nhãn vai sai lặp ở đoạn tường trình 34:33–35:31. Còn các lỗi nhẹ hơn về ghép câu, xưng hô huynh đệ và nghĩa “mới lạ”. Một nhãn ở 20:13 có bằng chứng hình và ASR bất đồng, và một câu ở 35:49 có khả năng là câu hỏi, ghi riêng vì chưa chốt độc lập. [Danh sách mốc và khung](../../work/qa-linh-ho-747-796/ket-qua-soat.md).
+
+Thử DeepSeek `low`, soát mặc định, trên ba cửa sổ thoại từ dữ liệu lưu (3, 5 và 6 câu), xác nhận đầu ra giữ “có thể”, “hải tộc Kim Đan” và câu báo đến không còn gán chính Tư Mã Ý làm người nói. Bộ test Python đạt 400/400, bộ chuẩn xuyên tập 16/16. Phát lại hai kiểm tra nghĩa mới trên 99.148 dòng từ 222 tệp ghi nhận đúng hai ca của job này và một ca mất tình thái trong tệp cũ. Phát lại phạm vi kích hoạt Vision trên bốn đoạn T093 và T119 cho thấy neo báo đến mới không kích hoạt trên các mẫu hồi quy đó. [Ba đoạn thử](../../work/qa-linh-ho-747-796/targeted-result.json), [replay nghĩa](../../work/qa-linh-ho-747-796/rule-replay.json), [replay Vision](../../work/qa-linh-ho-747-796/vision-regression.json).
+
+Đoạn cắt riêng 34:05–36:07 (54 câu, giữ Film Bible của job) chạy lại Vision và dịch `low`, lô mục tiêu 80. V11 mất 83,9 giây ở lượt thoại sau Vision, 32.064 token vào và 15.782 token ra trên 5 request thành công. Các mốc 34:33, 34:41, 35:20 và 35:31 giữ vai người đội mũ, 35:33 giữ Tư Mã Ý. Một số khung phản ứng vẫn gán chưa chắc vai, gồm dòng 445, 460–461 và 479. Chưa đạt kiểm nhận dạng vai toàn đoạn và chưa chạy lại toàn phim hoặc kết xuất lại bản thuyết minh. [Kết quả đoạn cắt](../../work/qa-linh-ho-747-796/arrival-final/translation.json), [thống kê](../../work/qa-linh-ho-747-796/arrival-final/translation.json.cloud-stats.json).
+
+### Bản xuất v2 tập 747–796
+
+Tuan yêu cầu xuất MP4 mới. Dùng đầu vào xác nhận của luồng T112 cho 67 dòng, gồm sửa câu hoặc nhãn nói, và giữ 502 mốc thoại. Những câu tường trình khó chốt người nói ở khung phản ứng dùng nhãn chưa xác định. Giữ các cách dịch theo ngữ cảnh ở 04:51 (`睡族`), 16:59 (`她/他` chỉ cự thú) và 31:59 (`金/筋`, ASR nói “gân”). Chốt lại cụm săn giết qua hai thẻ nguồn ngắn. Hậu kiểm ứng viên 0 lỗi mức cao. Luật mới nhận ra số Ả Rập ghép đơn vị Trung và phủ định hàm ý đã xác nhận. Soát độc lập trên 502 câu rồi đối chiếu các mục bị đánh dấu với hình và câu liền kề. 402 test Python đạt. [Hậu kiểm ứng viên](../../work/qa-linh-ho-747-796-export-v2/postcheck-verified/postcheck.html), [đầu vào xác nhận](../../work/qa-linh-ho-747-796-export-v2/qa-confirmed-dialogue-final.json).
+
+Job mới `10328` dùng stem của job gốc, tạo giọng Hải Đăng và xuất MP4 có phụ đề Việt cạnh nguồn với hậu tố `_thuyetminh_v2.mp4`. Tạo giọng 35,7 giây, phối và xuất 342,7 giây. Kiểm giải mã CUDA toàn file đạt. FFprobe đọc H.264 1920×1080, 65.844 khung, `30000/1001` FPS, AAC stereo 48 kHz, 2.197,056 giây, 965.899.937 byte. Phối âm ghi 0 câu bị cắt, −14,1 LUFS, đỉnh thực −1,4 dBTP. Đã xem sáu khung của MP4 mới ở các mốc sửa. SHA‑256 của MP4 cũ giữ nguyên. Chưa nghe liên tục toàn bộ bản thuyết minh. [Kiểm chứng MP4](../../work/qa-linh-ho-747-796-export-v2/verified-mp4.json), [khung 29:06](../../work/qa-linh-ho-747-796-export-v2/v2-29-06.png).
+
+### Thử lịch Vision và dịch xen kẽ
+
+A đợi Vision xong toàn mẫu. B cho nhóm dịch sớm khi đủ các khối Vision trong phạm vi cần đọc. Cặp đầu dùng cùng 12 phút cắt từ mẫu P2T1 đã có, 294 câu, 5 khối và 2 nhóm. Chạy nối tiếp với cùng ASR và Film Bible đã lưu, bộ khung ảnh đã cắt, từng lượt có cache request riêng. DeepSeek `deepseek-v4.1-flash`, suy luận thoại `low`, lô mục tiêu 80, lượt soát mặc định và Vision `none`, tối đa 8 request mỗi khoá. Thời gian tính từ lúc bắt đầu Vision đến khi dịch xong, không gồm dựng Film Bible, cắt ảnh lần đầu hoặc dựng MP4. Lượt thử ban đầu dùng nhầm Python hệ thống thiếu `pypinyin` và dừng sau Vision. Loại lượt đó khỏi A/B và chạy lại bằng Python của dự án, thư mục mới.
+
+| Lượt | Vision và dịch | Dịch bắt đầu | Vision xong | Token vào (cache) | Token ra (suy luận) | Request |
+|---|---:|---:|---:|---:|---:|---:|
+| A, P2T1 | 263,7 s | 14,5 s | 14,5 s | 296.517 (90.624) | 68.835 (58.132) | 34 |
+| B, P2T1 | 252,8 s | 17,7 s | 17,8 s | 295.672 (65.792) | 76.819 (65.851) | 34 |
+
+Cả hai có 15 request Vision, 0 lượt soát lỗi, 0 retry HTTP và 1 phản hồi thoại bị cắt. B sớm hơn 10,9 giây tường nhưng chỉ chạy chồng khoảng 0,1 giây. Lượt đọc mốc 02:04–02:10 cho thấy cả A và B đều gán câu của kẻ đang mạo danh cho người vừa bị giết. B còn gán ngược ở lượt tự nhận là kẻ giả mạo 01:31–01:34. Cả hai xưng “ta” hoặc dùng câu mệnh lệnh “cút ngay” khi cấp dưới đáp lời tiền bối ở 04:52 và 05:12. A đổi điều kiện thành lời khẳng định ở 08:16. Hai báo động khác của A ở 06:24 (“hết cách”) và 08:45 (“bạn đôi”) giữ đúng phủ định và không dùng đại từ. [Số đo](../../work/qa-vision-overlap-20261220/measurements.json), [294 câu A](../../work/qa-vision-overlap-20261220/p2t1-A2/review-all-lines.txt), [294 câu B](../../work/qa-vision-overlap-20261220/p2t1-B2/review-all-lines.txt), [khung cảnh hai người cùng diện mạo](../../work/qa-vision-overlap-20261220/p2t1-duel-frames.jpg).
+
+Nhật ký request xác nhận trong B ở P2T1, request thoại đầu bắt đầu khoảng 46 ms sau phản hồi Vision cuối, dù luồng chuẩn bị dịch đã bắt đầu khoảng 0,1 giây trước khi bước Vision ghi xong. T119 có 65 câu, một lô, cờ B không kích hoạt lịch mới. A mất 82,1 giây, 46.801 token vào và 12.897 token ra trên 7 request. B mất 131,6 giây, 57.354 token vào và 22.583 token ra, 9 request do một lượt dịch chính bị cắt rồi chia đôi. Cả hai giữ đúng vai đội săn trong 10 câu 00:39–01:01. Ở 02:16, cả A và B đều xác định người đi săn hỏi và Thạch Nha trả lời. [65 câu A](../../work/qa-vision-overlap-20261220/t119-A1/review-all-lines.txt), [65 câu B](../../work/qa-vision-overlap-20261220/t119-B1/review-all-lines.txt).
+
+Đoạn kiểm V12/V38 gọi Vision mới rồi dịch lại các câu 30–121 và 190–198 trên chính mẫu P2T1, cùng `low`, mục tiêu 80. Nhãn 01:31–01:34 và 02:04–02:10 trở về người mạo danh. Hai câu 04:52 và 05:12 dùng cách tự xưng hạ mình bằng tên nhân vật. Còn hai câu 02:11–02:12 gán sai người đáp và người nghe, cùng hai mệnh đề điều kiện bị rút. V39 bổ sung xác nhận chiều lời đáp dựa trên mệnh lệnh, ý định của người ra lệnh và lời hứa của cả nhóm. V39 phát hiện cả kiểu mất dấu hiệu điều kiện và các câu dịch khẳng định như “Nguy thật”. Phát lại đúng các mốc nghi vấn với nhãn Vision V12. [Đoạn mạo danh và xin lui V38](../../work/qa-vision-overlap-20261220/fixed-duel-and-apology/actual.txt), [đoạn điều kiện V38](../../work/qa-vision-overlap-20261220/fixed-conditional/actual.txt), [phát lại mốc quan trọng](../../work/qa-vision-overlap-20261220/quality-target-verification.json).
+
+Cặp thứ hai chạy nối tiếp trên cùng 294 câu, dùng V12/V38 ở cả A và B. Giữ suy luận, lô mục tiêu, Vision và trần request như cặp đầu.
+
+| Lượt | Vision và dịch | Token vào (cache) | Token ra (suy luận) | Request |
+|---|---:|---:|---:|---:|
+| A, P2T1 lần 2 | 393,2 s | 333.732 (121.856) | 95.308 (84.331) | 39 |
+| B, P2T1 lần 2 | 407,9 s | 358.947 (123.136) | 103.835 (93.090) | 39 |
+
+Cặp thứ hai đều có 3 phản hồi bị cắt và phải phục hồi, 0 lượt soát lỗi và 0 retry HTTP. API dịch của B chạy chồng với Vision khoảng 0,06 giây. B chậm hơn 14,7 giây và tốn 8.527 token ra hơn A. Lượt đo lại cả mẫu vẫn có thể gán người chết làm người nói ở 02:04–02:12, do đó V39 thêm chốt trên transcript dựa vào lời xác nhận danh tính thi thể. Khi bằng chứng còn xung đột, giữ tên người nói hoặc người nghe chưa xác định. V39 cũng giữ một người nói qua câu dự định, điều kiện và hành động tiếp theo khi nhãn trước/sau có dạng đảo do khung phản ứng. [Số đo hai cặp](../../work/qa-vision-overlap-20261220/measurements.json), [bản A lần 2](../../work/qa-vision-overlap-20261220/p2t1-A4/review-all-lines.txt), [bản B lần 2](../../work/qa-vision-overlap-20261220/p2t1-B4/review-all-lines.txt), [phát lại nhãn người chết](../../work/qa-vision-overlap-20261220/v39-death-reveal-replay.json), [khung câu điều kiện](../../work/qa-vision-overlap-20261220/p2t1-conditional-frames.jpg).
+
+Gọi lại DeepSeek thực trên hai cửa sổ cuối của V39, dùng nhãn Vision sai đã lưu từ A và B lần hai để kiểm có sửa được hay không. Kết quả mất 34,28 giây, giữ điều kiện “Nếu hắn tế pháp khí” ở 01:31 và “Nếu thật nguy hiểm” ở 08:16, giao câu sau cho người đang nêu dự định. Năm câu 02:04–02:12 đều loại tên người chết khỏi lượt nói và lượt nghe. Ba câu tin báo giữ người nói chưa xác định khi nhãn hình xung đột. Một lượt khác giữ được thêm sắc thái “đặc trưng” của pháp khí, còn lượt cuối lược tính từ này. Phép gọi lại chỉ kiểm các đoạn đích. [Bản gọi cuối](../../work/qa-vision-overlap-20261220/v39-final-focus/result.json).
+
+409 kiểm thử Python đạt. Kiểm thử lịch xác nhận một khối Vision xong sớm được giao trước dù các khối khác chưa xong, prompt giống đối chứng khi nhãn cố định, dừng đúng khi Vision lỗi và tiếp tục từ checkpoint nhóm. Phát lại trên bốn mẫu lưu 22496, 17992, 21052 và 4588 gồm 1.939 câu, cùng T119 và P2T1, xác minh nhãn trong ngữ cảnh nhóm khớp với lọc toàn mẫu. Bộ câu chuẩn xuyên tập đạt 16/16. [Nhật ký kiểm thử](../../work/qa-vision-overlap-20261220/unittest-final-valid.log), [phát lại hồi quy](../../work/qa-vision-overlap-20261220/replay.json).
 
 ## T127 — Thư viện Project và giao diện thuyết minh
 
@@ -1277,3 +1371,62 @@ Dựng release Windows. Chạy `qa/screenshots.ps1 -ProjectRegression` trong 17,
 Chụp lại và soát bằng mắt [Cài đặt Project](../../docs/images/14-cai-dat-project.png), [lỗi mở video](../../docs/images/15-tep-ket-qua-bi-thieu.png) và [cảnh báo xóa](../../docs/images/13-xoa-project.png) tại 1550 × 1063 px. Đọc được dấu Việt và chữ Hán, tên dài ở thanh bên có dấu rút gọn và tên đầy đủ ở tiêu đề. Các nút và dòng cảnh báo nằm trong khung. Lượt này dùng trạng thái giả lập, không chạy GPU hoặc đo lại dịch và phối âm.
 
 Bộ Rust đạt 90/90, gồm hai bài mới kiểm nhãn nút Phát trong cây AccessKit và nội dung cảnh báo tập chưa hoàn tất. Clippy với `-D warnings` và Rustfmt đạt. `-SyncDemo -VerifyOnly` vẫn đồng bộ thành công. Verifier độc lập đọc mã, chạy lại bộ Rust, đối chiếu hai log UI Automation và xem đủ ba ảnh, kết luận đạt cả bốn yêu cầu. Đường chờ xác nhận lưu trước khi bắt đầu tập được kiểm qua mã, chưa mô phỏng lưu chậm trên GUI. [Log Rust](../../work/qa-t128-20261221-114347/rust-tests.log) · [Hồi quy đồng bộ](../../work/qa-t128-20261221-114347/sync-check.log).
+
+## Rà độc lập toàn bộ GUI sau T128
+
+Chạy đúng agent toàn cục `independent_verifier` trong phiên Codex riêng và đối chiếu tên vai trò trong metadata của phiên con. Phạm vi commit `b16f1ac..723c4c3`, gồm T127 và T128. Verifier đọc mã đã commit, log trước đó và chín ảnh. Lượt của verifier không thao tác desktop hoặc chạy GPU. [Báo cáo trong nhật ký Codex](../../work/qa-gui-independent-20261221-114914/events.jsonl).
+
+### Phát hiện
+
+- **Cao — Mất bản nháp Film Bible khi tạo Project khác.** Sửa tóm tắt, thấy nút Lưu Bible, rồi dùng Tệp → Project mới → Tạo & Mở. Xác nhận Project mới được tạo. Mở lại Project cũ, bản nháp không còn trong GUI hay JSON. [Ảnh trước khi tạo](../../work/qa-gui-independent-20261221-114914/dirty-bible-before-create.png) · [Log xác nhận](../../work/qa-gui-independent-20261221-114914/bible-confirmed.log).
+- **Cao — Job lẻ cũ đang dở mất đường tiếp tục qua GUI.** Tái hiện với DB schema v4 có job tạm dừng và với thư mục chỉ có checkpoint. Cả hai trường hợp vào được Lịch sử nhưng không có nút Tiếp tục hoặc một Project tương ứng. [Log hai fixture](../../work/qa-gui-independent-20261221-114914/legacy.log).
+- **Vừa — Đổi giọng thất bại có thể để nút Tiếp tục trỏ vào job khác.** Tái hiện khi job được chọn thiếu `translation.json`. Thấy lỗi cùng tên job khác trên trang tiến độ và nút Tiếp tục còn bật. Không bấm nút Tiếp tục. [Ảnh](../../work/qa-gui-independent-20261221-114914/revoice-wrong-job.png).
+- **Vừa — Tùy chọn ghi phụ đề Việt tồn tại qua hai Project.** Tắt ở Project A, về thư viện, chọn MP4 trong Project B. Ô vẫn tắt dù FR-015 quy định job mới mặc định bật. Không bắt đầu chạy. [Log](../../work/qa-gui-independent-20261221-114914/caption.log).
+- **Vừa — Luồng bắt đầu có hai lượt kiểm cloud.** Theo mã, worker kiểm trước khi tạo job và Runtime kiểm lại khi bắt đầu. Nếu lượt hai lỗi, bản ghi Ready đã được tạo nhưng màn Tập phim chưa nhận bản cập nhật lúc quay về. Chưa giả lập lượt hai lỗi hoặc đo chi phí và thời gian chênh lệch. Không gọi cloud trong lần rà này.
+- **Rủi ro qua mã.** Lỗi phát tệp bất đồng bộ thiếu ngữ cảnh trang gọi. Điểm vào `--open-project` còn mở được Project đã ẩn. Hiệu ứng Windows đọc khi khởi động, chưa kiểm thay đổi thiết lập khi app đang mở.
+
+### Phạm vi kiểm thử và khoảng trống
+
+Chạy lại Rust **90/90**, Clippy, `-SyncDemo -VerifyOnly` và `-LibraryDemo` đều đạt. `-ProjectRegression -VerifyOnly` đã có lượt đạt trước đó, nhưng hai lượt chạy lại trong lần rà này đều timeout ở bước tìm ô Tên Project hoặc chờ trạng thái Thay đổi chưa lưu. Chưa quy nguyên nhân dứt khoát. Script dùng tiêu điểm, nhập qua clipboard và bộ tìm theo tên con. [Lượt đầu](../../work/qa-gui-independent-20261221-114914/project-regression.log) · [Lượt hai](../../work/qa-gui-independent-20261221-114914/project-regression-retry.log) · [Thư viện](../../work/qa-gui-independent-20261221-114914/library.log).
+
+- Bộ script đã kiểm thẻ, mở bằng chuột và Enter sau khi thẻ có tiêu điểm, gợi ý và nhập JPG, đổi tên, xóa, nháp cài đặt, Lịch sử, lỗi MP4 thiếu và đồng bộ. Script chưa kiểm chọn đúng ID thay vì chỉ đến màn Tập phim, số lượng/ảnh JPEG thực đã lưu, tạo Project bằng GUI, tìm kiếm/lọc, bỏ ảnh, lỗi ảnh hỏng, hoặc chỉ dùng bàn phím từ đầu đến cuối. PNG và khởi động lại đã có bằng chứng rà thủ công.
+- Smoke GPU trước đây kiểm một mẫu 40 giây có tạm dừng và tiếp tục trong cùng phiên. Còn thiếu luồng khôi phục sau đóng/mở, lỗi ở từng bước preflight, sửa API và chạy đúng một job, chọn đúng ID sau lỗi đổi giọng và đổi giọng thành công. Lưu cài đặt chậm/lỗi cần kiểm bằng worker giả để đo được thứ tự.
+- Ảnh tĩnh xác nhận được bố cục và chữ, còn chuyển động, giảm chuyển động, tương phản cao, thứ tự tiêu điểm, phát MP4 và mở thư mục thành công cần kiểm theo hành vi. Không chạy thêm GPU hoặc chấm lại dịch ở lần rà này.
+
+## Sửa lỗi GUI sau T128
+
+Triển khai trên mốc `723c4c3`, giữ nguyên toàn bộ thay đổi ngoài phạm vi đang có trong worktree (`backend/*`, `src/media.rs`, `src/media/export.rs`, `src/publish.rs`, `src/bin/qa.rs`, `marketing/*`, và các hunk `recover_mixed_export` có sẵn trong `src/lib.rs`/`src/runtime_jobs.rs`).
+
+### Kiểm thử tự động
+
+- `cargo fmt --check` đạt.
+- `cargo clippy --locked --all-targets -- -D warnings` đạt, 0 cảnh báo.
+- `cargo build --release --locked --bin pha-ngu --bin qa` đạt (28,99 s).
+- `cargo test --locked --all-targets --quiet` đạt **99/99** (`85` lib + `14` bin, `0` failed):
+  - `bible_draft_waits_for_save_before_transition_and_keeps_draft_on_error`: tạo Project B khi Bible A chưa lưu sẽ gửi `SaveProjectBible` trước, lỗi lưu khôi phục `revision` và giữ bản nháp + `Thử lưu lại` / `Hủy chuyển`, lưu lại thành công mới gửi `CreateProject`.
+  - `adopts_legacy_jobs_idempotently_and_keeps_archived_when_no_orphans` (`src/store.rs`) và `discover_adopts_v4_and_checkpoint_only_legacy_jobs_idempotently` (`src/lib.rs`): hai fixture v4 và checkpoint-only mở hai lần chỉ có 1 Project `legacy-standalone` và 1 job `500-1` đúng ID/nguồn/đầu ra/trạng thái; nhập lại checkpoint không xóa `project_id`; Project `legacy-standalone` đã xóa vẫn ẩn khi không có job mồ côi mới.
+  - `revoice_error_clears_stale_job_disables_resume_and_returns_to_history`: lỗi đổi giọng A khi snapshot cũ là B xóa `self.job`, khóa `Tiếp tục`, trả về `History` kèm lỗi A.
+  - `burn_subtitles_resets_for_new_selection_and_project_switch_but_not_resume`: đặt lại `burn_subtitles = true` khi chọn MP4 mới và đổi Project; giữ `burn_subtitles = false` đã lưu trên job khi nhận snapshot `Resume`.
+  - `preflight_calls_cloud_once_respects_cancel_and_emits_ready_snapshot_on_lock_error` (fake `TcpListener` OpenAI-compatible, đã sửa `stream.set_nonblocking(false)`): HTTP 401 không tạo job; `StartInProject` gọi `POST /v1/chat/completions` đúng 1 lần và phát `Event::Snapshot(Ready)` trước khi báo lỗi khóa GPU (giữ đúng ID); `Resume` ở `Translate` gọi 1 lần, ở `Voice` gọi 0 lần; hủy khi server chậm phát `Event::StartCancelled` và không tạo job mới.
+  - `open_project_bundle_and_resume_reject_archived_project`: chặn mở/tiếp tục Project đã xóa trong khi Lịch sử vẫn giữ bản ghi.
+  - `shell_error_ignored_after_navigation_and_animation_follows_system`: bỏ qua `Event::ShellError` lạc ngữ cảnh, theo dõi `system_animations` cho tới khi người dùng ghi đè trong phiên, và xóa `pending_cli_open` khi lỗi mở Project đã xóa.
+  - `imports_png_jpg_cover_rejects_corrupt_and_removes_cleanly`: nhập PNG/JPG lưu thành JPEG hợp lệ trong SQLite, từ chối ảnh hỏng không mất ảnh cũ, xóa ảnh bìa sạch, và kiểm `project_cover_candidates` bằng MP4 4 s sinh bằng `ffmpeg`.
+
+### Kiểm thử Windows UI Automation
+
+- `qa/screenshots.ps1 -ProjectRegression -VerifyOnly -Out '.\docs\images'` đạt **2/2 lượt liên tiếp** (dữ liệu QA tách biệt `pha-ngu-project-regression-97a1b663-24aa-4ed3-b8cd-47e3c27469bc` và `pha-ngu-project-regression-832f763f-da1b-4657-ba1d-8f4f9f37e6ec`):
+  - Bản nháp Cài đặt giữ riêng, chặn tên trắng, bỏ thay đổi và lưu hợp lệ.
+  - Bản nháp Film Bible được lưu vào `bible.json` trước khi tạo Project mới qua `Tệp → Project mới… → Tạo & Mở`.
+  - Tìm kiếm thư viện lọc đúng và mở lại đúng Project A.
+  - Nút Phát có tên AccessKit `Phát video đã xuất` và báo lỗi tệp thiếu ngay trong Tập phim.
+  - Mở lại Lịch sử hai lần vẫn quay về đúng Project.
+  - Cảnh báo 1 tập tạm dừng, hủy xóa, xác nhận xóa và giữ dữ liệu SQLite/Bible/checkpoint.
+  - Chặn mở lại Project đã xóa qua `--open-project`.
+  - Fixture legacy checkpoint-only mở app hai lần ghép vào `legacy-standalone` (`Phim lẻ (Lịch sử cũ)`) không trùng lặp và có nút `Tiếp tục`.
+- `qa/screenshots.ps1 -SyncDemo -VerifyOnly -Out '.\docs\images'` đạt.
+- Không thay đổi bố cục `01-thu-vien.png` (đã bỏ nhãn `"Tìm Project"` hiển thị thêm ở `src/ui/library.rs`). Các kiểm tra giao diện không chụp lại ảnh mới vì không đổi phần nhìn mặc định; riêng banner `Thử lưu lại` / `Hủy chuyển` chỉ xuất hiện khi lưu Bible thất bại.
+
+### Chưa đo lại
+
+- Không chạy pipeline GPU, không đo lại tốc độ/chất lượng dịch thuật hay chi phí API cloud thật.
+- Chưa chạy kiểm tra tự động tương phản cao, đọc màn hình đầy đủ hoặc mở cửa sổ Explorer thật bằng đối tượng Windows có kiểm soát.

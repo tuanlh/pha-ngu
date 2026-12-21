@@ -158,8 +158,48 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 
 - [x] T124 Bật lịch T123 mặc định cho job phụ đề đủ dữ liệu, build release, thử cấu hình không đặt cờ trên mẫu T119 và commit.
 
+- [x] T125 Sửa kiểm FPS sau mux, thêm test hồi quy, phục hồi job MP4 đã trộn với phụ đề Việt và build release.
+
 - [x] T126 Bật sẵn phụ đề Việt ở GUI, cập nhật ảnh và hậu kiểm bản dịch của job T125.
+
+- [x] Điều tra định dạng đầu ra và cơ cấu token API dịch DeepSeek qua mã, trace QA và log request. Ghi số đo và các hướng thử A/B trong `qa.md` và `research.md` mục Kiểm tra token API dịch DeepSeek.
+
+- [x] Thử lượt soát DeepSeek chỉ trả `OK` hoặc dòng sửa, phục hồi phản hồi hỏng và chạy A/B trên mẫu cắt T119 với `low`, lô mục tiêu 80. Ghi thời gian, token và hậu kiểm lỗi nặng trong `qa.md`.
+- [ ] Đạt cổng chất lượng trước khi xét đổi mặc định lượt soát DeepSeek. Thử T119 chưa thấy lợi về chi phí và còn nhãn đảo ở lượt đội săn bàn đưa người lạ về.
+
+- [x] Sửa việc gán người được hỏi thành người hỏi bằng khung tham chiếu từ lượt đáp, vai ngoại hình và câu nguồn. Chạy lại mẫu cắt T119 với `low`, lô mục tiêu 80, chế độ soát mặc định. Ghi kết quả rà lỗi nặng và hồi quy trong `qa.md`.
+
+- [x] Soát bản dịch lưu tập 747–796, đối chiếu khung nguồn, thêm kiểm tra tình thái/cảnh giới và thử lại danh tính người báo cáo trên đoạn cắt. Lưu bằng chứng trong `qa.md`.
+- [x] Hậu kiểm và xuất MP4 v2 tập 747–796 bằng đầu vào thoại đã xác nhận, giữ nhãn mở ở các khung phản ứng chưa đủ bằng chứng. Kiểm giải mã, câu đọc, thông số video và bản cũ. Bằng chứng trong `qa.md`.
+
+- [x] Thử cho nhóm dịch bắt đầu khi đủ khối Vision trong phạm vi ngữ cảnh. Kiểm hồi quy, chạy A/B trên cùng mẫu cắt với DeepSeek `low`, lô mục tiêu 80 và rà lỗi nặng trước khi xét đổi mặc định. Hai cặp đo chưa cho thấy lợi ích và lịch thử tiếp tục tắt mặc định. Bằng chứng trong `qa.md`.
 
 - [x] T127 Đại tu thư viện Project, đổi tên/xóa logic/đổi ảnh bìa, gắn tiến độ và kết quả vào Project, chặn job mới ngoài Project và nghiệm thu bằng ảnh Windows trong `qa.md`.
 
 - [x] T128 Xử lý các phát hiện khi rà lại T127 về bản nháp Cài đặt Project, quay lại từ Lịch sử, phản hồi khi mở tệp, tên nút có icon và bảo vệ thao tác xóa Project còn tập dở. Xác nhận lại trên GUI Windows và ghi bằng chứng trong QA.
+
+## Bàn giao — Sửa lỗi GUI sau T128
+
+Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI, nên kiểm tra `git status` và giữ các thay đổi có sẵn. Đọc [kết quả rà độc lập và bằng chứng](qa.md#rà-độc-lập-toàn-bộ-gui-sau-t128) trước khi sửa. [Nhật ký của verifier toàn cục](../../work/qa-gui-independent-20261221-114914/events.jsonl) và các ảnh/log tái hiện nằm trong cùng thư mục QA. Dưới đây là các mục còn mở, theo thứ tự ưu tiên.
+
+### Ưu tiên cao
+
+- [x] **Giữ bản nháp Film Bible khi tạo hoặc chuyển Project.** Tái hiện bằng cách sửa Tóm tắt ở A, thấy **Lưu Bible**, rồi dùng **Tệp → Project mới → Tạo & Mở**. Khi quay lại A, bản nháp đã mất. Nối thao tác rời A với luồng lưu hiện có và chờ phản hồi ghi thành công trước khi thay Project. Khi lưu lỗi, giữ bản nháp của đúng Project và làm rõ lựa chọn thử lại hoặc hủy chuyển. Kiểm cả thoát về Thư viện, phản hồi lưu đến chậm và ghi thất bại. Nghiệm thu khi mở lại A thấy nội dung đã lưu hoặc vẫn còn bản nháp nếu thao tác chuyển bị hủy. [Luồng ProjectOpened](../../src/ui/mod.rs#L472) · [Luồng tạo Project](../../src/ui/project_views.rs#L707) · [Bằng chứng](../../work/qa-gui-independent-20261221-114914/bible-confirmed.log).
+- [x] **Phục hồi đường tiếp tục cho job lẻ cũ.** Job tạm dừng xuất hiện trong Lịch sử nhưng không có đường tiếp tục khi nâng DB v4 hoặc khôi phục chỉ từ checkpoint. Rà thứ tự migration và nhập checkpoint. Hướng ưu tiên là ghép job cũ chưa có Project vào Project legacy theo thao tác lặp lại an toàn, hoặc cung cấp một bước gắn vào Project trước khi tiếp tục. Giữ ID, checkpoint, đường dẫn nguồn/đầu ra, lịch sử và nguyên tắc job mới phải thuộc Project. Nghiệm thu với hai fixture v4 và chỉ có checkpoint, mở app hai lần để kiểm không tạo bản ghi trùng, rồi kiểm yêu cầu Tiếp tục trỏ vào đúng ID. [Schema và truy vấn](../../src/store.rs#L50) · [Nhập checkpoint](../../src/lib.rs#L356) · [Bằng chứng](../../work/qa-gui-independent-20261221-114914/legacy.log).
+
+### Luồng chạy và cấu hình
+
+- [x] **Gắn lỗi đổi giọng với đúng job.** Từ Lịch sử, đổi giọng cho tập A thiếu `translation.json` khi app đang giữ snapshot của B. Lỗi xảy ra trước snapshot mới nhưng màn tiến độ vẫn hiện B và nút **Tiếp tục**. Gắn trạng thái chờ và kết quả lỗi với ID của thao tác đổi giọng, vô hiệu hóa Tiếp tục khi chưa có snapshot hợp lệ, và trả người dùng về đúng ngữ cảnh khi khởi động thất bại. Kiểm riêng khi B là job đang tạm dừng. Nghiệm thu khi lỗi của A không thể gửi Resume cho B. [Worker đổi giọng](../../src/ui/worker.rs#L410) · [Nút Tiếp tục](../../src/ui/mod.rs#L880) · [Bằng chứng](../../work/qa-gui-independent-20261221-114914/revoice-wrong-job.png).
+- [x] **Đặt lại mặc định ghi phụ đề cho job mới.** Tắt phụ đề ở A rồi chọn MP4 trong B, ô vẫn tắt. Đưa mặc định bật vào lúc chuẩn bị một lựa chọn video mới. Giữ giá trị đã lưu khi Resume hoặc đổi giọng trên job hiện có. Kiểm hai tệp liên tiếp cùng Project, chuyển sang Project khác, và Resume job đã lưu lựa chọn tắt. [Điểm chọn nguồn](../../src/ui/mod.rs#L594) · [Bằng chứng](../../work/qa-gui-independent-20261221-114914/caption.log).
+- [x] **Củng cố đường kiểm cloud trước khi bắt đầu.** Worker và Runtime hiện kiểm liên tiếp. Theo mã, nếu lần hai thất bại thì job Ready đã được ghi, nhưng danh sách Tập phim có thể chưa thấy khi quay về. Trước hết dùng worker/API giả để tái hiện thứ tự. Xác định một điểm kiểm cho thao tác bắt đầu mới, vẫn giữ xác thực cần thiết khi Resume và các đường gọi Runtime khác. Nếu đã tạo bản ghi trước khi lỗi, đưa trạng thái và ID đúng về danh sách và dùng lại khi thử lại để tránh sinh job trùng. Thêm ca hủy/tạm dừng khi đang kiểm cloud, sửa cấu hình rồi chạy tiếp, và kiểm số lượt gọi. Chưa có số đo chi phí hoặc thời gian từ lượt rà. [Điểm kiểm trong worker](../../src/ui/worker.rs#L429) · [Điểm kiểm trong Runtime](../../src/runtime_jobs.rs#L237).
+
+### Ổn định kiểm thử và rà các mép còn lại
+
+- [x] **Ổn định UI Automation rồi tăng phạm vi.** `-ProjectRegression -VerifyOnly` từng đạt sau T128 nhưng timeout hai lượt rà lại tại bước nhập bản nháp. Làm hiện rõ phần tử đích, tiêu điểm và giá trị nhận được khi timeout. Ưu tiên định danh chính xác và đợi trạng thái quan sát được thay cho khớp chuỗi con hoặc thời gian chờ cố định. Xác nhận ID Project/job thực sự được mở. Dùng kiểm nhanh không cửa sổ hoặc worker giả cho chuyển trạng thái, lỗi/lưu chậm; dùng Windows UI Automation cho điều hướng bàn phím, tạo Project, tìm/lọc, ảnh PNG/JPG, bỏ ảnh và ảnh hỏng. Kiểm nội dung ảnh lưu và số khung gợi ý trong fixture phù hợp. Giữ lệnh `-VerifyOnly` riêng với chụp ảnh. [Harness](../../qa/screenshots-project-regression.ps1) · [Log timeout](../../work/qa-gui-independent-20261221-114914/project-regression.log).
+- [x] **Rà các rủi ro còn lại theo mã.** Ràng buộc lỗi phát bất đồng bộ với trang và job đã gọi khi người dùng đổi trang. Kiểm hành vi mở Project đã xóa qua `--open-project` và Resume, giữ khả năng phát bản đã xuất qua Lịch sử. Kiểm phát MP4/mở thư mục thành công bằng đối tượng Windows có kiểm soát, thứ tự tiêu điểm, hiệu ứng chạy và chế độ giảm chuyển động của Windows. Xác định hành vi mong muốn nếu người dùng đổi thiết lập hiệu ứng trong khi app đang mở. Các mục này cần tái hiện trước khi kết luận là lỗi.
+
+### Cổng nghiệm thu cho agent tiếp theo
+
+- Chạy `cargo test --locked --all-targets`, Clippy, `qa/screenshots.ps1 -ProjectRegression -VerifyOnly` và `-SyncDemo -VerifyOnly`. Chạy `-LibraryDemo` với mẫu cắt sẵn nếu đổi thư viện/ảnh bìa. Dùng fixture hoặc API giả cho luồng lỗi; chỉ chạy GPU trên mẫu cắt khi cần xác nhận luồng thật, tuần tự trên GPU.
+- Nếu thay đổi phần nhìn của GUI, dùng `qa/screenshots.ps1` chụp lại các màn hình bị ảnh hưởng, soát trực tiếp ảnh và commit ảnh cùng thay đổi. Bảo toàn nguồn, MP4, checkpoint và log theo AGENTS.md.
+- Ghi bằng chứng đã chạy vào `qa.md` trước khi tick. Nhờ đúng `independent_verifier` toàn cục rà diff và log; xử lý phát hiện có ảnh hưởng trước khi báo hoàn tất.

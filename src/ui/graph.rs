@@ -435,8 +435,25 @@ pub fn show_relationship_graph(
             BORDER
         };
 
-        let plate =
-            Rect::from_center_size(pos + Vec2::new(0.0, node_r + 18.0), Vec2::new(card_w, 34.0));
+        let name_color = if node_active { TEXT } else { MUTED };
+        let vi = if ch.vi.trim().is_empty() {
+            &ch.zh
+        } else {
+            &ch.vi
+        };
+        let vi_width = painter
+            .layout_no_wrap(vi.to_owned(), FontId::proportional(12.5), name_color)
+            .size()
+            .x;
+        let zh_width = painter
+            .layout_no_wrap(ch.zh.clone(), FontId::proportional(10.5), MUTED)
+            .size()
+            .x;
+        let plate_w = card_w.max(vi_width.max(zh_width) + 22.0);
+        let plate = Rect::from_center_size(
+            pos + Vec2::new(0.0, node_r + 18.0),
+            Vec2::new(plate_w, 34.0),
+        );
         let plate_alpha = if node_active { 235 } else { 90 };
         painter.rect_filled(
             plate,
@@ -483,12 +500,6 @@ pub fn show_relationship_graph(
             painter.circle_filled(dot_pos, 3.8, AMBER);
         }
 
-        let name_color = if node_active { TEXT } else { MUTED };
-        let vi = if ch.vi.trim().is_empty() {
-            &ch.zh
-        } else {
-            &ch.vi
-        };
         painter.text(
             plate.center() + Vec2::new(0.0, -6.0),
             Align2::CENTER_CENTER,

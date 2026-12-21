@@ -78,6 +78,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | Chia phim thành các phần 10 phút dịch song song (`DUB_CLOUD_PART_MINUTES`) | **Loại** (mã còn, tắt mặc định) | "Dịch song song phần 10 phút" dưới đây |
 | Tách đôi khối khi request bị cắt vì hết token (`DUB_CLOUD_SPLIT_CUT`) | Mặc định bật | "Request bị cắt" dưới đây, `plan.md` |
 | Chia song song theo khối cân bằng | **Đã duyệt, bật mặc định 2026-12-12** (T081); **mở rộng cho mọi độ dài phim từ 2026-12-13** (T085b/E6, trần 800 dòng) | "Chia song song theo khối cân bằng" và "8. Kết quả E6" dưới đây |
+| Cho nhóm dịch bắt đầu khi các khối Vision liên quan đã trả nhãn | Thử sau cờ, giữ mặc định | [Thử lịch Vision và dịch xen kẽ](#thử-lịch-vision-và-dịch-xen-kẽ) |
 | Một tên riêng chỉ một cách viết trong cả phim: một lượt cloud (`deepseek-v4.1-flash`, suy nghĩ `low`) chốt nhóm tên chỉ khác một chữ từ số dòng OCR và ASR, câu ngữ cảnh, Film Bible và tên đã chốt ở series (chỉ để tham khảo, tên Tuan sửa luôn thắng) | Tuan chọn 2026-12-11 (T082) | "Chốt tên riêng một cách viết" dưới đây, `qa.md` T082 |
 | Kho series khóa tên của phim chạy trước | **Loại** (Tuan 2026-12-11) | "Chốt tên riêng một cách viết" dưới đây |
 | Chọn lại tên theo cả series rồi sửa lại các phim đã xuất | **Loại** (Tuan 2026-12-11: không hợp lý khi phải sửa phim cũ) | "Chốt tên riêng một cách viết" dưới đây |
@@ -124,6 +125,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T120 — Xuất phụ đề tiếng Việt | Tuan chốt phạm vi là che chữ Trung dính trên hình và ghi chữ Việt vào MP4. Đã đo phương án NVENC trên fixture 1080p30. | [Nghiên cứu T120](#t120--xuất-phụ-đề-tiếng-việt), `qa.md` T120 |
 | T127 — Thư viện Project và luồng thuyết minh theo tập | Chọn lưới ảnh bìa, xóa logic và nền kính với điều hướng Project xuyên suốt. | [Quyết định T127](#t127--rà-giao-diện-và-chọn-thiết-kế), [QA](qa.md#t127--thư-viện-project-và-giao-diện-thuyết-minh) |
 | T128 — Sửa thao tác Project và kiểm thử nhanh | Đã kiểm qua Rust, UI Automation và verifier độc lập. | [Quyết định T128](#t128--tách-bản-nháp-và-bổ-sung-đường-kiểm-thử-nhanh), [QA](qa.md#t128--sửa-luồng-cài-đặt-lịch-sử-phát-và-xóa-project) |
+| Sau T128 — Giữ bản nháp Bible, phục hồi job lẻ cũ, gắn lỗi đổi giọng & một lượt kiểm cloud | Đã triển khai trên mốc `723c4c3`, giữ nguyên thay đổi ngoài phạm vi; 99/99 test Rust, Clippy `-D warnings` và release build đạt. | [Sửa lỗi GUI sau T128](#sửa-lỗi-gui-sau-t128), [QA](qa.md#sửa-lỗi-gui-sau-t128) |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -993,11 +995,51 @@ Kết quả T123 trên mẫu 180 giây: đưa bộ dò biên vào worker hình g
 
 Tuan duyệt sau số đo T123 trên mẫu T119. Bỏ yêu cầu đặt cờ `=1` để dùng lịch song song khi đã chọn ghi phụ đề Việt. Giữ đường tuần tự qua `=0` và khi job không đủ dữ liệu trộn. Chưa có số đo bổ sung trên phim dài.
 
+### T125 — Lỗi kiểm FPS sau stream copy
+
+Tệp VP9 sau khi ghép AAC có cùng 188.103 khung và FPS danh định 30, nhưng hai giá trị avg_frame_rate lệch khoảng 0,0000015 fps. Đối chiếu chuỗi phân số cũ báo lỗi. Dùng chênh số khung dự kiến theo thời lượng và số khung thực do FFprobe báo, giữ các điều kiện hiện có về hình/tiếng và thời lượng.
+
 ### T126 — Bật sẵn xuất phụ đề và rà bản dịch
 
 Tuan chọn bật sẵn phụ đề Việt cho job mới. Rà bản dịch T125 bằng hậu kiểm và đối chiếu câu nguồn, giữ bản MP4 và bản dịch hiện có trong khi kiểm.
 
 T126 xác nhận ba nguyên nhân: rút sai câu trải nghiệm phủ định thành lệnh cấm, bỏ nghĩa phục kích khi dịch động từ ghép và áp vai được nêu ở tương lai vào đại từ hiện tại. Chọn bổ sung các kiểm tra theo cấu trúc chung và cặp nói/nghe liền kề, không sửa bản dịch của một job bằng ngoại lệ theo tên phim. [Bằng chứng](qa.md#t126--bật-sẵn-phụ-đề-việt-và-hậu-kiểm-job-phục-hồi).
+
+### Kiểm tra token API dịch DeepSeek
+
+Giữ định dạng văn bản phân cách bằng `|` khi thiết kế thử nghiệm. Lượt dịch yêu cầu mã dòng, nhãn người nói/người nghe và câu tiếng Việt. Lượt soát yêu cầu các dòng cần sửa hoặc `OK`. Cả hai dùng nhãn vai trong các kiểm tra xưng hô. `translation.json` ghép lại trường nguồn tại máy để phục vụ hậu kiểm. Chưa có căn cứ để bỏ nhãn vai, bỏ mã dòng hoặc đổi sang JSON cho các lượt thoại.
+
+Ưu tiên thử riêng hợp đồng phản hồi của lượt soát. System hiện yêu cầu một dòng cho mỗi dòng nguồn, còn chỉ thị soát ở cuối user yêu cầu chỉ xuất dòng thay đổi. Thử dùng chung tiền tố quy tắc chất lượng và đặt đúng một hợp đồng đầu ra theo từng lượt ở cuối prompt. Phân biệt `OK`, danh sách sửa hợp lệ và phản hồi rỗng/bị cắt sau phục hồi. Giữ suy luận `low`, Vision, cỡ lô mặc định và lịch sử bản đã sửa trong đối chứng. Việc làm rõ hợp đồng có thể giảm sinh lại nhưng chưa có số A/B.
+
+Hướng tăng tốc tiếp theo là lập lịch để nhóm dịch được bắt đầu khi đủ nhãn Vision cho ngữ cảnh nó cần, với cùng dữ liệu ảnh và trần request chung. Hướng giảm token đầu vào là đo phần lặp trong prompt sửa và giữ tiền tố tĩnh cho cache. Chưa đưa phương án nào vào runtime. Thử nghiệm cần dùng mẫu cắt đã có, lặp các lượt ghép cặp, báo thời gian tường, token cache/miss, token suy luận/nội dung, khối soát thất bại và lỗi nặng khi đọc mù. Kết quả lịch sử T066, T068 và T098 là căn cứ giữ cấu hình hiện tại làm đối chứng. [Bằng chứng kiểm tra log](qa.md#kiểm-tra-token-api-dịch-deepseek).
+
+### Kết quả thử hợp đồng đầu ra lượt soát DeepSeek
+
+Giữ thay đổi hợp đồng sau `DUB_CLOUD_STRICT_REVIEW=1`. `OK` và danh sách dòng sửa là hai dạng phản hồi hợp lệ. Hết ngân sách thì chia đoạn theo cơ chế có sẵn khi đủ dòng. Phản hồi rỗng hoặc không hợp lệ được thử lại có giới hạn, sau đó ghi lượt soát thất bại. Cấu hình thử có khóa checkpoint riêng. Các sửa đầu ra độc lập dùng phiên bản `cloud-dialogue-v32` và căn cứ vào đại từ, cụm sở hữu, cấu trúc hỏi đáp và quan hệ vai, áp dụng với cả A và B.
+
+B chưa đạt điều kiện đổi mặc định. Trên T119, trung bình cả bước dịch 128,66 giây ở A và 128,09 giây ở B, với hai lỗi kết nối ở A1. Riêng các request soát thành công của B mất 40,21 giây và 7.032 token ra trung bình, so với 26,81 giây và 3.341 token của A. Hai phép soát trên cùng bản nháp cho một cặp cùng chạm trần và một cặp B tốn thêm 8,95 giây, 1.755 token. Rà tay và phát lại xác nhận một số lỗi xưng hô/đổi ngôi đã sửa, đồng thời còn nhãn người nói sai ở đoạn đội săn bàn đưa người lạ về. Chưa đo lại trên phim dài, nhánh Vision lập lịch xen kẽ hoặc mức suy luận khác. [Bằng chứng A/B và hậu kiểm](qa.md#ab-hợp-đồng-đầu-ra-lượt-soát-deepseek).
+
+### Danh tính dựa vào ảnh của lượt tự giới thiệu
+
+Giữ mặc định lượt soát theo yêu cầu Tuan. T119 tái hiện việc Film Bible gán người tự giới thiệu là thành viên dẫn đội săn, dẫn đến Vision gán tên đó cho cả người hỏi và người đáp. Siết quy tắc nhất quán Film Bible (`cloud-bible-v13`), nhưng lượt dựng mới vẫn có metadata sai và sửa prompt Vision theo thứ tự ưu tiên bằng chứng chưa đủ. Các lượt đầy đủ v4, v5, v6 còn 6, 10, 10 trên 10 câu gán nhầm vai đội săn cho người lạ. Lấy thẳng một khung lời tự giới thiệu làm chân dung cũng có thể chọn nhầm khung cắt cảnh.
+
+Dùng lời tự giới thiệu để gắn tên với vai ngoại hình sau khi Vision phân biệt nhân vật. Khi có lượt đáp ngôi thứ nhất liền trước, dùng ảnh lượt đáp làm tham chiếu và yêu cầu Vision xuất mô tả ngoại hình trước. Không gửi vai suy diễn hoặc ảnh tham chiếu tự động vào request kiểu này. Giữ đường dùng ảnh xác nhận thủ công. Qua khoảng ngắt chỉ nối tên khi vai ảnh khớp và cả tham chiếu lẫn nhãn hiện tại có độ tin cậy cao. V7 hết nhầm người lạ ở đoạn đầu nhưng mất danh tính sau khoảng ngắt. V8 khôi phục danh tính sau ngắt nhưng rơi mất nhãn ở một câu vì hai thợ săn có mô tả ngoại hình giống nhau. V9 giữ vai người nói ở dạng chung khi chỉ người nghe còn mơ hồ, kết hợp kiểm câu thuật lại lời người khác, tự giới thiệu và mâu thuẫn giữa mô tả ngoại hình với giọng đã nhận dạng. Phiên bản `vision-speakers-v9` và `cloud-dialogue-v35` tách checkpoint cũ.
+
+Mẫu T119 cuối 0/10 câu gán đội săn cho người lạ, đạt kiểm lỗi nặng trên mẫu và kiểm hồi quy cục bộ. Chưa xác nhận danh tính cá nhân ở mọi khung hoặc tốc độ trên phim dài. Chưa đổi lịch chạy Vision hay triển khai hướng 2. [Kết quả và giới hạn](qa.md#t119--kiểm-lại-danh-tính-theo-ảnh-và-lời-tự-giới-thiệu).
+
+### Hậu kiểm tập 747–796
+
+Hậu kiểm ban đầu báo nhầm hai dạng phủ định hàm ý và số có chữ số Ả Rập kèm đơn vị vạn. Đọc toàn bộ bản lưu còn phát hiện mất tình thái khả năng, tách nhóm có cấp tu luyện và gán tên người vừa đến cho người đang tường trình. Bổ sung hai kiểm tra nghĩa vào cả lượt sửa và hậu kiểm (`cloud-dialogue-v36`). Cho Vision dùng khung của lượt kể ngôi thứ nhất sau câu báo đến, phân biệt vai ngoại hình rồi mới ghép tên (`vision-speakers-v11`). Thử v10 ghép tên cả vào các lượt trước câu báo đến nên có thể gán nhầm người nghe khi hai người mặc giáp. V11 chỉ ghép tên từ lúc nhân vật bắt đầu phát ngôn. Câu thông báo không thể gán cho chính nhân vật được báo đến nếu danh tính được xác định duy nhất. Giữ MP4 và bản dịch cũ làm bằng chứng. [Kiểm chứng](qa.md#hậu-kiểm-linh-hồ-tiên-duyên-tập-747796).
+
+Để xuất bản v2 theo yêu cầu Tuan, dùng đường T112 để đưa 67 câu hoặc nhãn đã xác nhận qua worker, bảo toàn 502 mốc và các câu đã soát. Không sinh lại ngẫu nhiên toàn bộ lời dịch đã xác nhận. Thêm hướng dẫn cảnh giả vai, nghĩa mới lạ và chủ thể chịu tác động (`cloud-dialogue-v37`), cùng kiểm tra số ghép đơn vị và phủ định hàm ý ở hậu kiểm. Giữ hai bản MP4 cạnh nguồn và xác minh hash bản cũ. [Bằng chứng xuất](qa.md#bản-xuất-v2-tập-747796).
+
+### Thử lịch Vision và dịch xen kẽ
+
+Thử sau `DUB_CLOUD_VISION_OVERLAP=1`. Dùng các nhóm dịch hiện có và cùng một trần request của client. Chờ cả nhãn lân cận mà bản nháp hoặc lượt lọc vai có thể dùng. Dịch khi dữ liệu của nhóm đã ổn định và giữ checkpoint theo nhóm. Lượt chạy một nhóm tiếp tục qua lịch cũ. Loại cách cho chạy ngay khi đủ nhãn bên trong riêng các dòng chính, vì nhóm còn đọc bản nháp, các dòng đi trước và sau, và lượt nhận diện đáp lệnh có thể xoá nhãn của các dòng lùi tối đa sáu câu. [Thiết kế](plan.md#thử-cho-vision-và-dịch-chạy-xen-kẽ).
+
+Cặp đầu trên P2T1 cho 263,7 giây ở A và 252,8 giây ở B với 34 request mỗi nhánh. B chỉ bắt đầu trước khi Vision hoàn tất khoảng 0,1 giây. Chênh lệch thời gian chưa chứng minh lợi ích của lịch mới. Rà phát hiện lỗi đổi vai ở cảnh mạo danh và sai xưng hô khi cấp dưới đáp lời tiền bối ở cả hai nhánh. Thử bổ sung câu dẫn và lời hé lộ trong cảnh có hai danh tính tranh chấp (`vision-speakers-v12`), giữ riêng danh tính thực với danh xưng được nói, và đối chiếu lời xin lui với lượt xin lỗi cùng cặp (`cloud-dialogue-v38`). [Số đo và lỗi đối chiếu](qa.md#thử-lịch-vision-và-dịch-xen-kẽ).
+
+Giữ lịch hiện tại làm mặc định. Trên cặp đo thứ hai dùng V12/V38, A mất 393,2 giây, B mất 407,9 giây. Mỗi nhánh gửi 39 request. Hai cặp đo có phần Vision và API dịch chồng tối đa khoảng 0,06 giây, phần chênh thời gian do các lượt dịch, soát và phục hồi biến động. T119 một lô giữ đường chạy hiện tại. V39 thêm kiểm tra đối thoại sau danh tính thi thể, chiều lời đáp lệnh và điều kiện tiếp ngay hành động. Chưa đo lại toàn mẫu trên V39, toàn bộ phim dài, hay chi phí và chất lượng kết xuất MP4. [Bằng chứng và giới hạn](qa.md#thử-lịch-vision-và-dịch-xen-kẽ).
 
 ### T127 — Rà giao diện và chọn thiết kế
 
@@ -1012,3 +1054,20 @@ T126 xác nhận ba nguyên nhân: rút sai câu trải nghiệm phủ định t
 ### T128 — Tách bản nháp và bổ sung đường kiểm thử nhanh
 
 Chỉ đổi Project đang dùng sau xác nhận của worker và khóa nút bắt đầu trong lúc chờ lưu. Loại cách sửa trực tiếp đối tượng được dùng để khởi tạo job. Giữ điểm quay về cho Lịch sử, báo lỗi tệp thiếu tại Tập phim và đưa nhãn nút icon vào AccessKit. Khi mở hộp xóa, đọc số job chưa hoàn tất từ SQLite trước khi cho xác nhận. Giữ nguyên cách xóa logic và dữ liệu xử lý. Kiểm thử hai lớp gồm Rust không cửa sổ và Windows UI Automation trên dữ liệu thử. Chụp ảnh tách khỏi chế độ xác minh nhanh. Chưa đo lại pipeline. [Bằng chứng](qa.md#t128--sửa-luồng-cài-đặt-lịch-sử-phát-và-xóa-project).
+
+### Rà độc lập sau T128
+
+`independent_verifier` toàn cục rà hai commit GUI và ưu tiên bảo vệ bản nháp Film Bible trước khi chuyển Project, phục hồi đường vào cho job lẻ cũ và ràng buộc lỗi bắt đầu/đổi giọng với đúng job. Kiểm lại trên fixture cũng xác nhận tùy chọn phụ đề bị mang sang Project tiếp theo và bộ kiểm thử nhập liệu qua tiêu điểm chưa ổn định. Hướng thử tiếp là worker giả cho lỗi và lưu chậm, fixture v4/khôi phục checkpoint, và kiểm bằng ID thay cho chỉ nhận tiêu đề trang. Chưa đo lại thời gian pipeline, số request hoặc chất lượng dịch. [Biên bản QA](qa.md#rà-độc-lập-toàn-bộ-gui-sau-t128).
+
+### Sửa lỗi GUI sau T128
+
+Triển khai trên mốc `723c4c3` và giữ nguyên các thay đổi ngoài phạm vi đang có trong worktree (`backend/*`, `src/media*`, `src/publish.rs`, `src/bin/qa.rs`, `marketing/*`, hunk `recover_mixed_export` có sẵn):
+
+- **Bản nháp Film Bible**: mọi thao tác rời Project (`Thư viện`, `Project mới… → Tạo & Mở`, `OpenProject`) đều đi qua hàng chờ `PendingProjectTransition`, chỉ thực thi sau khi `Event::ProjectBibleSaved` trả `Ok(())` cho đúng `(project_id, revision)` và không có sửa mới; khi lưu lỗi thì khôi phục `revision` cũ, giữ bản nháp và hiển thị nút `Thử lưu lại` / `Hủy chuyển`.
+- **Job lẻ cũ**: thêm `Store::adopt_legacy_jobs()` chạy lặp lại an toàn ngay sau `import_checkpoints()` trong `Runtime::discover()` để gắn mọi job `project_id IS NULL` vào Project `legacy` (giữ nguyên ID, checkpoint, nguồn/đầu ra và lịch sử; không tự mở lại Project `legacy` đã xóa nếu không có job mồ côi mới). Dùng `COALESCE(excluded.project_id, jobs.project_id)` trong `write_job` để nhập lại checkpoint cũ không xóa liên kết Project.
+- **Lỗi đổi giọng và tùy chọn phụ đề**: kiểm `project_is_visible` và gọi `start_with_voice` trước khi đổi `active_project`; thêm `Event::StartError { job_id, error }` và `PendingRun` để xóa snapshot cũ của tập B, vô hiệu hóa `Tiếp tục` và đưa người dùng về đúng trang gọi (`History`/`Result`). Đặt lại `burn_subtitles = true` mỗi khi chọn MP4 mới, đổi Project hoặc rời Project; giữ nguyên giá trị đã lưu của job khi `Resume`/`Revoice`.
+- **Kiểm cloud một lượt có thể hủy**: thêm `Runtime::start_prechecked()` và chạy `run_start_preflight()` trên luồng riêng với cờ hủy `AtomicBool` để `Request::Pause` hủy được ngay khi đang kiểm cloud; phát `Event::Snapshot(Ready)` ngay sau khi tạo job để `active_project_jobs` và `last_start` giữ đúng ID nếu bước sau lỗi.
+- **Các mép còn lại**: gắn `ShellOrigin` cho `Event::ShellError`; chặn `--open-project`, `Resume`, `Revoice` trên Project đã xóa trong khi Lịch sử vẫn phát/mở thư mục được; đọc lại `system_animations()` theo thời gian thực (mỗi 2 giây và khi lấy lại tiêu điểm) với `animate_override` cho phiên hiện tại.
+- **Kiểm thử UI Automation**: bổ sung `-Exact` (cắt khoảng trắng biểu tượng), `Get-ElementValue`, `Format-UiaDiagnostics` và `Set-EditText` có thử lại trong `qa/screenshots-lib.ps1`; mở rộng `qa/screenshots-project-regression.ps1` kiểm bản nháp Bible khi tạo Project mới, lọc tìm kiếm thư viện, chặn `--open-project` đã xóa và khôi phục job lẻ checkpoint-only hai lần không trùng lặp.
+
+Chưa đo lại chất lượng dịch, chi phí API hay hiệu suất GPU trong lượt sửa GUI này.

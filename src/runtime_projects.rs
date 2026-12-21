@@ -60,6 +60,10 @@ impl Runtime {
         )
     }
 
+    pub fn project_is_visible(&self, id: &str) -> Result<bool> {
+        self.store.project_is_visible(id)
+    }
+
     pub fn list_projects(&self) -> Result<Vec<project::Project>> {
         self.store.list_projects()
     }
@@ -189,5 +193,88 @@ impl Runtime {
         job.project_sync_pending = false;
         job.message = "Video thuyết minh đã sẵn sàng".into();
         self.save(&job)
+    }
+}
+
+#[cfg(test)]
+mod cover_tests {
+    use super::*;
+
+    #[test]
+    fn imports_png_jpg_cover_rejects_corrupt_and_removes_cleanly() {
+        let base = std::env::temp_dir().join(format!(
+            "pha-ngu-cover-test-{}-{}",
+            std::process::id(),
+            clock().as_nanos()
+        ));
+        let _ = fs::remove_dir_all(&base);
+        let work = base.join("work");
+        fs::create_dir_all(&work).unwrap();
+        let rt = Runtime {
+            root: base.clone(),
+            work: work.clone(),
+            layout: Layout::resolve(&base, Some(work.into_os_string()), None),
+            settings: Settings::default(),
+            store: store::Store::initialize(&base.join("work")).unwrap(),
+        };
+        let proj = rt
+            .create_project("Phim Bìa", TranslationProfile::Auto, None, true, true, "")
+            .unwrap();
+
+        let img = image::RgbImage::from_fn(320, 180, |x, y| {
+            image::Rgb([(x % 255) as u8, (y % 255) as u8, 128])
+        });
+        let png_path = base.join("cover.png");
+        let jpg_path = base.join("cover.jpg");
+        let bad_path = base.join("corrupt.png");
+        img.save(&png_path).unwrap();
+        img.save(&jpg_path).unwrap();
+        fs::write(&bad_path, b"not an image").unwrap();
+
+        rt.import_project_cover(&proj.id, &png_path).unwrap();
+        let saved_png = rt.project_cover(&proj.id).unwrap().unwrap();
+        assert_eq!(&saved_png[..2], &[0xFF, 0xD8], "stored cover must be JPEG");
+
+        rt.import_project_cover(&proj.id, &jpg_path).unwrap();
+        let saved_jpg = rt.project_cover(&proj.id).unwrap().unwrap();
+        assert_eq!(&saved_jpg[..2], &[0xFF, 0xD8], "stored cover must be JPEG");
+
+        assert!(rt.import_project_cover(&proj.id, &bad_path).is_err());
+        assert!(
+            rt.project_cover(&proj.id).unwrap().is_some(),
+            "corrupt import must preserve previous cover"
+        );
+
+        rt.save_project_cover(&proj.id, None).unwrap();
+        assert!(rt.project_cover(&proj.id).unwrap().is_none());
+
+        // Optional FFmpeg check for frame candidates if ffmpeg is installed on PATH.
+        let mp4_path = base.join("tiny.mp4");
+        let ffmpeg_ok = std::process::Command::new("ffmpeg")
+            .args([
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc=duration=4:size=320x180:rate=10",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+            ])
+            .arg(&mp4_path)
+            .status()
+            .is_ok_and(|s| s.success());
+        if ffmpeg_ok {
+            let candidates = rt.project_cover_candidates(&mp4_path).unwrap();
+            assert!(!candidates.is_empty());
+            for c in &candidates {
+                assert_eq!(&c.jpeg[..2], &[0xFF, 0xD8]);
+            }
+        }
+        let _ = fs::remove_dir_all(&base);
     }
 }

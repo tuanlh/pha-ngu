@@ -254,6 +254,49 @@ impl Store {
         Ok(())
     }
 
+    pub fn adopt_legacy_jobs(&self) -> Result<bool> {
+        let mut db = self.connect()?;
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let has_legacy: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM jobs WHERE project_id IS NULL)",
+            [],
+            |row| row.get(0),
+        )?;
+        if !has_legacy {
+            return Ok(false);
+        }
+        let now = i64::try_from(
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs(),
+        )
+        .unwrap_or(0);
+        tx.execute(
+            "INSERT OR IGNORE INTO projects(id,name,genre,default_voice,update_policy,use_subtitles,use_vision_refs,notes,created_at,updated_at,archived)
+             VALUES (?1,?2,?3,?4,?5,1,1,?6,?7,?7,0)",
+            params![
+                LEGACY_PROJECT_ID,
+                LEGACY_PROJECT_NAME,
+                "auto",
+                "hai-dang",
+                ProjectUpdatePolicy::AutoMergeSafe.as_str(),
+                "Tự động gom các video đã xử lý trước khi nâng cấp lên hệ thống Project.",
+                now,
+            ],
+        )?;
+        tx.execute(
+            "UPDATE projects SET archived=0 WHERE id=?1",
+            [LEGACY_PROJECT_ID],
+        )?;
+        tx.execute(
+            "UPDATE jobs SET project_id=?1 WHERE project_id IS NULL",
+            [LEGACY_PROJECT_ID],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
     pub fn project_is_visible(&self, id: &str) -> Result<bool> {
         Ok(self.connect()?.query_row(
             "SELECT EXISTS(SELECT 1 FROM projects WHERE id=?1 AND archived=0)",
@@ -329,13 +372,13 @@ fn write_job(db: &Connection, job: &Job, update: bool) -> Result<()> {
          ON CONFLICT(id) DO UPDATE SET source=excluded.source, output=excluded.output,
          voice=excluded.voice, status=excluded.status, checkpoint_at=excluded.checkpoint_at,
          elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms,
-         project_id=excluded.project_id, episode_order=excluded.episode_order, snapshot=excluded.snapshot"
+         project_id=COALESCE(excluded.project_id, jobs.project_id), episode_order=excluded.episode_order, snapshot=excluded.snapshot"
     } else {
         "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,stage_elapsed_ms,project_id,episode_order,snapshot)
          VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11) ON CONFLICT(id) DO UPDATE
          SET status=excluded.status, checkpoint_at=excluded.checkpoint_at,
          elapsed_ms=excluded.elapsed_ms, stage_elapsed_ms=excluded.stage_elapsed_ms,
-         project_id=excluded.project_id, episode_order=excluded.episode_order, snapshot=excluded.snapshot
+         project_id=COALESCE(excluded.project_id, jobs.project_id), episode_order=excluded.episode_order, snapshot=excluded.snapshot
          WHERE excluded.status='Complete' AND
             (jobs.status<>'Complete' OR (jobs.elapsed_ms IS NULL AND excluded.elapsed_ms IS NOT NULL))"
     };
@@ -483,6 +526,74 @@ mod tests {
             "old-1"
         );
         assert_eq!(reopened.history().unwrap().len(), 1);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn adopts_legacy_jobs_idempotently_and_keeps_archived_when_no_orphans() {
+        let root = std::env::temp_dir().join(format!(
+            "pha-ngu-store-adopt-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let db_path = root.join("pha-ngu.sqlite3");
+        {
+            let db = Connection::open(&db_path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+                 CREATE TABLE jobs (
+                     id TEXT PRIMARY KEY, source TEXT NOT NULL, output TEXT NOT NULL,
+                     voice TEXT NOT NULL, status TEXT NOT NULL, checkpoint_at INTEGER NOT NULL,
+                     snapshot TEXT NOT NULL, elapsed_ms INTEGER, stage_elapsed_ms TEXT,
+                     project_id TEXT, episode_order INTEGER
+                 );
+                 CREATE TABLE projects (
+                     id TEXT PRIMARY KEY, name TEXT NOT NULL, genre TEXT NOT NULL,
+                     default_voice TEXT NOT NULL, update_policy TEXT NOT NULL,
+                     use_subtitles INTEGER NOT NULL, use_vision_refs INTEGER NOT NULL,
+                     notes TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+                 );
+                 INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,snapshot)
+                 VALUES ('500-1','tap-le.mp4','tap-le-out.mp4','hai-dang','Paused',1,
+                         '{\"id\":\"500-1\",\"source\":\"tap-le.mp4\",\"output\":\"tap-le-out.mp4\",\"status\":\"Paused\",\"stage\":\"Translate\",\"progress\":0.5,\"message\":\"Đã tạm dừng\",\"checkpoint_at\":1,\"full_source\":true,\"source_length\":1,\"source_modified\":1}');
+                 PRAGMA user_version = 4;",
+            )
+            .unwrap();
+        }
+
+        let store = Store::initialize(&root).unwrap();
+        assert!(store.adopt_legacy_jobs().unwrap());
+        assert!(!store.adopt_legacy_jobs().unwrap());
+        let projects = store.list_projects().unwrap();
+        assert_eq!(projects.len(), 1);
+        assert_eq!(projects[0].id, LEGACY_PROJECT_ID);
+        let jobs = store.jobs_for_project(LEGACY_PROJECT_ID).unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_eq!(jobs[0].id, "500-1");
+
+        // Re-importing the checkpoint JSON without project_id must not clear the adopted project_id.
+        let orphan: Job = serde_json::from_str(
+            r#"{"id":"500-1","source":"tap-le.mp4","output":"tap-le-out.mp4","status":"Paused","stage":"Translate","progress":0.5,"message":"Đã tạm dừng","checkpoint_at":1,"full_source":true,"source_length":1,"source_modified":1}"#,
+        )
+        .unwrap();
+        store.import(&[orphan]).unwrap();
+        let pid: Option<String> = store
+            .connect()
+            .unwrap()
+            .query_row("SELECT project_id FROM jobs WHERE id='500-1'", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(pid.as_deref(), Some(LEGACY_PROJECT_ID));
+
+        // Archiving the legacy project stays archived on reopen when no new orphan jobs exist.
+        store.archive_project(LEGACY_PROJECT_ID).unwrap();
+        assert!(!store.adopt_legacy_jobs().unwrap());
+        assert!(!store.project_is_visible(LEGACY_PROJECT_ID).unwrap());
         let _ = std::fs::remove_dir_all(&root);
     }
 }

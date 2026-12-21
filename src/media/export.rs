@@ -226,22 +226,45 @@ impl Runtime {
             report.check(Some(0.955), "Làm mờ chữ Trung và ghi phụ đề Việt lên MP4")?;
             report.run_ranged(&mut command, Some((duration, 0.955, 0.965)))?;
         }
+        self.verify_and_publish_export(&source_probe, publication, dir, report)
+    }
+
+    pub(super) fn export_recovered_mix(
+        &self,
+        video: &Path,
+        publication: &Publication<'_>,
+        dir: &Path,
+        report: &mut Reporter<'_>,
+    ) -> Result<()> {
+        if publication.recover()? {
+            return Ok(());
+        }
+        let source = self.read_probe(video, &dir.join("recovery-source-probe.json"), report)?;
+        let duration = source.duration()?;
+        let mixed = publication.mixed_recovery();
+        let previous = self.read_probe(&mixed, &dir.join("recovery-mix-probe.json"), report)?;
+        validate_export(&source, &previous)?;
+        let end_ms = (duration * 1000.0).round() as u64;
+        let captions = self
+            .prepare_export_captions(video, dir, dir, &source, end_ms, report)?
+            .context("Không có dữ liệu để ghi phụ đề Việt khi phục hồi MP4")?;
+        let mut cmd = captions.command(self, &mixed, &publication.draft, dir, duration, true)?;
+        report.check(Some(0.01), "Làm mờ chữ Trung và ghi phụ đề Việt lên MP4")?;
+        report.run_ranged(&mut cmd, Some((duration, 0.01, 0.965)))?;
+        self.verify_and_publish_export(&source, publication, dir, report)
+    }
+
+    fn verify_and_publish_export(
+        &self,
+        source: &Probe,
+        publication: &Publication<'_>,
+        dir: &Path,
+        report: &mut Reporter<'_>,
+    ) -> Result<()> {
         let draft = &publication.draft;
         let final_probe = self.read_probe(draft, &dir.join("result-probe.json"), report)?;
-        let source_video = source_probe.video()?;
-        let result_video = final_probe.video()?;
-        ensure!(
-            result_video.width == source_video.width
-                && result_video.height == source_video.height
-                && result_video.avg_frame_rate == source_video.avg_frame_rate
-                && final_probe.has_audio(),
-            "Định dạng MP4 xuất không khớp"
-        );
-        let output_duration = final_probe.duration()?;
-        ensure!(
-            (output_duration - duration).abs() <= 0.1,
-            "Thời lượng MP4 xuất không khớp"
-        );
+        validate_export(source, &final_probe)?;
+        let duration = source.duration()?;
         // Decode on NVDEC but let frames come back to system memory: keeping them on the GPU makes ffmpeg fail
         // with "Error reinitializing filters" when the stream changes parameters mid-file (e.g. joined clips).
         report.check(Some(0.965), "Kiểm tra giải mã video thành phẩm bằng CUDA")?;
@@ -319,6 +342,50 @@ impl Runtime {
     }
 }
 
+fn parse_frame_rate(rate: Option<&str>) -> Option<f64> {
+    let (num, den) = rate?.split_once('/')?;
+    let num = num.parse::<u64>().ok()?;
+    let den = den.parse::<u64>().ok()?;
+    (num > 0 && den > 0).then(|| num as f64 / den as f64)
+}
+
+fn compatible_frame_rates(source: Option<&str>, result: Option<&str>, seconds: f64) -> bool {
+    match (parse_frame_rate(source), parse_frame_rate(result)) {
+        (Some(source), Some(result)) => (source - result).abs() * seconds <= 0.5,
+        _ => false,
+    }
+}
+
+fn validate_export(source: &Probe, result: &Probe) -> Result<()> {
+    let duration = source.duration()?;
+    let source_video = source.video()?;
+    let result_video = result.video()?;
+    let frame_counts_match = match (&source_video.nb_frames, &result_video.nb_frames) {
+        (Some(a), Some(b)) => match (a.parse::<u64>(), b.parse::<u64>()) {
+            (Ok(a), Ok(b)) => a == b,
+            _ => true,
+        },
+        _ => true,
+    };
+    ensure!(
+        result_video.width == source_video.width
+            && result_video.height == source_video.height
+            && frame_counts_match
+            && compatible_frame_rates(
+                source_video.avg_frame_rate.as_deref(),
+                result_video.avg_frame_rate.as_deref(),
+                duration,
+            )
+            && result.has_audio(),
+        "Định dạng MP4 xuất không khớp"
+    );
+    ensure!(
+        (result.duration()? - duration).abs() <= 0.1,
+        "Thời lượng MP4 xuất không khớp"
+    );
+    Ok(())
+}
+
 pub(super) fn decode_check_windows(duration: f64) -> Vec<(f64, f64)> {
     if duration <= 300.0 || std::env::var_os("DUB_FULL_DECODE_CHECK").is_some() {
         return Vec::new();
@@ -333,3 +400,43 @@ pub(super) fn decode_check_windows(duration: f64) -> Vec<(f64, f64)> {
 /// NVDEC decode without `-hwaccel_output_format cuda`: frames return to system memory, so a stream that
 /// changes parameters mid-file does not abort the check with "Error reinitializing filters".
 pub(super) const DECODE_CHECK_HWACCEL: [&str; 2] = ["-hwaccel", "cuda"];
+
+#[cfg(test)]
+mod frame_rate_tests {
+    use super::*;
+
+    #[test]
+    fn roundoff_after_remux_preserves_frame_rate_but_real_drift_does_not() {
+        assert!(compatible_frame_rates(
+            Some("62701000/2090033"),
+            Some("1924350691/64145016"),
+            6270.177234,
+        ));
+        assert!(compatible_frame_rates(
+            Some("30000/1001"),
+            Some("60000/2002"),
+            600.0
+        ));
+        assert!(!compatible_frame_rates(
+            Some("30/1"),
+            Some("30000/1001"),
+            180.0
+        ));
+        assert!(!compatible_frame_rates(Some("30/1"), Some("0/0"), 180.0));
+    }
+
+    #[test]
+    fn rejects_changed_frame_count_even_when_fps_is_the_same() {
+        let probe = |frames| -> Probe {
+            serde_json::from_value(serde_json::json!({
+                "format": {"duration": "10"},
+                "streams": [
+                    {"codec_type": "video", "width": 1920, "height": 1080, "avg_frame_rate": "30/1", "nb_frames": frames},
+                    {"codec_type": "audio"}
+                ]
+            })).unwrap()
+        };
+        assert!(validate_export(&probe("300"), &probe("300")).is_ok());
+        assert!(validate_export(&probe("300"), &probe("299")).is_err());
+    }
+}

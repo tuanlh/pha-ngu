@@ -172,9 +172,33 @@ Trong chế độ thử song song, chuyển chuẩn bị vùng phụ đề vào 
 
 Tuan duyệt đưa lịch T123 vào app. Khi bật xuất phụ đề Việt và job có thoại cùng stem, dò biên rồi mã hóa hình trong một worker, song song với trộn âm. `DUB_PARALLEL_CAPTION_EXPORT=0` chọn đường tuần tự để đối chiếu. Tùy chọn ghi phụ đề Việt trong GUI vẫn mặc định tắt.
 
+## T125 — Kiểm FPS và phục hồi MP4 đã trộn
+
+So FPS trung bình theo giá trị phân số, chấp nhận sai số tích lũy tối đa nửa khung trên thời lượng nguồn và đối chiếu số khung khi FFprobe có số liệu. Lệnh QA phục hồi giữ nguyên MP4 trộn tạm ở tên riêng, bật phụ đề trên job hiện có, kiểm tệp trộn và dùng lại AAC khi ghi phụ đề lên hình. Dùng cơ chế công bố nguyên tử và hoàn tất checkpoint của app.
+
 ## T126 — Bật sẵn phụ đề Việt và hậu kiểm bản dịch
 
 Bật sẵn tùy chọn trên hai luồng tạo job GUI. Hậu kiểm bản dịch job đã phục hồi bằng dữ liệu lưu, đối chiếu cảnh báo với thoại gốc và ngữ cảnh. Sửa nguyên nhân hệ thống khi xác nhận lỗi nghiêm trọng.
+
+## Thử hợp đồng đầu ra riêng cho lượt soát DeepSeek
+
+Thử `DUB_CLOUD_STRICT_REVIEW=1` trên mẫu cắt T119, giữ chế độ hiện tại làm đối chứng. Hợp đồng soát nhận `OK` hoặc các dòng sửa có mã và nhãn vai. Phản hồi rỗng, sai cấu trúc hoặc bị cắt phải được phục hồi có giới hạn hoặc tính là lượt soát lỗi. Dùng chung ASR, OCR, Film Bible và nhãn Vision đã chốt. Giữ suy luận `low` và cỡ lô mục tiêu 80. Đo thời gian tường, token, lần phục hồi và lỗi nặng trước khi xét mặc định.
+
+## Neo danh tính người nói theo lời tự giới thiệu
+
+Kiểm tra sự nhất quán của vai trong Film Bible. Nếu lời tự giới thiệu tiếp ngay một lượt đáp ngôi thứ nhất, cho Vision dùng ảnh lượt đáp và phân biệt người theo ngoại hình trước khi app ghép tên. Cho phép dùng lại ảnh tham chiếu khi qua khoảng ngắt và cả hai phía có độ tin cậy cao. Ưu tiên ảnh người dùng đã xác nhận khi có. Hậu kiểm nhãn người nói với lời thoại và khung gốc. Kiểm thử hồi quy xuyên phim, chạy lại riêng bước Translate trên mẫu cắt T119 ở `low`, lô mục tiêu 80 và chế độ soát mặc định.
+
+## Hậu kiểm tập 747–796
+
+Đọc toàn bộ bản dịch lưu và xác nhận theo khung nguồn ở mốc nghi vấn. Bổ sung kiểm tra để giữ tình thái khả năng và gắn cảnh giới với đối tượng đứng ngay sau nó. Dùng phát ngôn ngôi thứ nhất sau câu báo một người tới để Vision phân biệt người vừa đến với người đang tường trình. Thử lại theo đoạn cắt riêng và giữ kết quả đã xuất của job gốc.
+
+Xuất bản v2 theo luồng T112 bằng lời thoại đã đối chiếu làm đầu vào xác nhận, workspace kết xuất riêng và các stem đã có của job. Hậu kiểm trước khi tạo giọng Hải Đăng, giữ phụ đề Việt trên hình. Xác minh video mới và đối chiếu bản cũ trước khi công bố cạnh phim nguồn.
+
+## Thử cho Vision và dịch chạy xen kẽ
+
+`DUB_CLOUD_VISION_OVERLAP=1` thử lịch xen kẽ khi Vision bật và kế hoạch hiện tại có nhiều nhóm dịch. Một nhóm sẵn sàng khi các khối Vision giao với lời thoại, ngữ cảnh bản nháp, lời thoại sau khối và khoảng rà ngược của bước lọc nhãn đều trả kết quả. Nhóm đọc bản nhãn cố định cho phạm vi đó, rồi dịch tuần tự từng khối trong nhóm. Chia sẻ trần request của cùng một client. Checkpoint nhóm có khóa chứa cảnh nguồn và nhãn trong ngữ cảnh nhóm. Bản dịch cuối đợi tất cả Vision và dịch chạy thành công. Mặc định giữ lịch đợi Vision toàn mẫu trong lúc thử.
+
+Trong cảnh nghi có mạo danh, Vision đọc các câu tranh chấp danh tính và lời hé lộ quanh khối. Dùng cả tiêu đề đang được nhận và người thực sự có mặt để xác định vai của lượt nói. Khi một người ra lệnh rồi nói sẽ đi, lời đáp ngay sau của cả nhóm hướng về người ra lệnh kể cả khi dùng danh hiệu mạo danh. Khi lời thoại xác nhận duy nhất danh tính của thi thể, lọc tên đó khỏi lượt nhân vật còn sống báo tin, dặn trông xác và lời đáp sát sau. Lời hứa xin lui sau khi xin lỗi tiền bối giữ lối xưng hô nhún nhường. Rà điều kiện và hệ quả qua hai thẻ liền nhau để giữ điều kiện rút gọn và câu nêu khả năng.
 
 ### T127 — Thư viện và màn hình theo dõi Project
 
@@ -185,3 +209,10 @@ Bật sẵn tùy chọn trên hai luồng tạo job GUI. Hậu kiểm bản dị
 ### T128 — Sửa các luồng Project đã tái hiện
 
 Giữ bản nháp cài đặt riêng bên GUI tới khi SQLite trả xác nhận. Khi mở lại Lịch sử, giữ điểm trở về. Dùng cùng kênh lỗi trên danh sách tập, kết quả và lịch sử; gắn tên nút biểu tượng qua AccessKit. Cảnh báo xóa nêu hậu quả đối với tập dở, đọc số tập từ SQLite khi mở xác nhận và giữ dữ liệu để tránh xóa nhầm. Kiểm thử Rust không cửa sổ cho các hợp đồng nhỏ. Windows UI Automation kiểm tra đường đi thực với dữ liệu giả, chạy được riêng với chế độ chụp ảnh.
+
+### Sửa lỗi GUI sau T128
+
+- **Chuyển Project có bản nháp Bible**: thêm `PendingBibleSave`, `PendingProjectTransition` (`LeaveToHub`, `OpenProject`, `CreateProject`), khóa `Đang lưu Bible…` khi đang ghi và banner `Thử lưu lại` / `Hủy chuyển` khi ghi lỗi. Không ghi đè bản nháp khi `Event::ProjectOpened` trả về cùng Project.
+- **Khôi phục job lẻ cũ**: `Runtime::discover()` gọi `Store::adopt_legacy_jobs()` sau `import_checkpoints()` trong giao dịch `Immediate`, ghép `project_id IS NULL` vào Project `legacy` mà không đụng bản ghi `archived` khi không còn job mồ côi.
+- **Đổi giọng, phụ đề & preflight cloud**: tách `Event::StartError { job_id, error }` / `Event::StartCancelled`, chạy `run_start_preflight()` ngoài vòng lặp worker với cờ hủy `AtomicBool` và `Runtime::start_prechecked()`. Chỉ đổi `active_project` sau khi `start_with_voice` thành công; giữ nguyên `burn_subtitles` theo job đã lưu khi `Resume`/`Revoice` và đặt lại `true` khi chọn MP4 mới hoặc chuyển Project.
+- **Ràng buộc lỗi & thiết lập hệ thống**: gắn `ShellOrigin` cho `Event::ShellError`, chặn mở/tiếp tục/đổi giọng trên Project đã xóa qua `Runtime::project_is_visible()`, và tách `system_animations` khỏi `animate_override` để theo thiết lập Windows khi app đang mở.

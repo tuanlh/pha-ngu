@@ -6,6 +6,7 @@ bible (names and terms), discourse (who speaks to whom, pronouns) or translate. 
 the checks read the job's JSON artifacts only.
 """
 from dataclasses import asdict, dataclass, field
+from decimal import Decimal
 from difflib import SequenceMatcher
 import re
 import unicodedata
@@ -16,6 +17,8 @@ import vietphrase
 from profiles import compose_name, profile_for_bible
 from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
 from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, ambush_reduced_to_killing, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, experiential_negation_reversed, forbidden_pronoun_pattern, detect_english_leaks, detect_foreign_words, detect_pinyin_leaks, mandarin
+
+from translate import cultivation_group_split, possibility_stated_as_fact
 
 STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
@@ -52,7 +55,7 @@ ZH_NUMBER_IDIOMS = re.compile(
     r"一石二鸟|不三不四|丢三落四|颠三倒四|低三下四|五花八门|四分五裂|七嘴八舌|千千万万|百发百中|一分为二|"
     r"略知一二|数一数二|两败俱伤|进退两难|三天两头|三番两次|两回事|没两样|五湖四海|十全十美|十万火急)"
 )
-ZH_NUMBER = re.compile(r"[零〇一二两三四五六七八九十百千万]{1,8}|\d+")
+ZH_NUMBER = re.compile(r"\d+(?:[.．]\d+)?[十百千万]|[零〇一二两三四五六七八九十百千万]{1,8}|\d+")
 VI_DIGITS = {"không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5,
              "sáu": 6, "bảy": 7, "tám": 8, "chín": 9}
 VI_UNITS = {"mười": 10, "mươi": 10, "trăm": 100, "nghìn": 1000, "ngàn": 1000, "vạn": 10000, "triệu": 1_000_000}
@@ -108,13 +111,18 @@ def _approx_in_vi(low, high, unit, vi, folded):
 
 def zh_numbers(text):
     values = set()
-    text = ZH_NUMBER_IDIOMS.sub("|", text or "")  # first: 十有八九 holds an approximate pair
+    text = ZH_NUMBER_IDIOMS.sub("|", (text or "").replace("萬", "万"))  # first: 十有八九 holds an approximate pair
     text = ZH_APPROX.sub(lambda m: "|" if ZH_DIGITS[m.group(2)] == ZH_DIGITS[m.group(1)] + 1 else m.group(0), text)
     # 两 straight after an Arabic numeral is the tael unit (10两, 3000两), never the number two.
     text = re.sub(r"(?<=\d)两", "|", text)
     for token in ZH_NUMBER.findall(text):
         if token.isdigit():
             values.add(int(token))
+            continue
+        if token[0].isdigit():
+            scaled = Decimal(token[:-1].replace("．", ".")) * ZH_UNITS[token[-1]]
+            if scaled == scaled.to_integral_value():
+                values.add(int(scaled))
             continue
         if len(token) > 1 and token.endswith("两"):
             token = token[:-1]  # 两 after a numeral is the tael unit (三百两)
@@ -365,7 +373,7 @@ def missing_numbers(source, vi, skip=()):
     numeric_source = source
     for zh in skip:
         numeric_source = numeric_source.replace(zh, "|")
-    numeric_source = re.sub(r"几[十百千万]|[十百千万]几|第[零〇一二两三四五六七八九十百千\d]+", "|", numeric_source)
+    numeric_source = re.sub(r"几[十百千万]|[十百千万]几(?!乎)|第[零〇一二两三四五六七八九十百千\d]+", "|", numeric_source)
     several = ZH_SEVERAL.findall(numeric_source)
     numeric_source = ZH_SEVERAL.sub("|", numeric_source)
     numeric_source = re.sub(r"[零〇一二两三四五六七八九十]+(?=[哥姐弟妹叔伯爷娘婶舅姑])", "|", numeric_source)
@@ -444,13 +452,21 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
                             {"zh": source, "vi": vi}))
     elif detect_dropped_negation(source, vi) or (
             ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", source)) and not VI_NEGATION.search(vi)
-            and not VI_IMPLIED_NEGATION.search(vi) and not source.rstrip().endswith(("?", "？"))):
+            and not VI_IMPLIED_NEGATION.search(vi) and not source.rstrip().endswith(("?", "？"))
+            and not (re.search(r"没(?:有)?多少了?[。！!\s]*$", source) and re.search(r"\bcòn\s+ít\b", vi, re.I))
+            and not (re.fullmatch(r"没{1,2}有了[。！!\s]*", source.strip()) and re.search(r"\bhết\s+rồi\b", vi, re.I))):
         issues.append(Issue(i, "translate", "negation_dropped", "error", "Câu nguồn phủ định nhưng bản Việt không có từ phủ định.",
                             {"zh": source, "vi": vi}))
     if ambush_reduced_to_killing(source, vi):
         issues.append(Issue(i, "translate", "ambush_reduced_to_killing", "error",
                             "Câu Việt mất ý chặn đường/phục kích và có thể khẳng định nhầm nạn nhân đã chết.",
                             {"zh": source, "vi": vi}))
+    if cultivation_group_split(source, vi):
+        issues.append(Issue(i, "translate", "cultivation_group_split", "error",
+                            "Bản Việt tách cảnh giới và nhóm tu luyện thành hai đối tượng.", {"zh": source, "vi": vi}))
+    if possibility_stated_as_fact(source, vi):
+        issues.append(Issue(i, "translate", "possibility_stated_as_fact", "error",
+                            "Bản Việt biến khả năng trong câu nguồn thành điều chắc chắn.", {"zh": source, "vi": vi}))
     missing = missing_numbers(source, vi, list(names) + list(terms) + list(character_zh))
     if missing:
         conflicting = sorted(n for n in vi_numbers(vi) - zh_numbers(source) if n >= 2)
@@ -741,7 +757,9 @@ def check_ocr(lines, cues):
 
 def run_checks(lines, bible, cues=()):
     """All issues for one job, plus per-line records for the report."""
-    from cloud_dialogue_checks import future_rank_inversion
+    from cloud_dialogue_checks import (condition_missing, deferential_departure, future_rank_inversion,
+                                       keep_deferential_departure)
+    from vision_speakers import cast_characters, contested_death_roles, without_dead_participant
 
     profile = profile_for_bible(bible)
     bible = bible or {}
@@ -763,6 +781,15 @@ def run_checks(lines, bible, cues=()):
         if len(names_pair) == 2 and all(names_pair):
             pairs[tuple(names_pair)] = item
     issues = check_bible(bible, profile) + bible_pair_issues(bible) + check_ocr(lines, cues)
+    speaker_labels = {i: line["speaker_guess"] for i, line in enumerate(lines) if line.get("speaker_guess")}
+    cast = cast_characters(bible)
+    dead_roles = contested_death_roles(lines, cast, mandarin)
+    for i, blocked in dead_roles.items():
+        label = speaker_labels.get(i)
+        if without_dead_participant(label, blocked, cast) != label:
+            issues.append(Issue(i, "discourse", "dead_participant", "error",
+                                "Nhãn thoại gán người đã chết vào cuộc trao đổi sau đó.",
+                                {"zh": mandarin(lines[i]), "speaker_guess": label}))
     for i, line in enumerate(lines):
         following = lines[i + 1] if i + 1 < len(lines) else None
         issues += check_segment(i, line, following)
@@ -771,6 +798,11 @@ def run_checks(lines, bible, cues=()):
         issues += check_discourse(i, line, bible, profile)
         if "vi" in line and profile.historical:
             issues += check_register(i, line, bible, pairs)
+            if (keep_deferential_departure(line["vi"]) != line["vi"]
+                    and deferential_departure(lines, i, speaker_labels.get(i), speaker_labels)):
+                issues.append(Issue(i, "discourse", "deferential_departure", "error",
+                                    "Người vừa xin lỗi tiền bối phải đáp lời bằng cách xưng hô nhún nhường.",
+                                    {"zh": mandarin(line), "vi": line["vi"]}))
             if i > 0 and future_rank_inversion(
                 lines[i - 1], line, line["vi"], lines[i - 1].get("speaker_guess"), line.get("speaker_guess")
             ):
@@ -779,6 +811,10 @@ def run_checks(lines, bible, cues=()):
                                     {"zh": mandarin(line), "vi": line["vi"]}))
             issues += check_unmarked_humble(i, line)
         if "vi" in line:
+            if following and condition_missing(line, following, line["vi"], following.get("vi", "")):
+                issues.append(Issue(i, "translate", "conditional_as_fact", "error",
+                                    "Câu nêu điều kiện cho hành động tiếp theo đang được dịch thành lời khẳng định.",
+                                    {"zh": mandarin(line), "vi": line["vi"]}))
             issues += check_translation(i, line, profile, names, all_terms, character_zh, alternatives)
     return profile, issues
 

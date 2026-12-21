@@ -24,6 +24,7 @@ struct Stream {
     width: Option<u32>,
     height: Option<u32>,
     avg_frame_rate: Option<String>,
+    nb_frames: Option<String>,
     bit_rate: Option<String>,
     pix_fmt: Option<String>,
 }
@@ -255,6 +256,10 @@ impl Runtime {
                 Ok(())
             }
             Stage::Export => {
+                if base == dir && job.recover_mixed_export {
+                    let publication = Publication::new(&job.output, dir, &job.id);
+                    return self.export_recovered_mix(video, &publication, dir, report);
+                }
                 let (backing, vocals) = self.ensure_stems(job, base, dir, video, report)?;
                 let output = if base == dir {
                     job.output.clone()
@@ -334,7 +339,7 @@ impl Runtime {
                     "-v",
                     "error",
                     "-show_entries",
-                    "format=duration,bit_rate:stream=codec_type,width,height,avg_frame_rate,bit_rate,pix_fmt",
+                    "format=duration,bit_rate:stream=codec_type,width,height,avg_frame_rate,nb_frames,bit_rate,pix_fmt",
                     "-of",
                     "json",
                     "-o",

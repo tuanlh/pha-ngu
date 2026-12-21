@@ -11,7 +11,7 @@ Frames are cut once per film with ffmpeg (DUB_SUBTITLE_FFMPEG or ffmpeg on PATH)
 of the job.json beside the output. Answers are cached in <output>.cloud-vision.json.
 """
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import base64
 import hashlib
 import json
@@ -23,10 +23,27 @@ import threading
 
 from cloud import CloudError, strip_verbatim_prefix
 from common import read_json, write_json
+from translate import SCENE_GAP_MS, SURNAME_MAP
 
-VISION_VERSION = "vision-speakers-v3"
+VISION_VERSION = "vision-speakers-v12"
 FRAME_WIDTH = 768  # about 230 tokens a frame (measured on 22496: 4,961 vs 609 input tokens for 19 lines)
 CONTEXT_LINES = 6  # lines before a block that go with their frames, so the model knows who is on screen already
+IDENTITY_LOOKBACK_MS = 90_000
+IDENTITY_MATCH_MS = 135_000
+MAX_IDENTITY_ANCHORS = 2
+SELF_INTRO_RE = re.compile(r"(?:我(?:是|叫|名叫)|在下(?:是|叫)?)\s*([\u3400-\u9fff]{2,12})[。！？!?…\s]*")
+FIRST_PERSON_REPLY_RE = re.compile(r"(?:^|[，,。！？!?；;])\s*我(?!们|等)")
+ARRIVAL_RE = re.compile(r"\s*([\u3400-\u9fff]{2,12}?)(?:刚|已经|终于)?(?:来了|到了|回来了)[。！!\s]*")
+ARRIVAL_TITLE_RE = re.compile(r"(?:大人|将军|先生|前辈|师父)$")
+ARRIVAL_ACCOUNT_RE = re.compile(r"\s*我(?:在|从|听说|听闻|奉命|奉旨)")
+ARRIVAL_CONTINUATION_RE = re.compile(r"\s*(?:便|就|于是|所以|因此|这才|我)")
+DISPUTED_IDENTITY_RE = re.compile(r"冒充|假冒|冒牌|(?:两个|两位).{0,12}(?:一模一样|长得一样)")
+LOOKALIKE_RE = re.compile(r"(?:两个|两位).{0,12}(?:一模一样|长得一样)")
+IDENTITY_REVEAL_RE = re.compile(r"才是|原来是|真身|原形|真假|尸[体首]|被.{0,6}(?:杀|斩|害)(?:死|了)")
+IDENTITY_DISPUTE_MS = 100_000
+CORPSE_GUARD_RE = re.compile(r"(?:守(?:住|好|着)|看(?:住|好|着|管)|照看)(?:好|这|那|具|些|两具)*尸(?:体|首|身)")
+DEATH_CLAIM_RE = re.compile(r"伏诛|毙命|(?:已经|已然|已)(?:被)?(?:死|杀|斩)")
+NAMED_DEATH_RE = re.compile(r"^([\u3400-\u9fff]{2,12}?)被(?:他|她|此人|那人|其)(?:所)?(?:杀|斩|害)(?:死|了|害)[。！!\s]*$")
 # T093 first run: 27 of 50 requests of whole 80-line blocks were cut off while thinking (finish_reason=length) and 23
 # returned no label at all. A request now holds at most this many lines, and a cut-off one is split in two.
 CHUNK_LINES = 24
@@ -40,12 +57,16 @@ SEEN_TAG_RE = re.compile(r"[\[(（［【]\s*seen\s+[^\]）)］】]*[\])）］】
 SYSTEM = """You watch a Chinese film (often animated) to tell who speaks each subtitle line and to whom. For each numbered line you get its Chinese text, its time and one still frame taken in the middle of that line.
 How to decide:
 - Learn what each character looks like from lines that settle it: a line that calls someone by name or title is said TO that person, so the other person on screen is the speaker; a caption naming a character on screen (name text near a person) names that person.
+- In an unquoted first-person introduction (我是X or 我叫X), X is the speaker, even if the frame cuts away. A preceding first-person reply can show the same speaker's face while the introduction itself cuts to an object or a reaction shot. Match the face from the whole exchange. An introduction frame is not a confirmed portrait. Keep the speaker who introduces themself distinct from the people asking about them or discussing bringing them along. If the Film Bible's role contradicts the visible exchange or explicit source words, trust the exchange and leave an unconfirmed name open.
 - In a frame the speaker is usually the one in close-up or in focus, facing the listener, gesturing or acting out what the line says. Over-the-shoulder shots usually show the listener's back and the speaker's face. A still frame cannot show moving lips: never give that as a reason.
 - Lines in a row with no cut and the same framing are often the same speaker; a shot change often means a new speaker. A new scene (other place, other people) resets who is present.
 - A voice-over, a narrator or someone off screen is possible: then say who you think it is or ?.
-- Never use the same person on both sides. Put ? for an unidentified participant, including an unknown listener or a monologue. The list may omit people in this scene, so do not assign an existing name just to fill a slot.
+- Never use the same person on both sides. Put ? for an unidentified participant, including an unknown listener or a monologue. The list may omit people in this scene. Use a short visual or local role for a participant whose personal name is not grounded in this exchange or a confirmed portrait. A character whose words are reported by another speaker is not the person doing the reporting.
 - Use the characters' Chinese names from the list; for someone not on the list use a short Chinese role (守卫, 老者, 少女) or ?.
 Answer only with one line per numbered line to label, formatted `number|speaker>listener|confidence`, confidence h (the frames and text settle it), m (likely) or l (a guess). Nothing else."""
+
+VISUAL_ROLE_SYSTEM = SYSTEM + """
+For this request, identify people by short, distinct Chinese visual roles, not by personal names or story titles. Give the same visible person the same description, based on appearance, across the reference frames and the dialogue. Example roles: 黑衣男子, 戴帽女子. Even if the subtitle says a name, keep using visual roles for both participants. Distinguish multiple people wearing similar outfits. Use ? if you cannot distinguish or see someone. The app will map roles to any established names afterwards."""
 
 
 def enabled():
@@ -175,45 +196,272 @@ def _row(index, line, mandarin):
     return f"{index + 1}|{line['start_ms'] / 1000:.1f}s {mandarin(line)}"
 
 
-def block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=None, confirmed_portraits=()):
-    """The user message for lines[start:end]: optional character reference sheet, cast, context lines, lines to label."""
-    content = [{"type": "text", "text": "Film context: " + (bible.get("summary") or "(none)")
-                + "\nCharacters:\n" + cast(bible)}]
+def introduced_name(source, characters):
+    """The canonical name claimed in a standalone first-person introduction, if it is in the cast."""
+    intro = SELF_INTRO_RE.fullmatch(source.strip())
+    return (characters.get(intro[1], {}).get("zh") or "") if intro else ""
+
+
+def announced_arrival(source, characters):
+    """Resolve an unquoted third-person arrival announcement, allowing an unambiguous surname plus title."""
+    match = ARRIVAL_RE.fullmatch(source)
+    if not match:
+        return ""
+    name = match[1]
+    if name in characters:
+        return characters[name]["zh"]
+    surname = ARRIVAL_TITLE_RE.sub("", name)
+    if surname == name or not surname:
+        return ""
+    matches = {item["zh"] for item in characters.values()
+               if (item["zh"][:2] if item["zh"][:2] in SURNAME_MAP else item["zh"][:1]) == surname}
+    return next(iter(matches)) if len(matches) == 1 else ""
+
+
+def _identity_search_start(lines, start):
+    first = start
+    while (first > 0 and lines[start]["start_ms"] - lines[first - 1]["start_ms"] <= IDENTITY_LOOKBACK_MS
+           and lines[first]["start_ms"] - lines[first - 1]["end_ms"] <= SCENE_GAP_MS):
+        first -= 1
+    return first
+
+
+def _reference_search_start(lines, start):
+    first = start
+    while first > 0 and lines[start]["start_ms"] - lines[first - 1]["start_ms"] <= IDENTITY_LOOKBACK_MS:
+        first -= 1
+    return first
+
+
+def _intro_reply(lines, index, mandarin):
+    """A nearby preceding reply can show the face when the introduction cuts away."""
+    if not index:
+        return None
+    row, prior = lines[index], lines[index - 1]
+    if row["start_ms"] - prior["end_ms"] > SCENE_GAP_MS:
+        return None
+    source = mandarin(prior).strip()
+    prior_gender, current_gender = prior.get("gender"), row.get("gender")
+    if (prior_gender and current_gender and prior_gender != current_gender) or SELF_INTRO_RE.fullmatch(source):
+        return None
+    if FIRST_PERSON_REPLY_RE.search(source) and not any(q in source for q in "“”「」『』\""):
+        return index - 1
+    return None
+
+
+def cast_characters(bible):
+    characters = {item["zh"]: item for item in bible.get("characters") or [] if item.get("zh")}
+    for item in tuple(characters.values()):
+        for alias in item.get("aliases") or []:
+            characters.setdefault(alias, item)
+    return characters
+
+
+def _arrival_search_end(lines, end):
+    last = end
+    while (last < len(lines) and lines[last]["start_ms"] - lines[end - 1]["start_ms"] <= IDENTITY_LOOKBACK_MS
+           and lines[last]["start_ms"] - lines[last - 1]["end_ms"] <= SCENE_GAP_MS):
+        last += 1
+    return last
+
+
+def _identity_dispute_range(lines, start, end):
+    lo, hi = start, end
+    while lo and lines[start]["start_ms"] - lines[lo - 1]["end_ms"] <= IDENTITY_DISPUTE_MS:
+        lo -= 1
+    while hi < len(lines) and lines[hi]["start_ms"] - lines[end - 1]["end_ms"] <= IDENTITY_DISPUTE_MS:
+        hi += 1
+    return lo, hi
+
+
+def identity_dispute_context(lines, start, end, mandarin):
+    """Short transcript evidence for appearances or claims that can refer to two different people."""
+    lo, hi = _identity_dispute_range(lines, start, end)
+    disputes = [i for i in range(lo, end) if DISPUTED_IDENTITY_RE.search(mandarin(lines[i]))]
+    if not disputes:
+        return []
+    reveals = [i for i in range(end, hi) if IDENTITY_REVEAL_RE.search(mandarin(lines[i]))]
+    return [*disputes[-3:], *reveals[:6]]
+
+
+def identity_claim_disputed(lines, index, name, mandarin):
+    """Do not turn a contested first-person claim into verified identity."""
+    for i in identity_dispute_context(lines, index, index + 1, mandarin):
+        source = mandarin(lines[i])
+        if name in source or (LOOKALIKE_RE.search(source)
+                              and abs(lines[index]["start_ms"] - lines[i]["start_ms"]) <= 30_000):
+            return True
+    return False
+
+
+def contested_death_roles(lines, characters, mandarin):
+    """A person later identified as this body's victim cannot be the living speaker or addressee."""
+    blocked = {}
+    for i in range(1, len(lines) - 1):
+        if (not CORPSE_GUARD_RE.search(mandarin(lines[i]))
+                or not DEATH_CLAIM_RE.search(mandarin(lines[i - 1]))
+                or not FIRST_PERSON_REPLY_RE.search(mandarin(lines[i + 1]))
+                or lines[i + 1]["start_ms"] - lines[i - 1]["end_ms"] > 8000
+                or not identity_dispute_context(lines, i, i + 1, mandarin)):
+            continue
+        _, stop = _identity_dispute_range(lines, i, i + 1)
+        names = set()
+        for j in range(i + 2, stop):
+            match = NAMED_DEATH_RE.fullmatch(mandarin(lines[j]))
+            if match and match[1] in characters:
+                names.add(characters[match[1]]["zh"])
+        if len(names) != 1:
+            continue
+        victim = names.pop()
+        for j in range(i - 1, i + 2):
+            blocked[j] = (victim, "")
+        if (i + 3 < len(lines) and lines[i + 3]["start_ms"] - lines[i + 1]["end_ms"] <= 4500
+                and "放心" in mandarin(lines[i + 2])
+                and mandarin(lines[i + 3]).startswith(("我们", "我等", "咱们", "属下们"))):
+            blocked[i + 2] = ("", victim)
+            blocked[i + 3] = ("", victim)
+    return blocked
+
+
+def without_dead_participant(label, blocked, characters):
+    if not label or not blocked:
+        return label
+    speaker, separator, listener = label.partition(">")
+    if not separator:
+        return label
+    blocked_speaker, blocked_listener = blocked
+    if blocked_speaker and characters.get(speaker, {}).get("zh") == blocked_speaker:
+        speaker = "?"
+    if blocked_listener and characters.get(listener, {}).get("zh") == blocked_listener:
+        listener = "?"
+    return f"{speaker}>{listener}"
+
+
+def block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=None, confirmed_portraits=(), references=None):
+    """Build a dialogue request with traditional cast evidence or anonymous visual references."""
+    references = references or {}
+    if references:
+        content = [{"type": "text", "text": "Use consistent visual roles for the speakers and listeners. "
+                    "Start with the reference replies below so their roles can also be found in the dialogue."}]
+    else:
+        content = [{"type": "text", "text": "Film context: " + (bible.get("summary") or "(none)")
+                    + "\nCharacters:\n" + cast(bible)}]
     for name, path in confirmed_portraits:
         content.append({"type": "text", "text": f"User-confirmed portrait of {name}. If this person is speaking in a "
                         "dialogue frame, use this exact name in the speaker column."})
         content.append(_image(path, fmt))
-    if ref_sheet and Path(ref_sheet).is_file():
+    if ref_sheet and not references and Path(ref_sheet).is_file():
         content.append({"type": "text", "text": "Character reference portraits from earlier episodes (match faces/outfits to names):"})
         content.append(_image(ref_sheet, fmt))
+    for reply in references:
+        content.append({"type": "text", "text": "Reference reply. Identify the foreground person giving the "
+                        "first-person reply, not the listener.\n" + _row(reply, lines[reply], mandarin)})
+        content.append(_image(folder / frame_name(lines[reply]), fmt))
     first = max(0, start - CONTEXT_LINES)
+
+    def frame(i):
+        text = _row(i, lines[i], mandarin)
+        return [{"type": "text", "text": text}, _image(folder / frame_name(lines[i]), fmt)]
+
+    dispute = identity_dispute_context(lines, start, end, mandarin)
+    if dispute:
+        content.append({"type": "text", "text":
+                        "Identity dispute context (do not label). A claimed name, rank or shared face does not "
+                        "establish who the speaker really is. Distinguish lookalikes by outfit details, actions "
+                        "and which person stays alive and speaking. A living person can claim that the dead "
+                        "lookalike was the impostor; check later revelations and the visible positions before "
+                        "using that claim. Use a distinct visual role or ? if the real identity is unresolved.\n"
+                        + "\n".join(_row(i, lines[i], mandarin) for i in dispute)})
     if first < start:
         content.append({"type": "text", "text": "Lines just before (context, do not label):"})
         for i in range(first, start):
-            content += [{"type": "text", "text": _row(i, lines[i], mandarin)}, _image(folder / frame_name(lines[i]), fmt)]
+            content.extend(frame(i))
     content.append({"type": "text", "text": "Label these lines:"})
     for i in range(start, end):
-        content += [{"type": "text", "text": _row(i, lines[i], mandarin)}, _image(folder / frame_name(lines[i]), fmt)]
-    content.append({"type": "text", "text": f"Answer lines {start + 1} to {end}, one per line: number|speaker>listener|h/m/l"})
+        content.extend(frame(i))
+    extras = [str(i + 1) for i in references if not start <= i < end]
+    targets = ("reference lines " + ", ".join(extras) + " and ") if extras else ""
+    content.append({"type": "text", "text": f"Answer {targets}lines {start + 1} to {end}, one per line: number|speaker>listener|h/m/l"})
     return content
 
 
-def parse(text, start, end):
+def parse(text, start, end, extra=(), *, visual_roles=False):
     """{index: (speaker>listener, confidence)} for the lines of the block found in the answer."""
     found = {}
     for number, speaker, listener, sure in ANSWER_RE.findall(text or ""):
         index = int(number) - 1
-        if start <= index < end and index not in found and not same_person_label(f"{speaker}>{listener}"):
+        if ((start <= index < end or index in extra) and index not in found
+                and (visual_roles or not same_person_label(f"{speaker}>{listener}"))):
             found[index] = (f"{speaker.replace('？', '?')}>{listener.replace('？', '?')}", sure.lower())
     return found
+
+
+def visual_references(lines, start, end, bible, mandarin):
+    """Use a first-person reply to establish an identity before or after an explicit name cue."""
+    names = cast_characters(bible)
+    first = _reference_search_start(lines, start)
+    last = _arrival_search_end(lines, end)
+    latest = {}
+    for i in range(first, last):
+        source = mandarin(lines[i])
+        if (i < end and (name := introduced_name(source, names))
+                and not identity_claim_disputed(lines, i, name, mandarin)):
+            reply = _intro_reply(lines, i, mandarin)
+            if reply is not None:
+                latest[name] = (reply, None)
+        if i + 2 >= last or not (name := announced_arrival(source, names)):
+            continue
+        if (not ARRIVAL_ACCOUNT_RE.match(mandarin(lines[i + 1]))
+                or not ARRIVAL_CONTINUATION_RE.match(mandarin(lines[i + 2]))
+                or any(lines[k]["start_ms"] - lines[k - 1]["end_ms"] > SCENE_GAP_MS for k in (i + 1, i + 2))):
+            continue
+        latest[name] = (i + 1, i + 1)
+    return dict(sorted((reply, (name, first_named)) for name, (reply, first_named) in latest.items())[-MAX_IDENTITY_ANCHORS:])
+
+
+def _resolve_visual_roles(lines, labels, references, cast_names, start, end):
+    role_names = {}
+    for i, (name, first_named) in references.items():
+        who, sure = labels.get(i, ("?>?", "l"))
+        role, _, _ = who.partition(">")
+        if role != "?" and sure in SURE and not same_person_label(who):
+            role_names.setdefault(role, []).append((i, name, sure, first_named))
+    resolved = {}
+    for i, (who, sure) in labels.items():
+        if not start <= i < end:
+            continue
+        speaker, _, listener = who.partition(">")
+        if speaker == listener and speaker != "?":
+            if speaker in role_names or speaker in cast_names or sure not in SURE:
+                continue
+            # Two people can share a visual description. Keep only the speaker's anonymous role.
+            resolved[i] = (f"{speaker}>?", "m")
+            continue
+        def name_for(role):
+            names = set()
+            for j, name, reference_sure, first_named in role_names.get(role, []):
+                if first_named is not None and i < first_named:
+                    continue
+                if (min(j, i) >= _identity_search_start(lines, max(j, i))
+                        or (sure == reference_sure == "h"
+                            and abs(lines[i]["start_ms"] - lines[j]["start_ms"]) <= IDENTITY_MATCH_MS)):
+                    names.add(name)
+            if len(names) == 1:
+                return next(iter(names))
+            return "?" if role in cast_names else role
+        pair = f"{name_for(speaker)}>{name_for(listener)}"
+        if not same_person_label(pair):
+            resolved[i] = (pair, sure)
+    return resolved
 
 
 def _hash(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
-def label_lines(client, lines, batches, bible, output, mandarin, progress=None, ref_sheet=None, confirmed_portraits=()):
-    """{index: (speaker>listener, confidence)} for every line, one request per translation block (in parallel)."""
+def label_lines(client, lines, batches, bible, output, mandarin, progress=None, ref_sheet=None, confirmed_portraits=(),
+                on_block=None):
+    """Label every Vision block. Optionally publish finalized blocks to the coordinator as they arrive."""
     effort = reasoning_effort()
     folder = frames_dir(output)
     cut = cut_frames(video_path(output), lines, folder)
@@ -222,7 +470,7 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
     cache_path = Path(output).with_name(Path(output).name + ".cloud-vision.json")
     ref_sig = Path(ref_sheet).stat().st_mtime_ns if ref_sheet and Path(ref_sheet).is_file() else 0
     portrait_sigs = [(name, Path(path).stat().st_mtime_ns) for name, path in confirmed_portraits]
-    key = _hash([VISION_VERSION, SYSTEM, client.model, cast(bible), bible.get("summary"), effort, ref_sig,
+    key = _hash([VISION_VERSION, SYSTEM, VISUAL_ROLE_SYSTEM, client.model, cast(bible), bible.get("summary"), effort, ref_sig,
                  *([portrait_sigs] if portrait_sigs else [])])
     try:
         record = read_json(cache_path)
@@ -232,14 +480,20 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
     fmt = client.config["format"]
     stats = {"vision_requests": 0, "vision_missing": 0, "vision_cut": 0, "vision_reasoning": effort}
     lock = threading.Lock()
+    cast_names = {name for item in bible.get("characters") or []
+                  for name in (item.get("zh"), *(item.get("aliases") or [])) if name}
 
     def ask(start, end):
+        references = {} if confirmed_portraits else visual_references(lines, start, end, bible, mandarin)
         content = block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=ref_sheet,
-                                confirmed_portraits=confirmed_portraits)
-        text, truncated = client.chat(SYSTEM, content, max_tokens=800 + 60 * (end - start), temperature=0.2,
+                                confirmed_portraits=confirmed_portraits, references=references)
+        system = VISUAL_ROLE_SYSTEM if references else SYSTEM
+        text, truncated = client.chat(system, content, max_tokens=800 + 60 * (end - start + len(references)), temperature=0.2,
                                       reasoning=effort,
                                       tag={"kind": "vision", "block": f"{start + 1}-{end}", "lines": end - start})
-        found = parse(text, start, end)
+        found = parse(text, start, end, extra=references, visual_roles=bool(references))
+        if references:
+            found = _resolve_visual_roles(lines, found, references, cast_names, start, end)
         with lock:
             stats["vision_requests"] += 1
             stats["vision_cut"] += bool(truncated)
@@ -252,7 +506,11 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
     def block(span):
         start, end = span
         name = f"{start}-{end}"
-        source = _hash([[line["start_ms"], line["end_ms"], mandarin(line)] for line in lines[max(0, start - CONTEXT_LINES):end]])
+        first = min(max(0, start - CONTEXT_LINES), max(0, _reference_search_start(lines, start) - 1))
+        last = _arrival_search_end(lines, end)
+        # Split requests and earlier name references can read dispute clues outside this block.
+        first, last = _identity_dispute_range(lines, first, last)
+        source = _hash([[line["start_ms"], line["end_ms"], mandarin(line)] for line in lines[first:last]])
         entry = saved.get(name)
         if isinstance(entry, dict) and entry.get("hash") == source and isinstance(entry.get("labels"), dict):
             return {int(k): tuple(v) for k, v in entry["labels"].items()}
@@ -267,9 +525,19 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
         return found
 
     labels = {}
-    with ThreadPoolExecutor(max_workers=max(1, min(len(batches), client.max_concurrent))) as pool:
-        for found in pool.map(block, batches):
-            labels.update(found)
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, min(len(batches), client.max_concurrent))) as pool:
+            pending = {pool.submit(block, span): span for span in batches}
+            completed = as_completed(pending) if on_block else pending
+            for future in completed:
+                found = future.result()
+                labels.update(found)
+                if on_block:
+                    on_block(pending[future], found)
+    except BaseException:
+        if on_block and saved:
+            write_json(cache_path, {"key": key, "model": client.model, "blocks": saved})
+        raise
     write_json(cache_path, {"key": key, "model": client.model, "blocks": saved})
     return labels, stats
 

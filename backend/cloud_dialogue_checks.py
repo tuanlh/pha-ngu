@@ -4,8 +4,9 @@ import re
 
 from common import UNCLEAR_DIALOGUE
 
-from translate import (HAN, ambush_reduced_to_killing, detect_dropped_negation, detect_english_leaks, detect_foreign_words,
-                       detect_pinyin_leaks, experiential_negation_reversed, fix_approx_tens, fix_register_mix, mandarin, quantity_note)
+from translate import (HAN, ambush_reduced_to_killing, cultivation_group_split, detect_dropped_negation, detect_english_leaks,
+                       detect_foreign_words, detect_pinyin_leaks, experiential_negation_reversed, fix_approx_tens,
+                       fix_register_mix, mandarin, possibility_stated_as_fact, quantity_note)
 
 SYLLABLES_PER_SECOND = 7.0
 
@@ -33,6 +34,67 @@ NOT_SELF_TA = ("chúng", "bọn", "người", "hắn", "y", "ông", "bà", "anh"
                "nó", "mọi", "ngài", "thị", "bác", "chú", "thím", "cậu", "mợ")
 SELF_TA_RE = re.compile(r"(?<!\w)ta(?!\w)", re.IGNORECASE)
 SELF_TOI_RE = re.compile(r"(?<!\w)tôi(?!\w)", re.IGNORECASE)
+ELDER_APOLOGY_RE = re.compile(r"(?:前辈.{0,8}(?:恕罪|见谅|抱歉)|(?:对不起|抱歉|冒犯|恕罪)[，,\s]*(?:老)?前辈)")
+DEPARTURE_COMPLIANCE_RE = re.compile(r"(?:我|在下|晚辈)?(?:这就|马上|立刻|即刻)(?:滚|走|离开|告退)(?:[，,。！!\s]|$)")
+BARE_DEPARTURE_IMPERATIVE_RE = re.compile(r"^(?:cút|biến)(?:\s+(?:ngay|đi|đây))*[.!…]*$", re.IGNORECASE)
+IMPLICIT_CONDITION_RE = re.compile(r"^真(?:有|遇到|碰到|出了)[\u3400-\u9fff]{1,10}$")
+IMMEDIATE_RESPONSE_RE = re.compile(r"^(?:我|我们|咱们)(?:就|便|立刻|马上|立即)")
+EXPLICIT_CONDITION_RE = re.compile(r"^(?:[我你您他她它]\s*)?(?:若|如果|假如|倘若|要是)(?!干|何)")
+CONSEQUENCE_RE = re.compile(r"^(?:[我你您他她它].{0,10})?(?:就|便|则|立刻|马上|立即|一定)")
+VI_CONDITION_LINK_RE = re.compile(r"\b(?:nếu|hễ|lỡ|giả sử|thì|giá mà|(?:ta|hắn|nó|tôi|mình) mà)\b", re.IGNORECASE)
+FIRST_STEP_RE = re.compile(r"^(?:我)?先(?:看|查|观察|试|探|确认)")
+
+
+def _implicit_condition(source, consequence):
+    return IMPLICIT_CONDITION_RE.fullmatch(source) and IMMEDIATE_RESPONSE_RE.match(consequence)
+
+
+def condition_missing(line, following, vi, following_vi):
+    if following["start_ms"] - line["end_ms"] > 900 or VI_CONDITION_LINK_RE.search(f"{vi} {following_vi}"):
+        return False
+    source, consequence = mandarin(line).rstrip("，, "), mandarin(following)
+    return bool((EXPLICIT_CONDITION_RE.match(source) and CONSEQUENCE_RE.match(consequence))
+                or _implicit_condition(source, consequence))
+
+
+def conditional_plan_labels(lines, start, end, labels):
+    """Keep a single speaker through a plan, condition, and immediate first-person action."""
+    revisions = {}
+    for i in range(max(1, start - 1), min(len(lines) - 1, end)):
+        if (not FIRST_STEP_RE.match(mandarin(lines[i - 1]))
+                or not _implicit_condition(mandarin(lines[i]).rstrip("，, "), mandarin(lines[i + 1]))
+                or lines[i]["start_ms"] - lines[i - 1]["end_ms"] > 2500
+                or lines[i + 1]["start_ms"] - lines[i]["end_ms"] > 900):
+            continue
+        previous = labels.get(i - 1, "")
+        speaker, _, listener = previous.partition(">")
+        if speaker in {"", "?", "？"} or listener in {"", "?", "？", speaker}:
+            continue
+        if labels.get(i) == labels.get(i + 1) == f"{listener}>{speaker}":
+            for j in (i, i + 1):
+                if start <= j < end and not lines[j].get("confirmed_dialogue"):
+                    revisions[j] = previous
+    return revisions
+
+
+def deferential_departure(lines, i, speaker_pair, labels):
+    """Read a short promise to leave as compliance when the same pair just exchanged an apology."""
+    speaker, _, listener = str(speaker_pair or "").partition(">")
+    if (speaker in {"", "?"} or listener in {"", "?", speaker}
+            or not DEPARTURE_COMPLIANCE_RE.match(mandarin(lines[i]).strip())):
+        return False
+    for j in range(i - 1, max(-1, i - 14), -1):
+        if lines[i]["start_ms"] - lines[j]["end_ms"] > 30_000:
+            break
+        if labels.get(j, lines[j].get("seen")) == speaker_pair and ELDER_APOLOGY_RE.search(mandarin(lines[j])):
+            return True
+    return False
+
+
+def keep_deferential_departure(vi):
+    if BARE_DEPARTURE_IMPERATIVE_RE.fullmatch(vi.strip()) or re.match(r"^ta\s+(?:cút|biến)\b", vi, re.IGNORECASE):
+        return "Vãn bối đi ngay ạ."
+    return re.sub(r"^ta\b", "Vãn bối", vi, flags=re.IGNORECASE)
 
 
 def self_words(vi):
@@ -190,6 +252,11 @@ def meaning_problems(source, vi, bible):
     if ambush_reduced_to_killing(source, vi):
         problems.append("the Chinese describes an ambush or interception; keep that action "
                         "and do not assert the target was killed unless the scene establishes it")
+    if cultivation_group_split(source, vi):
+        problems.append("the cultivation level modifies the people or creatures immediately after it; "
+                        "keep one group at that level, not two groups joined by 'và', 'lẫn' or 'cùng'")
+    if possibility_stated_as_fact(source, vi):
+        problems.append("the Chinese says this outcome is possible, not certain; keep 'có thể', 'có khi' or an equivalent")
     note = quantity_note(source, vi, bible)
     if note:
         problems.append(note.replace("CRITICAL: ", ""))
@@ -241,14 +308,21 @@ def _fix_common_typos(vi, historical=False):
     return vi
 
 
-def finish_line(line, vi, profile, characters=()):
+def finish_line(line, vi, profile, characters=(), *, subordinate=False, uncertain_rank=False):
     source = mandarin(line)
     if unsupported_short_count(line, source, vi):
         return UNCLEAR_DIALOGUE
-    if re.fullmatch(r"\s*我[，,。…]*\s*", source) and re.fullmatch(
-            r"(?:thuộc hạ|nô tài|nô tỳ|tiểu nhân|mạt tướng|bề tôi)[.,…]*", vi.strip(), re.I):
-        # A lone "I" at a subtitle boundary provides no evidence of a formal status.
-        vi = "Tôi…"
+    if re.fullmatch(r"\s*我[，,。…]*\s*", source):
+        self_word = vi.strip().rstrip(".,…").casefold()
+        # An isolated "I" provides no formal status, and a known junior cannot claim the senior's "ta".
+        if self_word in {"thuộc hạ", "nô tài", "nô tỳ", "tiểu nhân", "mạt tướng", "bề tôi"} or (
+                (subordinate or uncertain_rank) and self_word in {"ta", "tao"}):
+            vi = "Tôi…"
+    if re.search(r"(?:我们|咱们|我等|吾等)的人[。！!？?…\s]*$", source):
+        vi = re.sub(r"(?<!của )\bngười ta(?=[.!?…\s]*$)",
+                    lambda m: _match_case(m[0], "người của chúng ta"), vi, flags=re.I)
+    if re.match(r"(?:我们|咱们|我等|吾等)这(?:些|群|帮)人", source):
+        vi = re.sub(r"^những người này\b", lambda m: _match_case(m[0], "chúng ta"), vi, flags=re.I)
     vi = direct_address(source, vi, characters)
     if re.match(r"^老夫(?!人)", source.strip()) and not re.search(r"\blão\s+phu\b", vi, re.I):
         # The wording is first-person even when Vision or the translator names the wrong speaker.

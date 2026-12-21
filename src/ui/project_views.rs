@@ -87,19 +87,76 @@ impl DubbingApp {
         }
     }
 
-    pub(super) fn save_active_bible(&mut self) {
-        if let (Some(proj), Some(bible)) = (&self.active_project, &mut self.active_bible) {
-            let expected = bible.advance_revision();
-            if !self.worker.send(Request::SaveProjectBible {
-                expected: expected.clone(),
+    pub(super) fn save_active_bible(&mut self) -> bool {
+        if self.saving_bible.is_some() {
+            return true;
+        }
+        let (Some(proj), Some(bible)) = (&self.active_project, &mut self.active_bible) else {
+            return true;
+        };
+        let expected = bible.advance_revision();
+        let revision = bible.revision.clone();
+        if !self.worker.send(Request::SaveProjectBible {
+            expected: expected.clone(),
+            project_id: proj.id.clone(),
+            bible: bible.clone(),
+        }) {
+            bible.revision = expected;
+            self.bible_dirty = true;
+            self.error = Some("Không gửi được yêu cầu lưu Project Bible.".into());
+            false
+        } else {
+            self.saving_bible = Some(super::PendingBibleSave {
                 project_id: proj.id.clone(),
-                bible: bible.clone(),
-            }) {
-                bible.revision = expected;
-                self.bible_dirty = true;
-                self.error = Some("Không gửi được yêu cầu lưu Project Bible.".into());
-            } else {
-                self.bible_dirty = false;
+                expected,
+                revision,
+            });
+            self.bible_dirty = false;
+            true
+        }
+    }
+
+    pub(super) fn request_project_transition(
+        &mut self,
+        transition: super::PendingProjectTransition,
+    ) {
+        if self.active_project.is_some() && (self.bible_dirty || self.saving_bible.is_some()) {
+            self.pending_transition = Some(transition);
+            self.bible_save_failed_transition = None;
+            if self.saving_bible.is_none() && !self.save_active_bible() {
+                self.bible_save_failed_transition = self.pending_transition.take();
+            }
+        } else {
+            self.execute_project_transition(transition);
+        }
+    }
+
+    pub(super) fn execute_project_transition(
+        &mut self,
+        transition: super::PendingProjectTransition,
+    ) {
+        match transition {
+            super::PendingProjectTransition::LeaveToHub => self.force_leave_project(),
+            super::PendingProjectTransition::OpenProject(id) => {
+                self.error = None;
+                self.toast = None;
+                let _ = self.worker.send(Request::OpenProject(id));
+            }
+            super::PendingProjectTransition::CreateProject {
+                name,
+                genre,
+                use_subtitles,
+                use_vision_refs,
+                notes,
+            } => {
+                self.error = None;
+                let _ = self.worker.send(Request::CreateProject {
+                    name,
+                    genre,
+                    use_subtitles,
+                    use_vision_refs,
+                    notes,
+                });
             }
         }
     }
@@ -132,7 +189,7 @@ impl DubbingApp {
                     Icon::Back,
                     "Thư viện",
                     false,
-                    !self.working && !self.browsing,
+                    !self.working && !self.browsing && self.saving_bible.is_none(),
                 ) {
                     self.leave_project();
                 }
@@ -287,7 +344,7 @@ impl DubbingApp {
                     self.page == Page::Process
                         && self.working
                         && !self.pausing
-                        && self.animate_background,
+                        && self.effective_animate_background(),
                 );
                 self.show_workspace_top_bar(ui, &proj);
                 ui.add_space(12.0);
@@ -335,11 +392,38 @@ impl DubbingApp {
                 });
             },
             |ui| {
-                if self.bible_dirty && action_button(ui, Icon::Check, "Lưu Bible", true, true) {
-                    self.save_active_bible();
+                if self.saving_bible.is_some() {
+                    ui.label(muted("Đang lưu Bible…", 13.0));
+                } else if self.bible_dirty
+                    && action_button(ui, Icon::Check, "Lưu Bible", true, true)
+                {
+                    let _ = self.save_active_bible();
                 }
             },
         );
+        if self.bible_save_failed_transition.is_some() && self.page == Page::Workspace {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    RichText::new(
+                        "Không lưu được Film Bible nên chưa chuyển Project. Bản nháp vẫn được giữ.",
+                    )
+                    .color(ALERT),
+                );
+                if action_button(
+                    ui,
+                    Icon::Refresh,
+                    "Thử lưu lại",
+                    false,
+                    self.saving_bible.is_none(),
+                ) && let Some(transition) = self.bible_save_failed_transition.take()
+                {
+                    self.request_project_transition(transition);
+                }
+                if action_button(ui, Icon::Close, "Hủy chuyển", false, true) {
+                    self.bible_save_failed_transition = None;
+                }
+            });
+        }
         if let Some(error) = &self.error
             && self.page == Page::Workspace
         {
@@ -658,12 +742,13 @@ impl DubbingApp {
                         14.0,
                     ));
                     ui.add_space(8.0);
-                    ui.label(muted("Tên Project", 13.0));
+                    let name_label = ui.label(muted("Tên Project", 13.0));
                     ui.add(
                         egui::TextEdit::singleline(&mut modal.name)
                             .hint_text("Ví dụ: Linh Hồ Tiên Duyên - Phần 1")
                             .desired_width(f32::INFINITY),
-                    );
+                    )
+                    .labelled_by(name_label.id);
                     ui.add_space(8.0);
                     ui.label(muted("Thể loại", 12.5));
                     egui::ComboBox::from_id_salt("new_proj_genre")
@@ -680,12 +765,13 @@ impl DubbingApp {
                         "Bật nhận diện người nói bằng ảnh chân dung (Vision)",
                     );
                     ui.add_space(6.0);
-                    ui.label(muted("Ghi chú bối cảnh ban đầu (tùy chọn)", 12.5));
+                    let notes_label = ui.label(muted("Ghi chú bối cảnh ban đầu (tùy chọn)", 12.5));
                     ui.add(
                         egui::TextEdit::multiline(&mut modal.notes)
                             .desired_rows(2)
                             .desired_width(f32::INFINITY),
-                    );
+                    )
+                    .labelled_by(notes_label.id);
                     ui.add_space(12.0);
                     ui.horizontal(|ui| {
                         if action_button(
@@ -704,7 +790,7 @@ impl DubbingApp {
                     });
                 });
             if create_now {
-                let _ = self.worker.send(Request::CreateProject {
+                self.request_project_transition(super::PendingProjectTransition::CreateProject {
                     name: modal.name.trim().to_string(),
                     genre: modal.genre,
                     use_subtitles: modal.use_subtitles,

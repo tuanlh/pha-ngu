@@ -100,6 +100,10 @@ impl<'a> Publication<'a> {
         }
     }
 
+    pub fn mixed_recovery(&self) -> PathBuf {
+        self.draft.with_extension("recovery.mp4")
+    }
+
     /// Handles interruption either before or after the last atomic move.
     pub fn recover(&self) -> Result<bool> {
         let proof: Option<FileIdentity> = match File::open(&self.marker) {

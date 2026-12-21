@@ -105,16 +105,22 @@ impl DubbingApp {
     }
 
     pub(super) fn leave_project(&mut self) {
-        if self.bible_dirty {
-            self.save_active_bible();
-        }
+        self.request_project_transition(super::PendingProjectTransition::LeaveToHub);
+    }
+
+    pub(super) fn force_leave_project(&mut self) {
         self.cancel_retry();
         self.page = Page::Hub;
         self.source = None;
+        self.burn_subtitles = true;
         self.error = None;
         self.active_project = None;
         self.project_settings_draft = None;
         self.active_bible = None;
+        self.saving_bible = None;
+        self.bible_dirty = false;
+        self.pending_transition = None;
+        self.bible_save_failed_transition = None;
         self.active_project_dir = None;
         self.active_project_jobs.clear();
         self.portrait_lightbox = None;
@@ -266,9 +272,7 @@ impl DubbingApp {
                 }
             });
         if let Some(id) = open {
-            self.error = None;
-            self.toast = None;
-            self.worker.send(Request::OpenProject(id));
+            self.request_project_transition(super::PendingProjectTransition::OpenProject(id));
         }
         if let Some(mut edit) = edit {
             if let Edit::Archive {

@@ -98,6 +98,7 @@ impl Runtime {
             earlier_outputs: Vec::new(),
             use_subtitles,
             burn_subtitles,
+            recover_mixed_export: false,
             translation_profile,
             description: None,
             project_id,
@@ -200,7 +201,48 @@ impl Runtime {
         Ok(lock)
     }
 
+    pub fn prepare_mixed_subtitle_recovery(&self, id: &str) -> Result<Job> {
+        let lock = self.open_gpu_lock()?;
+        fs2::FileExt::try_lock_exclusive(&lock).context("Đang có một công việc sử dụng GPU")?;
+        let mut job = self.load(id)?;
+        ensure!(
+            job.full_source
+                && job.stage == Stage::Export
+                && matches!(job.status, Status::Failed | Status::Paused),
+            "Chỉ có thể dùng bản trộn của job xuất MP4 bị lỗi hoặc đã tạm dừng"
+        );
+        ensure!(
+            fingerprint(&job.source)? == (job.source_length, job.source_modified),
+            "Video nguồn đã đổi. Hãy tạo công việc mới"
+        );
+        publish::ensure_available(&job.output)?;
+        let dir = self.workspace(id)?;
+        let publication = publish::Publication::new(&job.output, &dir, id);
+        let mixed = publication.mixed_recovery();
+        if !mixed.is_file() {
+            ensure!(
+                !job.burn_subtitles,
+                "Chỉ dùng bản trộn tạm chưa có phụ đề Việt"
+            );
+            publish::ensure_available(&mixed)?;
+            fs::rename(&publication.draft, &mixed)
+                .context("Không bảo toàn được bản MP4 trộn âm tạm để phục hồi")?;
+        }
+        job.burn_subtitles = true;
+        job.recover_mixed_export = true;
+        self.save(&job)?;
+        Ok(job)
+    }
+
     pub fn start(&self, job: Job) -> Result<RunningJob> {
+        self.start_inner(job, true)
+    }
+
+    pub fn start_prechecked(&self, job: Job) -> Result<RunningJob> {
+        self.start_inner(job, false)
+    }
+
+    fn start_inner(&self, job: Job, check_cloud: bool) -> Result<RunningJob> {
         let lock = if Self::gpu_pipeline() {
             None
         } else {
@@ -211,7 +253,7 @@ impl Runtime {
         let job = self.load(&job.id)?;
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
         // Translation runs on the cloud model: check before hours of GPU work.
-        if job.stage.index() <= Stage::Translate.index() {
+        if check_cloud && job.stage.index() <= Stage::Translate.index() {
             self.ensure_cloud_ready()?;
         }
         if job.stage != Stage::Export {
@@ -279,6 +321,7 @@ impl Runtime {
         job.output = output;
         job.voice = voice.into();
         job.voice_folder = voice_folder(voice);
+        job.recover_mixed_export = false;
         job.stage = Stage::Voice;
         job.status = Status::Ready;
         job.progress = Stage::Voice.index() as f32 / Stage::ALL.len() as f32;
@@ -465,6 +508,7 @@ impl Runtime {
                 ),
             )?;
         }
+        job.recover_mixed_export = false;
         job.status = Status::Complete;
         job.progress = 1.0;
         job.project_sync_pending = false;

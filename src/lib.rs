@@ -187,6 +187,8 @@ pub struct Job {
     #[serde(default)]
     pub burn_subtitles: bool,
     #[serde(default)]
+    recover_mixed_export: bool,
+    #[serde(default)]
     pub translation_profile: TranslationProfile,
     #[serde(default)]
     pub description: Option<String>,
@@ -348,6 +350,7 @@ impl Runtime {
             store,
         };
         runtime.import_checkpoints()?;
+        runtime.store.adopt_legacy_jobs()?;
         Ok(runtime)
     }
 
@@ -584,6 +587,7 @@ mod voice_tests {
                 earlier_outputs: Vec::new(),
                 use_subtitles: false,
                 burn_subtitles: false,
+                recover_mixed_export: false,
                 translation_profile: TranslationProfile::Auto,
                 project_id: None,
                 episode_order: None,
@@ -772,5 +776,85 @@ mod voice_tests {
         });
         let job: Job = serde_json::from_value(legacy).unwrap();
         assert!(job.stage_elapsed_ms.is_empty());
+    }
+
+    #[test]
+    fn discover_adopts_v4_and_checkpoint_only_legacy_jobs_idempotently() {
+        let base = std::env::temp_dir().join(format!(
+            "pha-ngu-legacy-adopt-{}-{}",
+            std::process::id(),
+            clock().as_nanos()
+        ));
+        let _ = fs::remove_dir_all(&base);
+        let make_runtime = |work: &Path| -> Result<Runtime> {
+            fs::create_dir_all(work)?;
+            let work = work.canonicalize()?;
+            let store = store::Store::initialize(&work)?;
+            let runtime = Runtime {
+                root: base.clone(),
+                work: work.clone(),
+                layout: Layout::resolve(&base, Some(work.into_os_string()), None),
+                settings: Settings::default(),
+                store,
+            };
+            runtime.import_checkpoints()?;
+            runtime.store.adopt_legacy_jobs()?;
+            Ok(runtime)
+        };
+
+        let snapshot = serde_json::json!({
+            "id": "500-1",
+            "source": "Tap le dang do.mp4",
+            "output": "Tap le thuyet minh.mp4",
+            "status": "Paused",
+            "stage": "Translate",
+            "progress": 0.5,
+            "checkpoint_at": 1,
+            "full_source": true,
+            "source_length": 1,
+            "source_modified": 1,
+            "message": "Đã tạm dừng"
+        })
+        .to_string();
+
+        // Fixture 1: SQLite v4 DB with orphan paused job
+        let v4_work = base.join("v4");
+        fs::create_dir_all(v4_work.join("500-1")).unwrap();
+        fs::write(v4_work.join("500-1/job.json"), &snapshot).unwrap();
+        {
+            let db = rusqlite::Connection::open(v4_work.join("pha-ngu.sqlite3")).unwrap();
+            db.execute_batch(
+                "CREATE TABLE settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
+                 CREATE TABLE jobs(id TEXT PRIMARY KEY,source TEXT NOT NULL,output TEXT NOT NULL,voice TEXT NOT NULL,status TEXT NOT NULL,checkpoint_at INTEGER NOT NULL,snapshot TEXT NOT NULL,elapsed_ms INTEGER,stage_elapsed_ms TEXT,project_id TEXT,episode_order INTEGER);
+                 CREATE TABLE projects(id TEXT PRIMARY KEY,name TEXT NOT NULL,genre TEXT NOT NULL,default_voice TEXT NOT NULL,update_policy TEXT NOT NULL,use_subtitles INTEGER NOT NULL,use_vision_refs INTEGER NOT NULL,notes TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+                 PRAGMA user_version=4;",
+            )
+            .unwrap();
+            db.execute(
+                "INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,snapshot) VALUES('500-1','Tap le dang do.mp4','Tap le thuyet minh.mp4','hai-dang','Paused',1,?1)",
+                [&snapshot],
+            )
+            .unwrap();
+        }
+        // Fixture 2: checkpoint-only directory (no SQLite DB)
+        let cp_work = base.join("checkpoint-only");
+        fs::create_dir_all(cp_work.join("500-1")).unwrap();
+        fs::write(cp_work.join("500-1/job.json"), &snapshot).unwrap();
+
+        for work in [&v4_work, &cp_work] {
+            for _ in 0..2 {
+                let rt = make_runtime(work).unwrap();
+                let projects = rt.list_projects().unwrap();
+                assert_eq!(projects.len(), 1);
+                assert_eq!(projects[0].id, project::LEGACY_PROJECT_ID);
+                let jobs = rt.project_jobs(project::LEGACY_PROJECT_ID).unwrap();
+                assert_eq!(jobs.len(), 1);
+                assert_eq!(jobs[0].id, "500-1");
+                assert_eq!(jobs[0].status, Status::Paused);
+                assert_eq!(jobs[0].source, PathBuf::from("Tap le dang do.mp4"));
+                assert_eq!(jobs[0].output, PathBuf::from("Tap le thuyet minh.mp4"));
+            }
+        }
+        let _ = fs::remove_dir_all(&base);
     }
 }

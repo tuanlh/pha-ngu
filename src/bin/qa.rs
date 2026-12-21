@@ -7,7 +7,7 @@ fn main() -> Result<()> {
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
-            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa sync-project <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5> | qa project-create <name> [profile] | qa project-run <project_id> <mp4>"
+            "qa run <mp4> | qa run-subtitles <mp4> | qa preview <mp4> | qa resume <id> | qa recover-subtitles <id> | qa pause-test <mp4> | qa pause-run <mp4> | qa status <id> | qa sync-project <id> | qa voice [voice_id] | qa revoice <id> <voice_id> | qa stage <id> <0..5> | qa project-create <name> [profile] | qa project-run <project_id> <mp4>"
         );
         return Ok(());
     }
@@ -61,6 +61,11 @@ fn main() -> Result<()> {
                 runtime.restart_with_voice(id?, voice.to_str().context("Invalid voice ID")?)?;
             follow(&runtime, job, false)
         }
+        Some("recover-subtitles") => follow(
+            &runtime,
+            runtime.prepare_mixed_subtitle_recovery(id?)?,
+            false,
+        ),
         Some("resume") => follow(&runtime, runtime.load(id?)?, false),
         Some("sync-project") => runtime.retry_project_sync(id?),
         Some("status") => {

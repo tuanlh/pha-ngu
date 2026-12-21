@@ -15,6 +15,7 @@ param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Library')][string]$LibrarySample,
     [Parameter(Mandatory = $true, ParameterSetName = 'Sync')][switch]$SyncDemo,
     [Parameter(Mandatory = $true, ParameterSetName = 'ProjectRegression')][switch]$ProjectRegression,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Workspace')][switch]$WorkspaceDemo,
     [Parameter(ParameterSetName = 'Sync')]
     [Parameter(ParameterSetName = 'ProjectRegression')][switch]$VerifyOnly,
     [string]$Start = '150',
@@ -35,6 +36,42 @@ $Out = [IO.Path]::GetFullPath($Out)
 $Exe = [IO.Path]::GetFullPath($Exe)
 if ($ProjectRegression) {
     . (Join-Path $PSScriptRoot 'screenshots-project-regression.ps1') -Exe $Exe -Out $Out -VerifyOnly:$VerifyOnly
+    return
+}
+if ($WorkspaceDemo) {
+    $oldWork = $env:DUB_WORK_DIR
+    $process = $null
+    try {
+        $fixture = Join-Path ([IO.Path]::GetTempPath()) ('pha-ngu-workspace-demo-' + [guid]::NewGuid())
+        $env:DUB_WORK_DIR = $fixture
+        New-Item -ItemType Directory -Force $fixture, $Out | Out-Null
+        $qa = Join-Path (Split-Path $Exe) 'qa.exe'
+        $created = & $qa project-create 'Linh Hồ Tiên Duyên · 灵狐仙缘' 'tien-hiep'
+        if ($LASTEXITCODE -ne 0 -or $created -notmatch '^project_id=(proj-[0-9-]+)$') { throw 'Không tạo được Project workspace demo' }
+        $projectId = $Matches[1]
+        $python = Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'
+        if (!(Test-Path $python)) { $python = 'python' }
+        & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') workspace-demo $fixture $projectId
+        if ($LASTEXITCODE -ne 0) { throw 'Không tạo được dữ liệu workspace demo' }
+        $process = Start-Process $Exe -ArgumentList '--open-project',$projectId,'--tab','characters' -PassThru
+        $null = Wait-Element $process 'Lục Thanh Vân' 'Text' 15
+        Start-Sleep -Milliseconds 600
+        Save-Window $process (Join-Path $Out '16-nhan-vat.png')
+
+        (Wait-Element $process 'Sơ đồ' 'Button' 10 -Exact).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $null = Wait-Element $process 'Sơ đồ quan hệ' 'Text' 10
+        Start-Sleep -Milliseconds 600
+        Save-Window $process (Join-Path $Out '17-so-do-quan-he.png')
+
+        (Wait-Element $process 'Bible' 'Button' 10 -Exact).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $null = Wait-Element $process 'Tóm tắt tích lũy toàn phim' 'Text' 10
+        Start-Sleep -Milliseconds 400
+        Save-Window $process (Join-Path $Out '18-film-bible.png')
+    } finally {
+        if ($process -and -not $process.HasExited) { $null = $process.CloseMainWindow(); $null = $process.WaitForExit(10000) }
+        $env:DUB_WORK_DIR = $oldWork
+        Write-Output "Dữ liệu QA: $fixture"
+    }
     return
 }
 if ($LibraryDemo) {

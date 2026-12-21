@@ -195,6 +195,31 @@ def ambush_reduced_to_killing(source, vi):
     )
 
 
+CULTIVATION_RANKS = {"炼气": "luyện khí", "练气": "luyện khí", "筑基": "trúc cơ", "金丹": "kim đan",
+                     "元婴": "nguyên anh", "化神": "hóa thần", "炼虚": "luyện hư", "合体": "hợp thể", "大乘": "đại thừa"}
+CULTIVATION_GROUPS = {"修士": "tu sĩ", "修者": "tu giả", "强者": "cường giả", "妖兽": "yêu thú",
+                      "妖族": "yêu tộc", "海族": "hải tộc", "蛟龙": "giao long", "魔修": "ma tu", "弟子": "đệ tử"}
+CULTIVATION_GROUP_RE = re.compile(rf"({'|'.join(CULTIVATION_RANKS)})(?:期|境)?({'|'.join(CULTIVATION_GROUPS)})")
+ZH_STANDALONE_POSSIBILITY_RE = re.compile(r"^\s*(?:也|仍|还|就|则|才|更)?(?:很|极)?(?:可能|也许|或许)(?!性)")
+VI_POSSIBILITY_RE = re.compile(r"\b(?:có thể|có khi|có lẽ|có khả năng|khả năng|có nguy cơ|e|sợ rằng|"
+                               r"chưa chắc|biết đâu|chẳng chắc|lỡ|rủi|nhỡ|nguy cơ|họa chăng|chắc gì|hẳn|may ra)\b", re.I)
+
+
+def cultivation_group_split(source, vi):
+    """Detect a cultivation rank and its people rendered as two coordinated groups."""
+    for rank, people in CULTIVATION_GROUP_RE.findall(source or ""):
+        rank_vi, people_vi = CULTIVATION_RANKS[rank], CULTIVATION_GROUPS[people]
+        if re.search(rf"\b{rank_vi}\s+(?:lẫn|và|cùng)\s+{people_vi}\b", vi or "", re.I):
+            return True
+    return False
+
+
+def possibility_stated_as_fact(source, vi):
+    """Flag an explicit modal at the head of a declarative subtitle without Vietnamese uncertainty."""
+    return bool(ZH_STANDALONE_POSSIBILITY_RE.match(source or "") and not re.search(r"[？?吗]", source)
+                and vi and not VI_POSSIBILITY_RE.search(vi))
+
+
 def detect_dropped_negation(source_zh, vi_text):
     """Detect high-confidence negation loss in a declarative clause."""
     if source_zh and re.fullmatch(r"(?:我|臣|属下|小人|草民)?不是不敢[。.!！]*", source_zh.strip()):

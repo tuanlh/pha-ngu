@@ -36,7 +36,7 @@ impl DubbingApp {
                 };
                 let mut changed = false;
                 ScrollArea::vertical().show(ui, |ui| {
-                    ui.label(heading("Tóm tắt tích lũy toàn phim", 16.0));
+                    let summary_label = ui.label(heading("Tóm tắt tích lũy toàn phim", 16.0));
                     ui.add_space(4.0);
                     if ui
                         .add(
@@ -44,6 +44,7 @@ impl DubbingApp {
                                 .desired_rows(4)
                                 .desired_width(f32::INFINITY),
                         )
+                        .labelled_by(summary_label.id)
                         .changed()
                     {
                         changed = true;

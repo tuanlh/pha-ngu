@@ -19,6 +19,24 @@ def codes(issues, line_index=None):
 TIEN_HIEP = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
 
 
+class DialogueMeaningRegressionTests(unittest.TestCase):
+    def test_cultivation_rank_modifies_one_group(self):
+        source = "它抓住的元婴妖兽不止一个。"
+        _, bad = run_checks([line(source, "Nó bắt Nguyên Anh lẫn yêu thú, không chỉ một.")], TIEN_HIEP)
+        _, good = run_checks([line(source, "Nó bắt hơn một yêu thú cảnh giới Nguyên Anh.")], TIEN_HIEP)
+        self.assertIn(("translate", "cultivation_group_split"), codes(bad))
+        self.assertNotIn(("translate", "cultivation_group_split"), codes(good))
+        _, coordinated = run_checks([line("金丹修士和妖兽来了。", "Tu sĩ Kim Đan và yêu thú đến rồi.")], TIEN_HIEP)
+        self.assertNotIn(("translate", "cultivation_group_split"), codes(coordinated))
+
+    def test_possibility_is_not_a_certainty(self):
+        source = "也可能被困一辈子。"
+        _, bad = run_checks([line(source, "Sẽ mắc kẹt cả đời.")], TIEN_HIEP)
+        _, good = run_checks([line(source, "Có khi sẽ mắc kẹt cả đời.")], TIEN_HIEP)
+        self.assertIn(("translate", "possibility_stated_as_fact"), codes(bad))
+        self.assertNotIn(("translate", "possibility_stated_as_fact"), codes(good))
+
+
 class ReversedHierarchyTests(unittest.TestCase):
     """The register of the self word must fit the rank the Chinese names (属下 humble, 老夫 lordly)."""
 
@@ -71,6 +89,21 @@ class ReversedHierarchyTests(unittest.TestCase):
 
 
 class NumberTests(unittest.TestCase):
+    def test_arabic_number_with_chinese_scale_before_an_adverb(self):
+        from postcheck_rules import missing_numbers
+
+        self.assertEqual(zh_numbers("30万几乎要抽空三郡劳力。"), {300000, 3})
+        self.assertEqual(missing_numbers("30万几乎要抽空三郡劳力。", "Ba trăm nghìn người rút cạn sức lao động ba quận."), [])
+        self.assertEqual(zh_numbers("2.5萬人"), {25000})
+
+    def test_implicit_vietnamese_negation_preserves_scarcity_and_exhaustion(self):
+        cases = [("仓库也没多少了。", "Trong kho còn ít."), ("没没有了。", "Hết rồi.")]
+        for source, vi in cases:
+            _, issues = run_checks([line(source, vi)], TIEN_HIEP)
+            self.assertNotIn(("translate", "negation_dropped"), codes(issues))
+        _, issues = run_checks([line("仓库也没多少了。", "Trong kho còn rất nhiều.")], TIEN_HIEP)
+        self.assertIn(("translate", "negation_dropped"), codes(issues))
+
     def test_chinese_and_vietnamese_numbers(self):
         self.assertEqual(zh_numbers("九个人追着20多个筑基杀"), {9, 20})
         self.assertEqual(zh_numbers("三百二十五两银子"), {325})

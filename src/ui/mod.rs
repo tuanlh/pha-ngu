@@ -27,17 +27,44 @@ use theme::{
     configure, draw_icon, draw_success_check, heading,
 };
 use voices::{Outcome, VoiceDialog};
-use worker::{Event, ProjectSummary, Request, Worker};
+use worker::{Event, ProjectSummary, Request, ShellOrigin, Worker};
 
 pub use theme::window_icon;
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Page {
     Hub,
     Workspace,
     Process,
     Result,
     History,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct PendingBibleSave {
+    pub project_id: String,
+    pub expected: String,
+    pub revision: String,
+}
+
+#[derive(Clone, Debug)]
+pub(super) enum PendingProjectTransition {
+    LeaveToHub,
+    OpenProject(String),
+    CreateProject {
+        name: String,
+        genre: TranslationProfile,
+        use_subtitles: bool,
+        use_vision_refs: bool,
+        notes: String,
+    },
+}
+
+#[derive(Clone, Debug)]
+struct PendingRun {
+    target_job_id: Option<String>,
+    is_revoice: bool,
+    return_page: Page,
 }
 
 pub struct DubbingApp {
@@ -69,13 +96,16 @@ pub struct DubbingApp {
     last_start: Option<Request>,
     /// Queued start/resume to run automatically once the Cloud API dialog saves a working key.
     pending_start: Option<Request>,
-    /// Page to return to if `Request::Start` fails on cloud preflight before a job starts running.
-    return_page_on_start_error: Option<Page>,
+    /// Active start/resume/revoice request waiting for its first snapshot or failure.
+    pending_run: Option<PendingRun>,
     projects: Option<Result<Vec<ProjectSummary>, String>>,
     active_project: Option<Project>,
     project_settings_draft: Option<Project>,
     saving_project_settings: Option<String>,
     active_bible: Option<ProjectBible>,
+    saving_bible: Option<PendingBibleSave>,
+    pending_transition: Option<PendingProjectTransition>,
+    bible_save_failed_transition: Option<PendingProjectTransition>,
     active_project_dir: Option<PathBuf>,
     active_project_jobs: Vec<Job>,
     char_portrait_slot: HashMap<String, usize>,
@@ -87,7 +117,9 @@ pub struct DubbingApp {
     bible_tab: BibleSubTab,
     bible_dirty: bool,
     library: library::Library,
-    animate_background: bool,
+    system_animations: bool,
+    animate_override: Option<bool>,
+    last_animation_check: Instant,
     hub_search: String,
     hub_genre_filter: Option<TranslationProfile>,
     char_search: String,
@@ -166,12 +198,15 @@ impl DubbingApp {
             retry_at: None,
             last_start: None,
             pending_start: None,
-            return_page_on_start_error: None,
+            pending_run: None,
             projects: None,
             active_project: None,
             project_settings_draft: None,
             saving_project_settings: None,
             active_bible: None,
+            saving_bible: None,
+            pending_transition: None,
+            bible_save_failed_transition: None,
             active_project_dir: None,
             active_project_jobs: Vec::new(),
             char_portrait_slot: HashMap::new(),
@@ -185,7 +220,9 @@ impl DubbingApp {
             bible_tab: BibleSubTab::Summary,
             bible_dirty: false,
             library: library::Library::default(),
-            animate_background: theme::system_animations(),
+            system_animations: theme::system_animations(),
+            animate_override: None,
+            last_animation_check: Instant::now(),
             hub_search: String::new(),
             hub_genre_filter: None,
             char_search: String::new(),
@@ -255,7 +292,7 @@ impl DubbingApp {
                     self.job = Some(job);
                     self.working = true;
                     self.page = Page::Process;
-                    self.animate_background = true;
+                    self.animate_override = Some(true);
                 } else {
                     self.select(source);
                 }
@@ -277,16 +314,15 @@ impl DubbingApp {
                     }
                 }
                 Event::Snapshot(job) => {
-                    if job.status == Status::Running {
-                        self.return_page_on_start_error = None;
-                    }
+                    self.pending_run = None;
                     upgrade_start_to_resume(&mut self.last_start, &job.id);
+                    self.upsert_active_project_job(&job);
                     self.job = Some(job);
                 }
                 Event::Stopped(mut job) => {
                     self.working = false;
                     self.pausing = false;
-                    self.return_page_on_start_error = None;
+                    self.pending_run = None;
                     match job.status {
                         Status::Complete => {
                             if job.project_sync_pending {
@@ -318,32 +354,26 @@ impl DubbingApp {
                         self.pending_start = Some(Request::Resume(job.id.clone()));
                         self.open_cloud_error_dialog(job.message.clone());
                     }
-                    if let Some(project) = &self.active_project
-                        && (job.project_id.as_deref() == Some(&project.id)
-                            || (job.project_id.is_none()
-                                && project.id == thuyet_minh::project::LEGACY_PROJECT_ID))
-                    {
-                        if let Some(row) = self
-                            .active_project_jobs
-                            .iter_mut()
-                            .find(|row| row.id == job.id)
-                        {
-                            *row = job.clone();
-                        } else {
-                            self.active_project_jobs.push(job.clone());
-                        }
-                    }
+                    self.upsert_active_project_job(&job);
                     self.job = Some(job);
                 }
-                Event::Error(error) => {
+                Event::StartError { job_id, error } => {
                     self.working = false;
                     self.pausing = false;
+                    let matches_pending = self.pending_run.as_ref().is_some_and(|p| {
+                        p.target_job_id.is_none() || job_id.is_none() || p.target_job_id == job_id
+                    });
+                    let pending = if matches_pending {
+                        self.pending_run.take()
+                    } else {
+                        None
+                    };
                     if is_cloud_config_or_quota_error(&error) {
                         self.error = None;
-                        if let Some(prev_page) = self.return_page_on_start_error.take()
+                        if let Some(prev) = pending
                             && self.job.is_none()
                         {
-                            self.page = prev_page;
+                            self.page = prev.return_page;
                         }
                         if let Some(req) = self.last_start.take() {
                             self.pending_start = Some(req);
@@ -354,7 +384,34 @@ impl DubbingApp {
                             self.open_cloud_error_dialog(error);
                         }
                     } else {
-                        self.return_page_on_start_error = None;
+                        if let Some(prev) = pending
+                            && (prev.is_revoice || self.job.is_none())
+                        {
+                            self.page = prev.return_page;
+                        }
+                        self.error = Some(error);
+                    }
+                }
+                Event::StartCancelled => {
+                    self.working = false;
+                    self.pausing = false;
+                    if let Some(prev) = self.pending_run.take()
+                        && self.job.is_none()
+                    {
+                        self.page = prev.return_page;
+                    }
+                }
+                Event::Error(error) => {
+                    self.working = false;
+                    self.pausing = false;
+                    if is_cloud_config_or_quota_error(&error) {
+                        self.error = None;
+                        if is_missing_cloud_config(&error) {
+                            self.open_cloud_required_dialog();
+                        } else {
+                            self.open_cloud_error_dialog(error);
+                        }
+                    } else {
                         self.error = Some(error);
                     }
                 }
@@ -364,8 +421,8 @@ impl DubbingApp {
                         self.select(path);
                     }
                 }
-                Event::ShellError(error) => {
-                    if matches!(self.page, Page::Workspace | Page::Result | Page::History) {
+                Event::ShellError { origin, error } => {
+                    if self.current_shell_origin() == origin {
                         self.error = Some(error);
                     }
                 }
@@ -445,7 +502,7 @@ impl DubbingApp {
                             .as_ref()
                             .is_some_and(|project| project.id == id)
                         {
-                            self.leave_project();
+                            self.force_leave_project();
                         }
                         self.push_toast("Đã xóa Project khỏi thư viện.", GOOD);
                     }
@@ -471,24 +528,33 @@ impl DubbingApp {
                 },
                 Event::ProjectOpened(result) => match result {
                     Ok((proj, bible, jobs, dir)) => {
-                        self.selected_char_id = bible.characters.first().map(|c| c.id.clone());
-                        if self
+                        let same_project = self
                             .active_project
                             .as_ref()
-                            .is_none_or(|current| current.id != proj.id)
-                        {
+                            .is_some_and(|current| current.id == proj.id);
+                        let keep_bible_draft =
+                            same_project && (self.bible_dirty || self.saving_bible.is_some());
+                        if !same_project {
                             self.source = None;
                             self.project_settings_draft = None;
+                            self.burn_subtitles = true;
+                            self.saving_bible = None;
+                            self.bible_dirty = false;
+                            self.pending_transition = None;
+                            self.bible_save_failed_transition = None;
+                            self.char_portrait_slot.clear();
+                            self.char_faction_filter = "Tất cả".into();
+                            self.graph_state.faction_filter = "Tất cả".into();
+                            self.graph_state.selection = graph::GraphSelection::None;
+                            self.selected_char_id = bible.characters.first().map(|c| c.id.clone());
                         }
                         self.active_project = Some(proj);
-                        self.active_bible = Some(bible);
+                        if !keep_bible_draft {
+                            self.active_bible = Some(bible);
+                            self.bible_dirty = false;
+                        }
                         self.active_project_dir = Some(dir);
                         self.active_project_jobs = jobs;
-                        self.char_portrait_slot.clear();
-                        self.bible_dirty = false;
-                        self.char_faction_filter = "Tất cả".into();
-                        self.graph_state.faction_filter = "Tất cả".into();
-                        self.graph_state.selection = graph::GraphSelection::None;
                         if let Some((_, tab)) = self.pending_cli_open.take() {
                             self.page = Page::Workspace;
                             self.workspace_tab = tab.unwrap_or(WorkspaceTab::Episodes);
@@ -516,7 +582,10 @@ impl DubbingApp {
                             }
                         }
                     }
-                    Err(err) => self.error = Some(err),
+                    Err(err) => {
+                        self.pending_cli_open = None;
+                        self.error = Some(err);
+                    }
                 },
                 Event::ProjectSynced(result) => match result {
                     Ok((job, bible)) => {
@@ -575,16 +644,43 @@ impl DubbingApp {
                     }
                 }
                 Event::ProjectBibleSaved(id, revision, result) => {
-                    if self
-                        .active_bible
+                    let pending = if self
+                        .saving_bible
                         .as_ref()
-                        .is_some_and(|b| b.project_id == id && b.revision == revision)
-                        && result.is_err()
+                        .is_some_and(|p| p.project_id == id && p.revision == revision)
                     {
-                        self.bible_dirty = true;
-                    }
-                    if let Err(err) = result {
-                        self.error = Some(err);
+                        self.saving_bible.take()
+                    } else {
+                        None
+                    };
+                    match result {
+                        Ok(()) => {
+                            if self.bible_dirty && self.pending_transition.is_some() {
+                                if !self.save_active_bible() {
+                                    self.bible_save_failed_transition =
+                                        self.pending_transition.take();
+                                }
+                            } else if let Some(transition) = self.pending_transition.take() {
+                                self.bible_save_failed_transition = None;
+                                self.execute_project_transition(transition);
+                            }
+                        }
+                        Err(err) => {
+                            if let Some(bible) = &mut self.active_bible
+                                && bible.project_id == id
+                            {
+                                if let Some(p) = &pending
+                                    && bible.revision == p.revision
+                                {
+                                    bible.revision = p.expected.clone();
+                                }
+                                self.bible_dirty = true;
+                            }
+                            self.error = Some(err);
+                            if let Some(transition) = self.pending_transition.take() {
+                                self.bible_save_failed_transition = Some(transition);
+                            }
+                        }
                     }
                 }
             }
@@ -598,10 +694,60 @@ impl DubbingApp {
             .is_some_and(|extension| extension.eq_ignore_ascii_case("mp4"));
         if mp4 {
             self.source = Some(path);
+            self.burn_subtitles = true;
             self.error = None;
         } else {
             self.error = Some("Hãy chọn một tệp video có đuôi .mp4.".into());
         }
+    }
+
+    fn effective_animate_background(&self) -> bool {
+        self.animate_override.unwrap_or(self.system_animations)
+    }
+
+    fn refresh_system_animations(&mut self, force: bool) {
+        if force || self.last_animation_check.elapsed() >= Duration::from_secs(2) {
+            self.system_animations = theme::system_animations();
+            self.last_animation_check = Instant::now();
+        }
+    }
+
+    fn current_shell_origin(&self) -> ShellOrigin {
+        ShellOrigin {
+            page: self.page,
+            project_id: self.active_project.as_ref().map(|p| p.id.clone()),
+            job_id: self.job.as_ref().map(|j| j.id.clone()),
+        }
+    }
+
+    fn upsert_active_project_job(&mut self, job: &Job) {
+        if let Some(project) = &self.active_project
+            && (job.project_id.as_deref() == Some(&project.id)
+                || (job.project_id.is_none()
+                    && project.id == thuyet_minh::project::LEGACY_PROJECT_ID))
+        {
+            if let Some(row) = self
+                .active_project_jobs
+                .iter_mut()
+                .find(|row| row.id == job.id)
+            {
+                *row = job.clone();
+            } else {
+                self.active_project_jobs.push(job.clone());
+            }
+        }
+    }
+
+    fn can_resume_current_job(&self) -> bool {
+        let Some(job) = &self.job else {
+            return false;
+        };
+        if job.status == Status::Complete {
+            return false;
+        }
+        self.pending_run
+            .as_ref()
+            .is_none_or(|p| !p.is_revoice && p.target_job_id.as_deref() == Some(job.id.as_str()))
     }
 
     fn browse(&mut self, ctx: &egui::Context) {
@@ -688,11 +834,12 @@ impl DubbingApp {
     fn open_result(&mut self, ctx: &egui::Context, path: &Path) {
         self.error = None;
         let path = path.to_path_buf();
+        let origin = self.current_shell_origin();
         let callback = self.worker.callback.clone();
         let ctx = ctx.clone();
         std::thread::spawn(move || {
             if let Err(error) = open_in_windows(&path) {
-                let _ = callback.send(Event::ShellError(error));
+                let _ = callback.send(Event::ShellError { origin, error });
                 ctx.request_repaint();
             }
         });
@@ -756,11 +903,39 @@ impl DubbingApp {
         let previous_page = self.page;
         let tracked = matches!(request, Request::StartInProject { .. } | Request::Resume(_))
             .then(|| request.clone());
+        let pending = match &request {
+            Request::Revoice { id, .. } => PendingRun {
+                target_job_id: Some(id.clone()),
+                is_revoice: true,
+                return_page: previous_page,
+            },
+            Request::StartInProject { .. } => PendingRun {
+                target_job_id: None,
+                is_revoice: false,
+                return_page: previous_page,
+            },
+            Request::Resume(id) => PendingRun {
+                target_job_id: Some(id.clone()),
+                is_revoice: false,
+                return_page: previous_page,
+            },
+            _ => PendingRun {
+                target_job_id: None,
+                is_revoice: false,
+                return_page: previous_page,
+            },
+        };
         if self.worker.send(request) {
+            if pending.is_revoice
+                || pending.target_job_id.is_none()
+                || self.job.as_ref().map(|j| j.id.as_str()) != pending.target_job_id.as_deref()
+            {
+                self.job = None;
+            }
             if let Some(tracked) = tracked {
                 self.last_start = Some(tracked);
             }
-            self.return_page_on_start_error = Some(previous_page);
+            self.pending_run = Some(pending);
             self.page = Page::Process;
             self.working = true;
             self.pausing = false;
@@ -783,7 +958,7 @@ impl DubbingApp {
     }
 
     fn process_page(&mut self, ui: &mut Ui) {
-        let motion = self.working && !self.pausing && self.animate_background;
+        let motion = self.working && !self.pausing && self.effective_animate_background();
         let job = self.job.as_ref();
         let title = match (self.working, self.pausing, job.map(|job| job.status)) {
             (_, true, _) => "Đang lưu điểm dừng",
@@ -874,7 +1049,8 @@ impl DubbingApp {
             } else {
                 let retry = job_status_is_failed(self.job.as_ref());
                 let title = if retry { "Thử lại" } else { "Tiếp tục" };
-                if button(ui, Icon::Play, title, true, id.is_some())
+                let can_resume = self.can_resume_current_job();
+                if button(ui, Icon::Play, title, true, can_resume)
                     && let Some(id) = id
                 {
                     self.begin(Request::Resume(id));
@@ -890,7 +1066,10 @@ impl DubbingApp {
                 }
             }
             if self.working {
-                ui.checkbox(&mut self.animate_background, "Hiệu ứng nền");
+                let mut enabled = self.effective_animate_background();
+                if ui.checkbox(&mut enabled, "Hiệu ứng nền").changed() {
+                    self.animate_override = Some(enabled);
+                }
             }
         });
     }
@@ -1091,6 +1270,8 @@ impl eframe::App for DubbingApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.worker.tick();
         self.receive_events();
+        let focused = ctx.input(|i| i.focused);
+        self.refresh_system_animations(focused);
         self.screenshot_fixture(ctx);
         self.portraits.poll_decoded(ctx);
         self.tick_toast();
@@ -1150,6 +1331,7 @@ impl eframe::App for DubbingApp {
                             .add_enabled(
                                 self.ready
                                     && !self.working
+                                    && self.saving_bible.is_none()
                                     && matches!(self.page, Page::Hub | Page::Workspace),
                                 egui::Button::new("Project mới…"),
                             )
@@ -1583,5 +1765,289 @@ mod tests {
         ] {
             assert!(!is_cloud_config_or_quota_error(non_cloud), "{non_cloud}");
         }
+    }
+
+    fn mock_app() -> (
+        super::DubbingApp,
+        std::sync::mpsc::Receiver<Request>,
+        std::sync::mpsc::Sender<super::Event>,
+    ) {
+        let ctx = eframe::egui::Context::default();
+        let (worker, rx, tx) = super::Worker::mock();
+        let app = super::DubbingApp {
+            page: super::Page::Hub,
+            history_return: super::Page::Hub,
+            history: None,
+            mark: ctx.load_texture(
+                "mock_mark",
+                eframe::egui::ColorImage::filled([1, 1], eframe::egui::Color32::WHITE),
+                eframe::egui::TextureOptions::LINEAR,
+            ),
+            worker,
+            voices: Vec::new(),
+            preferred_voice: String::new(),
+            voice_dialog: None,
+            job: None,
+            source: None,
+            burn_subtitles: true,
+            error: None,
+            ready: true,
+            browsing: false,
+            working: false,
+            pausing: false,
+            closing: false,
+            stop_requested: false,
+            auto: thuyet_minh::auto_resume::AutoResume::default(),
+            retry_at: None,
+            last_start: None,
+            pending_start: None,
+            pending_run: None,
+            projects: None,
+            active_project: None,
+            project_settings_draft: None,
+            saving_project_settings: None,
+            active_bible: None,
+            saving_bible: None,
+            pending_transition: None,
+            bible_save_failed_transition: None,
+            active_project_dir: None,
+            active_project_jobs: Vec::new(),
+            char_portrait_slot: std::collections::HashMap::new(),
+            portrait_lightbox: None,
+            pending_cli_open: None,
+            pending_cli_lightbox: None,
+            pending_screenshot: None,
+            workspace_tab: super::WorkspaceTab::Episodes,
+            bible_tab: super::BibleSubTab::Summary,
+            bible_dirty: false,
+            library: super::library::Library::default(),
+            system_animations: true,
+            animate_override: None,
+            last_animation_check: std::time::Instant::now(),
+            hub_search: String::new(),
+            hub_genre_filter: None,
+            char_search: String::new(),
+            char_faction_filter: "Tất cả".into(),
+            char_lock_only: false,
+            selected_char_id: None,
+            new_alias_input: String::new(),
+            glossary_search: String::new(),
+            new_gloss_zh: String::new(),
+            new_gloss_vi: String::new(),
+            new_gloss_meaning: String::new(),
+            new_gloss_proper: true,
+            new_fix_wrong: String::new(),
+            new_fix_right: String::new(),
+            graph_state: super::graph::GraphState::new(),
+            portraits: super::theme::PortraitCache::new(),
+            create_modal: None,
+            add_char_modal: None,
+            add_rel_modal: None,
+            toast: None,
+        };
+        (app, rx, tx)
+    }
+
+    fn sample_project(id: &str, name: &str) -> thuyet_minh::project::Project {
+        thuyet_minh::project::Project {
+            id: id.into(),
+            name: name.into(),
+            genre: TranslationProfile::Auto,
+            default_voice: "hai-dang".into(),
+            update_policy: thuyet_minh::project::ProjectUpdatePolicy::AutoMergeSafe,
+            use_subtitles: true,
+            use_vision_refs: true,
+            notes: String::new(),
+            created_at: 1,
+            updated_at: 1,
+        }
+    }
+
+    fn sample_job(id: &str, pid: &str, status: thuyet_minh::Status) -> thuyet_minh::Job {
+        serde_json::from_value(serde_json::json!({
+            "id": id,
+            "project_id": pid,
+            "source": format!("{id}.mp4"),
+            "output": format!("{id}-out.mp4"),
+            "status": status,
+            "stage": "Translate",
+            "progress": 0.5,
+            "message": "ok",
+            "checkpoint_at": 1,
+            "source_length": 1,
+            "source_modified": 1,
+            "full_source": true,
+            "burn_subtitles": false
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn bible_draft_waits_for_save_before_transition_and_keeps_draft_on_error() {
+        let (mut app, rx, tx) = mock_app();
+        app.page = super::Page::Workspace;
+        app.active_project = Some(sample_project("proj-a", "A"));
+        let mut bible = thuyet_minh::project::ProjectBible::empty("proj-a");
+        bible.story_memory.rolling_summary = "Bản nháp quan trọng".into();
+        app.active_bible = Some(bible);
+        app.bible_dirty = true;
+
+        // Request creating Project B: must send SaveProjectBible first, NOT CreateProject.
+        app.request_project_transition(super::PendingProjectTransition::CreateProject {
+            name: "B".into(),
+            genre: TranslationProfile::Auto,
+            use_subtitles: true,
+            use_vision_refs: true,
+            notes: String::new(),
+        });
+        let req = rx.try_recv().expect("expected SaveProjectBible");
+        let (proj_id, expected, saved_rev) = match req {
+            Request::SaveProjectBible {
+                project_id,
+                expected,
+                bible,
+            } => (project_id, expected, bible.revision),
+            _ => panic!("expected SaveProjectBible before CreateProject"),
+        };
+        assert!(rx.try_recv().is_err(), "CreateProject must wait for save");
+        assert_eq!(proj_id, "proj-a");
+
+        // Save fails -> stay on Project A, draft dirty, revision restored, failed transition saved.
+        tx.send(super::Event::ProjectBibleSaved(
+            "proj-a".into(),
+            saved_rev,
+            Err("disk full".into()),
+        ))
+        .unwrap();
+        app.receive_events();
+        assert!(app.bible_dirty);
+        assert!(app.bible_save_failed_transition.is_some());
+        assert_eq!(
+            app.active_bible.as_ref().unwrap().revision,
+            expected,
+            "revision must roll back on save failure"
+        );
+        assert_eq!(
+            app.active_bible
+                .as_ref()
+                .unwrap()
+                .story_memory
+                .rolling_summary,
+            "Bản nháp quan trọng"
+        );
+        assert!(rx.try_recv().is_err());
+
+        // Retry -> succeeds -> now CreateProject is sent.
+        let retry = app.bible_save_failed_transition.take().unwrap();
+        app.request_project_transition(retry);
+        let rev2 = match rx.try_recv().unwrap() {
+            Request::SaveProjectBible { bible, .. } => bible.revision,
+            _ => panic!("expected SaveProjectBible on retry"),
+        };
+        tx.send(super::Event::ProjectBibleSaved(
+            "proj-a".into(),
+            rev2,
+            Ok(()),
+        ))
+        .unwrap();
+        app.receive_events();
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            Request::CreateProject { name, .. } if name == "B"
+        ));
+    }
+
+    #[test]
+    fn revoice_error_clears_stale_job_disables_resume_and_returns_to_history() {
+        let (mut app, rx, tx) = mock_app();
+        app.page = super::Page::History;
+        app.job = Some(sample_job("job-b", "proj-b", thuyet_minh::Status::Paused));
+        app.begin(Request::Revoice {
+            id: "job-a".into(),
+            voice: "mai-anh".into(),
+        });
+        assert!(matches!(rx.try_recv().unwrap(), Request::Revoice { id, .. } if id == "job-a"));
+        assert!(app.job.is_none(), "stale job B must be cleared on revoice");
+        assert!(!app.can_resume_current_job());
+
+        tx.send(super::Event::StartError {
+            job_id: Some("job-a".into()),
+            error: "Thiếu translation.json".into(),
+        })
+        .unwrap();
+        app.receive_events();
+        assert_eq!(app.page, super::Page::History);
+        assert!(!app.working);
+        assert!(!app.can_resume_current_job());
+        assert_eq!(app.error.as_deref(), Some("Thiếu translation.json"));
+    }
+
+    #[test]
+    fn burn_subtitles_resets_for_new_selection_and_project_switch_but_not_resume() {
+        let (mut app, _rx, tx) = mock_app();
+        app.active_project = Some(sample_project("proj-a", "A"));
+        app.select(PathBuf::from("tap1.mp4"));
+        assert!(app.burn_subtitles);
+        app.burn_subtitles = false;
+
+        // Selecting a second MP4 in the same project resets to true.
+        app.select(PathBuf::from("tap2.mp4"));
+        assert!(app.burn_subtitles);
+
+        // Switching to another project resets to true.
+        app.burn_subtitles = false;
+        tx.send(super::Event::ProjectOpened(Ok((
+            sample_project("proj-b", "B"),
+            thuyet_minh::project::ProjectBible::empty("proj-b"),
+            Vec::new(),
+            PathBuf::from("proj-b"),
+        ))))
+        .unwrap();
+        app.receive_events();
+        assert!(app.burn_subtitles);
+
+        // Resuming a job saved with burn_subtitles=false keeps false on the job snapshot.
+        let saved = sample_job("job-saved", "proj-b", thuyet_minh::Status::Paused);
+        tx.send(super::Event::Snapshot(saved)).unwrap();
+        app.receive_events();
+        assert!(!app.job.as_ref().unwrap().burn_subtitles);
+    }
+
+    #[test]
+    fn shell_error_ignored_after_navigation_and_animation_follows_system() {
+        let (mut app, _rx, tx) = mock_app();
+        app.page = super::Page::Result;
+        app.active_project = Some(sample_project("proj-a", "A"));
+        app.job = Some(sample_job("job-1", "proj-a", thuyet_minh::Status::Complete));
+        let origin = app.current_shell_origin();
+
+        app.page = super::Page::History;
+        tx.send(super::Event::ShellError {
+            origin,
+            error: "stale error".into(),
+        })
+        .unwrap();
+        app.receive_events();
+        assert!(app.error.is_none());
+
+        app.system_animations = true;
+        assert!(app.effective_animate_background());
+        app.system_animations = false;
+        assert!(!app.effective_animate_background());
+        app.animate_override = Some(true);
+        assert!(app.effective_animate_background());
+
+        // Archived project CLI open error clears pending_cli_open.
+        app.pending_cli_open = Some(("archived".into(), Some(super::WorkspaceTab::Episodes)));
+        tx.send(super::Event::ProjectOpened(Err(
+            "Project đã bị xóa khỏi thư viện.".into(),
+        )))
+        .unwrap();
+        app.receive_events();
+        assert!(app.pending_cli_open.is_none());
+        assert_eq!(
+            app.error.as_deref(),
+            Some("Project đã bị xóa khỏi thư viện.")
+        );
     }
 }

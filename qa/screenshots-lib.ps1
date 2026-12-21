@@ -25,26 +25,117 @@ function Get-Root([System.Diagnostics.Process]$Process) {
     $script:AE::FromHandle($Process.MainWindowHandle)
 }
 
-function Find-Element($Root, [string]$Text, [string]$Type = $null) {
+function Get-ElementValue($Element) {
+    if (-not $Element) { return '' }
+    try {
+        $pattern = $null
+        if ($Element.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pattern)) {
+            return [string]$pattern.Current.Value
+        }
+    } catch {}
+    try { return [string]$Element.Current.Name } catch { return '' }
+}
+
+function Format-UiaDiagnostics($Process, [string]$TargetName, [string]$TargetType = '') {
+    $lines = @("UIA timeout waiting for Name='$TargetName' Type='$TargetType'")
+    try {
+        $focused = $script:AE::FocusedElement
+        if ($focused) {
+            $lines += ("Focused: Name='{0}' Type='{1}' Value='{2}'" -f $focused.Current.Name, $focused.Current.ControlType.ProgrammaticName, (Get-ElementValue $focused))
+        }
+    } catch {}
+    $root = Get-Root $Process
+    if ($root) {
+        $all = $root.FindAll($script:TS::Descendants, [Windows.Automation.Condition]::TrueCondition)
+        $edits = @()
+        $buttons = @()
+        foreach ($e in $all) {
+            $t = $e.Current.ControlType.ProgrammaticName
+            if ($t -eq 'ControlType.Edit') {
+                $edits += ("'{0}'='{1}'" -f $e.Current.Name, (Get-ElementValue $e))
+            } elseif ($t -eq 'ControlType.Button' -and $e.Current.Name) {
+                $buttons += $e.Current.Name
+            }
+        }
+        if ($edits.Count -gt 0) { $lines += ('Edits: ' + ($edits -join '; ')) }
+        if ($buttons.Count -gt 0) { $lines += ('Buttons: ' + (($buttons | Select-Object -First 20) -join ' | ')) }
+    }
+    return ($lines -join [Environment]::NewLine)
+}
+
+function Find-Element($Root, [string]$Text, [string]$Type = $null, [switch]$Exact) {
     $all = $Root.FindAll($script:TS::Descendants, [Windows.Automation.Condition]::TrueCondition)
     foreach ($e in $all) {
         if ($Type -and $e.Current.ControlType.ProgrammaticName -ne "ControlType.$Type") { continue }
-        if ($e.Current.Name -like "*$Text*") { return $e }
+        $name = [string]$e.Current.Name
+        if ($Exact) {
+            if ($name.Trim() -eq $Text) { return $e }
+        } else {
+            if ($name -like "*$Text*") { return $e }
+        }
     }
     $null
 }
 
-function Wait-Element($Process, [string]$Text, [string]$Type = $null, [int]$Seconds = 30) {
+function Wait-Element($Process, [string]$Text, [string]$Type = $null, [int]$Seconds = 30, [switch]$Exact) {
     $deadline = (Get-Date).AddSeconds($Seconds)
     while ((Get-Date) -lt $deadline) {
         $root = Get-Root $Process
         if ($root) {
-            $e = Find-Element $root $Text $Type
+            $e = Find-Element $root $Text $Type -Exact:$Exact
             if ($e) { return $e }
         }
-        Start-Sleep -Milliseconds 400
+        Start-Sleep -Milliseconds 300
     }
-    throw "Không thấy '$Text' sau $Seconds giây"
+    $diag = Format-UiaDiagnostics $Process $Text $Type
+    throw "Không thấy '$Text' sau $Seconds giây`n$diag"
+}
+
+function Set-EditText($Process, $Element, [string]$Text, [int]$Retries = 4) {
+    $handle = $Process.MainWindowHandle
+    for ($attempt = 1; $attempt -le $Retries; $attempt++) {
+        # Prefer UIA ValuePattern: works without stealing foreground or SendKeys access issues.
+        try {
+            $vp = $null
+            if ($Element.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$vp)) {
+                $vp.SetValue($Text)
+                $pollEnd = (Get-Date).AddMilliseconds(1500)
+                while ((Get-Date) -lt $pollEnd) {
+                    if ((Get-ElementValue $Element) -eq $Text) { return }
+                    Start-Sleep -Milliseconds 150
+                }
+            }
+        } catch {}
+        [Win32]::SetWindowPos($handle, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null
+        try {
+            [Win32]::SetForegroundWindow($handle) | Out-Null
+            Start-Sleep -Milliseconds 150
+            Click-Element $Element
+            try { $Element.SetFocus() } catch {}
+            Start-Sleep -Milliseconds 180
+            if ($Text.Length -gt 0) {
+                [System.Windows.Forms.Clipboard]::SetText($Text)
+            }
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            Start-Sleep -Milliseconds 120
+            [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+            Start-Sleep -Milliseconds 100
+            if ($Text.Length -gt 0) {
+                [System.Windows.Forms.SendKeys]::SendWait('^v')
+                Start-Sleep -Milliseconds 220
+            }
+        } catch {
+            Write-Warning "Set-EditText attempt $attempt failed: $($_.Exception.Message)"
+        } finally {
+            [Win32]::SetWindowPos($handle, [IntPtr](-2), 0, 0, 0, 0, 0x13) | Out-Null
+        }
+        $actual = Get-ElementValue $Element
+        if ($actual -eq $Text) { return }
+        Start-Sleep -Milliseconds 200
+    }
+    $actual = Get-ElementValue $Element
+    $diag = Format-UiaDiagnostics $Process $Element.Current.Name 'Edit'
+    throw "Không nhập được '$Text' vào ô '$($Element.Current.Name)' (nhận '$actual')`n$diag"
 }
 
 function Click-Element($Element) {

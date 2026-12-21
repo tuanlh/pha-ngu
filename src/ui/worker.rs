@@ -1,13 +1,15 @@
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::project::{Project, ProjectBible};
-use thuyet_minh::{CloudCheck, CloudSettings, Job, RunningJob, Runtime, TranslationProfile, Voice};
+use thuyet_minh::project::{LEGACY_PROJECT_ID, Project, ProjectBible};
+use thuyet_minh::{
+    CloudCheck, CloudSettings, Job, RunningJob, Runtime, Stage, TranslationProfile, Voice,
+};
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 #[derive(Clone)]
@@ -91,13 +93,28 @@ pub struct VoiceOptions {
     pub preferred: String,
 }
 
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct ShellOrigin {
+    pub page: super::Page,
+    pub project_id: Option<String>,
+    pub job_id: Option<String>,
+}
+
 pub enum Event {
     Ready(Option<Job>),
     Snapshot(Job),
     Stopped(Job),
     Error(String),
+    StartError {
+        job_id: Option<String>,
+        error: String,
+    },
+    StartCancelled,
     BrowseResult(Option<PathBuf>),
-    ShellError(String),
+    ShellError {
+        origin: ShellOrigin,
+        error: String,
+    },
     VoiceOptions(Result<VoiceOptions, String>),
     VoiceSaved(Result<Option<String>, String>),
     CloudSettings(Result<CloudSettings, String>),
@@ -189,6 +206,20 @@ impl Worker {
         self.last_frame
             .store(self.startup.elapsed().as_millis() as u64, Ordering::Relaxed);
     }
+
+    #[cfg(test)]
+    pub(super) fn mock() -> (Self, Receiver<Request>, Sender<Event>) {
+        let (requests, incoming) = mpsc::channel();
+        let (callback, events) = mpsc::channel();
+        let worker = Self {
+            requests,
+            events,
+            callback: callback.clone(),
+            startup: Instant::now(),
+            last_frame: Arc::new(AtomicU64::new(0)),
+        };
+        (worker, incoming, callback)
+    }
 }
 
 fn run(
@@ -202,11 +233,25 @@ fn run(
 ) {
     const POLL: Duration = Duration::from_millis(350);
     const HEARTBEAT: Duration = Duration::from_secs(120);
+    type PreflightTask = (Arc<AtomicBool>, Receiver<Option<(String, RunningJob)>>);
     let mut active: Option<(String, RunningJob)> = None;
+    let mut preflight: Option<PreflightTask> = None;
     let mut heartbeat = Instant::now();
     let mut last_poll = Instant::now();
 
     loop {
+        if let Some((_, rx)) = &preflight {
+            match rx.try_recv() {
+                Ok(Some((id, running))) => {
+                    active = Some((id, running));
+                    preflight = None;
+                }
+                Ok(None) | Err(mpsc::TryRecvError::Disconnected) => {
+                    preflight = None;
+                }
+                Err(mpsc::TryRecvError::Empty) => {}
+            }
+        }
         match incoming.recv_timeout(POLL) {
             Ok(Request::LoadVoices) => {
                 notify(Event::VoiceOptions(voice_options(runtime)));
@@ -308,7 +353,7 @@ fn run(
                 notify(Event::ArchiveInspected(id, result));
             }
             Ok(Request::ArchiveProject(id)) => {
-                let result = if active.is_none() {
+                let result = if active.is_none() && preflight.is_none() {
                     runtime
                         .archive_project(&id)
                         .map(|()| id)
@@ -390,7 +435,7 @@ fn run(
                 notify(Event::ProjectBibleSaved(project_id, bible.revision, res));
                 notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
-            Ok(Request::RetrySync(id)) if active.is_none() => {
+            Ok(Request::RetrySync(id)) if active.is_none() && preflight.is_none() => {
                 let result = runtime.retry_project_sync(&id).and_then(|()| {
                     let job = runtime.load(&id)?;
                     let bible = runtime
@@ -403,75 +448,70 @@ fn run(
                 notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::Pause) => {
+                if let Some((cancel, _)) = &preflight {
+                    cancel.store(true, Ordering::Release);
+                }
                 if let Some((_, running)) = &active {
                     running.pause();
                 }
             }
-            Ok(Request::Revoice { id, voice }) if active.is_none() => {
-                if let Ok(job) = runtime.load(&id)
-                    && let Ok(bundle) = open_project_bundle(
-                        runtime,
-                        job.project_id
-                            .as_deref()
-                            .unwrap_or(thuyet_minh::project::LEGACY_PROJECT_ID),
-                    )
-                {
-                    notify(Event::ProjectOpened(Ok(bundle)));
+            Ok(Request::Revoice { id, voice }) if active.is_none() && preflight.is_none() => {
+                let visible = runtime.load(&id).and_then(|job| {
+                    let pid = job.project_id.as_deref().unwrap_or(LEGACY_PROJECT_ID);
+                    anyhow::ensure!(
+                        runtime.project_is_visible(pid)?,
+                        "Project đã bị xóa khỏi thư viện nên không thể đổi giọng cho tập này."
+                    );
+                    Ok(())
+                });
+                if let Err(error) = visible {
+                    notify(Event::StartError {
+                        job_id: Some(id),
+                        error: format!("{error:#}"),
+                    });
+                    continue;
                 }
                 match runtime.start_with_voice(&id, &voice) {
                     Ok((job, running)) => {
+                        let pid = job.project_id.as_deref().unwrap_or(LEGACY_PROJECT_ID);
+                        if let Ok(bundle) = open_project_bundle(runtime, pid) {
+                            notify(Event::ProjectOpened(Ok(bundle)));
+                        }
                         notify(Event::Snapshot(job));
                         active = Some((id, running));
                     }
-                    Err(error) => notify(Event::Error(format!("{error:#}"))),
+                    Err(error) => notify(Event::StartError {
+                        job_id: Some(id),
+                        error: format!("{error:#}"),
+                    }),
                 }
             }
             Ok(request @ (Request::StartInProject { .. } | Request::Resume(_)))
-                if active.is_none() =>
+                if active.is_none() && preflight.is_none() =>
             {
-                let is_start = !matches!(request, Request::Resume(_));
-                let ready = if is_start {
-                    runtime.ensure_cloud_ready()
-                } else {
-                    Ok(())
-                };
-                match ready {
-                    Err(error) => notify(Event::Error(format!("{error:#}"))),
-                    Ok(()) => {
-                        let job = match request {
-                            Request::StartInProject {
-                                project_id,
-                                path,
-                                use_subtitles,
-                                translation_profile,
-                                burn_subtitles,
-                            } => runtime.create_in_project_with_export_options(
-                                &project_id,
-                                &path,
-                                use_subtitles,
-                                translation_profile,
-                                burn_subtitles,
-                            ),
-                            Request::Resume(id) => runtime.load(&id),
-                            _ => unreachable!(),
-                        };
-                        match job {
-                            Ok(job) => {
-                                let id = job.id.clone();
-                                notify(Event::Snapshot(job.clone()));
-                                match runtime.start(job) {
-                                    Ok(running) => active = Some((id, running)),
-                                    Err(error) => notify(Event::Error(format!("{error:#}"))),
-                                }
-                            }
-                            Err(error) => notify(Event::Error(format!("{error:#}"))),
-                        }
-                    }
-                }
+                let cancel = Arc::new(AtomicBool::new(false));
+                let cancel_flag = Arc::clone(&cancel);
+                let (tx, rx) = mpsc::channel();
+                let rt = runtime.clone();
+                let send = send.clone();
+                let repaint = repaint.clone();
+                std::thread::spawn(move || {
+                    let emit = |event| {
+                        let _ = send.send(event);
+                        repaint.request_repaint();
+                    };
+                    let outcome = run_start_preflight(&rt, request, &cancel_flag, emit);
+                    let _ = tx.send(outcome);
+                    repaint.request_repaint();
+                });
+                preflight = Some((cancel, rx));
             }
             Ok(_) | Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => {
                 stop_voice();
+                if let Some((cancel, _)) = &preflight {
+                    cancel.store(true, Ordering::Release);
+                }
                 if let Some((_, running)) = &active {
                     running.pause();
                 }
@@ -536,10 +576,119 @@ pub(super) fn decode_cover(jpeg: &[u8]) -> Option<egui::ColorImage> {
     ))
 }
 
+fn run_start_preflight(
+    runtime: &Runtime,
+    request: Request,
+    cancel: &AtomicBool,
+    mut emit: impl FnMut(Event),
+) -> Option<(String, RunningJob)> {
+    match request {
+        Request::StartInProject {
+            project_id,
+            path,
+            use_subtitles,
+            translation_profile,
+            burn_subtitles,
+        } => {
+            if let Err(error) = runtime.ensure_cloud_ready() {
+                emit(Event::StartError {
+                    job_id: None,
+                    error: format!("{error:#}"),
+                });
+                return None;
+            }
+            if cancel.load(Ordering::Acquire) {
+                emit(Event::StartCancelled);
+                return None;
+            }
+            let job = match runtime.create_in_project_with_export_options(
+                &project_id,
+                &path,
+                use_subtitles,
+                translation_profile,
+                burn_subtitles,
+            ) {
+                Ok(job) => job,
+                Err(error) => {
+                    emit(Event::StartError {
+                        job_id: None,
+                        error: format!("{error:#}"),
+                    });
+                    return None;
+                }
+            };
+            let id = job.id.clone();
+            emit(Event::Snapshot(job.clone()));
+            if cancel.load(Ordering::Acquire) {
+                emit(Event::Stopped(job));
+                return None;
+            }
+            match runtime.start_prechecked(job) {
+                Ok(running) => Some((id, running)),
+                Err(error) => {
+                    emit(Event::StartError {
+                        job_id: Some(id),
+                        error: format!("{error:#}"),
+                    });
+                    None
+                }
+            }
+        }
+        Request::Resume(id) => {
+            let job = match runtime.load(&id) {
+                Ok(job) => job,
+                Err(error) => {
+                    emit(Event::StartError {
+                        job_id: Some(id),
+                        error: format!("{error:#}"),
+                    });
+                    return None;
+                }
+            };
+            let pid = job.project_id.as_deref().unwrap_or(LEGACY_PROJECT_ID);
+            if !matches!(runtime.project_is_visible(pid), Ok(true)) {
+                emit(Event::StartError {
+                    job_id: Some(id),
+                    error: "Project đã bị xóa khỏi thư viện nên không thể tiếp tục tập này.".into(),
+                });
+                return None;
+            }
+            if job.stage.index() <= Stage::Translate.index()
+                && let Err(error) = runtime.ensure_cloud_ready()
+            {
+                emit(Event::StartError {
+                    job_id: Some(id),
+                    error: format!("{error:#}"),
+                });
+                return None;
+            }
+            if cancel.load(Ordering::Acquire) {
+                emit(Event::Stopped(job));
+                return None;
+            }
+            match runtime.start_prechecked(job) {
+                Ok(running) => Some((id, running)),
+                Err(error) => {
+                    emit(Event::StartError {
+                        job_id: Some(id),
+                        error: format!("{error:#}"),
+                    });
+                    None
+                }
+            }
+        }
+        _ => None,
+    }
+}
+
 fn open_project_bundle(
     runtime: &Runtime,
     id: &str,
 ) -> anyhow::Result<(Project, ProjectBible, Vec<Job>, PathBuf)> {
+    anyhow::ensure!(
+        runtime.project_is_visible(id)?,
+        "Project đã bị xóa khỏi thư viện."
+    );
     let project = runtime
         .get_project(id)?
         .ok_or_else(|| anyhow::anyhow!("Không tìm thấy Project"))?;
@@ -585,4 +734,343 @@ fn play_voice(path: &Path) -> Result<Duration, String> {
 fn stop_voice() {
     // A null sound stops the one pending asynchronous sound for this process.
     unsafe { PlaySoundW(std::ptr::null(), std::ptr::null_mut(), 0) };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::Mutex;
+    use std::sync::atomic::AtomicUsize;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    fn fake_cloud_server(
+        chat_hits: Arc<AtomicUsize>,
+        status: &'static str,
+        body: &'static str,
+        delay: Duration,
+    ) -> (String, Arc<AtomicBool>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let stop = Arc::new(AtomicBool::new(false));
+        let stop_flag = Arc::clone(&stop);
+        std::thread::spawn(move || {
+            while !stop_flag.load(Ordering::Acquire) {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        let _ = stream.set_nonblocking(false);
+                        let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                        let mut buf = [0_u8; 4096];
+                        let n = stream.read(&mut buf).unwrap_or(0);
+                        let req = String::from_utf8_lossy(&buf[..n]);
+                        if req.starts_with("POST ") && req.contains("chat/completions") {
+                            chat_hits.fetch_add(1, Ordering::AcqRel);
+                        }
+                        if !delay.is_zero() {
+                            std::thread::sleep(delay);
+                        }
+                        let resp = format!(
+                            "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                            body.len()
+                        );
+                        let _ = stream.write_all(resp.as_bytes());
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
+        (format!("http://{addr}/v1"), stop)
+    }
+
+    struct ScopedEnv {
+        root: PathBuf,
+        prev_work: Option<std::ffi::OsString>,
+        prev_root: Option<std::ffi::OsString>,
+        _guard: std::sync::MutexGuard<'static, ()>,
+    }
+
+    impl ScopedEnv {
+        fn new(name: &str) -> (Self, Runtime, PathBuf) {
+            let guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let root = std::env::temp_dir().join(format!(
+                "pha-ngu-worker-test-{name}-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            let _ = std::fs::remove_dir_all(&root);
+            let work = root.join("work");
+            std::fs::create_dir_all(&work).unwrap();
+            let src = root.join("ep.mp4");
+            std::fs::write(&src, b"fake-mp4-data").unwrap();
+            let prev_work = std::env::var_os("DUB_WORK_DIR");
+            let prev_root = std::env::var_os("DUB_ROOT");
+            unsafe {
+                std::env::set_var("DUB_WORK_DIR", &work);
+                std::env::set_var("DUB_ROOT", env!("CARGO_MANIFEST_DIR"));
+            }
+            let rt = Runtime::discover().unwrap();
+            (
+                Self {
+                    root,
+                    prev_work,
+                    prev_root,
+                    _guard: guard,
+                },
+                rt,
+                src,
+            )
+        }
+    }
+
+    impl Drop for ScopedEnv {
+        fn drop(&mut self) {
+            unsafe {
+                match &self.prev_work {
+                    Some(v) => std::env::set_var("DUB_WORK_DIR", v),
+                    None => std::env::remove_var("DUB_WORK_DIR"),
+                }
+                match &self.prev_root {
+                    Some(v) => std::env::set_var("DUB_ROOT", v),
+                    None => std::env::remove_var("DUB_ROOT"),
+                }
+            }
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+
+    fn write_cloud_db(work: &Path, settings: &CloudSettings) {
+        let db = rusqlite::Connection::open(work.join("pha-ngu.sqlite3")).unwrap();
+        let json = serde_json::to_string(settings).unwrap();
+        db.execute(
+            "INSERT INTO settings(name,value) VALUES ('cloud_api',?1)
+             ON CONFLICT(name) DO UPDATE SET value=excluded.value",
+            [json],
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn open_project_bundle_and_resume_reject_archived_project() {
+        let (_env, rt, src) = ScopedEnv::new("archived");
+        let proj = rt
+            .create_project("Phim Test", TranslationProfile::Auto, None, true, true, "")
+            .unwrap();
+        let job = rt
+            .create_in_project_with_export_options(
+                &proj.id,
+                &src,
+                true,
+                TranslationProfile::Auto,
+                true,
+            )
+            .unwrap();
+        rt.archive_project(&proj.id).unwrap();
+
+        assert!(open_project_bundle(&rt, &proj.id).is_err());
+
+        let mut events = Vec::new();
+        let cancel = AtomicBool::new(false);
+        let res = run_start_preflight(&rt, Request::Resume(job.id.clone()), &cancel, |ev| {
+            events.push(ev);
+        });
+        assert!(res.is_none());
+        assert!(matches!(
+            events.as_slice(),
+            [Event::StartError { job_id: Some(id), error }] if id == &job.id && error.contains("đã bị xóa")
+        ));
+        assert!(rt.history().unwrap().iter().any(|j| j.id == job.id));
+    }
+
+    #[test]
+    fn preflight_calls_cloud_once_respects_cancel_and_emits_ready_snapshot_on_lock_error() {
+        let python = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".venv/Scripts/python.exe");
+        if !python.is_file() {
+            return;
+        }
+        let (env, rt, src) = ScopedEnv::new("preflight");
+        let work = env.root.join("work");
+        let proj = rt
+            .create_project(
+                "Phim Preflight",
+                TranslationProfile::Auto,
+                None,
+                true,
+                true,
+                "",
+            )
+            .unwrap();
+
+        // Start with 401: fails without creating any job.
+        let hits_401 = Arc::new(AtomicUsize::new(0));
+        let (url_401, stop_401) = fake_cloud_server(
+            Arc::clone(&hits_401),
+            "401 Unauthorized",
+            r#"{"error":{"message":"invalid api key"}}"#,
+            Duration::ZERO,
+        );
+        write_cloud_db(
+            &work,
+            &CloudSettings {
+                base_url: url_401,
+                api_key: "sk-bad".into(),
+                model: "deepseek-v4.1-flash".into(),
+                format: thuyet_minh::CloudFormat::OpenAi,
+                max_concurrent: 1,
+            },
+        );
+        let mut fail_events = Vec::new();
+        let cancel = AtomicBool::new(false);
+        let res = run_start_preflight(
+            &rt,
+            Request::StartInProject {
+                project_id: proj.id.clone(),
+                path: src.clone(),
+                use_subtitles: true,
+                burn_subtitles: true,
+                translation_profile: TranslationProfile::Auto,
+            },
+            &cancel,
+            |ev| fail_events.push(ev),
+        );
+        stop_401.store(true, Ordering::Release);
+        assert!(res.is_none());
+        assert!(hits_401.load(Ordering::Acquire) >= 1);
+        assert!(rt.project_jobs(&proj.id).unwrap().is_empty());
+        assert!(matches!(
+            fail_events.as_slice(),
+            [Event::StartError { job_id: None, .. }]
+        ));
+
+        // Fix settings -> working fake server.
+        let hits = Arc::new(AtomicUsize::new(0));
+        let (url, stop) = fake_cloud_server(
+            Arc::clone(&hits),
+            "200 OK",
+            r#"{"choices":[{"message":{"content":"OK"}}]}"#,
+            Duration::ZERO,
+        );
+        write_cloud_db(
+            &work,
+            &CloudSettings {
+                base_url: url,
+                api_key: "sk-test".into(),
+                model: "deepseek-v4.1-flash".into(),
+                format: thuyet_minh::CloudFormat::OpenAi,
+                max_concurrent: 1,
+            },
+        );
+
+        // Hold GPU lock so start_prechecked fails after job creation.
+        let lock = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
+            .open(work.join("gpu.lock"))
+            .unwrap();
+        fs2::FileExt::try_lock_exclusive(&lock).unwrap();
+
+        let mut events = Vec::new();
+        hits.store(0, Ordering::Release);
+        let res = run_start_preflight(
+            &rt,
+            Request::StartInProject {
+                project_id: proj.id.clone(),
+                path: src.clone(),
+                use_subtitles: true,
+                burn_subtitles: true,
+                translation_profile: TranslationProfile::Auto,
+            },
+            &cancel,
+            |ev| events.push(ev),
+        );
+        assert!(res.is_none());
+        assert_eq!(
+            hits.load(Ordering::Acquire),
+            1,
+            "cloud check must run exactly once"
+        );
+        assert!(matches!(
+            events.first(),
+            Some(Event::Snapshot(j)) if j.status == thuyet_minh::Status::Ready
+        ));
+        let created_id = match events.first() {
+            Some(Event::Snapshot(j)) => j.id.clone(),
+            _ => panic!("expected Snapshot"),
+        };
+        assert!(matches!(
+            events.last(),
+            Some(Event::StartError { job_id: Some(id), .. }) if id == &created_id
+        ));
+
+        // Resume at Translate calls cloud exactly once; Voice calls cloud 0 times.
+        let mut translate_events = Vec::new();
+        hits.store(0, Ordering::Release);
+        let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |ev| {
+            translate_events.push(ev);
+        });
+        assert_eq!(hits.load(Ordering::Acquire), 1);
+
+        let mut voice_job = rt.load(&created_id).unwrap();
+        voice_job.stage = Stage::Voice;
+        let cp_path = work.join(&created_id).join("job.json");
+        std::fs::write(&cp_path, serde_json::to_vec(&voice_job).unwrap()).unwrap();
+        hits.store(0, Ordering::Release);
+        let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |_| {});
+        assert_eq!(hits.load(Ordering::Acquire), 0);
+
+        drop(lock);
+        stop.store(true, Ordering::Release);
+
+        // Cancel during slow cloud check creates no new job.
+        let slow_hits = Arc::new(AtomicUsize::new(0));
+        let (slow_url, slow_stop) = fake_cloud_server(
+            Arc::clone(&slow_hits),
+            "200 OK",
+            r#"{"choices":[{"message":{"content":"OK"}}]}"#,
+            Duration::from_millis(120),
+        );
+        write_cloud_db(
+            &work,
+            &CloudSettings {
+                base_url: slow_url,
+                api_key: "sk-test".into(),
+                model: "deepseek-v4.1-flash".into(),
+                format: thuyet_minh::CloudFormat::OpenAi,
+                max_concurrent: 1,
+            },
+        );
+        let before_count = rt.project_jobs(&proj.id).unwrap().len();
+        let cancel_flag = Arc::new(AtomicBool::new(false));
+        let cancel_thread = Arc::clone(&cancel_flag);
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(40));
+            cancel_thread.store(true, Ordering::Release);
+        });
+        let mut cancel_events = Vec::new();
+        let _ = run_start_preflight(
+            &rt,
+            Request::StartInProject {
+                project_id: proj.id.clone(),
+                path: src,
+                use_subtitles: true,
+                burn_subtitles: true,
+                translation_profile: TranslationProfile::Auto,
+            },
+            &cancel_flag,
+            |ev| cancel_events.push(ev),
+        );
+        slow_stop.store(true, Ordering::Release);
+        assert!(matches!(cancel_events.as_slice(), [Event::StartCancelled]));
+        assert_eq!(rt.project_jobs(&proj.id).unwrap().len(), before_count);
+    }
 }

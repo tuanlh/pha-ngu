@@ -73,7 +73,7 @@ Tách âm gốc thành nhạc nền và giọng gốc trên GPU, rồi trộn v�
 | 2. Giọng người gốc | Hạ sâu (**12–34 dB**, vào 80 ms / nhả 450 ms) lúc giọng Việt đọc, trả về nguyên mức để giữ tiếng cười, khóc |
 | 3. Giọng Việt (mặc định Hải Đăng) | Cân từng câu −18 LUFS; xuất master −16 LUFS, đỉnh ≤ −1 dBTP |
 
-Kết quả: giọng Việt rõ ràng trên nền mà nhạc nền vẫn liền mạch không phập phồng; giữ nguyên luồng hình (`-c:v copy`). Chi tiết: [mix.md](specs/001-dubbing-preview/mix.md).
+Kết quả: giọng Việt rõ ràng trên nền mà nhạc nền vẫn liền mạch không phập phồng. **Ghi phụ đề Việt lên MP4** bật sẵn (làm mờ chữ Trung theo từng khung và ghi chữ Việt trắng trên nền đen 60%), mã hóa NVDEC/NVENC **song song** với bước trộn âm (giảm ~25% thời gian Export trên mẫu 180 giây). Bỏ chọn nếu muốn giữ nguyên luồng hình (`-c:v copy`). Chi tiết: [mix.md](specs/001-dubbing-preview/mix.md).
 
 ## Giao diện & Luồng xử lý
 
@@ -96,13 +96,34 @@ Kết quả: giọng Việt rõ ràng trên nền mà nhạc nền vẫn liền 
 
 ### Quản lý phim nhiều tập
 
-Tạo một **Project** cho mỗi bộ phim rồi thêm MP4 ở trang **Tập phim**. Từ menu **⋯** trên thẻ, bạn có thể đổi tên, đổi ảnh bìa hoặc xóa Project khỏi thư viện. Ảnh bìa có thể lấy từ các khung hình gợi ý của một tập hoặc từ tệp JPG/PNG. Video đã xuất vẫn truy cập được qua Lịch sử sau khi xóa Project.
+Tạo một **Project** cho mỗi bộ phim rồi thêm MP4 ở trang **Tập phim**. Từ menu **⋯** trên thẻ, bạn có thể đổi tên, đổi ảnh bìa hoặc xóa Project khỏi thư viện. Ảnh bìa có thể lấy từ các khung hình gợi ý của một tập hoặc từ tệp JPG/PNG. Khi xóa Project có tập chưa hoàn tất, hộp thoại sẽ cảnh báo rõ trước khi xác nhận; video đã xuất vẫn truy cập được qua Lịch sử, còn tệp nguồn, hồ sơ và checkpoint đều được giữ lại.
 
 | [Chuẩn bị tập phim](docs/images/03-san-sang.png) | [Chọn ảnh bìa](docs/images/11-chon-anh-bia.png) |
 | --- | --- |
 | ![Chọn MP4 và tùy chọn ghi phụ đề trong Project](docs/images/03-san-sang.png) | ![Bốn khung hình gợi ý làm ảnh bìa](docs/images/11-chon-anh-bia.png) |
 
-Các tập dùng chung hồ sơ nhân vật và thuật ngữ. Mở **Nhân vật** để xem thông tin và ảnh tham chiếu, **Sơ đồ** để xem quan hệ, hoặc **Bible** để rà tóm tắt, quy tắc sửa OCR và các phương án còn xung đột.
+Các tập dùng chung hồ sơ nhân vật, quan hệ xưng hô và thuật ngữ xuyên suốt bộ phim:
+
+- **Nhân vật:** Chỉnh tên Việt/Hán, phe phái, cấp bậc, biệt danh, mô tả ngoại hình và khóa mục đã duyệt để bảo vệ khi đồng bộ tập mới.
+- **Sơ đồ quan hệ:** Kéo thả nhân vật, lọc theo phe phái, bấm nhãn trên đường nối để rà và sửa cặp xưng hô hai chiều.
+- **Film Bible:** Quản lý tóm tắt tích lũy toàn phim, dòng thời gian từng tập, thuật ngữ, quy tắc sửa OCR và các xung đột cần duyệt.
+
+| [Nhân vật](docs/images/16-nhan-vat.png) | [Sơ đồ quan hệ](docs/images/17-so-do-quan-he.png) |
+| --- | --- |
+| ![Danh sách nhân vật và bảng chi tiết bên phải](docs/images/16-nhan-vat.png) | ![Sơ đồ quan hệ nhân vật hai chiều](docs/images/17-so-do-quan-he.png) |
+
+| [Film Bible](docs/images/18-film-bible.png) | [Cài đặt Project](docs/images/14-cai-dat-project.png) |
+| --- | --- |
+| ![Tóm tắt tích lũy và dòng thời gian từng tập trong Film Bible](docs/images/18-film-bible.png) | ![Cài đặt Project với bản nháp riêng, chặn tên trống và nút Bỏ thay đổi](docs/images/14-cai-dat-project.png) |
+
+- **Bản nháp an toàn cho Cài đặt & Film Bible:** Thay đổi ở **Cài đặt** giữ riêng tới khi bấm **Lưu cài đặt Project** (có nút **Bỏ thay đổi**, chặn lưu tên trống). Bản nháp **Film Bible** được tự lưu trước khi rời về Thư viện hoặc tạo Project mới; nếu ghi thất bại, ứng dụng giữ nguyên bản nháp kèm lựa chọn **Thử lưu lại** hoặc **Hủy chuyển**.
+- **Phục hồi tập lẻ cũ & lỗi rõ ràng tại chỗ:** Các tập lẻ chưa hoàn tất từ phiên bản cũ được tự gom vào Project **Phim lẻ (Lịch sử cũ)** mà không tạo bản ghi trùng để tiếp tục ngay trong giao diện. Khi thiếu tệp kết quả hoặc lỗi thao tác, thông báo hiện ngay tại trang bạn đang đứng.
+- **Kiểm tra API một lượt, tạm dừng tức thì & tự chạy tiếp:** Bấm **Bắt đầu thuyết minh** kiểm tra kết nối API đúng một lần (hủy được ngay nếu bấm **Tạm dừng**). Khi thiếu cấu hình hoặc hết hạn mức, ứng dụng tự mở hộp thoại API rồi tự chạy tiếp sau khi lưu khóa hợp lệ; các lỗi tạm thời được tự thử lại có giới hạn.
+- **Hiệu ứng nền theo hệ thống & dọn tệp tạm thông minh:** Hiệu ứng kính/sóng trên màn tiến độ tự theo thiết lập giảm chuyển động của Windows theo thời gian thực (bạn có thể bật/tắt riêng trong phiên). Tệp trung gian nặng tự được dọn sau khi xuất xong trong khi giữ tệp debug/checkpoint; nếu cần đổi giọng sau khi thư mục tạm đã dọn, app tự tái tạo stem từ video nguồn.
+
+| [Cảnh báo xóa Project](docs/images/13-xoa-project.png) | [Thông báo thiếu tệp tại Tập phim](docs/images/15-tep-ket-qua-bi-thieu.png) |
+| --- | --- |
+| ![Hộp xác nhận xóa Project cảnh báo số tập chưa hoàn tất](docs/images/13-xoa-project.png) | ![Thông báo lỗi ngay trong danh sách tập khi MP4 bị di chuyển](docs/images/15-tep-ket-qua-bi-thieu.png) |
 
 Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất. Bấm **Đồng bộ lại** để cập nhật hồ sơ từ dữ liệu đã lưu. Bước này không gọi API dịch.
 
