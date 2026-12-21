@@ -9,6 +9,7 @@ pub mod project;
 mod publish;
 mod runtime_jobs;
 mod runtime_projects;
+pub use runtime_projects::CoverCandidate;
 mod runtime_settings;
 pub mod setup;
 mod store;

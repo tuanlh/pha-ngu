@@ -175,3 +175,9 @@ Tuan duyệt đưa lịch T123 vào app. Khi bật xuất phụ đề Việt và
 ## T126 — Bật sẵn phụ đề Việt và hậu kiểm bản dịch
 
 Bật sẵn tùy chọn trên hai luồng tạo job GUI. Hậu kiểm bản dịch job đã phục hồi bằng dữ liệu lưu, đối chiếu cảnh báo với thoại gốc và ngữ cảnh. Sửa nguyên nhân hệ thống khi xác nhận lỗi nghiêm trọng.
+
+### T127 — Thư viện và màn hình theo dõi Project
+
+- Dùng ảnh bìa JPEG 640×360 và thẻ cao vừa phải, bố cục 2–3 cột, một nút tạo mới, bộ lọc và menu thao tác theo Project. Giao diện kính tối dùng lớp màu bán trong, viền sáng và gradient. Nền tiến độ dùng mesh nhẹ và sóng chuyển động, có tùy chọn dừng hiệu ứng.
+- Giữ điều hướng Project cho Process/Result. Bỏ trang tạo job riêng lẻ và luồng Start ngoài Project khỏi GUI. CLI QA tiếp tục hỗ trợ mẫu độc lập.
+- Thêm dữ liệu ảnh bìa JPEG và dấu xóa logic trong SQLite. Đổi tên theo ID, xóa yêu cầu xác nhận và không đụng tệp. Giải mã ảnh và tìm khung từ MP4 ngoài luồng UI, không chiếm hàng đợi tiến độ.

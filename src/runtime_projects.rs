@@ -1,5 +1,8 @@
 use super::*;
 
+mod cover;
+pub use cover::CoverCandidate;
+
 impl Runtime {
     pub fn create_in_project(
         &self,
@@ -25,6 +28,10 @@ impl Runtime {
         translation_profile: TranslationProfile,
         burn_subtitles: bool,
     ) -> Result<Job> {
+        ensure!(
+            self.store.project_is_visible(project_id)?,
+            "Chọn một Project trong thư viện trước khi thuyết minh"
+        );
         let project = self
             .store
             .get_project(project_id)?
@@ -101,9 +108,27 @@ impl Runtime {
     }
 
     pub fn update_project(&self, mut proj: project::Project) -> Result<project::Project> {
+        let name = proj.name.trim();
+        ensure!(!name.is_empty(), "Tên Project không được để trống");
+        proj.name = name.to_owned();
         proj.updated_at = clock().as_secs();
         self.store.save_project(&proj)?;
         Ok(proj)
+    }
+
+    pub fn rename_project(&self, id: &str, name: &str) -> Result<project::Project> {
+        let name = name.trim();
+        ensure!(!name.is_empty(), "Tên Project không được để trống");
+        self.store.rename_project(id, name, clock().as_secs())?;
+        self.get_project(id)?.context("Không tìm thấy Project")
+    }
+
+    pub fn archive_project(&self, id: &str) -> Result<()> {
+        self.store.archive_project(id)
+    }
+
+    pub fn project_cover(&self, id: &str) -> Result<Option<Vec<u8>>> {
+        self.store.project_cover(id)
     }
 
     pub fn project_jobs(&self, project_id: &str) -> Result<Vec<Job>> {

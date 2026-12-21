@@ -5,8 +5,8 @@ Usage:
   python -I qa/screenshots_seed.py history <demo pha-ngu.sqlite3>
 
 `cloud` copies only the saved translation API settings into the demo database, because the app refuses to
-start a job without them (the real run needs the API). Nothing is printed, and qa/screenshots.ps1 deletes the
-demo directory afterwards. The settings tab is never captured.
+start a job without them (the real run needs the API). The script clears the copied API settings after
+the run and retains the isolated QA footage, jobs and logs.
 
 It clones the one real finished job the screenshot run just produced and rewrites its names, voices,
 times and description, so the history page shows a realistic list without any personal data. The cloned
@@ -42,6 +42,15 @@ def copy_cloud(source: str, target: str) -> None:
     db.commit()
 
 
+def clear_cloud(path: str) -> None:
+    with sqlite3.connect(path, timeout=10) as db:
+        db.execute("PRAGMA secure_delete=ON")
+        db.execute("DELETE FROM settings WHERE name='cloud_api'")
+        db.commit()
+        db.execute("VACUUM")
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+
+
 def seed_history(path: str) -> None:
     db = sqlite3.connect(path, timeout=10)
     db.execute("PRAGMA busy_timeout=10000")
@@ -69,10 +78,10 @@ def seed_history(path: str) -> None:
         if status != "Complete":
             job["stage"], job["progress"], job["message"] = "Translate", 0.4, ""
         db.execute(
-            "INSERT OR REPLACE INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot) "
-            "VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT OR REPLACE INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot,project_id) "
+            "VALUES (?,?,?,?,?,?,?,?,?)",
             (job["id"], job["source"], job["output"], job["voice"], status, job["checkpoint_at"],
-             job["elapsed_ms"], json.dumps(job, ensure_ascii=False)),
+             job["elapsed_ms"], json.dumps(job, ensure_ascii=False), job.get("project_id")),
         )
     db.commit()
 
@@ -95,5 +104,56 @@ def seed_sync(folder, project_id):
                        "Tập 01", "auto_merge_safe", None, [])
 
 
+def seed_library(folder, source, *projects):
+    import subprocess
+    from pathlib import Path
+
+    root = Path(folder)
+    db = sqlite3.connect(root / "pha-ngu.sqlite3")
+    for index, project in enumerate(projects[:3]):
+        jpeg = subprocess.run([
+            "ffmpeg", "-v", "error", "-ss", str(index * 17 + 4), "-i", source,
+            "-frames:v", "1", "-vf",
+            "scale=640:360:force_original_aspect_ratio=increase,crop=640:360",
+            "-threads", "1", "-c:v", "mjpeg", "-f", "image2pipe", "pipe:1",
+        ], check=True, capture_output=True).stdout
+        if not jpeg:
+            raise SystemExit("Không đọc được ảnh mẫu")
+        db.execute("UPDATE projects SET cover=? WHERE id=?", (jpeg, project))
+        if index == 0:
+            (root.parent / "anh-bia.jpg").write_bytes(jpeg)
+
+    for index, (project, status) in enumerate(zip(projects, ("Complete", "Complete", "Paused", "Complete")), 1):
+        output = str(Path(source).with_name(f"Tap {index:02d} - Thuyet minh.mp4"))
+        job_id = f"17{index:018d}-1"
+        job = dict(id=job_id, source=source, output=output, status=status, stage="Export", progress=1,
+                   checkpoint_at=int(time.time()), full_source=True, project_id=project, episode_order=1,
+                   source_length=1, source_modified=1, voice="hai-dang", elapsed_ms=198000,
+                   message="Video thuyết minh đã sẵn sàng" if status == "Complete" else "Đã lưu điểm tạm dừng")
+        fixture_job = root / job_id
+        fixture_job.mkdir()
+        (fixture_job / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+        db.execute("""INSERT INTO jobs(id,source,output,voice,status,checkpoint_at,elapsed_ms,snapshot,project_id,episode_order)
+                      VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                   (job_id, source, output, job["voice"], status, job["checkpoint_at"], job["elapsed_ms"],
+                    json.dumps(job, ensure_ascii=False), project, 1))
+    db.commit()
+
+
+def check_project(folder, project_id, expected_name, expected_cover, archived):
+    from pathlib import Path
+
+    root = Path(folder)
+    with sqlite3.connect(root / "pha-ngu.sqlite3") as db:
+        name, cover, hidden = db.execute(
+            "SELECT name,cover,archived FROM projects WHERE id=?", (project_id,),
+        ).fetchone()
+        jobs = db.execute("SELECT COUNT(*) FROM jobs WHERE project_id=?", (project_id,)).fetchone()[0]
+    assert name == expected_name, (name, expected_name)
+    assert bool(cover) == bool(int(expected_cover))
+    assert hidden == int(archived)
+    assert jobs == 1 and (root / "projects" / project_id / "bible.json").is_file()
+
+
 if __name__ == "__main__":
-    {"sync": lambda: seed_sync(sys.argv[2], sys.argv[3]), "cloud": lambda: copy_cloud(sys.argv[2], sys.argv[3]), "history": lambda: seed_history(sys.argv[2])}[sys.argv[1]]()
+    {"clear-cloud": lambda: clear_cloud(sys.argv[2]), "library": lambda: seed_library(*sys.argv[2:]), "check-project": lambda: check_project(*sys.argv[2:]), "sync": lambda: seed_sync(sys.argv[2], sys.argv[3]), "cloud": lambda: copy_cloud(sys.argv[2], sys.argv[3]), "history": lambda: seed_history(sys.argv[2])}[sys.argv[1]]()

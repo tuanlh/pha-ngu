@@ -122,6 +122,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T112 — Lời thoại đã xác nhận có mốc thời gian | Đưa xác nhận người nói, người nghe, cặp xưng hô và câu Việt vào lần dịch lại ngay từ worker. | `plan.md` T112, `qa.md` T112 |
 | T113 — Dựng Film Bible từ lời thoại và phụ đề nguồn | Tái dùng dữ liệu theo mốc đã kiểm, quét những khoảng còn thiếu và tổng hợp cầu nối theo thứ tự phim. | `plan.md` T113, `qa.md` T113 |
 | T120 — Xuất phụ đề tiếng Việt | Tuan chốt phạm vi là che chữ Trung dính trên hình và ghi chữ Việt vào MP4. Đã đo phương án NVENC trên fixture 1080p30. | [Nghiên cứu T120](#t120--xuất-phụ-đề-tiếng-việt), `qa.md` T120 |
+| T127 — Thư viện Project và luồng thuyết minh theo tập | Chọn lưới ảnh bìa, xóa logic và nền kính với điều hướng Project xuyên suốt. | [Quyết định T127](#t127--rà-giao-diện-và-chọn-thiết-kế), [QA](qa.md#t127--thư-viện-project-và-giao-diện-thuyết-minh) |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -996,3 +997,9 @@ Tuan duyệt sau số đo T123 trên mẫu T119. Bỏ yêu cầu đặt cờ `=1
 Tuan chọn bật sẵn phụ đề Việt cho job mới. Rà bản dịch T125 bằng hậu kiểm và đối chiếu câu nguồn, giữ bản MP4 và bản dịch hiện có trong khi kiểm.
 
 T126 xác nhận ba nguyên nhân: rút sai câu trải nghiệm phủ định thành lệnh cấm, bỏ nghĩa phục kích khi dịch động từ ghép và áp vai được nêu ở tương lai vào đại từ hiện tại. Chọn bổ sung các kiểm tra theo cấu trúc chung và cặp nói/nghe liền kề, không sửa bản dịch của một job bằng ngoại lệ theo tên phim. [Bằng chứng](qa.md#t126--bật-sẵn-phụ-đề-việt-và-hậu-kiểm-job-phục-hồi).
+
+### T127 — Rà giao diện và chọn thiết kế
+
+Ảnh QA cũ cho thấy trang xử lý tách hẳn khỏi Project; trang Tập phim lặp lại số nhân vật và xưng hô trên đầu trang, các ô chỉ số và ô chọn video. Thiết kế dùng ảnh 16:9 và chừa một vùng nội dung chính. Giữ màu nhấn ấm của logo trên nền kính xanh tím. Loại hướng màu hồng đậm của mẫu Feature-Rich Showcase do thư viện là màn làm việc và cần ưu tiên ảnh phim. Dùng gradient thay cho blur toàn cửa sổ để giảm tải khi mô hình chạy. Xóa bằng đánh dấu SQLite vì checkpoint, hồ sơ và sản phẩm cần được giữ.
+
+Ảnh bìa nội bộ chuẩn hóa thành JPEG 640×360. Gợi ý lấy hai khung ở mỗi vùng của bốn vùng dọc thời lượng, chấm theo độ rõ và độ sáng phần hình chính để chọn một khung mỗi vùng. Cách này có thể bỏ sót cảnh đáng chọn giữa các mốc. Giới hạn lấy khung theo mốc thay cho quét toàn video để tránh đọc cả tập khi mở hộp thoại. Ảnh dùng một mình trên máy. Hiệu ứng được dừng khi tạm dừng hoặc tắt tùy chọn nền. Mặc định theo thiết lập hiệu ứng Windows. Chưa đo lại chi phí dịch hoặc mức sử dụng GPU của hiệu ứng giao diện.

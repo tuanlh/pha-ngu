@@ -8,7 +8,7 @@
 
 [Tải về](https://github.com/tuanlh/pha-ngu/releases/latest) · [Vấn đề giải quyết](#vì-sao-thuyết-minh-ai-hay-làm-tuột-cảm-xúc) · [Giải pháp](#cách-phá-ngữ-giải-quyết) · [Thực nghiệm](#đã-đo-thật--và-đã-bỏ-gì) · [Âm thanh 3 lớp](#âm-thanh-3-lớp-bs-roformer) · [Cài đặt & Cách dùng](#yêu-cầu--cài-đặt-nhanh) · [FAQ](#câu-hỏi-thường-gặp)
 
-<img src="docs/images/03-san-sang.png" alt="Màn hình chính của Phá Ngữ: chọn phim, chọn thể loại dịch và bấm Thuyết minh video" width="760">
+<img src="docs/images/01-chon-phim.png" alt="Màn hình chính của Phá Ngữ với thư viện Project và ảnh bìa từng bộ phim" width="760">
 
 </div>
 
@@ -79,12 +79,12 @@ Kết quả: giọng Việt rõ ràng trên nền mà nhạc nền vẫn liền 
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/01-chon-phim.png" alt="Trang chọn phim"><br><sub><b>1. Chọn phim.</b> Thả hoặc chọn tệp MP4 tiếng Trung.</sub></td>
+<td width="50%"><img src="docs/images/01-chon-phim.png" alt="Thư viện Project với lưới ảnh bìa"><br><sub><b>Thư viện Project.</b> Nhấp đúp vào thẻ để vào Project.</sub></td>
 <td width="50%"><img src="docs/images/02-giong-doc.png" alt="Hộp thoại chọn giọng đọc"><br><sub><b>Chọn giọng đọc.</b> Nghe thử 25 giọng Việt (14 nam, 11 nữ).</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/04-dang-xu-ly.png" alt="Trang xử lý với 6 bước và thanh tiến độ"><br><sub><b>2. Xử lý.</b> 6 bước tự động, có nút Tạm dừng / Tiếp tục.</sub></td>
-<td><img src="docs/images/05-ket-qua.png" alt="Trang kết quả với nút Phát video và Đổi giọng đọc"><br><sub><b>3. Kết quả.</b> Phát video, mở thư mục hoặc đổi giọng đọc.</sub></td>
+<td><img src="docs/images/04-dang-xu-ly.png" alt="Trang xử lý với 6 bước và thanh tiến độ"><br><sub><b>Đang thuyết minh.</b> Theo dõi sáu bước ngay trong Project, có thể tạm dừng và tiếp tục.</sub></td>
+<td><img src="docs/images/05-ket-qua.png" alt="Trang kết quả với nút Phát video và Đổi giọng đọc"><br><sub><b>Kết quả trong Project.</b> Phát video, mở thư mục hoặc đổi giọng đọc.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/images/07-doi-giong.png" alt="Hộp thoại Đổi giọng đọc của video đã xuất"><br><sub><b>Đổi giọng đọc.</b> Đọc lại video đã xuất mà không cần dịch lại.</sub></td>
@@ -96,7 +96,13 @@ Kết quả: giọng Việt rõ ràng trên nền mà nhạc nền vẫn liền 
 
 ### Quản lý phim nhiều tập
 
-Tạo một **Dự án** cho mỗi bộ phim rồi thêm video ở trang **Tập phim**. Các tập dùng chung hồ sơ nhân vật và thuật ngữ. Mở **Nhân vật** để xem thông tin và ảnh tham chiếu, **Sơ đồ** để xem quan hệ, hoặc **Bible** để rà tóm tắt, quy tắc sửa OCR và các phương án còn xung đột.
+Tạo một **Project** cho mỗi bộ phim rồi thêm MP4 ở trang **Tập phim**. Từ menu **⋯** trên thẻ, bạn có thể đổi tên, đổi ảnh bìa hoặc xóa Project khỏi thư viện. Ảnh bìa có thể lấy từ các khung hình gợi ý của một tập hoặc từ tệp JPG/PNG. Video đã xuất vẫn truy cập được qua Lịch sử sau khi xóa Project.
+
+| [Chuẩn bị tập phim](docs/images/03-san-sang.png) | [Chọn ảnh bìa](docs/images/11-chon-anh-bia.png) |
+| --- | --- |
+| ![Chọn MP4 và tùy chọn ghi phụ đề trong Project](docs/images/03-san-sang.png) | ![Bốn khung hình gợi ý làm ảnh bìa](docs/images/11-chon-anh-bia.png) |
+
+Các tập dùng chung hồ sơ nhân vật và thuật ngữ. Mở **Nhân vật** để xem thông tin và ảnh tham chiếu, **Sơ đồ** để xem quan hệ, hoặc **Bible** để rà tóm tắt, quy tắc sửa OCR và các phương án còn xung đột.
 
 Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất. Bấm **Đồng bộ lại** để cập nhật hồ sơ từ dữ liệu đã lưu. Bước này không gọi API dịch.
 
@@ -107,9 +113,9 @@ Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất
 ## Yêu cầu & Cài đặt nhanh
 
 - **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), API key chuẩn OpenAI hoặc Anthropic (gợi ý `deepseek-v4.1-flash`).
-- **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) → chạy cài đặt (SmartScreen: *Thông tin thêm → Vẫn chạy*) → mở app để tải thành phần lần đầu → khi bắt đầu thuyết minh (hoặc vào **File → Cấu hình API dịch cloud…**) nhập API và bấm **Kiểm tra kết nối**.
-- **Cách dùng (4 bước):** **Chọn video** (MP4) → chọn **Thể loại dịch** (giữ *Ưu tiên phụ đề khi dịch*) → bấm **Thuyết minh video** → bấm **Phát video** (`Phim_thuyetminh.mp4` nằm cạnh phim gốc).
-- **Ghi phụ đề Việt lên MP4** bật sẵn ở màn hình chọn video và trong Project. App làm mờ chữ Trung mà OCR nhận ra và ghi chữ Việt trắng trên nền đen 60% ngay trên hình. Có thể bỏ chọn trước khi bắt đầu.
+- **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) → chạy cài đặt (SmartScreen: *Thông tin thêm → Vẫn chạy*) → mở app để tải thành phần lần đầu → khi bắt đầu thuyết minh (hoặc vào **Tệp → Cấu hình API dịch cloud…**) nhập API và bấm **Kiểm tra kết nối**.
+- **Cách dùng:** Tạo hoặc mở **Project** → chọn MP4 ở **Tập phim** → bấm **Bắt đầu thuyết minh** → bấm **Phát video** khi hoàn tất. Tệp `Phim_thuyetminh.mp4` nằm cạnh phim gốc.
+- **Ghi phụ đề Việt lên MP4** bật sẵn khi chọn video trong Project. App làm mờ chữ Trung mà OCR nhận ra và ghi chữ Việt trắng trên nền đen 60% ngay trên hình. Có thể bỏ chọn trước khi bắt đầu.
 
 ## Câu hỏi thường gặp
 

@@ -126,3 +126,9 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 - **FR-015** — Các tập trong cùng một Project dùng chung nhân vật, thuật ngữ, quan hệ, quy tắc sửa và ảnh tham chiếu. Chỉnh sửa đã khóa được bảo vệ khi hợp nhất. Một quy tắc đồng âm chỉ nhận một xác nhận cho mỗi phương án theo mã tập đã lưu.
 - **FR-016** — Khi không ghi được hồ sơ sau dịch, lưu yêu cầu cập nhật để thử lại. Video đã xuất vẫn mở được. Trang Tập phim hiển thị trạng thái chờ và cho phép thử lại riêng phần đồng bộ từ kết quả đã lưu.
 - **SC-007** — Kiểm tra việc ghi đồng thời, đọc hồ sơ cũ và thử lại sau khi mất xác nhận. Mỗi yêu cầu đồng bộ chỉ được áp dụng một lần. Bộ hồi quy xuyên tập phát hiện thay đổi tên, người nói, phủ định, số lượng hoặc xưng hô trên các câu có đáp án.
+
+## Thư viện Project và luồng thuyết minh trong Project (T127)
+
+- **FR-017** — Thư viện hiển thị 2–3 cột thẻ có ảnh bìa, tên, thể loại và số tập. Mở bằng nhấp đúp hoặc Enter khi thẻ có tiêu điểm. Menu thẻ cho phép đổi tên, đổi ảnh bìa và xóa có xác nhận.
+- **FR-018** — Ảnh bìa dùng khung gợi ý từ MP4 của tập trong Project, MP4 đang chọn hoặc ảnh PNG/JPEG người dùng chọn. Giữ ảnh đã lưu qua lần mở sau. Khi chưa chọn ảnh, dùng hình thay thế.
+- **FR-019** — GUI chỉ tạo job mới từ Project. Tiến độ, tạm dừng, tiếp tục và kết quả giữ điều hướng Project. Lịch sử giữ khả năng truy cập các đầu ra cũ. Xóa Project khỏi thư viện giữ các video, hồ sơ và checkpoint.

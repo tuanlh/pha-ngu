@@ -19,7 +19,7 @@ impl Store {
         let migration = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
         ensure!(
-            version <= 4,
+            version <= 5,
             "Cơ sở dữ liệu thuộc phiên bản Phá Ngữ mới hơn"
         );
         if version == 0 {
@@ -96,6 +96,13 @@ impl Store {
                 )?;
             }
             migration.pragma_update(None, "user_version", 4)?;
+        }
+        if version < 5 {
+            migration.execute_batch(
+                "ALTER TABLE projects ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+                 ALTER TABLE projects ADD COLUMN cover BLOB;",
+            )?;
+            migration.pragma_update(None, "user_version", 5)?;
         }
         migration.commit()?;
         Ok(store)
@@ -197,7 +204,7 @@ impl Store {
         let db = self.connect()?;
         let mut query = db.prepare(
             "SELECT id,name,genre,default_voice,update_policy,use_subtitles,use_vision_refs,notes,created_at,updated_at
-             FROM projects ORDER BY updated_at DESC, created_at DESC",
+             FROM projects WHERE archived=0 ORDER BY updated_at DESC, created_at DESC, id DESC",
         )?;
         let rows = query.query_map([], row_to_project)?;
         rows.collect::<rusqlite::Result<Vec<_>>>()
@@ -244,6 +251,51 @@ impl Store {
                 i64::try_from(project.updated_at)?,
             ],
         )?;
+        Ok(())
+    }
+
+    pub fn project_is_visible(&self, id: &str) -> Result<bool> {
+        Ok(self.connect()?.query_row(
+            "SELECT EXISTS(SELECT 1 FROM projects WHERE id=?1 AND archived=0)",
+            [id],
+            |row| row.get(0),
+        )?)
+    }
+
+    pub fn rename_project(&self, id: &str, name: &str, updated_at: u64) -> Result<()> {
+        let rows = self.connect()?.execute(
+            "UPDATE projects SET name=?2,updated_at=?3 WHERE id=?1 AND archived=0",
+            params![id, name, i64::try_from(updated_at)?],
+        )?;
+        ensure!(rows == 1, "Không tìm thấy Project trong thư viện");
+        Ok(())
+    }
+
+    pub fn archive_project(&self, id: &str) -> Result<()> {
+        let rows = self.connect()?.execute(
+            "UPDATE projects SET archived=1 WHERE id=?1 AND archived=0",
+            [id],
+        )?;
+        ensure!(rows == 1, "Không tìm thấy Project trong thư viện");
+        Ok(())
+    }
+
+    pub fn project_cover(&self, id: &str) -> Result<Option<Vec<u8>>> {
+        Ok(self
+            .connect()?
+            .query_row("SELECT cover FROM projects WHERE id=?1", [id], |row| {
+                row.get(0)
+            })
+            .optional()?
+            .flatten())
+    }
+
+    pub fn set_project_cover(&self, id: &str, cover: Option<&[u8]>) -> Result<()> {
+        let rows = self.connect()?.execute(
+            "UPDATE projects SET cover=?2 WHERE id=?1 AND archived=0",
+            params![id, cover],
+        )?;
+        ensure!(rows == 1, "Không tìm thấy Project trong thư viện");
         Ok(())
     }
 }
@@ -367,7 +419,7 @@ mod tests {
     }
 
     #[test]
-    fn migrates_v3_database_to_v4_with_legacy_project() {
+    fn migrates_and_archives_legacy_project_without_losing_jobs() {
         let root = std::env::temp_dir().join(format!(
             "pha-ngu-store-v4-{}-{}",
             std::process::id(),
@@ -400,6 +452,37 @@ mod tests {
         let legacy_jobs = store.jobs_for_project(LEGACY_PROJECT_ID).unwrap();
         assert_eq!(legacy_jobs.len(), 1);
         assert_eq!(legacy_jobs[0].id, "old-1");
+        assert!(store.project_cover(LEGACY_PROJECT_ID).unwrap().is_none());
+
+        store
+            .rename_project(LEGACY_PROJECT_ID, "Phim cũ", 100)
+            .unwrap();
+        store
+            .set_project_cover(LEGACY_PROJECT_ID, Some(b"cover"))
+            .unwrap();
+        let reopened = Store::initialize(&root).unwrap();
+        assert_eq!(reopened.list_projects().unwrap()[0].name, "Phim cũ");
+        assert_eq!(
+            reopened
+                .project_cover(LEGACY_PROJECT_ID)
+                .unwrap()
+                .as_deref(),
+            Some(b"cover".as_slice())
+        );
+        reopened.archive_project(LEGACY_PROJECT_ID).unwrap();
+        assert!(!reopened.project_is_visible(LEGACY_PROJECT_ID).unwrap());
+        assert!(reopened.list_projects().unwrap().is_empty());
+        assert!(
+            reopened
+                .rename_project(LEGACY_PROJECT_ID, "Ẩn", 101)
+                .is_err()
+        );
+        assert!(reopened.set_project_cover(LEGACY_PROJECT_ID, None).is_err());
+        assert_eq!(
+            reopened.jobs_for_project(LEGACY_PROJECT_ID).unwrap()[0].id,
+            "old-1"
+        );
+        assert_eq!(reopened.history().unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

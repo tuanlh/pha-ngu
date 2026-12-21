@@ -2,9 +2,7 @@
 #
 # Run it after every change to the UI (colours, wording, layout, a new page or dialog), then commit the new images.
 # It drives the real release build against a private work directory, so nothing from your own history,
-# paths or API key reaches the images: the demo clip lives in `C:\PhaNguDemo\Phim` (the app shows real paths,
-# so the folder must not sit under your user profile) and the history page is seeded with made-up entries
-# (qa/screenshots_seed.py). The folder is deleted when the script ends.
+# paths or API key reaches the images. Each run retains its isolated QA workspace.
 #
 #   cargo build --release
 #   powershell -ExecutionPolicy Bypass -File qa\screenshots.ps1 -Source "<a Chinese .mp4 with hard subtitles>"
@@ -13,11 +11,14 @@
 # Do not touch the mouse or keyboard while it runs: it clicks through the window. Save as UTF-8 with BOM.
 param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Video')][string]$Source,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Library')][switch]$LibraryDemo,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Library')][string]$LibrarySample,
     [Parameter(Mandatory = $true, ParameterSetName = 'Sync')][switch]$SyncDemo,
     [Parameter(ParameterSetName = 'Sync')][switch]$VerifyOnly,
     [string]$Start = '150',
     [string]$Duration = '75',
     [int]$ProcessStep = 4,
+    [Parameter(ParameterSetName = 'Video')][switch]$PauseResume,
     [switch]$SkipRun,
     [Parameter(ParameterSetName = "Video")][switch]$ProjectReady,
     [string]$DemoRoot = 'C:\PhaNguDemo',
@@ -30,6 +31,165 @@ $ErrorActionPreference = 'Stop'
 
 $Out = [IO.Path]::GetFullPath($Out)
 $Exe = [IO.Path]::GetFullPath($Exe)
+if ($LibraryDemo) {
+    $previousWork = $env:DUB_WORK_DIR
+    $process = $null
+    $previousClipboard = [System.Windows.Forms.Clipboard]::GetDataObject()
+    $fixture = Join-Path ([IO.Path]::GetTempPath()) ("pha-ngu-library-" + [guid]::NewGuid())
+    $env:DUB_WORK_DIR = Join-Path $fixture 'work'
+    New-Item -ItemType Directory -Force $env:DUB_WORK_DIR, $Out | Out-Null
+    $sample = Join-Path $fixture 'Tap 01 - Gap lai co nhan.mp4'
+    Copy-Item -LiteralPath $LibrarySample -Destination $sample
+    $projectNames = @('Chuyện xưa bên sông', 'Dưới bóng đèn lồng · 灯影', 'Trăng trên núi', 'Hẹn ngày trở lại')
+    $profiles = @('tien-hiep', 'co-trang', 'xuyen-khong', 'auto')
+    $qa = Join-Path (Split-Path $Exe) 'qa.exe'
+    $python = Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'
+    if (!(Test-Path $python)) { $python = 'python' }
+    function Invoke-Native($Element) {
+        $Element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+    function Select-NativeFile([string]$Title, [string]$Path) {
+        $deadline = (Get-Date).AddSeconds(10)
+        do {
+            $dialogHandle = [Win32]::FindWindow('#32770', $Title)
+            if ($dialogHandle -ne [IntPtr]::Zero) { break }
+            Start-Sleep -Milliseconds 150
+        } while ((Get-Date) -lt $deadline)
+        if ($dialogHandle -eq [IntPtr]::Zero) { throw "Không tìm thấy hộp thoại: $Title" }
+        [Win32]::SetForegroundWindow($dialogHandle) | Out-Null
+        $dialog = [Windows.Automation.AutomationElement]::FromHandle($dialogHandle)
+        $open = Find-Element $dialog 'Open' 'Button'
+        $fieldName = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::AutomationIdProperty, '1001')
+        $field = $dialog.FindFirst([Windows.Automation.TreeScope]::Descendants, $fieldName)
+        if ($field -and $open) {
+            $field.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
+            Invoke-Native $open
+        } else {
+            [System.Windows.Forms.Clipboard]::SetText($Path)
+            [System.Windows.Forms.SendKeys]::SendWait('%n')
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            [System.Windows.Forms.SendKeys]::SendWait('^v')
+            Start-Sleep -Milliseconds 250
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        }
+    }
+    try {
+        $projects = for ($i = 0; $i -lt $projectNames.Count; $i++) {
+            $created = & $qa project-create $projectNames[$i] $profiles[$i]
+            if ($LASTEXITCODE -ne 0 -or $created -notmatch '^project_id=(proj-[0-9-]+)$') { throw "Không tạo được Project mẫu $i" }
+            $Matches[1]
+        }
+        & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') library $env:DUB_WORK_DIR $sample @projects
+        if ($LASTEXITCODE -ne 0) { throw 'Không tạo được thư viện mẫu' }
+        $process = Start-Process $Exe -PassThru
+        $card = Wait-Element $process $projectNames[0] 'Button'
+        [Win32]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
+        Save-Window $process (Join-Path $Out '01-chon-phim.png')
+
+        # At 125% display scale 1210 px is inside the two-column layout.
+        [Win32]::SetWindowPos($process.MainWindowHandle, [IntPtr]::Zero, 35, 35, 1210, 910, 0x14) | Out-Null
+        Save-Window $process (Join-Path $Out '12-thu-vien-hai-cot.png')
+        [Win32]::SetWindowPos($process.MainWindowHandle, [IntPtr]::Zero, 20, 20, 1570, 1045, 0x14) | Out-Null
+        Invoke-Native (Wait-Element $process 'Cài đặt' 'Button')
+        $null = Wait-Element $process 'Nghe thử' 'Button'
+        Save-Window $process (Join-Path $Out '02-giong-doc.png')
+        Invoke-Native (Wait-Element $process 'Hủy' 'Button')
+
+        $card = Wait-Element $process $projectNames[0] 'Button'
+        Click-Element $card
+        Start-Sleep -Milliseconds 550
+        if (Find-Element (Get-Root $process) 'Chọn video' 'Button') { throw 'Nhấp đơn đã mở Project' }
+        Click-Element $card
+        Click-Element $card
+        $null = Wait-Element $process 'Các tập trong Project' 'Text'
+        Invoke-Native (Wait-Element $process 'Thư viện' 'Button')
+        Click-Element (Wait-Element $process $projectNames[0] 'Button')
+        Start-Sleep -Milliseconds 250
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        $null = Wait-Element $process 'Các tập trong Project' 'Text'
+        Write-Output 'Nhấp đơn chỉ nhận tiêu điểm. Nhấp đúp và Enter đều mở đúng Project.'
+
+        Invoke-Native (Wait-Element $process 'Chọn video' 'Button')
+        Select-NativeFile 'Chọn phim tiếng Trung' $sample
+        $null = Wait-Element $process 'Sẵn sàng thuyết minh' 'Text'
+        Save-Window $process (Join-Path $Out '03-san-sang.png')
+        Save-Window $process (Join-Path $Out '10-phu-de-project.png')
+        Invoke-Native (Wait-Element $process 'Chọn ảnh bìa' 'Button')
+        Invoke-Native (Wait-Element $process 'Gợi ý khung hình' 'Button')
+        $frame = Wait-Element $process 'Dùng khung' 'Button' 35
+        Save-Window $process (Join-Path $Out '11-chon-anh-bia.png')
+        Invoke-Native $frame
+        $null = Wait-Element $process 'Đã lưu ảnh bìa' 'Text'
+        Start-Sleep -Milliseconds 7500
+        Invoke-Native (Wait-Element $process 'Chọn ảnh bìa' 'Button')
+        Invoke-Native (Wait-Element $process 'Chọn JPG / PNG' 'Button')
+        Select-NativeFile 'Chọn ảnh bìa Project' (Join-Path $fixture 'anh-bia.jpg')
+        $null = Wait-Element $process 'Đã lưu ảnh bìa' 'Text'
+        Write-Output 'Lấy khung từ tập và mở JPG bằng hộp thoại chọn tệp.'
+        Start-Sleep -Milliseconds 7500
+
+        [Win32]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
+        Click-Element (Wait-Element $process 'Kết quả' 'Button')
+        $null = Wait-Element $process 'Video đã sẵn sàng' 'Text'
+        Save-Window $process (Join-Path $Out '05-ket-qua.png')
+        Invoke-Native (Wait-Element $process 'Đổi giọng đọc' 'Button')
+        $null = Wait-Element $process 'Tạo lại với giọng này' 'Button'
+        Save-Window $process (Join-Path $Out '07-doi-giong.png')
+        Invoke-Native (Wait-Element $process 'Hủy' 'Button')
+        Invoke-Native (Wait-Element $process 'Lịch sử' 'Button')
+        $null = Wait-Element $process 'Lịch sử thuyết minh' 'Text'
+        Save-Window $process (Join-Path $Out '06-lich-su.png')
+        Invoke-Native (Wait-Element $process 'Quay lại' 'Button')
+        Invoke-Native (Wait-Element $process 'Thư viện' 'Button')
+
+        Invoke-Native (Wait-Element $process 'Tùy chọn Project' 'Button')
+        Invoke-Native (Wait-Element $process 'Đổi tên' 'Button')
+        $null = Wait-Element $process 'Đổi tên Project' 'Text'
+        [Win32]::SetForegroundWindow($process.MainWindowHandle) | Out-Null
+        [System.Windows.Forms.Clipboard]::SetText('Project đã đổi tên')
+        [System.Windows.Forms.SendKeys]::SendWait('^a')
+        [System.Windows.Forms.SendKeys]::SendWait('^v')
+        Invoke-Native (Wait-Element $process 'Lưu tên' 'Button')
+        $null = Wait-Element $process 'Project đã đổi tên' 'Button'
+        $renamedId = $projects[-1]
+        & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') check-project $env:DUB_WORK_DIR $renamedId 'Project đã đổi tên' 0 0
+        if ($LASTEXITCODE -ne 0) { throw 'Tên Project chưa được lưu' }
+        Invoke-Native (Wait-Element $process 'Tùy chọn Project' 'Button')
+        Invoke-Native (Wait-Element $process 'Xóa Project…' 'Button')
+        $null = Wait-Element $process 'Xóa Project?' 'Text'
+        Save-Window $process (Join-Path $Out '13-xoa-project.png')
+        Invoke-Native (Wait-Element $process 'Hủy' 'Button')
+        $null = Wait-Element $process 'Project đã đổi tên' 'Button'
+        Invoke-Native (Wait-Element $process 'Tùy chọn Project' 'Button')
+        Invoke-Native (Wait-Element $process 'Xóa Project…' 'Button')
+        Invoke-Native (Wait-Element $process 'Xóa Project' 'Button')
+        $null = Wait-Element $process 'Đã xóa Project khỏi thư viện.' 'Text'
+        if (Find-Element (Get-Root $process) 'Project đã đổi tên' 'Button') { throw 'Project vẫn còn trong thư viện' }
+        & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') check-project $env:DUB_WORK_DIR $renamedId 'Project đã đổi tên' 0 1
+        if ($LASTEXITCODE -ne 0) { throw 'Xóa Project không giữ được dữ liệu mẫu' }
+        Write-Output 'Đổi tên, hủy xóa và xác nhận xóa đã qua kiểm tra SQLite.'
+        $null = $process.CloseMainWindow()
+        if (!$process.WaitForExit(10000)) { throw 'Cửa sổ mẫu chưa đóng' }
+
+        $env:DUB_QA_SCREENSHOT_SOURCE = $sample
+        $env:DUB_QA_SCREENSHOT_OUTPUT = Join-Path $Out '04-dang-xu-ly.png'
+        $env:DUB_QA_SCREENSHOT_VIEW = 'process'
+        $process = Start-Process $Exe -ArgumentList '--open-project',$projects[0],'--tab','episodes' -PassThru
+        if (!$process.WaitForExit(15000) -or !(Test-Path $env:DUB_QA_SCREENSHOT_OUTPUT)) {
+            throw 'Không chụp được tiến độ mẫu'
+        }
+    } catch {
+        if ($process -and -not $process.HasExited) { Save-Window $process (Join-Path $Out 'library-failure.png') }
+        throw
+    } finally {
+        if ($process -and -not $process.HasExited) { $null = $process.CloseMainWindow() }
+        if ($previousClipboard) { [System.Windows.Forms.Clipboard]::SetDataObject($previousClipboard, $true) }
+        $env:DUB_WORK_DIR = $previousWork
+        Remove-Item Env:DUB_QA_SCREENSHOT_SOURCE, Env:DUB_QA_SCREENSHOT_OUTPUT, Env:DUB_QA_SCREENSHOT_VIEW -ErrorAction SilentlyContinue
+        Write-Output "Dữ liệu QA: $fixture"
+    }
+    return
+}
 if ($SyncDemo) {
     # Offline fixture, independent of the GPU, API settings and the user's database.
     $oldWork = $env:DUB_WORK_DIR
@@ -60,73 +220,64 @@ if ($SyncDemo) {
     }
     return
 }
-if ((Split-Path $DemoRoot -Leaf) -ne 'PhaNguDemo') { throw '-DemoRoot phải là thư mục tên PhaNguDemo vì script xóa cả thư mục này' }
-$demo = $DemoRoot
-Remove-Item -Recurse -Force $demo -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force (Join-Path $demo 'Phim') | Out-Null
-$clip = Join-Path $demo 'Phim\Phim mau - Tap 1.mp4'
-& ffmpeg -y -loglevel error -ss $Start -t $Duration -i $Source -c:v libx264 -preset veryfast -crf 20 -c:a aac $clip
-if ($LASTEXITCODE -ne 0) { throw 'ffmpeg không cắt được đoạn mẫu' }
-
+$previousWork = $env:DUB_WORK_DIR
+$demo = Join-Path $DemoRoot ("capture-" + [guid]::NewGuid())
 $env:DUB_WORK_DIR = Join-Path $demo 'work'
+$demoClip = Join-Path $demo 'Phim/Phim mau - Tap 1.mp4'
+$demoDb = Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3'
 $python = Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'
-if (-not (Test-Path $python)) { $python = 'python' }
-New-Item -ItemType Directory -Force $env:DUB_WORK_DIR | Out-Null
-& $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') cloud ([IO.Path]::GetFullPath($CloudSettingsDb)) (Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3')
-if ($LASTEXITCODE -ne 0) { throw 'Không chép được cấu hình dịch cloud' }
-$demoClip = $clip
+if (!(Test-Path $python)) { $python = 'python' }
 $process = $null
 try {
+    New-Item -ItemType Directory -Force (Split-Path $demoClip), $env:DUB_WORK_DIR, $Out | Out-Null
+    & ffmpeg -loglevel error -ss $Start -t $Duration -i $Source -c:v libx264 -preset veryfast -crf 20 -c:a aac $demoClip
+    if ($LASTEXITCODE -ne 0) { throw 'ffmpeg không cắt được đoạn mẫu' }
+
+    $qa = Join-Path (Split-Path $Exe) 'qa.exe'
+    $created = & $qa project-create 'Chuyện xưa bên sông'
+    if ($LASTEXITCODE -ne 0 -or $created -notmatch '^project_id=(proj-[0-9-]+)$') { throw 'Không tạo được Project mẫu' }
+    $projectArgs = @('--open-project', $Matches[1], '--tab', 'episodes')
     if ($ProjectReady -or $SkipRun) {
-        $argsForCapture = @()
-        $file = '03-san-sang.png'
-        if ($ProjectReady) {
-            $qa = Join-Path (Split-Path $Exe) 'qa.exe'
-            $created = & $qa project-create 'Chuyện xưa bên sông'
-            if ($LASTEXITCODE -ne 0 -or $created -notmatch '^project_id=(proj-[0-9-]+)$') { throw 'Không tạo được Project mẫu' }
-            $argsForCapture = @('--open-project', $Matches[1], '--tab', 'episodes')
-            $file = '10-phu-de-project.png'
-        }
-        New-Item -ItemType Directory -Force $Out | Out-Null
         $env:DUB_QA_SCREENSHOT_SOURCE = $demoClip
-        $env:DUB_QA_SCREENSHOT_OUTPUT = Join-Path $Out $file
-        try {
-            $startArgs = @{FilePath = $Exe; PassThru = $true}
-            if ($argsForCapture.Count) { $startArgs.ArgumentList = $argsForCapture }
-            $process = Start-Process @startArgs
-            if (!$process.WaitForExit(60000) -or !(Test-Path $env:DUB_QA_SCREENSHOT_OUTPUT)) {
-                throw "Không chụp được ảnh $file từ bộ đệm của ứng dụng"
-            }
-            Write-Output $env:DUB_QA_SCREENSHOT_OUTPUT
+        $name = if ($ProjectReady) { '10-phu-de-project.png' } else { '03-san-sang.png' }
+        $env:DUB_QA_SCREENSHOT_OUTPUT = Join-Path $Out $name
+        $process = Start-Process $Exe -ArgumentList $projectArgs -PassThru
+        if (!$process.WaitForExit(60000) -or !(Test-Path $env:DUB_QA_SCREENSHOT_OUTPUT)) {
+            throw "Không chụp được ảnh $name từ bộ đệm của ứng dụng"
         }
-        finally {
-            Remove-Item Env:DUB_QA_SCREENSHOT_SOURCE, Env:DUB_QA_SCREENSHOT_OUTPUT -ErrorAction SilentlyContinue
-        }
+        Write-Output $env:DUB_QA_SCREENSHOT_OUTPUT
         return
     }
 
-    $process = Start-Process $Exe -PassThru
-    $null = Wait-Element $process 'Chọn phim tiếng Trung' 'Text' 60
-    Start-Sleep 3
-    Save-Window $process (Join-Path $Out '01-chon-phim.png')
-
-    Click-Element (Wait-Element $process 'Giọng đọc:' 'Button')
-    $null = Wait-Element $process 'Nghe thử' 'Button'
-    Start-Sleep 1
-    Save-Window $process (Join-Path $Out '02-giong-doc.png')
-    Click-Element (Wait-Element $process 'Hủy' 'Button')
-    Start-Sleep 1
-
+    & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') cloud ([IO.Path]::GetFullPath($CloudSettingsDb)) $demoDb
+    if ($LASTEXITCODE -ne 0) { throw 'Không chép được cấu hình dịch cloud' }
+    $process = Start-Process $Exe -ArgumentList $projectArgs -PassThru
     Click-Element (Wait-Element $process 'Chọn video' 'Button')
-    Start-Sleep 2.5
-    [System.Windows.Forms.SendKeys]::SendWait($demoClip)
-    Start-Sleep 0.5
-    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 1200
+    $previousClipboard = [System.Windows.Forms.Clipboard]::GetDataObject()
+    try {
+        [System.Windows.Forms.Clipboard]::SetText($demoClip)
+        [System.Windows.Forms.SendKeys]::SendWait('^v')
+        Start-Sleep -Milliseconds 250
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    } finally {
+        if ($previousClipboard) { [System.Windows.Forms.Clipboard]::SetDataObject($previousClipboard, $true) }
+    }
     $null = Wait-Element $process 'Sẵn sàng thuyết minh' 'Text' 30
-    Start-Sleep 4
     Save-Window $process (Join-Path $Out '03-san-sang.png')
-
-    Click-Element (Wait-Element $process 'Thuyết minh video' 'Button')
+    Click-Element (Wait-Element $process 'Bắt đầu thuyết minh' 'Button')
+    $null = Wait-Element $process 'Đang thuyết minh' 'Text'
+    $null = Wait-Element $process 'Thư viện' 'Button'
+    if ($PauseResume) {
+        $null = Wait-Element $process 'Bước 2 trên 6' 'Text' 60
+        Click-Element (Wait-Element $process 'Tạm dừng' 'Button')
+        $null = Wait-Element $process 'Đã tạm dừng' 'Text' 45
+        Click-Element (Wait-Element $process 'Quay lại' 'Button')
+        $null = Wait-Element $process 'Các tập trong Project' 'Text'
+        Click-Element (Wait-Element $process 'Tiếp tục' 'Button')
+        $null = Wait-Element $process 'Đang thuyết minh' 'Text'
+        Write-Output 'Tạm dừng và tiếp tục từ danh sách tập trong Project.'
+    }
     $captured = $false
     $deadline = (Get-Date).AddMinutes(25)
     while ((Get-Date) -lt $deadline) {
@@ -162,7 +313,6 @@ try {
 
     & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') history (Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3')
     if ($LASTEXITCODE -ne 0) { throw 'screenshots_seed.py lỗi' }
-    Scroll-Down $process  # a long description pushes the buttons below the window
     Click-Element (Wait-Element $process 'Lịch sử' 'Button')
     $null = Wait-Element $process 'Lịch sử thuyết minh' 'Text'
     Start-Sleep 2
@@ -173,7 +323,14 @@ catch {
     throw
 }
 finally {
-    if ($process -and -not $process.HasExited) { $process.Kill() }
-    Start-Sleep 2
-    Remove-Item -Recurse -Force $demo -ErrorAction SilentlyContinue  # also removes the copied API settings
+    if ($process -and -not $process.HasExited) {
+        $null = $process.CloseMainWindow()
+        $null = $process.WaitForExit(15000)
+    }
+    if (Test-Path $demoDb) {
+        & $python -I (Join-Path $PSScriptRoot 'screenshots_seed.py') clear-cloud $demoDb
+    }
+    Remove-Item Env:DUB_QA_SCREENSHOT_SOURCE, Env:DUB_QA_SCREENSHOT_OUTPUT -ErrorAction SilentlyContinue
+    $env:DUB_WORK_DIR = $previousWork
+    Write-Output "Dữ liệu QA: $demo"
 }

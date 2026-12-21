@@ -57,11 +57,14 @@ Kiểm tra trộn âm của bước xuất trên một job đã có checkpoint (
 Ảnh ở `docs/images/` là ảnh thật của bản release, dùng trong README. **Mỗi khi đổi giao diện (màu, chữ, bố cục, trang hoặc hộp thoại mới) phải chụp lại và commit ảnh mới cùng thay đổi đó**, nếu không README sẽ cho người dùng thấy một giao diện không còn đúng.
 
 ```powershell
-cargo build --release
-powershell -ExecutionPolicy Bypass -File qa\screenshots.ps1 -Source "<MP4 tiếng Trung có phụ đề cứng>"
+cargo build --release --locked --bin pha-ngu --bin qa
+.\qa\screenshots.ps1 -LibraryDemo -LibrarySample "<mẫu MP4 tiếng Trung đã cắt>"
+.\qa\screenshots.ps1 -SyncDemo
 ```
 
-Script cắt 75 giây từ tệp nguồn, chạy một lượt thuyết minh thật (khoảng 3 phút, chiếm GPU) và chụp cửa sổ qua UI Automation. Cửa sổ được lái bằng chuột và bàn phím, nên đừng đụng vào máy khi script chạy. Thư mục demo là `C:\PhaNguDemo\Phim` (ứng dụng hiện đường dẫn thật, nên thư mục phải nằm ngoài thư mục người dùng; script xóa nó khi kết thúc), dữ liệu lịch sử là dữ liệu giả (`qa/screenshots_seed.py`), nên không lộ tên người dùng, thư mục hay API key. Xem ảnh sau khi chụp và thêm ảnh mới vào README nếu có trang mới.
+Chế độ thư viện chụp Project, ảnh bìa, tiến độ giả lập và các hộp thoại từ bản Windows. Script kiểm tra mở thẻ, lưu ảnh, đổi tên và xóa Project trong cơ sở dữ liệu riêng. Chế độ đồng bộ dùng dữ liệu giả lập riêng. Cả hai chế độ giữ dữ liệu QA và không gọi dịch hay chạy GPU.
+
+Để chạy thử thật trên một đoạn mẫu, dùng `.\qa\screenshots.ps1 -Source "<mẫu MP4 đã cắt>" -Start 0 -PauseResume`. Chế độ này dùng API đã lưu và GPU. Mỗi lượt có thư mục dữ liệu riêng. Dùng `-Out` để lưu ảnh ngoài `docs/images/`. Cấu hình API sao chép tạm được xóa khi kết thúc. Script dùng chuột và bàn phím để thao tác, nên dành riêng cửa sổ trong lúc chụp.
 
 ## Đo hiệu năng trên mẫu 3 phút
 

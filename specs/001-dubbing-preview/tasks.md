@@ -159,3 +159,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T124 Bật lịch T123 mặc định cho job phụ đề đủ dữ liệu, build release, thử cấu hình không đặt cờ trên mẫu T119 và commit.
 
 - [x] T126 Bật sẵn phụ đề Việt ở GUI, cập nhật ảnh và hậu kiểm bản dịch của job T125.
+
+- [x] T127 Đại tu thư viện Project, đổi tên/xóa logic/đổi ảnh bìa, gắn tiến độ và kết quả vào Project, chặn job mới ngoài Project và nghiệm thu bằng ảnh Windows trong `qa.md`.

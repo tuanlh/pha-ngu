@@ -1,4 +1,5 @@
 mod graph;
+mod library;
 mod logo;
 mod project_views;
 mod theme;
@@ -23,7 +24,7 @@ use project_views::{
 };
 use theme::{
     ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, MUTED, PortraitCache, SURFACE, TEXT, button,
-    configure, draw_icon, draw_loading_spinner, draw_success_check, heading,
+    configure, draw_icon, draw_success_check, heading,
 };
 use voices::{Outcome, VoiceDialog};
 use worker::{Event, ProjectSummary, Request, Worker};
@@ -34,7 +35,6 @@ pub use theme::window_icon;
 enum Page {
     Hub,
     Workspace,
-    Select,
     Process,
     Result,
     History,
@@ -51,11 +51,8 @@ pub struct DubbingApp {
     voice_dialog: Option<VoiceDialog>,
     job: Option<Job>,
     source: Option<PathBuf>,
-    use_subtitles: bool,
     burn_subtitles: bool,
-    translation_profile: TranslationProfile,
     error: Option<String>,
-    initializing: bool,
     ready: bool,
     browsing: bool,
     working: bool,
@@ -87,6 +84,8 @@ pub struct DubbingApp {
     workspace_tab: WorkspaceTab,
     bible_tab: BibleSubTab,
     bible_dirty: bool,
+    library: library::Library,
+    animate_background: bool,
     hub_search: String,
     hub_genre_filter: Option<TranslationProfile>,
     char_search: String,
@@ -153,11 +152,8 @@ impl DubbingApp {
             voice_dialog: None,
             job: None,
             source: None,
-            use_subtitles: true,
             burn_subtitles: true,
-            translation_profile: TranslationProfile::Auto,
             error: None,
-            initializing: true,
             ready: false,
             browsing: false,
             working: false,
@@ -184,6 +180,8 @@ impl DubbingApp {
             workspace_tab: WorkspaceTab::Episodes,
             bible_tab: BibleSubTab::Summary,
             bible_dirty: false,
+            library: library::Library::default(),
+            animate_background: theme::system_animations(),
             hub_search: String::new(),
             hub_genre_filter: None,
             char_search: String::new(),
@@ -231,16 +229,33 @@ impl DubbingApp {
                 image.height() as u32,
                 image::ColorType::Rgba8,
             );
+            self.working = false;
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
         if self.ready
             && self.pending_cli_open.is_none()
             && let Some((source, output)) = self.pending_screenshot.take()
         {
-            if self.page != Page::Workspace {
-                self.page = Page::Select;
+            if self.page == Page::Workspace {
+                if std::env::var("DUB_QA_SCREENSHOT_VIEW").as_deref() == Ok("process")
+                    && let Some(mut job) = self.active_project_jobs.first().cloned()
+                {
+                    job.status = Status::Running;
+                    job.stage = Stage::Translate;
+                    job.progress = 0.57;
+                    job.checkpoint_at = SystemTime::now()
+                        .duration_since(UNIX_EPOCH)
+                        .unwrap_or_default()
+                        .as_secs();
+                    job.message = "Đang đối chiếu lời thoại với hồ sơ phim.".into();
+                    self.job = Some(job);
+                    self.working = true;
+                    self.page = Page::Process;
+                    self.animate_background = true;
+                } else {
+                    self.select(source);
+                }
             }
-            self.select(source);
             ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::new(
                 output,
             )));
@@ -252,7 +267,6 @@ impl DubbingApp {
             match event {
                 Event::Ready(job) => {
                     self.job = job;
-                    self.initializing = false;
                     self.ready = true;
                     if let Some((pid, _)) = &self.pending_cli_open {
                         let _ = self.worker.send(Request::OpenProject(pid.clone()));
@@ -300,10 +314,24 @@ impl DubbingApp {
                         self.pending_start = Some(Request::Resume(job.id.clone()));
                         self.open_cloud_error_dialog(job.message.clone());
                     }
+                    if let Some(project) = &self.active_project
+                        && (job.project_id.as_deref() == Some(&project.id)
+                            || (job.project_id.is_none()
+                                && project.id == thuyet_minh::project::LEGACY_PROJECT_ID))
+                    {
+                        if let Some(row) = self
+                            .active_project_jobs
+                            .iter_mut()
+                            .find(|row| row.id == job.id)
+                        {
+                            *row = job.clone();
+                        } else {
+                            self.active_project_jobs.push(job.clone());
+                        }
+                    }
                     self.job = Some(job);
                 }
                 Event::Error(error) => {
-                    self.initializing = false;
                     self.working = false;
                     self.pausing = false;
                     if is_cloud_config_or_quota_error(&error) {
@@ -401,10 +429,51 @@ impl DubbingApp {
                     }
                 }
                 Event::History(result) => self.history = Some(result),
-                Event::ProjectsLoaded(result) => self.projects = Some(result),
+                Event::ProjectsLoaded(result) => {
+                    self.library.textures.clear();
+                    self.projects = Some(result);
+                }
+                Event::ProjectArchived(result) => match result {
+                    Ok(id) => {
+                        if self
+                            .active_project
+                            .as_ref()
+                            .is_some_and(|project| project.id == id)
+                        {
+                            self.leave_project();
+                        }
+                        self.push_toast("Đã xóa Project khỏi thư viện.", GOOD);
+                    }
+                    Err(error) => self.error = Some(error),
+                },
+                Event::CoverSources(id, result) => self.receive_cover_sources(id, result),
+                Event::CoverCandidates(ticket, result) => {
+                    self.library.receive_covers(ticket, result)
+                }
+                Event::CoverImported(id, path) => {
+                    if let Some(path) = path {
+                        self.worker.send(Request::ImportCover { id, path });
+                    } else {
+                        self.library.cancel_cover_import(&id);
+                    }
+                }
+                Event::CoverSaved(id, result) => match result {
+                    Ok(()) => {
+                        self.library.close_cover(&id);
+                        self.push_toast("Đã lưu ảnh bìa.", GOOD);
+                    }
+                    Err(error) => self.library.cover_error(&id, error),
+                },
                 Event::ProjectOpened(result) => match result {
                     Ok((proj, bible, jobs, dir)) => {
                         self.selected_char_id = bible.characters.first().map(|c| c.id.clone());
+                        if self
+                            .active_project
+                            .as_ref()
+                            .is_none_or(|current| current.id != proj.id)
+                        {
+                            self.source = None;
+                        }
                         self.active_project = Some(proj);
                         self.active_bible = Some(bible);
                         self.active_project_dir = Some(dir);
@@ -417,7 +486,7 @@ impl DubbingApp {
                         if let Some((_, tab)) = self.pending_cli_open.take() {
                             self.page = Page::Workspace;
                             self.workspace_tab = tab.unwrap_or(WorkspaceTab::Episodes);
-                        } else if self.page == Page::Hub {
+                        } else if self.page == Page::Hub || self.page == Page::Workspace {
                             self.page = Page::Workspace;
                             self.workspace_tab = WorkspaceTab::Episodes;
                         }
@@ -467,7 +536,16 @@ impl DubbingApp {
                     Err(error) => self.error = Some(error),
                 },
                 Event::ProjectSaved(result) => match result {
-                    Ok(proj) => self.active_project = Some(proj),
+                    Ok(proj) => {
+                        if self
+                            .active_project
+                            .as_ref()
+                            .is_some_and(|current| current.id == proj.id)
+                        {
+                            self.active_project = Some(proj);
+                        }
+                        self.push_toast("Đã lưu Project.", GOOD);
+                    }
                     Err(err) => self.error = Some(err),
                 },
                 Event::ProjectBibleSaved(id, revision, result) => {
@@ -625,7 +703,7 @@ impl DubbingApp {
             Decision::Retry { after, attempt } => {
                 self.retry_at = Some((job.id.clone(), Instant::now() + after));
                 self.error = Some(format!(
-                    "{} Ứng dụng sẽ tự thử lại sau {} giây (lần {attempt}/{MAX_ATTEMPTS}). Bấm Tạm dừng hoặc Quay lại chọn video để dừng việc này.",
+                    "{} Ứng dụng sẽ tự thử lại sau {} giây (lần {attempt}/{MAX_ATTEMPTS}). Bấm Tạm dừng hoặc Quay lại danh sách tập để dừng việc này.",
                     job.message,
                     after.as_secs()
                 ));
@@ -647,8 +725,8 @@ impl DubbingApp {
     fn send_start(&mut self, request: Request) {
         self.error = None;
         let previous_page = self.page;
-        let tracked =
-            matches!(request, Request::Start { .. } | Request::Resume(_)).then(|| request.clone());
+        let tracked = matches!(request, Request::StartInProject { .. } | Request::Resume(_))
+            .then(|| request.clone());
         if self.worker.send(request) {
             if let Some(tracked) = tracked {
                 self.last_start = Some(tracked);
@@ -675,116 +753,8 @@ impl DubbingApp {
         }
     }
 
-    fn select_page(&mut self, ui: &mut Ui) {
-        ui.label(heading("Chọn phim tiếng Trung", 44.0));
-        ui.label(copy(
-            "Thuyết minh thông minh phim Trung Quốc, tự động phân biệt giọng nam và nữ.",
-            17.0,
-        ));
-        ui.add_space(30.0);
-
-        let hovering = ui.input(|input| !input.raw.hovered_files.is_empty());
-        let fill = if hovering { BORDER } else { SURFACE };
-        let stroke = if hovering { AMBER } else { BORDER };
-        Frame::new()
-            .fill(fill)
-            .stroke(Stroke::new(1.0_f32, stroke))
-            .corner_radius(13.0)
-            .inner_margin(Margin::symmetric(25, 20))
-            .show(ui, |ui| {
-                ui.set_min_width(ui.available_width());
-                ui.horizontal(|ui| {
-                    badge(ui, Icon::Film, AMBER);
-                    ui.add_space(8.0);
-                    ui.vertical(|ui| {
-                        if let Some(path) = &self.source {
-                            ui.label(heading(&name(path), 22.0))
-                                .on_hover_text(normal_windows_path(path).display().to_string());
-                            ui.label(copy("Sẵn sàng thuyết minh", 15.0));
-                        } else {
-                            ui.label(heading("Thả video MP4 vào đây", 22.0));
-                            ui.label(copy("Hoặc chọn tệp từ máy tính.", 15.0));
-                        }
-                    });
-                });
-                ui.add_space(13.0);
-                if self.source.is_some() {
-                    egui::ComboBox::from_label("Thể loại dịch")
-                        .selected_text(self.translation_profile.label())
-                        .show_ui(ui, |ui| {
-                            for profile in TranslationProfile::ALL {
-                                ui.selectable_value(
-                                    &mut self.translation_profile,
-                                    profile,
-                                    profile.label(),
-                                );
-                            }
-                        });
-                    ui.checkbox(
-                        &mut self.use_subtitles,
-                        heading("Ưu tiên phụ đề khi dịch", 15.0),
-                    )
-                    .on_hover_text("Đọc track chữ hoặc nhận dạng phụ đề trên hình bằng CPU.");
-                    self.burn_subtitles_control(ui);
-                    ui.add_space(12.0);
-                }
-                ui.horizontal_wrapped(|ui| {
-                    let enabled = self.ready && !self.browsing;
-                    let title = match (self.source.is_some(), self.browsing) {
-                        (_, true) => "Đang mở hộp thoại…",
-                        (true, false) => "Đổi video",
-                        (false, false) => "Chọn video",
-                    };
-                    if button(ui, Icon::Browse, title, self.source.is_none(), enabled) {
-                        self.browse(ui.ctx());
-                    }
-                    if let Some(path) = &self.source
-                        && button(ui, Icon::Arrow, "Thuyết minh video", true, enabled)
-                    {
-                        let path = path.clone();
-                        self.job = None;
-                        self.begin(Request::Start {
-                            path,
-                            use_subtitles: self.use_subtitles,
-                            burn_subtitles: self.burn_subtitles,
-                            translation_profile: self.translation_profile,
-                        });
-                    }
-                });
-            });
-
-        if self.initializing {
-            ui.add_space(18.0);
-            ui.horizontal(|ui| {
-                ui.spinner();
-                ui.label(copy("Đang nạp trạng thái trên máy…", 15.0));
-            });
-        }
-        ui.add_space(18.0);
-        ui.horizontal_wrapped(|ui| {
-            let voice_text = self
-                .voice_label(&self.preferred_voice)
-                .unwrap_or_else(|| "Giọng đọc".into());
-            if button(ui, Icon::Wave, &voice_text, false, self.ready) {
-                self.open_voice_dialog();
-            }
-            if button(ui, Icon::Clock, "Lịch sử", false, self.ready) {
-                self.open_history();
-            }
-        });
-        if let Some(job) = self
-            .job
-            .as_ref()
-            .filter(|job| job.status != Status::Complete)
-        {
-            ui.add_space(8.0);
-            if button(ui, Icon::Play, "Tiếp tục phiên trước", false, self.ready) {
-                self.begin(Request::Resume(job.id.clone()));
-            }
-        }
-    }
-
     fn process_page(&mut self, ui: &mut Ui) {
+        let motion = self.working && !self.pausing && self.animate_background;
         let job = self.job.as_ref();
         let title = match (self.working, self.pausing, job.map(|job| job.status)) {
             (_, true, _) => "Đang lưu điểm dừng",
@@ -796,25 +766,17 @@ impl DubbingApp {
             (false, false, Some(Status::Failed)) => "Cần xử lý lỗi",
             _ => "Chuẩn bị thuyết minh",
         };
-        ui.horizontal(|ui| {
-            if self.working {
-                let (rect, _) = ui.allocate_exact_size(Vec2::new(38.0, 56.0), egui::Sense::hover());
-                let center = egui::Pos2::new(rect.center().x, rect.top() + 33.0);
-                draw_loading_spinner(ui, center, 34.0, AMBER);
-                ui.add_space(4.0);
-            }
-            ui.label(heading(title, 43.0));
-        });
+        ui.label(heading(title, 35.0));
         if let Some(path) = job.map(|job| &job.source).or(self.source.as_ref()) {
-            ui.label(copy(&name(path), 16.0))
+            ui.add(egui::Label::new(copy(&name(path), 16.0)).truncate())
                 .on_hover_text(normal_windows_path(path).display().to_string());
         }
-        ui.add_space(22.0);
+        theme::process_wave(ui, motion);
 
         let stage = job.map_or(Stage::Preview, |job| job.stage);
         let (progress, percent) = process_progress(job.map_or(0.0, |job| job.progress));
         Frame::new()
-            .fill(SURFACE)
+            .fill(Color32::from_rgba_unmultiplied(23, 33, 54, 220))
             .stroke(Stroke::new(1.0_f32, BORDER))
             .corner_radius(13.0)
             .inner_margin(Margin::symmetric(22, 20))
@@ -890,13 +852,16 @@ impl DubbingApp {
                 }
                 if button(ui, Icon::Film, "Quay lại", false, true) {
                     self.cancel_retry();
-                    self.page = if self.active_project.is_some() {
+                    self.page = if self.workflow_project_matches() {
                         Page::Workspace
                     } else {
-                        Page::Select
+                        Page::Hub
                     };
                     self.error = None;
                 }
+            }
+            if self.working {
+                ui.checkbox(&mut self.animate_background, "Hiệu ứng nền");
             }
         });
     }
@@ -938,12 +903,6 @@ impl DubbingApp {
                         if let Some(voices) = &voices {
                             ui.label(copy(voices, 14.0));
                         }
-                        if let Some(folder) = output.parent() {
-                            ui.label(copy(
-                                &normal_windows_path(folder).display().to_string(),
-                                14.0,
-                            ));
-                        }
                     });
                 });
                 ui.add_space(16.0);
@@ -977,22 +936,18 @@ impl DubbingApp {
             });
         ui.add_space(22.0);
         ui.horizontal_wrapped(|ui| {
-            if self.active_project.is_some()
-                && button(ui, Icon::Folder, "Quay lại Project", true, true)
+            if self.workflow_project_matches()
+                && button(ui, Icon::Folder, "Về tập phim", true, true)
             {
                 self.page = Page::Workspace;
                 self.workspace_tab = WorkspaceTab::Episodes;
                 self.source = None;
                 self.error = None;
             }
-            if button(ui, Icon::Browse, "Chọn video khác", false, true) {
-                self.page = if self.active_project.is_some() {
-                    Page::Workspace
-                } else {
-                    Page::Select
-                };
-                self.source = None;
-                self.error = None;
+            if !self.workflow_project_matches()
+                && button(ui, Icon::Folder, "Về thư viện", false, true)
+            {
+                self.page = Page::Hub;
             }
             if button(ui, Icon::Clock, "Lịch sử", false, true) {
                 self.open_history();
@@ -1067,13 +1022,26 @@ impl DubbingApp {
                                 {
                                     open = Some(folder.to_path_buf());
                                 }
-                                if button(
-                                    ui,
-                                    Icon::Wave,
-                                    "Đổi giọng đọc",
-                                    false,
-                                    self.voice_dialog.is_none(),
-                                ) {
+                                let project_id = job
+                                    .project_id
+                                    .as_deref()
+                                    .unwrap_or(thuyet_minh::project::LEGACY_PROJECT_ID);
+                                let in_library = self
+                                    .projects
+                                    .as_ref()
+                                    .and_then(|projects| projects.as_ref().ok())
+                                    .is_some_and(|projects| {
+                                        projects.iter().any(|item| item.project.id == project_id)
+                                    });
+                                if in_library
+                                    && button(
+                                        ui,
+                                        Icon::Wave,
+                                        "Đổi giọng đọc",
+                                        false,
+                                        self.voice_dialog.is_none(),
+                                    )
+                                {
                                     revoice = Some((job.id.clone(), job.voice.clone()));
                                 }
                             });
@@ -1119,8 +1087,11 @@ impl eframe::App for DubbingApp {
                 self.begin_auto(id);
             }
         }
-        if matches!(self.page, Page::Select | Page::Workspace)
+        if self.page == Page::Workspace
+            && self.workspace_tab == WorkspaceTab::Episodes
             && self.ready
+            && !self.working
+            && !self.library.is_editing()
             && self.voice_dialog.is_none()
         {
             let dropped = ctx.input(|input| {
@@ -1145,14 +1116,29 @@ impl eframe::App for DubbingApp {
             )
             .show(ctx, |ui| {
                 egui::MenuBar::new().ui(ui, |ui| {
-                    ui.menu_button("File", |ui| {
-                        let can_browse = self.ready && !self.browsing && !self.working;
+                    ui.menu_button("Tệp", |ui| {
                         if ui
-                            .add_enabled(can_browse, egui::Button::new("Mở video…"))
+                            .add_enabled(
+                                self.ready
+                                    && !self.working
+                                    && matches!(self.page, Page::Hub | Page::Workspace),
+                                egui::Button::new("Project mới…"),
+                            )
                             .clicked()
                         {
                             ui.close();
-                            self.page = Page::Select;
+                            self.new_project_dialog();
+                        }
+                        if self.page == Page::Workspace
+                            && self.workspace_tab == WorkspaceTab::Episodes
+                            && ui
+                                .add_enabled(
+                                    self.ready && !self.browsing && !self.working,
+                                    egui::Button::new("Chọn video…"),
+                                )
+                                .clicked()
+                        {
+                            ui.close();
                             self.browse(ctx);
                         }
                         let can_settings = self.ready && self.voice_dialog.is_none();
@@ -1186,7 +1172,7 @@ impl eframe::App for DubbingApp {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                         }
                     });
-                    ui.menu_button("Help", |ui| {
+                    ui.menu_button("Trợ giúp", |ui| {
                         if ui.button("GitHub — tuanlh/pha-ngu").clicked() {
                             ui.close();
                             ctx.open_url(egui::OpenUrl::new_tab(
@@ -1209,7 +1195,10 @@ impl eframe::App for DubbingApp {
                 });
             });
 
-        if self.page == Page::Workspace {
+        if self.page == Page::Workspace
+            || (matches!(self.page, Page::Process | Page::Result)
+                && self.workflow_project_matches())
+        {
             self.show_workspace_shell(ctx);
         } else if self.page == Page::Hub {
             egui::CentralPanel::default()
@@ -1241,6 +1230,7 @@ impl eframe::App for DubbingApp {
                         .inner_margin(Margin::symmetric(28, 24)),
                 )
                 .show(ctx, |ui| {
+                    theme::glass_background(ui, false);
                     egui::ScrollArea::vertical()
                         .id_salt(self.page)
                         .show(ui, |ui| {
@@ -1252,7 +1242,6 @@ impl eframe::App for DubbingApp {
                                     ui.set_width(width);
                                     ui.add_space(23.0);
                                     match self.page {
-                                        Page::Select => self.select_page(ui),
                                         Page::Process => self.process_page(ui),
                                         Page::Result => self.result_page(ui),
                                         Page::History => self.history_page(ui),
@@ -1270,6 +1259,7 @@ impl eframe::App for DubbingApp {
                 });
         }
         self.show_project_modals(ctx);
+        self.show_library_modal(ctx);
         if let Some(dialog) = &mut self.voice_dialog {
             match dialog.show(ctx, &self.voices, &self.worker) {
                 Outcome::Open => {}
@@ -1292,32 +1282,10 @@ fn workflow_header(ui: &mut Ui, page: Page, mark: &egui::TextureHandle) -> bool 
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             ui.label(heading("Phá Ngữ", 25.0));
-            ui.label(copy("Phá rào ngôn ngữ, trọn vẹn thước phim", 13.0));
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if page == Page::History {
                 return button(ui, Icon::Close, "Quay lại", false, true);
-            }
-            let steps = [
-                (Page::Select, "1  Chọn video"),
-                (Page::Process, "2  Xử lý"),
-                (Page::Result, "3  Kết quả"),
-            ];
-            for (index, (step, label)) in steps.into_iter().enumerate().rev() {
-                if index < 2 {
-                    let (rect, _) =
-                        ui.allocate_exact_size(Vec2::new(14.0, 1.0), egui::Sense::hover());
-                    ui.painter().hline(
-                        rect.x_range(),
-                        rect.center().y,
-                        Stroke::new(1.0_f32, BORDER),
-                    );
-                }
-                ui.label(
-                    egui::RichText::new(label)
-                        .size(14.0)
-                        .color(if page == step { AMBER } else { MUTED }),
-                );
             }
             false
         })
@@ -1485,7 +1453,7 @@ fn process_progress(raw: f32) -> (f32, u32) {
 }
 
 fn upgrade_start_to_resume(last_start: &mut Option<Request>, job_id: &str) {
-    if matches!(last_start, Some(Request::Start { .. })) {
+    if matches!(last_start, Some(Request::StartInProject { .. })) {
         *last_start = Some(Request::Resume(job_id.to_owned()));
     }
 }
@@ -1531,7 +1499,8 @@ mod tests {
 
     #[test]
     fn upgrades_start_request_to_resume_after_job_snapshot() {
-        let mut last_start = Some(Request::Start {
+        let mut last_start = Some(Request::StartInProject {
+            project_id: "proj-test".into(),
             path: PathBuf::from("phim.mp4"),
             use_subtitles: true,
             burn_subtitles: false,
@@ -1563,12 +1532,12 @@ mod tests {
     #[test]
     fn detects_missing_cloud_config_and_quota_errors() {
         let missing =
-            "Chưa cấu hình dịch cloud. Mở File → Cài đặt để nhập Base URL, API key và model.";
+            "Chưa cấu hình dịch cloud. Mở Tệp → Cài đặt để nhập Base URL, API key và model.";
         assert!(is_missing_cloud_config(missing));
         assert!(is_cloud_config_or_quota_error(missing));
 
         for err in [
-            "API từ chối khóa truy cập (401). Kiểm tra API key trong File → Cài đặt.",
+            "API từ chối khóa truy cập (401). Kiểm tra API key trong Tệp → Cài đặt.",
             "API dịch cloud chưa dùng được: HTTP 402: TOKEN_PACKAGE_EXHAUSTED",
             "Yêu cầu dịch cloud bị từ chối: HTTP 402: insufficient balance",
             "Dịch cloud thất bại sau 5 lần thử: HTTP 429: rate limit / quota",

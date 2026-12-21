@@ -8,14 +8,14 @@ use eframe::egui::{
     StrokeKind, TextureHandle, TextureOptions, Ui, Vec2,
 };
 
-pub const BACKDROP: Color32 = Color32::from_rgb(18, 27, 35);
-pub const SURFACE: Color32 = Color32::from_rgb(27, 41, 52);
-pub const SURFACE_ALT: Color32 = Color32::from_rgb(34, 51, 65);
-pub const BORDER: Color32 = Color32::from_rgb(51, 70, 82);
-pub const TEXT: Color32 = Color32::from_rgb(255, 242, 213);
+pub const BACKDROP: Color32 = Color32::from_rgb(13, 19, 32);
+pub const SURFACE: Color32 = Color32::from_rgb(26, 36, 56);
+pub const SURFACE_ALT: Color32 = Color32::from_rgb(36, 50, 76);
+pub const BORDER: Color32 = Color32::from_rgb(66, 83, 111);
+pub const TEXT: Color32 = Color32::from_rgb(240, 244, 254);
 pub const AMBER: Color32 = Color32::from_rgb(246, 188, 119);
 pub const AMBER_HOVER: Color32 = Color32::from_rgb(255, 215, 159);
-pub const MUTED: Color32 = Color32::from_rgb(169, 184, 194);
+pub const MUTED: Color32 = Color32::from_rgb(179, 193, 214);
 pub const GOOD: Color32 = Color32::from_rgb(154, 214, 181);
 pub const SUCCESS: Color32 = Color32::from_rgb(40, 199, 111);
 pub const ALERT: Color32 = Color32::from_rgb(251, 151, 146);
@@ -555,34 +555,6 @@ pub fn stat_chip(ui: &mut Ui, icon: Icon, value: &str, tooltip: &str, color: Col
         .on_hover_text(tooltip);
 }
 
-pub fn compact_kpi(ui: &mut Ui, icon: Icon, value: &str, label: &str, accent: Color32) {
-    Frame::new()
-        .fill(SURFACE)
-        .stroke(Stroke::new(1.0_f32, BORDER))
-        .corner_radius(10.0)
-        .inner_margin(Margin::symmetric(14, 11))
-        .show(ui, |ui| {
-            ui.set_min_width(142.0);
-            let inner = ui.horizontal(|ui| {
-                let (_, icon_rect) = ui.allocate_space(Vec2::splat(26.0));
-                ui.add_space(6.0);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 1.0;
-                    ui.label(
-                        RichText::new(value)
-                            .family(egui::FontFamily::Name("headings".into()))
-                            .size(20.0)
-                            .color(accent),
-                    );
-                    ui.label(muted(label, 11.5));
-                });
-                icon_rect
-            });
-            let icon_center = Pos2::new(inner.inner.center().x, inner.response.rect.center().y);
-            draw_icon(ui, icon, icon_center, 22.0, accent);
-        });
-}
-
 pub fn slim_banner(ui: &mut Ui, icon: Icon, accent: Color32, text: &str, tooltip: &str) {
     let fill = Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), 18);
     let stroke = Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), 85);
@@ -1028,6 +1000,125 @@ pub fn window_icon() -> egui::IconData {
         rgba: super::logo::raster_rgba(SIZE),
         width: SIZE,
         height: SIZE,
+    }
+}
+
+pub fn system_animations() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+    };
+    let mut enabled = 0_i32;
+    let ok = unsafe {
+        SystemParametersInfoW(
+            SPI_GETCLIENTAREAANIMATION,
+            0,
+            (&mut enabled as *mut i32).cast(),
+            0,
+        )
+    };
+    ok != 0 && enabled != 0
+}
+
+pub fn glass_background(ui: &Ui, moving: bool) {
+    let rect = ui.max_rect().expand(32.0);
+    let time = if moving {
+        ui.ctx().request_repaint_after(Duration::from_millis(33));
+        ui.input(|input| input.time) as f32
+    } else {
+        0.0
+    };
+    let mut mesh = egui::Mesh::default();
+    const X: u32 = 24;
+    const Y: u32 = 16;
+    let phase = time * 0.37;
+    for row in 0..=Y {
+        let y = row as f32 / Y as f32;
+        for col in 0..=X {
+            let x = col as f32 / X as f32;
+            let aqua = (-10.0
+                * ((x - 0.78 - 0.13 * phase.sin()).powi(2)
+                    + (y - 0.18 - 0.09 * phase.cos()).powi(2)))
+            .exp();
+            let lilac = (-8.0
+                * ((x - 0.22 - 0.10 * phase.cos()).powi(2)
+                    + (y - 0.51 - 0.13 * phase.sin()).powi(2)))
+            .exp();
+            let amount = if moving { 1.6 } else { 0.85 };
+            mesh.colored_vertex(
+                rect.lerp_inside(Vec2::new(x, y)),
+                Color32::from_rgb(
+                    (13.0 + amount * (lilac * 25.0 + aqua * 1.0)) as u8,
+                    (19.0 + amount * (lilac * 8.0 + aqua * 32.0)) as u8,
+                    (32.0 + amount * (lilac * 34.0 + aqua * 29.0)) as u8,
+                ),
+            );
+            if row < Y && col < X {
+                let i = row * (X + 1) + col;
+                mesh.add_triangle(i, i + 1, i + X + 1);
+                mesh.add_triangle(i + 1, i + X + 2, i + X + 1);
+            }
+        }
+    }
+    ui.painter().add(mesh);
+}
+
+pub fn placeholder_cover(ui: &Ui, rect: Rect, key: &str) {
+    let seed = key.bytes().fold(0u8, |sum, byte| sum.wrapping_add(byte));
+    let base = Color32::from_rgb(28 + seed % 21, 40 + seed % 18, 74 + seed % 30);
+    ui.painter().rect_filled(
+        rect,
+        egui::CornerRadius {
+            nw: 17,
+            ne: 17,
+            sw: 0,
+            se: 0,
+        },
+        base,
+    );
+    let boundary = ui.painter().with_clip_rect(rect.shrink(14.0));
+    for layer in 0..4 {
+        let w = rect.width() * (0.23 + layer as f32 * 0.075);
+        let h = rect.height() * (0.19 + layer as f32 * 0.10);
+        boundary.rect_stroke(
+            Rect::from_center_size(rect.center(), Vec2::new(w, h)),
+            20,
+            Stroke::new(1.0_f32, Color32::from_white_alpha(48 - layer * 8)),
+            StrokeKind::Inside,
+        );
+    }
+    draw_icon(ui, Icon::Film, rect.center(), 21.0, TEXT);
+}
+
+pub fn process_wave(ui: &mut Ui, moving: bool) {
+    let (rect, _) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 102.0), egui::Sense::hover());
+    let time = if moving {
+        ui.input(|i| i.time) as f32
+    } else {
+        0.0
+    };
+    for (index, color) in [CYAN, VIOLET, AMBER].into_iter().enumerate() {
+        let phase = index as f32 * 0.8;
+        let points: Vec<_> = (0..=140)
+            .map(|step| {
+                let x = step as f32 / 140.0;
+                let envelope = (x * std::f32::consts::PI).sin().powi(2);
+                let value = (x * 14.0 + time * 0.8 + phase).sin() * 19.0
+                    + (x * 28.0 - time * 0.65 + phase).sin() * 11.0;
+                Pos2::new(
+                    rect.left() + x * rect.width(),
+                    rect.center().y + envelope * value,
+                )
+            })
+            .collect();
+        ui.painter().add(Shape::line(
+            points.clone(),
+            Stroke::new(6.0_f32, color.gamma_multiply(0.12)),
+        ));
+        ui.painter().add(Shape::line(
+            points,
+            Stroke::new(1.5_f32, color.gamma_multiply(0.82)),
+        ));
     }
 }
 

@@ -14,20 +14,12 @@ use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_
 pub struct ProjectSummary {
     pub project: Project,
     pub episode_count: usize,
-    pub character_count: usize,
-    pub relationship_count: usize,
     pub conflict_count: usize,
-    pub rolling_summary: String,
+    pub cover: Option<Arc<egui::ColorImage>>,
 }
 
 #[derive(Clone)]
 pub enum Request {
-    Start {
-        path: PathBuf,
-        use_subtitles: bool,
-        burn_subtitles: bool,
-        translation_profile: TranslationProfile,
-    },
     StartInProject {
         project_id: String,
         path: PathBuf,
@@ -67,6 +59,24 @@ pub enum Request {
         notes: String,
     },
     OpenProject(String),
+    RenameProject {
+        id: String,
+        name: String,
+    },
+    ArchiveProject(String),
+    CoverSources(String),
+    FindCovers {
+        ticket: u64,
+        path: PathBuf,
+    },
+    ImportCover {
+        id: String,
+        path: PathBuf,
+    },
+    SaveCover {
+        id: String,
+        jpeg: Option<Vec<u8>>,
+    },
     SaveProject(Project),
     SaveProjectBible {
         expected: String,
@@ -96,6 +106,11 @@ pub enum Event {
     ProjectsLoaded(Result<Vec<ProjectSummary>, String>),
     ProjectOpened(Result<(Project, ProjectBible, Vec<Job>, PathBuf), String>),
     ProjectSaved(Result<Project, String>),
+    ProjectArchived(Result<String, String>),
+    CoverSources(String, Result<Vec<PathBuf>, String>),
+    CoverCandidates(u64, Result<Vec<super::library::Candidate>, String>),
+    CoverImported(String, Option<PathBuf>),
+    CoverSaved(String, Result<(), String>),
     ProjectSynced(Result<(Job, ProjectBible), String>),
     ProjectBibleSaved(String, String, Result<(), String>),
 }
@@ -271,6 +286,77 @@ fn run(
                     open_project_bundle(runtime, &id).map_err(|error| format!("{error:#}")),
                 ));
             }
+            Ok(Request::RenameProject { id, name }) => {
+                let res = runtime
+                    .rename_project(&id, &name)
+                    .map_err(|e| format!("{e:#}"));
+                notify(Event::ProjectSaved(res));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
+            }
+            Ok(Request::ArchiveProject(id)) => {
+                let result = if active.is_none() {
+                    runtime
+                        .archive_project(&id)
+                        .map(|()| id)
+                        .map_err(|e| format!("{e:#}"))
+                } else {
+                    Err("Đợi lượt thuyết minh hiện tại kết thúc trước khi xóa Project.".into())
+                };
+                notify(Event::ProjectArchived(result));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
+            }
+            Ok(Request::CoverSources(id)) => {
+                let result = runtime
+                    .project_jobs(&id)
+                    .map(|jobs| {
+                        let mut seen = std::collections::HashSet::new();
+                        jobs.into_iter()
+                            .rev()
+                            .map(|job| job.source)
+                            .filter(|path| path.is_file() && seen.insert(path.clone()))
+                            .collect()
+                    })
+                    .map_err(|e| format!("{e:#}"));
+                notify(Event::CoverSources(id, result));
+            }
+            Ok(Request::FindCovers { ticket, path }) => {
+                let runtime = runtime.clone();
+                let send = send.clone();
+                let repaint = repaint.clone();
+                std::thread::spawn(move || {
+                    let result = runtime
+                        .project_cover_candidates(&path)
+                        .map(|frames| {
+                            frames
+                                .into_iter()
+                                .filter_map(|frame| {
+                                    Some(super::library::Candidate {
+                                        seconds: frame.seconds,
+                                        image: decode_cover(&frame.jpeg)?,
+                                        jpeg: frame.jpeg,
+                                    })
+                                })
+                                .collect()
+                        })
+                        .map_err(|e| format!("{e:#}"));
+                    let _ = send.send(Event::CoverCandidates(ticket, result));
+                    repaint.request_repaint();
+                });
+            }
+            Ok(Request::ImportCover { id, path }) => {
+                let res = runtime
+                    .import_project_cover(&id, &path)
+                    .map_err(|e| format!("{e:#}"));
+                notify(Event::CoverSaved(id, res));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
+            }
+            Ok(Request::SaveCover { id, jpeg }) => {
+                let res = runtime
+                    .save_project_cover(&id, jpeg.as_deref())
+                    .map_err(|e| format!("{e:#}"));
+                notify(Event::CoverSaved(id, res));
+                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
+            }
             Ok(Request::SaveProject(proj)) => {
                 let res = runtime
                     .update_project(proj)
@@ -307,6 +393,16 @@ fn run(
                 }
             }
             Ok(Request::Revoice { id, voice }) if active.is_none() => {
+                if let Ok(job) = runtime.load(&id)
+                    && let Ok(bundle) = open_project_bundle(
+                        runtime,
+                        job.project_id
+                            .as_deref()
+                            .unwrap_or(thuyet_minh::project::LEGACY_PROJECT_ID),
+                    )
+                {
+                    notify(Event::ProjectOpened(Ok(bundle)));
+                }
                 match runtime.start_with_voice(&id, &voice) {
                     Ok((job, running)) => {
                         notify(Event::Snapshot(job));
@@ -315,11 +411,9 @@ fn run(
                     Err(error) => notify(Event::Error(format!("{error:#}"))),
                 }
             }
-            Ok(
-                request @ (Request::Start { .. }
-                | Request::StartInProject { .. }
-                | Request::Resume(_)),
-            ) if active.is_none() => {
+            Ok(request @ (Request::StartInProject { .. } | Request::Resume(_)))
+                if active.is_none() =>
+            {
                 let is_start = !matches!(request, Request::Resume(_));
                 let ready = if is_start {
                     runtime.ensure_cloud_ready()
@@ -330,17 +424,6 @@ fn run(
                     Err(error) => notify(Event::Error(format!("{error:#}"))),
                     Ok(()) => {
                         let job = match request {
-                            Request::Start {
-                                path,
-                                use_subtitles,
-                                translation_profile,
-                                burn_subtitles,
-                            } => runtime.create_with_export_options(
-                                &path,
-                                use_subtitles,
-                                translation_profile,
-                                burn_subtitles,
-                            ),
                             Request::StartInProject {
                                 project_id,
                                 path,
@@ -415,14 +498,27 @@ fn load_project_summaries(runtime: &Runtime) -> Result<Vec<ProjectSummary>, Stri
             .unwrap_or_else(|_| ProjectBible::empty(&project.id));
         out.push(ProjectSummary {
             episode_count: jobs.len(),
-            character_count: bible.characters.len(),
-            relationship_count: bible.relationships.len(),
             conflict_count: bible.pending_conflicts.len(),
-            rolling_summary: bible.story_memory.rolling_summary,
+            cover: runtime
+                .project_cover(&project.id)
+                .ok()
+                .flatten()
+                .and_then(|jpeg| decode_cover(&jpeg))
+                .map(Arc::new),
             project,
         });
     }
     Ok(out)
+}
+
+pub(super) fn decode_cover(jpeg: &[u8]) -> Option<egui::ColorImage> {
+    let image = image::load_from_memory_with_format(jpeg, image::ImageFormat::Jpeg)
+        .ok()?
+        .into_rgba8();
+    Some(egui::ColorImage::from_rgba_unmultiplied(
+        [image.width() as usize, image.height() as usize],
+        image.as_raw(),
+    ))
 }
 
 fn open_project_bundle(

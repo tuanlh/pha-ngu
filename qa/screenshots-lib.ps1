@@ -6,6 +6,7 @@ using System; using System.Runtime.InteropServices;
 public static class Win32 {
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hgt, uint flags);
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, uint data, UIntPtr extra);
@@ -69,21 +70,29 @@ function Scroll-Down([System.Diagnostics.Process]$Process, [int]$Notches = 10) {
 function Move-Away { [Win32]::SetCursorPos(5, 5) | Out-Null }
 
 function Save-Window([System.Diagnostics.Process]$Process, [string]$Path) {
-    [Win32]::SetForegroundWindow($Process.MainWindowHandle) | Out-Null
-    Move-Away
-    Start-Sleep -Milliseconds 900
-    $r = New-Object Win32+RECT
-    [Win32]::DwmGetWindowAttribute($Process.MainWindowHandle, 9, [ref]$r, 16) | Out-Null  # DWMWA_EXTENDED_FRAME_BOUNDS
-    # Drop the 1 px window frame on the left, right and bottom: it picks up pixels of whatever is behind the window.
-    $r.Left += 1; $r.Right -= 1; $r.Bottom -= 1
-    $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
-    $bitmap = New-Object System.Drawing.Bitmap $w, $h
-    $g = [System.Drawing.Graphics]::FromImage($bitmap)
-    $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bitmap.Size)
-    $g.Dispose()
-    $dir = Split-Path $Path
-    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
-    $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
-    $bitmap.Dispose()
+    $handle = $Process.MainWindowHandle
+    [Win32]::SetWindowPos($handle, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null
+    try {
+        [Win32]::SetForegroundWindow($handle) | Out-Null
+        Move-Away
+        Start-Sleep -Milliseconds 400
+        $r = New-Object Win32+RECT
+        [Win32]::DwmGetWindowAttribute($handle, 9, [ref]$r, 16) | Out-Null
+        $r.Left += 1; $r.Right -= 1; $r.Bottom -= 1
+        $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+        $bitmap = New-Object System.Drawing.Bitmap $w, $h
+        $g = [System.Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bitmap.Size)
+            $dir = Split-Path $Path
+            if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+            $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
+        } finally {
+            $g.Dispose()
+            $bitmap.Dispose()
+        }
+    } finally {
+        [Win32]::SetWindowPos($handle, [IntPtr](-2), 0, 0, 0, 0, 0x13) | Out-Null
+    }
     "{0} ({1}x{2})" -f $Path, $w, $h
 }
