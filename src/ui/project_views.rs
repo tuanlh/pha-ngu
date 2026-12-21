@@ -255,7 +255,11 @@ impl DubbingApp {
                         })
                         .response
                         .interact(egui::Sense::click());
-                    if resp.clicked() && !self.working && !self.browsing {
+                    let can_switch = !self.working && !self.browsing;
+                    resp.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::WidgetType::Button, can_switch, label)
+                    });
+                    if resp.clicked() && can_switch {
                         if self.bible_dirty {
                             self.save_active_bible();
                         }
@@ -354,6 +358,7 @@ impl DubbingApp {
         let total = self.active_project_jobs.len();
         let src_snapshot = self.source.clone();
         let enabled = self.ready && !self.browsing && !self.working;
+        let can_start = enabled && self.saving_project_settings.as_deref() != Some(&proj.id);
         let mut do_browse = false;
         let mut clear_source = false;
         let mut start_path = None;
@@ -379,7 +384,7 @@ impl DubbingApp {
                     self.burn_subtitles_control(ui);
                     ui.add_space(6.0);
                     ui.horizontal_wrapped(|ui| {
-                        if action_button(ui, Icon::Arrow, "Bắt đầu thuyết minh", true, enabled)
+                        if action_button(ui, Icon::Arrow, "Bắt đầu thuyết minh", true, can_start)
                         {
                             start_path = Some(src.clone());
                         }
@@ -541,11 +546,16 @@ impl DubbingApp {
     }
 
     fn show_settings_tab(&mut self, ui: &mut Ui) {
-        let mut edit_cover = false;
-        let Some(proj) = &mut self.active_project else {
+        let Some(project) = self.active_project.as_ref() else {
             return;
         };
-        let mut save_proj = false;
+        let saving = self.saving_project_settings.as_deref() == Some(&project.id);
+        let draft = self
+            .project_settings_draft
+            .get_or_insert_with(|| project.clone());
+        let mut edit_cover = false;
+        let mut save = false;
+        let mut reset = false;
         Frame::new()
             .fill(SURFACE)
             .stroke(Stroke::new(1.0_f32, BORDER))
@@ -555,50 +565,80 @@ impl DubbingApp {
                 ui.set_min_width(ui.available_width());
                 ui.label(heading("Thiết lập Project", 17.5));
                 ui.add_space(10.0);
+                ui.add_enabled_ui(!saving, |ui| {
+                    let name_label = ui.label(muted("Tên Project", 12.5));
+                    ui.text_edit_singleline(&mut draft.name)
+                        .labelled_by(name_label.id);
 
-                ui.label(muted("Tên Project", 12.5));
-                ui.text_edit_singleline(&mut proj.name);
-                ui.add_space(6.0);
+                    ui.label(muted("Thể loại", 12.5));
+                    egui::ComboBox::from_id_salt("set_proj_genre")
+                        .selected_text(draft.genre.label())
+                        .show_ui(ui, |ui| {
+                            for genre in TranslationProfile::ALL {
+                                ui.selectable_value(&mut draft.genre, genre, genre.label());
+                            }
+                        });
 
-                ui.label(muted("Thể loại", 12.5));
-                egui::ComboBox::from_id_salt("set_proj_genre")
-                    .selected_text(proj.genre.label())
-                    .show_ui(ui, |ui| {
-                        for g in TranslationProfile::ALL {
-                            ui.selectable_value(&mut proj.genre, g, g.label());
-                        }
-                    });
+                    ui.label(muted("Chính sách cập nhật Bible", 12.5));
+                    egui::ComboBox::from_id_salt("set_proj_policy")
+                        .selected_text(draft.update_policy.label())
+                        .width(420.0)
+                        .show_ui(ui, |ui| {
+                            for policy in ProjectUpdatePolicy::ALL {
+                                ui.selectable_value(
+                                    &mut draft.update_policy,
+                                    policy,
+                                    policy.label(),
+                                );
+                            }
+                        });
 
-                ui.add_space(8.0);
-                ui.label(muted("Chính sách cập nhật Bible", 12.5));
-                egui::ComboBox::from_id_salt("set_proj_policy")
-                    .selected_text(proj.update_policy.label())
-                    .width(420.0)
-                    .show_ui(ui, |ui| {
-                        for p in ProjectUpdatePolicy::ALL {
-                            ui.selectable_value(&mut proj.update_policy, p, p.label());
-                        }
-                    });
+                    ui.checkbox(&mut draft.use_subtitles, "Ưu tiên đọc phụ đề");
+                    ui.checkbox(
+                        &mut draft.use_vision_refs,
+                        "Gửi ảnh chân dung nhân vật cho Vision",
+                    );
+                });
 
-                ui.add_space(10.0);
-                ui.checkbox(&mut proj.use_subtitles, "Ưu tiên đọc phụ đề");
-                ui.checkbox(
-                    &mut proj.use_vision_refs,
-                    "Gửi ảnh chân dung nhân vật cho Vision",
-                );
-
-                ui.add_space(14.0);
-                if action_button(ui, Icon::Check, "Lưu cài đặt Project", true, true) {
-                    save_proj = true;
+                let dirty = project_settings_changed(project, draft);
+                let valid = !draft.name.trim().is_empty();
+                if !valid {
+                    ui.label(RichText::new("Tên Project không được để trống.").color(ALERT));
+                } else if saving {
+                    ui.label(muted("Đang lưu cài đặt…", 13.0));
+                } else if dirty {
+                    ui.label(muted("Thay đổi chưa lưu", 13.0));
                 }
-                edit_cover = action_button(ui, Icon::Film, "Đổi ảnh bìa", false, true);
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    save = action_button(
+                        ui,
+                        Icon::Check,
+                        "Lưu cài đặt Project",
+                        true,
+                        dirty && valid && !saving,
+                    );
+                    if dirty {
+                        reset = action_button(ui, Icon::Close, "Bỏ thay đổi", false, !saving);
+                    }
+                    edit_cover = action_button(ui, Icon::Film, "Đổi ảnh bìa", false, !saving);
+                });
             });
-        if edit_cover && let Some(proj) = self.active_project.clone() {
-            self.edit_cover(proj);
+        if save {
+            self.error = None;
+            self.toast = None;
+            if self.worker.send(Request::SaveProject(draft.clone())) {
+                self.saving_project_settings = Some(project.id.clone());
+            } else {
+                self.error = Some("Không gửi được yêu cầu lưu cài đặt Project.".into());
+            }
         }
-        if save_proj && let Some(proj) = self.active_project.clone() {
-            let _ = self.worker.send(Request::SaveProject(proj));
-            self.push_toast("Đã lưu cài đặt Project.", SUCCESS);
+        if reset {
+            self.project_settings_draft = None;
+            self.error = None;
+        }
+        if edit_cover {
+            self.edit_cover(project.clone());
         }
     }
 
@@ -1089,4 +1129,12 @@ impl DubbingApp {
 
         self.portrait_lightbox = if close_now { None } else { Some(lb) };
     }
+}
+
+fn project_settings_changed(saved: &Project, draft: &Project) -> bool {
+    saved.name != draft.name.trim()
+        || saved.genre != draft.genre
+        || saved.update_policy != draft.update_policy
+        || saved.use_subtitles != draft.use_subtitles
+        || saved.use_vision_refs != draft.use_vision_refs
 }

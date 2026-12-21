@@ -155,5 +155,41 @@ def check_project(folder, project_id, expected_name, expected_cover, archived):
     assert jobs == 1 and (root / "projects" / project_id / "bible.json").is_file()
 
 
+def seed_project_regression(folder, project_id):
+    from pathlib import Path
+
+    root = Path(folder)
+    for index, status in enumerate(("Complete", "Paused"), 1):
+        job_dir = root / f"200-{index}"
+        job_dir.mkdir()
+        job = dict(
+            id=job_dir.name, project_id=project_id, episode_order=index,
+            source=str(root / f"Tập 0{index}.mp4"),
+            output=str(root / f"Tập 0{index} - Thuyết minh.mp4"),
+            status=status, stage="Export" if index == 1 else "Translate",
+            progress=1 if index == 1 else 0.5, checkpoint_at=int(time.time()),
+            source_length=1, source_modified=1, full_source=True,
+            message="Video thuyết minh đã sẵn sàng" if index == 1 else "Đã lưu điểm tạm dừng",
+        )
+        (job_dir / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf8")
+
+
+def check_project_regression(folder, project_id, expected_name):
+    from pathlib import Path
+
+    root = Path(folder)
+    with sqlite3.connect(root / "pha-ngu.sqlite3") as db:
+        project = db.execute(
+            "SELECT name,archived,use_subtitles FROM projects WHERE id=?", (project_id,)
+        ).fetchone()
+        jobs = db.execute(
+            "SELECT status FROM jobs WHERE project_id=? ORDER BY episode_order", (project_id,)
+        ).fetchall()
+    assert project == (expected_name, 1, 1), project
+    assert jobs == [("Complete",), ("Paused",)], jobs
+    assert (root / "200-2" / "job.json").is_file()
+    assert (root / "projects" / project_id / "bible.json").is_file()
+
+
 if __name__ == "__main__":
-    {"clear-cloud": lambda: clear_cloud(sys.argv[2]), "library": lambda: seed_library(*sys.argv[2:]), "check-project": lambda: check_project(*sys.argv[2:]), "sync": lambda: seed_sync(sys.argv[2], sys.argv[3]), "cloud": lambda: copy_cloud(sys.argv[2], sys.argv[3]), "history": lambda: seed_history(sys.argv[2])}[sys.argv[1]]()
+    {"project-regression": lambda: seed_project_regression(*sys.argv[2:]), "check-project-regression": lambda: check_project_regression(*sys.argv[2:]), "clear-cloud": lambda: clear_cloud(sys.argv[2]), "library": lambda: seed_library(*sys.argv[2:]), "check-project": lambda: check_project(*sys.argv[2:]), "sync": lambda: seed_sync(sys.argv[2], sys.argv[3]), "cloud": lambda: copy_cloud(sys.argv[2], sys.argv[3]), "history": lambda: seed_history(sys.argv[2])}[sys.argv[1]]()

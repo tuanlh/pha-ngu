@@ -63,6 +63,7 @@ pub enum Request {
         id: String,
         name: String,
     },
+    InspectArchive(String),
     ArchiveProject(String),
     CoverSources(String),
     FindCovers {
@@ -106,6 +107,8 @@ pub enum Event {
     ProjectsLoaded(Result<Vec<ProjectSummary>, String>),
     ProjectOpened(Result<(Project, ProjectBible, Vec<Job>, PathBuf), String>),
     ProjectSaved(Result<Project, String>),
+    ProjectSettingsSaved(String, Result<Project, String>),
+    ArchiveInspected(String, Result<usize, String>),
     ProjectArchived(Result<String, String>),
     CoverSources(String, Result<Vec<PathBuf>, String>),
     CoverCandidates(u64, Result<Vec<super::library::Candidate>, String>),
@@ -293,6 +296,17 @@ fn run(
                 notify(Event::ProjectSaved(res));
                 notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
+            Ok(Request::InspectArchive(id)) => {
+                let result = runtime
+                    .project_jobs(&id)
+                    .map(|jobs| {
+                        jobs.iter()
+                            .filter(|job| job.status != thuyet_minh::Status::Complete)
+                            .count()
+                    })
+                    .map_err(|error| format!("{error:#}"));
+                notify(Event::ArchiveInspected(id, result));
+            }
             Ok(Request::ArchiveProject(id)) => {
                 let result = if active.is_none() {
                     runtime
@@ -358,10 +372,11 @@ fn run(
                 notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::SaveProject(proj)) => {
+                let id = proj.id.clone();
                 let res = runtime
                     .update_project(proj)
                     .map_err(|error| format!("{error:#}"));
-                notify(Event::ProjectSaved(res));
+                notify(Event::ProjectSettingsSaved(id, res));
                 notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
             }
             Ok(Request::SaveProjectBible {

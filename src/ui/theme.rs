@@ -516,6 +516,7 @@ pub fn icon_button(
                     .corner_radius(8.0),
             )
             .on_hover_text(tooltip);
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, tooltip));
         draw_icon(ui, icon, resp.rect.center(), 16.0, icon_color);
         resp.clicked()
     })
@@ -1125,6 +1126,34 @@ pub fn process_wave(ui: &mut Ui, moving: bool) {
 #[cfg(test)]
 mod tests {
     use super::{decode_portrait_full, decode_portrait_square};
+
+    #[test]
+    fn play_icon_has_an_accesskit_button_label() {
+        use eframe::egui;
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let output = ctx.run(egui::RawInput::default(), |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                super::icon_button(
+                    ui,
+                    super::Icon::Play,
+                    "Phát video đã xuất",
+                    false,
+                    true,
+                    true,
+                );
+            });
+        });
+        let tree = output
+            .platform_output
+            .accesskit_update
+            .expect("AccessKit tree");
+        assert!(
+            tree.nodes
+                .iter()
+                .any(|(_, node)| node.label() == Some("Phát video đã xuất"))
+        );
+    }
 
     #[test]
     fn decode_portrait_square_crops_and_resizes_image() {

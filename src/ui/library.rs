@@ -29,8 +29,14 @@ pub(super) struct Library {
 }
 
 enum Edit {
-    Rename { project: Project, name: String },
-    Archive(Project),
+    Rename {
+        project: Project,
+        name: String,
+    },
+    Archive {
+        project: Project,
+        unfinished: Option<Result<usize, String>>,
+    },
     Cover(CoverPicker),
 }
 
@@ -107,6 +113,7 @@ impl DubbingApp {
         self.source = None;
         self.error = None;
         self.active_project = None;
+        self.project_settings_draft = None;
         self.active_bible = None;
         self.active_project_dir = None;
         self.active_project_jobs.clear();
@@ -263,8 +270,29 @@ impl DubbingApp {
             self.toast = None;
             self.worker.send(Request::OpenProject(id));
         }
-        if edit.is_some() {
-            self.library.dialog = edit;
+        if let Some(mut edit) = edit {
+            if let Edit::Archive {
+                project,
+                unfinished,
+            } = &mut edit
+                && !self
+                    .worker
+                    .send(Request::InspectArchive(project.id.clone()))
+            {
+                *unfinished = Some(Err("Không kiểm tra được các tập trong Project.".into()));
+            }
+            self.library.dialog = Some(edit);
+        }
+    }
+
+    pub(super) fn receive_archive_inspection(&mut self, id: String, result: Result<usize, String>) {
+        if let Some(Edit::Archive {
+            project,
+            unfinished,
+        }) = &mut self.library.dialog
+            && project.id == id
+        {
+            *unfinished = Some(result);
         }
     }
 
@@ -302,15 +330,25 @@ impl DubbingApp {
                         close |= ui.button("Hủy").clicked();
                     });
                 }
-                Edit::Archive(project) => {
+                Edit::Archive { project, unfinished } => {
                     ui.label(heading("Xóa Project?", 24.0));
                     ui.label(heading(&project.name, 17.0));
                     ui.label(muted("Project sẽ biến mất khỏi thư viện. Video đã xuất vẫn có trong Lịch sử. Các tệp nguồn và dữ liệu xử lý được giữ lại.", 14.0));
+                    match unfinished {
+                        Some(Ok(count)) => {
+                            if let Some(warning) = archive_warning(*count) {
+                                ui.label(RichText::new(warning).size(14.0).color(AMBER));
+                            }
+                        }
+                        Some(Err(error)) => { ui.label(RichText::new(error.as_str()).color(ALERT)); }
+                        None => { ui.label(muted("Đang kiểm tra các tập trong Project…", 14.0)); }
+                    }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         close |= ui.button("Hủy").clicked();
-                        if ui.add(egui::Button::new(RichText::new("Xóa Project").color(ALERT))
-                            .stroke(Stroke::new(1.0_f32, ALERT))).clicked()
+                        if ui.add_enabled(matches!(unfinished, Some(Ok(_))),
+                            egui::Button::new(RichText::new("Xóa Project").color(ALERT))
+                                .stroke(Stroke::new(1.0_f32, ALERT))).clicked()
                         {
                             self.worker.send(Request::ArchiveProject(project.id.clone()));
                             close = true;
@@ -493,6 +531,12 @@ impl DubbingApp {
     }
 }
 
+fn archive_warning(unfinished: usize) -> Option<String> {
+    (unfinished > 0).then(|| format!(
+        "Project còn {unfinished} tập chưa hoàn tất. Sau khi xóa, bạn không thể tiếp tục các tập này trong ứng dụng, kể cả tập đang tạm dừng. Điểm lưu tiến độ vẫn được giữ."
+    ))
+}
+
 fn cover_dialog(project: Project) -> Edit {
     Edit::Cover(CoverPicker {
         project,
@@ -608,7 +652,10 @@ fn project_card(
                     .button(RichText::new("Xóa Project…").color(ALERT))
                     .clicked()
                 {
-                    edit = Some(Edit::Archive(item.project.clone()));
+                    edit = Some(Edit::Archive {
+                        project: item.project.clone(),
+                        unfinished: None,
+                    });
                     ui.close();
                 }
             })
@@ -630,4 +677,18 @@ fn project_card(
         accessible_activation || (response.double_clicked() && !menu_hit),
         edit,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::archive_warning;
+
+    #[test]
+    fn archive_confirmation_explains_what_happens_to_unfinished_episodes() {
+        assert!(archive_warning(0).is_none());
+        let warning = archive_warning(2).unwrap();
+        assert!(warning.contains("2 tập chưa hoàn tất"));
+        assert!(warning.contains("không thể tiếp tục"));
+        assert!(warning.contains("Điểm lưu tiến độ vẫn được giữ"));
+    }
 }

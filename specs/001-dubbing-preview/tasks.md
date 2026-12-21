@@ -161,3 +161,5 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 - [x] T126 Bật sẵn phụ đề Việt ở GUI, cập nhật ảnh và hậu kiểm bản dịch của job T125.
 
 - [x] T127 Đại tu thư viện Project, đổi tên/xóa logic/đổi ảnh bìa, gắn tiến độ và kết quả vào Project, chặn job mới ngoài Project và nghiệm thu bằng ảnh Windows trong `qa.md`.
+
+- [x] T128 Xử lý các phát hiện khi rà lại T127 về bản nháp Cài đặt Project, quay lại từ Lịch sử, phản hồi khi mở tệp, tên nút có icon và bảo vệ thao tác xóa Project còn tập dở. Xác nhận lại trên GUI Windows và ghi bằng chứng trong QA.

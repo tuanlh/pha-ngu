@@ -181,3 +181,7 @@ Bật sẵn tùy chọn trên hai luồng tạo job GUI. Hậu kiểm bản dị
 - Dùng ảnh bìa JPEG 640×360 và thẻ cao vừa phải, bố cục 2–3 cột, một nút tạo mới, bộ lọc và menu thao tác theo Project. Giao diện kính tối dùng lớp màu bán trong, viền sáng và gradient. Nền tiến độ dùng mesh nhẹ và sóng chuyển động, có tùy chọn dừng hiệu ứng.
 - Giữ điều hướng Project cho Process/Result. Bỏ trang tạo job riêng lẻ và luồng Start ngoài Project khỏi GUI. CLI QA tiếp tục hỗ trợ mẫu độc lập.
 - Thêm dữ liệu ảnh bìa JPEG và dấu xóa logic trong SQLite. Đổi tên theo ID, xóa yêu cầu xác nhận và không đụng tệp. Giải mã ảnh và tìm khung từ MP4 ngoài luồng UI, không chiếm hàng đợi tiến độ.
+
+### T128 — Sửa các luồng Project đã tái hiện
+
+Giữ bản nháp cài đặt riêng bên GUI tới khi SQLite trả xác nhận. Khi mở lại Lịch sử, giữ điểm trở về. Dùng cùng kênh lỗi trên danh sách tập, kết quả và lịch sử; gắn tên nút biểu tượng qua AccessKit. Cảnh báo xóa nêu hậu quả đối với tập dở, đọc số tập từ SQLite khi mở xác nhận và giữ dữ liệu để tránh xóa nhầm. Kiểm thử Rust không cửa sổ cho các hợp đồng nhỏ. Windows UI Automation kiểm tra đường đi thực với dữ liệu giả, chạy được riêng với chế độ chụp ảnh.

@@ -14,7 +14,9 @@ param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Library')][switch]$LibraryDemo,
     [Parameter(Mandatory = $true, ParameterSetName = 'Library')][string]$LibrarySample,
     [Parameter(Mandatory = $true, ParameterSetName = 'Sync')][switch]$SyncDemo,
-    [Parameter(ParameterSetName = 'Sync')][switch]$VerifyOnly,
+    [Parameter(Mandatory = $true, ParameterSetName = 'ProjectRegression')][switch]$ProjectRegression,
+    [Parameter(ParameterSetName = 'Sync')]
+    [Parameter(ParameterSetName = 'ProjectRegression')][switch]$VerifyOnly,
     [string]$Start = '150',
     [string]$Duration = '75',
     [int]$ProcessStep = 4,
@@ -31,6 +33,10 @@ $ErrorActionPreference = 'Stop'
 
 $Out = [IO.Path]::GetFullPath($Out)
 $Exe = [IO.Path]::GetFullPath($Exe)
+if ($ProjectRegression) {
+    . (Join-Path $PSScriptRoot 'screenshots-project-regression.ps1') -Exe $Exe -Out $Out -VerifyOnly:$VerifyOnly
+    return
+}
 if ($LibraryDemo) {
     $previousWork = $env:DUB_WORK_DIR
     $process = $null
@@ -157,7 +163,6 @@ if ($LibraryDemo) {
         Invoke-Native (Wait-Element $process 'Tùy chọn Project' 'Button')
         Invoke-Native (Wait-Element $process 'Xóa Project…' 'Button')
         $null = Wait-Element $process 'Xóa Project?' 'Text'
-        Save-Window $process (Join-Path $Out '13-xoa-project.png')
         Invoke-Native (Wait-Element $process 'Hủy' 'Button')
         $null = Wait-Element $process 'Project đã đổi tên' 'Button'
         Invoke-Native (Wait-Element $process 'Tùy chọn Project' 'Button')

@@ -66,6 +66,13 @@ Chế độ thư viện chụp Project, ảnh bìa, tiến độ giả lập và
 
 Để chạy thử thật trên một đoạn mẫu, dùng `.\qa\screenshots.ps1 -Source "<mẫu MP4 đã cắt>" -Start 0 -PauseResume`. Chế độ này dùng API đã lưu và GPU. Mỗi lượt có thư mục dữ liệu riêng. Dùng `-Out` để lưu ảnh ngoài `docs/images/`. Cấu hình API sao chép tạm được xóa khi kết thúc. Script dùng chuột và bàn phím để thao tác, nên dành riêng cửa sổ trong lúc chụp.
 
+Kiểm hồi quy nhanh không cần bấm tay. Lệnh Rust chạy cả kiểm nhãn AccessKit và cảnh báo xóa mà không mở cửa sổ. Lệnh PowerShell khởi động app với dữ liệu riêng và tự thao tác qua Windows UI Automation. Cần một desktop Windows đang mở để nhập bản nháp cài đặt. Bỏ `-VerifyOnly` để chụp ảnh cài đặt, lỗi phát video và xác nhận xóa Project còn tập dở.
+
+```powershell
+cargo test --locked --bin pha-ngu
+.\qa\screenshots.ps1 -ProjectRegression -VerifyOnly
+```
+
 ## Đo hiệu năng trên mẫu 3 phút
 
 Tệp cắt sẵn ở `samples/TaoHoaLinhHo-3min-1080p.mp4` trên máy phát triển. Lưu dữ liệu đo vào một thư mục mới trong `work`. Mỗi lượt GPU chạy riêng, ngoại trừ trường hợp `voice-workers` chủ động chia câu giữa các tiến trình của cùng lượt thử.

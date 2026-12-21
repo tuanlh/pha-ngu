@@ -73,6 +73,8 @@ pub struct DubbingApp {
     return_page_on_start_error: Option<Page>,
     projects: Option<Result<Vec<ProjectSummary>, String>>,
     active_project: Option<Project>,
+    project_settings_draft: Option<Project>,
+    saving_project_settings: Option<String>,
     active_bible: Option<ProjectBible>,
     active_project_dir: Option<PathBuf>,
     active_project_jobs: Vec<Job>,
@@ -167,6 +169,8 @@ impl DubbingApp {
             return_page_on_start_error: None,
             projects: None,
             active_project: None,
+            project_settings_draft: None,
+            saving_project_settings: None,
             active_bible: None,
             active_project_dir: None,
             active_project_jobs: Vec::new(),
@@ -361,7 +365,7 @@ impl DubbingApp {
                     }
                 }
                 Event::ShellError(error) => {
-                    if matches!(self.page, Page::Result | Page::History) {
+                    if matches!(self.page, Page::Workspace | Page::Result | Page::History) {
                         self.error = Some(error);
                     }
                 }
@@ -433,6 +437,7 @@ impl DubbingApp {
                     self.library.textures.clear();
                     self.projects = Some(result);
                 }
+                Event::ArchiveInspected(id, result) => self.receive_archive_inspection(id, result),
                 Event::ProjectArchived(result) => match result {
                     Ok(id) => {
                         if self
@@ -473,6 +478,7 @@ impl DubbingApp {
                             .is_none_or(|current| current.id != proj.id)
                         {
                             self.source = None;
+                            self.project_settings_draft = None;
                         }
                         self.active_project = Some(proj);
                         self.active_bible = Some(bible);
@@ -548,6 +554,26 @@ impl DubbingApp {
                     }
                     Err(err) => self.error = Some(err),
                 },
+                Event::ProjectSettingsSaved(id, result) => {
+                    if self.saving_project_settings.as_deref() == Some(&id) {
+                        self.saving_project_settings = None;
+                    }
+                    match result {
+                        Ok(project) => {
+                            if self
+                                .active_project
+                                .as_ref()
+                                .is_some_and(|active| active.id == id)
+                            {
+                                self.active_project = Some(project);
+                                self.project_settings_draft = None;
+                            }
+                            self.error = None;
+                            self.push_toast("Đã lưu cài đặt Project.", GOOD);
+                        }
+                        Err(error) => self.error = Some(error),
+                    }
+                }
                 Event::ProjectBibleSaved(id, revision, result) => {
                     if self
                         .active_bible
@@ -647,6 +673,9 @@ impl DubbingApp {
     }
 
     fn open_history(&mut self) {
+        if self.page == Page::History {
+            return;
+        }
         self.history_return = self.page;
         self.page = Page::History;
         self.error = None;
@@ -1429,7 +1458,7 @@ fn normal_windows_path(path: &Path) -> PathBuf {
 fn open_in_windows(path: &Path) -> Result<(), String> {
     let shell_path = normal_windows_path(path);
     if !shell_path.exists() {
-        return Err("Tệp hoặc thư mục đã được di chuyển. Hãy chọn lại video nguồn.".into());
+        return Err("Tệp hoặc thư mục đã được di chuyển hoặc không còn tồn tại.".into());
     }
     let explorer = std::env::var_os("WINDIR").map_or_else(
         || PathBuf::from("explorer.exe"),

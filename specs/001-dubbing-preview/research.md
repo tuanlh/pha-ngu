@@ -123,6 +123,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T113 — Dựng Film Bible từ lời thoại và phụ đề nguồn | Tái dùng dữ liệu theo mốc đã kiểm, quét những khoảng còn thiếu và tổng hợp cầu nối theo thứ tự phim. | `plan.md` T113, `qa.md` T113 |
 | T120 — Xuất phụ đề tiếng Việt | Tuan chốt phạm vi là che chữ Trung dính trên hình và ghi chữ Việt vào MP4. Đã đo phương án NVENC trên fixture 1080p30. | [Nghiên cứu T120](#t120--xuất-phụ-đề-tiếng-việt), `qa.md` T120 |
 | T127 — Thư viện Project và luồng thuyết minh theo tập | Chọn lưới ảnh bìa, xóa logic và nền kính với điều hướng Project xuyên suốt. | [Quyết định T127](#t127--rà-giao-diện-và-chọn-thiết-kế), [QA](qa.md#t127--thư-viện-project-và-giao-diện-thuyết-minh) |
+| T128 — Sửa thao tác Project và kiểm thử nhanh | Đã kiểm qua Rust, UI Automation và verifier độc lập. | [Quyết định T128](#t128--tách-bản-nháp-và-bổ-sung-đường-kiểm-thử-nhanh), [QA](qa.md#t128--sửa-luồng-cài-đặt-lịch-sử-phát-và-xóa-project) |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -1003,3 +1004,11 @@ T126 xác nhận ba nguyên nhân: rút sai câu trải nghiệm phủ định t
 Ảnh QA cũ cho thấy trang xử lý tách hẳn khỏi Project; trang Tập phim lặp lại số nhân vật và xưng hô trên đầu trang, các ô chỉ số và ô chọn video. Thiết kế dùng ảnh 16:9 và chừa một vùng nội dung chính. Giữ màu nhấn ấm của logo trên nền kính xanh tím. Loại hướng màu hồng đậm của mẫu Feature-Rich Showcase do thư viện là màn làm việc và cần ưu tiên ảnh phim. Dùng gradient thay cho blur toàn cửa sổ để giảm tải khi mô hình chạy. Xóa bằng đánh dấu SQLite vì checkpoint, hồ sơ và sản phẩm cần được giữ.
 
 Ảnh bìa nội bộ chuẩn hóa thành JPEG 640×360. Gợi ý lấy hai khung ở mỗi vùng của bốn vùng dọc thời lượng, chấm theo độ rõ và độ sáng phần hình chính để chọn một khung mỗi vùng. Cách này có thể bỏ sót cảnh đáng chọn giữa các mốc. Giới hạn lấy khung theo mốc thay cho quét toàn video để tránh đọc cả tập khi mở hộp thoại. Ảnh dùng một mình trên máy. Hiệu ứng được dừng khi tạm dừng hoặc tắt tùy chọn nền. Mặc định theo thiết lập hiệu ứng Windows. Chưa đo lại chi phí dịch hoặc mức sử dụng GPU của hiệu ứng giao diện.
+
+### Rà tiếp luồng thư viện T127
+
+Ưu tiên tách bản nháp cài đặt khỏi Project đã lưu để job luôn lấy cấu hình đã xác nhận. Giữ điểm quay về khi mở lại Lịch sử. Hiển thị lỗi mở video tại nơi người dùng bấm và gắn tên hỗ trợ đọc màn hình cho nút chỉ có icon. Việc lưu checkpoint của Project đã xóa được xác nhận, còn luồng khôi phục hoặc nội dung cảnh báo cần chốt khi sửa. Các số đo và trường hợp tái hiện nằm trong [QA](qa.md#rà-lại-t127-ngày-2026-12-21).
+
+### T128 — Tách bản nháp và bổ sung đường kiểm thử nhanh
+
+Chỉ đổi Project đang dùng sau xác nhận của worker và khóa nút bắt đầu trong lúc chờ lưu. Loại cách sửa trực tiếp đối tượng được dùng để khởi tạo job. Giữ điểm quay về cho Lịch sử, báo lỗi tệp thiếu tại Tập phim và đưa nhãn nút icon vào AccessKit. Khi mở hộp xóa, đọc số job chưa hoàn tất từ SQLite trước khi cho xác nhận. Giữ nguyên cách xóa logic và dữ liệu xử lý. Kiểm thử hai lớp gồm Rust không cửa sổ và Windows UI Automation trên dữ liệu thử. Chụp ảnh tách khỏi chế độ xác minh nhanh. Chưa đo lại pipeline. [Bằng chứng](qa.md#t128--sửa-luồng-cài-đặt-lịch-sử-phát-và-xóa-project).

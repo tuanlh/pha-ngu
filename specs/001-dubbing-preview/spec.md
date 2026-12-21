@@ -132,3 +132,9 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 - **FR-017** — Thư viện hiển thị 2–3 cột thẻ có ảnh bìa, tên, thể loại và số tập. Mở bằng nhấp đúp hoặc Enter khi thẻ có tiêu điểm. Menu thẻ cho phép đổi tên, đổi ảnh bìa và xóa có xác nhận.
 - **FR-018** — Ảnh bìa dùng khung gợi ý từ MP4 của tập trong Project, MP4 đang chọn hoặc ảnh PNG/JPEG người dùng chọn. Giữ ảnh đã lưu qua lần mở sau. Khi chưa chọn ảnh, dùng hình thay thế.
 - **FR-019** — GUI chỉ tạo job mới từ Project. Tiến độ, tạm dừng, tiếp tục và kết quả giữ điều hướng Project. Lịch sử giữ khả năng truy cập các đầu ra cũ. Xóa Project khỏi thư viện giữ các video, hồ sơ và checkpoint.
+
+## Hồi quy thao tác Project (T128)
+
+- **FR-020** — Cài đặt Project dùng bản nháp riêng. Tên trắng không lưu được. Tập mới dùng cấu hình đã lưu và lỗi lưu giữ bản nháp để sửa.
+- **FR-021** — Mở lại Lịch sử giữ trang quay về. Lỗi phát hoặc mở thư mục phải hiện ở trang khởi tạo thao tác. Nút Phát dạng biểu tượng có tên đọc được qua Windows UI Automation.
+- **FR-022** — Hộp xác nhận xóa nêu rõ các tập dở sẽ không thể tiếp tục trong ứng dụng, đồng thời giữ dữ liệu đã lưu.
