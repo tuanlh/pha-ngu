@@ -2,6 +2,28 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.3.0] - 2026-12-21
+
+Bản phát hành lớn với kiến trúc **Thư viện Project**, **Film Bible v2 (Nhân vật / Sơ đồ quan hệ)**, **xuất phụ đề Việt song song bật sẵn** và đợt củng cố độ tin cậy giao diện & dịch thuật sau T128:
+
+- **Thư viện Project & quản lý phim nhiều tập (`T114`–`T118`, `T127`):**
+  - Giao diện lưới 2–3 cột với ảnh bìa JPEG 640×360 (gợi ý 4 khung hình từ MP4 hoặc nhập JPG/PNG), tìm kiếm/lọc theo thể loại, đổi tên, xóa logic có cảnh báo tập chưa hoàn tất (giữ nguyên video đã xuất, hồ sơ và checkpoint).
+  - Các tập trong cùng Project dùng chung **Hồ sơ nhân vật** (khóa mục đã duyệt, ảnh chân dung Vision), **Sơ đồ quan hệ hai chiều** (kéo thả, lọc phe phái, sửa xưng hô trực tiếp; khung nhãn tự giãn theo bề rộng chữ) và **Film Bible** (tóm tắt tích lũy, thuật ngữ, sửa OCR, xung đột).
+  - Chặn bắt đầu job mới ngoài Project; đồng bộ Project Bible an toàn bằng khóa tệp `bible.lock` và cho phép bấm **Đồng bộ lại** khi chờ đồng bộ mà không gọi lại API dịch.
+- **Xuất phụ đề Việt lên MP4 song song mặc định (`T120`–`T126`):**
+  - Bật sẵn **Ghi phụ đề Việt lên MP4** khi chọn video: làm mờ chữ Trung theo biên khung nguồn và ghi chữ Việt trắng trên nền đen 60%, mã hóa NVDEC/NVENC **song song** với bước trộn âm 3-stem (giảm ~25% thời gian Export trên mẫu 180 giây). Bỏ chọn nếu muốn giữ `-c:v copy`.
+  - Sửa kiểm tra FPS sau remux (chấp nhận sai số tích lũy nửa khung theo giá trị phân số) và hỗ trợ phục hồi MP4 trộn âm sẵn khi ghi phụ đề.
+- **Củng cố độ tin cậy GUI sau `T128`:**
+  - Giữ bản nháp riêng cho **Cài đặt Project** (chặn tên trống, có **Bỏ thay đổi**) và tự lưu an toàn bản nháp **Film Bible** trước khi rời hoặc tạo Project mới (lỗi ghi giữ bản nháp kèm **Thử lưu lại** / **Hủy chuyển**).
+  - Tự động ghép các job lẻ cũ (`project_id IS NULL` từ DB v4 hoặc thư mục chỉ có checkpoint) vào **Phim lẻ (Lịch sử cũ)** không trùng lặp; chặn mở/tiếp tục Project đã xóa trong khi Lịch sử vẫn phát/mở thư mục được.
+  - Gắn lỗi đổi giọng với đúng job, đặt lại mặc định bật phụ đề cho từng video mới, kiểm tra Cloud API **một lượt** có thể hủy ngay khi bấm **Tạm dừng**, gắn ngữ cảnh trang cho lỗi mở tệp bất đồng bộ và theo dõi thiết lập giảm chuyển động của Windows theo thời gian thực.
+- **Cải tiến dịch thuật, nhận diện người nói Vision & dọn tệp tạm:**
+  - Tự động dọn tệp tạm trung gian nặng sau khi xuất xong trong khi giữ tệp debug/checkpoint; stem tách nhạc tự tái tạo từ video nguồn khi đổi giọng nếu thư mục tạm đã bị dọn.
+  - Bổ sung kiểm tra người nói bằng ảnh tham chiếu ở lượt tự giới thiệu / báo đến, siết kiểm tra tình thái, cảnh giới, phủ định hàm ý và hậu kiểm xuyên tập.
+- **Cập nhật `README.md` & ảnh chụp giao diện mới:** Bổ sung bộ ảnh chụp **Nhân vật**, **Sơ đồ quan hệ**, **Film Bible**, **Cài đặt Project**, **Cảnh báo xóa Project** và **Thông báo thiếu tệp**, cùng bộ kiểm thử hồi quy Windows UI Automation (`-ProjectRegression -VerifyOnly` và `-WorkspaceDemo`).
+
+**Full Changelog**: https://github.com/tuanlh/pha-ngu/compare/v0.2.4...v0.3.0
+
 ## [0.2.4] - 2026-12-16
 
 Bản nâng cấp trải nghiệm giao diện, tối ưu tốc độ OCR/TTS và chất lượng trộn nhạc nền M&E:
