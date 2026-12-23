@@ -116,9 +116,21 @@ def detect_pinyin_leaks(source_zh, vi_text):
 RHETORICAL_BUSHI_RE = re.compile(r"(?:是不是|岂不是|莫不是|若不是|要不是|可不是|哪不是|还不都是|不就是|不会是|难道不是)")
 POTENTIAL_NEGATION_RE = re.compile(r"[㐀-鿿]不下去")
 VI_NEGATION_RE = re.compile(
-    r"\b(?:không|chẳng|chả|chưa|đừng|chớ|nào phải|đâu phải|nào có|đâu có|vô|phi|bất|khỏi|miễn|thiếu|mất|ngoại trừ|trừ khi|chỉ là)\b",
+    r"\b(?:không|chẳng|chả|chưa|đừng|chớ|nào phải|đâu phải|nào có|đâu có|làm gì có|vô|phi|bất|khỏi|miễn|thiếu|mất|ngoại trừ|trừ khi|chỉ là)\b",
     re.IGNORECASE,
 )
+
+
+def question_rendered_as_statement(source, vi):
+    """Detect lost interrogative form when Chinese grammar also supports the question mark."""
+    source = source.rstrip()
+    question_mark = source.endswith(("?", "？"))
+    body = source.rstrip("?？ ")
+    if not question_mark or not vi or body.endswith(("好吗", "行吗", "可以吗")):
+        return False
+    return bool(re.search(r"(?:吗|麼|么)$|有没有|是不是|能不能|要不要|可不可以|多少|哪(?:儿|里|位|个|一)|何时", body)
+                and not re.search(r"[?？]|\b(?:ai|gì|nào|sao|đâu|mấy|bao\s+(?:giờ|nhiêu)|hay)\b"
+                                  r"|\b(?:không|à|ư|hả|chứ|chăng|nhỉ)[.!…\s]*$", vi, re.I))
 
 
 ENGLISH_LEAK_RE = re.compile(r"\b(?:realm|cultivation|cultivator|hehe+|tch|stage)\b", re.IGNORECASE)

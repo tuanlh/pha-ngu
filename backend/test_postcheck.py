@@ -20,6 +20,13 @@ TIEN_HIEP = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
 
 
 class DialogueMeaningRegressionTests(unittest.TestCase):
+    def test_negative_existence_idiom_keeps_negation(self):
+        source = "去吧！我家里没有粮食。"
+        _, kept = run_checks([line(source, "Đi đi! Nhà ta làm gì có lương thực.")], TIEN_HIEP)
+        _, dropped = run_checks([line(source, "Đi đi! Nhà ta có lương thực.")], TIEN_HIEP)
+        self.assertNotIn(("translate", "negation_dropped"), codes(kept))
+        self.assertIn(("translate", "negation_dropped"), codes(dropped))
+
     def test_cultivation_rank_modifies_one_group(self):
         source = "它抓住的元婴妖兽不止一个。"
         _, bad = run_checks([line(source, "Nó bắt Nguyên Anh lẫn yêu thú, không chỉ một.")], TIEN_HIEP)

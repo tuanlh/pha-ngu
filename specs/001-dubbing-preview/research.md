@@ -126,6 +126,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T127 — Thư viện Project và luồng thuyết minh theo tập | Chọn lưới ảnh bìa, xóa logic và nền kính với điều hướng Project xuyên suốt. | [Quyết định T127](#t127--rà-giao-diện-và-chọn-thiết-kế), [QA](qa.md#t127--thư-viện-project-và-giao-diện-thuyết-minh) |
 | T128 — Sửa thao tác Project và kiểm thử nhanh | Đã kiểm qua Rust, UI Automation và verifier độc lập. | [Quyết định T128](#t128--tách-bản-nháp-và-bổ-sung-đường-kiểm-thử-nhanh), [QA](qa.md#t128--sửa-luồng-cài-đặt-lịch-sử-phát-và-xóa-project) |
 | Sau T128 — Giữ bản nháp Bible, phục hồi job lẻ cũ, gắn lỗi đổi giọng & một lượt kiểm cloud | Đã triển khai trên mốc `723c4c3`, giữ nguyên thay đổi ngoài phạm vi; 99/99 test Rust, Clippy `-D warnings` và release build đạt. | [Sửa lỗi GUI sau T128](#sửa-lỗi-gui-sau-t128), [QA](qa.md#sửa-lỗi-gui-sau-t128) |
+| Hậu kiểm tập 797–826 | Giữ bằng chứng từ các lượt liền kề để bắt câu hỏi mất tình thái, dùng giới tính nhân vật khi dựng cặp xưng hô và giữ biệt danh được giới thiệu. | [Tập 797–826](#hậu-kiểm-tập-797826) |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -1071,3 +1072,14 @@ Triển khai trên mốc `723c4c3` và giữ nguyên các thay đổi ngoài ph�
 - **Kiểm thử UI Automation**: bổ sung `-Exact` (cắt khoảng trắng biểu tượng), `Get-ElementValue`, `Format-UiaDiagnostics` và `Set-EditText` có thử lại trong `qa/screenshots-lib.ps1`; mở rộng `qa/screenshots-project-regression.ps1` kiểm bản nháp Bible khi tạo Project mới, lọc tìm kiếm thư viện, chặn `--open-project` đã xóa và khôi phục job lẻ checkpoint-only hai lần không trùng lặp.
 
 Chưa đo lại chất lượng dịch, chi phí API hay hiệu suất GPU trong lượt sửa GUI này.
+
+### Hậu kiểm tập 797–826
+
+- Câu nguồn sau giả thiết ở 23:01 bị ASR đặt dấu chấm. Lượt thử V40 đọc cảnh và vẫn dịch như lời khẳng định. V41 yêu cầu đọc lại khi lượt trước đưa giả thiết, câu kế hỏi tính khả thi bằng một vế ngắn và người đối thoại đổi lượt rồi khuyên không nên thử. Với câu có dấu hỏi rõ, tín hiệu ngữ pháp phải xác nhận trước khi gửi lại vì dấu câu ASR có thể đặt sai. Lượt V41 trên 11 câu mất 10,78 giây và trả câu hỏi. Giữ mặc định mức suy nghĩ và cách chia lô.
+- Chuẩn hóa cách tự xưng của nhân vật nam khi đối thoại với anh/chị trong Film Bible và cả lời nhắc dịch trên Bible đã lưu. Không thay biệt danh vừa được nhân vật nói rõ thành tên chính. V40 phục hồi đúng hai ca này trên hai đoạn 5 và 4 câu, mất 27,12 và 20,27 giây. Dùng cách phủ định tiếng Việt “làm gì có” trong hậu kiểm.
+- Hai hệ ASR đọc “二十三十” ở 18:17. Chữ gắn trên hình lại ghi “二千零三十”. Hai tiếng rao trước đó có hai giá 20 và 30, nên lấy lời nói làm căn cứ cho bản xuất ở duy nhất ca đã đối chứng này, giữ chữ ảnh gốc trong hồ sơ QA. Ở 19:18 và 19:22, chữ “龙行石” và các lần sau “龙晶石” chỉ cùng vật phẩm tự luyện dùng để mua bí kíp trong một cuộc đối thoại. Dùng Long Tinh Thạch xuyên suốt bản xuất. Giữ nguyên hồ sơ Project và đưa lựa chọn đã đối chiếu vào job xuất qua luồng xác nhận T112.
+- Dùng lại mốc thoại và stem của job đã chạy. Xuất riêng bằng Hải Đăng, phụ đề Việt dính hình. Kiểm định dạng, SHA-256 bản cũ, giải mã và các câu sửa. Chưa đo lại tỷ lệ lỗi trên lượt dịch cloud toàn tập hoặc nghe liên tục toàn bản lồng tiếng. [Bằng chứng QA](qa.md#hậu-kiểm-và-xuất-lại-linh-hồ-tiên-duyên-tập-797826).
+
+## Ảnh bàn tay cầm bút cho video kỹ thuật (2026-12-22)
+
+Dùng ImageGen tạo ảnh bàn tay phải cầm bút xanh đen. Bỏ bản đầu vì khớp ngón tay cao hơn ngòi bút và có thể che nét vẽ phía trên. Bản thứ hai đặt bút dốc về góc trên trái và toàn bộ bàn tay về phía dưới phải. Giữ độ phân giải gốc 1536 × 1024, loại nhiễu alpha ngoài viền và chọn pixel có độ đục lớn nhất trên hàng đầu tiên của ngòi làm tọa độ neo. Bằng chứng ở mục cùng tên trong `qa.md`.

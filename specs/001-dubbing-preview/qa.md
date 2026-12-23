@@ -1430,3 +1430,24 @@ Triển khai trên mốc `723c4c3`, giữ nguyên toàn bộ thay đổi ngoài 
 
 - Không chạy pipeline GPU, không đo lại tốc độ/chất lượng dịch thuật hay chi phí API cloud thật.
 - Chưa chạy kiểm tra tự động tương phản cao, đọc màn hình đầy đủ hoặc mở cửa sổ Explorer thật bằng đối tượng Windows có kiểm soát.
+
+## Hậu kiểm và xuất lại Linh Hồ Tiên Duyên tập 797–826
+
+Đọc toàn bộ 334 câu song ngữ của job `00000000000001797852880187005400-16628` và đối chiếu các mốc nghi vấn với 24 khung nguồn. Bản giao sửa chữ ở 61 câu và nhãn người nói/người nghe ở 22 câu. Tất cả 334 mốc và câu OCR gốc được giữ trong dữ liệu xuất. [Bản đọc gốc](../../work/qa-linh-ho-797-826/original/lines.txt), [khung nguồn](../../work/qa-linh-ho-797-826/source-cards-3.png), [điểm sửa thực tế](../../work/qa-linh-ho-797-826/changes-final.json).
+
+| Mốc | Nội dung đã xác nhận |
+|---|---|
+| 12:55 | Nhị Cẩu xưng “đệ” với Tam tỷ. Cặp trong Film Bible gốc nhầm thành “muội”. |
+| 18:17 | Chữ trên hình ghi 2.030. Qwen3-ASR và Whisper large-v3 đều đọc “二十三十”. Whisper đồng thuận trên stem giọng lẫn âm gốc, khớp hai tiếng rao trước đó. Bản giao dùng “hai chục, ba chục”. |
+| 18:57 và 19:18–19:22 | Giữ biệt danh Lão Thọ. Thống nhất Long Tinh Thạch vì cùng vật phẩm dùng mua bí kíp trong một cuộc đối thoại. |
+| 23:01 và 23:45 | Giữ câu hỏi liệu một viên đan chữa được thương tích ấy. Gán câu “đến mười nghìn cũng đáng” cho người mua đang nói tiếp. |
+
+V40 chạy ba đoạn lưu có 5, 4 và 11 câu. Đã sửa đại từ và biệt danh, còn bỏ sót câu hỏi ở 23:01. V41 kích hoạt kiểm tra lượt đáp trên bản gốc và dịch lại câu hỏi đúng với hai request trong 10,78 giây. Bộ kiểm thử Python đạt 414/414. Hồi quy xuyên tập đạt 16/16 ca trên bốn job. Phát lại luật câu hỏi trên 23.452 dòng ở 31 tệp ghi nhận hai bản lưu của cùng một lỗi câu hỏi cũ và đúng ca 23:01 ở bản gốc tập này. [Đo V40](../../work/qa-linh-ho-797-826/targeted-v40.json), [đo V41](../../work/qa-linh-ho-797-826/targeted-v41.json), [Whisper độc lập](../../work/qa-linh-ho-797-826/price-independent-asr.json), [hồi quy](../../work/qa-linh-ho-797-826/question-regression.json), [kiểm thử Python](../../work/qa-linh-ho-797-826/unittest-release.log).
+
+Job `00000000000001797855627538873500-7316` xuất bản `_thuyetminh_v3.mp4` bằng stem gốc, giọng Hải Đăng và phụ đề Việt. TTS 28,168 giây, phối và xuất 179,257 giây. FFprobe xác nhận H.264 1920×1080 30 FPS, đủ 45.229 khung như nguồn, AAC stereo 48 kHz, thời lượng 1.507,712 giây và 664.923.423 byte. Giải mã toàn file bằng CUDA đạt trong 45,68 giây. Báo cáo phối âm có 0 câu bị cắt, −14,1 LUFS và đỉnh thực −1,6 dBTP. SHA‑256 của MP4 gốc thuyết minh khớp với trước khi làm. Đã xem bảy mốc phụ đề trên bản v3. Lượt rà độc lập xác nhận định dạng, mốc câu và ba khung của chính bản v3. [Kiểm chứng MP4](../../work/qa-linh-ho-797-826/verified-v3.json), [khung phụ đề v3](../../work/qa-linh-ho-797-826/v3-caption-cards.png), [nhật ký xuất](../../work/qa-linh-ho-797-826/export-final.log).
+
+Hai cờ mức lỗi trong hậu kiểm v3 là cách đọc tên Tư Mã Ý đã dùng trong series và mâu thuẫn số ở 18:17 giữa chữ trên hình với lời nói. Giữ hai mục trong báo cáo để truy vết. Chưa nghe liên tục toàn bộ âm thanh bản xuất hoặc chạy dịch cloud lại đủ 334 câu. [Hậu kiểm v3](../../work/qa-linh-ho-797-826/v3-postcheck/postcheck.html).
+
+## Ảnh bàn tay cầm bút cho video kỹ thuật (2026-12-22)
+
+Đọc lại PNG và xác nhận RGBA 8 bit, 1536 × 1024, 836.310 byte. Toàn bộ 442.799 pixel có alpha dương thuộc cùng một vùng liên thông tám hướng. 1.130.065 pixel nền có alpha bằng 0. Soát ảnh trên nền trắng và tối, phóng to ngòi bút để kiểm viền. Tọa độ neo (299, 117) tính từ góc trên trái, bắt đầu từ 0. Lượt rà độc lập xác nhận ảnh, alpha và tọa độ neo. Chưa chạy bản dựng video. [Ảnh PNG](../../marketing/tech-explainer/public/kttv/pen-hand.png) · [Tọa độ ngòi](../../marketing/tech-explainer/public/kttv/pen-hand-meta.json).

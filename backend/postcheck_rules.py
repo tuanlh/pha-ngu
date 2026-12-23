@@ -22,7 +22,7 @@ from translate import cultivation_group_split, possibility_stated_as_fact
 
 STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
-VI_NEGATION = re.compile(r"\b(?:không|chẳng|chả|chưa|đừng|chớ|khỏi|đâu|chẳng hề|không hề|vô|phi|bất)\b", re.IGNORECASE)
+VI_NEGATION = re.compile(r"\b(?:không|chẳng|chả|chưa|đừng|chớ|khỏi|đâu|làm gì có|vô|phi|bất)\b", re.IGNORECASE)
 # Negation carried by a rhetorical question or an either/or frame: 才不会起疑 → "làm sao nghi ngờ được",
 # 不是…就是 split over two lines → "hoặc là".
 VI_IMPLIED_NEGATION = re.compile(r"\b(?:làm sao|sao mà|sao có thể|đâu có|nào có)\b.*\bđược\b|\bhoặc là\b", re.IGNORECASE)
@@ -757,7 +757,7 @@ def check_ocr(lines, cues):
 
 def run_checks(lines, bible, cues=()):
     """All issues for one job, plus per-line records for the report."""
-    from cloud_dialogue_checks import (condition_missing, deferential_departure, future_rank_inversion,
+    from cloud_dialogue_checks import (condition_missing, contextual_question_missing, deferential_departure, future_rank_inversion,
                                        keep_deferential_departure)
     from vision_speakers import cast_characters, contested_death_roles, without_dead_participant
 
@@ -796,6 +796,10 @@ def run_checks(lines, bible, cues=()):
         issues += check_sources(i, line, cues, lines[max(0, i - 2):i] + lines[i + 1:i + 3])
         issues += check_refine(i, line, bible_terms)
         issues += check_discourse(i, line, bible, profile)
+        if line.get("vi") and contextual_question_missing(lines, i, line["vi"], speaker_labels):
+            issues.append(Issue(i, "translate", "contextual_question_lost", "warn",
+                                "Câu sau giả thiết có thể là câu hỏi. Người đối thoại đáp rằng làm vậy vô ích.",
+                                {"zh": mandarin(line), "vi": line["vi"]}))
         if "vi" in line and profile.historical:
             issues += check_register(i, line, bible, pairs)
             if (keep_deferential_departure(line["vi"]) != line["vi"]

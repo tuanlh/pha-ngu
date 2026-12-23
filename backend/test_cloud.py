@@ -1948,6 +1948,12 @@ class VoiceIdTests(unittest.TestCase):
 
 
 class NicknameTests(unittest.TestCase):
+    def test_explicit_nickname_is_preserved(self):
+        profile = load_profile("tien-hiep")
+        bible = {"characters": [{"zh": "王长生", "vi": "Vương Trường Sinh", "aliases": ["老王"]}]}
+        self.assertEqual(ct.unify_nicknames("大家都叫我老王", "Ai cũng gọi ta là Lão Vương.", bible, profile),
+                         "Ai cũng gọi ta là Lão Vương.")
+
     def test_a_nickname_is_written_with_the_characters_name(self):
         profile = load_profile("tien-hiep")
         bible = {"characters": [{"zh": "蛛儿", "vi": "Chu Nhi", "aliases": ["小五", "老五"]}]}
@@ -1956,6 +1962,55 @@ class NicknameTests(unittest.TestCase):
         # The name itself in the line, or a nickname nobody listed, is left alone.
         self.assertEqual(ct.unify_nicknames("蛛儿老五", "Lão Ngũ", bible, profile), "Lão Ngũ")
         self.assertEqual(ct.unify_nicknames("老六你疯了", "Lão Lục, muội điên rồi!", bible, profile), "Lão Lục, muội điên rồi!")
+
+
+class QuestionAndAddressTests(unittest.TestCase):
+    def test_hypothetical_followed_by_rejection_signals_implicit_question(self):
+        rows = [
+            line(0, "要是路全让大水冲毁了。", end=1900),
+            line(2000, "骑马也能过去。", end=3200),
+            line(3700, "冲毁成这样。", end=4500),
+            line(4600, "犯不着白费力气。", end=6200),
+        ]
+        turns = {0: "甲>乙", 1: "甲>乙", 2: "乙>甲", 3: "乙>甲"}
+        self.assertTrue(ct.contextual_question_missing(rows, 1, "Cưỡi ngựa vẫn qua được.", turns))
+        self.assertFalse(ct.contextual_question_missing(rows, 1, "Cưỡi ngựa vẫn qua được sao?", turns))
+        self.assertFalse(ct.contextual_question_missing(rows, 1, "Cưỡi ngựa vẫn qua được.",
+                                                       dict.fromkeys(turns, "甲>乙")))
+        neutral = [*rows[:3], {**rows[3], "zh": "那就骑马吧。"}]
+        self.assertFalse(ct.contextual_question_missing(neutral, 1, "Cưỡi ngựa vẫn qua được.", turns))
+
+    def test_explicit_question_lost_in_translation(self):
+        row = line(0, "伤得这样重也能治吗？")
+        self.assertTrue(any("asks a question" in p for p in ct.line_problems(row, "Nặng vậy cũng chữa được.", {})))
+        self.assertFalse(any("asks a question" in p for p in ct.line_problems(row, "Nặng vậy cũng chữa được sao?", {})))
+        self.assertFalse(any("asks a question" in p for p in ct.line_problems(
+            line(0, "伤得这样重也能治。"), "Nặng vậy cũng chữa được.", {})))
+        self.assertFalse(any("asks a question" in p for p in ct.line_problems(
+            line(0, "是啊？"), "Đúng vậy!", {})))
+        self.assertFalse(any("asks a question" in p for p in ct.line_problems(
+            line(0, "让她休息一天好吗？"), "Xin cho cô ấy nghỉ một ngày.", {})))
+
+    def test_sibling_pair_uses_speaker_identity(self):
+        bible = {
+            "characters": [{"zh": "阿明", "gender": "male"}, {"zh": "阿莲", "gender": "female"}],
+            "relationships": [
+                {"pair": f"{speaker} → 大姐", "self_vi": "muội", "other_vi": "tỷ"}
+                for speaker in ("阿明", "阿莲", "小秋")
+            ],
+        }
+        pairs = ct.address_pairs(bible)
+        self.assertEqual(pairs["阿明", "大姐"]["self_vi"], "đệ")
+        self.assertEqual(pairs["阿莲", "大姐"]["self_vi"], "muội")
+        self.assertEqual(pairs["小秋", "大姐"]["self_vi"], "muội")
+        self.assertEqual(bible["relationships"][0]["self_vi"], "muội")
+        system = ct.dialogue_system(bible, load_profile("tien-hiep"))
+        self.assertIn("阿明 → 大姐: self 'đệ'", system)
+        self.assertIn("阿莲 → 大姐: self 'muội'", system)
+        parsed = ct._bible_update({"characters": bible["characters"], "address": [
+            {"speaker": "阿明", "listener": "大姐", "self_vi": "ta", "other_vi": "tỷ"}
+        ]})
+        self.assertEqual(parsed["relationships"][0]["self_vi"], "đệ")
 
 
 class ReadingBudgetTests(unittest.TestCase):

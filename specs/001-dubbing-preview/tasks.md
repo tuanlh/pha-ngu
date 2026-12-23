@@ -178,6 +178,8 @@ Các task T025–T030 cho kiến trúc thuyết minh 3-Stem (Vocal-Only Ducking)
 
 - [x] T128 Xử lý các phát hiện khi rà lại T127 về bản nháp Cài đặt Project, quay lại từ Lịch sử, phản hồi khi mở tệp, tên nút có icon và bảo vệ thao tác xóa Project còn tập dở. Xác nhận lại trên GUI Windows và ghi bằng chứng trong QA.
 
+- [x] Soát 334 câu tập 797–826, sửa kiểm tra câu hỏi và xưng hô trong bộ dịch, áp dụng lời thoại xác nhận qua T112, kiểm hồi quy và xuất MP4 hoàn chỉnh. Bằng chứng trong `qa.md`.
+
 ## Bàn giao — Sửa lỗi GUI sau T128
 
 Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI, nên kiểm tra `git status` và giữ các thay đổi có sẵn. Đọc [kết quả rà độc lập và bằng chứng](qa.md#rà-độc-lập-toàn-bộ-gui-sau-t128) trước khi sửa. [Nhật ký của verifier toàn cục](../../work/qa-gui-independent-20261221-114914/events.jsonl) và các ảnh/log tái hiện nằm trong cùng thư mục QA. Dưới đây là các mục còn mở, theo thứ tự ưu tiên.
@@ -203,3 +205,7 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - Chạy `cargo test --locked --all-targets`, Clippy, `qa/screenshots.ps1 -ProjectRegression -VerifyOnly` và `-SyncDemo -VerifyOnly`. Chạy `-LibraryDemo` với mẫu cắt sẵn nếu đổi thư viện/ảnh bìa. Dùng fixture hoặc API giả cho luồng lỗi; chỉ chạy GPU trên mẫu cắt khi cần xác nhận luồng thật, tuần tự trên GPU.
 - Nếu thay đổi phần nhìn của GUI, dùng `qa/screenshots.ps1` chụp lại các màn hình bị ảnh hưởng, soát trực tiếp ảnh và commit ảnh cùng thay đổi. Bảo toàn nguồn, MP4, checkpoint và log theo AGENTS.md.
 - Ghi bằng chứng đã chạy vào `qa.md` trước khi tick. Nhờ đúng `independent_verifier` toàn cục rà diff và log; xử lý phát hiện có ảnh hưởng trước khi báo hoàn tất.
+
+## Tài nguyên cho video kỹ thuật
+
+- [x] Tạo PNG RGBA bàn tay phải cầm bút hướng lên trái, lưu kích thước và tọa độ ngòi bút vào JSON. Lượt rà độc lập xác nhận hai tệp theo bằng chứng trong `qa.md`.

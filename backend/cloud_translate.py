@@ -28,7 +28,7 @@ from cloud_batch_plan import (
     segment_seconds, split_on_cut,
 )
 from cloud_checkpoint import _hash, _source_key, restore_batches, save_batch
-from cloud_dialogue_checks import (FUTURE_RANK_NOTE, condition_missing, conditional_plan_labels,
+from cloud_dialogue_checks import (FUTURE_RANK_NOTE, condition_missing, conditional_plan_labels, contextual_question_missing,
                                    deferential_departure, direct_address, finish_line,
                                    future_rank_inversion, guard_unclear_dialogue, group_problems,
                                    keep_deferential_departure, line_problems, meaning_problems,
@@ -51,8 +51,8 @@ from translate import (
 )
 from vision_speakers import announced_arrival
 
-BIBLE_VERSION = "cloud-bible-v13"
-PROMPT_VERSION = "cloud-dialogue-v39"
+BIBLE_VERSION = "cloud-bible-v14"
+PROMPT_VERSION = "cloud-dialogue-v41"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -60,6 +60,8 @@ VISION_BACKTRACK = 6
 REASSURANCE_LOOKBACK = 3
 BIBLE_PART_CHARS = 60_000
 REPAIR_ROUNDS = 2
+CONTEXT_QUESTION_NOTE = ("this is a feasibility question after a hypothetical condition, and the other speaker "
+                         "responds by advising against trying it; keep it as a yes/no question with '?'")
 BUDGET_TAG_RE = re.compile(r"\[≤\d+\]")
 
 
@@ -268,12 +270,12 @@ def _register_mismatch(pair):
         other in DEFERENTIAL_OTHER or _ends_with_any(other, ELDER_END + SISTER_END + OFFICER_END))
 
 
-def _humble_self(pair):
+def _humble_self(pair, gender=None):
     """The self word that fits a speaker below the listener: 'đệ' toward an elder brother, 'thuộc hạ' toward an
     officer or boss, 'tôi' otherwise."""
     other = str(pair.get("other_vi", "")).strip().lower()
     if _ends_with_any(other, SISTER_END):
-        return "muội"  # a woman's elder sister: 'đệ' is a man's word
+        return "đệ" if gender == "male" else "muội"
     if _ends_with_any(other, ELDER_END):
         return "đệ"
     if _ends_with_any(other, OFFICER_END):
@@ -300,9 +302,11 @@ def _bible_update(parsed):
              or _ends_with_any(str(item.get("other_vi", "")).strip().lower(), ELDER_END + SISTER_END + OFFICER_END))]
     # A speaker who calls the listener 'đông gia' / 'đại nhân' is below them and never says 'ta': 'tôi' is the
     # self word that fits (dropping the pair instead lets the model write 'Ta ... Đông gia' line by line).
+    characters = characters_by_name(update)
     update["relationships"] = [
-        {**pair, "self_vi": _humble_self(pair)} if _register_mismatch(pair) else pair for pair in update["relationships"]]
-    update["relationships"] = fix_asymmetric_pairs(update["relationships"])
+        {**pair, "self_vi": _humble_self(pair, characters.get(pair["pair"].split(" → ", 1)[0], {}).get("gender"))}
+        if _register_mismatch(pair) else pair for pair in update["relationships"]]
+    update["relationships"] = fix_asymmetric_pairs(list(address_pairs(update).values()))
     update["homophone_fixes"] = [item for item in parsed.get("fixes") or [] if isinstance(item, dict)]
     return update
 
@@ -549,8 +553,10 @@ Film context: {summary}
 {address}
 Rules:
 - Keep the exact meaning, tone and sentence type (question, exclamation, command) and every negation, number and name. Never turn a statement that something has not happened before (没…过, 从未, 未曾) into a rule or prohibition. Keep the stated subject and place, even for a very short subtitle. Preserve ambush/interception in 劫杀/截杀/伏杀. Check whether the scene establishes a death before saying that an attack killed its target.
+- OCR often omits punctuation and ASR may insert a period after a question. If a buyer or patient proposes an extreme condition and the other person responds by explaining whether the offer or treatment works, keep the first speaker's yes/no question. A greeting followed by an answer about everyone's welfare is also a question. Follow turns across cards before assigning first-person references, including when a speaker concedes a price and the other speaker takes over.
 - Natural, idiomatic spoken Vietnamese, concise enough to be read in the seconds shown for the line (about 5 syllables per second).
 - Translate idioms, chengyu, proverbs, slang and set phrases by their meaning, as a Vietnamese speaker would say it; never word by word, and never a Sino-Vietnamese reading of an everyday word whose Vietnamese sense differs (方便 is convenient, not 'phương tiện'; 紧张 is nervous, not 'khẩn trương').
+- When someone gives their name and then tells the listener what people call them, preserve the nickname in the second line. For a newly defined object, compare what it is made from, how it is made and what it is used for before treating OCR variants as separate terms. Keep distinct names if the dialogue distinguishes the objects.
 - Exactly one Vietnamese line per numbered input line, never empty, never merged with another line.{budget}
 - A line marked ↪ continues into the next line: they are one spoken sentence. Translate the whole sentence first, then cut it into the same number of natural, speakable pieces in Vietnamese word order. Keep every negation, condition and number in the sentence, never repeat content in two lines and never move content outside that sentence.
 - First decide who speaks each line and to whom (from the voice gender, the scene and the story), then use that pair's xưng hô. [M]/[F] is the voice of the speaker; [?] is unknown.
@@ -587,7 +593,7 @@ BUDGET_RULE = """
 
 def dialogue_system(bible, profile, vision=None):
     relations = [f"{r['pair']}: self '{r['self_vi']}', other '{r['other_vi']}'"
-                 for r in bible.get("relationships") or [] if r.get("pair") and r.get("self_vi")]
+                 for r in address_pairs(bible).values() if r.get("self_vi")]
     address = ("Xưng hô conventions, used only when this speaker addresses this listener (speaker → listener): "
                + "; ".join(relations)) if relations else ""
     forbidden = ""
@@ -1089,10 +1095,17 @@ def compliance_inversion_notes(lines, start, end, speakers, pairs):
 def address_pairs(bible):
     """{(speaker zh, listener zh): relationship} from the bible's address pairs."""
     pairs = {}
+    characters = characters_by_name(bible)
     for item in bible.get("relationships") or []:
         speaker, _, listener = str(item.get("pair", "")).partition("→")
-        if speaker.strip() and listener.strip():
-            pairs[(speaker.strip(), listener.strip())] = item
+        speaker, listener = speaker.strip(), listener.strip()
+        if speaker and listener:
+            pair = item
+            if (characters.get(speaker, {}).get("gender") == "male"
+                    and str(item.get("self_vi", "")).strip().lower() == "muội"
+                    and _ends_with_any(str(item.get("other_vi", "")).strip().lower(), SISTER_END + ELDER_END)):
+                pair = {**item, "self_vi": "đệ"}
+            pairs[(speaker, listener)] = pair
     return pairs
 
 
@@ -1155,6 +1168,7 @@ def _score(problems):
     return sum(
         3 if p.startswith(("the line is empty", "it contains Chinese"))
         or "negation describes a past experience" in p
+        or p == CONTEXT_QUESTION_NOTE
         or "Chinese describes an ambush or interception" in p or p == FUTURE_RANK_NOTE else 1
         for p in problems
     )
@@ -1174,6 +1188,8 @@ def unify_nicknames(source, vi, bible, profile):
     """A character's 小X / 老X / 阿X nickname (listed as an alias) is written with the character's own name:
     the model otherwise gives one person three spellings (Chu Nhi, Tiểu Ngũ, Lão Ngũ) over a long film.
     Skip title-based canonical names (e.g. 王将军) so informal self-references like 老王 are not overwritten."""
+    if re.search(r"(?:叫我|称我|喊我|管我叫|人称|外号(?:是|叫)?|绰号(?:是|叫)?)", source):
+        return vi
     for item in bible.get("characters") or []:
         name, zh = str(item.get("vi", "")).strip(), str(item.get("zh", "")).strip()
         if not name or not zh or zh in source or _has_title_zh(zh, profile):
@@ -1187,6 +1203,7 @@ def unify_nicknames(source, vi, bible, profile):
 
 
 REVIEW_REQUEST = """Review the Vietnamese of the lines above as a native Vietnamese dubbing editor who also reads the Chinese.
+Use the next speaker's answer to check whether an unpunctuated or declaratively punctuated source card is actually a question. Verify that speaker changes in the reply and that a repeated name or term still refers to the same person or object.
 Look for: a wrong meaning or a lost negation/number; an active/passive subject reversal (e.g. active 那边盯得更紧了 turned into passive 'bị nhòm ngó'); a plural first-person pronoun (我们/咱们/我等) collapsed to singular 'ta' or 'bổn tướng'; a formal title self-reference ('bổn tướng'/'bản quan') used in a monologue/inner thought when the Chinese does not say 本将/本官; a stray '?' on a declarative statement; modern words or awkward calques in historical settings; 'thầy mo' used for 巫/巫师/大巫 in a Chinese historical/tribal/xianxia setting (replace with 'Vu sư', 'Vu y', or 'Đại Vu'); a single-syllable title homophone from ASR (e.g. 乌/屋/五 for 巫) translated literally as 'Ô', 'ông U', or 'Năm'; an idiom, slang word or set phrase translated word by word; a Sino-Vietnamese word used in a sense Vietnamese does not have; unnatural, broken or overly clipped fragment Vietnamese; wrong speaker or listener; xưng hô that does not fit who speaks to whom (above all a reversed hierarchy: a subordinate, tenant, servant or younger person saying 'ta'/'ngươi' to a superior, or a superior saying 'thuộc hạ', 'tiểu nhân' or 'mạt tướng' to an inferior; 老夫/本座/本官 must be lordly and 属下/卑职/小人 humble; the person called 哥/大人/前辈 is the higher one); a sentence cut over ↪ lines that does not read as one sentence.
 Answer only with the lines that need a change, formatted `number|speaker>listener|corrected Vietnamese`. Keep every listed name and term. If every line is fine, answer OK."""
 REVIEW_OUTPUT = REVIEW_REQUEST.rsplit("\n", 1)[1]
@@ -1432,6 +1449,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
 
     def checks(i, vi):
         problems = line_problems(lines[i], vi, bible, i in grouped)
+        if contextual_question_missing(lines, i, vi, speakers):
+            problems.append(CONTEXT_QUESTION_NOTE)
         if i > 0 and future_rank_inversion(lines[i - 1], lines[i], vi, speakers.get(i - 1), speakers.get(i)):
             problems.append(FUTURE_RANK_NOTE)
         if (profile.historical and keep_deferential_departure(vi) != vi and deferential_departure(
@@ -1721,6 +1740,10 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         if i in labels and not human.get("speaker") and i in dead_roles:
             labels[i] = vision_speakers.without_dead_participant(labels[i], dead_roles[i], characters)
         final_speaker, _, listener = labels.get(i, "").partition(">")
+        pair = pairs.get((final_speaker, listener), {})
+        if (profile.historical and characters.get(final_speaker, {}).get("gender") == "male"
+                and pair.get("self_vi") == "đệ" and re.match(r"^我(?![们等])", source)):
+            vi = re.sub(r"^muội(?=\s)", lambda m: "Đệ" if m[0][0].isupper() else "đệ", vi, flags=re.I)
         subordinate = is_superior_over(listener.strip(), final_speaker.strip(), pairs)
         seen_speaker, _, seen_listener = lines[i].get("seen", "").partition(">")
         uncertain_rank = (bool(final_speaker in characters and final_speaker == seen_speaker and seen_listener)

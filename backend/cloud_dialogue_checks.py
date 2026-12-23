@@ -6,9 +6,40 @@ from common import UNCLEAR_DIALOGUE
 
 from translate import (HAN, ambush_reduced_to_killing, cultivation_group_split, detect_dropped_negation, detect_english_leaks,
                        detect_foreign_words, detect_pinyin_leaks, experiential_negation_reversed, fix_approx_tens,
-                       fix_register_mix, mandarin, possibility_stated_as_fact, quantity_note)
+                       fix_register_mix, mandarin, possibility_stated_as_fact, quantity_note,
+                       question_rendered_as_statement)
 
 SYLLABLES_PER_SECOND = 7.0
+HYPOTHETICAL_RE = re.compile(r"^(?:要是|如果|假如|倘若)")
+SHORT_FEASIBILITY_RE = re.compile(r"(?:也|还)(?:能|可以|行|够|管用|有效|顶用|救得|办得)")
+REFUSAL_TO_TRY_RE = re.compile(r"(?:犯不着|用不着|没必要|不值得|白费|劝(?:你|您)别|根本(?:没用|不行))")
+
+
+def contextual_question_missing(lines, index, vi, labels):
+    """Check a short feasibility question when the listener's reply rejects trying it."""
+    if not 0 < index < len(lines) - 1 or "?" in vi or "？" in vi:
+        return False
+    previous, line, following = lines[index - 1:index + 2]
+    turn = labels.get(index) or line.get("seen", "")
+    if ">" not in turn or "?" in turn:
+        return False
+    speaker, listener = turn.split(">", 1)
+    if not speaker or not listener or speaker == listener:
+        return False
+    if ((labels.get(index - 1) or previous.get("seen")) != turn
+            or not -100 <= line["start_ms"] - previous["end_ms"] <= 900
+            or not -100 <= following["start_ms"] - line["end_ms"] <= 2500):
+        return False
+    source = mandarin(line)
+    if (not HYPOTHETICAL_RE.match(mandarin(previous)) or len(HAN.findall(source)) > 12
+            or not SHORT_FEASIBILITY_RE.search(source)):
+        return False
+    reply = []
+    for i in range(index + 1, min(index + 4, len(lines))):
+        if (labels.get(i) or lines[i].get("seen")) != f"{listener}>{speaker}":
+            break
+        reply.append(mandarin(lines[i]))
+    return bool(REFUSAL_TO_TRY_RE.search("".join(reply)))
 
 
 def seconds(line):
@@ -216,6 +247,8 @@ def line_problems(line, vi, bible, grouped=False):
         problems.append("non-Vietnamese words " + ", ".join(f"'{w}'" for w in foreign))
     if not grouped:
         problems += meaning_problems(source, vi, bible)
+        if question_rendered_as_statement(source, vi):
+            problems.append("the Chinese asks a question; use a Vietnamese question, not a statement")
         if _plural_collapsed(source, vi):
             problems.append("the Chinese uses plural first-person (我们/咱们/我等) — keep it plural (e.g. 'chúng ta', 'bọn thuộc hạ'), not singular")
     if direct_address(source, vi, (bible or {}).get("characters") or []) != vi:
