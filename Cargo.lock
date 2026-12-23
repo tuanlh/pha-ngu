@@ -2573,7 +2573,7 @@ dependencies = [
 
 [[package]]
 name = "thuyet-minh"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "eframe",

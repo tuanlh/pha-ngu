@@ -2,6 +2,16 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.3.1] - 2026-12-23
+
+Bản vá cải thiện kiểm tra dịch thuật cloud (`cloud-bible-v14`, `cloud-dialogue-v41`) và hậu kiểm sau đợt rà soát tập 797–826:
+
+- **Giữ đúng câu hỏi khi nguồn bị ASR đặt sai dấu câu:** bổ sung kiểm tra ngữ cảnh lượt hỏi – đáp giả thiết (`contextual_question_missing`) và tín hiệu ngữ pháp (`question_rendered_as_statement`) để không dịch câu hỏi tính khả thi thành câu khẳng định.
+- **Chuẩn hóa xưng hô & bảo toàn biệt danh:** chuẩn hóa cách tự xưng của nhân vật nam khi đối thoại với anh/chị trong cả Film Bible lẫn lời nhắc dịch trên Bible đã lưu, đồng thời tránh tự ý đổi biệt danh nhân vật vừa nói rõ sang tên chính.
+- **Mở rộng hậu kiểm phủ định:** nhận diện thêm mẫu phủ định tiếng Việt "làm gì có" trong `postcheck_rules.py` và bổ sung bộ kiểm thử hồi quy (`414/414` unit test Python đạt).
+
+**Full Changelog**: https://github.com/tuanlh/pha-ngu/compare/v0.3.0...v0.3.1
+
 ## [0.3.0] - 2026-12-21
 
 Bản phát hành lớn với kiến trúc **Thư viện Project**, **Film Bible v2 (Nhân vật / Sơ đồ quan hệ)**, **xuất phụ đề Việt song song bật sẵn** và đợt củng cố độ tin cậy giao diện & dịch thuật sau T128:
