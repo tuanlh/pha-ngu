@@ -61,12 +61,27 @@ jobs:
           "AGY_DEMO_PROJECT=$($Matches[1])" >> $env:GITHUB_ENV
           & "$env:FFMPEG_DIR\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i 'color=c=navy:s=640x360:r=24' -f lavfi -i 'anullsrc=r=48000:cl=stereo' -t 2 -c:v libx264 -c:a aac (Join-Path $fixture 'phim-mau.mp4')
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate the silent screenshot clip.' }
+          $mesa = Join-Path $env:RUNNER_TEMP 'mesa-fixture'
+          $null = New-Item -ItemType Directory -Path $mesa
+          $archive = Join-Path $mesa 'mesa.7z'
+          $url = 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne 'c84f03ab5732298821e9d72c9d459f5301a1f1a98ce9a195f0e5fabfc8056d08') {
+            throw 'Unexpected Mesa screenshot fixture checksum.'
+          }
+          & tar.exe -xf $archive -C $mesa x64/opengl32.dll x64/libgallium_wgl.dll
+          if ($LASTEXITCODE -ne 0) { throw 'Could not unpack the screenshot software renderer.' }
+          $gui = Join-Path $fixture 'gui'
+          $null = New-Item -ItemType Directory -Path $gui
+          Copy-Item .\target\release\pha-ngu.exe, "$mesa\x64\opengl32.dll", "$mesa\x64\libgallium_wgl.dll" -Destination $gui
       - name: Capture Antigravity setup states
         if: github.ref_type == 'branch'
         shell: powershell
         run: |
           $fixture = Join-Path $env:RUNNER_TEMP 'agy-fixture'
-          .\qa\screenshots.ps1 -AgyDemo -AgyFixture $fixture -AgyRecoveryProject $env:AGY_DEMO_PROJECT `
+          $env:DUB_ROOT = $env:GITHUB_WORKSPACE
+          $env:GALLIUM_DRIVER = 'llvmpipe'
+          .\qa\screenshots.ps1 -Exe (Join-Path $fixture 'gui\pha-ngu.exe') -AgyDemo -AgyFixture $fixture -AgyRecoveryProject $env:AGY_DEMO_PROJECT `
             -AgyRecoverySource (Join-Path $fixture 'phim-mau.mp4') -Out "$env:RUNNER_TEMP\agy-screenshots"
           Get-Content -LiteralPath (Join-Path $fixture 'gui-timing.json')
       - uses: actions/upload-artifact@v4

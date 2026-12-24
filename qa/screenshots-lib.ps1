@@ -21,8 +21,10 @@ $script:TS = [Windows.Automation.TreeScope]
 
 function Get-Root([System.Diagnostics.Process]$Process) {
     $Process.Refresh()
-    if ($Process.MainWindowHandle -eq 0) { return $null }
-    $script:AE::FromHandle($Process.MainWindowHandle)
+    if ($Process.HasExited) { return $null }
+    $handle = $Process.MainWindowHandle
+    if ($null -eq $handle -or $handle -eq [IntPtr]::Zero) { return $null }
+    $script:AE::FromHandle($handle)
 }
 
 function Get-ElementValue($Element) {
@@ -81,6 +83,7 @@ function Wait-Element($Process, [string]$Text, [string]$Type = $null, [int]$Seco
     $deadline = (Get-Date).AddSeconds($Seconds)
     while ((Get-Date) -lt $deadline) {
         $root = Get-Root $Process
+        if ($Process.HasExited) { throw "Phá Ngữ đã thoát (mã $($Process.ExitCode)) khi đợi '$Text'." }
         if ($root) {
             $e = Find-Element $root $Text $Type -Exact:$Exact
             if ($e) { return $e }

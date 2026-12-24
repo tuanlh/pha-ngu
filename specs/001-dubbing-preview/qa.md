@@ -1451,10 +1451,11 @@ Hai cờ mức lỗi trong hậu kiểm v3 là cách đọc tên Tư Mã Ý đã
 ## Ảnh bàn tay cầm bút cho video kỹ thuật (2026-12-22)
 
 Đọc lại PNG và xác nhận RGBA 8 bit, 1536 × 1024, 836.310 byte. Toàn bộ 442.799 pixel có alpha dương thuộc cùng một vùng liên thông tám hướng. 1.130.065 pixel nền có alpha bằng 0. Soát ảnh trên nền trắng và tối, phóng to ngòi bút để kiểm viền. Tọa độ neo (299, 117) tính từ góc trên trái, bắt đầu từ 0. Lượt rà độc lập xác nhận ảnh, alpha và tọa độ neo. Chưa chạy bản dựng video. [Ảnh PNG](../../marketing/tech-explainer/public/kttv/pen-hand.png) · [Tọa độ ngòi](../../marketing/tech-explainer/public/kttv/pen-hand-meta.json).
+
 ## Phát hành v0.4.0
 
 - Cây ứng viên bắt đầu từ PR #3 đã merge. Đối chiếu mã Runtime, CLI và GUI với Graphify cục bộ và mã nguồn. Phạm vi tích hợp là MSVC và T129–T134. Tệp mốc đo riêng được thay bằng cấu hình tùy chọn ngoài Git và test với fixture tự tạo.
 - Trên Windows x64, Intel Core i5-14600KF, RTX 5060 Ti 16 GiB, driver 621.47, RAM 64 GiB, bộ cài ứng viên dựng trong 376,365 giây (Inno Setup 191,375 giây), kích thước khoảng 142 MiB. Cả hai EXE và DLL `vcruntime140.dll` 14.44.35211.0 là x64. SHA-256 của bộ cài này dùng đối chiếu cục bộ và khác với lần dựng của GitHub Actions.
 - `cargo fmt --check`, Clippy với `-D warnings`, 101 test Rust và 20 test công cụ QA đạt. Backend chạy 420 test, đạt 418 và bỏ qua 2 theo điều kiện môi trường. Các bài này không chạy mẫu phim trên GPU.
 - FFmpeg trong payload ứng viên mã hóa H.264 bằng NVENC trong 0,501 giây và giải mã lại bằng CUDA trong 0,357 giây trên clip hình tổng hợp 3 giây, 1280 × 720, 90 khung. Kiểm JavaScript, 10 tài nguyên tương đối và mọi liên kết neo trong Pages đạt.
-- Windows runner dùng profile riêng cho cài, kiểm DLL đóng gói, mở lời nhắc chuẩn bị và gỡ. Kết quả và đo thời gian của runner được ghi riêng sau khi nghiệm thu. Chưa đo lại tải model, GPU tối thiểu, hiệu năng toàn pipeline hoặc NVENC trên bản cài mới.
+- Windows runner dùng profile riêng, cài trong 11,819 giây, mở lời nhắc chuẩn bị và nạp DLL app-local trong 0,202 giây, gỡ trong 0,943 giây. Lượt chụp dừng khi UI Automation không nhận được cửa sổ. Lượt kiểm lại dùng phần mềm OpenGL trong thư mục fixture và chỉ đọc handle một lần trước khi gọi UI Automation. Chưa đo lại tải model, GPU tối thiểu, hiệu năng toàn pipeline hoặc NVENC trên bản cài mới. [Lượt kiểm thứ nhất](https://github.com/tuanlh/pha-ngu/actions/runs/51509457143)
