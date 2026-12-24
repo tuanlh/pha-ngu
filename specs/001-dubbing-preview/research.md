@@ -69,6 +69,7 @@ Profile thể loại cung cấp cách diễn đạt và thuật ngữ, hồ sơ 
 | --- | --- |
 | v0.4.0 cho thay đổi cấu hình dịch sang Antigravity CLI | Bắt đầu từ `origin/main` đã có PR #3. Tích hợp phần mã MSVC, T129–T134 trong một commit phát hành để phần lịch sử của ứng viên chỉ chứa tài liệu và mã công khai. Mốc đo riêng có thể nạp từ tệp ngoài Git qua `DUB_QA_BASELINE`. Xem mục v0.4.0 trong [QA](qa.md#phát-hành-v040). |
 | Nghiệm thu bộ cài trên Windows runner | Runner kiểm SHA-256, cài ở profile dùng một lần, mở tới lời nhắc lần đầu với DLL x64 cạnh app và gỡ. Kịch bản GUI dùng CLI giả và video khung màu im lặng. Lượt này đo cài, mở và gỡ. Tải model, hạn mức thực và thời gian xử lý GPU cần phép đo riêng. Đường tải công khai trỏ trực tiếp tới GitHub Releases. |
+| Áp dụng bảng màu Phá Ngữ cho cả hai lựa chọn giao diện Windows | Ảnh QA trên Windows nền sáng cho thấy chữ nhạt trên nút sáng trong hộp thoại tối. Cài cùng kiểu tùy chỉnh vào cả hai bảng màu của egui để lần nhận diện giao diện Windows sau khung đầu vẫn dùng đúng độ tương phản. Kiểm bằng chuyển chế độ trong unit test và chụp lại cả ba ảnh hộp thoại bị ảnh hưởng. [QA](qa.md#phát-hành-v040) |
 
 ## Sổ quyết định 2026-12-08 đến 2026-12-11
 
