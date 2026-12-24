@@ -310,17 +310,19 @@ class AgyClientTests(unittest.TestCase):
             "session_expired",
         )
         self.assertIsNone(agy_client.failure_state("Message line 401 mismatched"))
-        with patch.object(agy_client, "AgySession") as session, \
-                patch.object(agy_client.AgyClient, "_record"):
-            session.return_value.send_turn.side_effect = agy_client.AgyError("401 Unauthorized")
-            client = agy_client.AgyClient(config={})
-            try:
-                for _ in range(2):
-                    with self.assertRaisesRegex(agy_client.AgyError, "agy:session_expired"):
-                        client.chat("system", "text", attempts=3)
-                self.assertEqual(session.return_value.send_turn.call_count, 1)
-            finally:
-                client.close()
+        for message, state in (("401 Unauthorized", "session_expired"),
+                               ("Individual quota reached. Resets in 10m.", "quota_exhausted")):
+            with self.subTest(state=state), patch.object(agy_client, "AgySession") as session, \
+                    patch.object(agy_client.AgyClient, "_record"):
+                session.return_value.send_turn.side_effect = agy_client.AgyError(message)
+                client = agy_client.AgyClient(config={})
+                try:
+                    for _ in range(2):
+                        with self.assertRaisesRegex(agy_client.AgyError, f"agy:{state}"):
+                            client.chat("system", "text", attempts=3)
+                    self.assertEqual(session.return_value.send_turn.call_count, 1)
+                finally:
+                    client.close()
 
     def test_setup_uses_official_actions_and_skips_login_if_logout_failed(self):
         with patch.object(agy_client, "agy_bin", return_value="official-agy"), \
@@ -352,6 +354,8 @@ class AgyClientTests(unittest.TestCase):
         for model_slugs, error, state in [
             ([("other", "Other")], None, "model_error"),
             ([(agy_client.DEFAULT_MODEL, "Default")], agy_client.AgyError("Quota has been exceeded"),
+             "quota_exhausted"),
+            ([(agy_client.DEFAULT_MODEL, "Default")], agy_client.AgyError("Individual quota reached. Resets in 10m20s."),
              "quota_exhausted"),
         ]:
             with self.subTest(state=state), tempfile.TemporaryDirectory() as folder, \

@@ -134,6 +134,7 @@ class DialogueTrackTests(unittest.TestCase):
 
 class WorkerTests(unittest.TestCase):
     def test_separate_writes_subtitles_to_the_job_with_stems_elsewhere(self):
+        import cpu_affinity
         import worker
 
         with TemporaryDirectory() as temp:
@@ -163,8 +164,9 @@ class WorkerTests(unittest.TestCase):
                     with patch.object(sys, "argv", args), patch.dict(os.environ), patch.dict(sys.modules, {
                         "separate": SimpleNamespace(run=lambda *_: None),
                         "subtitles": SimpleNamespace(run=read_subtitles),
-                    }):
+                    }), patch.object(cpu_affinity, "prefer_performance_cores") as affinity:
                         self.assertEqual(worker.main(), 0)
+                    affinity.assert_called_once_with("separate")
                     self.assertTrue(captured.is_set())
                     self.assertEqual(read_json(dest)["cues"][0]["text"], "我们回家")
                     if explicit:

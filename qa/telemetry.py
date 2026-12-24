@@ -30,10 +30,15 @@ def snapshot():
         keys = KEYS[:-1]
     else:
         keys = KEYS
-    cpu = psutil.cpu_times()
-    return dict(cpu_busy=cpu.user + cpu.system, cpu_idle=cpu.idle, ram_gib=(ram.total - ram.available) / 2**30,
+    cores = [cpu_counters(cpu) for cpu in psutil.cpu_times(percpu=True)]
+    cpu = {key: sum(core[key] for core in cores) for key in ("cpu_busy", "cpu_idle")}
+    return dict(cpu_cores=cores, **cpu, ram_gib=(ram.total - ram.available) / 2**30,
                 ram_total_gib=ram.total / 2**30, read_bytes=disk.read_bytes,
                 write_bytes=disk.write_bytes, **dict(zip(keys, map(float, fields), strict=True)))
+
+
+def cpu_counters(cpu):
+    return dict(cpu_busy=cpu.user + cpu.system, cpu_idle=cpu.idle)
 
 
 def slow(reference, seconds):
@@ -75,6 +80,13 @@ def aggregate(rows):
         if key == "cpu_pct" and "cpu_busy" in rows[0]:
             intervals = [v for v in values[1:] if v is not None]
             stats[key] = dict(avg=cpu_percent(rows[0], rows[-1]), peak=max(intervals, default=None))
+        elif key == "cpu_cores":
+            stats["cpu_core_pct"] = [
+                dict(index=index, avg=cpu_percent(cores[0], cores[-1]),
+                     peak=max((pct for first, last in zip(cores, cores[1:])
+                               if (pct := cpu_percent(first, last)) is not None), default=None))
+                for index, cores in enumerate(zip(*values, strict=True))
+            ]
         elif key.endswith("_bytes"):
             stats[key] = values[-1] - values[0]
         else:
@@ -110,7 +122,14 @@ class Run:
         self.summary.update(total_s=time.perf_counter() - self.started, status=status)
         temp = self.folder / "summary.tmp"
         temp.write_text(json.dumps(self.summary, indent=2), encoding="utf8")
-        temp.replace(self.folder / "summary.json")
+        for delay in (0.01, 0.025, 0.05, 0.1, None):
+            try:
+                temp.replace(self.folder / "summary.json")
+                break
+            except PermissionError:
+                if delay is None:
+                    raise
+                time.sleep(delay)
 
     def poll(self):
         while not self.stop.wait(.9):
@@ -195,7 +214,8 @@ def baseline(run, event):
     summary.update({k: v for k, v in event.items() if k not in ("event", "stage")})
     summary["settings"] = {key: value for key, value in os.environ.items()
                            if key in ("DUB_SEPARATOR_BATCH", "DUB_ASR_BATCH", "DUB_OCR_WORKERS",
-                                      "DUB_CLOUD_VISION", "DUB_TTS_BATCH", "DUB_CLOUD_REVIEW")}
+                                      "DUB_CLOUD_VISION", "DUB_TTS_BATCH", "DUB_CLOUD_REVIEW",
+                                      "DUB_PREFER_PERFORMANCE_CORES")}
     summary["source_sha256"] = digest(event["source"])
     run.summary.update(summary)
     if not explicit and (summary["mode"] not in ("run", "run-subtitles", "project-run", "stage", "resume", "pause-run") or

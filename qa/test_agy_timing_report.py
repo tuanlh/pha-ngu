@@ -12,6 +12,23 @@ class TimingTest(unittest.TestCase):
         self.assertIsNone(result["outside_active_s"])
         self.assertEqual(result["calls"], [])
 
+    def test_voice_only_report_accepts_no_agy_log(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            profile = folder / "work" / "profiles" / "fixture"
+            profile.mkdir(parents=True)
+            (profile / "summary.json").write_text(json.dumps({
+                "status": "ok", "stages": {"voice": {"seconds": 10}}, "total_s": 11,
+            }))
+            (folder / "timing.jsonl").write_text(json.dumps({
+                "name": "voice_model_load", "start": 1, "end": 4, "ok": True,
+            }))
+            main(folder)
+            result = json.loads((folder / "report.json").read_text())
+        self.assertEqual(result["provider"]["records"], 0)
+        self.assertEqual(result["phases"], {})
+        self.assertEqual(result["local_model_phases"][0]["seconds"], 3)
+
     def test_parallel_streams_and_nested_requests(self):
         data = coverage([("vision", 1, 7), ("vision", 2, 3), ("review", 5, 8)])
         self.assertEqual(data["wall"], 7)

@@ -2279,6 +2279,18 @@ class VisionAndDialogueContextTests(unittest.TestCase):
                        {"gender": "female"}, {"start_ms": 2000}):
             self.assertNotIn("reply_address", reply([rows[0], {**rows[1], **change}, rows[2]]))
 
+        continuation = line(6500, "现在先收起来。")
+        medium = {**seen, 0: ("甲>乙", "m"), 3: ("乙>甲", "h")}
+        self.assertNotIn("reply_address", reply(tags=medium))
+        self.assertEqual(reply([*rows, continuation], medium)["reply_address"], "muội")
+        extended, _, _ = ct.vision_view([*rows, continuation], medium, bible)
+        fake = FakeCloud(bible, lambda n: ("Đi thôi.", "Tỷ...", "Tỷ nói rồi mà.", "Cất trước.")[n-1])
+        vi, labels, _ = run_batch(fake, extended, bible)
+        self.assertEqual((vi[1], labels[1]), ("Muội...", "乙>甲"))
+        self.assertNotIn("reply_address", reply([*rows, continuation], {**medium, 3: ("乙>甲", "m")}))
+        self.assertNotIn("reply_address", reply([*rows, {**continuation, "start_ms": 8000}], medium))
+        self.assertNotIn("reply_address", reply([*rows, {**continuation, "confirmed_dialogue": {"vi": "Cất."}}], medium))
+
     def test_late_victim_reveal_clears_the_dead_person_from_the_living_exchange(self):
         lines = [line(i * 1800, zh) for i, zh in enumerate((
             "两位官员长得一模一样", "刺客已经伏诛", "你们看好尸首", "我去报告。",
@@ -2309,6 +2321,41 @@ class VisionAndDialogueContextTests(unittest.TestCase):
         self.assertEqual(view[3]["seen"], "守卫>值班人")
         self.assertFalse(view[3]["seen_high"])
         self.assertFalse(ct.command_reassurance_labels(lines, 0, 4, {**labels, 1: "副官>守卫"}))
+
+    def test_departure_accusation_belongs_to_the_speaker_who_gave_the_order(self):
+        lines = [line(i * 1500, text) for i, text in enumerate((
+            "我去通知老板", "老板会认识你的", "别让他离开", "他打算趁机逃走",
+        ))]
+        seen = {0: ("甲>侍卫", "h"), 1: ("甲>侍卫", "m"), 2: ("乙>侍卫", "h"), 3: ("甲>侍卫", "m")}
+        view, raw, _ = ct.vision_view(lines, seen, {})
+        self.assertEqual(view[3]["seen"], "乙>侍卫")
+        self.assertEqual(raw[3], ("甲>侍卫", "m"))
+        for change in (
+            {**seen, 3: ("甲>侍卫", "h")},
+            {**seen, 2: ("乙>老板", "h")},
+        ):
+            control, _, _ = ct.vision_view(lines, change, {})
+            self.assertEqual(control[3]["seen"], "甲>侍卫")
+        for index in (0, 2, 3):
+            verified = [{**row, "confirmed_dialogue": {"speaker": "丙", "listener": "侍卫"}} if i == index
+                        else row for i, row in enumerate(lines)]
+            confirmed, _, _ = ct.vision_view(verified, seen, {})
+            self.assertEqual(confirmed[3]["seen"], "甲>侍卫")
+
+        answers = {1: "Ta đi báo với ông chủ.", 2: "Ông chủ sẽ nhận ra ngươi.",
+                   3: "Đừng để hắn đi.", 4: "Hắn định thừa cơ bỏ trốn."}
+
+        class KeepsWrongAccuser(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                text, cut = super().chat(system, user, **kwargs)
+                if kwargs["tag"]["kind"] != "review":
+                    text = text.replace("甲>乙", "甲>侍卫").replace("3|甲>侍卫", "3|乙>侍卫")
+                return text, cut
+
+        fake = KeepsWrongAccuser({}, answers.get, review=lambda _: "4|甲>侍卫|Hắn định thừa cơ bỏ trốn.")
+        vi, roles, _ = run_batch(fake, view)
+        self.assertEqual(roles[3], "乙>侍卫")
+        self.assertEqual(vi[3], answers[4])
 
     def test_later_reveal_is_context_and_disputed_intro_is_not_a_portrait(self):
         vs = ct.vision_speakers

@@ -21,6 +21,13 @@ def event(name, start, **fields):
         print(json.dumps(row), file=handle)
 
 
+def model_device(name, model, backend="pytorch"):
+    if not os.getenv("DUB_AGY_TIMING"):
+        return
+    devices = sorted({str(parameter.device) for parameter in model.parameters()})
+    event(name, perf_counter(), backend=backend, devices=devices)
+
+
 @contextmanager
 def span(name, start=None, **fields):
     if start is None:

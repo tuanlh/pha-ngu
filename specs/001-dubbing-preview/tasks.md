@@ -239,3 +239,10 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Phân loại trạng thái, thực hiện cài đặt/đăng nhập theo quy trình Google, kiểm tra lại và hủy.
 - [x] Chặn tác vụ cần AGY, dừng thử lại lỗi xác thực, tiếp tục từ điểm lưu và kiểm tra Voice/Export.
 - [x] Kiểm thử cô lập, chụp và soát GUI, lưu số đo, rà độc lập. [Bằng chứng và giới hạn kiểm thử](qa.md#t133--cài-đặt-và-khôi-phục-agy).
+
+## Đo lại hiệu năng sau T133
+
+- [x] Đo lại baseline trên host GPU thật, lưu tải nền, từng luồng CPU, RAM, GPU compute/NVENC/NVDEC, VRAM, I/O và mọi lượt lỗi. [Bằng chứng](qa.md#đo-lại-hiệu-năng-sau-t133)
+- [x] Cô lập Voice quá ngưỡng, xác nhận biện pháp khôi phục qua worker và kiểm đầu ra từng WAV. [Bằng chứng](qa.md#cô-lập-voice-trước-khi-tiếp-tục)
+- [ ] Đo A/B lặp theo cache và tải tương đương, với thời gian Vision, review, truyền cho CLI, chờ AGY và xử lý cục bộ. Cặp hoàn tất có tải khác, lượt lặp B4 hết quota. Đã loại phương án Vision thử nghiệm. [Bằng chứng](qa.md#ab-cô-lập-lịch-vision-trên-cùng-296-ảnh)
+- [x] Đối chiếu 296 lời, vai, đồng bộ và bản xuất. Chốt kết quả sau khi rà độc lập, với phạm vi đồng bộ theo hồ sơ và giải mã, chưa nghe trực tiếp. [Bằng chứng](qa.md#v47-hoàn-chỉnh-trên-host)

@@ -245,3 +245,9 @@ Khi đo mẫu thật, kiểm tra nội dung độc lập với thời gian. Vớ
 ## Khôi phục kết nối AGY (T133)
 
 Worker kiểm tra trạng thái đăng nhập, liệt kê model và gửi một lượt dò ngắn. GUI chạy cài đặt và đăng nhập trên luồng nền có hủy, sau đó tự kiểm tra lại. Mã lỗi AGY được giữ qua worker để chính sách thử lại và hộp khôi phục dùng cùng một phân loại.
+
+## Đo lại hiệu năng sau T133
+
+Dùng cùng mẫu cắt và ảnh chụp dữ liệu Project như T132. Mỗi lượt tạo job, cơ sở dữ liệu, đầu ra và thư mục stem riêng. So khớp hash nguồn, OCR và ASR. Lấy mẫu từng luồng CPU logic bên cạnh các bộ đếm toàn máy và toàn card. Các dấu mốc monotonic tách nạp mô hình khỏi xử lý còn lại và tách thời gian ghi yêu cầu vào CLI khỏi chờ kết quả. Lọc lượt có tác vụ ngoài chạy nặng. Chốt dừng stage dùng mốc T132 B5. Chạy nền tuần tự với worker VM.
+
+Thử ưu tiên lõi hiệu năng cho riêng worker Separate, ASR và Voice trên Windows hybrid sau các lượt chậm và đối chứng cô lập. Dùng EfficiencyClass của CPU Sets để nhận diện lõi, giữ giới hạn affinity từ tiến trình cha, chỉ đổi khi nhóm hiệu năng đủ ít nhất bốn luồng logic và ít nhất một nửa số luồng đang được cấp. Trên hệ một lớp, nhiều processor group hoặc khi API không đọc được, dùng lịch CPU mặc định. Cờ `DUB_PREFER_PERFORMANCE_CORES=0` dùng lịch mặc định để đối chứng với cùng đầu vào. [CPU Sets](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-system_cpu_set_information)

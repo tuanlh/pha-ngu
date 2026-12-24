@@ -1,5 +1,6 @@
 """Speaker gender classification (male/female) on CUDA using Common-Voice-Geneder-Detection."""
 
+from agy_timing import model_device, span
 from common import GENDER_FILES, GENDER_MODEL, GENDER_REVISION, progress, require_cuda, snapshot
 
 
@@ -38,9 +39,11 @@ def classify_lines(lines, audio_16k, batch_size=DEFAULT_BATCH_SIZE, progress_sta
     from transformers import AutoFeatureExtractor, AutoModelForAudioClassification
 
     progress(progress_start, "Đang nạp mô hình phân biệt giọng Nam/Nữ trên GPU.")
-    directory = snapshot(GENDER_MODEL, GENDER_REVISION, GENDER_FILES)
-    extractor = AutoFeatureExtractor.from_pretrained(directory, local_files_only=True)
-    model = AutoModelForAudioClassification.from_pretrained(directory, local_files_only=True).to("cuda").eval()
+    with span("asr_gender_model_load"):
+        directory = snapshot(GENDER_MODEL, GENDER_REVISION, GENDER_FILES)
+        extractor = AutoFeatureExtractor.from_pretrained(directory, local_files_only=True)
+        model = AutoModelForAudioClassification.from_pretrained(directory, local_files_only=True).to("cuda").eval()
+    model_device("asr_gender_model_device", model)
     id2label = getattr(model.config, "id2label", {0: "female", 1: "male"})
 
     classified = []

@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import os
 
+from agy_timing import model_device, span
 from common import (
     CODEC_FILES, CODEC_MODEL, CODEC_REVISION, Journal, TTS_FILES, TTS_MODEL, TTS_REVISION,
     UNCLEAR_DIALOGUE, atomic_replace, bounded_env_int, progress, read_json, require_cuda, snapshot, write_json,
@@ -19,6 +20,7 @@ SLOT_TAIL_MS = 650
 TEXT_VERSION = "t2"
 
 
+@span("voice_model_load")
 def load_model(batch_size):
     from vieneu import Vieneu
 
@@ -28,6 +30,9 @@ def load_model(batch_size):
                    device="cuda", backend="pytorch", max_batch_size=batch_size)
     if model.backend != "pytorch" or next(model.engine.model.parameters()).device.type != "cuda":
         raise RuntimeError("VieNeu đã không nạp được mô hình PyTorch lên CUDA.")
+    if os.getenv("DUB_AGY_TIMING"):
+        model_device("voice_model_device", model.engine.model, model.backend)
+        model_device("voice_codec_device", model.engine.audio_tokenizer, model.backend)
     return model
 
 
@@ -96,7 +101,8 @@ def run(source, output):
 
     if len(journal.entries) < len(lines):
         progress(0.0, "Đang nạp VieNeu v3 Turbo trên GPU.")
-        torch = require_cuda()
+        with span("voice_torch_init"):
+            torch = require_cuda()
         import numpy as np
         model = load_model(batch_size)
         preset = model.get_preset_voice(voice["name"])
@@ -106,6 +112,7 @@ def run(source, output):
             f"VieNeu v3 Turbo CUDA đang tạo giọng {voice['name']} cho mọi đoạn (batch {batch_size}).",
         )
 
+        @span("voice_write_batch")
         def _flush_chunk(chunk_start, chunk_lines, chunk_waves):
             for offset, (line, wave) in enumerate(zip(chunk_lines, chunk_waves, strict=True)):
                 index = chunk_start + offset + 1
@@ -128,8 +135,9 @@ def run(source, output):
                 torch.manual_seed(2026 + start)
                 chunk_texts = texts[start:start + len(batch)]
                 speak = [t for t in chunk_texts if t]
-                rendered = iter(model.infer_batch(speak, voice=preset, batch_size=batch_size)) if speak else iter(())
-                waveforms = [next(rendered) if t else np.zeros(480, dtype=np.float32) for t in chunk_texts]
+                with span("voice_infer_batch", lines=len(speak)):
+                    rendered = iter(model.infer_batch(speak, voice=preset, batch_size=batch_size)) if speak else iter(())
+                    waveforms = [next(rendered) if t else np.zeros(480, dtype=np.float32) for t in chunk_texts]
                 for offset, wave in enumerate(waveforms):
                     if (wave.size == 0 or not np.isfinite(wave).all()
                             or (chunk_texts[offset] and np.max(np.abs(wave)) < 0.001)):

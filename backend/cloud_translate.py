@@ -54,7 +54,7 @@ from translate import (
 from vision_speakers import announced_arrival
 
 BIBLE_VERSION = "cloud-bible-v14"
-PROMPT_VERSION = "cloud-dialogue-v45"
+PROMPT_VERSION = "cloud-dialogue-v47"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -810,6 +810,9 @@ GROUP_COMMAND_RE = re.compile(r"^(?:你们|尔等|诸位)(?!的)[^？?]+$")
 LEADER_PLAN_RE = re.compile(r"^我(?:就|先|会|去|来|要|亲自|自会)")
 REASSURANCE_RE = re.compile(r"^[\u3400-\u9fff]{2,10}?[，,\s]*(?:请)?放心[。！!，,\s]*$")
 GROUP_PROMISE_RE = re.compile(r"^(?:我们|我等|咱们|属下们)(?:绝不|一定|保证|绝对|必定|会|不会|定会)")
+STOP_DEPARTURE_RE = re.compile(r"^(?:别|不要|不能)让([他她])(?:跑|逃|溜|走|离开)")
+DEPARTURE_MOTIVE_RE = re.compile(r"^([他她])(?:想|要|打算)(?:借机|趁机|乘机)(?:跑|逃|溜|走|离开|开溜)")
+DECLARE_DEPARTURE_RE = re.compile(r"^(?:我|本官|本将)(?:要|这就|先|现在)?(?:去|走|离开)")
 
 
 def command_reassurance_labels(lines, start, end, labels):
@@ -830,6 +833,36 @@ def command_reassurance_labels(lines, start, end, labels):
             if start <= j < end and not lines[j].get("confirmed_dialogue"):
                 revisions[j] = f"{listeners or '?'}>{speaker}"
     return revisions
+
+
+def departure_accusation_labels(lines, start, end, labels, vision=None):
+    """Keep a third-person accusation with the command it just explained."""
+    revisions = {}
+    for i in range(max(2, start), end):
+        row, command = lines[i], lines[i - 1]
+        if row.get("confirmed_dialogue") or command.get("confirmed_dialogue") or row.get("seen_high"):
+            continue
+        if vision and vision.get(i, ("", ""))[1] == "h":
+            continue
+        accuse = DEPARTURE_MOTIVE_RE.match(mandarin(row))
+        stop = STOP_DEPARTURE_RE.match(mandarin(command))
+        if not accuse or not stop or accuse[1] != stop[1] or not -100 <= row["start_ms"] - command["end_ms"] <= 900:
+            continue
+        target, _, audience = labels.get(i, "").partition(">")
+        order_speaker, _, order_audience = labels.get(i - 1, "").partition(">")
+        if (target in {"", "?", "？", order_speaker, audience} or order_speaker in {"", "?", "？", audience}
+                or audience in {"", "?", "？"} or audience != order_audience):
+            continue
+        for j in range(i - 2, max(-1, i - 5), -1):
+            if command["start_ms"] - lines[j]["end_ms"] > 8000:
+                break
+            if (not lines[j].get("confirmed_dialogue") and labels.get(j) == labels.get(i)
+                    and DECLARE_DEPARTURE_RE.match(mandarin(lines[j]))):
+                revisions[i] = labels[i - 1]
+                break
+    return revisions
+
+
 VISUAL_MALE_RE = re.compile(r".+(?:男子|男人)$")
 VISUAL_FEMALE_RE = re.compile(r".+(?:女子|女人)$")
 
@@ -1725,6 +1758,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         lessons.extend(review_log)  # the next batch of this stream sees them, after the cached earlier lines
     exchange_labels = identity_exchange_labels(lines, start, end, speakers, characters)
     exchange_labels.update(command_reassurance_labels(lines, start, end, speakers))
+    exchange_labels.update(departure_accusation_labels(lines, start, end, speakers))
     stable_plans = conditional_plan_labels(lines, start, end, speakers)
     exchange_labels.update(stable_plans)
     exchange_labels.update({i: lines[i]["seen"] for i in range(start, end)
@@ -2070,9 +2104,18 @@ def split_reply_address(lines, i, tags, seen, pairs):
             or not 0 <= after["start_ms"] - row["end_ms"] <= 200
             or row.get("gender") != after.get("gender")
             or seen.get(i) != (tags.get(i), "m")
-            or seen.get(i-1) != (tags.get(i), "h")
             or seen.get(i+1) != (tags.get(i+1), "h")):
         return None
+    if seen.get(i-1) != (tags.get(i), "h"):
+        # A medium-confidence preceding shot also needs another close, confident
+        # utterance of the respondent to establish the direction of the exchange.
+        if (seen.get(i-1) != (tags.get(i), "m") or i + 2 >= len(lines)
+                or seen.get(i+2) != (tags[i+1], "h")):
+            return None
+        continuation = lines[i+2]
+        if (continuation.get("confirmed_dialogue") or continuation.get("gender") != after.get("gender")
+                or not 0 <= continuation["start_ms"] - after["end_ms"] <= 900):
+            return None
     speaker, _, listener = tags[i+1].partition(">")
     if tags.get(i) != f"{listener}>{speaker}" or "?" in (speaker, listener):
         return None
@@ -2087,6 +2130,7 @@ def vision_view(lines, seen, bible, dead_roles=None):
     seen = {i: (who, sure) for i, (who, sure) in seen.items()
             if not vision_speakers.same_person_label(who, participants)}
     tags = sanitize_seen(lines, vision_speakers.seen_tags(seen), bible, dead_roles)
+    tags.update(departure_accusation_labels(lines, 0, len(lines), tags, seen))
     pairs = address_pairs(bible)
     replies = {i: address for i in tags if (address := split_reply_address(lines, i, tags, seen, pairs))}
     return [

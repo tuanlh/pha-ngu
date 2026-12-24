@@ -5,6 +5,9 @@ from pathlib import Path
 import sys
 
 
+LOCAL_MODEL_PREFIXES = ("asr_", "separate_", "voice_")
+
+
 def coverage(intervals):
     """Wall time, including how much each label alone occupied, even with nested calls."""
     changes = defaultdict(Counter)
@@ -52,7 +55,8 @@ def report(rows, stage_s):
     intervals, calls, activity = [], [], []
     phases, totals = {}, defaultdict(Counter)
     for r in rows:
-        if (worker and r["pid"] != worker["pid"]) or r.get("kind") == "probe":
+        if ((worker and r["pid"] != worker["pid"]) or r.get("kind") == "probe"
+                or r["name"].startswith(LOCAL_MODEL_PREFIXES)):
             continue
         name = r["name"]
         if name != "request":
@@ -106,6 +110,8 @@ def main(folder):
     result = report(rows, data["stages"].get("translate", {}).get("seconds"))
     result["status"] = data["status"]
     result["total_s"] = data["total_s"]
+    result["local_model_phases"] = [dict(r, seconds=r["end"] - r["start"]) for r in rows
+                                    if r["name"].startswith(LOCAL_MODEL_PREFIXES)]
     result["other_processes"] = [r for r in rows if r["name"] == "request"
                                  and r["request_id"] not in {c["request_id"] for c in result["calls"]}]
     logs = records("agy.jsonl")

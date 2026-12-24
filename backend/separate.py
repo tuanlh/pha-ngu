@@ -5,6 +5,7 @@ from itertools import chain, islice
 import logging
 import os
 
+from agy_timing import model_device, span
 from common import (
     SEPARATOR_MODEL, atomic_replace, bounded_env_int, progress, require_cuda, separator_models,
     verify_separator_files,
@@ -15,6 +16,7 @@ from pcm import PcmAudio, wav_format
 MODEL_RATE = 44100
 
 
+@span("separate_model_load")
 def load_model():
     from audio_separator.separator import Separator
 
@@ -32,6 +34,7 @@ def load_model():
     model = separator.model_instance.model_run
     if next(model.parameters()).device.type != "cuda":
         raise RuntimeError("BS-RoFormer chưa nạp được lên CUDA.")
+    model_device("separate_model_device", model)
     config = separator.model_instance.model_data_cfgdict
     hop = getattr(config.model, "stft_hop_length", None) or config.audio.hop_length
     samples = int(hop) * (int(config.inference.dim_t) - 1)

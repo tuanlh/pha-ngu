@@ -142,6 +142,17 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T131 — Đo hiệu năng QA | Đã chọn chốt đồng bộ tại Runtime và lưu riêng từng lượt. Xem [QA](qa.md#t131--đo-hiệu-năng-qa). |
 | T132 — Đo AGY | Cắt hình cục bộ trong khi chờ Bible. Giữ thứ tự gọi Vision và dịch. Xem [phép đo](qa.md#t132--đo-sâu-agy). |
 | T133 — Cài đặt và khôi phục AGY | Dùng quy trình CLI chính thức cho Windows, đăng nhập qua trình duyệt Google. Phân loại riêng lỗi cài đặt, tài khoản, hạn mức và model. Dừng thử lại với lỗi cần người dùng xử lý. Không đọc kho thông tin đăng nhập, không cài hoặc đăng xuất ngầm, không dùng kết quả dò cũ để cho qua preflight. [Lệnh CLI](https://antigravity.google/docs/cli/reference/), [cài đặt và xác thực](https://antigravity.google/docs/install/?tab=cli). |
+| Đo lại hiệu năng sau T133 | Đo từng luồng CPU và các pha khởi tạo worker. Voice 49,178 giây cô lập giảm còn 27,624 giây khi đặt lịch trên các lõi hiệu năng, toàn bộ WAV trùng. OMP/MKL 4 và batch 32 không đạt ngưỡng. Dùng nguyên bản dịch cũ vẫn chậm với lịch CPU mặc định. [Bằng chứng](qa.md#đo-lại-hiệu-năng-sau-t133). |
+
+Hai lượt Separate mặc định có đuôi OCR quá ngưỡng trên host. Thử 4 worker dựa trên đối chứng T129 thì nạp nhanh hơn và có tiến triển nhiều hơn, vẫn quá ngưỡng 155,153 giây. Cùng 8 worker trên lớp lõi hiệu năng đạt 123,447 giây và giữ nguyên hash 295 cue. Giữ cấu hình OCR và model, thử chung chính sách ưu tiên lõi cho hai worker Separate và Voice. Chưa kết luận tốc độ trên CPU khác hay nguyên nhân ở từng luồng ONNX. [Kiểm Separate và OCR](qa.md#lượt-toàn-pipeline-a2-dừng-tại-ocr)
+
+Ở Vision, phát lại thời lượng phục vụ quan sát được trên bốn hàng đợi cho A2/B4/B5/T133, giả định một yêu cầu lấy chỗ trống tiếp theo. Cho các khối nhỏ xếp theo thứ tự nguồn đổi 58,47→58,35, 58,98→57,51, 67,94→63,65 và 81,47→67,94 giây. Đây là ước lượng để chọn phép thử; độ trễ dịch vụ và thứ tự các phiên dùng lại có thể thay đổi khi chạy thật. So Vision và Translate theo thời gian tường vì phần xếp hàng bên ngoài semaphore đổi vị trí lấy mốc. Giữ cùng giới hạn bốn yêu cầu, cùng khung, prompt và review. Phương án xen kẽ Vision với dịch đã có quyết định riêng và chưa thử lại. [Mô phỏng](../../work/qa-t134-performance/vision-queue-replay.json)
+
+Rà độc lập phát hiện Vision mức vừa gán lời giải thích một mệnh lệnh cho chính người bị cáo buộc bỏ trốn. V46 giữ bằng chứng vai từ câu ra lệnh và lời tuyên bố sẽ rời đi trước đó. Giữ nhãn mạnh, xác nhận tay và không suy quan hệ từ từ khóa bỏ trốn đơn lẻ. Phát lại 39.796 dòng có nhãn Vision trong 109 tệp cho đúng một chỉnh sửa, ở lượt B3. [Phát lại](../../work/qa-t134-performance/departure-replay.json)
+
+Bỏ hàng đợi Vision chung sau đối chứng thực. Vision 63,807→64,944 giây trên cùng ảnh, Translate 187,048→180,427 giây do thời gian pha thoại biến động. Lượt đảo thứ tự B4 dừng do hạn mức sau 203,922 giây và không sinh đủ lời. Giữ lịch hiện tại và sửa phân loại thông báo quota quan sát được. Không quy tăng tốc cho ứng viên từ thời gian thoại hoặc số token cache. [QA](qa.md#ab-cô-lập-lịch-vision-trên-cùng-296-ảnh)
+
+V47 xử lý hồi quy xưng hô của đại từ đứng riêng ở lượt đủ thời gian 440,360 giây. Lỗi xảy ra khi hai nhãn trước và tại đại từ đều mức vừa; thêm bằng chứng hai câu đáp liền nhau cùng nhãn mạnh trước khi sửa. Giữ trường hợp V45 trước đó và loại phương án sửa từ một nhãn vừa đơn lẻ. [Replay](../../work/qa-t134-performance/short-reply-replay.json)
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 

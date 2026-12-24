@@ -10,6 +10,9 @@ import traceback
 from threading import Thread
 
 
+PERFORMANCE_CORE_STAGES = {"separate": "separate", "asr": "asr", "tts": "voice"}
+
+
 # Audio/model libraries may write arbitrary output to stdout. Preserve the original
 # for the app protocol and send incidental text to the stage's diagnostic log.
 sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -69,6 +72,9 @@ def main():
                 cloud.check(args.output)
             else:
                 implementation = importlib.import_module(args.stage)
+                if args.stage in PERFORMANCE_CORE_STAGES:
+                    from cpu_affinity import prefer_performance_cores
+                    prefer_performance_cores(PERFORMANCE_CORE_STAGES[args.stage])
                 if args.stage == "separate":
                     reader = None
                     subtitle_output = args.subtitle_output or args.output.with_name("subtitles.json")

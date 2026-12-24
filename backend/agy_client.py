@@ -89,7 +89,7 @@ def failure_state(message):
                             "missing authentication credential"),
         "login_required": ("not logged in", "not signed in", "authentication required",
                            "please log in", "please sign in", "agy login"),
-        "quota_exhausted": ("resource_exhausted", "quota exceeded", "quota has been exceeded", "quota exhausted",
+        "quota_exhausted": ("resource_exhausted", "quota exceeded", "quota has been exceeded", "quota exhausted", "quota reached",
                             "rate limit", "http 429", "too many requests"),
         "model_error": ("model_not_found", "unknown model", "invalid model", "model not found",
                         "model is not available", "model not available"),

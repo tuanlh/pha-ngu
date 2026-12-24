@@ -4,6 +4,7 @@ import math
 import os
 from pathlib import Path
 import re
+from agy_timing import model_device, span
 from subtitle_evidence import load_evidence
 from subtitle_timeline import FILLER_CHAR, compact, fuse, is_sound_effect
 
@@ -271,7 +272,8 @@ def run(source, output):
         audio = PcmAudio(pcm, SAMPLE_RATE, mono=True)
         audio_full = audio[0:len(audio)]
 
-    chunks = speech_chunks(audio_full, duration_ms)
+    with span("asr_vad"):
+        chunks = speech_chunks(audio_full, duration_ms)
     raw_output = output.with_suffix(".raw.json")
     if not chunks:
         write_json(raw_output, [])
@@ -283,20 +285,25 @@ def run(source, output):
     aligner_dir = snapshot(ALIGNER_MODEL, ALIGNER_REVISION, ALIGNER_FILES)
 
     progress(0.05, f"Đang nạp Qwen3-ASR 1.7B + ForcedAligner 0.6B trên CUDA ({len(chunks)} đoạn thoại).")
-    model = Qwen3ASRModel.from_pretrained(
-        asr_dir,
-        dtype=torch.bfloat16,
-        device_map="cuda:0",
-        forced_aligner=aligner_dir,
-        forced_aligner_kwargs={"dtype": torch.bfloat16, "device_map": "cuda:0"},
-        max_inference_batch_size=batch_size,
-        max_new_tokens=512,
-    )
+    with span("asr_model_load"):
+        model = Qwen3ASRModel.from_pretrained(
+            asr_dir,
+            dtype=torch.bfloat16,
+            device_map="cuda:0",
+            forced_aligner=aligner_dir,
+            forced_aligner_kwargs={"dtype": torch.bfloat16, "device_map": "cuda:0"},
+            max_inference_batch_size=batch_size,
+            max_new_tokens=512,
+        )
 
     try:
+        if os.getenv("DUB_AGY_TIMING"):
+            model_device("asr_model_device", model.model, model.backend)
+            model_device("asr_aligner_device", model.forced_aligner.model)
         # A list of generated phrases can be emitted verbatim as speech.
         # Keep ASR audio-conditioned and use the film glossary downstream.
-        result = transcribe_chunks(model, audio_full, chunks, duration_ms, batch_size)
+        with span("asr_transcribe"):
+            result = transcribe_chunks(model, audio_full, chunks, duration_ms, batch_size)
         # Preserve aligned speech before OCR fusion, retries, filtering and gender annotation.
         write_json(raw_output, result)
         evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
@@ -313,7 +320,8 @@ def run(source, output):
                     ))
                     progress(0.83, f"Đã kiểm tra âm thanh cho {len(decoded)}/{len(rows)} câu phụ đề.")
                 return decoded
-            result = fuse(deduplicate(result), evidence, duration_ms, retry)
+            with span("asr_fuse_ocr"):
+                result = fuse(deduplicate(result), evidence, duration_ms, retry)
     finally:
         del model
         torch.cuda.empty_cache()
@@ -323,6 +331,7 @@ def run(source, output):
     backing_path = Path(backing_env) if backing_env else Path(source).with_name("backing.wav")
     result = filter_non_speech_and_singing(result, audio_full, backing_path)
     if result:
-        result = classify_lines(result, audio_full, progress_start=0.84, progress_end=0.99)
+        with span("asr_gender"):
+            result = classify_lines(result, audio_full, progress_start=0.84, progress_end=0.99)
     write_json(output, result)
     progress(1.0, f"Đã nhận dạng {len(result)} đoạn thoại tiếng Trung bằng Qwen3-ASR 1.7B + ForcedAligner và phân biệt Nam/Nữ.")

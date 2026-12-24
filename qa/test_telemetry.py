@@ -7,6 +7,26 @@ import telemetry
 
 
 class TelemetryTests(unittest.TestCase):
+    def test_summary_replace_retries_a_temporary_windows_sharing_error(self):
+        import json
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            run = SimpleNamespace(folder=folder, started=telemetry.time.perf_counter(), summary={})
+            replace = Path.replace
+            failures = [PermissionError("reader briefly holds summary.json")]
+
+            def intermittent(path, target):
+                if failures:
+                    raise failures.pop()
+                return replace(path, target)
+
+            with patch.object(Path, "replace", intermittent), patch.object(telemetry.time, "sleep") as sleep:
+                telemetry.Run.save(run, "ok")
+            sleep.assert_called_once_with(0.01)
+            self.assertEqual(json.loads((folder / "summary.json").read_text())["status"], "ok")
+
     def test_limit(self):
         self.assertFalse(telemetry.slow(1, 5))
         self.assertFalse(telemetry.slow(100, 125))
@@ -111,6 +131,16 @@ class TelemetryTests(unittest.TestCase):
                 dict(cpu_busy=1, cpu_idle=1, cpu_pct=50),
                 dict(cpu_busy=1, cpu_idle=9, cpu_pct=0)]
         self.assertEqual(telemetry.aggregate(rows)["cpu_pct"], {"avg": 10, "peak": 50})
+
+    def test_logical_cpu_intervals_are_reported_separately(self):
+        def sample(*cores):
+            return {"cpu_cores": [dict(cpu_busy=busy, cpu_idle=idle) for busy, idle in cores]}
+
+        rows = [sample((0, 0), (0, 0)), sample((1, 1), (2, 0)), sample((1, 9), (3, 1))]
+        self.assertEqual(telemetry.aggregate(rows)["cpu_core_pct"], [
+            {"index": 0, "avg": 10, "peak": 50},
+            {"index": 1, "avg": 75, "peak": 100},
+        ])
 
     def test_explicit_workload_mismatch(self):
         import os
