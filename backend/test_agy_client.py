@@ -230,6 +230,7 @@ class AgyClientTests(unittest.TestCase):
                 "DUB_AGY_MODEL": "gemini-helium-medium",
                 "DUB_AGY_MAX_CONCURRENT": "2",
                 "DUB_CLOUD_LOG": str(log_file),
+                "DUB_AGY_TIMING": str(Path(tmp) / "timing.jsonl"),
             }
             with patch.dict(os.environ, env, clear=False), patch.object(agy_client, "AgySession", FakeSession):
                 client = cloud.Client()
@@ -255,6 +256,12 @@ class AgyClientTests(unittest.TestCase):
             self.assertEqual(rows[1]["ms"], 500)
             self.assertGreaterEqual(rows[1]["queue_ms"], 0)
             self.assertGreaterEqual(rows[1]["wall_ms"], rows[1]["queue_ms"])
+            timing = [json.loads(x) for x in (Path(tmp) / "timing.jsonl").read_text().splitlines()]
+            self.assertEqual([r["ok"] for r in timing], [False, True])
+            self.assertEqual(timing[0]["request_id"], timing[1]["request_id"])
+            self.assertLess(timing[0]["retry_begin"], timing[0]["retry_end"])
+            self.assertLessEqual(timing[0]["end"], timing[1]["start"])
+            self.assertNotIn("prompt", str(timing))
 
     def test_check_report_schema(self):
         class FakeClient:

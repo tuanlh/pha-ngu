@@ -76,3 +76,9 @@ V43 kiểm lỗi đổi chủ thể chịu kiểm tra thành hành động khó 
 ### T131 — Tự nhận vai trong câu ngắn
 
 V44 giữ chủ thể ngôi thứ nhất khi lược cụm tự mô tả. Nếu nguồn cho biết chính người nói là kẻ mạo danh mà lượt soát lại biến họ thành người bị mạo danh, không nhận đề xuất và gửi lại để dịch. Chặn khi vẫn đảo vai sau các lượt sửa. Dùng chung bộ kiểm khi hậu kiểm. Không áp đặt nhân vật hay cách dịch cố định.
+
+### T132 — Chuẩn bị ảnh trước Vision
+
+Chỉ thời điểm cắt ảnh thay đổi. Dùng cùng mốc giữa lời, lệnh FFmpeg và đường dẫn ảnh. Việc sửa tên sau Bible không đổi mốc thời gian. Vision vẫn rà lại các tệp thiếu và dùng đúng Bible đã hợp nhất với Project. Dịch, sửa và review giữ nguyên điều kiện, giới hạn phiên và số yêu cầu đồng thời. Dùng `DUB_AGY_PREFETCH=0` để đối chứng tuần tự.
+
+V45 xử lý đại từ đứng riêng nối ngay câu phản ứng khi Vision mức vừa mâu thuẫn với hai câu lân cận và Bible có cặp đối ứng. Sau review áp dụng cặp xưng hô Project đã khóa cho đại từ số ít rõ nghĩa khi nhãn dịch trùng Vision mạnh. Giữ nguyên lời đã xác nhận, nhãn yếu, độc thoại và trường hợp không rõ người nghe. Không ghi đè checkpoint cũ hay sửa tệp dịch thủ công.

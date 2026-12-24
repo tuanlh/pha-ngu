@@ -137,3 +137,5 @@ Mốc mặc định trong qa/t129-baseline.json áp dụng theo SHA-256 của m�
 Chốt đồng bộ từ chối chuyển bước khi thời gian vượt cả 125% mốc lẫn mốc cộng 5 giây, sai hash kiểm chất lượng hoặc lỗi đo. Giữ nguyên job, logs và hồ sơ đo. Điều tra nguyên nhân, sửa ứng dụng, đo lại đúng bước trong điều kiện tương đương, kiểm nội dung rồi mới tiếp tục. Khi chạy lại Translate hay Voice, tách biệt checkpoint nếu cần so lượt lạnh. Không dùng resume có cache để chứng minh đã sửa chậm ở lượt lạnh.
 
 ### Đo chi tiết AGY
+
+Khi đo QA, chọn thư mục riêng cho từng lượt. Đặt `DUB_AGY_TIMING` tới tệp JSONL mới để ghi mốc đơn điệu, `DUB_CLOUD_LOG` tới tệp khác để đối chiếu model, mã cuộc hội thoại và token. Giữ đo phần cứng tự động và mốc so sánh theo T131. Với một thư mục chứa `timing.jsonl`, `agy.jsonl` và một hồ sơ `work/profiles/*/summary.json`, chạy `python qa/agy_timing_report.py THU_MUC` để tạo `report.json`. Đối chiếu trên đúng Project đã xác nhận, cùng đầu vào, cache, giới hạn và review. Mặc định cắt khung hình trong lúc chờ Bible nếu dùng Vision. Đặt `DUB_AGY_PREFETCH=0` cho đối chứng. Không cộng thời gian các yêu cầu chạy song song thành tổng lượt.

@@ -71,3 +71,11 @@ MP4 giữ 180,000 giây, 5.400 khung hình 1920 × 1078 ở 30 fps, AAC 48 kHz s
 ## T131 — Mốc so theo tải
 
 Mẫu cắt p2t1-12min.mp4, 720 giây, OCR 295 cue, 296 dòng, job mới, nguồn và trọng số đã có trên máy. Dùng số T129 theo job và thay riêng ASR bằng số worker T130 có stem và OCR sẵn. Mốc ASR 39,243 giây chặt hơn tổng ba lệnh 39,714 giây gồm cả FFmpeg và ffprobe. So theo ngưỡng vận hành trong [hướng dẫn](../../docs/phat-trien.md#đo-hiệu-năng-khi-qa-video). Số liệu hiện tại trong [QA](qa.md#t131--đo-hiệu-năng-qa). Không coi lần chạy dừng giữa chừng là mốc hoàn thành.
+
+### T132 — Cách đọc báo cáo AGY
+
+Đơn vị giây. `calls` có mốc gốc và các khoảng rời nhau theo lần thử. `queue` chờ semaphore, `prepare` lấy phiên và chuẩn bị dữ liệu, `start_check` kiểm tra hoặc tạo tiến trình, `submit` đến lúc ghi xong stdin, `to_init` đến sự kiện init nếu có, `response` đến kết quả sau init hoặc sau khi ghi xong trên phiên ấm. `local` gồm dọn tệp và ghi log, `backoff` là thời gian ngủ thật, `incomplete` là khoảng chưa phân tách được khi lỗi. `cold_to_init_s` từ trước kiểm tra tiến trình tới lúc đọc init bao gồm cả ghi stdin, không cộng lần hai. CLI không cung cấp riêng thời gian máy chủ, mạng hoặc khởi động nội bộ. `first_step` là lúc đọc sự kiện đầu, không phải thời gian đến token đầu.
+
+`request_windows` tính hợp các khoảng theo loại việc. `active` nhóm theo Bible, ảnh, Vision, main, review, fix và bỏ chờ semaphore cùng backoff. `wall` tính mỗi thời điểm một lần, `parallel` khi ít nhất hai việc cùng chạy, `exclusive` khi chỉ một loại hoạt động. `outside_active_s` còn gồm khởi động worker, ghép dữ liệu, thời gian chờ không chồng lấp và kết thúc. `last_dialogue_stream` tách luồng kết thúc cuối theo loại yêu cầu và phần còn lại trong pha thoại khi dùng lịch tuần tự giữa Vision và dịch. Đây là số đo theo lịch thực, không dự đoán thay đổi khi bỏ một bước. `front.parallel` đo phần giao giữa chuẩn bị Bible và cắt ảnh. Tổng thực và chốt dừng lấy từ hồ sơ T131.
+
+Khi có mốc `prepared`, `prepare` kết thúc sau khi dựng văn bản và ghi ảnh cục bộ. `dispatch` là khoảng từ mốc đó tới lúc vào kiểm tra tiến trình. `submit` chỉ đo gửi văn bản qua stdin đến CLI. CLI đọc ảnh cục bộ và gửi lên dịch vụ trong cửa sổ phản hồi, chưa cung cấp mốc để trừ thời gian tải ảnh từ thời gian xử lý phía máy chủ.

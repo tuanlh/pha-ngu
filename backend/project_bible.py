@@ -47,6 +47,24 @@ def _zh_by_id(project_bible):
     return {c.get("id"): str(c.get("zh") or "").strip() for c in project_bible.get("characters") or [] if c.get("id")}
 
 
+def locked_addresses(book):
+    """Return unambiguous directed address pairs explicitly locked by the owner."""
+    names = _zh_by_id(book)
+    result = {}
+    for rel in book.get("relationships") or []:
+        if not rel.get("locked"):
+            continue
+        a, b = (names.get(rel.get(k)) for k in ("char_a_id", "char_b_id"))
+        if not a or not b or a == b:
+            continue
+        for key, direction in ((f"{a}>{b}", "a_to_b"), (f"{b}>{a}", "b_to_a")):
+            terms = rel.get(direction) or {}
+            pair = tuple(str(terms.get(k) or "").strip() for k in ("self_vi", "other_vi"))
+            if all(t and t.replace(" ", "").isalpha() for t in pair):
+                result[key] = pair if result.get(key, pair) == pair else None
+    return result
+
+
 def to_translation_prior(project_bible, transcript_text="", confirmed_references=()):
     """Convert Project Bible v2 into (prior_bible_for_cloud, locked_overrides).
 

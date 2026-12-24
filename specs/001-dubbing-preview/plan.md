@@ -236,3 +236,7 @@ Trong mỗi nhóm tối đa bốn lô, xếp đoạn VAD theo số mẫu audio �
 CLI QA khởi động một tiến trình Python qua stdin/stdout riêng. Runtime gửi sự kiện đồng bộ trước và sau process_stage ở cả luồng job và verify_stage. Số giây dùng Instant của Rust. Lỗi phản hồi trả về qua nhánh lỗi hiện có trước khi vòng lặp tiến sang bước tiếp. GUI không tạo bộ đo. Dữ liệu nằm ngoài snapshot của job, lưu theo lượt. Xem [hướng dẫn](../../docs/phat-trien.md#đo-hiệu-năng-khi-qa-video).
 
 Khi đo mẫu thật, kiểm tra nội dung độc lập với thời gian. Với mẫu lần này, T131 bổ sung v43 vào bước kiểm dịch hiện có để bắt cả biến thể bị động của câu đảo chiều chịu kiểm tra. Làm mới bản dịch theo version và kiểm lại toàn lượt trên cùng Project, không dùng lại checkpoint dịch v42.
+
+### T132 — Đo sâu AGY
+
+Đồng hồ đơn điệu trong worker ghi mốc theo yêu cầu và lần thử, tách probe bằng PID. Dùng cùng quy trình đo và chốt stage T131. Chỉ khi bật Vision, có video và chưa có tệp Bible mới cho một tác vụ cắt hình chạy cùng prepare_bible. Giữ bốn tiến trình cắt tối đa như cũ. Khi Bible lỗi, chặn lượt cắt còn trong hàng đợi và đợi các lệnh đang chạy kết thúc. Lỗi cắt phải truyền lại trước Vision.

@@ -521,4 +521,6 @@ def run(source, output):
     """Translate stage: runs exclusively through Antigravity CLI (`agy`)."""
     import cloud_translate
 
-    return cloud_translate.run(source, output)
+    import agy_timing
+    with agy_timing.span("worker"):
+        return cloud_translate.run(source, output)

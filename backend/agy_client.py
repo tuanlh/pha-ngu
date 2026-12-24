@@ -34,6 +34,8 @@ import tempfile
 import threading
 import time
 
+import agy_timing as timing
+
 SETTING_NAME = "cloud_api"
 DEFAULT_MODEL = "gemini-helium-medium"
 DEFAULT_MAX_CONCURRENT = 2
@@ -587,7 +589,9 @@ class AgySession:
             if self.proc is not None and self.last_context_tokens >= self.max_context_tokens:
                 self._terminate_proc()
                 recycled = True
+            timing.mark("spawn_begin")
             self._start()
+            timing.mark("spawn_end")
             proc = self.proc
             payload = json.dumps({"event": "user", "message": {"content": prompt_text}}, ensure_ascii=False)
             started = time.monotonic()
@@ -599,6 +603,7 @@ class AgySession:
                 try:
                     proc.stdin.write(payload + "\n")
                     proc.stdin.flush()
+                    result_holder["sent"] = timing.perf_counter()
                     while True:
                         line = proc.stdout.readline()
                         if not line:
@@ -613,8 +618,10 @@ class AgySession:
                             continue
                         etype = event.get("event")
                         if etype == "init":
+                            result_holder["init"] = timing.perf_counter()
                             self.conversation_id = str(event.get("conversation_id") or "")
                         elif etype == "step_update":
+                            result_holder.setdefault("first_step", timing.perf_counter())
                             step = event.get("step_update") or {}
                             if (
                                 step.get("step_type") == "agent_response"
@@ -623,6 +630,7 @@ class AgySession:
                             ):
                                 result_holder["step_context_tokens"] = context_size_from_usage(step["usage"])
                         elif etype == "result":
+                            result_holder["received"] = timing.perf_counter()
                             result_holder["result"] = event.get("result") or {}
                             break
                 except OSError as exc:
@@ -633,7 +641,9 @@ class AgySession:
             turn = threading.Thread(target=exchange, daemon=True)
             self._turn_thread = turn
             turn.start()
-            if not read_done.wait(timeout=timeout):
+            done = read_done.wait(timeout=timeout)
+            timing.exchange_marks(result_holder)
+            if not done:
                 self._terminate_proc()
                 raise AgyError(f"agy quá thời gian chờ ({timeout}s).")
             turn.join()
@@ -806,7 +816,10 @@ class AgyClient:
         eff_attempts = max(1, min(attempts or DEFAULT_ATTEMPTS, 4))
         last_err = None
 
+        request_id = timing.uuid4().hex
         for attempt in range(eff_attempts):
+            timing.begin(tag, attempt + 1, request_id)
+            success = False
             began = datetime.now(LOCAL_TZ)
             started = time.monotonic()
             session = None
@@ -815,6 +828,7 @@ class AgyClient:
             queue_ms = None
             try:
                 with self._semaphore:
+                    timing.mark("admitted")
                     queue_ms = round((time.monotonic() - started) * 1000)
                     session = self._acquire_session(pool_name)
                     try:
@@ -822,6 +836,7 @@ class AgyClient:
                             prompt_text, created_files = prepare_multimodal_prompt(system, user, session.workspace)
                         else:
                             prompt_text = prepare_text_prompt(system, user, json_mode=json_mode)
+                        timing.mark("prepared")
                         text, delta, meta = session.send_turn(prompt_text, timeout=eff_timeout)
                     finally:
                         for path in created_files:
@@ -881,6 +896,7 @@ class AgyClient:
                             "usage": delta,
                             "seconds": round(elapsed, 2),
                         }, ensure_ascii=False) + "\n")
+                success = True
                 return text, False
             except AgyError as exc:
                 keep_session = False
@@ -903,10 +919,13 @@ class AgyClient:
                 with self.lock:
                     self.usage["retries"] += 1
                 if attempt + 1 < eff_attempts:
+                    timing.mark("retry_begin")
                     time.sleep(min(10, 2 ** attempt))
+                    timing.mark("retry_end")
             finally:
                 if session is not None:
                     self._release_session(pool_name, session, keep=keep_session)
+                timing.finish(success)
         raise AgyError(f"Dịch qua Antigravity CLI (agy) thất bại sau {eff_attempts} lần thử: {last_err}")
 
     def list_models(self, timeout=30):

@@ -227,3 +227,8 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Chạy mẫu T129 với ASR T130, đối chiếu tải, cache, chất lượng và rà độc lập.
 - [x] Kiểm chặn đảo chiều khi câu nói về khả năng chịu kiểm tra, phát lại tập dữ liệu cũ và chạy lại trên Project đã chọn.
 - [x] Kiểm vai người tự nhận giả mạo khi soát câu ngắn, đo toàn lượt v44 cùng tải và kiểm độc lập.
+
+## T132 — Đo sâu AGY và rút ngắn bước dịch
+
+- [x] Tách hàng đợi, tạo phiên, phản hồi, chờ thử lại và khoảng xử lý cục bộ theo yêu cầu, pha và đường thời gian.
+- [x] Đo A/B lặp trên cùng Project, giữ review và hạn mức, kiểm 296 lời và chạy toàn pipeline, rà độc lập.

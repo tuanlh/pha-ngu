@@ -18,6 +18,8 @@ import re
 import sys
 import threading
 import time
+
+import agy_timing as timing
 import zipfile
 
 from cloud import Client, CloudError
@@ -52,7 +54,7 @@ from translate import (
 from vision_speakers import announced_arrival
 
 BIBLE_VERSION = "cloud-bible-v14"
-PROMPT_VERSION = "cloud-dialogue-v44"
+PROMPT_VERSION = "cloud-dialogue-v45"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -1721,6 +1723,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     exchange_labels.update(command_reassurance_labels(lines, start, end, speakers))
     stable_plans = conditional_plan_labels(lines, start, end, speakers)
     exchange_labels.update(stable_plans)
+    exchange_labels.update({i: lines[i]["seen"] for i in range(start, end)
+                            if lines[i].get("reply_address")})
     translated, labels = {}, {}
     context_labels = ChainMap(labels, speakers)
     for i in range(start, end):
@@ -1735,6 +1739,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
         speaker = who.partition(">")[0].strip()
         item = characters.get(speaker, {})
         vi = unify_nicknames(source, best[i][0], bible, profile)
+        if lines[i].get("reply_address") and not human:
+            vi = lines[i]["reply_address"].capitalize() + "..."
         if i not in labels:
             intro = vision_speakers.introduced_name(source, characters)
             if intro and not vision_speakers.identity_claim_disputed(lines, i, intro, mandarin):
@@ -2019,15 +2025,101 @@ def vision_group_context(group, number, drafts, total):
     return max(0, lo - REASSURANCE_LOOKBACK), min(total, group[-1][1] + CONTEXT_AFTER + VISION_BACKTRACK)
 
 
+def locked_address_text(line, vi, label, locked):
+    """Apply a locked pair only to explicit singular pronouns in direct speech."""
+    terms = locked.get(label)
+    if (not terms or line.get("confirmed_dialogue") or not line.get("seen_high")
+            or line.get("seen") != label):
+        return vi
+    zh = mandarin(line)
+    if re.search(r'["“”「」『』:：]|[我你](?:们|等(?![你我他她])|俩|二人|两|几|仨|诸位)|自我|忘我|敌我', zh + vi):
+        return vi
+    replacements = {}
+    if "我" in zh:
+        replacements["ta"] = terms[0]
+    if "你" in zh:
+        replacements["ngươi"] = terms[1]
+
+    def replace(m):
+        word = m[0]
+        value = replacements.get(word.lower())
+        if not value or re.search(r"\b(?:con|người|chúng|bọn|đôi|tụi|lũ|phe|quân|nước|nhà|anh|cô|hắn|ông|bà|"
+                                  r"ả|chị|y|lão|mụ|gã|thằng|nàng|chàng|họ|bác|chú|cậu|dì|dượng|cha|mẹ|"
+                                  r"tên|đám|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|các|mấy|cả|mọi|\d+)\s+$",
+                                  vi[:m.start()], re.I):
+            return word
+        return value.capitalize() if word[0].isupper() else value
+
+    return re.sub(r"\b(?:ta|ngươi)\b", replace, vi, flags=re.I)
+
+
+def split_reply_address(lines, i, tags, seen, pairs):
+    """Resolve a weak isolated 'you...' attached to the respondent's first-person objection."""
+    if i <= 0 or i + 1 >= len(lines):
+        return None
+    prev, row, after = lines[i-1:i+2]
+    if any(r.get("confirmed_dialogue") for r in (prev, row, after)):
+        return None
+    if (not re.fullmatch(r"你[。！…，,.!]*", mandarin(row).strip())
+            or not re.match(r"^我(?:刚|才|不是|可没|明明|都说|已经说)", mandarin(after))
+            or row["start_ms"] - prev["end_ms"] < 2000
+            or not 0 <= after["start_ms"] - row["end_ms"] <= 200
+            or row.get("gender") != after.get("gender")
+            or seen.get(i) != (tags.get(i), "m")
+            or seen.get(i-1) != (tags.get(i), "h")
+            or seen.get(i+1) != (tags.get(i+1), "h")):
+        return None
+    speaker, _, listener = tags[i+1].partition(">")
+    if tags.get(i) != f"{listener}>{speaker}" or "?" in (speaker, listener):
+        return None
+    address = pairs.get((speaker, listener), {}).get("other_vi", "").strip()
+    reverse = pairs.get((listener, speaker), {})
+    if address and address == reverse.get("self_vi") and address != reverse.get("other_vi"):
+        return address
+
+
 def vision_view(lines, seen, bible, dead_roles=None):
     participants = characters_by_name(bible)
     seen = {i: (who, sure) for i, (who, sure) in seen.items()
             if not vision_speakers.same_person_label(who, participants)}
     tags = sanitize_seen(lines, vision_speakers.seen_tags(seen), bible, dead_roles)
+    pairs = address_pairs(bible)
+    replies = {i: address for i in tags if (address := split_reply_address(lines, i, tags, seen, pairs))}
     return [
+        {**line, "seen": tags[i+1], "seen_high": False, "reply_address": replies[i]} if i in replies else
         {**line, "seen": tags[i], "seen_high": seen.get(i) == (tags[i], "h")} if i in tags else line
         for i, line in enumerate(lines)
     ], seen, len(tags)
+
+
+def bible_with_frames(client, lines, output, prior_bible, use_vision):
+    """Overlap local frame extraction only. Remote calls still depend on the complete Bible."""
+    def bible():
+        with timing.span("prepare_bible"):
+            return prepare_bible(client, lines, output, prior_bible=prior_bible)
+
+    if (not use_vision or os.getenv("DUB_AGY_PREFETCH", "1") != "1"
+            or not vision_speakers.has_video(output)
+            or output.with_name(output.name + ".cloud-bible.json").exists()):
+        return bible()
+
+    cancelled = threading.Event()
+
+    def frames():
+        with timing.span("prefetch"):
+            return vision_speakers.cut_frames(vision_speakers.video_path(output), lines,
+                                              vision_speakers.frames_dir(output), cancelled=cancelled)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(frames)
+        try:
+            result = bible()
+            count = pending.result()
+        finally:
+            cancelled.set()
+    if count:
+        progress(0.14, f"Đã cắt {count} khung hình để nhận người nói.")
+    return result
 
 
 def run(source, output, client=None):
@@ -2066,7 +2158,7 @@ def run(source, output, client=None):
         project_bible.to_translation_prior(proj_bible, transcript_raw, confirmed_references)
         if proj_bible is not None else (None, {})
     )
-    raw_bible, profile = prepare_bible(client, lines, output, prior_bible=prior_bible)
+    raw_bible, profile = bible_with_frames(client, lines, output, prior_bible, use_vision)
     series_title = os.environ.get("DUB_SERIES_TITLE", "")
     series = series_glossary.series_key(series_title)
     series_entries = series_glossary.load(series)
@@ -2111,6 +2203,7 @@ def run(source, output, client=None):
     first_translation = None
     vision_counts, seen = {}, {}
 
+    @timing.span("vision")
     def run_vision(on_block=None):
         nonlocal lines, vision_counts, seen, vision_finished
         automatic_refs = [entry for entry in references if not entry[2]]
@@ -2130,6 +2223,7 @@ def run(source, output, client=None):
 
     if use_vision and not overlap:
         run_vision()
+    dialogue_start = timing.perf_counter()
     checkpoint_path = output.with_name(output.name + ".cloud-checkpoint.json")
     key_fields = [PROMPT_VERSION, history_mode(), client.model, client.config["format"], system, bible, review_enabled(),
                      getattr(client, "reasoning", "none"), batches,
@@ -2146,124 +2240,128 @@ def run(source, output, client=None):
     key = _hash(key_fields + ([["vision", vision_speakers.VISION_VERSION,
                               [(line.get("seen"), line.get("seen_high")) for line in lines]]]
                              if use_vision else []))
-    if overlap:
-        key = _hash([key, _source_key(lines)])
-        saved, results, who = {}, {}, {}
-    else:
-        saved, results, who = restore_batches(checkpoint_path, key, lines, batches)
-    lock = threading.Lock()
-    finished = [len(results)]
-    counts = {}
+    with timing.span("dialogue", start=dialogue_start):
+        if overlap:
+            key = _hash([key, _source_key(lines)])
+            saved, results, who = {}, {}, {}
+        else:
+            saved, results, who = restore_batches(checkpoint_path, key, lines, batches)
+        lock = threading.Lock()
+        finished = [len(results)]
+        counts = {}
 
-    tail_log = {}
+        tail_log = {}
 
-    def draft_tail(stream_lines, floor, first):
-        """A first Vietnamese reading of the lines before a part, so the part starts knowing how the scene before it
-        was said (who calls whom what). Parts run side by side, so the real translation of those lines does not
-        exist yet: the part before translates them again with its full history, and only this draft is read here."""
-        local = {}
-        translated, speakers = translate_batch(client, stream_lines, first, floor, {}, bible, profile, system, {}, local,
-                                               [], max(0, first - SEGMENT_TAIL), dead_roles)
-        with lock:
-            for name, value in local.items():
-                counts["tail_" + name] = counts.get("tail_" + name, 0) + value
-            tail_log.update({i: {"zh": mandarin(stream_lines[i]), "vi": translated[i], "who": speakers.get(i, "")}
-                             for i in translated})
-        return translated, speakers
-
-    def stream(batch_list, stream_lines, part=False, number=0, scope=None):
-        nonlocal first_translation
-        path, run_key, record = checkpoint_path, key, saved
-        if scope is not None:
-            path = output.with_name(f"{output.name}.cloud-checkpoint-group-{number + 1}.json")
-            context = stream_lines[slice(*scope)]
-            run_key = _hash([key, "vision-overlap-v1", number, batch_list,
-                             [(line.get("seen"), line.get("seen_high")) for line in context]])
-            record, restored, restored_who = restore_batches(path, run_key, stream_lines, batch_list)
-            with lock:
-                results.update(restored)
-                who.update(restored_who)
-                finished[0] += len(restored)
-
-        done, labels = {}, {}
-        lessons = [] if history_mode() else None
-        # A part of a long film reads from its own first line (and a source-only tail of the part before it); the
-        # first line stays fixed for the whole part, so every request of the part shares one cached prefix.
-        floor = batch_list[0][0] if part else None
-        tail = part_tail_lines() if drafts else 0
-        first = max(0, floor - (tail or SEGMENT_TAIL)) if part else None
-        drafted = not (part and drafts and tail and number)
-        for start, end in batch_list:
-            with lock:
-                known = {i: results[i] for i in range(floor if part else history_from(start) if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
-                labels.update({i: who[i] for i in known if i in who})
-            if all(i in known for i in range(start, end)):
-                done.update(known)
-                continue
-            with lock:
-                if first_translation is None:
-                    first_translation = time.monotonic()
-            if not drafted:
-                drafted = True
-                translated, speakers = draft_tail(stream_lines, floor, first)
-                done.update(translated)
-                labels.update(speakers)
-            for i, vi in known.items():
-                done.setdefault(i, vi)
+        def draft_tail(stream_lines, floor, first):
+            """A first Vietnamese reading of the lines before a part, so the part starts knowing how the scene before it
+            was said (who calls whom what). Parts run side by side, so the real translation of those lines does not
+            exist yet: the part before translates them again with its full history, and only this draft is read here."""
             local = {}
-            translated, speakers = translate_batch(client, stream_lines, start, end, done, bible, profile, system, labels,
-                                                   local, lessons, first, dead_roles)
+            translated, speakers = translate_batch(client, stream_lines, first, floor, {}, bible, profile, system, {}, local,
+                                                   [], max(0, first - SEGMENT_TAIL), dead_roles)
             with lock:
                 for name, value in local.items():
-                    counts[name] = counts.get(name, 0) + value
-                results.update(translated)
-                who.update(speakers)
-                save_batch(path, run_key, client.model, record, stream_lines, start, end, translated, speakers)
-                finished[0] += end - start
-                progress(0.15 + 0.83 * finished[0] / len(lines), f"Đã dịch {finished[0]}/{len(lines)} đoạn thoại.")
-            done.update(translated)
-            labels.update(speakers)
+                    counts["tail_" + name] = counts.get("tail_" + name, 0) + value
+                tail_log.update({i: {"zh": mandarin(stream_lines[i]), "vi": translated[i], "who": speakers.get(i, "")}
+                                 for i in translated})
+            return translated, speakers
 
-    started = time.monotonic()
-    pending = [b for b in batches if not all(i in results for i in range(*b))]
-    if overlap:
-        scopes = [vision_group_context(group, number, drafts, len(lines)) for number, group in enumerate(parts)]
-        waiting = {number: {span for span in batches if span[0] < hi and span[1] > lo}
-                   for number, (lo, hi) in enumerate(scopes)}
-        block_labels, futures = {}, []
-        with ThreadPoolExecutor(max_workers=len(parts)) as pool:
-            def on_block(span, found):
-                block_labels.update(found)
-                for number, needed in list(waiting.items()):
-                    needed.discard(span)
-                    if needed:
-                        continue
-                    del waiting[number]
-                    lo, hi = scopes[number]
-                    view, _, _ = vision_view(lines, {i: tag for i, tag in block_labels.items() if lo <= i < hi},
-                                             bible, dead_roles)
-                    futures.append(pool.submit(stream, parts[number], view, True, number, scopes[number]))
+        def stream(batch_list, stream_lines, part=False, number=0, scope=None):
+            nonlocal first_translation
+            path, run_key, record = checkpoint_path, key, saved
+            if scope is not None:
+                path = output.with_name(f"{output.name}.cloud-checkpoint-group-{number + 1}.json")
+                context = stream_lines[slice(*scope)]
+                run_key = _hash([key, "vision-overlap-v1", number, batch_list,
+                                 [(line.get("seen"), line.get("seen_high")) for line in context]])
+                record, restored, restored_who = restore_batches(path, run_key, stream_lines, batch_list)
+                with lock:
+                    results.update(restored)
+                    who.update(restored_who)
+                    finished[0] += len(restored)
 
-            run_vision(on_block)
-            if waiting:
-                raise CloudError("Vision chưa trả đủ khối cần cho lượt dịch theo nhóm.")
-            for future in futures:
-                future.result()
-    elif pending:
-        progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
-        # A film of 61 minutes has one part: translate it as before.
-        streams = parts or plan_streams(batches, 1 if history_mode() else min(client.max_concurrent, PLAIN_STREAMS))
-        if parts:
-            progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
-                            f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")
-        # Every part gets a thread; the client's request slots keep the requests in flight within the limit.
-        with ThreadPoolExecutor(max_workers=len(streams)) as pool:
-            for future in [pool.submit(stream, s, lines, bool(parts), n) for n, s in enumerate(streams)]:
-                future.result()
-    completed = time.monotonic()
+            done, labels = {}, {}
+            lessons = [] if history_mode() else None
+            # A part of a long film reads from its own first line (and a source-only tail of the part before it); the
+            # first line stays fixed for the whole part, so every request of the part shares one cached prefix.
+            floor = batch_list[0][0] if part else None
+            tail = part_tail_lines() if drafts else 0
+            first = max(0, floor - (tail or SEGMENT_TAIL)) if part else None
+            drafted = not (part and drafts and tail and number)
+            for start, end in batch_list:
+                with lock:
+                    known = {i: results[i] for i in range(floor if part else history_from(start) if history_mode() else max(0, start - CONTEXT_BEFORE), end) if i in results}
+                    labels.update({i: who[i] for i in known if i in who})
+                if all(i in known for i in range(start, end)):
+                    done.update(known)
+                    continue
+                with lock:
+                    if first_translation is None:
+                        first_translation = time.monotonic()
+                if not drafted:
+                    drafted = True
+                    translated, speakers = draft_tail(stream_lines, floor, first)
+                    done.update(translated)
+                    labels.update(speakers)
+                for i, vi in known.items():
+                    done.setdefault(i, vi)
+                local = {}
+                translated, speakers = translate_batch(client, stream_lines, start, end, done, bible, profile, system, labels,
+                                                       local, lessons, first, dead_roles)
+                with lock:
+                    for name, value in local.items():
+                        counts[name] = counts.get(name, 0) + value
+                    results.update(translated)
+                    who.update(speakers)
+                    save_batch(path, run_key, client.model, record, stream_lines, start, end, translated, speakers)
+                    finished[0] += end - start
+                    progress(0.15 + 0.83 * finished[0] / len(lines), f"Đã dịch {finished[0]}/{len(lines)} đoạn thoại.")
+                done.update(translated)
+                labels.update(speakers)
+
+        started = time.monotonic()
+        pending = [b for b in batches if not all(i in results for i in range(*b))]
+        if overlap:
+            scopes = [vision_group_context(group, number, drafts, len(lines)) for number, group in enumerate(parts)]
+            waiting = {number: {span for span in batches if span[0] < hi and span[1] > lo}
+                       for number, (lo, hi) in enumerate(scopes)}
+            block_labels, futures = {}, []
+            with ThreadPoolExecutor(max_workers=len(parts)) as pool:
+                def on_block(span, found):
+                    block_labels.update(found)
+                    for number, needed in list(waiting.items()):
+                        needed.discard(span)
+                        if needed:
+                            continue
+                        del waiting[number]
+                        lo, hi = scopes[number]
+                        view, _, _ = vision_view(lines, {i: tag for i, tag in block_labels.items() if lo <= i < hi},
+                                                 bible, dead_roles)
+                        futures.append(pool.submit(stream, parts[number], view, True, number, scopes[number]))
+
+                run_vision(on_block)
+                if waiting:
+                    raise CloudError("Vision chưa trả đủ khối cần cho lượt dịch theo nhóm.")
+                for future in futures:
+                    future.result()
+        elif pending:
+            progress(0.15, f"Đang dịch {len(lines) - len(results)} đoạn thoại theo {len(batches)} khối.")
+            # A film of 61 minutes has one part: translate it as before.
+            streams = parts or plan_streams(batches, 1 if history_mode() else min(client.max_concurrent, PLAIN_STREAMS))
+            if parts:
+                progress(0.15, (f"Dịch song song {len(parts)} nhóm khối" if drafts else
+                                f"Phim dài: dịch song song {len(parts)} phần") + ", mỗi nhóm có lịch sử riêng.")
+            # Every part gets a thread; the client's request slots keep the requests in flight within the limit.
+            with ThreadPoolExecutor(max_workers=len(streams)) as pool:
+                for future in [pool.submit(stream, s, lines, bool(parts), n) for n, s in enumerate(streams)]:
+                    future.result()
+        completed = time.monotonic()
     if tail_log:
         write_json(output.with_name(output.name + ".part-tails.json"), {str(i): tail_log[i] for i in sorted(tail_log)})
-    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen", "seen_high")},
+    locked = project_bible.locked_addresses(proj_bible or {})
+    for i, line in enumerate(lines):
+        results[i] = locked_address_text(line, results[i], who.get(i), locked)
+    rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen", "seen_high", "reply_address")},
              "vi": (results[i] if line.get("confirmed_dialogue") else guard_unclear_dialogue(line, results[i])),
              **({"speaker_seen": line["seen"]} if line.get("seen") else {}),
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]

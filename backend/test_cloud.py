@@ -354,6 +354,47 @@ def run_batch(fake, lines, bible=None, profile="base", start=0, end=None, labels
 
 
 class RootCauseRegressionTests(unittest.TestCase):
+    def test_local_frames_overlap_only_cold_bible(self):
+        entered = threading.Event()
+        release = threading.Event()
+
+        def frames(*args, **kwargs):
+            entered.set()
+            self.assertTrue(release.wait(3))
+            return 1
+
+        def bible(*args, **kwargs):
+            self.assertTrue(entered.wait(3))
+            release.set()
+            return "bible", "profile"
+
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "DUB_AGY_PREFETCH": "1", "DUB_CLOUD_VISION_VIDEO": "sample.mp4"}), \
+                patch.object(ct.vision_speakers, "cut_frames", side_effect=frames) as cut, \
+                patch.object(ct, "prepare_bible", side_effect=bible):
+            output = Path(tmp) / "translation.json"
+            result = ct.bible_with_frames(None, [line(0, "甲")], output, None, True)
+            self.assertEqual(result, ("bible", "profile"))
+            ct.bible_with_frames(None, [], output, None, False)
+            output.with_name("translation.json.cloud-bible.json").touch()
+            ct.bible_with_frames(None, [], output, None, True)
+            cut.assert_called_once()
+
+    def test_failed_bible_stops_prefetch_and_preserves_error(self):
+        stopped = threading.Event()
+
+        def frames(*args, cancelled):
+            if cancelled.wait(3):
+                stopped.set()
+
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "DUB_AGY_PREFETCH": "1", "DUB_CLOUD_VISION_VIDEO": "sample.mp4"}), \
+                patch.object(ct.vision_speakers, "cut_frames", side_effect=frames), \
+                patch.object(ct, "prepare_bible", side_effect=ValueError("bible failed")):
+            with self.assertRaisesRegex(ValueError, "bible failed"):
+                ct.bible_with_frames(None, [], Path(tmp) / "translation.json", None, True)
+            self.assertTrue(stopped.is_set())
+
     def test_confirmed_dialogue_survives_reversed_cloud_labels_and_review(self):
         lines = [line(1000, "我想回家。"), line(3000, "我送你回去。")]
         tagged = ct.attach_confirmed_dialogue(lines, [
@@ -2070,7 +2111,7 @@ class VisionSpeakerTests(unittest.TestCase):
         fake = VisionFake(bible, lambda n: f"Câu {n}.")
         cut = []
 
-        def fake_cut(video, rows, folder, workers=4):
+        def fake_cut(video, rows, folder, workers=4, cancelled=None):
             folder.mkdir(parents=True, exist_ok=True)
             for row in rows:
                 (folder / vs.frame_name(row)).write_bytes(b"\xff\xd8jpeg")
@@ -2167,8 +2208,12 @@ class VisionOverlapTests(unittest.TestCase):
             first_group.clear()
             resuming, fail_vision = False, True
             interrupted = Path(tmp) / "interrupted.json"
+            trace = Path(tmp) / "interrupted.jsonl"
+            os.environ["DUB_AGY_TIMING"] = str(trace)
             with self.assertRaisesRegex(cloud.CloudError, "Vision request interrupted"):
                 ct.run(source, interrupted, Fake(bible, lambda n: f"Câu {n}."))
+            failures = {row["name"] for row in map(json.loads, trace.read_text().splitlines()) if not row["ok"]}
+            self.assertEqual(failures, {"vision", "dialogue"})
             self.assertFalse(interrupted.exists())
             self.assertTrue(interrupted.with_name("interrupted.json.cloud-checkpoint-group-1.json").is_file())
             first_group.clear()
@@ -2180,6 +2225,60 @@ class VisionOverlapTests(unittest.TestCase):
 
 
 class VisionAndDialogueContextTests(unittest.TestCase):
+    def test_project_locked_singular_pronouns_require_agreement(self):
+        rel = {"char_a_id": "a", "char_b_id": "b", "locked": True,
+               "a_to_b": {"self_vi": "đệ", "other_vi": "huynh"}}
+        book = {"characters": [{"id": "a", "zh": "甲"}, {"id": "b", "zh": "乙"}],
+                "relationships": [rel]}
+        locked = ct.project_bible.locked_addresses(book)
+        row = dict(line(0, "你觉得我怎么样"), seen_high=True, seen="甲>乙")
+        text = "Ngươi thấy ta thế nào?"
+        def apply(r, tag="甲>乙", value=text):
+            return ct.locked_address_text(r, value, tag, locked)
+        self.assertEqual(apply(row), "Huynh thấy đệ thế nào?")
+        self.assertEqual(apply(row, "乙>甲"), text)
+        for change in ({"seen_high": False}, {"zh": "我们和你们"}, {"zh": "他说：“你看我”"},
+                       {"confirmed_dialogue": {"vi": text}}):
+            self.assertEqual(apply({**row, **change}), text)
+        self.assertEqual(apply(row, value="Người ta thấy ta."), "Người ta thấy đệ.")
+        self.assertEqual(apply({**row, "zh": "你的瞳孔变红了"}, value="Con ngươi của ngươi đỏ rồi."),
+                         "Con ngươi của huynh đỏ rồi.")
+        self.assertEqual(apply({**row, "zh": "我等你回来"}, value="Ta đợi ngươi về."), "Đệ đợi huynh về.")
+        self.assertEqual(apply({**row, "zh": "你等我一下"}, value="Ngươi đợi ta."), "Huynh đợi đệ.")
+        for pronoun in ("anh", "cô", "ông", "bà", "ả", "chị", "lão", "hắn", "y"):
+            self.assertEqual(apply({**row, "zh": "我不认识他"}, value=f"Ta không quen {pronoun} ta."),
+                             f"Đệ không quen {pronoun} ta.")
+        for zh, vi in (("你俩等等", "Hai ngươi đợi đã."), ("你等何人", "Các ngươi là ai?"),
+                       ("我等先走", "Chúng ta đi trước."), ("你先走", "Mấy ngươi đi trước.")):
+            self.assertEqual(apply({**row, "zh": zh}, value=vi), vi)
+        rel["locked"] = False
+        self.assertFalse(ct.project_bible.locked_addresses(book))
+
+    def test_short_objection_requires_reciprocal_bible_and_strong_neighbors(self):
+        rows = [line(0, "走吧"), line(4500, "你！", end=5000), line(5000, "我明明说过了")]
+        seen = {0: ("甲>乙", "h"), 1: ("甲>乙", "m"), 2: ("乙>甲", "h")}
+        bible = {"relationships": [{"pair": "甲→乙", "self_vi": "muội", "other_vi": "tỷ"},
+                                    {"pair": "乙→甲", "self_vi": "tỷ", "other_vi": "muội"}]}
+
+        def reply(data=rows, tags=seen, book=bible):
+            return ct.vision_view(data, tags, book)[0][1]
+
+        self.assertEqual(reply()["reply_address"], "muội")
+        self.assertEqual(reply()["seen"], "乙>甲")
+        self.assertFalse(reply()["seen_high"])
+        fake = FakeCloud(bible, lambda n: ("Đi thôi.", "Tỷ...", "Tỷ nói rồi mà.")[n-1])
+        vi, labels, _ = run_batch(fake, ct.vision_view(rows, seen, bible)[0], bible)
+        self.assertEqual((vi[1], labels[1]), ("Muội...", "乙>甲"))
+        self.assertNotIn("reply_address", reply(book={}))
+        self.assertNotIn("reply_address", reply(tags={**seen, 1: ("甲>乙", "h")}))
+        for index in (0, 2):
+            confirmed = rows.copy()
+            confirmed[index] = {**rows[index], "confirmed_dialogue": {"speaker": "甲", "listener": "乙"}}
+            self.assertNotIn("reply_address", reply(confirmed))
+        for change in ({"confirmed_dialogue": {"vi": "Tỷ"}}, {"zh": "你呢"}, {"end_ms": 4600},
+                       {"gender": "female"}, {"start_ms": 2000}):
+            self.assertNotIn("reply_address", reply([rows[0], {**rows[1], **change}, rows[2]]))
+
     def test_late_victim_reveal_clears_the_dead_person_from_the_living_exchange(self):
         lines = [line(i * 1800, zh) for i, zh in enumerate((
             "两位官员长得一模一样", "刺客已经伏诛", "你们看好尸首", "我去报告。",
