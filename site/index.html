@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Phá Ngữ — Thuyết minh phim Trung Quốc sang tiếng Việt</title>
-  <meta name="description" content="Ứng dụng Windows mã nguồn mở tự động dịch và thuyết minh phim Trung Quốc sang tiếng Việt — tối ưu cho tiên hiệp, tu tiên, cổ trang — giữ trọn tiếng cười, tiếng khóc và nhạc nền gốc.">
+  <meta name="description" content="Ứng dụng Windows mã nguồn mở tự động dịch và thuyết minh phim Trung Quốc sang tiếng Việt — tối ưu cho tiên hiệp, tu tiên, cổ trang, với giọng Việt trên nền âm thanh gốc.">
   <meta property="og:title" content="Phá Ngữ — Phá rào ngôn ngữ, trọn vẹn thước phim">
-  <meta property="og:description" content="Ứng dụng Windows mã nguồn mở tự động dịch và thuyết minh phim Trung Quốc sang tiếng Việt bằng OCR 1080p, Vision nhận vai, 25 giọng Việt và trộn âm 3 lớp BS-RoFormer.">
+  <meta property="og:description" content="Ứng dụng Windows mã nguồn mở dịch và thuyết minh phim tiếng Trung sang tiếng Việt với Film Bible, nhận diện vai từ ảnh và trộn âm ba lớp.">
   <meta property="og:image" content="./images/03-san-sang.png">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="./brand/pha-ngu.png">
@@ -30,13 +30,13 @@
         <a href="#giai-phap">Giải pháp</a>
         <a href="#giong-doc">Giọng đọc</a>
         <a href="#giao-dien">Giao diện</a>
-        <a href="#thuc-nghiem">Thực nghiệm</a>
+        <a href="#thuc-nghiem">Theo bộ phim</a>
         <a href="#cai-dat">Cài đặt</a>
-        <a class="nav-cta-mobile" href="https://github.com/tuanlh/pha-ngu/releases/latest" target="_blank" rel="noopener">Tải v0.2.0</a>
+        <a class="nav-cta-mobile" href="https://github.com/tuanlh/pha-ngu/releases/tag/v0.3.1" target="_blank" rel="noopener">Tải v0.3.1</a>
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-amber btn-compact" href="https://github.com/tuanlh/pha-ngu/releases/latest" target="_blank" rel="noopener">Tải v0.2.0</a>
+        <a class="btn btn-amber btn-compact" href="https://github.com/tuanlh/pha-ngu/releases/tag/v0.3.1" target="_blank" rel="noopener">Tải v0.3.1</a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Mở menu điều hướng">
           <span></span>
           <span></span>
@@ -52,24 +52,24 @@
         <div class="hero-copy">
           <h1>Phá rào ngôn ngữ, trọn vẹn thước phim.</h1>
           <p class="hero-lead">
-            Ứng dụng Windows mã nguồn mở tự động dịch và thuyết minh phim Trung Quốc sang tiếng Việt — tối ưu cho tiên hiệp, tu tiên, cổ trang — giữ trọn tiếng cười, tiếng khóc và nhạc nền gốc.
+            Ứng dụng Windows mã nguồn mở tự động dịch và thuyết minh phim Trung Quốc sang tiếng Việt — tối ưu cho tiên hiệp, tu tiên, cổ trang, với giọng Việt trên nền âm thanh gốc.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-amber" href="https://github.com/tuanlh/pha-ngu/releases/latest" target="_blank" rel="noopener">Tải bản Windows (v0.2.0)</a>
+            <a class="btn btn-amber" href="https://github.com/tuanlh/pha-ngu/releases/tag/v0.3.1" target="_blank" rel="noopener">Tải bản Windows v0.3.1</a>
             <a class="btn btn-ghost" href="https://github.com/tuanlh/pha-ngu" target="_blank" rel="noopener">Xem mã nguồn trên GitHub</a>
           </div>
           <ul class="hero-meta" aria-label="Thông số nền tảng">
             <li>Miễn phí (GNU GPL v3)</li>
             <li>Windows 64-bit</li>
             <li>NVIDIA CUDA 12.8</li>
-            <li>29 video · ~43,5 giờ phim thực tế</li>
+
           </ul>
         </div>
 
         <div class="hero-visual">
           <div class="hero-glow" aria-hidden="true"></div>
           <figure class="window-frame">
-            <img src="./images/03-san-sang.png" alt="Màn hình chính của Phá Ngữ: chọn phim tiếng Trung, chọn thể loại dịch và bấm Thuyết minh video" width="1000" height="750">
+            <img src="./images/03-san-sang.png" alt="Trang Tập phim trong Project với video MP4 đã chọn" width="1000" height="750">
           </figure>
         </div>
       </div>
@@ -80,7 +80,7 @@
         <div class="section-head">
           <h2>Vì sao thuyết minh AI hay làm tuột cảm xúc — và cách Phá Ngữ giải quyết</h2>
           <p>
-            Tách âm, OCR, ASR, tạo giọng và ghép MP4 chạy ngay trên GPU của bạn; riêng bước dịch dùng LLM cloud (mặc định DeepSeek V4.1 Flash) qua 4 lớp bảo vệ đã đo kiểm trên phim thật.
+            Tách âm, đọc phụ đề, nhận dạng lời thoại, tạo giọng và xuất MP4 diễn ra trên máy. Bước dịch và nhận diện vai từ ảnh dùng dịch vụ trực tuyến.
           </p>
         </div>
 
@@ -93,8 +93,8 @@
             </div>
             <div class="ledger-solution">
               <span class="ledger-tag ledger-tag-ok">Giải pháp Phá Ngữ</span>
-              <h3>Vision đọc khung hình (<code>[seen NgườiNói&gt;NgườiNghe]</code>) + Film Bible xếp bậc</h3>
-              <p>Gửi kèm ảnh tĩnh 768px của câu thoại để biết đúng ai đang nói với ai khi chuyển cảnh, kết hợp bảng vai vế hai chiều. Trên 24 lượt chạy 4 phim thật, tỷ lệ đúng cặp chuyển người nói tăng <strong>20–24/40 → 34/40</strong> (<code>p = 0,0078</code>) và <strong>24/37 → 30–33/37</strong> (<code>p = 0,0156</code>), chỉ thêm ~0,02–0,08 USD/tập 20–30 phút.</p>
+              <h3>Vision và Film Bible</h3>
+              <p>Vision dùng ảnh tĩnh của câu thoại để hỗ trợ nhận diện người nói và người nghe. Film Bible giữ quan hệ, vai vế và cách xưng hô đã thống nhất cho các tập.</p>
             </div>
           </article>
 
@@ -102,12 +102,12 @@
             <div class="ledger-problem">
               <span class="ledger-tag">Lỗi thường gặp</span>
               <h3>Tên riêng, tông môn, đan dược nhảy lung tung</h3>
-              <p>Phụ đề gốc nhiều phim vốn tạo từ ASR nên sai đồng âm (<em>An Xương Huyện</em> thành <em>An Thành/An Bình</em>; <em>Đạo Huyền Tông</em> thành <em>Đạo Nguyên Tông</em>); dịch rời rạc sẽ nhảy tên liên tục.</p>
+              <p>Phụ đề gốc có thể nhầm chữ đồng âm. Tên riêng và thuật ngữ dễ bị dịch theo nhiều cách giữa các cảnh.</p>
             </div>
             <div class="ledger-solution">
               <span class="ledger-tag ledger-tag-ok">Giải pháp Phá Ngữ</span>
-              <h3>OCR 1080p đa luồng + ASR đối chiếu + Hán Việt nhất quán</h3>
-              <p>Đọc phụ đề cứng nguyên độ phân giải (<code>PP-OCRv6</code> + tự xác minh <code>PP-OCRv5 server</code>) chạy song song nhiều luồng CPU, lọc nhạc hát bằng so mức nền/giọng. Lệch chữ chỉ <strong>0,28%</strong> trên 6 đoạn 30 phút và <strong>0/322 lỗi</strong> trên 45 khung chuẩn; đọc trọn phim <strong>7 giờ 28 phút</strong> (<strong>9.173</strong> câu phụ đề) không bị ngắt; tự dựng tên Hán Việt và giữ chuẩn thuật ngữ 2 lớp (<code>Vu sư / Vu y / Đại Vu</code>).</p>
+              <h3>Đọc phụ đề và đối chiếu lời thoại</h3>
+              <p>OCR chạy trên CPU để đọc chữ trên hình. Phá Ngữ đối chiếu với lời nhận dạng từ giọng gốc và dùng hồ sơ phim để nhất quán tên và thuật ngữ.</p>
             </div>
           </article>
 
@@ -120,7 +120,7 @@
             <div class="ledger-solution">
               <span class="ledger-tag ledger-tag-ok">Giải pháp Phá Ngữ</span>
               <h3>Trộn 3 lớp chống phập phồng (<code>BS-RoFormer</code>)</h3>
-              <p>Tách riêng nhạc nền 3 dải tần và giọng gốc trên GPU: dải giữa <code>300–4500 Hz</code> chỉ khoét nhẹ <strong>0–7,5 dB</strong>, giữ gần như nguyên dải trầm/cao (<strong>0–1,875 dB</strong>), nối khoảng ngắt <strong>3 s</strong> (vào 200 ms / nhả 1,2 s) để nhạc nền không bị phập phồng; cân từng câu <strong>−18 LUFS</strong>, xuất master <strong>−16 LUFS (≤ −1 dBTP)</strong> và giữ trọn tiếng cười, khóc gốc.</p>
+              <p>BS-RoFormer tách nền và giọng gốc. Khi giọng Việt đọc, Phá Ngữ hạ giọng gốc và điều chỉnh nền để lời Việt dễ nghe. Các đoạn nghỉ vẫn giữ âm thanh của diễn viên.</p>
             </div>
           </article>
 
@@ -133,7 +133,7 @@
             <div class="ledger-solution">
               <span class="ledger-tag ledger-tag-ok">Giải pháp Phá Ngữ</span>
               <h3>Dịch 3 tầng (<code>Dịch chính → Review → Fix</code>)</h3>
-              <p>Chia nhóm khối ~80 dòng có lịch sử chạy song song tăng tốc <strong>1,5–2,3×</strong> → lượt <code>review</code> biên tập lại cả cảnh theo <code>REVIEW_RULES</code> và cổng chặn bằng code (<strong>63,8%–75,3%</strong> tốt hơn) → lớp <code>fix</code> bằng Python bắt 100% lỗi cứng (sót chữ Hán/Pinyin, mất phủ định, gọi bề trên <em>“ngươi”</em>, vượt <code>[≤N]</code>).</p>
+              <p>Dịch theo khối có ngữ cảnh, soát lại và sửa các lỗi phát hiện được như thiếu phủ định, sót chữ Hán hoặc câu quá dài. Nên kiểm lại lời Việt trên đoạn ngắn trước khi chạy cả tập.</p>
             </div>
           </article>
         </div>
@@ -237,14 +237,14 @@
         <div class="section-head">
           <h2>Giao diện thực tế &amp; 6 bước tự động</h2>
           <p>
-            Luồng xử lý tách bạch Chọn phim → Xử lý → Kết quả, hỗ trợ Tạm dừng và Tiếp tục kể cả sau khi tắt máy.
+            Tạo hoặc mở Project, chọn MP4 trong Tập phim và theo dõi tiến độ ngay trong Project.
           </p>
         </div>
 
         <div class="showcase">
           <div class="screen-tabs" role="tablist" aria-label="Màn hình ứng dụng Phá Ngữ">
-            <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/01-chon-phim.png" data-caption="1. Chọn phim — Thả hoặc chọn tệp MP4 tiếng Trung cần thuyết minh.">Chọn phim</button>
-            <button class="screen-tab is-active" type="button" role="tab" aria-selected="true" data-src="./images/03-san-sang.png" data-caption="Sẵn sàng — Chọn thể loại dịch (Tiên hiệp, Cổ trang, Xuyên không, Hiện đại hoặc Tự động) và bấm Thuyết minh video.">Sẵn sàng</button>
+            <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/01-chon-phim.png" data-caption="Thư viện Project — Mở Project của bộ phim để thêm tập.">Thư viện Project</button>
+            <button class="screen-tab is-active" type="button" role="tab" aria-selected="true" data-src="./images/03-san-sang.png" data-caption="Tập phim — Chọn MP4, đặt tùy chọn ghi phụ đề và bấm Bắt đầu thuyết minh.">Sẵn sàng</button>
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/02-giong-doc.png" data-caption="Chọn giọng đọc — Nghe thử và chọn trong 25 giọng Việt (14 nam, 11 nữ).">Chọn giọng đọc</button>
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/04-dang-xu-ly.png" data-caption="2. Đang xử lý — 6 bước tự động với thanh tiến độ chi tiết và nút Tạm dừng / Tiếp tục.">Đang xử lý</button>
             <button class="screen-tab" type="button" role="tab" aria-selected="false" data-src="./images/05-ket-qua.png" data-caption="3. Kết quả — Phát video, mở thư mục chứa MP4 đã xuất hoặc đổi giọng đọc.">Kết quả</button>
@@ -253,18 +253,18 @@
           </div>
 
           <figure class="screen-stage">
-            <img id="screen-image" src="./images/03-san-sang.png" alt="Sẵn sàng — Chọn thể loại dịch và bấm Thuyết minh video." width="1000" height="750">
-            <figcaption id="screen-caption">Sẵn sàng — Chọn thể loại dịch (Tiên hiệp, Cổ trang, Xuyên không, Hiện đại hoặc Tự động) và bấm Thuyết minh video.</figcaption>
+            <img id="screen-image" src="./images/03-san-sang.png" alt="Trang Tập phim với video đã chọn, tùy chọn ghi phụ đề và nút bắt đầu." width="1000" height="750">
+            <figcaption id="screen-caption">Tập phim — Chọn MP4, đặt tùy chọn ghi phụ đề và bấm Bắt đầu thuyết minh.</figcaption>
           </figure>
         </div>
 
         <ol class="pipeline-strip" aria-label="6 bước xử lý tự động">
           <li><span>1</span>Chuẩn bị âm thanh</li>
-          <li><span>2</span>Tách 3-stem (BS-RoFormer)</li>
-          <li><span>3</span>OCR + ASR + Nam/Nữ</li>
-          <li><span>4</span>Dịch 3 tầng + Vision</li>
+          <li><span>2</span>Tách âm và OCR</li>
+          <li><span>3</span>Nhận dạng lời thoại</li>
+          <li><span>4</span>Dịch, Vision và soát</li>
           <li><span>5</span>Tạo giọng (25 giọng Việt)</li>
-          <li><span>6</span>Trộn 3-stem &amp; xuất MP4</li>
+          <li><span>6</span>Trộn âm và xuất MP4</li>
         </ol>
       </div>
     </section>
@@ -272,88 +272,9 @@
     <section class="section section-surface" id="thuc-nghiem">
       <div class="container">
         <div class="section-head">
-          <h2>Đã đo thật — và đã bỏ gì?</h2>
-          <p>
-            Mọi hướng đi đều được thử nghiệm đối chứng trên <strong>29 video đầy đủ (~43,5 giờ phim thực tế)</strong> thuộc <strong>7 bộ phim</strong> (gồm cả tập dài tới <strong>7 giờ 28 phút</strong>, qua <strong>85 lượt xuất hoàn chỉnh</strong>) trước khi giữ lại hoặc loại bỏ.
-          </p>
-        </div>
-
-        <div class="table-wrap" style="margin-bottom: 24px;">
-          <table class="evidence-table">
-            <thead>
-              <tr>
-                <th scope="col">Câu gốc / Ngữ cảnh</th>
-                <th scope="col">Dịch rời rạc / ASR thuần</th>
-                <th scope="col">Sau OCR + Film Bible + Vision + Review</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>你是大部落巫的弟子</code> <em>(thẩm vấn người lạ)</em></td>
-                <td><em>“Ngài là đệ tử thầy mo bộ lạc lớn.”</em> (ASR nghe <code>巫→屋</code>, đảo vai)</td>
-                <td><strong>Ngươi là đệ tử của Vu sư đại bộ lạc.</strong></td>
-              </tr>
-              <tr>
-                <td><code>巫走了7个月了</code> <em>(nói về Vu sư bộ lạc)</em></td>
-                <td><em>“Thầy mo / Ô / Năm đi đã bảy tháng.”</em> (lệch đồng âm <code>巫/乌/五</code>)</td>
-                <td><strong>Vu sư đi bảy tháng rồi.</strong></td>
-              </tr>
-              <tr>
-                <td><code>你以为我看不出来那是抢的吗</code> <em>(thủ lĩnh mắng thuộc hạ)</em></td>
-                <td><em>“Thủ lĩnh nghĩ thuộc hạ không nhìn ra là cướp sao?”</em> (đảo người nói)</td>
-                <td><strong>Ngươi tưởng ta không thấy đó là đồ cướp à?</strong></td>
-              </tr>
-              <tr>
-                <td><code>是。</code> <em>(thuộc hạ đáp lệnh gia chủ)</em></td>
-                <td><em>“Được.”</em> (nhầm người nói là gia chủ)</td>
-                <td><strong>Vâng.</strong> <em>(đúng vai thuộc hạ → gia chủ)</em></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="table-wrap">
-          <table class="evidence-table">
-            <thead>
-              <tr>
-                <th scope="col">Hướng đã thử</th>
-                <th scope="col">Kết quả đo được</th>
-                <th scope="col">Quyết định</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Dịch cục bộ</strong> (<code>Hy-MT2 7B</code> + <code>Qwen2.5</code>)</td>
-                <td>Chấm mù 156 câu: cục bộ lỗi vừa/nặng <strong>21,2%</strong> vs cloud <strong>1,3%</strong></td>
-                <td><span class="decision-drop">Bỏ</span>, dùng cloud (~vài nghìn đồng/tập)</td>
-              </tr>
-              <tr>
-                <td><strong>Nhận diện giọng nói</strong> (<code>CAM++</code> / <code>WeSpeaker</code>)</td>
-                <td>Hay gộp nhầm nhân vật; phim thứ hai <code>p = 0,69</code> không thấy lợi ích</td>
-                <td><span class="decision-drop">Dừng</span>, chuyển sang <strong>Vision</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Vision <code>reasoning="low"</code></strong></td>
-                <td>Gây <strong>128</strong> lần cắt request trên 8 lượt chạy, tốn gần gấp đôi tiền</td>
-                <td>Đổi mặc định <code>none</code>: <strong>0</strong> cắt, phạt xưng hô ngang nhau (<strong>67</strong> vs <strong>68</strong>)</td>
-              </tr>
-              <tr>
-                <td><strong>Đoán ngữ cảnh từ tên tệp video</strong></td>
-                <td>Tên file mạng nhiều rác, dễ làm nhiễu Film Bible</td>
-                <td><span class="decision-drop">Bỏ</span> (<code>T094</code>), chỉ giữ nhập tên series</td>
-              </tr>
-              <tr>
-                <td><strong>Lô 50 dòng / tắt suy luận dịch chính / bỏ <code>[≤N]</code></strong></td>
-                <td>Lô 50 chậm hơn 15–35%; tắt suy luận lỗi <strong>4,5% → 11,4%</strong>; bỏ <code>[≤N]</code> câu dài gần gấp đôi</td>
-                <td><span class="decision-drop">Loại cả ba</span>, giữ lô 80 + <code>low</code> + <code>[≤N]</code></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="evidence-links">
-          <a class="inline-link" href="https://github.com/tuanlh/pha-ngu/blob/main/specs/001-dubbing-preview/research.md" target="_blank" rel="noopener">Đọc Sổ quyết định (research.md)</a>
-          <a class="inline-link" href="https://github.com/tuanlh/pha-ngu/blob/main/specs/001-dubbing-preview/qa.md" target="_blank" rel="noopener">Xem Bằng chứng QA (qa.md)</a>
+          <h2>Một Project cho mỗi bộ phim</h2>
+          <p>Các tập dùng chung Film Bible để giữ nhất quán tên, thuật ngữ và cách xưng hô. Có thể chỉnh trong các trang Nhân vật, Sơ đồ quan hệ và Film Bible, rồi khóa các mục đã duyệt.</p>
+          <p>Khi tập báo <strong>Chờ đồng bộ</strong>, video đã xuất vẫn có thể phát. Bấm <strong>Đồng bộ lại</strong> để cập nhật Film Bible từ dữ liệu đã lưu.</p>
         </div>
       </div>
     </section>
@@ -361,52 +282,65 @@
     <section class="section" id="cai-dat">
       <div class="container setup-grid">
         <div class="setup-col">
-          <h2>Yêu cầu &amp; Cài đặt nhanh</h2>
+          <h2>Cài đặt và thử v0.3.1</h2>
 
           <div class="spec-box">
-            <h3>Cấu hình yêu cầu</h3>
+            <h3>Chuẩn bị máy</h3>
             <ul class="check-list">
-              <li>Windows 64-bit, GPU NVIDIA hỗ trợ <strong>CUDA 12.8</strong></li>
-              <li>Khoảng <strong>25 GB</strong> dung lượng trống (lần đầu tải ~11 GB runtime/model về <code>%LOCALAPPDATA%\PhaNgu</code>)</li>
-              <li>API key chuẩn OpenAI hoặc Anthropic (gợi ý <code>deepseek-v4.1-flash</code>)</li>
+              <li>Windows x64 và card NVIDIA có driver hỗ trợ CUDA 12.8.</li>
+              <li>Internet và khoảng 25 GB trống để cài. Lần mở đầu tải khoảng 11 GB runtime và model. Video dài cần thêm chỗ làm việc và chỗ lưu kết quả.</li>
+              <li>Base URL, API key và model từ dịch vụ tương thích OpenAI Chat Completions hoặc Anthropic Messages. Vision cần hỗ trợ đầu vào ảnh.</li>
             </ul>
           </div>
 
           <div class="spec-box">
-            <h3>4 bước sử dụng</h3>
+            <h3>Chạy một đoạn ngắn</h3>
             <ol class="step-list">
-              <li>Tải <code>PhaNgu-Setup-0.2.0.exe</code> (~150 MB) và chạy cài đặt (SmartScreen: <em>Thông tin thêm → Vẫn chạy</em>).</li>
-              <li>Mở app để tải thành phần lần đầu; khi bắt đầu thuyết minh (hoặc vào <strong>File → Cấu hình API dịch cloud…</strong>) nhập API key và bấm <strong>Kiểm tra kết nối</strong>.</li>
-              <li><strong>Chọn video</strong> (MP4) → chọn <strong>Thể loại dịch</strong> (giữ <em>Ưu tiên phụ đề khi dịch</em>) → bấm <strong>Thuyết minh video</strong>.</li>
-              <li>Bấm <strong>Phát video</strong> khi hoàn tất — tệp <code>Phim_thuyetminh.mp4</code> nằm ngay cạnh phim gốc.</li>
+              <li>Tải bộ cài, chạy cài đặt rồi mở Phá Ngữ để đợi chuẩn bị runtime và model.</li>
+              <li>Vào <strong>Tệp → Cấu hình API dịch cloud…</strong>, nhập thông tin dịch vụ, kiểm tra kết nối rồi lưu.</li>
+              <li>Cắt sẵn MP4 tiếng Trung khoảng 1–2 phút. Giao diện yêu cầu thêm tập trong Project. Tạo hoặc mở <strong>Project</strong>, vào <strong>Tập phim</strong> và chọn đoạn vừa cắt. App xử lý toàn bộ tệp bạn chọn.</li>
+              <li>Vào <strong>Tệp → Cài đặt…</strong> để chọn giọng Việt. Mặc định app ghi phụ đề Việt lên MP4 và che chữ Trung đã nhận ra. Bỏ chọn <strong>Ghi phụ đề Việt lên MP4</strong> nếu muốn giữ hình gốc khi có thể. Bấm <strong>Bắt đầu thuyết minh</strong>.</li>
+              <li>Phát và nghe thử kết quả trước khi chạy tập dài. MP4 thuyết minh nằm cạnh tệp nguồn. Có thể đổi giọng từ bản dịch đã lưu.</li>
             </ol>
           </div>
 
-          <a class="btn btn-amber" href="https://github.com/tuanlh/pha-ngu/releases/latest" target="_blank" rel="noopener">Tải PhaNgu-Setup-0.2.0.exe</a>
+          <a class="btn btn-amber" href="https://github.com/tuanlh/pha-ngu/releases/download/v0.3.1/PhaNgu-Setup-0.3.1.exe">Tải PhaNgu-Setup-0.3.1.exe</a>
         </div>
 
         <div class="faq-col">
-          <h2>Câu hỏi thường gặp</h2>
+          <h2>Khôi phục và câu hỏi thường gặp</h2>
 
           <div class="faq-list">
             <details open>
-              <summary>Chi phí dịch một tập phim khoảng bao nhiêu?</summary>
-              <p>Phá Ngữ hoàn toàn miễn phí. Với API <code>deepseek-v4.1-flash</code>, một đoạn 30 phút (602 câu) tốn khoảng <strong>0,20 USD</strong> phần chữ + <strong>0,02–0,08 USD</strong> phần Vision (tổng ~0,22–0,28 USD giờ cao điểm, giảm nửa vào giờ thấp điểm theo bảng giá DeepSeek).</p>
+              <summary>Thiếu VCRUNTIME140.dll hoặc không vào được ứng dụng?</summary>
+              <p>Với v0.3.1, cài <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist">Microsoft Visual C++ Redistributable v14 x64</a> nếu Windows báo thiếu DLL này, rồi mở lại Phá Ngữ. Nếu lần đầu tải model thất bại, kiểm tra mạng và dung lượng. Nếu báo lỗi CUDA, kiểm tra card NVIDIA và driver.</p>
             </details>
 
             <details>
-              <summary>Video và âm thanh có bị gửi ra ngoài máy không?</summary>
-              <p>Không. Video và âm thanh gốc không rời khỏi máy của bạn; chỉ lời thoại văn bản và khung hình tĩnh 768px (khi bật Vision, có thể tắt bằng <code>DUB_CLOUD_VISION=0</code>) được gửi tới API do bạn tự cấu hình.</p>
+              <summary>Làm sao tiếp tục khi đang chạy thì dừng?</summary>
+              <p>Mở lại đúng Project và bấm <strong>Tiếp tục</strong> trên tập còn dở. App tiếp tục từ điểm lưu và có thể chạy lại phần dang dở. Nếu dịch dừng vì API, kiểm tra kết nối, Base URL, API key, model và hạn mức. Trong hộp khôi phục, bấm <strong>Lưu &amp; tiếp tục</strong> sau khi kiểm tra thành công. Giữ tệp nguồn ở vị trí cũ.</p>
             </details>
 
             <details>
-              <summary>Thời gian xử lý mất bao lâu?</summary>
-              <p>Đo thực tế trên RTX 5060 Ti 16 GB: mẫu 60–75 giây mất ~2 phút; tập 30 phút mất ~10–15 phút cho bước dịch; phim dài <strong>7 giờ 28 phút</strong> (<code>9.060</code> câu) có bước tạo giọng VieNeu tối ưu batch (nhanh hơn <strong>2,45×</strong>) chỉ mất <strong>~25 phút</strong> và bước Export song song 8 nhân mất <strong>~19 phút</strong>. Bạn có thể bấm <strong>Tạm dừng</strong> và <strong>Tiếp tục</strong> bất cứ lúc nào.</p>
+              <summary>Antigravity CLI dùng với phiên bản nào?</summary>
+              <p>Mã nguồn phát triển chưa phát hành chuyển bước dịch sang Antigravity CLI chính thức của Google. Mở <strong>Tệp → Cấu hình Antigravity (agy)…</strong>, cài CLI, đăng nhập trên trình duyệt và kiểm tra model. Mặc định là <code>gemini-helium-medium</code> và 2 lượt song song, có thể chỉnh từ 1 đến 4.</p>
+              <p>Nếu phiên hết hạn, bấm <strong>Đăng nhập lại</strong>. Nếu hết hạn mức, chờ đặt lại hoặc chọn model còn dùng được, kiểm tra lại rồi bấm <strong>Lưu &amp; tiếp tục</strong>. Mã mới cũng có bản sửa để đóng gói runtime MSVC x64 và các cải tiến ASR, lịch CPU và soát dịch. Bộ cài công khai v0.3.1 dùng API dịch cloud.</p>
+              <p><a href="https://antigravity.google/docs/install/?tab=cli">Hướng dẫn CLI của Google</a> · <a href="https://github.com/tuanlh/pha-ngu#antigravity-trên-mã-nguồn-mới">Hướng dẫn Antigravity của Phá Ngữ</a></p>
             </details>
 
             <details>
-              <summary>Dữ liệu lưu ở đâu và gỡ cài đặt thế nào?</summary>
-              <p>Mọi runtime, model và dữ liệu làm việc nằm tại <code>%LOCALAPPDATA%\PhaNgu</code>. Bạn có thể gỡ ứng dụng qua Settings của Windows (mặc định giữ lại thư mục dữ liệu để không phải tải lại model).</p>
+              <summary>Dữ liệu nào được gửi tới dịch vụ dịch?</summary>
+              <p>Video đầy đủ và âm thanh được xử lý tại máy. Dịch vụ nhận lời thoại, văn bản phụ đề, ngữ cảnh Film Bible và nội dung soát/sửa. Khi bật Vision, mặc định nếu có video nguồn, dịch vụ còn nhận ảnh tĩnh và có thể nhận ảnh tham chiếu nhân vật của Project. Mã nguồn mới có thể ghép khung hình thành bảng ảnh để gửi qua Antigravity. Đặt <code>DUB_CLOUD_VISION=0</code> trước khi mở app để tắt Vision. Dịch văn bản vẫn cần mạng.</p>
+            </details>
+
+            <details>
+              <summary>Dịch tốn bao lâu và có phát sinh phí không?</summary>
+              <p>Phá Ngữ miễn phí. Hạn mức và phí dịch phụ thuộc dịch vụ, model và tài khoản. Thời gian thay đổi theo độ dài tệp, phần cứng và tốc độ phản hồi của dịch vụ.</p>
+            </details>
+
+            <details>
+              <summary>Lịch sử và video lưu ở đâu?</summary>
+              <p>Bản cài dùng <code>%LOCALAPPDATA%\PhaNgu</code> cho lịch sử, dữ liệu làm việc, runtime và model. MP4 đầu ra nằm cạnh tệp nguồn. Khi gỡ cài, chọn giữ dữ liệu nếu muốn dùng lại Project và model.</p>
             </details>
           </div>
         </div>
@@ -419,7 +353,7 @@
       <div class="footer-brand">
         <img src="./brand/pha-ngu.png" alt="" width="24" height="24">
         <div>
-          <strong>Phá Ngữ v0.2.0</strong>
+          <strong>Phá Ngữ</strong>
           <span>Mã nguồn mở theo giấy phép GNU GPL v3</span>
         </div>
       </div>
@@ -430,9 +364,6 @@
         <a href="https://github.com/tuanlh/pha-ngu/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
         <a href="https://github.com/tuanlh/pha-ngu/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Third-party notices</a>
         <a href="https://github.com/tuanlh/pha-ngu/blob/main/docs/phat-trien.md" target="_blank" rel="noopener">Phát triển</a>
-        <a href="https://github.com/tuanlh/pha-ngu/blob/main/.specify/memory/constitution.md" target="_blank" rel="noopener">Constitution</a>
-        <a href="https://github.com/tuanlh/pha-ngu/blob/main/specs/001-dubbing-preview/research.md" target="_blank" rel="noopener">Sổ quyết định</a>
-        <a href="https://github.com/tuanlh/pha-ngu/blob/main/specs/001-dubbing-preview/qa.md" target="_blank" rel="noopener">QA</a>
       </nav>
     </div>
   </footer>
