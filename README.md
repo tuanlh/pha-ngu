@@ -51,6 +51,8 @@ Từ **v0.4.0**, Phá Ngữ dùng Antigravity CLI (`agy`) của Google cho Film 
 
 ![Cài đặt Antigravity sau khi kiểm tra model thành công](docs/images/19-antigravity-agy.png)
 
+[Xem hộp thoại khôi phục khi phiên hết hạn](docs/images/20-antigravity-khoi-phuc.png)
+
 ## Xử lý lỗi
 
 | Triệu chứng | Cách xử lý |
