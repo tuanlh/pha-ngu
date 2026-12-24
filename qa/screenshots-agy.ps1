@@ -65,6 +65,9 @@ try {
     Invoke-AgyControl $cancel
     $null = Wait-Element $process 'Đã hủy thao tác.' 'Text' 5
     $report.Add(@{ state = 'cancelled'; ms = $clock.ElapsedMilliseconds })
+    Invoke-AgyControl (Wait-Element $process 'Giọng đọc' 'Button' 5 -Exact)
+    $null = Wait-Element $process 'Hải Đăng' -Seconds 5 -Exact
+    Save-Window $process (Join-Path $Out '02-giong-doc.png')
     $null = $process.CloseMainWindow()
     if (!$process.WaitForExit(10000)) { throw 'Không đóng được cửa sổ Cài đặt mẫu' }
 
