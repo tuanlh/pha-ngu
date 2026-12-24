@@ -17,6 +17,7 @@ from pcm import PcmAudio
 
 SAMPLE_RATE = 16000
 DEFAULT_BATCH_SIZE = 16
+SORT_WINDOW_BATCHES = 4
 MAX_VAD_CHUNK_S = 24.0
 MERGE_GAP_S = 0.75
 HAN = re.compile(r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
@@ -231,6 +232,33 @@ def filter_non_speech_and_singing(lines, vocals_16k, backing_path=None):
         return [row for i, row in enumerate(kept) if i not in dropped]
 
 
+def transcribe_chunks(model, audio, chunks, duration_ms, batch_size):
+    """Batch nearby chunks of similar length and restore the input order before fusion."""
+    lines = []
+    window_size = SORT_WINDOW_BATCHES * batch_size
+    for start in range(0, len(chunks), window_size):
+        window = chunks[start:start + window_size]
+        order = list(range(len(window)))
+        if len(window) > batch_size:
+            order.sort(key=lambda i: window[i][1] - window[i][0])
+        segmented = [[] for _ in window]
+        for batch_start in range(0, len(order), batch_size):
+            indices = order[batch_start:batch_start + batch_size]
+            clips = [(audio[window[i][0]:window[i][1]], SAMPLE_RATE) for i in indices]
+            results = model.transcribe(clips, context="", language="Chinese", return_time_stamps=True)
+            for i, item in zip(indices, results, strict=True):
+                first, last = window[i]
+                offset_ms = round(first * 1000 / SAMPLE_RATE)
+                chunk_end_ms = min(duration_ms, round(last * 1000 / SAMPLE_RATE))
+                segmented[i] = split_aligned_utterances(item.text, item.time_stamps, offset_ms, chunk_end_ms)
+            done = start + batch_start + len(indices)
+            fraction = 0.12 + 0.70 * done / len(chunks)
+            progress(fraction, f"Qwen3-ASR + ForcedAligner đã xử lý {done}/{len(chunks)} đoạn.")
+        for chunk_lines in segmented:
+            lines.extend(chunk_lines)
+    return lines
+
+
 def run(source, output):
     batch_size = bounded_env_int("DUB_ASR_BATCH", default=DEFAULT_BATCH_SIZE, maximum=32)
     progress(0.0, "Đang phân đoạn lời thoại bằng VAD và nạp Qwen3-ASR 1.7B trên GPU.")
@@ -251,11 +279,10 @@ def run(source, output):
         progress(1.0, "Không phát hiện lời thoại tiếng Trung.")
         return
 
-    clips = [(audio_full[s:e], SAMPLE_RATE) for s, e in chunks]
     asr_dir = snapshot(ASR_MODEL, ASR_REVISION, ASR_FILES)
     aligner_dir = snapshot(ALIGNER_MODEL, ALIGNER_REVISION, ALIGNER_FILES)
 
-    progress(0.05, f"Đang nạp Qwen3-ASR 1.7B + ForcedAligner 0.6B trên CUDA ({len(clips)} đoạn thoại).")
+    progress(0.05, f"Đang nạp Qwen3-ASR 1.7B + ForcedAligner 0.6B trên CUDA ({len(chunks)} đoạn thoại).")
     model = Qwen3ASRModel.from_pretrained(
         asr_dir,
         dtype=torch.bfloat16,
@@ -266,20 +293,10 @@ def run(source, output):
         max_new_tokens=512,
     )
 
-    result = []
     try:
         # A list of generated phrases can be emitted verbatim as speech.
         # Keep ASR audio-conditioned and use the film glossary downstream.
-        for start in range(0, len(clips), batch_size):
-            batch = clips[start:start + batch_size]
-            results = model.transcribe(batch, context="", language="Chinese", return_time_stamps=True)
-            for index, item in enumerate(results, start):
-                first, last = chunks[index]
-                offset_ms = round(first * 1000 / SAMPLE_RATE)
-                chunk_end_ms = min(duration_ms, round(last * 1000 / SAMPLE_RATE))
-                result.extend(split_aligned_utterances(item.text, item.time_stamps, offset_ms, chunk_end_ms))
-            fraction = 0.12 + 0.70 * min(1.0, (start + len(batch)) / len(clips))
-            progress(fraction, f"Qwen3-ASR + ForcedAligner đã xử lý {min(len(clips), start + len(batch))}/{len(clips)} đoạn.")
+        result = transcribe_chunks(model, audio_full, chunks, duration_ms, batch_size)
         # Preserve aligned speech before OCR fusion, retries, filtering and gender annotation.
         write_json(raw_output, result)
         evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))

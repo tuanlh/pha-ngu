@@ -215,3 +215,8 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Lập bộ cảnh đối chứng có đáp án từ nguồn, chấm bản dịch ẩn tên model trên nhiều phim và mở khóa để tổng hợp kết quả.
 - [x] Đối chiếu phiên bản hiện tại với số liệu phần cứng trước đó và đo riêng các cấu hình worker OCR trên cùng mẫu cắt.
 - [x] Khôi phục lời đọc câu cuối bị cắt trên mẫu T129 bằng cách chia lại thời gian hai lời cuối trong trần tốc độ khi đủ chỗ. Kiểm thử và xuất riêng để xác nhận.
+
+## T130 — Đo và tối ưu ASR trên CUDA
+
+- [x] Đo thời gian VAD, nạp mô hình, nhận dạng, căn mốc, ghép OCR và nghe lại, lọc âm và phân loại giọng trên mẫu cắt đã dùng cho T129. [Bằng chứng](qa.md#t130--cô-lập-và-tối-ưu-thời-gian-asr).
+- [x] Thử tối ưu khâu chiếm nhiều thời gian nhất với cùng đầu vào và trọng số. Đo lặp, đối chiếu chất lượng trên bốn mẫu, kiểm qua Runtime và rà độc lập.

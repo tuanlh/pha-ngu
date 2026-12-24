@@ -1569,3 +1569,28 @@ CLI ghi 31/31 lượt OK, tính cả một probe. Vision trả nhãn cho 296/296
 Hai lần xuất trước sửa đều ghi nhận một lời bị cắt đúng ở 11:59,667, nơi còn khoảng 0,367 giây mà WAV dài 0,8 giây. Xuất lại từ bản dịch và cùng giọng Hải Đăng trên bản sao job. Bộ trộn cho câu cuối bắt đầu sớm 174 ms và giới hạn câu kế trước ở ranh giới đã chia, không vượt tốc độ 1,6×. Cả 296 lời đều không bị cắt, `over_hard=0`, loudness −14,6 LUFS và true peak −1,6 dBTP. Xác minh đủ 21.601 khung H.264, hình trùng SHA-256 nguồn và dài 720,043 giây như bản xuất trước. CUDA giải mã toàn bộ hình và tiếng với 0 lỗi. Verifier độc lập xác nhận hai WAV cuối đều dài 0,8 giây, kết quả trước và sau, và phạm vi bảo đảm của thuật toán. Nếu chỗ trống liền trước không đủ trong mức dời tối đa 400 ms, bộ trộn giữ đường cũ và vẫn ghi cờ cắt.
 
 Kiểm máy trên cửa sổ 15 giây cuối của AAC sau sửa bằng Whisper cục bộ nhận “Không thể thắng”. Whisper cũng đoán đúng câu ở bản cũ dù log có cắt, và một cửa sổ 5 giây sinh lời không có căn cứ. Xác nhận việc bỏ cắt dựa vào thời lượng WAV, bố trí lời và báo cáo trộn. Phiên này không nghe trực tiếp được toàn bộ bản AAC. Bộ test Rust đạt 100/100, Clippy sạch, công cụ chấm mù đạt 3/3 test. [Bản xuất QA](../../work/qa-agy-hardware-retest-20261224/closing-reexport/p2t1-12min_thuyetminh_fixed.mp4), [báo cáo trước](../../work/qa-agy-hardware-retest-20261224/00000000000001798063593845632800-12320/mix-report.json), [báo cáo sau](../../work/qa-agy-hardware-retest-20261224/closing-reexport/00000000000001798063593845632800-12320/mix-report.json), [Whisper cục bộ](../../work/qa-agy-hardware-retest-20261224/closing-reexport/fixed-context-local-asr.json).
+
+## T130 — Cô lập và tối ưu thời gian ASR
+
+Trên i5-14600KF / RTX 5060 Ti, dùng stem và OCR có sẵn của mẫu Linh Hồ 12 phút. Tái tạo WAV 16 kHz cho cả hai phía, kiểm SHA-256 trùng. Đo đồng hồ tường trong worker với Qwen3-ASR 1.7B, ForcedAligner 0.6B, Transformers SDPA, BF16 và batch 16. Chạy từng tiến trình GPU tuần tự. Đo 2 lượt trước và 2 lượt với mã sản phẩm mới. Bảng ghi trung bình hai lượt. Thời gian từ khởi chạy bộ đo đến ghi đầu ra gồm cả import và khâu chuẩn bị WAV, trung bình 46,71→36,98 giây. Các số ở T129 được đo trong lượt chạy toàn pipeline tách riêng.
+
+| Công đoạn trong worker | Trước (s) | Sau (s) |
+|---|---:|---:|
+| Đọc PCM | 0,05 | 0,05 |
+| VAD | 1,37 | 1,37 |
+| Nạp ASR và ForcedAligner | 5,00 | 4,93 |
+| Sinh token của lượt nhận dạng chính | 23,24 | 14,81 |
+| Phần còn lại của nhận dạng chính | 0,38 | 0,28 |
+| ForcedAligner căn mốc | 3,65 | 2,63 |
+| Đọc và ghép OCR, gồm nghe lại | 1,47 | 1,49 |
+| Lọc tiếng hát và tạp âm | 0,01 | 0,01 |
+| Phân loại giọng, gồm nạp Wav2Vec2 | 1,78 | 1,80 |
+| Tổng worker, gồm phần phụ nhỏ | 37,05 | 27,46 |
+
+Trong 67 đoạn VAD dài tổng cộng 591,23 giây, cách xếp lô mới giảm phần đệm quy đổi từ 802,72 xuống 187,20 giây. Đây là số mẫu đệm quy đổi, không phải thời gian chạy. Đỉnh bộ nhớ GPU mà PyTorch theo dõi khoảng 7.775→7.781 MiB. Chỉ sắp khi cửa sổ có hơn một lô, khôi phục thứ tự theo thời gian trước khi ghi dữ liệu thô và giữ nguyên lượt nghe lại OCR. [Lượt trước](../../work/qa-asr-profile-20261224/linh-ho-baseline/timings.json), [lặp lượt trước](../../work/qa-asr-profile-20261224/linh-ho-baseline2/timings.json), [lượt sau](../../work/qa-asr-profile-20261224/linh-ho-production/timings.json), [lặp lượt sau](../../work/qa-asr-profile-20261224/linh-ho-production-repeat/timings.json).
+
+Linh Hồ giữ nguyên 296 dòng `asr.json` ở cả hai lượt sau, kể cả mốc, nhãn và độ tin cậy giọng. Dữ liệu thô có ba biên thay đổi và một mẩu 80 ms bị bộ lọc loại. Ba mẫu cắt 8 phút có 183, 213 và 234 dòng. Cóc Vàng chỉ đổi dấu cảm ở một tiếng đệm. Lưu Dân giữ chữ chính, mốc và nhãn giọng, khác dấu câu hoặc chứng cứ ở hai dòng. Linh Hồ P1T2 chỉ khác hai mẩu chứng cứ ASR, gồm dấu câu và biến thể đồng âm đã được OCR giữ đúng trên dòng chính. Đã kiểm các khung tại điểm khác biệt trên bốn mẫu. Các lượt kiểm này có phụ đề nguồn. Chưa đo chất lượng trên toàn phim, trên phim không có phụ đề hoặc các GPU khác. [So sánh raw và đầu ra sau ghép](../../work/qa-asr-profile-20261224/comparison.json), [khung Linh Hồ](../../work/qa-asr-profile-20261224/linh-ho-regression-frames.png), [khung Cóc Vàng và Lưu Dân](../../work/qa-asr-profile-20261224/other-films-regression-frames.png), [khung P1T2](../../work/qa-asr-profile-20261224/p1t2-regression-frames.png).
+
+Cặp chạy trọn worker Cóc Vàng cho 32,13→52,69 giây, đồng thời các pha không sửa như VAD, nạp model và import cũng chậm lên. Đo lại riêng nhận dạng và căn mốc bằng một model đã nạp, đồng bộ CUDA ở đầu và cuối từng lượt, chạy theo thứ tự cũ–mới–mới–cũ. Trung bình Cóc Vàng 18,07→14,54 giây, giảm 19,5%. Lưu Dân một cặp theo thứ tự mới–cũ cho 14,67→15,12 giây, tăng 3,1%. Cặp worker Lưu Dân là 58,91→57,86 giây và P1T2 là 27,09→25,50 giây. Kết quả xác nhận lợi ích chính ở mẫu Linh Hồ và phần suy luận của Cóc Vàng; không áp cùng tỷ lệ cho mọi mẫu. [Lượt đan xen trên cùng model](../../work/qa-asr-profile-20261224/interleaved-core.json).
+
+Lệnh `qa stage <id> 2` chạy ASR qua Runtime trên bản mẫu T129 trong thư mục xác nhận riêng. Worker thoát mã 0 sau 39,243 giây, kiểm hợp đồng mốc cũng đạt. Verifier độc lập xác nhận SHA-256 của 296 dòng đầu ra trùng trước sửa và raw trùng lượt lặp của mã cuối. Thời gian 39,243 giây là lượt kiểm tích hợp riêng, ngoài phép so cặp. Các test kiểm thứ tự, giới hạn mốc và lô cuối đạt 11/11. Bộ kiểm Python đầy đủ đạt 400/400. [Log chạy qua ứng dụng](../../work/qa-asr-profile-20261224/qa-stage-asr-2.log), [log xác nhận hợp đồng](../../work/qa-agy-hardware-retest-20261224/00000000000001798063593845632800-12320/verify-asr-1798065539455543200/verify.log), [log kiểm Python](../../work/qa-asr-profile-20261224/backend-tests-final.log).

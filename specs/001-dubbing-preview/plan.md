@@ -226,3 +226,7 @@ Mỗi lượt `stream-json` dùng cùng thời hạn cho ghi yêu cầu và đ�
 Bước ghép OCR/ASR bảo vệ chữ ngay sau số ở cue OCR ổn định, vì từ chỉ đơn vị ít gặp có thể vắng trong từ điển dùng để so ký tự. Prompt v42 và hậu kiểm xác định các trường hợp làm nhẹ lời khẳng định về khả năng. Nếu vẫn còn lỗi thuộc mẫu kiểm sau vòng sửa, dừng lô để người dùng có thể chạy lại.
 
 Bộ cảnh đối chứng lưu chữ tiếng Trung đã đối chiếu trên ảnh, mốc và tiêu chí ngữ nghĩa trước khi sinh bản dịch. Hai model dùng cùng đoạn thoại, câu lân cận và profile. File chấm trộn A/B theo từng cảnh, file khóa lưu riêng. Ghi nhận lỗi nghĩa nặng, lỗi nhẹ, đạt hoặc chưa đủ căn cứ trước khi mở khóa. Đo toàn pipeline bằng bản sao mẫu cắt và lấy thời lượng stage từ checkpoint. Chỉ so hiệu quả riêng của batch hoặc worker khi đầu vào và điều kiện đo giống nhau.
+
+### T130 — ASR theo độ dài đoạn thoại
+
+Trong mỗi nhóm tối đa bốn lô, xếp đoạn VAD theo số mẫu audio để giảm phần đệm và chênh lệch thời gian sinh giữa các đoạn trong một lô. Giữ trần lô hiện hành, trọng số, chế độ nhận dạng và phạm vi căn mốc. Gắn kết quả với chỉ số đoạn VAD gốc và ghi theo thứ tự thời gian trước khi ghép phụ đề. Lượt nghe lại theo OCR chạy theo thứ tự của bộ ghép hiện hành.

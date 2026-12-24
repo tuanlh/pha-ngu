@@ -1,5 +1,7 @@
 # Benchmark tăng tốc trên Windows
 
+Phép đo ASR hiện hành cho Qwen3-ASR 1.7B nằm ở [T130](qa.md#t130--cô-lập-và-tối-ưu-thời-gian-asr). Các số bên dưới là phép đo T009–T011 của phiên bản trước.
+
 - [x] T009 Lưu mẫu MP4 đúng 180 giây trong samples và cố định đầu vào.
 - [x] T010 Đo lại từng công đoạn và lấy mẫu CPU toàn máy, GPU, bộ nhớ, NVENC/NVDEC.
 - [x] T011 Thử mức đồng thời trong từng công đoạn trên cùng dữ liệu, đo lại thay đổi thắng và kiểm tra sản phẩm với agent độc lập.

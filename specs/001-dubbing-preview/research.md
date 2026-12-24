@@ -71,6 +71,7 @@ Lượt [chấm mù ba phim và đo lại T129](qa.md#t129--chấm-mù-ba-phim-v
 
 Phát hiện bản PoC lẫn bản chạy mới cắt cùng câu cuối 11:59,667. Đã thử chia lại chỗ đọc cho hai WAV ở mép cuối, giữ thời lượng MP4 và trần 1,6×. Xuất kiểm chứng câu cuối dời 174 ms, cờ cắt giảm từ một về không. Không chọn nhánh kéo dài phim hoặc tăng trần tốc độ, vì có thể giữ nguyên hình và đọc đủ lời ở mẫu này với phần thời gian ngay trước mốc.
 
+T130 — Lượt đo trên Linh Hồ cho thấy sinh token chiếm phần lớn thời gian ASR. Giữ thay đổi gom đoạn theo độ dài trong cửa sổ bốn lô và trả kết quả theo thứ tự gốc. Mẫu 12 phút giảm trung bình 37,05→27,46 giây trong worker, giữ nguyên đầu ra 296 dòng. Thử xen kẽ phần nhận dạng và căn mốc trên cùng model đã nạp sau khi cặp đo worker của Cóc Vàng bị nhiễu theo tải máy. Giữ batch 16, giới hạn sinh, dtype và backend hiện tại. Chưa thử đổi model, cài thêm backend hoặc chạy nhiều worker CUDA. [Bằng chứng](qa.md#t130--cô-lập-và-tối-ưu-thời-gian-asr).
 
 Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm gì, vì sao, số đo, hướng bị loại). Luồng làm việc mới đọc bảng này trước khi đề xuất lại một hướng đã thử. Quyết định mới hoặc thử nghiệm mới ghi vào đây (và vào `plan.md` nếu đổi thiết kế) trong cùng thay đổi, bằng chứng đo ghi ở `qa.md`.
 
