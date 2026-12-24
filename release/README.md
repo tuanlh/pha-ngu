@@ -19,6 +19,8 @@ winget install JRSoftware.InnoSetup
 
 Cần FFmpeg bản GPL có `h264_nvenc` (gyan.dev full) và `uv` trong PATH, hoặc truyền `-FfmpegDir`, `-Uv`.
 
+Máy dựng cần Visual Studio hoặc Build Tools có thành phần tái phân phối Visual C++ x64. `build.ps1` tìm `vcruntime140.dll` trong thư mục x64 `Microsoft.VC*.CRT` của Visual Studio và đặt DLL cạnh hai tệp thực thi Phá Ngữ. Có thể truyền thư mục đó qua `-VcRuntimeDir`. Người dùng vẫn cài theo tài khoản Windows hiện tại. [Cách triển khai runtime cạnh ứng dụng của Microsoft](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
+
 ## Mỗi bản phát hành
 
 1. Sửa `version` trong `Cargo.toml`, thêm mục `## [<version>] - YYYY-MM-DD` trong `CHANGELOG.md` và cập nhật `specs/001-dubbing-preview/qa.md`.

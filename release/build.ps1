@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   1. cargo build --release (pha-ngu.exe, pha-ngu-setup.exe)
-  2. stages target\stage: the two exes, backend\ (no tests or caches), assets\, LICENSE, THIRD_PARTY_NOTICES.md,
+  2. stages target\stage: the two exes, Visual C++ runtime, backend\ (no tests or caches), assets\, LICENSE, THIRD_PARTY_NOTICES.md,
      bin\ffmpeg.exe, bin\ffprobe.exe, bin\uv.exe
   3. compiles release\setup.iss with Inno Setup (iscc) and prints the SHA-256 of the installer
 
@@ -15,6 +15,7 @@ param(
     [string]$FfmpegDir,
     [string]$Uv,
     [string]$Iscc,
+    [string]$VcRuntimeDir,
     [switch]$SkipBuild,
     [switch]$StageOnly
 )
@@ -36,6 +37,26 @@ function Resolve-Tool([string]$Name, [string]$Given) {
     return $path
 }
 
+if (!$VcRuntimeDir) {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path -LiteralPath $vswhere) {
+        $vsRoot = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        if ($vsRoot) {
+            $redistRoot = Join-Path $vsRoot 'VC\Redist\MSVC'
+            $VcRuntimeDir = Get-ChildItem -LiteralPath $redistRoot -Directory -ErrorAction SilentlyContinue |
+                Where-Object Name -Match '^\d+(\.\d+){1,3}$' |
+                Sort-Object { [version]$_.Name } -Descending |
+                ForEach-Object { Get-ChildItem -Path (Join-Path $_.FullName 'x64\Microsoft.VC*.CRT') -Directory -ErrorAction SilentlyContinue } |
+                Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'vcruntime140.dll') -PathType Leaf } |
+                Select-Object -First 1 -ExpandProperty FullName
+        }
+    }
+}
+if (!$VcRuntimeDir -or !(Test-Path -LiteralPath (Join-Path $VcRuntimeDir 'vcruntime140.dll') -PathType Leaf)) {
+    throw 'The x64 Visual C++ runtime is missing. Install the Visual Studio x64 C++ Redistributable component or pass -VcRuntimeDir pointing to its x64 Microsoft.VC*.CRT directory.'
+}
+$vcRuntime = Join-Path $VcRuntimeDir 'vcruntime140.dll'
+
 if (!$SkipBuild) {
     # cargo reports progress on stderr; cmd keeps Windows PowerShell 5.1 from showing that as an error.
     cmd /c 'cargo build --release --bin pha-ngu --bin pha-ngu-setup 2>&1'
@@ -46,6 +67,7 @@ $stage = Join-Path $root 'target\stage'
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force -Path $stage, "$stage\bin" | Out-Null
 Copy-Item target\release\pha-ngu.exe, target\release\pha-ngu-setup.exe $stage
+Copy-Item -LiteralPath $vcRuntime -Destination $stage
 Copy-Item -Recurse assets "$stage\assets"
 Copy-Item -Recurse backend "$stage\backend"
 Get-ChildItem "$stage\backend" -Recurse -Force |
