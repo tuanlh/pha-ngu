@@ -81,7 +81,9 @@ impl AutoResume {
             return Decision::Leave(Reason::StoppedByUser);
         }
         let lower = job.message.to_lowercase();
-        if PERMANENT.iter().any(|text| lower.contains(text)) {
+        if crate::AgyState::from_failure(&job.message).is_some()
+            || PERMANENT.iter().any(|text| lower.contains(text))
+        {
             return Decision::Leave(Reason::CannotBeFixedByRetrying);
         }
         let tries = self
@@ -132,6 +134,26 @@ mod tests {
         job.status = status;
         job.message = message.into();
         job
+    }
+
+    #[test]
+    fn agy_account_failure_waits_for_user_recovery() {
+        let mut auto = AutoResume::default();
+        for state in [
+            crate::AgyState::LoginRequired,
+            crate::AgyState::SessionExpired,
+        ] {
+            let failed = job(
+                "agy-job",
+                Stage::Translate,
+                Status::Failed,
+                &format!("[agy:{}]", state.code()),
+            );
+            assert_eq!(
+                auto.failed(&failed),
+                Decision::Leave(Reason::CannotBeFixedByRetrying)
+            );
+        }
     }
 
     #[test]

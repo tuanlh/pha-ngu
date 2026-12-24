@@ -82,3 +82,9 @@ V44 giữ chủ thể ngôi thứ nhất khi lược cụm tự mô tả. Nếu 
 Chỉ thời điểm cắt ảnh thay đổi. Dùng cùng mốc giữa lời, lệnh FFmpeg và đường dẫn ảnh. Việc sửa tên sau Bible không đổi mốc thời gian. Vision vẫn rà lại các tệp thiếu và dùng đúng Bible đã hợp nhất với Project. Dịch, sửa và review giữ nguyên điều kiện, giới hạn phiên và số yêu cầu đồng thời. Dùng `DUB_AGY_PREFETCH=0` để đối chứng tuần tự.
 
 V45 xử lý đại từ đứng riêng nối ngay câu phản ứng khi Vision mức vừa mâu thuẫn với hai câu lân cận và Bible có cặp đối ứng. Sau review áp dụng cặp xưng hô Project đã khóa cho đại từ số ít rõ nghĩa khi nhãn dịch trùng Vision mạnh. Giữ nguyên lời đã xác nhận, nhãn yếu, độc thoại và trường hợp không rõ người nghe. Không ghi đè checkpoint cũ hay sửa tệp dịch thủ công.
+
+### Rà vai sau T133
+
+V46 giữ cùng người nói giữa lệnh ngăn người thứ ba bỏ đi và lời giải thích nối ngay rằng người đó toan bỏ trốn. Chỉ sửa khi người bị gán nhầm vừa nói sẽ rời đi, hai câu có cùng người nghe, đại từ khớp và không có xác nhận tay hoặc nhãn Vision mạnh mâu thuẫn. Áp dụng khi chuẩn bị gợi ý Vision và lúc chốt nhãn từ lượt thoại. Phát lại nhãn đã lưu xác nhận ca lỗi, không ghi lại bản dịch cũ. [QA](qa.md#ab-cô-lập-lịch-vision-trên-cùng-296-ảnh)
+
+V47 mở rộng ca đại từ đứng riêng của V45 cho góc nhìn trước đó có nhãn mức vừa. Cần thêm một câu tiếp nối với nhãn mạnh của cùng người đáp, giọng tương hợp và cách nhau tối đa 900 ms. Không sửa nếu có xác nhận tay. [QA](qa.md#kiểm-thật-v46-sau-khi-hạn-mức-mở-lại)

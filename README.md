@@ -133,8 +133,13 @@ Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất
 
 ## Yêu cầu & Cài đặt nhanh
 
-- **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), Antigravity CLI (`agy`) đã đăng nhập.
-- **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) → chạy cài đặt (SmartScreen: *Thông tin thêm → Vẫn chạy*) → mở app để tải thành phần lần đầu → khi bắt đầu thuyết minh (hoặc vào **Tệp → Cấu hình Antigravity (agy)…**) chọn model và bấm **Tải danh sách model & kiểm tra**.
+- **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), Antigravity CLI (`agy`).
+- **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) rồi chạy cài đặt. Mở **Tệp → Cấu hình Antigravity (agy)…** để cài CLI, đăng nhập Google và kiểm tra model.
+- **Khôi phục kết nối:** Nếu AGY yêu cầu đăng nhập lại hoặc đổi model, làm theo hướng dẫn trong hộp khôi phục rồi bấm **Lưu & tiếp tục**. Công việc đã lưu tiếp tục từ checkpoint.
+
+| [Cài đặt Antigravity](docs/images/19-antigravity-agy.png) | [Khôi phục kết nối](docs/images/20-antigravity-khoi-phuc.png) |
+|---|---|
+| ![Trạng thái sẵn sàng và hạn mức Antigravity](docs/images/19-antigravity-agy.png) | ![Phiên hết hạn với nút Đăng nhập lại](docs/images/20-antigravity-khoi-phuc.png) |
 - **Cách dùng:** Tạo hoặc mở **Project** → chọn MP4 ở **Tập phim** → bấm **Bắt đầu thuyết minh** → bấm **Phát video** khi hoàn tất. Tệp `Phim_thuyetminh.mp4` nằm cạnh phim gốc.
 - **Ghi phụ đề Việt lên MP4** bật sẵn khi chọn video trong Project. App làm mờ chữ Trung mà OCR nhận ra và ghi chữ Việt trắng trên nền đen 60% ngay trên hình. Có thể bỏ chọn trước khi bắt đầu.
 

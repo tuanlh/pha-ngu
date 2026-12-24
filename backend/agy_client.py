@@ -60,6 +60,69 @@ IMAGE_DATA_RE = re.compile(r"^data:image/[^;]+;base64,(.+)$", re.S)
 class AgyError(RuntimeError):
     """Raised when an `agy` CLI invocation fails in a way callers can report or retry."""
 
+    def __init__(self, message, state=None):
+        super().__init__(message)
+        self.state = state or failure_state(message)
+
+    def __str__(self):
+        message = super().__str__()
+        return f"[agy:{self.state}] {AGY_MESSAGES[self.state]}" if self.state else message
+
+
+AGY_MESSAGES = {
+    "missing_cli": "Chưa cài Antigravity CLI.",
+    "login_required": "Bạn chưa đăng nhập Antigravity.",
+    "session_expired": "Phiên đăng nhập Antigravity đã hết hạn.",
+    "quota_exhausted": "Model đã hết hạn mức Antigravity.",
+    "model_error": "Model đã chọn không trả lời được.",
+    "check_error": "Không kiểm tra được Antigravity. Hãy thử lại.",
+}
+
+
+def failure_state(message):
+    detail = message.lower()
+    if re.search(r"\b(?:(?:http|error)\s+401|401\s+unauthorized)\b", detail):
+        return "session_expired"
+    states = {
+        "session_expired": ("invalid_grant", "token expired", "expired token", "session expired",
+                            "credentials expired", "unauthenticated", "invalid_token",
+                            "missing authentication credential"),
+        "login_required": ("not logged in", "not signed in", "authentication required",
+                           "please log in", "please sign in", "agy login"),
+        "quota_exhausted": ("resource_exhausted", "quota exceeded", "quota has been exceeded", "quota exhausted",
+                            "rate limit", "http 429", "too many requests"),
+        "model_error": ("model_not_found", "unknown model", "invalid model", "model not found",
+                        "model is not available", "model not available"),
+    }
+    for state, phrases in states.items():
+        if f"[agy:{state}]" in detail or any(phrase in detail for phrase in phrases):
+            return state
+    if "[agy:missing_cli]" in detail:
+        return "missing_cli"
+    return None
+
+
+def authentication_status(timeout=15):
+    # Output is used only to recognize an expired session, and never returned to the GUI.
+    try:
+        proc = subprocess.run(
+            [agy_bin(), "login", "--status"], stdin=subprocess.DEVNULL, capture_output=True,
+            text=True, encoding="utf-8", errors="replace", timeout=timeout,
+            creationflags=_creation_flags(),
+        )
+    except FileNotFoundError as exc:
+        raise AgyError("Chưa cài Antigravity CLI.", "missing_cli") from exc
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise AgyError("Không kiểm tra được phiên đăng nhập Antigravity.", "check_error") from exc
+    if not proc.returncode:
+        return
+    detected = failure_state(proc.stderr + "\n" + proc.stdout)
+    if detected == "session_expired":
+        raise AgyError("Phiên đăng nhập Antigravity đã hết hạn.", detected)
+    if proc.returncode == 1:
+        raise AgyError("Bạn chưa đăng nhập Antigravity.", "login_required")
+    raise AgyError("Không kiểm tra được phiên đăng nhập Antigravity.", "check_error")
+
 
 def agy_bin():
     explicit = (os.environ.get("DUB_AGY_BIN") or "").strip()
@@ -68,10 +131,43 @@ def agy_bin():
     found = shutil.which("agy")
     if found:
         return found
+    if os.name == "nt" and (local_app_data := os.environ.get("LOCALAPPDATA")):
+        candidate = Path(local_app_data) / "agy" / "bin" / "agy.exe"
+        if candidate.is_file():
+            return str(candidate)
     candidate = Path.home() / ".local" / "bin" / ("agy.exe" if os.name == "nt" else "agy")
     if candidate.is_file():
         return str(candidate)
     return "agy"
+
+
+def setup(action):
+    """Run the official Windows setup flow in a user-visible console."""
+    if action == "install":
+        with tempfile.TemporaryDirectory(prefix="pha-ngu-agy-install-") as folder:
+            installer = Path(folder) / "install.ps1"
+            download = (
+                "$ErrorActionPreference='Stop'; "
+                "Invoke-WebRequest -UseBasicParsing "
+                "-Uri 'https://antigravity.google/cli/install.ps1' -OutFile $env:PHA_NGU_AGY_INSTALLER"
+            )
+            powershell = ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive"]
+            status = subprocess.call(
+                [*powershell, "-Command", download],
+                env={**os.environ, "PHA_NGU_AGY_INSTALLER": str(installer)},
+            )
+            if status:
+                return status
+            return subprocess.call([
+                *powershell, "-ExecutionPolicy", "Bypass", "-File", str(installer),
+                "--skip-path", "--skip-aliases",
+            ])
+    exe = agy_bin()
+    if action == "reauth":
+        status = subprocess.call([exe, "logout"])
+        if status:
+            return status
+    return subprocess.call([exe, "login"])
 
 
 def strip_verbatim_prefix(path):
@@ -234,13 +330,13 @@ def list_models(timeout=30):
             timeout=timeout,
             creationflags=_creation_flags(),
         )
+    except FileNotFoundError as exc:
+        raise AgyError("Chưa cài Antigravity CLI.", "missing_cli") from exc
     except (OSError, subprocess.SubprocessError) as exc:
         raise AgyError(f"Không chạy được `agy models` ({exe}): {exc}") from exc
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()[:300]
-        if "auth" in detail.lower() or "login" in detail.lower() or "sign in" in detail.lower():
-            raise AgyError("Antigravity CLI (agy) chưa đăng nhập. Hãy chạy `agy login` trong terminal rồi thử lại.")
-        raise AgyError(f"`agy models` lỗi ({proc.returncode}): {detail}")
+        raise AgyError("Không tải được danh sách model Antigravity.", failure_state(detail) or "check_error")
     models = parse_models_output(proc.stdout)
     if not models:
         raise AgyError("Không đọc được danh sách model từ `agy models`.")
@@ -522,6 +618,8 @@ class AgySession:
                 bufsize=1,
                 creationflags=_creation_flags(),
             )
+        except FileNotFoundError as exc:
+            raise AgyError("Chưa cài Antigravity CLI.", "missing_cli") from exc
         except OSError as exc:
             raise AgyError(f"Không khởi động được `{self.executable}`: {exc}") from exc
 
@@ -715,6 +813,7 @@ class AgyClient:
         self.reasoning = "medium"
         self.reasoning_param = False
         self.lock = threading.Lock()
+        self._failure = None
         self.usage = {
             "requests": 0,
             "input_tokens": 0,
@@ -830,14 +929,22 @@ class AgyClient:
                 with self._semaphore:
                     timing.mark("admitted")
                     queue_ms = round((time.monotonic() - started) * 1000)
-                    session = self._acquire_session(pool_name)
+                    with self.lock:
+                        if self._failure:
+                            raise AgyError("", self._failure)
                     try:
+                        session = self._acquire_session(pool_name)
                         if is_multimodal:
                             prompt_text, created_files = prepare_multimodal_prompt(system, user, session.workspace)
                         else:
                             prompt_text = prepare_text_prompt(system, user, json_mode=json_mode)
                         timing.mark("prepared")
                         text, delta, meta = session.send_turn(prompt_text, timeout=eff_timeout)
+                    except AgyError as exc:
+                        if exc.state:
+                            with self.lock:
+                                self._failure = exc.state
+                        raise
                     finally:
                         for path in created_files:
                             try:
@@ -916,6 +1023,8 @@ class AgyClient:
                     body=last_err[:1000],
                     tag=tag,
                 )
+                if exc.state:
+                    raise exc from None
                 with self.lock:
                     self.usage["retries"] += 1
                 if attempt + 1 < eff_attempts:
@@ -937,25 +1046,39 @@ def check(output):
     from common import write_json
     report = {
         "ok": False,
+        "state": "check_error",
         "format": "agy",
         "models": [],
         "model_labels": [],
         "usage": [],
+        "selected_model": default_model(),
         "message": "",
+        "timing_ms": {},
     }
+    started_check = time.monotonic()
+
+    def measure(phase, operation, *args, **kwargs):
+        started = time.monotonic()
+        try:
+            return operation(*args, **kwargs)
+        finally:
+            report["timing_ms"][phase] = round((time.monotonic() - started) * 1000)
+
     client = None
     try:
-        models = list_models(timeout=30)
+        measure("auth", authentication_status)
+        models = measure("models", list_models, timeout=30)
         report["models"] = [slug for slug, _ in models]
         report["model_labels"] = [[slug, label] for slug, label in models]
         try:
-            usage = get_usage(timeout=30)
+            usage = measure("quota", get_usage, timeout=30)
         except AgyError:
             usage = []
         report["usage"] = usage
 
-        selected = default_model()
+        selected = report["selected_model"]
         if selected not in report["models"]:
+            report["state"] = "model_error"
             report["message"] = (
                 f"Model `{selected}` không có trong danh sách `agy models` hiện tại. "
                 "Hãy chọn một model khác trong Cài đặt."
@@ -964,7 +1087,7 @@ def check(output):
 
         client = AgyClient(model=selected)
         started = time.monotonic()
-        text, _ = client.chat(
+        text, _ = measure("probe", client.chat,
             "Reply with one Vietnamese word only.",
             "你好",
             timeout=60,
@@ -973,6 +1096,7 @@ def check(output):
         )
         ok = bool(text.strip())
         report["ok"] = ok
+        report["state"] = "ready" if ok else "model_error"
         quota_hint = ""
         for item in usage:
             if "gemini" in item["pool"].lower() and "five hour" in item["label"].lower():
@@ -983,8 +1107,10 @@ def check(output):
             if ok else "Antigravity CLI (agy) trả lời rỗng."
         )
     except AgyError as exc:
-        report["message"] = str(exc)
+        report["state"] = exc.state or ("model_error" if client is not None else "check_error")
+        report["message"] = AGY_MESSAGES[report["state"]]
     finally:
         if client is not None:
             client.close()
-    write_json(output, report)
+        report["timing_ms"]["total"] = round((time.monotonic() - started_check) * 1000)
+        write_json(output, report)

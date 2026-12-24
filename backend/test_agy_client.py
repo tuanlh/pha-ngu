@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import tempfile
 import time
 import unittest
@@ -277,6 +278,7 @@ class AgyClientTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "check.json"
             with patch.dict(os.environ, {"DUB_AGY_MODEL": "gemini-helium-medium"}, clear=False), \
+                    patch.object(agy_client, "authentication_status"), \
                     patch.object(agy_client, "list_models", return_value=[("gemini-helium-medium", "Gemini Helium (Medium)")]), \
                     patch.object(agy_client, "get_usage", return_value=[{"pool": "Gemini Models", "label": "Five Hour Limit Remaining", "remaining_pct": 85.0, "reset_at": ""}]), \
                     patch.object(agy_client, "AgyClient", FakeClient):
@@ -286,6 +288,82 @@ class AgyClientTests(unittest.TestCase):
             self.assertEqual(data["format"], "agy")
             self.assertEqual(data["models"], ["gemini-helium-medium"])
             self.assertEqual(data["model_labels"], [["gemini-helium-medium", "Gemini Helium (Medium)"]])
+            self.assertEqual(data["state"], "ready")
+            self.assertEqual(data["usage"][0]["remaining_pct"], 85.0)
+            self.assertIn("85%", data["message"])
+
+    def test_authentication_status_distinguishes_missing_login_and_expiration(self):
+        for state, effect, status in [
+            ("missing_cli", FileNotFoundError(), None),
+            ("login_required", None, subprocess.CompletedProcess([], 1, "Not signed in", "")),
+            ("session_expired", None, subprocess.CompletedProcess([], 1, "", "invalid_grant")),
+        ]:
+            with self.subTest(state=state), \
+                    patch.object(agy_client.subprocess, "run", side_effect=effect, return_value=status), \
+                    self.assertRaises(agy_client.AgyError) as caught:
+                agy_client.authentication_status()
+            self.assertEqual(caught.exception.state, state)
+
+    def test_account_failure_stops_retries_and_queued_requests(self):
+        self.assertEqual(
+            agy_client.failure_state("Error 401: Request is missing authentication credential"),
+            "session_expired",
+        )
+        self.assertIsNone(agy_client.failure_state("Message line 401 mismatched"))
+        with patch.object(agy_client, "AgySession") as session, \
+                patch.object(agy_client.AgyClient, "_record"):
+            session.return_value.send_turn.side_effect = agy_client.AgyError("401 Unauthorized")
+            client = agy_client.AgyClient(config={})
+            try:
+                for _ in range(2):
+                    with self.assertRaisesRegex(agy_client.AgyError, "agy:session_expired"):
+                        client.chat("system", "text", attempts=3)
+                self.assertEqual(session.return_value.send_turn.call_count, 1)
+            finally:
+                client.close()
+
+    def test_setup_uses_official_actions_and_skips_login_if_logout_failed(self):
+        with patch.object(agy_client, "agy_bin", return_value="official-agy"), \
+                patch.object(agy_client.subprocess, "call", side_effect=[0, 0, 0, 1]) as call:
+            self.assertEqual(agy_client.setup("login"), 0)
+            self.assertEqual(agy_client.setup("reauth"), 0)
+            self.assertEqual(agy_client.setup("reauth"), 1)
+        self.assertEqual([args.args[0] for args in call.call_args_list], [
+            ["official-agy", "login"], ["official-agy", "logout"],
+            ["official-agy", "login"], ["official-agy", "logout"],
+        ])
+        with patch.object(agy_client.subprocess, "call", side_effect=[0, 0]) as call:
+            self.assertEqual(agy_client.setup("install"), 0)
+        download, install = call.call_args_list
+        self.assertIn("https://antigravity.google/cli/install.ps1", download.args[0][-1])
+        self.assertEqual(install.args[0][-2:], ["--skip-path", "--skip-aliases"])
+
+    @unittest.skipUnless(os.name == "nt", "Windows installer location")
+    def test_discovers_windows_installer_without_path_change(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.dict(os.environ, {"DUB_AGY_BIN": "", "LOCALAPPDATA": folder}), \
+                patch.object(agy_client.shutil, "which", return_value=None):
+            installed = Path(folder) / "agy" / "bin" / "agy.exe"
+            installed.parent.mkdir(parents=True)
+            installed.touch()
+            self.assertEqual(Path(agy_client.agy_bin()), installed)
+
+    def test_check_reports_invalid_model_and_quota_separately(self):
+        for model_slugs, error, state in [
+            ([("other", "Other")], None, "model_error"),
+            ([(agy_client.DEFAULT_MODEL, "Default")], agy_client.AgyError("Quota has been exceeded"),
+             "quota_exhausted"),
+        ]:
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as folder, \
+                    patch.object(agy_client, "authentication_status"), \
+                    patch.object(agy_client, "default_model", return_value=agy_client.DEFAULT_MODEL), \
+                    patch.object(agy_client, "list_models", return_value=model_slugs), \
+                    patch.object(agy_client, "get_usage", return_value=[]), \
+                    patch.object(agy_client, "AgyClient") as client:
+                client.return_value.chat.side_effect = error
+                out = Path(folder) / "check.json"
+                agy_client.check(out)
+                self.assertEqual(json.loads(out.read_text(encoding="utf8"))["state"], state)
 
 
 if __name__ == "__main__":

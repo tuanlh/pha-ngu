@@ -123,6 +123,11 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 
 ## Antigravity CLI (T129)
 
+### Khôi phục kết nối AGY (T133)
+
+- Cài đặt và hộp khôi phục phân biệt thiếu CLI, chưa đăng nhập, hết phiên, hết hạn mức, lỗi model, đang kiểm tra và sẵn sàng. Người dùng có thể cài hoặc đăng nhập bằng quy trình chính thức của Google ngay từ ứng dụng.
+- Chỉ chặn các bước cần AGY. Lỗi xác thực dừng thử lại tự động và cho tiếp tục từ điểm lưu sau khi kiểm tra lại thành công.
+
 - Constitution 5.0.0 thay cấu hình nhà cung cấp HTTP ở FR-002 và FR-012–FR-014 bằng Antigravity CLI chính chủ. Mặc định Helium Medium, hai lượt song song, cho chọn model từ `agy models` và từ một đến bốn lượt song song. App kiểm model và khả năng trả lời trước khi lưu hoặc bắt đầu job. Dịch và soát dùng phiên `stream-json`, tái tạo phiên khi chạm 200.000 token ngữ cảnh.
 - Với câu khẳng định không thể làm được hoặc không có cơ hội thành công, lượt dịch giữ độ chắc chắn. Ca khớp bộ kiểm mà còn bị làm nhẹ sau vòng sửa sẽ dừng lô để tránh xuất nội dung sai.
 

@@ -463,6 +463,8 @@ def review_names(client, lines, bible, series_entries, output):
                 answer = extract_json_object(text)
                 break
             except (ValueError, TypeError, AttributeError, CloudError) as exc:
+                if isinstance(exc, CloudError) and exc.state:
+                    raise
                 progress(0.13, f"Không đọc được kết quả chốt tên riêng ({exc}); dùng quy tắc đếm.")
         if not (isinstance(answer, dict) and isinstance(answer.get("groups"), list)):
             answer = None
@@ -1642,6 +1644,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 text = review_text(start, end, current, open_notes)
                 fixes = parse_batch(text, [i for i in range(start, end) if not numeric_line(mandarin(lines[i]))], said)
             except CloudError as error:
+                if error.state:
+                    raise
                 # Never silent: the block ships unreviewed, so count it, log it and say so at the end of the run.
                 fixes, said = {}, {}
                 stats["review_errors"] = stats.get("review_errors", 0) + 1

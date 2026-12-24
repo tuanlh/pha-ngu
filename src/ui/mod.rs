@@ -478,10 +478,9 @@ impl DubbingApp {
                         }
                     }
                 }
-                Event::CloudChecked(result) => {
+                Event::CloudChecked { cancel, result } => {
                     if let Some(dialog) = &mut self.voice_dialog {
-                        dialog.checking = false;
-                        dialog.check = Some(result);
+                        dialog.finish_check(&cancel, result);
                     }
                 }
                 Event::VoicePlayback(id, result) => {
@@ -1675,6 +1674,9 @@ fn is_missing_cloud_config(message: &str) -> bool {
 }
 
 fn is_cloud_config_or_quota_error(message: &str) -> bool {
+    if thuyet_minh::AgyState::from_failure(message).is_some() {
+        return true;
+    }
     let lower = message.to_lowercase();
     const PATTERNS: [&str; 16] = [
         "chưa chọn model antigravity",

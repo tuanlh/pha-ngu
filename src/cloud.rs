@@ -70,11 +70,70 @@ pub struct AgyQuota {
 #[serde(default)]
 pub struct CloudCheck {
     pub ok: bool,
+    pub state: AgyState,
+    pub selected_model: String,
     pub format: String,
     pub models: Vec<String>,
     pub model_labels: Vec<(String, String)>,
     pub usage: Vec<AgyQuota>,
     pub message: String,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AgyState {
+    MissingCli,
+    LoginRequired,
+    SessionExpired,
+    QuotaExhausted,
+    ModelError,
+    #[default]
+    CheckError,
+    Ready,
+}
+
+impl AgyState {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::MissingCli => "missing_cli",
+            Self::LoginRequired => "login_required",
+            Self::SessionExpired => "session_expired",
+            Self::QuotaExhausted => "quota_exhausted",
+            Self::ModelError => "model_error",
+            Self::CheckError => "check_error",
+            Self::Ready => "ready",
+        }
+    }
+
+    pub fn from_failure(message: &str) -> Option<Self> {
+        [
+            Self::MissingCli,
+            Self::LoginRequired,
+            Self::SessionExpired,
+            Self::QuotaExhausted,
+            Self::ModelError,
+            Self::CheckError,
+        ]
+        .into_iter()
+        .find(|state| message.contains(&format!("[agy:{}]", state.code())))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AgyAction {
+    Install,
+    Login,
+    Reauth,
+}
+
+impl AgyAction {
+    pub(crate) fn argument(self) -> &'static str {
+        match self {
+            Self::Install => "install",
+            Self::Login => "login",
+            Self::Reauth => "reauth",
+        }
+    }
 }
 
 fn is_legacy_model(model: &str) -> bool {

@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 use thuyet_minh::project::{LEGACY_PROJECT_ID, Project, ProjectBible};
 use thuyet_minh::{
-    CloudCheck, CloudSettings, Job, RunningJob, Runtime, Stage, TranslationProfile, Voice,
+    AgyAction, CloudCheck, CloudSettings, Job, RunningJob, Runtime, Stage, TranslationProfile,
+    Voice,
 };
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
@@ -36,16 +37,18 @@ pub enum Request {
     SaveSettings {
         /// None when no voice list loaded: the cloud settings can still be saved.
         voice: Option<String>,
-        cloud: CloudSettings,
-        /// When true, always verify and save cloud settings even if unchanged on disk.
-        force_cloud_check: bool,
+        cloud: Option<(CloudSettings, CloudCheck)>,
     },
     /// Read a finished job again with another voice: only the voice, mix and export steps run.
     Revoice {
         id: String,
         voice: String,
     },
-    CheckCloud(CloudSettings),
+    CheckCloud {
+        settings: CloudSettings,
+        action: Option<AgyAction>,
+        cancel: Arc<AtomicBool>,
+    },
     PlayVoice {
         id: String,
         sample: PathBuf,
@@ -118,7 +121,10 @@ pub enum Event {
     VoiceOptions(Result<VoiceOptions, String>),
     VoiceSaved(Result<Option<String>, String>),
     CloudSettings(Result<CloudSettings, String>),
-    CloudChecked(Result<CloudCheck, String>),
+    CloudChecked {
+        cancel: Arc<AtomicBool>,
+        result: Result<CloudCheck, String>,
+    },
     VoicePlayback(String, Result<Duration, String>),
     History(Result<Vec<Job>, String>),
     ProjectsLoaded(Result<Vec<ProjectSummary>, String>),
@@ -261,22 +267,17 @@ fn run(
                         .map_err(|error| format!("{error:#}")),
                 ));
             }
-            Ok(Request::SaveSettings {
-                voice,
-                cloud,
-                force_cloud_check,
-            }) => {
+            Ok(Request::SaveSettings { voice, cloud }) => {
                 // Checking the API takes seconds: keep the job poll loop running meanwhile.
                 let runtime = runtime.clone();
                 let send = send.clone();
                 let repaint = repaint.clone();
                 std::thread::spawn(move || {
                     let save = || -> anyhow::Result<Option<String>> {
-                        let stored = runtime.cloud_settings().unwrap_or_default();
-                        if force_cloud_check
-                            || (!cloud.is_blank() && !cloud.same_connection(&stored))
+                        if let Some((cloud, check)) = cloud
+                            && !cloud.same_connection(&runtime.cloud_settings()?)
                         {
-                            runtime.save_cloud_settings(&cloud)?;
+                            runtime.save_checked_cloud_settings(&cloud, &check)?;
                         }
                         if let Some(voice) = &voice {
                             runtime.set_voice_preference(voice)?;
@@ -288,15 +289,23 @@ fn run(
                     repaint.request_repaint();
                 });
             }
-            Ok(Request::CheckCloud(settings)) => {
+            Ok(Request::CheckCloud {
+                settings,
+                action,
+                cancel,
+            }) => {
                 let runtime = runtime.clone();
                 let send = send.clone();
                 let repaint = repaint.clone();
                 std::thread::spawn(move || {
-                    let result = runtime
-                        .check_cloud(&settings)
-                        .map_err(|error| format!("{error:#}"));
-                    let _ = send.send(Event::CloudChecked(result));
+                    let result = (|| {
+                        if let Some(action) = action {
+                            runtime.setup_agy(action, &cancel)?;
+                        }
+                        runtime.check_cloud_cancellable(&settings, &cancel)
+                    })()
+                    .map_err(|error| format!("{error:#}"));
+                    let _ = send.send(Event::CloudChecked { cancel, result });
                     repaint.request_repaint();
                 });
             }
@@ -590,15 +599,16 @@ fn run_start_preflight(
             translation_profile,
             burn_subtitles,
         } => {
-            if let Err(error) = runtime.ensure_cloud_ready() {
+            let readiness = runtime.ensure_cloud_ready_cancellable(cancel);
+            if cancel.load(Ordering::Acquire) {
+                emit(Event::StartCancelled);
+                return None;
+            }
+            if let Err(error) = readiness {
                 emit(Event::StartError {
                     job_id: None,
                     error: format!("{error:#}"),
                 });
-                return None;
-            }
-            if cancel.load(Ordering::Acquire) {
-                emit(Event::StartCancelled);
                 return None;
             }
             let job = match runtime.create_in_project_with_export_options(
@@ -653,14 +663,19 @@ fn run_start_preflight(
                 });
                 return None;
             }
-            if job.stage.index() <= Stage::Translate.index()
-                && let Err(error) = runtime.ensure_cloud_ready()
-            {
-                emit(Event::StartError {
-                    job_id: Some(id),
-                    error: format!("{error:#}"),
-                });
-                return None;
+            if job.stage.index() <= Stage::Translate.index() {
+                let readiness = runtime.ensure_cloud_ready_cancellable(cancel);
+                if cancel.load(Ordering::Acquire) {
+                    emit(Event::Stopped(job));
+                    return None;
+                }
+                if let Err(error) = readiness {
+                    emit(Event::StartError {
+                        job_id: Some(id),
+                        error: format!("{error:#}"),
+                    });
+                    return None;
+                }
             }
             if cancel.load(Ordering::Acquire) {
                 emit(Event::Stopped(job));
@@ -924,6 +939,8 @@ mod tests {
                 plain(&mode_file)
             ),
             "args = sys.argv[1:]",
+            "if args == ['login', '--status']:",
+            "    sys.exit(0)",
             "if args == ['models']:",
             "    if mode == 'fail':",
             "        with hits.open('a', encoding='utf-8') as f: f.write('1\\n')",
@@ -1001,7 +1018,11 @@ mod tests {
             fail_events.len()
         );
         if let [Event::StartError { error, .. }] = fail_events.as_slice() {
-            assert!(read_hits() >= 1, "error={error}");
+            assert_eq!(read_hits(), 1, "error={error}");
+            assert_eq!(
+                thuyet_minh::AgyState::from_failure(error),
+                Some(thuyet_minh::AgyState::LoginRequired)
+            );
         }
 
         // Fix agy -> working fake.
@@ -1046,21 +1067,48 @@ mod tests {
             Some(Event::StartError { job_id: Some(id), .. }) if id == &created_id
         ));
 
-        // Resume at Translate calls agy check exactly once; Voice calls it 0 times.
+        let cp_path = work.join(&created_id).join("job.json");
+        let mut checkpoint = rt.load(&created_id).unwrap();
+        checkpoint.stage = Stage::Translate;
+        checkpoint.status = thuyet_minh::Status::Failed;
+        std::fs::write(&cp_path, serde_json::to_vec(&checkpoint).unwrap()).unwrap();
+        std::fs::write(&mode_file, "fail").unwrap();
+        let mut blocked_events = Vec::new();
+        let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |ev| {
+            blocked_events.push(ev);
+        });
+        assert!(matches!(
+            blocked_events.as_slice(),
+            [Event::StartError { job_id: Some(id), error }]
+                if id == &created_id
+                    && thuyet_minh::AgyState::from_failure(error) == Some(thuyet_minh::AgyState::LoginRequired)
+        ));
+        assert_eq!(rt.load(&created_id).unwrap().stage, Stage::Translate);
+
+        // A fixed account can pass the gate on the same checkpoint.
+        std::fs::write(&mode_file, "ok").unwrap();
         let mut translate_events = Vec::new();
         reset_hits();
         let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |ev| {
             translate_events.push(ev);
         });
         assert_eq!(read_hits(), 1);
+        assert!(matches!(
+            translate_events.as_slice(),
+            [Event::StartError { job_id: Some(id), error }]
+                if id == &created_id && thuyet_minh::AgyState::from_failure(error).is_none()
+        ));
+        assert_eq!(rt.load(&created_id).unwrap().stage, Stage::Translate);
 
-        let mut voice_job = rt.load(&created_id).unwrap();
-        voice_job.stage = Stage::Voice;
-        let cp_path = work.join(&created_id).join("job.json");
-        std::fs::write(&cp_path, serde_json::to_vec(&voice_job).unwrap()).unwrap();
-        reset_hits();
-        let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |_| {});
-        assert_eq!(read_hits(), 0);
+        for stage in [Stage::Voice, Stage::Export] {
+            let mut job = rt.load(&created_id).unwrap();
+            job.stage = stage;
+            std::fs::write(&cp_path, serde_json::to_vec(&job).unwrap()).unwrap();
+            std::fs::write(&mode_file, "fail").unwrap();
+            reset_hits();
+            let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |_| {});
+            assert_eq!(read_hits(), 0, "AGY was contacted from {stage:?}");
+        }
 
         drop(lock);
 

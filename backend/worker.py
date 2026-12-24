@@ -38,10 +38,18 @@ def main():
             stage.add_argument("--subtitle-output", type=Path)
     cloud_stage = stages.add_parser("cloud-check", help="List the cloud models and send one tiny request")
     cloud_stage.add_argument("--output", required=True, type=Path)
+    agy_setup = stages.add_parser("agy-setup", help="Run the official Antigravity setup")
+    agy_setup.add_argument("action", choices=["install", "login", "reauth"])
     sync = stages.add_parser("sync-project", help="Retry a saved Project Bible update offline")
     sync.add_argument("--input", required=True, type=Path)
     sync.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    if args.stage == "agy-setup":
+        import agy_client
+        try:
+            return agy_client.setup(args.action)
+        except (OSError, ValueError):
+            return 1
     if args.stage != "cloud-check" and not args.input.is_file():
         parser.error(f"Input file does not exist: {args.input}")
 

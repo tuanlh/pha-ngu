@@ -16,7 +16,7 @@ pub mod setup;
 mod store;
 
 use anyhow::{Context, Result, ensure};
-pub use cloud::{CloudCheck, CloudFormat, CloudSettings};
+pub use cloud::{AgyAction, AgyState, CloudCheck, CloudFormat, CloudSettings};
 pub use layout::Layout;
 use process::{Reporter, hidden};
 use serde::{Deserialize, Serialize};

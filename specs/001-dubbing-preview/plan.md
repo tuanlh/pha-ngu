@@ -240,3 +240,8 @@ Khi đo mẫu thật, kiểm tra nội dung độc lập với thời gian. Vớ
 ### T132 — Đo sâu AGY
 
 Đồng hồ đơn điệu trong worker ghi mốc theo yêu cầu và lần thử, tách probe bằng PID. Dùng cùng quy trình đo và chốt stage T131. Chỉ khi bật Vision, có video và chưa có tệp Bible mới cho một tác vụ cắt hình chạy cùng prepare_bible. Giữ bốn tiến trình cắt tối đa như cũ. Khi Bible lỗi, chặn lượt cắt còn trong hàng đợi và đợi các lệnh đang chạy kết thúc. Lỗi cắt phải truyền lại trước Vision.
+
+
+## Khôi phục kết nối AGY (T133)
+
+Worker kiểm tra trạng thái đăng nhập, liệt kê model và gửi một lượt dò ngắn. GUI chạy cài đặt và đăng nhập trên luồng nền có hủy, sau đó tự kiểm tra lại. Mã lỗi AGY được giữ qua worker để chính sách thử lại và hộp khôi phục dùng cùng một phân loại.

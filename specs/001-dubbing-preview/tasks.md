@@ -232,3 +232,10 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 
 - [x] Tách hàng đợi, tạo phiên, phản hồi, chờ thử lại và khoảng xử lý cục bộ theo yêu cầu, pha và đường thời gian.
 - [x] Đo A/B lặp trên cùng Project, giữ review và hạn mức, kiểm 296 lời và chạy toàn pipeline, rà độc lập.
+
+
+## T133 — Cài đặt và khôi phục AGY
+
+- [x] Phân loại trạng thái, thực hiện cài đặt/đăng nhập theo quy trình Google, kiểm tra lại và hủy.
+- [x] Chặn tác vụ cần AGY, dừng thử lại lỗi xác thực, tiếp tục từ điểm lưu và kiểm tra Voice/Export.
+- [x] Kiểm thử cô lập, chụp và soát GUI, lưu số đo, rà độc lập. [Bằng chứng và giới hạn kiểm thử](qa.md#t133--cài-đặt-và-khôi-phục-agy).
