@@ -28,7 +28,7 @@ from cloud_batch_plan import (
     segment_seconds, split_on_cut,
 )
 from cloud_checkpoint import _hash, _source_key, restore_batches, save_batch
-from cloud_dialogue_checks import (FUTURE_RANK_NOTE, condition_missing, conditional_plan_labels, contextual_question_missing,
+from cloud_dialogue_checks import (FUTURE_RANK_NOTE, IMPOSSIBILITY_NOTE, condition_missing, conditional_plan_labels, contextual_question_missing,
                                    deferential_departure, direct_address, finish_line,
                                    future_rank_inversion, guard_unclear_dialogue, group_problems,
                                    keep_deferential_departure, line_problems, meaning_problems,
@@ -52,7 +52,7 @@ from translate import (
 from vision_speakers import announced_arrival
 
 BIBLE_VERSION = "cloud-bible-v14"
-PROMPT_VERSION = "cloud-dialogue-v41"
+PROMPT_VERSION = "cloud-dialogue-v42"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -558,6 +558,7 @@ Rules:
 - Translate idioms, chengyu, proverbs, slang and set phrases by their meaning, as a Vietnamese speaker would say it; never word by word, and never a Sino-Vietnamese reading of an everyday word whose Vietnamese sense differs (方便 is convenient, not 'phương tiện'; 紧张 is nervous, not 'khẩn trương').
 - When someone gives their name and then tells the listener what people call them, preserve the nickname in the second line. For a newly defined object, compare what it is made from, how it is made and what it is used for before treating OCR variants as separate terms. Keep distinct names if the dialogue distinguishes the objects.
 - Exactly one Vietnamese line per numbered input line, never empty, never merged with another line.{budget}
+- Preserve certainty about what cannot happen. For example, 不可能 and 绝无胜算 state impossibility or no chance of winning; use a definite Vietnamese expression even in a short slot.
 - A line marked ↪ continues into the next line: they are one spoken sentence. Translate the whole sentence first, then cut it into the same number of natural, speakable pieces in Vietnamese word order. Keep every negation, condition and number in the sentence, never repeat content in two lines and never move content outside that sentence.
 - First decide who speaks each line and to whom (from the voice gender, the scene and the story), then use that pair's xưng hô. [M]/[F] is the voice of the speaker; [?] is unknown.
 - A name, title or kinship word the line says to someone (王哥, 爹, 师父, 大人, 李叔) names the listener: address them that way, and the speaker is someone else. It overrides the conventions list.
@@ -1168,6 +1169,7 @@ def _score(problems):
     return sum(
         3 if p.startswith(("the line is empty", "it contains Chinese"))
         or "negation describes a past experience" in p
+        or IMPOSSIBILITY_NOTE in p
         or p == CONTEXT_QUESTION_NOTE
         or "Chinese describes an ambush or interception" in p or p == FUTURE_RANK_NOTE else 1
         for p in problems
@@ -1696,6 +1698,10 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     missing = [i + 1 for i in range(start, end) if i not in best]
     if missing:
         raise CloudError(f"Cloud không trả bản dịch cho các dòng {missing}.")
+    softened = [i + 1 for i in range(start, end) if i not in approved
+                and any(IMPOSSIBILITY_NOTE in note for note in best[i][1])]
+    if softened:
+        raise CloudError(f"Bản dịch còn làm nhẹ ý không thể ở các dòng {softened}.")
     if lessons is not None:
         lessons.extend(review_log)  # the next batch of this stream sees them, after the cached earlier lines
     exchange_labels = identity_exchange_labels(lines, start, end, speakers, characters)
@@ -2033,7 +2039,7 @@ def run(source, output, client=None):
         return
     check_voice_file(lines)  # before the first paid request
 
-    progress(0.02, f"Đang dịch bằng cloud ({client.model}).")
+    progress(0.02, f"Đang dịch bằng Antigravity CLI ({client.model}).")
     proj_dir = (os.environ.get("DUB_PROJECT_DIR") or "").strip()
     proj_id = (os.environ.get("DUB_PROJECT_ID") or "").strip()
     proj_bible = project_bible.load(proj_dir, proj_id) if proj_dir else None

@@ -36,6 +36,24 @@ class DialogueMeaningRegressionTests(unittest.TestCase):
         _, coordinated = run_checks([line("金丹修士和妖兽来了。", "Tu sĩ Kim Đan và yêu thú đến rồi.")], TIEN_HIEP)
         self.assertNotIn(("translate", "cultivation_group_split"), codes(coordinated))
 
+    def test_definite_inability_is_not_difficulty(self):
+        from cloud_dialogue_checks import IMPOSSIBILITY_NOTE, meaning_problems
+        from translate import impossibility_rendered_as_difficulty
+
+        for zh, draft, fixed in [
+            ("这艘船跑不掉。", "Con thuyền này khó thoát.", "Con thuyền này không thể thoát."),
+            ("我们绝无胜算。", "Chúng ta chắc thua.", "Chúng ta không thể thắng."),
+        ]:
+            with self.subTest(zh=zh):
+                self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, draft, {}))
+                self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, fixed, {}))
+        self.assertFalse(impossibility_rendered_as_difficulty("跑不掉吗？", "Khó thoát à?"))
+        self.assertFalse(impossibility_rendered_as_difficulty("很难逃脱。", "Khó thoát lắm."))
+        self.assertFalse(impossibility_rendered_as_difficulty("这不是不可能。", "Có lẽ sẽ được."))
+        self.assertFalse(impossibility_rendered_as_difficulty("他可能逃不掉。", "Có lẽ hắn khó thoát."))
+        self.assertFalse(impossibility_rendered_as_difficulty("他觉得逃不掉。", "Hắn cho rằng khó thoát."))
+        self.assertFalse(impossibility_rendered_as_difficulty("他逃不掉，追兵快到了。", "Hắn không thoát được, quân truy đuổi sắp đến."))
+
     def test_possibility_is_not_a_certainty(self):
         source = "也可能被困一辈子。"
         _, bad = run_checks([line(source, "Sẽ mắc kẹt cả đời.")], TIEN_HIEP)

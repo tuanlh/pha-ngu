@@ -218,3 +218,11 @@ Giữ bản nháp cài đặt riêng bên GUI tới khi SQLite trả xác nhận
 - **Khôi phục job lẻ cũ**: `Runtime::discover()` gọi `Store::adopt_legacy_jobs()` sau `import_checkpoints()` trong giao dịch `Immediate`, ghép `project_id IS NULL` vào Project `legacy` mà không đụng bản ghi `archived` khi không còn job mồ côi.
 - **Đổi giọng, phụ đề & preflight cloud**: tách `Event::StartError { job_id, error }` / `Event::StartCancelled`, chạy `run_start_preflight()` ngoài vòng lặp worker với cờ hủy `AtomicBool` và `Runtime::start_prechecked()`. Chỉ đổi `active_project` sau khi `start_with_voice` thành công; giữ nguyên `burn_subtitles` theo job đã lưu khi `Resume`/`Revoice` và đặt lại `true` khi chọn MP4 mới hoặc chuyển Project.
 - **Ràng buộc lỗi & thiết lập hệ thống**: gắn `ShellOrigin` cho `Event::ShellError`, chặn mở/tiếp tục/đổi giọng trên Project đã xóa qua `Runtime::project_is_visible()`, và tách `system_animations` khỏi `animate_override` để theo thiết lập Windows khi app đang mở.
+
+### T129 — Antigravity và rà lại chất lượng trên mẫu
+
+Mỗi lượt `stream-json` dùng cùng thời hạn cho ghi yêu cầu và đợi kết quả. Lượt dò model trước job thử một lần với thời hạn 60 giây cho phần gọi model. Log lượt thành công ghi thời gian thực thi CLI, thời gian chờ luồng và tổng thời gian. Giữ ngưỡng cắt phiên theo Constitution.
+
+Bước ghép OCR/ASR bảo vệ chữ ngay sau số ở cue OCR ổn định, vì từ chỉ đơn vị ít gặp có thể vắng trong từ điển dùng để so ký tự. Prompt v42 và hậu kiểm xác định các trường hợp làm nhẹ lời khẳng định về khả năng. Nếu vẫn còn lỗi thuộc mẫu kiểm sau vòng sửa, dừng lô để người dùng có thể chạy lại.
+
+Bộ cảnh đối chứng lưu chữ tiếng Trung đã đối chiếu trên ảnh, mốc và tiêu chí ngữ nghĩa trước khi sinh bản dịch. Hai model dùng cùng đoạn thoại, câu lân cận và profile. File chấm trộn A/B theo từng cảnh, file khóa lưu riêng. Ghi nhận lỗi nghĩa nặng, lỗi nhẹ, đạt hoặc chưa đủ căn cứ trước khi mở khóa. Đo toàn pipeline bằng bản sao mẫu cắt và lấy thời lượng stage từ checkpoint. Chỉ so hiệu quả riêng của batch hoặc worker khi đầu vào và điều kiện đo giống nhau.

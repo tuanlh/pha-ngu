@@ -65,6 +65,13 @@ Profile thể loại cung cấp cách diễn đạt và thuật ngữ, hồ sơ 
 
 ## Sổ quyết định 2026-12-08 đến 2026-12-11
 
+Kết quả chất lượng T129 được cập nhật ngày 2026-12-24 trong [rà độc lập](qa.md#rà-độc-lập-t129-2026-12-24). Lượt soát trực tiếp bác bỏ con số “0 lỗi nặng” của PoC và chỉ ra thời gian mỗi lượt Vision cũ gộp thời gian đợi luồng. Giữ mặc định Medium theo các ca vai vế đã đối chiếu. Thêm bảo vệ từ chỉ đơn vị ở cue OCR ổn định và chặn các trường hợp xác định được là làm nhẹ ý không thể sau lượt sửa. Bằng chứng gồm 32 câu dịch lại và 12.810 dòng ghép từ job cũ. Chưa có số đo Vision, quota hoặc thời gian toàn pipeline sau thay đổi. Chưa thử lại lịch Vision xen kẽ vì hai cặp đo trước chưa cho lợi ích và số đo cũ có lẫn thời gian đợi.
+
+Lượt [chấm mù ba phim và đo lại T129](qa.md#t129--chấm-mù-ba-phim-và-đo-lại-trên-i5-14600kf--rtx-5060-ti) ghi nhận Medium 15/19 đạt, Low 16/19 đạt, các điểm còn lại ở mức nhẹ. Giữ lựa chọn mặc định vì mẫu chủ ý chọn ca rủi ro, cố định chữ nguồn và không có Vision hoặc ngân sách đọc. Đo lại job với OCR chồng trong tách giảm tổng 1.048,361→590,038 giây, còn thời lượng dịch gần như bằng PoC. Thử OCR riêng trên 180 giây, 4 worker nhanh hơn 8 và 12 với cùng 72 cue. Giữ 8 ở mặc định tới khi đo trên nhiều dạng nội dung hoặc thấy OCR lại nằm trên đường tới hạn. Chưa đo thay batch ASR, batch tách thoại cô lập, NVENC phụ đề Việt và lịch Vision xen kẽ.
+
+Phát hiện bản PoC lẫn bản chạy mới cắt cùng câu cuối 11:59,667. Đã thử chia lại chỗ đọc cho hai WAV ở mép cuối, giữ thời lượng MP4 và trần 1,6×. Xuất kiểm chứng câu cuối dời 174 ms, cờ cắt giảm từ một về không. Không chọn nhánh kéo dài phim hoặc tăng trần tốc độ, vì có thể giữ nguyên hình và đọc đủ lời ở mẫu này với phần thời gian ngay trước mốc.
+
+
 Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm gì, vì sao, số đo, hướng bị loại). Luồng làm việc mới đọc bảng này trước khi đề xuất lại một hướng đã thử. Quyết định mới hoặc thử nghiệm mới ghi vào đây (và vào `plan.md` nếu đổi thiết kế) trong cùng thay đổi, bằng chứng đo ghi ở `qa.md`.
 
 | Quyết định | Trạng thái | Chi tiết |
@@ -130,6 +137,7 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 | T128 — Sửa thao tác Project và kiểm thử nhanh | Đã kiểm qua Rust, UI Automation và verifier độc lập. | [Quyết định T128](#t128--tách-bản-nháp-và-bổ-sung-đường-kiểm-thử-nhanh), [QA](qa.md#t128--sửa-luồng-cài-đặt-lịch-sử-phát-và-xóa-project) |
 | Sau T128 — Giữ bản nháp Bible, phục hồi job lẻ cũ, gắn lỗi đổi giọng & một lượt kiểm cloud | Đã triển khai trên mốc `723c4c3`, giữ nguyên thay đổi ngoài phạm vi; 99/99 test Rust, Clippy `-D warnings` và release build đạt. | [Sửa lỗi GUI sau T128](#sửa-lỗi-gui-sau-t128), [QA](qa.md#sửa-lỗi-gui-sau-t128) |
 | Hậu kiểm tập 797–826 | Giữ bằng chứng từ các lượt liền kề để bắt câu hỏi mất tình thái, dùng giới tính nhân vật khi dựng cặp xưng hô và giữ biệt danh được giới thiệu. | [Tập 797–826](#hậu-kiểm-tập-797826) |
+| Chuyển hẳn từ DeepSeek/Cloud HTTP API sang **Antigravity CLI (`agy`)** chính chủ (T129) | **Đã chốt & triển khai 2026-12-23 (Tuan duyệt)**. PoC 12 phút (`p2t1-12min.mp4`, 296 dòng) với `gemini-helium-medium` (`max_concurrent=2`, contact sheet 3×2) ghi nhận `34/34` lượt OK, `296/296` dòng có nhãn Vision, cache hit `66,1%`, quota 5h giảm khoảng 4 điểm phần trăm và quota tuần giảm khoảng 2 điểm. Lượt rà độc lập phát hiện lỗi nghĩa và lỗi ghép OCR còn sót. Medium giữ xưng hô thuộc hạ/tiền bối tốt hơn ở các đoạn đã đối chiếu và suy ra được nghĩa “kén” ở chỗ cả chữ trên hình lẫn ASR đều sai. Đối chứng `gemini-helium-low` giảm 52% thinking token, đồng thời mắc các lỗi như “năm giác quan” và “chúng ta” ở lượt thuộc hạ bẩm. Giữ mặc định Medium. Phiên `stream-json` cắt theo ngữ cảnh **200K token**. Tối ưu phần cứng bước đầu: `DUB_SEPARATOR_BATCH` tự tăng lên `4` trên GPU ≥14 GB, OCR CPU mặc định `min(8, max(2, cpu_count//2))`. | [Rà độc lập](qa.md#rà-độc-lập-t129-2026-12-24), `work/qa-agy-poc-20261223/poc-report.md`, `helium-low-vs-medium.md` |
 
 ### Mức suy nghĩ (2026-12-08, Tuan chọn `low`)
 
@@ -1082,7 +1090,3 @@ Chưa đo lại chất lượng dịch, chi phí API hay hiệu suất GPU trong
 - Chuẩn hóa cách tự xưng của nhân vật nam khi đối thoại với anh/chị trong Film Bible và cả lời nhắc dịch trên Bible đã lưu. Không thay biệt danh vừa được nhân vật nói rõ thành tên chính. V40 phục hồi đúng hai ca này trên hai đoạn 5 và 4 câu, mất 27,12 và 20,27 giây. Dùng cách phủ định tiếng Việt “làm gì có” trong hậu kiểm.
 - Hai hệ ASR đọc “二十三十” ở 18:17. Chữ gắn trên hình lại ghi “二千零三十”. Hai tiếng rao trước đó có hai giá 20 và 30, nên lấy lời nói làm căn cứ cho bản xuất ở duy nhất ca đã đối chứng này, giữ chữ ảnh gốc trong hồ sơ QA. Ở 19:18 và 19:22, chữ “龙行石” và các lần sau “龙晶石” chỉ cùng vật phẩm tự luyện dùng để mua bí kíp trong một cuộc đối thoại. Dùng Long Tinh Thạch xuyên suốt bản xuất. Giữ nguyên hồ sơ Project và đưa lựa chọn đã đối chiếu vào job xuất qua luồng xác nhận T112.
 - Dùng lại mốc thoại và stem của job đã chạy. Xuất riêng bằng Hải Đăng, phụ đề Việt dính hình. Kiểm định dạng, SHA-256 bản cũ, giải mã và các câu sửa. Chưa đo lại tỷ lệ lỗi trên lượt dịch cloud toàn tập hoặc nghe liên tục toàn bản lồng tiếng. [Bằng chứng QA](qa.md#hậu-kiểm-và-xuất-lại-linh-hồ-tiên-duyên-tập-797826).
-
-## Ảnh bàn tay cầm bút cho video kỹ thuật (2026-12-22)
-
-Dùng ImageGen tạo ảnh bàn tay phải cầm bút xanh đen. Bỏ bản đầu vì khớp ngón tay cao hơn ngòi bút và có thể che nét vẽ phía trên. Bản thứ hai đặt bút dốc về góc trên trái và toàn bộ bàn tay về phía dưới phải. Giữ độ phân giải gốc 1536 × 1024, loại nhiễu alpha ngoài viền và chọn pixel có độ đục lớn nhất trên hàng đầu tiên của ngòi làm tọa độ neo. Bằng chứng ở mục cùng tên trong `qa.md`.

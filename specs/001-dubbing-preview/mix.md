@@ -41,3 +41,5 @@ Nén sidechain đa dải theo thời gian thực, de-esser động, reverb `afir
 ## Giới hạn lời dịch ở mép cuối video
 
 T119 truyền thời điểm kết thúc video từ bộ xuất sang worker dịch. Ngân sách âm tiết của câu cuối bị chặn ở mốc đó trước khi gọi model. Những lần chạy dịch riêng không có mốc kết thúc vẫn dùng cơ chế ngân sách cũ. Kết quả đo trước và sau nằm trong qa.md.
+
+Khi câu cuối vẫn dài hơn chỗ còn lại ngay cả ở tốc độ tối đa, thử cho lời đọc bắt đầu sớm tối đa 400 ms. Ở cặp câu cuối, chỉ đặt lại ranh giới khi cả hai bản thu dự kiến lọt trong thời lượng với tốc độ tối đa hiện có và có phần dự phòng cho bộ lọc tốc độ. Giữ mốc phụ đề, độ dài phim và trần tốc độ. Nếu thiếu chỗ, báo số câu bị cắt trong báo cáo trộn.

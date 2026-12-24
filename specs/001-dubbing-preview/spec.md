@@ -121,6 +121,11 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 - **FR-014** — Dịch dùng ngữ cảnh dài: một request Hồ sơ phim cho cả transcript (tóm tắt, nhân vật, thuật ngữ, xưng hô, thể loại, sửa đồng âm), sau đó các lô khoảng 80 dòng cắt theo khoảng lặng cảnh (không cắt giữa một câu bị tách qua hai dòng phụ đề), mặc định bật suy luận mức low khi dịch và soát (`DUB_CLOUD_REASONING=none` để tắt; Hồ sơ phim, mô tả video và lệnh kiểm tra API không suy luận). Sau lần dịch đầu, mỗi lô có một lượt soát lại; bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không mất tên, thuật ngữ. App tự ghép tên Hán-Việt và thuật ngữ profile; prompt mỗi lô chỉ chứa tên và thuật ngữ được nhắc tới trong lô. Kiểm tra tất định từng dòng (rỗng, chữ Hán, Pinyin, từ ngoại, rớt phủ định, số lượng, quá dài, lặp ý giữa hai dòng) và gửi lại các dòng lỗi. Checkpoint theo lô để tiếp tục khi lỗi mạng.
 
 
+## Antigravity CLI (T129)
+
+- Constitution 5.0.0 thay cấu hình nhà cung cấp HTTP ở FR-002 và FR-012–FR-014 bằng Antigravity CLI chính chủ. Mặc định Helium Medium, hai lượt song song, cho chọn model từ `agy models` và từ một đến bốn lượt song song. App kiểm model và khả năng trả lời trước khi lưu hoặc bắt đầu job. Dịch và soát dùng phiên `stream-json`, tái tạo phiên khi chạm 200.000 token ngữ cảnh.
+- Với câu khẳng định không thể làm được hoặc không có cơ hội thành công, lượt dịch giữ độ chắc chắn. Ca khớp bộ kiểm mà còn bị làm nhẹ sau vòng sửa sẽ dừng lô để tránh xuất nội dung sai.
+
 ## Hồ sơ phim dùng chung giữa các tập
 
 - **FR-015** — Các tập trong cùng một Project dùng chung nhân vật, thuật ngữ, quan hệ, quy tắc sửa và ảnh tham chiếu. Chỉnh sửa đã khóa được bảo vệ khi hợp nhất. Một quy tắc đồng âm chỉ nhận một xác nhận cho mỗi phương án theo mã tập đã lưu.

@@ -656,8 +656,10 @@ def fuse(lines, evidence, audio_ms, retry):
                    and start - 700 <= lines[i]["start_ms"] <= end + 2600]
         asr_snippets = [lines[i]["zh"] for i in overlapping]
         # A look-alike misread (吃永 for 吃水) that forms no word where the heard character does is repaired.
-        shown, repairs = (ocr_repair.repair(cue["text"], spoken, _same_syllable) if kind == "ocr"
-                          else (cue["text"], []))
+        shown, repairs = (ocr_repair.repair(
+            cue["text"], spoken, _same_syllable,
+            protect_measures=cue["samples"] >= 3 and cue["confidence"] >= 0.98,
+        ) if kind == "ocr" else (cue["text"], []))
         row = {
             "start_ms": start,
             "end_ms": end,

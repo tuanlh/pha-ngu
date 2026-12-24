@@ -39,31 +39,37 @@ impl Runtime {
         self.store.set_narrator(id)
     }
 
-    /// The saved cloud API settings, or blank defaults.
+    /// The saved Antigravity CLI (`agy`) settings, or defaults (`gemini-helium-medium`, 2).
     pub fn cloud_settings(&self) -> Result<CloudSettings> {
         match self.store.setting(cloud::SETTING_NAME)? {
             Some(value) => {
-                serde_json::from_str(&value).context("Cấu hình dịch cloud đã lưu không hợp lệ")
+                let parsed: CloudSettings = serde_json::from_str(&value)
+                    .context("Cấu hình Antigravity CLI đã lưu không hợp lệ")?;
+                Ok(parsed.normalized())
             }
             None => Ok(CloudSettings::default()),
         }
     }
 
-    /// Check that the API answers (detecting its format), then save the settings with that format.
+    /// Check that `agy` answers with the selected model, then save the settings.
     pub fn save_cloud_settings(&self, settings: &CloudSettings) -> Result<CloudSettings> {
-        let check = self.check_cloud(settings)?;
-        ensure!(check.ok, "API chưa dùng được, chưa lưu: {}", check.message);
+        let normalized = settings.normalized();
+        let check = self.check_cloud(&normalized)?;
+        ensure!(
+            check.ok,
+            "Antigravity CLI (agy) chưa dùng được, chưa lưu: {}",
+            check.message
+        );
         let saved = CloudSettings {
-            format: CloudFormat::from_detected(&check.format),
-            ..settings.normalized()
+            format: CloudFormat::Agy,
+            ..normalized
         };
         self.store
             .set_setting(cloud::SETTING_NAME, &serde_json::to_string(&saved)?)?;
         Ok(saved)
     }
 
-    /// Detect the API format, send one tiny request and list the models, with settings that may not be
-    /// saved yet. The key reaches the worker through its environment, never its command line.
+    /// List available `agy` models, read quota, and send one tiny probe.
     pub fn check_cloud(&self, settings: &CloudSettings) -> Result<CloudCheck> {
         let settings = settings.normalized();
         settings.validate()?;
@@ -79,35 +85,20 @@ impl Runtime {
             .arg(&out)
             .env("PYTHONUTF8", "1")
             .env("DUB_SETTINGS_DB", self.store.path())
-            .env("DUB_CLOUD_FORMAT", "auto")
-            .env("DUB_CLOUD_BASE_URL", &settings.base_url)
-            .env("DUB_CLOUD_API_KEY", &settings.api_key)
-            .env("DUB_CLOUD_MODEL", &settings.model)
-            .env(
-                "DUB_CLOUD_MAX_CONCURRENT",
-                settings.max_concurrent.to_string(),
-            )
+            .env("DUB_AGY_MODEL", &settings.model)
+            .env("DUB_AGY_MAX_CONCURRENT", settings.max_concurrent.to_string())
             .output();
         let result = match status {
             Ok(output) if output.status.success() && out.is_file() => {
                 serde_json::from_reader(File::open(&out)?)
-                    .context("Kết quả kiểm tra cloud không hợp lệ")
+                    .context("Kết quả kiểm tra Antigravity CLI không hợp lệ")
             }
             Ok(output) => {
                 let stderr = String::from_utf8_lossy(&output.stderr);
-                let detail = stderr
-                    .trim()
-                    .lines()
-                    .last()
-                    .unwrap_or("")
-                    .replace(&settings.api_key, "***");
+                let detail = stderr.trim().lines().last().unwrap_or("");
                 Err(anyhow::anyhow!(
-                    "Không chạy được bước kiểm tra kết nối cloud{}",
-                    if detail.is_empty() {
-                        String::new()
-                    } else {
-                        format!(": {detail}")
-                    }
+                    "Không chạy được bước kiểm tra Antigravity CLI (agy){}",
+                    if detail.is_empty() { String::new() } else { format!(": {detail}") }
                 ))
             }
             Err(error) => Err(error).context("Không chạy được Python"),
@@ -116,24 +107,19 @@ impl Runtime {
         result
     }
 
-    /// Before a job uses the cloud: settings must exist and the API must answer now.
+    /// Before a job translates: verify `agy` CLI is available, signed in, and the selected model works.
     pub fn ensure_cloud_ready(&self) -> Result<()> {
         let settings = self.cloud_settings()?;
         ensure!(
             settings.is_configured(),
-            "Chưa cấu hình dịch cloud. Mở File → Cài đặt để nhập Base URL, API key và model."
+            "Chưa chọn model Antigravity CLI (agy). Mở File → Cài đặt → Antigravity (agy)."
         );
         let check = self.check_cloud(&settings)?;
-        ensure!(check.ok, "API dịch cloud chưa dùng được: {}", check.message);
-        let detected = CloudFormat::from_detected(&check.format);
-        if detected != settings.format {
-            let updated = CloudSettings {
-                format: detected,
-                ..settings
-            };
-            self.store
-                .set_setting(cloud::SETTING_NAME, &serde_json::to_string(&updated)?)?;
-        }
+        ensure!(
+            check.ok,
+            "Antigravity CLI (agy) chưa sẵn sàng: {}",
+            check.message
+        );
         Ok(())
     }
 }

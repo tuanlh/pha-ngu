@@ -133,8 +133,8 @@ Khi thấy **Chờ đồng bộ**, bạn vẫn có thể phát video đã xuất
 
 ## Yêu cầu & Cài đặt nhanh
 
-- **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), API key chuẩn OpenAI hoặc Anthropic (gợi ý `deepseek-v4.1-flash`).
-- **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) → chạy cài đặt (SmartScreen: *Thông tin thêm → Vẫn chạy*) → mở app để tải thành phần lần đầu → khi bắt đầu thuyết minh (hoặc vào **Tệp → Cấu hình API dịch cloud…**) nhập API và bấm **Kiểm tra kết nối**.
+- **Yêu cầu:** Windows 64-bit, GPU NVIDIA hỗ trợ CUDA 12.8, ~25 GB trống (lần đầu tải ~11 GB runtime/model về `%LOCALAPPDATA%\PhaNgu`), Antigravity CLI (`agy`) đã đăng nhập.
+- **Cài đặt:** Tải `PhaNgu-Setup-<phiên bản>.exe` (~150 MB) tại [Releases](https://github.com/tuanlh/pha-ngu/releases/latest) → chạy cài đặt (SmartScreen: *Thông tin thêm → Vẫn chạy*) → mở app để tải thành phần lần đầu → khi bắt đầu thuyết minh (hoặc vào **Tệp → Cấu hình Antigravity (agy)…**) chọn model và bấm **Tải danh sách model & kiểm tra**.
 - **Cách dùng:** Tạo hoặc mở **Project** → chọn MP4 ở **Tập phim** → bấm **Bắt đầu thuyết minh** → bấm **Phát video** khi hoàn tất. Tệp `Phim_thuyetminh.mp4` nằm cạnh phim gốc.
 - **Ghi phụ đề Việt lên MP4** bật sẵn khi chọn video trong Project. App làm mờ chữ Trung mà OCR nhận ra và ghi chữ Việt trắng trên nền đen 60% ngay trên hình. Có thể bỏ chọn trước khi bắt đầu.
 

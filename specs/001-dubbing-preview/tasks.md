@@ -208,6 +208,10 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - Nếu thay đổi phần nhìn của GUI, dùng `qa/screenshots.ps1` chụp lại các màn hình bị ảnh hưởng, soát trực tiếp ảnh và commit ảnh cùng thay đổi. Bảo toàn nguồn, MP4, checkpoint và log theo AGENTS.md.
 - Ghi bằng chứng đã chạy vào `qa.md` trước khi tick. Nhờ đúng `independent_verifier` toàn cục rà diff và log; xử lý phát hiện có ảnh hưởng trước khi báo hoàn tất.
 
-## Tài nguyên cho video kỹ thuật
+## T129 — Rà lại tích hợp Antigravity
 
-- [x] Tạo PNG RGBA bàn tay phải cầm bút hướng lên trái, lưu kích thước và tọa độ ngòi bút vào JSON. Lượt rà độc lập xác nhận hai tệp theo bằng chứng trong `qa.md`.
+- [x] Rà bản dịch mẫu 12 phút độc lập, đối chiếu chữ trên hình, sửa ghép OCR ở cụm số và việc làm nhẹ ý không thể, xác nhận lại các đoạn có lỗi và kiểm dữ liệu nhiều phim. Kiểm thời hạn I/O và số đo hàng đợi của CLI. [Bằng chứng](qa.md#rà-độc-lập-t129-2026-12-24).
+- [x] Đo lại Vision, thời gian, quota và kiểm chất lượng bản xuất trên mẫu sau các thay đổi của T129. [Bằng chứng và giới hạn](qa.md#t129--chấm-mù-ba-phim-và-đo-lại-trên-i5-14600kf--rtx-5060-ti).
+- [x] Lập bộ cảnh đối chứng có đáp án từ nguồn, chấm bản dịch ẩn tên model trên nhiều phim và mở khóa để tổng hợp kết quả.
+- [x] Đối chiếu phiên bản hiện tại với số liệu phần cứng trước đó và đo riêng các cấu hình worker OCR trên cùng mẫu cắt.
+- [x] Khôi phục lời đọc câu cuối bị cắt trên mẫu T129 bằng cách chia lại thời gian hai lời cuối trong trần tốc độ khi đủ chỗ. Kiểm thử và xuất riêng để xác nhận.

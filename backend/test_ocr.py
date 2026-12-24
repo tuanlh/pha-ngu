@@ -139,6 +139,15 @@ class MergeTests(unittest.TestCase):
         self.assertEqual([c["text"] for c in cues_of([("跪", 0.999)])], ["跪"])
         self.assertEqual(cues_of([("跪", 0.97)]), [])
 
+    def test_stable_subtitle_preserves_rare_measure_word(self):
+        from unittest.mock import patch
+
+        with patch.object(ocr_repair, "misreads", return_value=[(1, "笼", "龙", 0.9), (3, "永", "水", 0.9)]):
+            self.assertEqual(ocr_repair.repair("一笼春永", "一龙春水", protect_measures=True),
+                             ("一笼春水", [("永", "水")]))
+            self.assertEqual(ocr_repair.repair("一笼春永", "一龙春水"),
+                             ("一龙春水", [("笼", "龙"), ("永", "水")]))
+
     @unittest.skipUnless(ocr_repair._font(), "needs a CJK font")
     def test_look_alike_misread_does_not_split_a_four_character_subtitle(self):
         # One cue, and the clearly surer reading beats the repeated misread.

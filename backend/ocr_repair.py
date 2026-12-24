@@ -96,7 +96,7 @@ def misreads(ocr, asr, homophone=None):
     return [d for d in word_doubts(ocr, asr, homophone) if d[3] >= GLYPH_SIMILAR]
 
 
-def repair(text, heard, homophone=None):
+def repair(text, heard, homophone=None, *, protect_measures=False):
     """Return (repaired text, [(seen, heard)]): look-alike misreads replaced by the heard character.
     Punctuation in `text` is kept; `heard` is compared on Han characters only."""
     if re.search(r"[0-9０-９]", text + (heard or "")):
@@ -108,9 +108,15 @@ def repair(text, heard, homophone=None):
     if not found:
         return text, []
     chars = list(text)
+    repairs = []
     for pos, seen, new, _ in found:
+        # A rare measure word in a stable subtitle need not appear in the dictionary.
+        # Glyph similarity alone cannot distinguish it from an ASR mistake after a numeral.
+        if protect_measures and pos and ocr[pos - 1] in "零〇一二两三四五六七八九十百千万亿半":
+            continue
         chars[han_positions[pos]] = new
-    return "".join(chars), [(seen, new) for _, seen, new, _ in found]
+        repairs.append((seen, new))
+    return "".join(chars), repairs
 
 
 def _han_chars(text):

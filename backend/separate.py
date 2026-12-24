@@ -138,10 +138,23 @@ def write_stems(soundfile, blocks, source, output, vocals_output):
         atomic_replace(vocals_tmp, vocals_output)
 
 
+def _default_batch_size(torch):
+    """Scale BS-RoFormer batch size to available CUDA VRAM so 16 GB GPUs stay saturated."""
+    try:
+        total_gib = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+        if total_gib >= 14.0:
+            return 4
+        if total_gib >= 8.0:
+            return 3
+    except Exception:  # noqa: BLE001
+        pass
+    return 2
+
+
 def run(source, output, vocals_output):
-    batch_size = bounded_env_int("DUB_SEPARATOR_BATCH", default=2, maximum=8)
     progress(0.0, "Đang nạp BS-RoFormer trên GPU.")
     torch = require_cuda()
+    batch_size = bounded_env_int("DUB_SEPARATOR_BATCH", default=_default_batch_size(torch), maximum=8)
     import soundfile
 
     output.parent.mkdir(parents=True, exist_ok=True)

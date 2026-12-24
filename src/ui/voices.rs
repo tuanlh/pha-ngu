@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Align, Color32, Frame, Layout, Margin, Stroke};
-use thuyet_minh::{CloudCheck, CloudFormat, CloudSettings, Voice, VoiceGender};
+use thuyet_minh::{CloudCheck, CloudSettings, Voice, VoiceGender};
 
 use super::copy;
 use super::theme::{ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, SURFACE, button, heading};
@@ -50,7 +50,7 @@ pub struct VoiceDialog {
     pub check: Option<Result<CloudCheck, String>>,
     section: Section,
     cloud_prompt: Option<CloudPrompt>,
-    show_key: bool,
+    auto_checked_agy: bool,
     pub saving: bool,
     pub selection: Option<String>,
     pub error: Option<String>,
@@ -101,7 +101,7 @@ impl VoiceDialog {
             check: None,
             section: Section::Voices,
             cloud_prompt: None,
-            show_key: false,
+            auto_checked_agy: false,
             saving: false,
             selection: None,
             error: None,
@@ -157,7 +157,7 @@ impl VoiceDialog {
                     if revoice {
                         "Đổi giọng đọc"
                     } else if self.cloud_prompt.is_some() {
-                        "Cấu hình API dịch cloud"
+                        "Cấu hình Antigravity (agy)"
                     } else {
                         "Cài đặt"
                     },
@@ -167,7 +167,7 @@ impl VoiceDialog {
                     ui.horizontal(|ui| {
                         for (section, title) in [
                             (Section::Voices, "Giọng đọc"),
-                            (Section::Cloud, "Dịch bằng cloud"),
+                            (Section::Cloud, "Antigravity (agy)"),
                         ] {
                             let text = if self.section == section {
                                 heading(title, 17.0).color(AMBER)
@@ -269,9 +269,7 @@ impl VoiceDialog {
                         {
                             self.error = None;
                             let force_cloud_check = self.cloud_prompt.is_some();
-                            if force_cloud_check
-                                && let Err(err) = cloud.normalized().validate()
-                            {
+                            if force_cloud_check && let Err(err) = cloud.normalized().validate() {
                                 self.error = Some(err.to_string());
                             } else {
                                 self.saving = worker.send(Request::SaveSettings {
@@ -312,15 +310,14 @@ impl VoiceDialog {
             let (stroke_color, title, body) = match prompt {
                 CloudPrompt::Required => (
                     AMBER,
-                    "Bắt buộc cấu hình API dịch cloud trước khi thuyết minh".to_owned(),
-                    "Hãy nhập Base URL, API key và tên model bên dưới rồi bấm Lưu & tiếp tục."
-                        .to_owned(),
+                    "Cần chọn model Antigravity CLI (agy) trước khi thuyết minh".to_owned(),
+                    "Hãy chọn model bên dưới rồi bấm Lưu & tiếp tục.".to_owned(),
                 ),
                 CloudPrompt::Error(detail) => (
                     ALERT,
-                    "API dịch cloud gặp lỗi hoặc đã hết hạn mức".to_owned(),
+                    "Antigravity CLI (agy) gặp lỗi hoặc hết hạn mức".to_owned(),
                     format!(
-                        "{detail}\nHãy kiểm tra lại hoặc đổi sang API key / nhà cung cấp khác rồi bấm Lưu & tiếp tục."
+                        "{detail}\nHãy kiểm tra đăng nhập (agy login), hạn mức hoặc chọn model khác rồi bấm Lưu & tiếp tục."
                     ),
                 ),
             };
@@ -341,21 +338,14 @@ impl VoiceDialog {
             .corner_radius(8.0)
             .inner_margin(Margin::symmetric(12, 10))
             .show(ui, |ui| {
-                ui.label(heading("Tại sao không dùng model nhỏ chạy trên máy?", 14.0));
+                ui.label(heading("Dịch thuật & hậu kiểm qua Antigravity CLI (agy)", 14.0));
                 ui.label(copy(
-                    "Model nhỏ 7B–14B chạy local thường giới hạn ngữ cảnh, dễ loạn xưng hô, lệch tên nhân vật \
-                     và dịch thô (~21% lỗi nặng/trung bình). Dịch bằng cloud với Film Bible và đọc khung hình \
-                     giảm lỗi xuống ~1,3%, chi phí rất thấp (~0,22–0,28 USD mỗi tập 30 phút với DeepSeek V4.1 Flash). \
-                     Chỉ lời thoại dạng chữ (và khung hình tĩnh 768px khi nhận diện người nói) được gửi đi; \
-                     video và âm thanh gốc ở lại máy.",
+                    "Toàn bộ bước lập Film Bible, nhận diện người nói từ khung hình (Vision), dịch, soát lại \
+                     và sửa lỗi chạy trực tiếp qua binary agy chính chủ đã đăng nhập trên máy (không cần API key DeepSeek). \
+                     Mặc định dùng Gemini Helium (Medium) và tự cắt phiên khi chạm 200K token ngữ cảnh.",
                     13.5,
                 ));
             });
-        ui.add_space(8.0);
-        ui.label(copy(
-            "Bước dịch và nhận diện người nói chạy trên model cloud (tương thích OpenAI hoặc Anthropic).",
-            14.0,
-        ));
         ui.add_space(8.0);
         let Some(cloud) = self.cloud.as_mut() else {
             if let Some(error) = &self.cloud_error {
@@ -368,72 +358,61 @@ impl VoiceDialog {
             }
             return;
         };
+        if !self.auto_checked_agy && !self.checking && self.check.is_none() {
+            self.auto_checked_agy = true;
+            let settings = cloud.normalized();
+            if settings.validate().is_ok() {
+                self.checking = worker.send(Request::CheckCloud(settings));
+            }
+        }
         let editable = !self.saving && !self.checking;
+        let model_labels: Vec<(String, String)> = match &self.check {
+            Some(Ok(check)) if !check.model_labels.is_empty() => check.model_labels.clone(),
+            Some(Ok(check)) if !check.models.is_empty() => check
+                .models
+                .iter()
+                .map(|m| (m.clone(), m.clone()))
+                .collect(),
+            _ => vec![(cloud.model.clone(), cloud.model.clone())],
+        };
+        let current_label = model_labels
+            .iter()
+            .find(|(slug, _)| slug == &cloud.model)
+            .map(|(_, label)| label.clone())
+            .unwrap_or_else(|| cloud.model.clone());
+
         egui::Grid::new("cloud_settings")
             .num_columns(2)
             .spacing([12.0, 9.0])
             .show(ui, |ui| {
-                ui.label(heading("Base URL", 15.0));
-                ui.add_enabled(
-                    editable,
-                    egui::TextEdit::singleline(&mut cloud.base_url)
-                        .hint_text("https://api.example.com")
-                        .desired_width(300.0),
-                );
-                ui.end_row();
-
-                ui.label(heading("API key", 15.0));
-                ui.horizontal(|ui| {
-                    ui.add_enabled(
-                        editable,
-                        egui::TextEdit::singleline(&mut cloud.api_key)
-                            .password(!self.show_key)
-                            .desired_width(232.0),
-                    );
-                    ui.checkbox(&mut self.show_key, "Hiện");
-                });
-                ui.end_row();
-
-                ui.label(heading("Model", 15.0));
-                ui.horizontal(|ui| {
-                    ui.add_enabled(
-                        editable,
-                        egui::TextEdit::singleline(&mut cloud.model).desired_width(232.0),
-                    );
-                    let models = match &self.check {
-                        Some(Ok(check)) => check.models.as_slice(),
-                        _ => &[],
-                    };
-                    if !models.is_empty() {
-                        ui.add_enabled_ui(editable, |ui| {
-                            egui::ComboBox::from_id_salt("cloud_models")
-                                .selected_text("Chọn")
-                                .width(60.0)
-                                .show_ui(ui, |ui| {
-                                    for model in models {
-                                        ui.selectable_value(&mut cloud.model, model.clone(), model);
-                                    }
-                                });
+                ui.label(heading("Model agy", 15.0));
+                ui.add_enabled_ui(editable, |ui| {
+                    egui::ComboBox::from_id_salt("agy_models")
+                        .selected_text(&current_label)
+                        .width(290.0)
+                        .show_ui(ui, |ui| {
+                            for (slug, label) in &model_labels {
+                                ui.selectable_value(&mut cloud.model, slug.clone(), label);
+                            }
                         });
-                    }
                 });
                 ui.end_row();
 
-                ui.label(heading("Request đồng thời", 15.0));
+                ui.label(heading("Luồng song song", 15.0));
                 ui.add_enabled(
                     editable,
                     egui::DragValue::new(&mut cloud.max_concurrent)
                         .range(1..=thuyet_minh::cloud::MAX_CONCURRENT_LIMIT),
                 )
-                .on_hover_text("Giới hạn số request gửi cùng lúc trên cả máy.");
+                .on_hover_text("Giới hạn 1–4 phiên agy song song (mặc định 2 để giữ cache cao và an toàn hạn mức).");
                 ui.end_row();
             });
         ui.add_space(10.0);
         ui.horizontal(|ui| {
             let title = if self.checking {
-                "Đang kiểm tra…"
+                "Đang tải model & kiểm tra…"
             } else {
-                "Kiểm tra kết nối"
+                "Tải danh sách model & kiểm tra"
             };
             if button(ui, Icon::Wave, title, false, editable) {
                 let settings = cloud.normalized();
@@ -449,21 +428,20 @@ impl VoiceDialog {
                 ui.spinner();
             }
         });
-        let format = match &self.check {
-            Some(Ok(check)) if check.ok => CloudFormat::from_detected(&check.format),
-            _ => cloud.format,
-        };
-        ui.label(copy(
-            &format!(
-                "Định dạng API: {} (tự nhận diện khi kiểm tra). Khi lưu, app kiểm tra API trước rồi mới lưu.",
-                format.label()
-            ),
-            13.0,
-        ));
         match &self.check {
             Some(Ok(check)) => {
                 let color = if check.ok { GOOD } else { ALERT };
                 ui.label(egui::RichText::new(&check.message).size(14.0).color(color));
+                if !check.usage.is_empty() {
+                    ui.add_space(6.0);
+                    ui.label(heading("Hạn mức agy còn lại", 13.5));
+                    for item in &check.usage {
+                        ui.label(copy(
+                            &format!("{} — {}: {:.0}%", item.pool, item.label, item.remaining_pct),
+                            13.0,
+                        ));
+                    }
+                }
             }
             Some(Err(error)) => {
                 ui.label(egui::RichText::new(error).size(14.0).color(ALERT));

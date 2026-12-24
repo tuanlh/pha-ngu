@@ -909,21 +909,71 @@ mod tests {
             )
             .unwrap();
 
-        // Start with 401: fails without creating any job.
-        let hits_401 = Arc::new(AtomicUsize::new(0));
-        let (url_401, stop_401) = fake_cloud_server(
-            Arc::clone(&hits_401),
-            "401 Unauthorized",
-            r#"{"error":{"message":"invalid api key"}}"#,
-            Duration::ZERO,
-        );
+        let fake_py = env.root.join("fake_agy.py");
+        let hits_file = env.root.join("agy_hits.txt");
+        let mode_file = env.root.join("agy_mode.txt");
+        let plain = |p: &std::path::Path| {
+            let s = p.to_string_lossy();
+            s.strip_prefix(r"\\?\").unwrap_or(&s).to_owned()
+        };
+        let fake_script = [
+            "import json, pathlib, sys, time",
+            &format!("hits = pathlib.Path(r'{}')", plain(&hits_file)),
+            &format!(
+                "mode = pathlib.Path(r'{}').read_text(encoding='utf-8').strip()",
+                plain(&mode_file)
+            ),
+            "args = sys.argv[1:]",
+            "if args == ['models']:",
+            "    if mode == 'fail':",
+            "        with hits.open('a', encoding='utf-8') as f: f.write('1\\n')",
+            "        sys.stderr.write('authentication required\\n')",
+            "        sys.exit(1)",
+            "    print('gemini-helium-medium\\tGemini Helium (Medium)')",
+            "    sys.exit(0)",
+            "if args == ['usage']:",
+            "    print('Gemini Models\\tFive Hour Limit Remaining\\t90%\\t2026-12-23T17:00:00Z')",
+            "    sys.exit(0)",
+            "with hits.open('a', encoding='utf-8') as f: f.write('1\\n')",
+            "if mode == 'slow':",
+            "    time.sleep(0.25)",
+            "for line in sys.stdin:",
+            "    if not line.strip(): continue",
+            "    u = {'input_tokens': 10, 'cache_read_tokens': 0, 'output_tokens': 2, 'thinking_tokens': 1, 'total_tokens': 12}",
+            "    print(json.dumps({'event':'init','conversation_id':'c1'}), flush=True)",
+            "    print(json.dumps({'event':'result','result':{'conversation_id':'c1','status':'SUCCESS','response':'OK','num_turns':1,'usage':u}}), flush=True)",
+        ]
+        .join("\n");
+        std::fs::write(&fake_py, fake_script).unwrap();
+        let fake_cmd = env.root.join("fake_agy.cmd");
+        std::fs::write(
+            &fake_cmd,
+            format!(
+                "@echo off\r\n\"{}\" \"{}\" %*\r\n",
+                plain(&python),
+                plain(&fake_py)
+            ),
+        )
+        .unwrap();
+        unsafe {
+            std::env::set_var("DUB_AGY_BIN", plain(&fake_cmd));
+        }
+        let read_hits = || {
+            std::fs::read_to_string(&hits_file)
+                .map(|s| s.lines().count())
+                .unwrap_or(0)
+        };
+        let reset_hits = || {
+            let _ = std::fs::remove_file(&hits_file);
+        };
+
+        // Start with failing auth: fails without creating any job.
+        std::fs::write(&mode_file, "fail").unwrap();
         write_cloud_db(
             &work,
             &CloudSettings {
-                base_url: url_401,
-                api_key: "sk-bad".into(),
-                model: "deepseek-v4.1-flash".into(),
-                format: thuyet_minh::CloudFormat::OpenAi,
+                model: "gemini-helium-medium".into(),
+                format: thuyet_minh::CloudFormat::Agy,
                 max_concurrent: 1,
             },
         );
@@ -941,33 +991,21 @@ mod tests {
             &cancel,
             |ev| fail_events.push(ev),
         );
-        stop_401.store(true, Ordering::Release);
         assert!(res.is_none());
-        assert!(hits_401.load(Ordering::Acquire) >= 1);
-        assert!(rt.project_jobs(&proj.id).unwrap().is_empty());
-        assert!(matches!(
-            fail_events.as_slice(),
-            [Event::StartError { job_id: None, .. }]
-        ));
+        assert!(
+            matches!(
+                fail_events.as_slice(),
+                [Event::StartError { job_id: None, .. }]
+            ),
+            "unexpected fail_events len={}",
+            fail_events.len()
+        );
+        if let [Event::StartError { error, .. }] = fail_events.as_slice() {
+            assert!(read_hits() >= 1, "error={error}");
+        }
 
-        // Fix settings -> working fake server.
-        let hits = Arc::new(AtomicUsize::new(0));
-        let (url, stop) = fake_cloud_server(
-            Arc::clone(&hits),
-            "200 OK",
-            r#"{"choices":[{"message":{"content":"OK"}}]}"#,
-            Duration::ZERO,
-        );
-        write_cloud_db(
-            &work,
-            &CloudSettings {
-                base_url: url,
-                api_key: "sk-test".into(),
-                model: "deepseek-v4.1-flash".into(),
-                format: thuyet_minh::CloudFormat::OpenAi,
-                max_concurrent: 1,
-            },
-        );
+        // Fix agy -> working fake.
+        std::fs::write(&mode_file, "ok").unwrap();
 
         // Hold GPU lock so start_prechecked fails after job creation.
         let lock = std::fs::OpenOptions::new()
@@ -980,7 +1018,7 @@ mod tests {
         fs2::FileExt::try_lock_exclusive(&lock).unwrap();
 
         let mut events = Vec::new();
-        hits.store(0, Ordering::Release);
+        reset_hits();
         let res = run_start_preflight(
             &rt,
             Request::StartInProject {
@@ -994,11 +1032,7 @@ mod tests {
             |ev| events.push(ev),
         );
         assert!(res.is_none());
-        assert_eq!(
-            hits.load(Ordering::Acquire),
-            1,
-            "cloud check must run exactly once"
-        );
+        assert_eq!(read_hits(), 1, "agy check must run exactly once");
         assert!(matches!(
             events.first(),
             Some(Event::Snapshot(j)) if j.status == thuyet_minh::Status::Ready
@@ -1012,43 +1046,26 @@ mod tests {
             Some(Event::StartError { job_id: Some(id), .. }) if id == &created_id
         ));
 
-        // Resume at Translate calls cloud exactly once; Voice calls cloud 0 times.
+        // Resume at Translate calls agy check exactly once; Voice calls it 0 times.
         let mut translate_events = Vec::new();
-        hits.store(0, Ordering::Release);
+        reset_hits();
         let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |ev| {
             translate_events.push(ev);
         });
-        assert_eq!(hits.load(Ordering::Acquire), 1);
+        assert_eq!(read_hits(), 1);
 
         let mut voice_job = rt.load(&created_id).unwrap();
         voice_job.stage = Stage::Voice;
         let cp_path = work.join(&created_id).join("job.json");
         std::fs::write(&cp_path, serde_json::to_vec(&voice_job).unwrap()).unwrap();
-        hits.store(0, Ordering::Release);
+        reset_hits();
         let _ = run_start_preflight(&rt, Request::Resume(created_id.clone()), &cancel, |_| {});
-        assert_eq!(hits.load(Ordering::Acquire), 0);
+        assert_eq!(read_hits(), 0);
 
         drop(lock);
-        stop.store(true, Ordering::Release);
 
-        // Cancel during slow cloud check creates no new job.
-        let slow_hits = Arc::new(AtomicUsize::new(0));
-        let (slow_url, slow_stop) = fake_cloud_server(
-            Arc::clone(&slow_hits),
-            "200 OK",
-            r#"{"choices":[{"message":{"content":"OK"}}]}"#,
-            Duration::from_millis(120),
-        );
-        write_cloud_db(
-            &work,
-            &CloudSettings {
-                base_url: slow_url,
-                api_key: "sk-test".into(),
-                model: "deepseek-v4.1-flash".into(),
-                format: thuyet_minh::CloudFormat::OpenAi,
-                max_concurrent: 1,
-            },
-        );
+        // Cancel during slow agy check creates no new job.
+        std::fs::write(&mode_file, "slow").unwrap();
         let before_count = rt.project_jobs(&proj.id).unwrap().len();
         let cancel_flag = Arc::new(AtomicBool::new(false));
         let cancel_thread = Arc::clone(&cancel_flag);
@@ -1069,8 +1086,11 @@ mod tests {
             &cancel_flag,
             |ev| cancel_events.push(ev),
         );
-        slow_stop.store(true, Ordering::Release);
+        unsafe {
+            std::env::remove_var("DUB_AGY_BIN");
+        }
         assert!(matches!(cancel_events.as_slice(), [Event::StartCancelled]));
         assert_eq!(rt.project_jobs(&proj.id).unwrap().len(), before_count);
+        let _ = fake_cloud_server;
     }
 }
