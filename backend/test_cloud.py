@@ -745,6 +745,35 @@ class StrictReviewTests(unittest.TestCase):
 
 
 class MeaningRepairTests(unittest.TestCase):
+    def test_impostor_is_the_speaker_not_someone_impersonating_them(self):
+        source = line(0, "我这个冒牌货早晚会被识破。")
+        for draft in ("Kẻ giả ta sớm muộn cũng bị phát hiện.", "Người mạo danh tôi sẽ bị lộ.",
+                      "Kẻ mạo danh này của ta sớm muộn cũng bị lộ."):
+            with self.assertRaisesRegex(ct.CloudError, "giả mạo"):
+                run_batch(FakeCloud({}, lambda _: draft), [source], profile="tien-hiep")
+        for good in ("Kẻ giả mạo như ta sớm muộn cũng bị lộ.", "Ta sẽ lộ tẩy thôi."):
+            self.assertFalse(any("impostor" in note for note in ct.line_problems(source, good, {})))
+        fake = FakeCloud({}, lambda _: "Ta sẽ lộ tẩy thôi.",
+                         review=lambda _: "1|甲>乙|Kẻ giả ta sẽ lộ ngay.")
+        translated, _, _ = run_batch(fake, [source], profile="tien-hiep")
+        self.assertEqual(translated[0], "Ta sẽ lộ tẩy thôi.")
+        self.assertTrue(any((tag or {}).get("kind") == "fix" for tag in fake.tags))
+
+    def test_failed_scrutiny_repaired_or_blocked(self):
+        sources = [line(0, "这份证词经不起推敲。")]
+
+        class Repairing(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                if (kwargs.get("tag") or {}).get("kind") == "fix":
+                    self.translate = lambda _: "Lời khai này xét kỹ là lộ."
+                return super().chat(system, user, **kwargs)
+
+        draft = lambda _: "Lời khai này khó kiểm chứng."
+        vi, _, _ = run_batch(Repairing({}, draft), sources, profile="tien-hiep")
+        self.assertIn("xét kỹ là lộ", vi[0])
+        with self.assertRaisesRegex(ct.CloudError, "làm nhẹ"):
+            run_batch(FakeCloud({}, draft), sources, profile="tien-hiep")
+
     def test_split_rank_and_lost_modal_are_sent_back_for_repair(self):
         sources = [line(0, "它抓住的元婴妖兽不止一个。"), line(4000, "也可能被困一辈子。")]
         draft = {1: "Nó bắt Nguyên Anh lẫn yêu thú, không chỉ một.", 2: "Sẽ mắc kẹt cả đời."}

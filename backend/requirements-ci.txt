@@ -7,3 +7,4 @@ opencv-python-headless
 pillow
 pypinyin==0.55.0
 opencc-python-reimplemented==0.1.7
+psutil==7.2.2

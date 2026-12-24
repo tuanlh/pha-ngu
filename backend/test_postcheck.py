@@ -20,6 +20,47 @@ TIEN_HIEP = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
 
 
 class DialogueMeaningRegressionTests(unittest.TestCase):
+    def test_impostor_direction(self):
+        for zh, vi, expected in [
+            ("我这个冒牌货立刻露馅", "Kẻ giả ta lộ ngay.", True),
+            ("我这冒牌货会暴露", "Tên giả mạo tôi sẽ bị lộ.", True),
+            ("我这冒牌货会暴露", "Kẻ mạo danh này của tôi sẽ bị lộ.", True),
+            ("我这冒牌货会暴露", "Ta, kẻ mạo danh này, sẽ bị lộ.", False),
+            ("我这个冒牌货立刻露馅", "Kẻ giả mạo như ta sẽ lộ.", False),
+            ("我这个冒牌货立刻露馅", "Ta sẽ lộ tẩy.", False),
+            ("那个冒充我的人", "Kẻ giả ta.", False),
+        ]:
+            issue = ("translate", "impostor_reversed")
+            self.assertEqual(issue in codes(run_checks([line(zh, vi)], TIEN_HIEP)[1]), expected)
+
+    def test_scrutiny_does_not_reverse_who_can_withstand_it(self):
+        from cloud_dialogue_checks import IMPOSSIBILITY_NOTE, meaning_problems, group_problems
+        for source, draft in [
+            ("他的证词经不起推敲。", "Lời khai của hắn khó kiểm chứng."),
+            ("这份账本经不住细查。", "Sổ này rất khó tra kỹ."),
+            ("他的谎言经不起调查。", "Lời nói dối của hắn khó bị phát hiện."),
+            ("这份账本经不住细查。", "Sổ này khó lòng kiểm tra kỹ."),
+            ("假的经不起查验。", "Đồ giả khó mà bị nhìn thấu."),
+            ("我的伪装经不起细查", "Lớp ngụy trang khó tra kỹ,"),
+        ]:
+            self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(source, draft, {}))
+            self.assertIn(("translate", "impossibility_weakened"),
+                          codes(run_checks([line(source, draft)], TIEN_HIEP)[1]))
+        for source, vi in [
+            ("此事经不起细查。", "Tra kỹ là lộ."),
+            ("此事经不起细查。", "Không khó bị phát hiện."),
+            ("此事经不起细查。", "Nếu bị kiểm tra kỹ thì khó lòng qua được."),
+            ("此事经不起细查。", "Soi kỹ thì khó mà giấu được."),
+            ("此事经不起细查。", "Không chịu nổi tra xét."),
+            ("这不是经不起细查。", "Việc này khó tra kỹ."),
+            ("这案子很难调查。", "Vụ này khó điều tra."),
+            ("经不起考验吗？", "Khó kiểm tra sao?"),
+        ]:
+            self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(source, vi, {}))
+        grouped = group_problems([line("账本经不起细查", ""), line("只能先走。", "")],
+                                 0, 2, {0: ("Sổ khó kiểm tra,", []), 1: ("đành đi trước.", [])}, {})
+        self.assertTrue(any(IMPOSSIBILITY_NOTE in note for note in grouped))
+
     def test_negative_existence_idiom_keeps_negation(self):
         source = "去吧！我家里没有粮食。"
         _, kept = run_checks([line(source, "Đi đi! Nhà ta làm gì có lương thực.")], TIEN_HIEP)

@@ -68,3 +68,11 @@ Tham số đã thử thì không cần đo lại: lô 80 dòng; mức suy nghĩ 
 ## Điều kiện dừng
 
 Model trả lời khác nhau giữa các lần chạy, nên "0 lỗi ở mọi lần chạy" không bảo đảm được. Dừng khi hai vòng đủ sáu đoạn liên tiếp không còn lỗi nặng và không còn kiểu lỗi vừa nào lặp lại, rồi báo Tuan tỷ lệ lỗi còn lại và loại lỗi.
+
+### T131 — Ràng buộc chiều nghĩa
+
+V43 kiểm lỗi đổi chủ thể chịu kiểm tra thành hành động khó thực hiện ở cả câu đơn và câu ghép, dùng chung với hậu kiểm. Cùng cơ chế sửa lại và dừng của T129. Phiên bản prompt mới tách checkpoint bản dịch cũ. Xem [QA T131](qa.md#t131--đo-hiệu-năng-qa).
+
+### T131 — Tự nhận vai trong câu ngắn
+
+V44 giữ chủ thể ngôi thứ nhất khi lược cụm tự mô tả. Nếu nguồn cho biết chính người nói là kẻ mạo danh mà lượt soát lại biến họ thành người bị mạo danh, không nhận đề xuất và gửi lại để dịch. Chặn khi vẫn đảo vai sau các lượt sửa. Dùng chung bộ kiểm khi hậu kiểm. Không áp đặt nhân vật hay cách dịch cố định.

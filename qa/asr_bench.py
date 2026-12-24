@@ -454,6 +454,8 @@ def score():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "run":
-        run_model(sys.argv[2])
+        from telemetry import measured
+        with measured(BENCH / "profiles", "asr", sys.argv[2]):
+            run_model(sys.argv[2])
     else:
         {"prepare": prepare, "score": score}[sys.argv[1]]()

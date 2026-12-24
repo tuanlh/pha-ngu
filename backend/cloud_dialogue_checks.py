@@ -3,6 +3,7 @@
 import re
 
 from common import UNCLEAR_DIALOGUE
+from translate import impostor_reversed
 
 from translate import (HAN, ambush_reduced_to_killing, cultivation_group_split, detect_dropped_negation, detect_english_leaks,
                        detect_foreign_words, detect_pinyin_leaks, experiential_negation_reversed, fix_approx_tens,
@@ -10,8 +11,11 @@ from translate import (HAN, ambush_reduced_to_killing, cultivation_group_split, 
                        question_rendered_as_statement)
 
 SYLLABLES_PER_SECOND = 7.0
+IMPOSTOR_NOTE = ("the speaker identifies themself as the impostor. Keep the first-person subject, "
+                 "do not say that someone else impersonates the speaker")
 IMPOSSIBILITY_NOTE = ("the source states inability or no chance of success; "
-                      "preserve that certainty instead of saying it is difficult or likely")
+                      "preserve that certainty instead of saying it is difficult or likely. "
+                      "For failed scrutiny, the subject cannot withstand inspection")
 HYPOTHETICAL_RE = re.compile(r"^(?:要是|如果|假如|倘若)")
 SHORT_FEASIBILITY_RE = re.compile(r"(?:也|还)(?:能|可以|行|够|管用|有效|顶用|救得|办得)")
 REFUSAL_TO_TRY_RE = re.compile(r"(?:犯不着|用不着|没必要|不值得|白费|劝(?:你|您)别|根本(?:没用|不行))")
@@ -231,6 +235,8 @@ def line_problems(line, vi, bible, grouped=False):
     if not vi or (HAN.search(source) and not any(ch.isalpha() for ch in vi)):
         return ["the line is empty"]
     problems = []
+    if impostor_reversed(source, vi):
+        problems.append(IMPOSTOR_NOTE)
     if unsupported_short_count(line, source, vi):
         problems.append("this short OCR-only fragment has no evidence of a counted person or thing; "
                         "do not invent a count, use context to render the uncertain utterance")

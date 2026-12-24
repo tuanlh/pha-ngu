@@ -67,3 +67,7 @@ Job `00000000000001796195627739042500-29840` xử lý chính trong **87,847 giâ
 | Xuất MP4 | 7,595 |
 
 MP4 giữ 180,000 giây, 5.400 khung hình 1920 × 1078 ở 30 fps, AAC 48 kHz stereo có tag vie. Giải mã CUDA toàn bộ có 0 lỗi. SHA-256 thành phẩm là `993CD8FDE5C86612FA16E5442926266E88B23FE41F2FAD5B224D85558D7DA7E8`. Dữ liệu thô nằm trong `work/perf-*/telemetry.csv`, số liệu tổng hợp nằm trong `work/perf-*/summary.json`.
+
+## T131 — Mốc so theo tải
+
+Mẫu cắt p2t1-12min.mp4, 720 giây, OCR 295 cue, 296 dòng, job mới, nguồn và trọng số đã có trên máy. Dùng số T129 theo job và thay riêng ASR bằng số worker T130 có stem và OCR sẵn. Mốc ASR 39,243 giây chặt hơn tổng ba lệnh 39,714 giây gồm cả FFmpeg và ffprobe. So theo ngưỡng vận hành trong [hướng dẫn](../../docs/phat-trien.md#đo-hiệu-năng-khi-qa-video). Số liệu hiện tại trong [QA](qa.md#t131--đo-hiệu-năng-qa). Không coi lần chạy dừng giữa chừng là mốc hoàn thành.

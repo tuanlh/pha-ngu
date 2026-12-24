@@ -230,3 +230,9 @@ Bộ cảnh đối chứng lưu chữ tiếng Trung đã đối chiếu trên �
 ### T130 — ASR theo độ dài đoạn thoại
 
 Trong mỗi nhóm tối đa bốn lô, xếp đoạn VAD theo số mẫu audio để giảm phần đệm và chênh lệch thời gian sinh giữa các đoạn trong một lô. Giữ trần lô hiện hành, trọng số, chế độ nhận dạng và phạm vi căn mốc. Gắn kết quả với chỉ số đoạn VAD gốc và ghi theo thứ tự thời gian trước khi ghép phụ đề. Lượt nghe lại theo OCR chạy theo thứ tự của bộ ghép hiện hành.
+
+## T131 — Chốt kiểm tra hiệu năng QA
+
+CLI QA khởi động một tiến trình Python qua stdin/stdout riêng. Runtime gửi sự kiện đồng bộ trước và sau process_stage ở cả luồng job và verify_stage. Số giây dùng Instant của Rust. Lỗi phản hồi trả về qua nhánh lỗi hiện có trước khi vòng lặp tiến sang bước tiếp. GUI không tạo bộ đo. Dữ liệu nằm ngoài snapshot của job, lưu theo lượt. Xem [hướng dẫn](../../docs/phat-trien.md#đo-hiệu-năng-khi-qa-video).
+
+Khi đo mẫu thật, kiểm tra nội dung độc lập với thời gian. Với mẫu lần này, T131 bổ sung v43 vào bước kiểm dịch hiện có để bắt cả biến thể bị động của câu đảo chiều chịu kiểm tra. Làm mới bản dịch theo version và kiểm lại toàn lượt trên cùng Project, không dùng lại checkpoint dịch v42.

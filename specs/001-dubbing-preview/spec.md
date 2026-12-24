@@ -143,3 +143,7 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 - **FR-020** — Cài đặt Project dùng bản nháp riêng. Tên trắng không lưu được. Tập mới dùng cấu hình đã lưu và lỗi lưu giữ bản nháp để sửa.
 - **FR-021** — Mở lại Lịch sử giữ trang quay về. Lỗi phát hoặc mở thư mục phải hiện ở trang khởi tạo thao tác. Nút Phát dạng biểu tượng có tên đọc được qua Windows UI Automation.
 - **FR-022** — Hộp xác nhận xóa nêu rõ các tập dở sẽ không thể tiếp tục trong ứng dụng, đồng thời giữ dữ liệu đã lưu.
+
+## T131 — Hiệu năng QA
+
+Mỗi lần chạy QA media qua CLI kể cả kiểm một bước, chạy lại và tiếp tục phải đo CPU, RAM, GPU, VRAM, I/O, thời gian tường mỗi bước và toàn lượt từ đầu. Lưu riêng cả lượt lỗi hay dừng. Chặn trước bước kế khi phát hiện chậm bất thường. Chỉ tiếp tục sau khi sửa nguyên nhân, đo lại cùng tải và cache, kiểm chất lượng.

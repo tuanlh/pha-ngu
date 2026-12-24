@@ -1,0 +1,14 @@
+{
+  "source_sha256": "f2c3a24f5254562870ef2f72c8155342ebc5bc244fe19e679c15110896857d0e",
+  "reference": "T129 full fresh + T130 ASR Runtime",
+  "mode": "run-subtitles",
+  "cache": {
+    "separate": {"original": true},
+    "asr": {"stems": true},
+    "translate": {"translation": []},
+    "voice": {"voice_files": 0, "lines": 296},
+    "export": {"stems": true, "lines": 296}
+  },
+  "seconds": {"preview": 0.672, "separate": 132.044, "asr": 39.243, "translate": 285.534, "voice": 28.054, "export": 22.414},
+  "sha256": {"separate": ["subtitles.json","140aabc4634c3022088f927d71cc83e1920bbc75a77b8b080d11029d5a471926"], "asr": ["asr.json","080fa94ecab3f1acbfa4cae4f089e6821a14f90391dbf862f3f99e75dcd4bd15"]}
+}

@@ -243,9 +243,31 @@ ZH_QUALIFIES_IMPOSSIBILITY_RE = re.compile(
 )
 
 
+ZH_FAILS_SCRUTINY = re.compile(
+    r"(?<!不是)(?<!并非)(?:经|禁)不(?:起|住)(?:细查|详查|查验|审查|调查|核查|推敲|检验|考验)"
+)
+VI_DIFFICULT_TO_INSPECT = re.compile(
+    r"\b(?<!không )(?<!chẳng )(?<!đâu )khó\s+(?:(?:mà|lòng)\s+)?(?:bị\s+)?"
+    r"(?:tra|điều tra|kiểm (?:tra|chứng|nghiệm)|phát hiện|nhìn thấu|vạch trần|"
+    r"xác minh|xem xét|soi xét|rà soát|thẩm tra|thử thách)\b", re.I
+)
+
+
+def impostor_reversed(source, vi):
+    """First-person apposition identifies the impostor, not the target."""
+    return bool(re.search(r"我(?:这|那)(?:个|名)?(?:冒牌货|冒牌者|假货|冒充者|假冒者)", source or "")
+                and re.search(r"\b(?:kẻ|người|tên|đứa|thằng|gã)\s+(?:giả(?: mạo| làm)?|mạo danh|đóng giả)"
+                              r"\s+(?:(?:này\s+)?của\s+)?(?:ta|tôi|mình|bản quan|bổn quan|trẫm|tại hạ)\b",
+                              vi or "", re.I))
+
+
 def impossibility_rendered_as_difficulty(source, vi):
     """Catch a definite inability softened to difficulty or a probable outcome."""
     source = (source or "").strip().rstrip("。！!")
+    # Failing scrutiny is the opposite of being difficult to inspect.
+    if (ZH_FAILS_SCRUTINY.search(source) and not re.search(r"[？?吗]", source)
+            and VI_DIFFICULT_TO_INSPECT.search(vi or "")):
+        return True
     marker = ZH_IMPOSSIBILITY_RE.search(source)
     return bool(marker
                 and not source[:marker.start()].endswith(("并非", "不是"))

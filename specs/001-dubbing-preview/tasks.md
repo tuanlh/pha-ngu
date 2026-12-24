@@ -220,3 +220,10 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 
 - [x] Đo thời gian VAD, nạp mô hình, nhận dạng, căn mốc, ghép OCR và nghe lại, lọc âm và phân loại giọng trên mẫu cắt đã dùng cho T129. [Bằng chứng](qa.md#t130--cô-lập-và-tối-ưu-thời-gian-asr).
 - [x] Thử tối ưu khâu chiếm nhiều thời gian nhất với cùng đầu vào và trọng số. Đo lặp, đối chiếu chất lượng trên bốn mẫu, kiểm qua Runtime và rà độc lập.
+
+## T131 — Đo mặc định khi QA
+
+- [x] Ghi từng lượt, kể cả lỗi và dừng, đo phần cứng và kiểm thời gian đồng bộ trước bước kế.
+- [x] Chạy mẫu T129 với ASR T130, đối chiếu tải, cache, chất lượng và rà độc lập.
+- [x] Kiểm chặn đảo chiều khi câu nói về khả năng chịu kiểm tra, phát lại tập dữ liệu cũ và chạy lại trên Project đã chọn.
+- [x] Kiểm vai người tự nhận giả mạo khi soát câu ngắn, đo toàn lượt v44 cùng tải và kiểm độc lập.

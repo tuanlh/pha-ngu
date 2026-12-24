@@ -28,7 +28,7 @@ from cloud_batch_plan import (
     segment_seconds, split_on_cut,
 )
 from cloud_checkpoint import _hash, _source_key, restore_batches, save_batch
-from cloud_dialogue_checks import (FUTURE_RANK_NOTE, IMPOSSIBILITY_NOTE, condition_missing, conditional_plan_labels, contextual_question_missing,
+from cloud_dialogue_checks import (FUTURE_RANK_NOTE, IMPOSSIBILITY_NOTE, IMPOSTOR_NOTE, condition_missing, conditional_plan_labels, contextual_question_missing,
                                    deferential_departure, direct_address, finish_line,
                                    future_rank_inversion, guard_unclear_dialogue, group_problems,
                                    keep_deferential_departure, line_problems, meaning_problems,
@@ -52,7 +52,7 @@ from translate import (
 from vision_speakers import announced_arrival
 
 BIBLE_VERSION = "cloud-bible-v14"
-PROMPT_VERSION = "cloud-dialogue-v42"
+PROMPT_VERSION = "cloud-dialogue-v44"
 CONTEXT_BEFORE = 8
 SEGMENT_TAIL = 40  # source-only lines of the part before, shown at the start of a part so a scene is not cut blind
 CONTEXT_AFTER = 4
@@ -559,6 +559,8 @@ Rules:
 - When someone gives their name and then tells the listener what people call them, preserve the nickname in the second line. For a newly defined object, compare what it is made from, how it is made and what it is used for before treating OCR variants as separate terms. Keep distinct names if the dialogue distinguishes the objects.
 - Exactly one Vietnamese line per numbered input line, never empty, never merged with another line.{budget}
 - Preserve certainty about what cannot happen. For example, 不可能 and 绝无胜算 state impossibility or no chance of winning; use a definite Vietnamese expression even in a short slot.
+- For 经不起 or 经不住 with inspection or testing, the subject cannot withstand the test. Preserve who is vulnerable and what would expose them. Saying the test is hard reverses the meaning.
+- 我这个 followed by a role describes the speaker. When shortening, retain the first-person subject and the action. Never turn a self-description into another person acting on the speaker.
 - A line marked ↪ continues into the next line: they are one spoken sentence. Translate the whole sentence first, then cut it into the same number of natural, speakable pieces in Vietnamese word order. Keep every negation, condition and number in the sentence, never repeat content in two lines and never move content outside that sentence.
 - First decide who speaks each line and to whom (from the voice gender, the scene and the story), then use that pair's xưng hô. [M]/[F] is the voice of the speaker; [?] is unknown.
 - A name, title or kinship word the line says to someone (王哥, 爹, 师父, 大人, 李叔) names the listener: address them that way, and the speaker is someone else. It overrides the conventions list.
@@ -1169,7 +1171,7 @@ def _score(problems):
     return sum(
         3 if p.startswith(("the line is empty", "it contains Chinese"))
         or "negation describes a past experience" in p
-        or IMPOSSIBILITY_NOTE in p
+        or IMPOSSIBILITY_NOTE in p or IMPOSTOR_NOTE in p
         or p == CONTEXT_QUESTION_NOTE
         or "Chinese describes an ambush or interception" in p or p == FUTURE_RANK_NOTE else 1
         for p in problems
@@ -1648,6 +1650,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                 stats["reviews"] = stats.get("reviews", 0) + 1
                 # A valid review saw the speaker doubts next to the lines and settles them.
                 settled.update(i for i in advice if start <= i < end)
+            rejected_roles = set()
             for i, vi in fixes.items():
                 if i in approved:
                     continue
@@ -1677,6 +1680,11 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                             stats[key] = stats.get(key, 0) + 1
                     continue
                 problems = checks(i, vi)
+                if IMPOSTOR_NOTE in problems:
+                    # The review may also be completing a clause from the previous card.
+                    # Request a fresh rendition instead of accepting a reversed role.
+                    rejected_roles.add(i)
+                    continue
                 lost = _kept_terms(best[i][0], bible) - _kept_terms(vi, bible)
                 if _score(problems) <= _score(best[i][1]) and not lost:
                     if _words(vi) != _words(best[i][0]):
@@ -1690,6 +1698,8 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
                     if said.get(i):
                         speakers[i] = said[i]
             add_context_notes()
+            for i in rejected_roles:
+                best[i][1].append(IMPOSTOR_NOTE)
         wanted = [i for i in range(start, end) if i not in approved and (i not in best or best[i][1])]
         missing = [i for i in wanted if i not in best]
         if attempt >= REPAIR_ROUNDS and not missing:
@@ -1698,6 +1708,9 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
     missing = [i + 1 for i in range(start, end) if i not in best]
     if missing:
         raise CloudError(f"Cloud không trả bản dịch cho các dòng {missing}.")
+    reversed_roles = [i + 1 for i in range(start, end) if i not in approved and IMPOSTOR_NOTE in best[i][1]]
+    if reversed_roles:
+        raise CloudError(f"Bản dịch còn đảo vai người giả mạo ở các dòng {reversed_roles}.")
     softened = [i + 1 for i in range(start, end) if i not in approved
                 and any(IMPOSSIBILITY_NOTE in note for note in best[i][1])]
     if softened:

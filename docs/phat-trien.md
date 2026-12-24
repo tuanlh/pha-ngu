@@ -116,3 +116,24 @@ $env:SPECIFY_FEATURE_DIRECTORY = 'specs/001-dubbing-preview'
 $env:SPECIFY_FEATURE_NO_PERSIST = '1'
 .\.specify\scripts\powershell\check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks
 ~~~
+
+## Đo hiệu năng khi QA video
+
+Chỉ chạy mẫu cắt riêng trong đúng Project đã xác nhận. Đối chiếu ID ở SQLite, Bible và job. Không tự chọn Project theo tên. Dùng một lượt GPU tại một thời điểm, kể cả khi dùng workspace khác.
+
+```powershell
+cargo build --locked --release --bin qa
+.venv\Scripts\python.exe qa\hardware_profile.py --project <ID> --video <MP4-mẫu>
+target\release\qa.exe stage <job_id> 2
+target\release\qa.exe resume <job_id>
+```
+
+Cài psutil theo backend/requirements.txt và bảo đảm nvidia-smi đọc được GPU 0. Các lệnh CLI xử lý media tự chạy qa/telemetry.py. Mỗi lần gọi, kể cả resume và stage, ghi thư mục riêng trong `DUB_WORK_DIR/profiles` (mặc định `work/profiles`). Xem `samples.jsonl` và `summary.json` tại đường dẫn in ra stderr. Trình bao hardware_profile.py lưu thêm log AGY ở profiles/agy-*. Benchmark Voice nhiều tiến trình, asr_bench run và run_helium_low ghi profiles riêng cho thí nghiệm một bước. Khi viết thí nghiệm độc lập, bao mỗi lượt trong `with telemetry.measured(root, stage, label)` và kiểm kết quả trước khi chạy bước khác.
+
+CPU và RAM tính toàn máy. I/O là chênh lệch byte đọc và ghi trên các đĩa vật lý, có thể thấp khi Windows giữ dữ liệu trong RAM. GPU, VRAM, bộ mã hóa và giải mã tính toàn card. Không cộng phần trăm CPU và GPU. Đo ở hai biên và xấp xỉ mỗi giây. Bước ngắn có ít mẫu. `seconds` đo bên Rust qua xử lý và xác thực, `total_s` đo từ khởi tạo bộ đo đến kết thúc lệnh, gồm probe AGY, chờ GPU và chi phí đo. Không cộng thời gian job cũ vào lượt resume.
+
+Mốc mặc định trong qa/t129-baseline.json áp dụng theo SHA-256 của mẫu, chế độ và cache từng bước. Đổi Project hoặc số luồng khiến T129 chỉ còn là mốc cảnh báo cho dịch. Để dùng mốc khác, đặt `DUB_QA_BASELINE` trỏ tới `summary.json` của một lượt thành công đã kiểm chất lượng. So khớp `mode, source_sha256, full, subs, burn, profile, project, voice, cloud, settings` cùng cache và số giây của từng bước, kể cả Preview. Mẫu T129 nội bộ dùng cấu hình rút gọn riêng. Kiểm thủ công cùng máy và cùng phiên bản Bible. SHA-256 của OCR tính từ JSON sắp khóa, bỏ duy nhất trường elapsed_ms. Đổi model, giọng, độ dài, số dòng, cache checkpoint, stem hay bộ nhớ đệm AGY cần so lại điều kiện. Khi không có mốc tương đương, báo rõ và lập mốc bằng lượt đo cùng điều kiện. Không kết luận nhanh hơn theo thời gian cache nóng.
+
+Chốt đồng bộ từ chối chuyển bước khi thời gian vượt cả 125% mốc lẫn mốc cộng 5 giây, sai hash kiểm chất lượng hoặc lỗi đo. Giữ nguyên job, logs và hồ sơ đo. Điều tra nguyên nhân, sửa ứng dụng, đo lại đúng bước trong điều kiện tương đương, kiểm nội dung rồi mới tiếp tục. Khi chạy lại Translate hay Voice, tách biệt checkpoint nếu cần so lượt lạnh. Không dùng resume có cache để chứng minh đã sửa chậm ở lượt lạnh.
+
+### Đo chi tiết AGY
