@@ -74,7 +74,7 @@ fn subtitle_evidence_path(base: &Path, job_id: &str) -> PathBuf {
 }
 
 impl Runtime {
-    pub(crate) fn run_stage(
+    pub(crate) fn process_stage(
         &self,
         job: &Job,
         stage: Stage,

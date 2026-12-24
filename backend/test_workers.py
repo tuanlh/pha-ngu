@@ -134,6 +134,7 @@ class DialogueTrackTests(unittest.TestCase):
 
 class WorkerTests(unittest.TestCase):
     def test_separate_writes_subtitles_to_the_job_with_stems_elsewhere(self):
+        import cpu_affinity
         import worker
 
         with TemporaryDirectory() as temp:
@@ -163,8 +164,9 @@ class WorkerTests(unittest.TestCase):
                     with patch.object(sys, "argv", args), patch.dict(os.environ), patch.dict(sys.modules, {
                         "separate": SimpleNamespace(run=lambda *_: None),
                         "subtitles": SimpleNamespace(run=read_subtitles),
-                    }):
+                    }), patch.object(cpu_affinity, "prefer_performance_cores") as affinity:
                         self.assertEqual(worker.main(), 0)
+                    affinity.assert_called_once_with("separate")
                     self.assertTrue(captured.is_set())
                     self.assertEqual(read_json(dest)["cues"][0]["text"], "我们回家")
                     if explicit:
@@ -408,6 +410,35 @@ class WorkerTests(unittest.TestCase):
         ]
         rows = split_aligned_utterances("嗯。多", items, 175398, 176058)
         self.assertEqual(rows, [{"start_ms": 175498, "end_ms": 175698, "zh": "嗯。"}])
+
+    def test_asr_batches_similar_lengths_and_restores_source_order_and_bounds(self):
+        from asr import SAMPLE_RATE, transcribe_chunks
+
+        words = "甲乙丙丁戊己庚辛壬癸"
+        lengths = [4, 1, 2, 4, 1, 3, 2, 3, 4, 1]
+        chunks = [(i * 5 * SAMPLE_RATE, (i * 5 + length) * SAMPLE_RATE)
+                  for i, length in enumerate(lengths)]
+        audio = [None] * chunks[-1][1]
+        for (start, _), word in zip(chunks, words, strict=True):
+            audio[start] = word
+        calls = []
+
+        def transcribe(clips, **options):
+            self.assertEqual(options, {"context": "", "language": "Chinese", "return_time_stamps": True})
+            calls.append("".join(clip[0] for clip, rate in clips))
+            return [SimpleNamespace(text=clip[0], time_stamps=[
+                SimpleNamespace(text=clip[0], start_time=0, end_time=10),
+            ]) for clip, rate in clips]
+
+        model = SimpleNamespace(transcribe=transcribe)
+        with patch("asr.progress") as progress:
+            rows = transcribe_chunks(model, audio, chunks, duration_ms=45_500, batch_size=2)
+        self.assertEqual(calls, ["乙戊", "丙庚", "己辛", "甲丁", "壬癸"])
+        self.assertEqual("".join(row["zh"] for row in rows), words)
+        self.assertEqual([row["start_ms"] for row in rows], [i * 5000 for i in range(len(words))])
+        self.assertEqual([row["end_ms"] for row in rows],
+                         [min(45_500, end * 1000 // SAMPLE_RATE) for _, end in chunks])
+        self.assertAlmostEqual(progress.call_args.args[0], 0.82)
 
     def test_asr_splits_short_turns_at_audible_pause(self):
         words = "水来了那碗水不能喝"

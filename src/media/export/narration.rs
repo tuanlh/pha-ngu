@@ -41,14 +41,44 @@ impl Runtime {
             lines: lines.len(),
             ..FitStats::default()
         };
+        let mut final_start = None;
         for (index, line) in lines.iter().enumerate() {
             report.check(
                 Some(0.55 * index as f32 / lines.len() as f32),
                 "Canh thời gian và cân loudness giọng thuyết minh",
             )?;
-            let begin = line.start_ms.saturating_mul(48).max(written).min(frames);
+            let last = index + 1 == lines.len();
+            let source = voice.join(line.audio.as_ref().context("Thiếu tệp giọng")?);
+            let seconds = wav_seconds(&source)?;
+            if last && index == 0 {
+                final_start = advance_closing_cue(line.start_ms, seconds, end_ms, 0, 0.0);
+            }
+            let begin = if last {
+                final_start.unwrap_or(line.start_ms)
+            } else {
+                line.start_ms
+            }
+            .saturating_mul(48)
+            .max(written)
+            .min(frames);
             let start_ms = begin / 48;
-            let next = lines.get(index + 1).map_or(end_ms, |line| line.start_ms);
+            let mut hard_end = frames;
+            let mut next = lines.get(index + 1).map_or(end_ms, |line| line.start_ms);
+            if index + 2 == lines.len() {
+                let tail = &lines[index + 1];
+                let tail_source = voice.join(tail.audio.as_ref().context("Thiếu tệp giọng")?);
+                final_start = advance_closing_cue(
+                    tail.start_ms,
+                    wav_seconds(&tail_source)?,
+                    end_ms,
+                    start_ms,
+                    seconds,
+                );
+                if let Some(reserved_start) = final_start {
+                    next = reserved_start;
+                    hard_end = reserved_start.saturating_mul(48).min(frames);
+                }
+            }
             let slot_end = line
                 .end_ms
                 .saturating_add(650)
@@ -57,17 +87,22 @@ impl Runtime {
                 .max(start_ms);
             let slot = ((slot_end - start_ms) as f64 / 1000.0).max(0.10);
             // Time may be borrowed from the gap after the line, never past the end of the video.
-            let borrow = BORROW_MS.min(end_ms.saturating_sub(slot_end)) as f64 / 1000.0;
-            let source = voice.join(line.audio.as_ref().context("Thiếu tệp giọng")?);
-            let reader = hound::WavReader::open(&source)?;
-            let seconds = reader.duration() as f64 / reader.spec().sample_rate as f64;
-            drop(reader);
-            let planning_slot = closing_slot(seconds, slot, slot_end == end_ms);
+            let hard_end_ms = if index + 2 == lines.len() {
+                final_start.unwrap_or(end_ms)
+            } else {
+                end_ms
+            };
+            let borrow = BORROW_MS.min(hard_end_ms.saturating_sub(slot_end)) as f64 / 1000.0;
+            let planning_slot =
+                closing_slot(seconds, slot, slot_end == hard_end_ms || slot_end == end_ms);
             let fit = mix::plan_fit(seconds, planning_slot, borrow, OVERFLOW_MS as f64 / 1000.0);
             fit_stats.over_soft += usize::from(fit.over_soft);
             fit_stats.over_hard += usize::from(fit.over_hard);
             fit_stats.tempo_max = fit_stats.tempo_max.max(fit.tempo);
-            let room = frames - begin;
+            if last {
+                fit_stats.advanced_final_ms = line.start_ms.saturating_sub(start_ms);
+            }
+            let room = hard_end.saturating_sub(begin);
             let allowed = ((fit.max_seconds * 48_000.0) as u64).min(room) as usize;
             let mut saved = if (fit.tempo - 1.0).abs() < 1e-4
                 && let Some(direct) = read_wav_f32_direct(&source, allowed.saturating_add(1))?
@@ -168,17 +203,48 @@ pub(super) struct FitStats {
     over_hard: usize,
     truncated: usize,
     truncated_start_ms: Vec<u64>,
+    advanced_final_ms: u64,
     tempo_max: f64,
+}
+
+fn wav_seconds(path: &Path) -> Result<f64> {
+    let reader = hound::WavReader::open(path)?;
+    Ok(reader.duration() as f64 / reader.spec().sample_rate as f64)
 }
 
 // FFmpeg's tempo filter operates in blocks. Reserve a little room when a sped-up
 // cue reaches the hard end of the movie, while leaving cues which already fit alone.
+const TEMPO_HEADROOM_SECONDS: f64 = 0.040;
+
 fn closing_slot(natural: f64, slot: f64, at_video_end: bool) -> f64 {
     if at_video_end && natural > slot {
-        (slot - 0.040).max(0.100)
+        (slot - TEMPO_HEADROOM_SECONDS).max(0.100)
     } else {
         slot
     }
+}
+
+fn advance_closing_cue(
+    start_ms: u64,
+    natural: f64,
+    end_ms: u64,
+    preceding_start_ms: u64,
+    preceding_natural: f64,
+) -> Option<u64> {
+    let needed_at_max_tempo = |seconds: f64| {
+        ((seconds / mix::TEMPO_HARD + TEMPO_HEADROOM_SECONDS) * 1000.0).ceil() as u64
+    };
+    let latest = end_ms.checked_sub(needed_at_max_tempo(natural))?;
+    if latest >= start_ms
+        || natural * 1000.0 <= end_ms.saturating_sub(start_ms) as f64
+        || start_ms - latest > BORROW_MS
+        || latest < preceding_start_ms
+        || (preceding_natural > 0.0
+            && latest - preceding_start_ms < needed_at_max_tempo(preceding_natural))
+    {
+        return None;
+    }
+    Some(latest)
 }
 
 pub(in crate::media) fn read_wav_f32_direct(path: &Path, limit: usize) -> Result<Option<Vec<f32>>> {
@@ -229,7 +295,7 @@ fn write_silence(
 
 #[cfg(test)]
 mod tests {
-    use super::closing_slot;
+    use super::{advance_closing_cue, closing_slot};
 
     #[test]
     fn tempo_headroom_applies_only_to_an_overlong_closing_cue() {
@@ -237,5 +303,16 @@ mod tests {
         assert_eq!(closing_slot(0.8, 0.7, false), 0.7);
         assert!((closing_slot(0.8, 0.7, true) - 0.66).abs() < 1e-9);
         assert_eq!(closing_slot(0.2, 0.11, true), 0.1);
+    }
+
+    #[test]
+    fn advances_last_cue_only_when_both_lines_fit_within_the_video() {
+        assert_eq!(
+            advance_closing_cue(1900, 0.400, 2000, 1400, 0.400),
+            Some(1710)
+        );
+        assert_eq!(advance_closing_cue(1900, 0.400, 2000, 1500, 0.400), None);
+        assert_eq!(advance_closing_cue(1900, 0.070, 2000, 1400, 0.400), None);
+        assert_eq!(advance_closing_cue(1900, 0.900, 2000, 0, 0.0), None);
     }
 }

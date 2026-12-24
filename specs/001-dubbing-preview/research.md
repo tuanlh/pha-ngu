@@ -65,6 +65,11 @@ Profile thể loại cung cấp cách diễn đạt và thuật ngữ, hồ sơ 
 
 ## Sổ quyết định 2026-12-08 đến 2026-12-11
 
+| Quyết định phát hành | Lý do và bằng chứng |
+| --- | --- |
+| v0.4.0 cho thay đổi cấu hình dịch sang Antigravity CLI | Bắt đầu từ `origin/main` đã có PR #3. Tích hợp phần mã MSVC, T129–T134 trong một commit phát hành để phần lịch sử của ứng viên chỉ chứa tài liệu và mã công khai. Mốc đo riêng có thể nạp từ tệp ngoài Git qua `DUB_QA_BASELINE`. Xem mục v0.4.0 trong [QA](qa.md#phát-hành-v040). |
+| Nghiệm thu bộ cài trên Windows runner | Runner kiểm SHA-256, cài ở profile dùng một lần, mở tới lời nhắc lần đầu với DLL x64 cạnh app và gỡ. Kịch bản GUI dùng CLI giả và video khung màu im lặng. Lượt này đo cài, mở và gỡ. Tải model, hạn mức thực và thời gian xử lý GPU cần phép đo riêng. Đường tải công khai trỏ trực tiếp tới GitHub Releases. |
+
 Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm gì, vì sao, số đo, hướng bị loại). Luồng làm việc mới đọc bảng này trước khi đề xuất lại một hướng đã thử. Quyết định mới hoặc thử nghiệm mới ghi vào đây (và vào `plan.md` nếu đổi thiết kế) trong cùng thay đổi, bằng chứng đo ghi ở `qa.md`.
 
 | Quyết định | Trạng thái | Chi tiết |

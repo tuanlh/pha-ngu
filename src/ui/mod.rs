@@ -478,10 +478,9 @@ impl DubbingApp {
                         }
                     }
                 }
-                Event::CloudChecked(result) => {
+                Event::CloudChecked { cancel, result } => {
                     if let Some(dialog) = &mut self.voice_dialog {
-                        dialog.checking = false;
-                        dialog.check = Some(result);
+                        dialog.finish_check(&cancel, result);
                     }
                 }
                 Event::VoicePlayback(id, result) => {
@@ -1363,7 +1362,7 @@ impl eframe::App for DubbingApp {
                         if ui
                             .add_enabled(
                                 can_settings,
-                                egui::Button::new("Cấu hình API dịch cloud…"),
+                                egui::Button::new("Cấu hình Antigravity (agy)…"),
                             )
                             .clicked()
                         {
@@ -1670,29 +1669,32 @@ fn upgrade_start_to_resume(last_start: &mut Option<Request>, job_id: &str) {
 }
 
 fn is_missing_cloud_config(message: &str) -> bool {
-    message.to_lowercase().contains("chưa cấu hình dịch cloud")
+    let lower = message.to_lowercase();
+    lower.contains("chưa chọn model antigravity") || lower.contains("chưa cấu hình dịch cloud")
 }
 
 fn is_cloud_config_or_quota_error(message: &str) -> bool {
+    if thuyet_minh::AgyState::from_failure(message).is_some() {
+        return true;
+    }
     let lower = message.to_lowercase();
-    const PATTERNS: [&str; 17] = [
+    const PATTERNS: [&str; 16] = [
+        "chưa chọn model antigravity",
+        "antigravity cli (agy) chưa sẵn sàng",
+        "antigravity cli (agy) chưa đăng nhập",
+        "không chạy được bước kiểm tra antigravity cli",
+        "dịch qua antigravity cli (agy) thất bại",
         "chưa cấu hình dịch cloud",
-        "api từ chối khóa",
         "api dịch cloud chưa dùng được",
-        "không chạy được bước kiểm tra kết nối cloud",
-        "không tìm thấy endpoint",
-        "yêu cầu dịch cloud bị từ chối",
-        "dịch cloud thất bại",
+        "agy login",
         "http 401",
         "http 402",
         "http 403",
         "http 429",
         "quota",
-        "token_package_exhausted",
-        "insufficient balance",
-        "insufficient_quota",
         "hết hạn mức",
-        "credit",
+        "tos_violation",
+        "resource_exhausted",
     ];
     PATTERNS.iter().any(|pattern| lower.contains(pattern))
 }
@@ -1743,15 +1745,14 @@ mod tests {
     #[test]
     fn detects_missing_cloud_config_and_quota_errors() {
         let missing =
-            "Chưa cấu hình dịch cloud. Mở Tệp → Cài đặt để nhập Base URL, API key và model.";
+            "Chưa chọn model Antigravity CLI (agy). Mở File → Cài đặt → Antigravity (agy).";
         assert!(is_missing_cloud_config(missing));
         assert!(is_cloud_config_or_quota_error(missing));
 
         for err in [
-            "API từ chối khóa truy cập (401). Kiểm tra API key trong Tệp → Cài đặt.",
-            "API dịch cloud chưa dùng được: HTTP 402: TOKEN_PACKAGE_EXHAUSTED",
-            "Yêu cầu dịch cloud bị từ chối: HTTP 402: insufficient balance",
-            "Dịch cloud thất bại sau 5 lần thử: HTTP 429: rate limit / quota",
+            "Antigravity CLI (agy) chưa đăng nhập. Hãy chạy `agy login` trong terminal rồi thử lại.",
+            "Antigravity CLI (agy) chưa sẵn sàng: quota exceeded",
+            "Dịch qua Antigravity CLI (agy) thất bại sau 3 lần thử: HTTP 429",
             "API hết hạn mức sử dụng",
         ] {
             assert!(!is_missing_cloud_config(err), "{err}");

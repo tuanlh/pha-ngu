@@ -1,43 +1,39 @@
-//! Cloud translation settings, saved in the app's SQLite database (outside Git) after the API answered.
+//! Translation settings for Antigravity CLI (`agy`), persisted in SQLite (`settings.cloud_api`).
 //!
-//! The Python worker reads the same `settings` row (`cloud_api`) itself, so a job never needs the key on
-//! its command line. The API format (OpenAI Chat Completions or Anthropic Messages) is detected, not chosen.
+//! Legacy OpenAI/Anthropic/DeepSeek JSON rows (`base_url`, `api_key`, `"openai"`, `"anthropic"`,
+//! `"auto"`, `"deepseek-v4.1-flash"`) deserialize safely and migrate in-memory to `agy` defaults.
 
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
 pub const SETTING_NAME: &str = "cloud_api";
-pub const DEFAULT_MODEL: &str = "deepseek-v4.1-flash";
-pub const DEFAULT_MAX_CONCURRENT: u16 = 8;
-pub const MAX_CONCURRENT_LIMIT: u16 = 500;
+pub const DEFAULT_MODEL: &str = "gemini-helium-medium";
+pub const DEFAULT_MAX_CONCURRENT: u16 = 2;
+pub const MAX_CONCURRENT_LIMIT: u16 = 4;
+
+const LEGACY_MODELS: &[&str] = &["deepseek-v4.1-flash"];
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum CloudFormat {
-    /// Not detected yet: the worker tries OpenAI, then Anthropic.
+    /// Antigravity CLI (`agy`) backend.
     #[default]
-    #[serde(rename = "auto")]
-    Auto,
-    #[serde(rename = "openai")]
-    OpenAi,
-    #[serde(rename = "anthropic")]
-    Anthropic,
+    #[serde(rename = "agy")]
+    Agy,
+    /// Legacy persisted values (`auto`, `openai`, `anthropic`) migrated to `Agy`.
+    #[serde(other)]
+    Legacy,
 }
 
 impl CloudFormat {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Auto => "chưa nhận diện",
-            Self::OpenAi => "OpenAI-compatible",
-            Self::Anthropic => "Anthropic Messages",
+            Self::Agy => "Antigravity CLI (agy)",
+            Self::Legacy => "Antigravity CLI (đã chuyển đổi)",
         }
     }
 
-    pub fn from_detected(value: &str) -> Self {
-        match value {
-            "openai" => Self::OpenAi,
-            "anthropic" => Self::Anthropic,
-            _ => Self::Auto,
-        }
+    pub fn from_detected(_value: &str) -> Self {
+        Self::Agy
     }
 }
 
@@ -45,8 +41,6 @@ impl CloudFormat {
 #[serde(default)]
 pub struct CloudSettings {
     pub format: CloudFormat,
-    pub base_url: String,
-    pub api_key: String,
     pub model: String,
     pub max_concurrent: u16,
 }
@@ -54,13 +48,21 @@ pub struct CloudSettings {
 impl Default for CloudSettings {
     fn default() -> Self {
         Self {
-            format: CloudFormat::Auto,
-            base_url: String::new(),
-            api_key: String::new(),
+            format: CloudFormat::Agy,
             model: DEFAULT_MODEL.into(),
             max_concurrent: DEFAULT_MAX_CONCURRENT,
         }
     }
+}
+
+/// One quota line returned by `agy usage`.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct AgyQuota {
+    pub pool: String,
+    pub label: String,
+    pub remaining_pct: f64,
+    pub reset_at: String,
 }
 
 /// Result of `worker.py cloud-check`.
@@ -68,20 +70,87 @@ impl Default for CloudSettings {
 #[serde(default)]
 pub struct CloudCheck {
     pub ok: bool,
+    pub state: AgyState,
+    pub selected_model: String,
     pub format: String,
     pub models: Vec<String>,
+    pub model_labels: Vec<(String, String)>,
+    pub usage: Vec<AgyQuota>,
     pub message: String,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AgyState {
+    MissingCli,
+    LoginRequired,
+    SessionExpired,
+    QuotaExhausted,
+    ModelError,
+    #[default]
+    CheckError,
+    Ready,
+}
+
+impl AgyState {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::MissingCli => "missing_cli",
+            Self::LoginRequired => "login_required",
+            Self::SessionExpired => "session_expired",
+            Self::QuotaExhausted => "quota_exhausted",
+            Self::ModelError => "model_error",
+            Self::CheckError => "check_error",
+            Self::Ready => "ready",
+        }
+    }
+
+    pub fn from_failure(message: &str) -> Option<Self> {
+        [
+            Self::MissingCli,
+            Self::LoginRequired,
+            Self::SessionExpired,
+            Self::QuotaExhausted,
+            Self::ModelError,
+            Self::CheckError,
+        ]
+        .into_iter()
+        .find(|state| message.contains(&format!("[agy:{}]", state.code())))
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AgyAction {
+    Install,
+    Login,
+    Reauth,
+}
+
+impl AgyAction {
+    pub(crate) fn argument(self) -> &'static str {
+        match self {
+            Self::Install => "install",
+            Self::Login => "login",
+            Self::Reauth => "reauth",
+        }
+    }
+}
+
+fn is_legacy_model(model: &str) -> bool {
+    let trimmed = model.trim();
+    trimmed.is_empty()
+        || LEGACY_MODELS
+            .iter()
+            .any(|legacy| trimmed.eq_ignore_ascii_case(legacy))
+}
+
 impl CloudSettings {
-    /// Trimmed copy with defaults for blank fields.
+    /// Trimmed copy with defaults for blank or legacy DeepSeek fields.
     pub fn normalized(&self) -> Self {
         let model = self.model.trim();
         Self {
-            format: self.format,
-            base_url: self.base_url.trim().trim_end_matches('/').to_owned(),
-            api_key: self.api_key.trim().to_owned(),
-            model: if model.is_empty() {
+            format: CloudFormat::Agy,
+            model: if is_legacy_model(model) {
                 DEFAULT_MODEL.into()
             } else {
                 model.to_owned()
@@ -91,15 +160,10 @@ impl CloudSettings {
     }
 
     pub fn validate(&self) -> Result<()> {
-        ensure!(
-            self.base_url.starts_with("https://") || self.base_url.starts_with("http://"),
-            "Base URL phải bắt đầu bằng https:// hoặc http://"
-        );
-        ensure!(!self.api_key.is_empty(), "Hãy nhập API key");
-        ensure!(!self.model.is_empty(), "Hãy nhập tên model");
+        ensure!(!self.model.trim().is_empty(), "Hãy chọn tên model agy");
         ensure!(
             (1..=MAX_CONCURRENT_LIMIT).contains(&self.max_concurrent),
-            "Số request đồng thời phải từ 1 đến {MAX_CONCURRENT_LIMIT}"
+            "Số luồng song song phải từ 1 đến {MAX_CONCURRENT_LIMIT}"
         );
         Ok(())
     }
@@ -108,18 +172,15 @@ impl CloudSettings {
         self.normalized().validate().is_ok()
     }
 
-    /// True when nothing was typed yet: saving other settings then leaves the cloud alone.
+    /// Always false once `agy` is the built-in backend with a default model.
     pub fn is_blank(&self) -> bool {
-        self.base_url.trim().is_empty() && self.api_key.trim().is_empty()
+        false
     }
 
-    /// Same endpoint, key, model and limit (the detected format is not something the user edits).
+    /// Same model and concurrency limit.
     pub fn same_connection(&self, other: &Self) -> bool {
         let (a, b) = (self.normalized(), other.normalized());
-        a.base_url == b.base_url
-            && a.api_key == b.api_key
-            && a.model == b.model
-            && a.max_concurrent == b.max_concurrent
+        a.model == b.model && a.max_concurrent == b.max_concurrent
     }
 }
 
@@ -128,66 +189,56 @@ mod tests {
     use super::*;
 
     #[test]
-    fn many_concurrent_requests_are_allowed_up_to_the_limit() {
+    fn concurrency_is_clamped_to_safe_agy_limit() {
         let mut settings = CloudSettings {
-            base_url: "https://api.example.com".into(),
-            api_key: "key".into(),
-            max_concurrent: 500,
+            max_concurrent: 4,
             ..CloudSettings::default()
         };
-        assert_eq!(MAX_CONCURRENT_LIMIT, 500);
+        assert_eq!(MAX_CONCURRENT_LIMIT, 4);
         assert!(settings.validate().is_ok());
-        assert_eq!(settings.normalized().max_concurrent, 500);
-        settings.max_concurrent = 9999;
+        assert_eq!(settings.normalized().max_concurrent, 4);
+        settings.max_concurrent = 99;
         assert!(settings.validate().is_err());
-        assert_eq!(settings.normalized().max_concurrent, 500);
+        assert_eq!(settings.normalized().max_concurrent, 4);
     }
 
     #[test]
-    fn normalizes_and_validates_settings() {
+    fn normalizes_and_validates_agy_settings() {
         let raw = CloudSettings {
-            format: CloudFormat::Auto,
-            base_url: " https://api.example.com/ ".into(),
-            api_key: " key ".into(),
-            model: " ".into(),
+            format: CloudFormat::Agy,
+            model: "  ".into(),
             max_concurrent: 0,
         };
         let settings = raw.normalized();
-        assert_eq!(settings.base_url, "https://api.example.com");
-        assert_eq!(settings.api_key, "key");
+        assert_eq!(settings.format, CloudFormat::Agy);
         assert_eq!(settings.model, DEFAULT_MODEL);
         assert_eq!(settings.max_concurrent, 1);
         assert!(settings.validate().is_ok());
-        assert!(CloudSettings::default().validate().is_err());
-        assert!(CloudSettings::default().is_blank());
-        let bad = CloudSettings {
-            base_url: "api.example.com".into(),
+        assert!(CloudSettings::default().is_configured());
+        assert!(!CloudSettings::default().is_blank());
+
+        let other = CloudSettings {
+            model: "gemini-helium-low".into(),
             ..settings.clone()
         };
-        assert!(bad.validate().is_err());
-        let detected = CloudSettings {
-            format: CloudFormat::OpenAi,
-            ..raw.clone()
-        };
-        assert!(detected.same_connection(&raw));
-        let other_key = CloudSettings {
-            api_key: "other".into(),
-            ..raw
-        };
-        assert!(!other_key.same_connection(&settings));
+        assert!(!other.same_connection(&settings));
+        assert!(settings.same_connection(&raw));
     }
 
     #[test]
-    fn stored_json_matches_the_python_reader() {
-        let text = r#"{"format":"anthropic","base_url":"https://x","api_key":"k","model":"m","max_concurrent":2}"#;
-        let settings: CloudSettings = serde_json::from_str(text).unwrap();
-        assert_eq!(settings.format, CloudFormat::Anthropic);
-        assert_eq!(settings.max_concurrent, 2);
+    fn deserializes_legacy_deepseek_settings_safely() {
+        let legacy = r#"{"format":"openai","base_url":"https://api.example.com","api_key":"sk-old","model":"deepseek-v4.1-flash","max_concurrent":8}"#;
+        let parsed: CloudSettings = serde_json::from_str(legacy).unwrap();
+        assert_eq!(parsed.format, CloudFormat::Legacy);
+        let norm = parsed.normalized();
+        assert_eq!(norm.format, CloudFormat::Agy);
+        assert_eq!(norm.model, "gemini-helium-medium");
+        assert_eq!(norm.max_concurrent, 4);
+
         let json = serde_json::to_value(CloudSettings::default()).unwrap();
-        assert_eq!(json["format"], "auto");
-        let partial: CloudSettings = serde_json::from_str(r#"{"api_key":"k"}"#).unwrap();
-        assert_eq!(partial.model, DEFAULT_MODEL);
-        assert_eq!(CloudFormat::from_detected("openai"), CloudFormat::OpenAi);
-        assert_eq!(CloudFormat::from_detected(""), CloudFormat::Auto);
+        assert_eq!(json["format"], "agy");
+        assert_eq!(json["model"], "gemini-helium-medium");
+        assert_eq!(json["max_concurrent"], 2);
+        assert_eq!(CloudFormat::from_detected("openai"), CloudFormat::Agy);
     }
 }

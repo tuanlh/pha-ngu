@@ -232,6 +232,52 @@ def possibility_stated_as_fact(source, vi):
                 and vi and not VI_POSSIBILITY_RE.search(vi))
 
 
+ZH_IMPOSSIBILITY_RE = re.compile(
+    r"(?:绝无(?:胜算|可能|机会)|绝不可能|不可能|[逃走跑冲闯飞]不出|[逃跑]不掉)"
+)
+VI_WEAK_IMPOSSIBILITY_RE = re.compile(
+    r"\b(?:khó\s+(?:mà\s+)?(?:thoát|chạy|ra|thắng|có cơ hội)|chắc\s+(?:thua|sẽ thua))\b", re.I
+)
+ZH_QUALIFIES_IMPOSSIBILITY_RE = re.compile(
+    r"[，,。！？?；;吗]|可能|也许|或许|大概|恐怕|怕是|未必|不一定|说|认为|觉得|以为|难道"
+)
+
+
+ZH_FAILS_SCRUTINY = re.compile(
+    r"(?<!不是)(?<!并非)(?:经|禁)不(?:起|住)(?:细查|详查|查验|审查|调查|核查|推敲|检验|考验)"
+)
+VI_DIFFICULT_TO_INSPECT = re.compile(
+    r"\b(?<!không )(?<!chẳng )(?<!đâu )khó\s+(?:(?:mà|lòng)\s+)?(?:bị\s+)?"
+    r"(?:tra|điều tra|kiểm (?:tra|chứng|nghiệm)|phát hiện|nhìn thấu|vạch trần|"
+    r"xác minh|xem xét|soi xét|rà soát|thẩm tra|thử thách)\b", re.I
+)
+
+
+def impostor_reversed(source, vi):
+    """First-person apposition identifies the impostor, not the target."""
+    return bool(re.search(r"我(?:这|那)(?:个|名)?(?:冒牌货|冒牌者|假货|冒充者|假冒者)", source or "")
+                and re.search(r"\b(?:kẻ|người|tên|đứa|thằng|gã)\s+(?:giả(?: mạo| làm)?|mạo danh|đóng giả)"
+                              r"\s+(?:(?:này\s+)?của\s+)?(?:ta|tôi|mình|bản quan|bổn quan|trẫm|tại hạ)\b",
+                              vi or "", re.I))
+
+
+def impossibility_rendered_as_difficulty(source, vi):
+    """Catch a definite inability softened to difficulty or a probable outcome."""
+    source = (source or "").strip().rstrip("。！!")
+    # Failing scrutiny is the opposite of being difficult to inspect.
+    if (ZH_FAILS_SCRUTINY.search(source) and not re.search(r"[？?吗]", source)
+            and VI_DIFFICULT_TO_INSPECT.search(vi or "")):
+        return True
+    marker = ZH_IMPOSSIBILITY_RE.search(source)
+    return bool(marker
+                and not source[:marker.start()].endswith(("并非", "不是"))
+                and not ZH_QUALIFIES_IMPOSSIBILITY_RE.search(source[:marker.start()] + source[marker.end():])
+                and VI_WEAK_IMPOSSIBILITY_RE.search(vi or "")
+                and not re.search(r"\b(?:chắc chắn|không thể|không tài nào|chẳng thể|vô phương|"
+                                  r"(?:không|chẳng) có (?:cửa|cơ hội)|"
+                                  r"(?:không|chẳng)\s+\w+\s+(?:nổi|được))\b", vi, re.I))
+
+
 def detect_dropped_negation(source_zh, vi_text):
     """Detect high-confidence negation loss in a declarative clause."""
     if source_zh and re.fullmatch(r"(?:我|臣|属下|小人|草民)?不是不敢[。.!！]*", source_zh.strip()):
@@ -472,9 +518,9 @@ def quantity_note(source_zh, vi_text, bible=None):
 
 
 def run(source, output):
-    """Translate stage: runs on the configured cloud model (the local llama.cpp path was removed)."""
-    if os.environ.get("DUB_TRANSLATE_BACKEND", "cloud") not in ("", "cloud"):
-        raise RuntimeError("Đường dịch cục bộ đã bị gỡ; chỉ còn dịch bằng cloud. Bỏ biến DUB_TRANSLATE_BACKEND.")
+    """Translate stage: runs exclusively through Antigravity CLI (`agy`)."""
     import cloud_translate
 
-    return cloud_translate.run(source, output)
+    import agy_timing
+    with agy_timing.span("worker"):
+        return cloud_translate.run(source, output)

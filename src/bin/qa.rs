@@ -11,7 +11,33 @@ fn main() -> Result<()> {
         );
         return Ok(());
     }
-    let runtime = Runtime::discover()?;
+    let mut runtime = Runtime::discover()?;
+    let command = mode.to_str().context("Invalid mode")?;
+    if matches!(
+        command,
+        "run"
+            | "run-subtitles"
+            | "preview"
+            | "pause-test"
+            | "pause-run"
+            | "resume"
+            | "stage"
+            | "revoice"
+            | "recover-subtitles"
+            | "project-run"
+    ) {
+        runtime.start_qa_monitor(command)?;
+    }
+    let result = execute(&runtime, mode, args);
+    let measured = runtime.qa_event(serde_json::json!({"event":"finish","ok":result.is_ok()}));
+    result.and(measured)
+}
+
+fn execute(
+    runtime: &Runtime,
+    mode: std::ffi::OsString,
+    mut args: impl Iterator<Item = std::ffi::OsString>,
+) -> Result<()> {
     if mode == "project-create" {
         let name = args.next().context("Missing project name")?;
         let profile = match args.next().and_then(|v| v.into_string().ok()).as_deref() {
@@ -33,7 +59,7 @@ fn main() -> Result<()> {
         let proj = runtime.get_project(pid)?.context("Project not found")?;
         let job =
             runtime.create_in_project(pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
-        return follow(&runtime, job, false);
+        return follow(runtime, job, false);
     }
     if mode == "voice" {
         if let Some(id) = args.next() {
@@ -53,20 +79,20 @@ fn main() -> Result<()> {
             } else {
                 runtime.create(Path::new(&target))?
             };
-            follow(&runtime, job, mode == "pause-test" || mode == "pause-run")
+            follow(runtime, job, mode == "pause-test" || mode == "pause-run")
         }
         Some("revoice") => {
             let voice = args.next().context("Missing voice ID")?;
             let job =
                 runtime.restart_with_voice(id?, voice.to_str().context("Invalid voice ID")?)?;
-            follow(&runtime, job, false)
+            follow(runtime, job, false)
         }
         Some("recover-subtitles") => follow(
-            &runtime,
+            runtime,
             runtime.prepare_mixed_subtitle_recovery(id?)?,
             false,
         ),
-        Some("resume") => follow(&runtime, runtime.load(id?)?, false),
+        Some("resume") => follow(runtime, runtime.load(id?)?, false),
         Some("sync-project") => runtime.retry_project_sync(id?),
         Some("status") => {
             println!("{}", serde_json::to_string_pretty(&runtime.load(id?)?)?);
@@ -114,7 +140,9 @@ fn follow(runtime: &Runtime, job: Job, pause: bool) -> Result<()> {
     }
     let final_job = runtime.load(&id)?;
     println!("{}", serde_json::to_string_pretty(&final_job)?);
-    if final_job.status == Status::Complete || (pause && final_job.status == Status::Paused) {
+    if pause && final_job.status == Status::Paused {
+        runtime.qa_event(serde_json::json!({"event":"paused"}))
+    } else if final_job.status == Status::Complete {
         Ok(())
     } else {
         bail!("{}", final_job.message)

@@ -60,4 +60,6 @@ def run(source, output, worker_count):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]))
+    from telemetry import measured
+    with measured(Path(sys.argv[2]).parent / "profiles", "voice", "voice-workers"):
+        run(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]))

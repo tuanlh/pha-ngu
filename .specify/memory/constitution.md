@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+Version 5.0.0 — Tuan quyết 2026-12-23: bỏ hẳn phụ thuộc API DeepSeek/OpenAI/Anthropic; toàn bộ luồng lập Film Bible, nhận diện người nói từ khung hình (Vision), dịch, soát lại và sửa lỗi chạy qua Antigravity CLI (`agy`) chính chủ (mặc định `gemini-helium-medium`, cho người dùng chọn động từ `agy models` và lưu SQLite; mặc định 2 luồng song song, tối đa 4; tái sử dụng phiên `stream-json` và chỉ cắt phiên khi chạm ngưỡng 200K token ngữ cảnh).
 Version 4.2.0 — Tuan quyết 2026-12-14 (T094): bỏ hẳn chức năng dùng tên tệp làm ngữ cảnh dịch (hộp tích GUI, bước LLM `check-title` và `DUB_SOURCE_TITLE`); giữ `DUB_SERIES_TITLE` cho kho tên riêng theo bộ phim.
 Version 4.1.0 — Tuan quyết 2026-12-14 (T093): bật mặc định nhận vai người nói từ khung hình tĩnh 768px (`DUB_CLOUD_VISION=1`, `DUB_CLOUD_VISION_REASONING=none`); khi có video nguồn, các khung hình tĩnh của từng câu thoại được gửi kèm văn bản lên LLM cloud (`DUB_CLOUD_VISION=0` giữ toàn bộ khung hình trong máy).
 Version 4.0.0 — người dùng chuyển dịch thuật sang LLM cloud (mặc định deepseek-v4.1-flash): dịch, mô tả video và đánh giá tên tệp gọi API OpenAI-compatible hoặc Anthropic Messages do người dùng cấu hình; chỉ văn bản lời thoại và tên tệp rời máy. Bỏ yêu cầu dịch chạy GPU và "dữ liệu chỉ ở trong máy" cho phần văn bản này.
@@ -26,7 +27,7 @@ App Windows, giao diện, kiểm tra đầu vào, trạng thái và điều ph�
 
 ### III. GPU được kiểm chứng trên phần cứng đích
 
-Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch và mô tả video chạy trên LLM cloud người dùng cấu hình (định dạng API tự nhận diện, giới hạn số request đồng thời, mặc định 8, tối đa 500 mỗi khóa); app kiểm tra API khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi API không dùng được. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
+Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch và hậu kiểm chạy qua **Antigravity CLI (`agy`)** chính chủ đã đăng nhập trên máy (mặc định `gemini-helium-medium`, cho người dùng chọn từ `agy models`, giới hạn 1–4 luồng song song, mặc định 2; tái sử dụng phiên `stream-json` và tự cắt phiên khi chạm 200.000 token ngữ cảnh). App kiểm tra `agy` khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi chưa đăng nhập hoặc hết hạn mức. Không trích xuất hay proxy OAuth token. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
 
 ### IV. Giao diện phản hồi và trạng thái phục hồi được
 
@@ -38,7 +39,7 @@ Mỗi task chỉ được tick sau khi ghi bằng chứng kiểm tra. Ghi rõ l�
 
 ## Ràng buộc sản phẩm
 
-Ứng dụng desktop Windows x64, giữ tệp phim gốc và âm thanh trong máy (chỉ văn bản lời thoại, phụ đề đã đọc và khung hình tĩnh 768px của từng câu thoại khi `DUB_CLOUD_VISION` bật — mặc định bật khi có video, `DUB_CLOUD_VISION=0` để tắt — được gửi tới API dịch cloud; API key lưu trong SQLite của app, không vào Git, không nằm trên dòng lệnh hay log), chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
+Ứng dụng desktop Windows x64 xử lý tệp phim gốc và âm thanh tại máy, hỗ trợ phim tiếng Trung Quốc. Antigravity CLI nhận lời thoại, phụ đề đã đọc, ngữ cảnh Film Bible và nội dung soát/sửa. Khi bật Vision, mặc định nếu có video nguồn, CLI còn có thể nhận bảng ảnh tĩnh và ảnh tham chiếu nhân vật. Đặt `DUB_CLOUD_VISION=0` để tắt Vision. Antigravity CLI quản lý phiên đăng nhập. Cho phép tải dependency và mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
 - **Phân biệt giọng Nam/Nữ**: Tự động nhận dạng giới tính người nói trên giọng gốc đã tách, dùng một giọng nam cố định cho nhân vật nam và một giọng nữ cố định cho nhân vật nữ xuyên suốt phim; người dùng chọn riêng giọng nam và giọng nữ trong Cài đặt nâng cao.
 - **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture) và Vocal-Only Ducking**:
   - **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Giữ nguyên ở 0 dB xuyên suốt phim; không duck theo thoại, chỉ nén bảo vệ nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng che lấp giọng nói.
@@ -53,4 +54,4 @@ Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồn
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 4.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-14
+**Version**: 5.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-23

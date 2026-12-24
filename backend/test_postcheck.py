@@ -20,6 +20,47 @@ TIEN_HIEP = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
 
 
 class DialogueMeaningRegressionTests(unittest.TestCase):
+    def test_impostor_direction(self):
+        for zh, vi, expected in [
+            ("我这个冒牌货立刻露馅", "Kẻ giả ta lộ ngay.", True),
+            ("我这冒牌货会暴露", "Tên giả mạo tôi sẽ bị lộ.", True),
+            ("我这冒牌货会暴露", "Kẻ mạo danh này của tôi sẽ bị lộ.", True),
+            ("我这冒牌货会暴露", "Ta, kẻ mạo danh này, sẽ bị lộ.", False),
+            ("我这个冒牌货立刻露馅", "Kẻ giả mạo như ta sẽ lộ.", False),
+            ("我这个冒牌货立刻露馅", "Ta sẽ lộ tẩy.", False),
+            ("那个冒充我的人", "Kẻ giả ta.", False),
+        ]:
+            issue = ("translate", "impostor_reversed")
+            self.assertEqual(issue in codes(run_checks([line(zh, vi)], TIEN_HIEP)[1]), expected)
+
+    def test_scrutiny_does_not_reverse_who_can_withstand_it(self):
+        from cloud_dialogue_checks import IMPOSSIBILITY_NOTE, meaning_problems, group_problems
+        for source, draft in [
+            ("他的证词经不起推敲。", "Lời khai của hắn khó kiểm chứng."),
+            ("这份账本经不住细查。", "Sổ này rất khó tra kỹ."),
+            ("他的谎言经不起调查。", "Lời nói dối của hắn khó bị phát hiện."),
+            ("这份账本经不住细查。", "Sổ này khó lòng kiểm tra kỹ."),
+            ("假的经不起查验。", "Đồ giả khó mà bị nhìn thấu."),
+            ("我的伪装经不起细查", "Lớp ngụy trang khó tra kỹ,"),
+        ]:
+            self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(source, draft, {}))
+            self.assertIn(("translate", "impossibility_weakened"),
+                          codes(run_checks([line(source, draft)], TIEN_HIEP)[1]))
+        for source, vi in [
+            ("此事经不起细查。", "Tra kỹ là lộ."),
+            ("此事经不起细查。", "Không khó bị phát hiện."),
+            ("此事经不起细查。", "Nếu bị kiểm tra kỹ thì khó lòng qua được."),
+            ("此事经不起细查。", "Soi kỹ thì khó mà giấu được."),
+            ("此事经不起细查。", "Không chịu nổi tra xét."),
+            ("这不是经不起细查。", "Việc này khó tra kỹ."),
+            ("这案子很难调查。", "Vụ này khó điều tra."),
+            ("经不起考验吗？", "Khó kiểm tra sao?"),
+        ]:
+            self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(source, vi, {}))
+        grouped = group_problems([line("账本经不起细查", ""), line("只能先走。", "")],
+                                 0, 2, {0: ("Sổ khó kiểm tra,", []), 1: ("đành đi trước.", [])}, {})
+        self.assertTrue(any(IMPOSSIBILITY_NOTE in note for note in grouped))
+
     def test_negative_existence_idiom_keeps_negation(self):
         source = "去吧！我家里没有粮食。"
         _, kept = run_checks([line(source, "Đi đi! Nhà ta làm gì có lương thực.")], TIEN_HIEP)
@@ -35,6 +76,24 @@ class DialogueMeaningRegressionTests(unittest.TestCase):
         self.assertNotIn(("translate", "cultivation_group_split"), codes(good))
         _, coordinated = run_checks([line("金丹修士和妖兽来了。", "Tu sĩ Kim Đan và yêu thú đến rồi.")], TIEN_HIEP)
         self.assertNotIn(("translate", "cultivation_group_split"), codes(coordinated))
+
+    def test_definite_inability_is_not_difficulty(self):
+        from cloud_dialogue_checks import IMPOSSIBILITY_NOTE, meaning_problems
+        from translate import impossibility_rendered_as_difficulty
+
+        for zh, draft, fixed in [
+            ("这艘船跑不掉。", "Con thuyền này khó thoát.", "Con thuyền này không thể thoát."),
+            ("我们绝无胜算。", "Chúng ta chắc thua.", "Chúng ta không thể thắng."),
+        ]:
+            with self.subTest(zh=zh):
+                self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, draft, {}))
+                self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, fixed, {}))
+        self.assertFalse(impossibility_rendered_as_difficulty("跑不掉吗？", "Khó thoát à?"))
+        self.assertFalse(impossibility_rendered_as_difficulty("很难逃脱。", "Khó thoát lắm."))
+        self.assertFalse(impossibility_rendered_as_difficulty("这不是不可能。", "Có lẽ sẽ được."))
+        self.assertFalse(impossibility_rendered_as_difficulty("他可能逃不掉。", "Có lẽ hắn khó thoát."))
+        self.assertFalse(impossibility_rendered_as_difficulty("他觉得逃不掉。", "Hắn cho rằng khó thoát."))
+        self.assertFalse(impossibility_rendered_as_difficulty("他逃不掉，追兵快到了。", "Hắn không thoát được, quân truy đuổi sắp đến."))
 
     def test_possibility_is_not_a_certainty(self):
         source = "也可能被困一辈子。"

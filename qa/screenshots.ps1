@@ -16,6 +16,10 @@ param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Sync')][switch]$SyncDemo,
     [Parameter(Mandatory = $true, ParameterSetName = 'ProjectRegression')][switch]$ProjectRegression,
     [Parameter(Mandatory = $true, ParameterSetName = 'Workspace')][switch]$WorkspaceDemo,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Agy')][switch]$AgyDemo,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Agy')][string]$AgyFixture,
+    [Parameter(ParameterSetName = 'Agy')][string]$AgyRecoverySource,
+    [Parameter(ParameterSetName = 'Agy')][string]$AgyRecoveryProject,
     [Parameter(ParameterSetName = 'Sync')]
     [Parameter(ParameterSetName = 'ProjectRegression')][switch]$VerifyOnly,
     [string]$Start = '150',
@@ -34,6 +38,11 @@ $ErrorActionPreference = 'Stop'
 
 $Out = [IO.Path]::GetFullPath($Out)
 $Exe = [IO.Path]::GetFullPath($Exe)
+if ($AgyDemo) {
+    . (Join-Path $PSScriptRoot 'screenshots-agy.ps1') -Exe $Exe -Out $Out -Fixture $AgyFixture `
+        -RecoverySource $AgyRecoverySource -RecoveryProject $AgyRecoveryProject
+    return
+}
 if ($ProjectRegression) {
     . (Join-Path $PSScriptRoot 'screenshots-project-regression.ps1') -Exe $Exe -Out $Out -VerifyOnly:$VerifyOnly
     return

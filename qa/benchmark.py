@@ -109,6 +109,8 @@ def run(args):
                 for line in app.stdout:
                     log.write(line)
                     log.flush()
+                    if line.startswith("QA profile "):
+                        state["profile"] = line.removeprefix("QA profile ").strip()
                     if line.startswith("job="):
                         state["job"] = line[4:].strip()
                     match = STATE.match(line)
@@ -129,6 +131,7 @@ def run(args):
     report = {
         "seconds": round(seconds, 3), "exit": code, "job": state.get("job"), "artifact": state.get("artifact"),
         "voice_processes": args.workers,
+        "hardware_profile": state.get("profile"),
         "settings": {key: value for key, value in sorted(os.environ.items()) if value and key in
                      {"DUB_ASR_WORKERS", "DUB_TTS_BATCH", "DUB_SEPARATOR_BATCH"}},
         "telemetry": summarize(rows),

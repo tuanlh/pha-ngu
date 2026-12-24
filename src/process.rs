@@ -23,6 +23,48 @@ pub(crate) fn hidden(program: impl AsRef<std::ffi::OsStr>) -> Command {
     command
 }
 
+/// Run a setup or readiness process without capturing account output.
+pub(crate) fn agy_process(
+    command: &mut Command,
+    cancel: &AtomicBool,
+    timeout: Duration,
+) -> Result<std::process::ExitStatus> {
+    ensure_not_cancelled(cancel)?;
+    let tree = ProcessTree::new()?;
+    let mut child = command
+        .spawn()
+        .context("Không khởi động được Antigravity")?;
+    if let Err(error) = tree.attach(&child)
+        && child.try_wait()?.is_none()
+    {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(error.context("Không thể quản lý tiến trình Antigravity"));
+    }
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child.try_wait()? {
+            ensure_not_cancelled(cancel)?;
+            return Ok(status);
+        }
+        if cancel.load(Ordering::Acquire) || started.elapsed() >= timeout {
+            tree.stop();
+            let _ = child.wait();
+            ensure_not_cancelled(cancel)?;
+            bail!("Antigravity quá thời gian chờ. Hãy thử lại.");
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+}
+
+fn ensure_not_cancelled(cancel: &AtomicBool) -> Result<()> {
+    anyhow::ensure!(
+        !cancel.load(Ordering::Acquire),
+        "Đã hủy thao tác Antigravity."
+    );
+    Ok(())
+}
+
 struct ProcessTree(HANDLE);
 impl ProcessTree {
     fn new() -> Result<Self> {

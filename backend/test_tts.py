@@ -3,19 +3,89 @@
 import json
 import os
 from pathlib import Path
+from struct import pack
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
+import psutil
 
 BACKEND_DIR = str(Path(__file__).resolve().parent)
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
+import cpu_affinity  # noqa: E402
 import tts  # noqa: E402
 
+
+class VoiceCpuTests(unittest.TestCase):
+    def test_cpu_set_parser_uses_record_sizes_and_group_relative_indexes(self):
+        def record(group, logical, efficiency, reserved_bytes):
+            return pack("<IIIHBBBBB", 19 + reserved_bytes, 0, 100, group, logical, 0, 0, 0, efficiency) + bytes(reserved_bytes)
+
+        self.assertEqual(cpu_affinity.cpu_efficiency_classes(record(0, 6, 1, 13) + record(0, 9, 0, 21)), {6: 1, 9: 0})
+        self.assertEqual(cpu_affinity.cpu_efficiency_classes(record(0, 6, 1, 13) + record(1, 6, 0, 13)), {})
+        self.assertEqual(cpu_affinity.cpu_efficiency_classes(record(0, 6, 1, 13)[:-1]), {})
+
+    def test_voice_prefers_performance_cpus(self):
+        process = Mock()
+        process.cpu_affinity.return_value = list(range(8))
+        efficiencies = dict(enumerate([0, 0, 0, 0, 1, 1, 1, 1]))
+        with (
+            patch.object(cpu_affinity.sys, "platform", "win32"),
+            patch.object(cpu_affinity, "read_cpu_efficiency_classes", return_value=efficiencies),
+            patch.object(psutil, "Process", return_value=process),
+        ):
+            cpu_affinity.prefer_performance_cores("voice")
+        process.cpu_affinity.assert_called_with([4, 5, 6, 7])
+
+    def test_voice_respects_narrow_parent_affinity_and_unknown_topology(self):
+        process = Mock()
+        process.cpu_affinity.return_value = [1, 2, 5, 6]
+        for efficiencies in ({i: 0 for i in range(8)}, {i: i // 4 for i in range(8)}, {}):
+            with (
+                self.subTest(efficiencies=efficiencies),
+                patch.object(cpu_affinity.sys, "platform", "win32"),
+                patch.object(cpu_affinity, "read_cpu_efficiency_classes", return_value=efficiencies),
+                patch.object(psutil, "Process", return_value=process),
+            ):
+                cpu_affinity.prefer_performance_cores("voice")
+        self.assertTrue(all(not call.args for call in process.cpu_affinity.call_args_list))
+        self.assertEqual(process.cpu_affinity.call_count, 1)
+
+    def test_voice_can_run_without_affinity_support(self):
+        with patch.object(cpu_affinity.sys, "platform", "win32"), patch.dict(sys.modules, {"psutil": None}):
+            cpu_affinity.prefer_performance_cores("voice")
+
+    def test_voice_affinity_can_be_disabled_for_a_control_run(self):
+        with (
+            patch.object(cpu_affinity.sys, "platform", "win32"),
+            patch.dict(os.environ, {"DUB_PREFER_PERFORMANCE_CORES": "0"}),
+            patch.object(cpu_affinity, "read_cpu_efficiency_classes") as read,
+        ):
+            cpu_affinity.prefer_performance_cores("voice")
+        read.assert_not_called()
+
+    def test_dedicated_asr_and_voice_workers_set_affinity_before_model_run(self):
+        import worker
+        import asr
+
+        for module, name, event in ((tts, "tts", "voice"), (asr, "asr", "asr")):
+            calls = []
+            with self.subTest(stage=name), TemporaryDirectory() as tmp:
+                source = Path(tmp) / "input"
+                source.touch()
+                args = ["worker.py", name, "--input", str(source), "--output", str(Path(tmp) / "output")]
+                with (
+                    patch.object(sys, "argv", args),
+                    patch.dict(os.environ),
+                    patch.object(cpu_affinity, "prefer_performance_cores", side_effect=calls.append),
+                    patch.object(module, "run", side_effect=lambda *_: calls.append("model")),
+                ):
+                    self.assertEqual(worker.main(), 0)
+            self.assertEqual(calls, [event, "model"])
 
 class FakeTorch:
     def manual_seed(self, _seed):

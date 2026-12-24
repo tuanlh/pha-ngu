@@ -7,6 +7,7 @@ mod mix;
 mod process;
 pub mod project;
 mod publish;
+mod qa_monitor;
 mod runtime_jobs;
 mod runtime_projects;
 pub use runtime_projects::CoverCandidate;
@@ -15,7 +16,7 @@ pub mod setup;
 mod store;
 
 use anyhow::{Context, Result, ensure};
-pub use cloud::{CloudCheck, CloudFormat, CloudSettings};
+pub use cloud::{AgyAction, AgyState, CloudCheck, CloudFormat, CloudSettings};
 pub use layout::Layout;
 use process::{Reporter, hidden};
 use serde::{Deserialize, Serialize};
@@ -214,6 +215,8 @@ pub struct Runtime {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Settings {
+    #[serde(skip)]
+    monitor: Option<Arc<std::sync::Mutex<qa_monitor::Monitor>>>,
     python: Option<PathBuf>,
     /// Ignored: translation no longer runs on a local llama.cpp server. Kept so older config files still load.
     #[allow(dead_code)]

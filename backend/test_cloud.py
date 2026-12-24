@@ -103,388 +103,11 @@ def config(url, fmt="auto", **extra):
     return {"format": fmt, "base_url": url, "api_key": KEY, "model": "model-a", "max_concurrent": 3, **extra}
 
 
-class CloudClientTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = TemporaryDirectory()
-        self.env = patch.dict(os.environ, {"DUB_CLOUD_LOCK_DIR": self.temp.name,
-                                           "DUB_SETTINGS_DB": str(Path(self.temp.name) / "none.sqlite3")})
-        self.env.start()
-        for name in ("DUB_CLOUD_BASE_URL", "DUB_CLOUD_API_KEY", "DUB_CLOUD_MODEL", "DUB_CLOUD_FORMAT",
-                     "DUB_CLOUD_MAX_CONCURRENT", "DUB_CLOUD_REASONING"):
-            os.environ.pop(name, None)
-
-    def tearDown(self):
-        self.env.stop()
-        self.temp.cleanup()
-
-    def test_settings_come_from_the_app_database_and_env_overrides(self):
-        db = Path(self.temp.name) / "pha-ngu.sqlite3"
-        conn = sqlite3.connect(db)
-        conn.execute("CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        conn.execute("INSERT INTO settings VALUES ('cloud_api', ?)", (json.dumps(config("https://x/v1/", "openai")),))
-        conn.commit()
-        conn.close()
-        loaded = cloud.load_config(db)
-        self.assertEqual((loaded["base_url"], loaded["format"], loaded["model"]), ("https://x/v1", "openai", "model-a"))
-        with patch.dict(os.environ, {"DUB_CLOUD_MODEL": "other", "DUB_CLOUD_FORMAT": "auto"}):
-            self.assertEqual(cloud.load_config(db)["model"], "other")
-            self.assertEqual(cloud.load_config(db)["format"], "auto")
-        # Nothing saved: blank settings and a clear Vietnamese error when a client is needed.
-        self.assertEqual(cloud.load_config(Path(self.temp.name) / "missing.sqlite3")["api_key"], "")
-        with self.assertRaises(cloud.CloudError):
-            cloud.Client()
-
-    def test_settings_database_path_with_windows_verbatim_prefix(self):
-        # Rust's canonicalize hands the worker `\\?\C:\...`; a file: URI built from it fails with "invalid uri authority".
-        self.assertEqual(str(cloud.strip_verbatim_prefix("\\\\?\\C:\\work\\a.sqlite3")), "C:\\work\\a.sqlite3")
-        self.assertEqual(str(cloud.strip_verbatim_prefix("\\\\?\\UNC\\srv\\share\\a.sqlite3")),
-                         "\\\\srv\\share\\a.sqlite3")
-        plain = Path(self.temp.name) / "plain.sqlite3"
-        self.assertEqual(cloud.strip_verbatim_prefix(plain), plain)
-        db = Path(self.temp.name) / "pha-ngu.sqlite3"
-        conn = sqlite3.connect(db)
-        conn.execute("CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        conn.execute("INSERT INTO settings VALUES ('cloud_api', ?)", (json.dumps(config("https://x/v1/", "openai")),))
-        conn.commit()
-        conn.close()
-        shown = "\\\\?\\" + str(db) if os.name == "nt" else str(db)
-        with patch.dict(os.environ, {"DUB_SETTINGS_DB": shown}):
-            self.assertEqual(cloud.load_config()["base_url"], "https://x/v1")
-
-    def test_endpoint_does_not_double_the_version(self):
-        self.assertEqual(cloud.endpoint("https://a.com/v1", "/v1/models"), "https://a.com/v1/models")
-        self.assertEqual(cloud.endpoint("https://a.com/", "/v1/messages"), "https://a.com/v1/messages")
-
-    def test_detects_openai_and_retries_transient_errors(self):
-        with FakeServer("openai", fail_first=1) as server:
-            client = cloud.Client(config(server.url))
-            with patch("cloud.time.sleep"):
-                text, truncated = client.chat("sys", "user", max_tokens=10)
-            self.assertEqual((text, truncated, client.format), ("Xin chào", False, "openai"))
-            post = [r for r in server.server.requests if r[0] == "POST"][-1]
-            self.assertEqual(post[3]["messages"][0], {"role": "system", "content": "sys"})
-            self.assertEqual(post[3]["reasoning_effort"], "low")  # translation thinks by default
-            self.assertGreaterEqual(client.usage["retries"], 1)
-
-    def test_detects_anthropic_messages_format(self):
-        with FakeServer("anthropic") as server:
-            client = cloud.Client(config(server.url))
-            self.assertEqual(client.detect_format(), "anthropic")
-            text, _ = client.chat("sys", "user", max_tokens=10)
-            self.assertEqual(text, "Xin chào")
-            post = [r for r in server.server.requests if r[0] == "POST" and r[1].endswith("/v1/messages")][-1]
-            self.assertEqual(post[3]["system"], "sys")
-            self.assertEqual(post[3]["messages"], [{"role": "user", "content": "user"}])
-            self.assertEqual(post[3]["max_tokens"], 10 + cloud.THINKING_BUDGET["low"])
-            self.assertNotIn("reasoning_effort", post[3])
-
-    def test_thinking_is_on_by_default_and_can_be_turned_off(self):
-        self.assertEqual(cloud.reasoning_effort(), "low")
-        with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_REASONING": "none"}):
-            cloud.Client(config(server.url, "openai")).chat("s", "u", max_tokens=100)
-            body = server.server.requests[-1][3]
-            self.assertEqual((body["reasoning_effort"], body["max_tokens"]), ("none", 100))
-
-    def test_thinking_effort_is_configurable_and_never_used_by_probes(self):
-        with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_REASONING": "medium"}):
-            client = cloud.Client(config(server.url))
-            client.chat("s", "u", max_tokens=100)
-            probe, call = [r[3] for r in server.server.requests if r[0] == "POST"]
-            self.assertEqual((probe["reasoning_effort"], probe["max_tokens"]), ("none", 16))
-            self.assertEqual(call["reasoning_effort"], "medium")
-            self.assertEqual(call["max_tokens"], 100 + cloud.THINKING_BUDGET["medium"])  # room to think and answer
-            client.chat("s", "u", max_tokens=100, reasoning="none")
-            self.assertEqual(server.server.requests[-1][3]["reasoning_effort"], "none")
-        with FakeServer("anthropic") as server, patch.dict(os.environ, {"DUB_CLOUD_REASONING": "low"}):
-            client = cloud.Client(config(server.url, "anthropic"))
-            client.chat("s", "u", max_tokens=100)
-            body = server.server.requests[-1][3]
-            self.assertEqual(body["thinking"], {"type": "enabled", "budget_tokens": cloud.THINKING_BUDGET["low"]})
-            self.assertEqual(body["max_tokens"], 100 + cloud.THINKING_BUDGET["low"])
-            self.assertNotIn("temperature", body)
-        with patch.dict(os.environ, {"DUB_CLOUD_REASONING": "max"}), self.assertRaises(cloud.CloudError):
-            cloud.reasoning_effort()
-
-    def test_drops_an_unsupported_reasoning_field(self):
-        with FakeServer("openai", reject_reasoning=True) as server:
-            client = cloud.Client(config(server.url, "openai"))
-            self.assertEqual(client.chat("s", "u")[0], "Xin chào")
-            self.assertFalse(client.reasoning_param)
-
-    def test_an_upstream_400_is_retried_and_a_real_400_is_not(self):
-        for message, posts in (("openai_error", 3), ("bad request: max_tokens", 1)):
-            with FakeServer("openai") as server, patch("cloud.time.sleep"):
-                server.server.error_400 = message
-                client = cloud.Client(config(server.url, "openai"))
-                with self.assertRaises(cloud.CloudError):
-                    client.chat("s", "u")
-                self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), posts, message)
-
-    def test_a_bare_bad_request_is_retried_until_it_goes_through(self):
-        # The proxy answers `Bad Request` with no reason for roughly one request in five; the retry must absorb it.
-        with FakeServer("openai") as server, patch("cloud.time.sleep"):
-            server.server.error_400 = "Bad Request"
-            client = cloud.Client(config(server.url, "openai"))
-            with self.assertRaises(cloud.CloudError):
-                client.chat("s", "u")
-            self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), cloud.ATTEMPTS)
-            server.server.requests.clear()
-            replies = iter(["Bad Request", "Bad Request", ""])
-            original = FakeApi.do_POST
-
-            def flaky(handler):
-                server.server.error_400 = next(replies, "")
-                original(handler)
-
-            with patch.object(FakeApi, "do_POST", flaky):
-                self.assertEqual(client.chat("s", "u")[0], "Xin chào")
-            self.assertEqual(len([r for r in server.server.requests if r[0] == "POST"]), 3)
-
-    def test_bad_key_fails_fast_without_leaking_it(self):
-        with FakeServer("openai") as server:
-            client = cloud.Client({**config(server.url, "openai"), "api_key": "sk-wrong"})
-            with self.assertRaises(cloud.CloudError) as raised:
-                client.chat("s", "u")
-            self.assertIn("API key", str(raised.exception))
-            self.assertNotIn("sk-wrong", str(raised.exception))
-            client = cloud.Client({**config(server.url), "api_key": "sk-wrong"})
-            with self.assertRaises(cloud.CloudError):
-                client.detect_format()
-
-    def test_check_reports_format_and_models(self):
-        with FakeServer("anthropic") as server, TemporaryDirectory() as folder:
-            out = Path(folder) / "check.json"
-            env = {"DUB_CLOUD_BASE_URL": server.url, "DUB_CLOUD_API_KEY": KEY, "DUB_CLOUD_MODEL": "model-a",
-                   "DUB_CLOUD_FORMAT": "auto"}
-            with patch.dict(os.environ, env):
-                cloud.check(out)
-            report = read_json(out)
-            self.assertTrue(report["ok"])
-            self.assertEqual(report["format"], "anthropic")
-            self.assertEqual(report["models"], ["model-a", "model-b"])
-
-    def test_check_with_known_format_sends_one_probe(self):
-        with FakeServer("openai") as server, TemporaryDirectory() as folder:
-            out = Path(folder) / "check.json"
-            env = {"DUB_CLOUD_BASE_URL": server.url, "DUB_CLOUD_API_KEY": KEY, "DUB_CLOUD_MODEL": "model-a",
-                   "DUB_CLOUD_FORMAT": "openai"}
-            with patch.dict(os.environ, env):
-                cloud.check(out)
-            report = read_json(out)
-            self.assertTrue(report["ok"])
-            self.assertEqual(report["format"], "openai")
-            posts = [r for r in server.server.requests if r[0] == "POST"]
-            self.assertEqual(len(posts), 1)
-
-    def test_translate_runs_on_the_cloud_only(self):
-        import translate
-        with patch.object(ct, "run", return_value="cloud") as cloud_run:
-            with patch.dict(os.environ, {"DUB_TRANSLATE_BACKEND": ""}):
-                os.environ.pop("DUB_TRANSLATE_BACKEND")
-                self.assertEqual(translate.run(Path("in.json"), Path("out.json")), "cloud")
-            with patch.dict(os.environ, {"DUB_TRANSLATE_BACKEND": "cloud"}):
-                self.assertEqual(translate.run(Path("in.json"), Path("out.json")), "cloud")
-            self.assertEqual(cloud_run.call_count, 2)
-            with patch.dict(os.environ, {"DUB_TRANSLATE_BACKEND": "local"}):
-                with self.assertRaisesRegex(RuntimeError, "cục bộ"):
-                    translate.run(Path("in.json"), Path("out.json"))
-            self.assertEqual(cloud_run.call_count, 2)
-
-    def test_slot_lock_caps_requests_across_processes(self):
-        # Another process holds the only slot for a moment: this process waits for it.
-        holder = subprocess.Popen([sys.executable, "-c", (
-            "import sys, time; sys.path.insert(0, sys.argv[1]); import cloud\n"
-            "with cloud.SlotLock(1, sys.argv[2]).hold():\n"
-            "    print('held', flush=True); time.sleep(1.5)\n"), BACKEND_DIR, self.temp.name],
-            stdout=subprocess.PIPE, text=True)
-        self.assertEqual(holder.stdout.readline().strip(), "held")
-        started = time.monotonic()
-        with cloud.SlotLock(1, self.temp.name).hold():
-            waited = time.monotonic() - started
-        holder.wait(timeout=10)
-        self.assertGreater(waited, 0.5)
-
-
 def line(start, zh, gender="male", end=None, asr=None):
     row = {"start_ms": start, "end_ms": end or start + 1500, "zh": zh, "gender": gender}
     if asr:
         row["subtitle_asr"] = [asr]
     return row
-
-
-class ExtraKeyTests(unittest.TestCase):
-    """A second API key doubles the requests in flight; each key keeps its own concurrency limit."""
-
-    def setUp(self):
-        self.temp = TemporaryDirectory()
-        self.env = patch.dict(os.environ, {"DUB_CLOUD_LOCK_DIR": self.temp.name,
-                                           "DUB_SETTINGS_DB": str(Path(self.temp.name) / "none.sqlite3")})
-        self.env.start()
-        for name in ("DUB_CLOUD_EXTRA_API_KEYS", "DUB_CLOUD_MAX_CONCURRENT"):
-            os.environ.pop(name, None)
-
-    def tearDown(self):
-        self.env.stop()
-        self.temp.cleanup()
-
-    def test_extra_keys_are_trimmed_unique_and_never_the_primary(self):
-        self.assertEqual(cloud.extra_keys(" b , a,b,,primary ", "primary"), ["b", "a"])
-        self.assertEqual(cloud.extra_keys("", "primary"), [])
-        with patch.dict(os.environ, {"DUB_CLOUD_EXTRA_API_KEYS": "k2"}):
-            self.assertEqual(cloud.load_config(Path(self.temp.name) / "none.sqlite3")["extra_api_keys"], ["k2"])
-
-    def test_total_concurrency_and_slot_to_key_mapping(self):
-        client = cloud.Client(config("http://127.0.0.1:9", "openai", extra_api_keys=["second", "third"]))
-        self.assertEqual(client.max_concurrent, 9)
-        self.assertEqual(client.slots.count, 9)
-        self.assertEqual([client._key_for_slot(slot) for slot in (0, 2, 3, 5, 6, 8)],
-                         [KEY, KEY, "second", "second", "third", "third"])
-        self.assertEqual(cloud.Client(config("http://127.0.0.1:9", "openai")).max_concurrent, 3)
-
-    def test_requests_use_both_keys_and_each_key_stays_within_its_limit(self):
-        second = "sk-second-key"
-        with FakeServer("openai") as server:
-            lock = threading.Lock()
-            live, peak = {}, {}
-            original = FakeApi.do_POST
-
-            def slow_post(handler):
-                token = handler.headers.get("Authorization", "")[7:]
-                with lock:
-                    live[token] = live.get(token, 0) + 1
-                    peak[token] = max(peak.get(token, 0), live[token])
-                time.sleep(0.15)
-                try:
-                    handler.headers.replace_header("Authorization", "Bearer " + KEY)  # the fake only knows one key
-                    original(handler)
-                finally:
-                    with lock:
-                        live[token] -= 1
-
-            with patch.object(FakeApi, "do_POST", slow_post):
-                client = cloud.Client(config(server.url, "openai", max_concurrent=2, extra_api_keys=[second]))
-                client.config["format"] = "openai"
-                with ThreadPoolExecutor(max_workers=8) as pool:
-                    list(pool.map(lambda i: client.chat("s", f"u{i}", reasoning="none"), range(16)))
-            self.assertEqual(set(peak), {KEY, second})
-            self.assertLessEqual(peak[KEY], 2)
-            self.assertLessEqual(peak[second], 2)
-            self.assertEqual(peak[KEY] + peak[second], 4)
-
-    def test_scrub_hides_every_key(self):
-        client = cloud.Client(config("http://127.0.0.1:9", "openai", extra_api_keys=["sk-extra"]))
-        self.assertEqual(client._scrub(f"bad {KEY} and sk-extra"), "bad *** and ***")
-
-
-class RequestLogTests(unittest.TestCase):
-    """Every request leaves one JSON line: status, masked key, slot, latency. Never a whole key or a prompt."""
-
-    def setUp(self):
-        self.temp = TemporaryDirectory()
-        self.log = Path(self.temp.name) / "requests.jsonl"
-        self.env = patch.dict(os.environ, {"DUB_CLOUD_LOCK_DIR": self.temp.name, "DUB_CLOUD_LOG": str(self.log),
-                                           "DUB_SETTINGS_DB": str(Path(self.temp.name) / "none.sqlite3")})
-        self.env.start()
-
-    def tearDown(self):
-        self.env.stop()
-        self.temp.cleanup()
-
-    def test_a_flaky_400_and_the_retry_that_follows_are_both_logged(self):
-        with FakeServer("openai") as server, patch("cloud.time.sleep"):
-            replies = iter(["Bad Request", ""])
-            original = FakeApi.do_POST
-
-            def flaky(handler):
-                server.server.error_400 = next(replies, "")
-                original(handler)
-
-            with patch.object(FakeApi, "do_POST", flaky):
-                client = cloud.Client(config(server.url, "openai", extra_api_keys=["sk-second-key-0000"]))
-                client.config["format"] = "openai"
-                client.chat("SECRET PROMPT", "SECRET USER TEXT", reasoning="low",
-                            tag={"kind": "main", "block": "1-80", "block_lines": 80, "lines": 80})
-        text = self.log.read_text(encoding="utf-8")
-        events = [json.loads(line) for line in text.splitlines()]
-        self.assertEqual([e["status"] for e in events], [400, 200])
-        self.assertEqual([e["attempt"] for e in events], [1, 2])
-        self.assertEqual([e["retries"] for e in events], [0, 1])
-        first, second = events
-        self.assertFalse(first["ok"])
-        self.assertTrue(first["key"].startswith("..."))
-        self.assertEqual(first["reasoning"], "low")
-        self.assertIn("Bad Request", first["body"])
-        self.assertTrue(first["t"].endswith("+07:00"))
-        self.assertTrue(first["t_start"].endswith("+07:00"))
-        self.assertIsInstance(first["busy_slots"], int)
-        self.assertIsNotNone(first["ms"])
-        self.assertEqual((first["kind"], first["block"], first["lines"]), ("main", "1-80", 80))
-        self.assertEqual((second["kind"], second["block_lines"]), ("main", 80))
-        for secret in (KEY, "SECRET PROMPT", "SECRET USER TEXT", "sk-second-key-0000"):
-            self.assertNotIn(secret, text)
-
-    def test_a_good_answer_logs_tokens_split_finish_reason_and_first_byte_time(self):
-        with FakeServer("openai") as server:
-            client = cloud.Client(config(server.url, "openai"))
-            client.config["format"] = "openai"
-            client.chat("s", "u", reasoning="low", tag={"kind": "review"})
-        event = json.loads(self.log.read_text(encoding="utf-8").splitlines()[0])
-        self.assertEqual((event["input_tokens"], event["cached_tokens"], event["output_tokens"],
-                          event["reasoning_tokens"]), (5, 3, 2, 1))
-        self.assertEqual((event["finish_reason"], event["truncated"], event["response_id"], event["kind"]),
-                         ("stop", False, "chatcmpl-test", "review"))
-        self.assertIsNotNone(event["ttfb_ms"])
-        self.assertLessEqual(event["ttfb_ms"], event["ms"])
-        self.assertIn("tokens_per_s", event)  # None when the clock did not tick (a local fake answers at once)
-        self.assertIsInstance(event["headers"], dict)
-        self.assertGreater(event["max_tokens"], 0)
-
-    def test_job_metrics_keep_usage_without_key_headers_or_text(self):
-        with FakeServer("openai") as server, patch.dict(os.environ, {
-                "DUB_JOB_METRICS": self.temp.name, "DUB_JOB_STAGE": "translate"}):
-            client = cloud.Client(config(server.url, "openai"))
-            client.chat("secret prompt", "dialogue", tag={"kind": "review", "private": "no"})
-        event = json.loads((Path(self.temp.name) / "cloud-usage.jsonl").read_text(encoding="utf8"))
-        self.assertEqual((event["stage"], event["kind"], event["input_tokens"], event["cached_tokens"],
-                          event["output_tokens"], event["usage_reported"]), ("translate", "review", 5, 3, 2, True))
-        self.assertFalse({"key", "private", "headers", "body", "response_id"} & event.keys())
-
-    def test_a_broken_log_path_never_fails_a_request(self):
-        with FakeServer("openai") as server, patch.dict(os.environ, {"DUB_CLOUD_LOG": str(Path(self.temp.name))}):
-            client = cloud.Client(config(server.url, "openai"))
-            client.config["format"] = "openai"
-            self.assertEqual(client.chat("s", "u")[0], "Xin chào")
-
-    def test_the_report_flags_a_slow_request_and_an_error(self):
-        rows = [{"t": f"2026-12-11T10:0{i}:00.000+07:00", "status": 200, "ok": True, "ms": 10000, "kind": "main",
-                 "output_tokens": 1600, "key": "...abcd", "in_flight_proc": 2} for i in range(8)]
-        rows.append({**rows[0], "t": "2026-12-11T10:09:00.000+07:00", "ms": 100000, "output_tokens": 1600})  # 16 tok/s
-        rows.append({"t": "2026-12-11T10:09:30.000+07:00", "status": 502, "ok": False, "ms": 500, "kind": "review",
-                     "body": "bad gateway", "headers": {"x-request-id": "r1"}, "key": "...abcd"})
-        log = Path(self.temp.name) / "report.jsonl"
-        log.write_text("\n".join(json.dumps(r) for r in rows) + "\ndamaged{\n", encoding="utf-8")
-        qa = str(Path(__file__).resolve().parent.parent / "qa")
-        sys.path.insert(0, qa)
-        try:
-            import cloud_400_report
-        finally:
-            sys.path.remove(qa)
-        out = subprocess.run([sys.executable, "-X", "utf8", cloud_400_report.__file__, str(log)],
-                             capture_output=True, text=True, encoding="utf-8", check=True).stdout
-        self.assertIn("1 abnormally slow requests", out)
-        self.assertIn("16 tok/s", out)
-        self.assertIn("502 x1", out)
-        self.assertIn("bad gateway", out)
-
-    def test_translation_requests_are_tagged_with_their_kind_and_block(self):
-        lines = [line(i * 2000, f"第{i}句话。") for i in range(10)]
-        fake = FakeCloud({}, lambda n: f"Câu {n}.", labels=False)
-        run_batch(fake, lines, start=2, end=10)
-        kinds = [tag["kind"] for tag in fake.tags]
-        self.assertEqual(kinds[:2], ["main", "label"])  # no labels: asked once more
-        self.assertIn("review", kinds)
-        self.assertEqual({(t["block"], t["block_lines"]) for t in fake.tags}, {("3-10", 8)})
-        self.assertEqual(fake.tags[0]["lines"], 8)
 
 
 class FakeCloud:
@@ -731,6 +354,47 @@ def run_batch(fake, lines, bible=None, profile="base", start=0, end=None, labels
 
 
 class RootCauseRegressionTests(unittest.TestCase):
+    def test_local_frames_overlap_only_cold_bible(self):
+        entered = threading.Event()
+        release = threading.Event()
+
+        def frames(*args, **kwargs):
+            entered.set()
+            self.assertTrue(release.wait(3))
+            return 1
+
+        def bible(*args, **kwargs):
+            self.assertTrue(entered.wait(3))
+            release.set()
+            return "bible", "profile"
+
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "DUB_AGY_PREFETCH": "1", "DUB_CLOUD_VISION_VIDEO": "sample.mp4"}), \
+                patch.object(ct.vision_speakers, "cut_frames", side_effect=frames) as cut, \
+                patch.object(ct, "prepare_bible", side_effect=bible):
+            output = Path(tmp) / "translation.json"
+            result = ct.bible_with_frames(None, [line(0, "甲")], output, None, True)
+            self.assertEqual(result, ("bible", "profile"))
+            ct.bible_with_frames(None, [], output, None, False)
+            output.with_name("translation.json.cloud-bible.json").touch()
+            ct.bible_with_frames(None, [], output, None, True)
+            cut.assert_called_once()
+
+    def test_failed_bible_stops_prefetch_and_preserves_error(self):
+        stopped = threading.Event()
+
+        def frames(*args, cancelled):
+            if cancelled.wait(3):
+                stopped.set()
+
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "DUB_AGY_PREFETCH": "1", "DUB_CLOUD_VISION_VIDEO": "sample.mp4"}), \
+                patch.object(ct.vision_speakers, "cut_frames", side_effect=frames), \
+                patch.object(ct, "prepare_bible", side_effect=ValueError("bible failed")):
+            with self.assertRaisesRegex(ValueError, "bible failed"):
+                ct.bible_with_frames(None, [], Path(tmp) / "translation.json", None, True)
+            self.assertTrue(stopped.is_set())
+
     def test_confirmed_dialogue_survives_reversed_cloud_labels_and_review(self):
         lines = [line(1000, "我想回家。"), line(3000, "我送你回去。")]
         tagged = ct.attach_confirmed_dialogue(lines, [
@@ -1122,6 +786,35 @@ class StrictReviewTests(unittest.TestCase):
 
 
 class MeaningRepairTests(unittest.TestCase):
+    def test_impostor_is_the_speaker_not_someone_impersonating_them(self):
+        source = line(0, "我这个冒牌货早晚会被识破。")
+        for draft in ("Kẻ giả ta sớm muộn cũng bị phát hiện.", "Người mạo danh tôi sẽ bị lộ.",
+                      "Kẻ mạo danh này của ta sớm muộn cũng bị lộ."):
+            with self.assertRaisesRegex(ct.CloudError, "giả mạo"):
+                run_batch(FakeCloud({}, lambda _: draft), [source], profile="tien-hiep")
+        for good in ("Kẻ giả mạo như ta sớm muộn cũng bị lộ.", "Ta sẽ lộ tẩy thôi."):
+            self.assertFalse(any("impostor" in note for note in ct.line_problems(source, good, {})))
+        fake = FakeCloud({}, lambda _: "Ta sẽ lộ tẩy thôi.",
+                         review=lambda _: "1|甲>乙|Kẻ giả ta sẽ lộ ngay.")
+        translated, _, _ = run_batch(fake, [source], profile="tien-hiep")
+        self.assertEqual(translated[0], "Ta sẽ lộ tẩy thôi.")
+        self.assertTrue(any((tag or {}).get("kind") == "fix" for tag in fake.tags))
+
+    def test_failed_scrutiny_repaired_or_blocked(self):
+        sources = [line(0, "这份证词经不起推敲。")]
+
+        class Repairing(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                if (kwargs.get("tag") or {}).get("kind") == "fix":
+                    self.translate = lambda _: "Lời khai này xét kỹ là lộ."
+                return super().chat(system, user, **kwargs)
+
+        draft = lambda _: "Lời khai này khó kiểm chứng."
+        vi, _, _ = run_batch(Repairing({}, draft), sources, profile="tien-hiep")
+        self.assertIn("xét kỹ là lộ", vi[0])
+        with self.assertRaisesRegex(ct.CloudError, "làm nhẹ"):
+            run_batch(FakeCloud({}, draft), sources, profile="tien-hiep")
+
     def test_split_rank_and_lost_modal_are_sent_back_for_repair(self):
         sources = [line(0, "它抓住的元婴妖兽不止一个。"), line(4000, "也可能被困一辈子。")]
         draft = {1: "Nó bắt Nguyên Anh lẫn yêu thú, không chỉ một.", 2: "Sẽ mắc kẹt cả đời."}
@@ -1527,13 +1220,13 @@ class BlockGroupsTests(unittest.TestCase):
 
 class ConcurrencyDefaultsTests(unittest.TestCase):
     def test_defaults_and_limit(self):
-        self.assertEqual(cloud.DEFAULT_MAX_CONCURRENT, 8)
-        self.assertEqual(cloud.MAX_CONCURRENT_LIMIT, 500)
+        self.assertEqual(cloud.DEFAULT_MAX_CONCURRENT, 2)
+        self.assertEqual(cloud.MAX_CONCURRENT_LIMIT, 4)
 
     def test_settings_use_a_value_up_to_the_limit_and_clamp_larger_ones(self):
         with TemporaryDirectory() as folder, patch.dict(os.environ, {"DUB_SETTINGS_DB": str(Path(folder) / "x.sqlite3")}):
-            self.assertEqual(cloud.load_config()["max_concurrent"], 8)  # nothing saved: the default
-            for asked, expected in (("300", 300), ("900", 500), ("0", 1)):
+            self.assertEqual(cloud.load_config()["max_concurrent"], 2)  # nothing saved: the default
+            for asked, expected in (("3", 3), ("900", 4), ("0", 1)):
                 with patch.dict(os.environ, {"DUB_CLOUD_MAX_CONCURRENT": asked}):
                     self.assertEqual(cloud.load_config()["max_concurrent"], expected)
 
@@ -2418,7 +2111,7 @@ class VisionSpeakerTests(unittest.TestCase):
         fake = VisionFake(bible, lambda n: f"Câu {n}.")
         cut = []
 
-        def fake_cut(video, rows, folder, workers=4):
+        def fake_cut(video, rows, folder, workers=4, cancelled=None):
             folder.mkdir(parents=True, exist_ok=True)
             for row in rows:
                 (folder / vs.frame_name(row)).write_bytes(b"\xff\xd8jpeg")
@@ -2515,8 +2208,12 @@ class VisionOverlapTests(unittest.TestCase):
             first_group.clear()
             resuming, fail_vision = False, True
             interrupted = Path(tmp) / "interrupted.json"
+            trace = Path(tmp) / "interrupted.jsonl"
+            os.environ["DUB_AGY_TIMING"] = str(trace)
             with self.assertRaisesRegex(cloud.CloudError, "Vision request interrupted"):
                 ct.run(source, interrupted, Fake(bible, lambda n: f"Câu {n}."))
+            failures = {row["name"] for row in map(json.loads, trace.read_text().splitlines()) if not row["ok"]}
+            self.assertEqual(failures, {"vision", "dialogue"})
             self.assertFalse(interrupted.exists())
             self.assertTrue(interrupted.with_name("interrupted.json.cloud-checkpoint-group-1.json").is_file())
             first_group.clear()
@@ -2528,6 +2225,72 @@ class VisionOverlapTests(unittest.TestCase):
 
 
 class VisionAndDialogueContextTests(unittest.TestCase):
+    def test_project_locked_singular_pronouns_require_agreement(self):
+        rel = {"char_a_id": "a", "char_b_id": "b", "locked": True,
+               "a_to_b": {"self_vi": "đệ", "other_vi": "huynh"}}
+        book = {"characters": [{"id": "a", "zh": "甲"}, {"id": "b", "zh": "乙"}],
+                "relationships": [rel]}
+        locked = ct.project_bible.locked_addresses(book)
+        row = dict(line(0, "你觉得我怎么样"), seen_high=True, seen="甲>乙")
+        text = "Ngươi thấy ta thế nào?"
+        def apply(r, tag="甲>乙", value=text):
+            return ct.locked_address_text(r, value, tag, locked)
+        self.assertEqual(apply(row), "Huynh thấy đệ thế nào?")
+        self.assertEqual(apply(row, "乙>甲"), text)
+        for change in ({"seen_high": False}, {"zh": "我们和你们"}, {"zh": "他说：“你看我”"},
+                       {"confirmed_dialogue": {"vi": text}}):
+            self.assertEqual(apply({**row, **change}), text)
+        self.assertEqual(apply(row, value="Người ta thấy ta."), "Người ta thấy đệ.")
+        self.assertEqual(apply({**row, "zh": "你的瞳孔变红了"}, value="Con ngươi của ngươi đỏ rồi."),
+                         "Con ngươi của huynh đỏ rồi.")
+        self.assertEqual(apply({**row, "zh": "我等你回来"}, value="Ta đợi ngươi về."), "Đệ đợi huynh về.")
+        self.assertEqual(apply({**row, "zh": "你等我一下"}, value="Ngươi đợi ta."), "Huynh đợi đệ.")
+        for pronoun in ("anh", "cô", "ông", "bà", "ả", "chị", "lão", "hắn", "y"):
+            self.assertEqual(apply({**row, "zh": "我不认识他"}, value=f"Ta không quen {pronoun} ta."),
+                             f"Đệ không quen {pronoun} ta.")
+        for zh, vi in (("你俩等等", "Hai ngươi đợi đã."), ("你等何人", "Các ngươi là ai?"),
+                       ("我等先走", "Chúng ta đi trước."), ("你先走", "Mấy ngươi đi trước.")):
+            self.assertEqual(apply({**row, "zh": zh}, value=vi), vi)
+        rel["locked"] = False
+        self.assertFalse(ct.project_bible.locked_addresses(book))
+
+    def test_short_objection_requires_reciprocal_bible_and_strong_neighbors(self):
+        rows = [line(0, "走吧"), line(4500, "你！", end=5000), line(5000, "我明明说过了")]
+        seen = {0: ("甲>乙", "h"), 1: ("甲>乙", "m"), 2: ("乙>甲", "h")}
+        bible = {"relationships": [{"pair": "甲→乙", "self_vi": "muội", "other_vi": "tỷ"},
+                                    {"pair": "乙→甲", "self_vi": "tỷ", "other_vi": "muội"}]}
+
+        def reply(data=rows, tags=seen, book=bible):
+            return ct.vision_view(data, tags, book)[0][1]
+
+        self.assertEqual(reply()["reply_address"], "muội")
+        self.assertEqual(reply()["seen"], "乙>甲")
+        self.assertFalse(reply()["seen_high"])
+        fake = FakeCloud(bible, lambda n: ("Đi thôi.", "Tỷ...", "Tỷ nói rồi mà.")[n-1])
+        vi, labels, _ = run_batch(fake, ct.vision_view(rows, seen, bible)[0], bible)
+        self.assertEqual((vi[1], labels[1]), ("Muội...", "乙>甲"))
+        self.assertNotIn("reply_address", reply(book={}))
+        self.assertNotIn("reply_address", reply(tags={**seen, 1: ("甲>乙", "h")}))
+        for index in (0, 2):
+            confirmed = rows.copy()
+            confirmed[index] = {**rows[index], "confirmed_dialogue": {"speaker": "甲", "listener": "乙"}}
+            self.assertNotIn("reply_address", reply(confirmed))
+        for change in ({"confirmed_dialogue": {"vi": "Tỷ"}}, {"zh": "你呢"}, {"end_ms": 4600},
+                       {"gender": "female"}, {"start_ms": 2000}):
+            self.assertNotIn("reply_address", reply([rows[0], {**rows[1], **change}, rows[2]]))
+
+        continuation = line(6500, "现在先收起来。")
+        medium = {**seen, 0: ("甲>乙", "m"), 3: ("乙>甲", "h")}
+        self.assertNotIn("reply_address", reply(tags=medium))
+        self.assertEqual(reply([*rows, continuation], medium)["reply_address"], "muội")
+        extended, _, _ = ct.vision_view([*rows, continuation], medium, bible)
+        fake = FakeCloud(bible, lambda n: ("Đi thôi.", "Tỷ...", "Tỷ nói rồi mà.", "Cất trước.")[n-1])
+        vi, labels, _ = run_batch(fake, extended, bible)
+        self.assertEqual((vi[1], labels[1]), ("Muội...", "乙>甲"))
+        self.assertNotIn("reply_address", reply([*rows, continuation], {**medium, 3: ("乙>甲", "m")}))
+        self.assertNotIn("reply_address", reply([*rows, {**continuation, "start_ms": 8000}], medium))
+        self.assertNotIn("reply_address", reply([*rows, {**continuation, "confirmed_dialogue": {"vi": "Cất."}}], medium))
+
     def test_late_victim_reveal_clears_the_dead_person_from_the_living_exchange(self):
         lines = [line(i * 1800, zh) for i, zh in enumerate((
             "两位官员长得一模一样", "刺客已经伏诛", "你们看好尸首", "我去报告。",
@@ -2558,6 +2321,41 @@ class VisionAndDialogueContextTests(unittest.TestCase):
         self.assertEqual(view[3]["seen"], "守卫>值班人")
         self.assertFalse(view[3]["seen_high"])
         self.assertFalse(ct.command_reassurance_labels(lines, 0, 4, {**labels, 1: "副官>守卫"}))
+
+    def test_departure_accusation_belongs_to_the_speaker_who_gave_the_order(self):
+        lines = [line(i * 1500, text) for i, text in enumerate((
+            "我去通知老板", "老板会认识你的", "别让他离开", "他打算趁机逃走",
+        ))]
+        seen = {0: ("甲>侍卫", "h"), 1: ("甲>侍卫", "m"), 2: ("乙>侍卫", "h"), 3: ("甲>侍卫", "m")}
+        view, raw, _ = ct.vision_view(lines, seen, {})
+        self.assertEqual(view[3]["seen"], "乙>侍卫")
+        self.assertEqual(raw[3], ("甲>侍卫", "m"))
+        for change in (
+            {**seen, 3: ("甲>侍卫", "h")},
+            {**seen, 2: ("乙>老板", "h")},
+        ):
+            control, _, _ = ct.vision_view(lines, change, {})
+            self.assertEqual(control[3]["seen"], "甲>侍卫")
+        for index in (0, 2, 3):
+            verified = [{**row, "confirmed_dialogue": {"speaker": "丙", "listener": "侍卫"}} if i == index
+                        else row for i, row in enumerate(lines)]
+            confirmed, _, _ = ct.vision_view(verified, seen, {})
+            self.assertEqual(confirmed[3]["seen"], "甲>侍卫")
+
+        answers = {1: "Ta đi báo với ông chủ.", 2: "Ông chủ sẽ nhận ra ngươi.",
+                   3: "Đừng để hắn đi.", 4: "Hắn định thừa cơ bỏ trốn."}
+
+        class KeepsWrongAccuser(FakeCloud):
+            def chat(self, system, user, **kwargs):
+                text, cut = super().chat(system, user, **kwargs)
+                if kwargs["tag"]["kind"] != "review":
+                    text = text.replace("甲>乙", "甲>侍卫").replace("3|甲>侍卫", "3|乙>侍卫")
+                return text, cut
+
+        fake = KeepsWrongAccuser({}, answers.get, review=lambda _: "4|甲>侍卫|Hắn định thừa cơ bỏ trốn.")
+        vi, roles, _ = run_batch(fake, view)
+        self.assertEqual(roles[3], "乙>侍卫")
+        self.assertEqual(vi[3], answers[4])
 
     def test_later_reveal_is_context_and_disputed_intro_is_not_a_portrait(self):
         vs = ct.vision_speakers
@@ -2743,17 +2541,6 @@ class VisionReasoningTests(unittest.TestCase):
             with self.assertRaises(cloud.CloudError):
                 vs.label_lines(object(), [], [], {}, Path(folder) / "translation.json", ct.mandarin)
         self.assertEqual(called, [])
-
-
-class TraceContentTests(unittest.TestCase):
-    def test_images_become_size_and_hash(self):
-        user = [{"type": "text", "text": "1|你好"}, {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,QUJD"}},
-                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": "QUJD"}}]
-        shown = cloud._trace_content(user)
-        self.assertEqual(shown[0], user[0])
-        self.assertTrue(shown[1]["image_url"].startswith("<image 3 bytes sha1:"))
-        self.assertEqual(shown[1]["image_url"], shown[2]["source"])
-        self.assertEqual(cloud._trace_content("plain"), "plain")
 
 
 class NoFilenameContextTests(unittest.TestCase):

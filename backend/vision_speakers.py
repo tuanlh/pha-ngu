@@ -125,13 +125,15 @@ def frame_name(line):
     return f"{(line['start_ms'] + line['end_ms']) // 2:09d}.jpg"
 
 
-def cut_frames(video, lines, folder, workers=4):
+def cut_frames(video, lines, folder, workers=4, cancelled=None):
     """Cut the missing frames (one per line, at the middle of the line). Returns how many were cut."""
     folder.mkdir(parents=True, exist_ok=True)
     ffmpeg = os.environ.get("DUB_SUBTITLE_FFMPEG") or "ffmpeg"
     missing = [line for line in lines if not (folder / frame_name(line)).is_file()]
 
     def cut(line):
+        if cancelled is not None and cancelled.is_set():
+            return
         middle = (line["start_ms"] + line["end_ms"]) / 2000
         target = folder / frame_name(line)
         part = target.with_suffix(".part.jpg")
@@ -464,7 +466,9 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
     """Label every Vision block. Optionally publish finalized blocks to the coordinator as they arrive."""
     effort = reasoning_effort()
     folder = frames_dir(output)
-    cut = cut_frames(video_path(output), lines, folder)
+    import agy_timing
+    with agy_timing.span("frames"):
+        cut = cut_frames(video_path(output), lines, folder)
     if progress and cut:
         progress(f"Đã cắt {cut} khung hình để nhận người nói.")
     cache_path = Path(output).with_name(Path(output).name + ".cloud-vision.json")

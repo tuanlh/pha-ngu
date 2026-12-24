@@ -18,7 +18,7 @@ from profiles import compose_name, profile_for_bible
 from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
 from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, ambush_reduced_to_killing, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, experiential_negation_reversed, forbidden_pronoun_pattern, detect_english_leaks, detect_foreign_words, detect_pinyin_leaks, mandarin
 
-from translate import cultivation_group_split, possibility_stated_as_fact
+from translate import cultivation_group_split, impostor_reversed, impossibility_rendered_as_difficulty, possibility_stated_as_fact
 
 STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
@@ -467,6 +467,14 @@ def check_translation(i, line, profile, names, terms, character_zh=(), alternati
     if possibility_stated_as_fact(source, vi):
         issues.append(Issue(i, "translate", "possibility_stated_as_fact", "error",
                             "Bản Việt biến khả năng trong câu nguồn thành điều chắc chắn.", {"zh": source, "vi": vi}))
+    if impostor_reversed(source, vi):
+        issues.append(Issue(i, "translate", "impostor_reversed", "error",
+                            "Người nói tự nhận mình là kẻ giả mạo nhưng bản dịch đảo vai.",
+                            {"zh": source, "vi": vi}))
+    if impossibility_rendered_as_difficulty(source, vi):
+        issues.append(Issue(i, "translate", "impossibility_weakened", "error",
+                            "Bản Việt làm nhẹ ý không thể hoặc không có cơ hội thành khó hoặc có lẽ.",
+                            {"zh": source, "vi": vi}))
     missing = missing_numbers(source, vi, list(names) + list(terms) + list(character_zh))
     if missing:
         conflicting = sorted(n for n in vi_numbers(vi) - zh_numbers(source) if n >= 2)

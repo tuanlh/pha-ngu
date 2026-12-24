@@ -6,25 +6,20 @@
 
 Ứng dụng Windows mã nguồn mở dịch và thuyết minh phim tiếng Trung sang tiếng Việt, hướng đến tiên hiệp, tu tiên, cổ trang, xuyên không và hiện đại. Phá Ngữ đọc lời Việt trên nền âm thanh gốc và có thể ghi phụ đề Việt lên hình.
 
-[Tải bản Windows](https://github.com/tuanlh/pha-ngu/releases/latest) · [Cài đặt](#cài-đặt) · [Thử với một đoạn ngắn](#thử-với-một-đoạn-ngắn) · [Antigravity](#antigravity-trên-mã-nguồn-mới) · [Xử lý lỗi](#xử-lý-lỗi)
+[Tải bản Windows v0.4.0](https://github.com/tuanlh/pha-ngu/releases/download/v0.4.0/PhaNgu-Setup-0.4.0.exe) · [Cài đặt](#cài-đặt) · [Thử với một đoạn ngắn](#thử-với-một-đoạn-ngắn) · [Antigravity](#antigravity) · [Xử lý lỗi](#xử-lý-lỗi)
 
 <img src="docs/images/01-chon-phim.png" alt="Thư viện Project của Phá Ngữ với ảnh bìa từng bộ phim" width="760">
 
 </div>
 
-## Chọn đúng hướng dẫn cho phiên bản bạn dùng
-
-| Phiên bản | Cấu hình bước dịch | Bộ cài |
-| --- | --- | --- |
-| [**v0.3.1 trên GitHub Releases**](https://github.com/tuanlh/pha-ngu/releases/tag/v0.3.1) | **Tệp → Cấu hình API dịch cloud…**. Dùng Base URL, API key và model tương thích OpenAI Chat Completions hoặc Anthropic Messages. | Tải `PhaNgu-Setup-0.3.1.exe`. Nếu thiếu DLL MSVC, xem [cách xử lý](#xử-lý-lỗi). |
-| **Mã nguồn phát triển chưa phát hành** | **Tệp → Cấu hình Antigravity (agy)…**. Dùng CLI chính thức đã đăng nhập Google. | Mã dựng bộ cài đã bổ sung runtime MSVC x64. Nhánh phát triển còn có tối ưu ASR, lịch chạy trên CPU lai và các kiểm tra bản dịch mới hơn. |
+Từ **v0.4.0**, Phá Ngữ dùng Antigravity CLI (`agy`) của Google cho Film Bible, Vision, dịch và soát lỗi. Khi nâng cấp từ v0.3.1, đăng nhập Antigravity và kiểm tra model trong Phá Ngữ. Các trường Base URL và API key cũ đã được thay bằng cấu hình Antigravity. [Ghi chú phát hành](https://github.com/tuanlh/pha-ngu/releases/tag/v0.4.0)
 
 ## Cài đặt
 
 1. Chuẩn bị Windows x64, card NVIDIA có driver hỗ trợ CUDA 12.8, kết nối Internet và khoảng 25 GB trống để cài. Video dài có thể cần thêm dung lượng làm việc và chỗ trống tại thư mục chứa MP4 đầu ra.
-2. Tải bộ cài từ [GitHub Releases](https://github.com/tuanlh/pha-ngu/releases/latest). Có thể dùng `Get-FileHash .\PhaNgu-Setup-0.3.1.exe -Algorithm SHA256` trong PowerShell và đối chiếu với tệp `.sha256` cùng bản phát hành.
+2. Tải [bộ cài Windows](https://github.com/tuanlh/pha-ngu/releases/download/v0.4.0/PhaNgu-Setup-0.4.0.exe) trực tiếp từ GitHub. Dùng `Get-FileHash .\PhaNgu-Setup-0.4.0.exe -Algorithm SHA256` trong PowerShell và đối chiếu với [tệp SHA-256](https://github.com/tuanlh/pha-ngu/releases/download/v0.4.0/PhaNgu-Setup-0.4.0.exe.sha256). Bộ cài có sẵn runtime Microsoft Visual C++ x64.
 3. Mở Phá Ngữ và đợi lần đầu chuẩn bị Python, PyTorch và model. Bộ cài khoảng 150 MB, lần chuẩn bị tải thêm khoảng 11 GB.
-4. Với **v0.3.1**, mở **Tệp → Cấu hình API dịch cloud…**. Nhập Base URL, API key và tên model theo nhà cung cấp của bạn. App gợi ý `deepseek-v4.1-flash`. Chọn model nhà cung cấp thực sự hỗ trợ, kiểm tra kết nối rồi lưu. Muốn dùng Vision, chọn dịch vụ và model hỗ trợ đầu vào ảnh.
+4. Mở **Tệp → Cấu hình Antigravity (agy)…** và làm theo [hướng dẫn đăng nhập](#antigravity).
 
 ## Thử với một đoạn ngắn
 
@@ -47,12 +42,14 @@
 - **Dịch có ngữ cảnh.** OCR trên CPU đọc phụ đề trên hình, ASR nhận dạng giọng gốc và Vision dùng khung hình để hỗ trợ xác định ai đang nói với ai. Bản dịch được soát và sửa các lỗi phát hiện được. Chữ khó đọc, cảnh đông người hoặc lời thoại chồng nhau vẫn có thể gây lỗi.
 - **Âm thanh ba lớp.** BS-RoFormer tách nền và giọng gốc. Phá Ngữ hạ giọng gốc khi có lời Việt, rồi trộn nền, giọng gốc và giọng Việt vào MP4 mới. Tệp nguồn được giữ nguyên. [Thiết kế trộn âm](specs/001-dubbing-preview/mix.md)
 
-## Antigravity trên mã nguồn mới
+## Antigravity
 
 1. Mở **Tệp → Cấu hình Antigravity (agy)…**. Nếu thiếu CLI, bấm **Cài Antigravity CLI** hoặc tự cài CLI cho Windows theo [hướng dẫn của Google](https://antigravity.google/docs/install/?tab=cli).
 2. Bấm **Đăng nhập** và hoàn tất trong trình duyệt. Nếu cài thủ công, mở terminal mới rồi chạy `agy login` và `agy models` để kiểm tra CLI và xem model.
-3. App mặc định chọn `gemini-helium-medium` và 2 lượt xử lý song song. Có thể chọn model từ danh sách AGY và đặt từ 1 đến 4 lượt. Bấm **Kiểm tra lại**, rồi lưu khi trạng thái là **Sẵn sàng**.
+3. App mặc định chọn `gemini-helium-medium` và 2 lượt xử lý song song. Có thể chọn model từ danh sách AGY và đặt từ 1 đến 4 lượt. Bấm **Kiểm tra lại**, rồi bấm **Lưu cài đặt** khi trạng thái là **Sẵn sàng**.
 4. Khi phiên hết hạn, chọn **Đăng nhập lại** để thay phiên AGY hiện tại trên máy. Khi hết hạn mức, chờ hạn mức mở lại hoặc chọn model còn dùng được, kiểm tra và bấm **Lưu & tiếp tục** để chạy từ điểm lưu. Giới hạn model, hạn mức và chi phí phụ thuộc tài khoản và dịch vụ Google.
+
+![Cài đặt Antigravity sau khi kiểm tra model thành công](docs/images/19-antigravity-agy.png)
 
 ## Xử lý lỗi
 
@@ -61,15 +58,15 @@
 | **Thiếu `VCRUNTIME140.dll` với bộ cài v0.3.1** | Cài **Microsoft Visual C++ Redistributable v14 x64** từ [Microsoft Learn](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), rồi mở lại Phá Ngữ. |
 | **Lần đầu tải runtime hoặc model thất bại** | Kiểm tra mạng và dung lượng trống, sau đó mở lại app để thử chuẩn bị. |
 | **CUDA/NVENC không khả dụng** | Kiểm tra máy có card NVIDIA phù hợp và cài driver hỗ trợ CUDA 12.8. Các bước suy luận âm thanh yêu cầu CUDA. |
-| **Dịch dừng ở v0.3.1** | Kiểm tra mạng, Base URL, API key, model và hạn mức với nhà cung cấp. Sau khi kiểm tra kết nối, dùng **Lưu & tiếp tục** nếu hộp khôi phục đang mở. |
+| **Dịch dừng trong Antigravity** | Kiểm tra kết nối, phiên đăng nhập, model và hạn mức theo trạng thái trong hộp khôi phục. Khi kiểm tra thành công, bấm **Lưu & tiếp tục**. |
 | **Tạm dừng hoặc đã đóng app** | Mở lại đúng Project và bấm **Tiếp tục** trên tập còn dở. App dùng điểm lưu và có thể chạy lại phần chưa lưu. Giữ tệp nguồn ở vị trí cũ, nhất là khi cần dựng lại stem hoặc đổi giọng. |
 | **Tập báo Chờ đồng bộ** | MP4 đã xuất vẫn có thể phát nếu tệp còn ở vị trí cũ. Bấm **Đồng bộ lại** để cập nhật Film Bible từ dữ liệu đã lưu. |
 
 ## Dữ liệu, hạn mức và quyền riêng tư
 
-- Tệp video đầy đủ và âm thanh được xử lý trên máy. Dịch cần Internet và gửi lời thoại, văn bản phụ đề đã đọc, ngữ cảnh Film Bible và nội dung soát/sửa đến dịch vụ đã chọn. Khi Vision bật, mặc định nếu có video nguồn, ứng dụng trích ảnh tĩnh từ video và có thể gửi thêm ảnh tham chiếu nhân vật của Project. Bản v0.3.1 gửi đến API đã cấu hình. Mã mới gửi qua Antigravity CLI của Google và có thể ghép các khung hình thành bảng ảnh trước khi gửi.
+- Tệp video đầy đủ và âm thanh được xử lý trên máy. Dịch cần Internet và gửi lời thoại, văn bản phụ đề đã đọc, ngữ cảnh Film Bible và nội dung soát/sửa qua Antigravity CLI. Khi Vision bật, mặc định nếu có video nguồn, ứng dụng có thể gửi bảng ảnh ghép từ khung hình tĩnh và ảnh tham chiếu nhân vật của Project.
 - Người dùng nâng cao có thể đặt biến môi trường `DUB_CLOUD_VISION=0` trước khi mở app để tắt Vision. Phần dịch văn bản vẫn cần dịch vụ trực tuyến. Chỉ dùng video và ảnh bạn được phép gửi cho dịch vụ đó.
-- Phá Ngữ miễn phí. API của v0.3.1 hoặc tài khoản Antigravity có hạn mức và có thể phát sinh phí tùy nhà cung cấp. Thời gian và chất lượng xử lý thay đổi theo video, phần cứng, tải dịch vụ và model.
+- Phá Ngữ miễn phí. Tài khoản Antigravity có hạn mức và có thể phát sinh phí theo gói dịch vụ. Thời gian và chất lượng xử lý thay đổi theo video, phần cứng, tải dịch vụ và model.
 - Bản cài giữ lịch sử, dữ liệu làm việc, runtime và model trong `%LOCALAPPDATA%\PhaNgu`. MP4 đầu ra ở cạnh tệp nguồn. Khi gỡ app, giữ dữ liệu nếu muốn dùng lại lịch sử, Project và model đã tải.
 
 ## Mã nguồn & giấy phép

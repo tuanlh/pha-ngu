@@ -1,6 +1,6 @@
 # Phát hành Phá Ngữ
 
-Bộ cài mỏng (khoảng 150 MB): chỉ có ứng dụng, `backend/`, FFmpeg và `uv`. Lần chạy đầu `pha-ngu-setup.exe` tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB) vào `%LOCALAPPDATA%\PhaNgu`. Quyết định thiết kế ở `specs/001-dubbing-preview/de-xuat-dong-goi.md`. Chưa ký mã (để sau).
+Bộ cài mỏng (khoảng 150 MB) gồm ứng dụng, runtime Visual C++ x64, `backend/`, FFmpeg và `uv`. Lần chạy đầu `pha-ngu-setup.exe` tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB) vào `%LOCALAPPDATA%\PhaNgu`. Quyết định thiết kế ở `specs/001-dubbing-preview/de-xuat-dong-goi.md`. Bộ cài chưa ký mã.
 
 ## Nơi lưu dữ liệu
 
@@ -18,6 +18,8 @@ winget install JRSoftware.InnoSetup
 ```
 
 Cần FFmpeg bản GPL có `h264_nvenc` (gyan.dev full) và `uv` trong PATH, hoặc truyền `-FfmpegDir`, `-Uv`.
+
+Máy dựng cần Visual Studio hoặc Build Tools có thành phần tái phân phối Visual C++ x64. `build.ps1` tìm `vcruntime140.dll` trong thư mục x64 `Microsoft.VC*.CRT` của Visual Studio và đặt DLL cạnh hai tệp thực thi Phá Ngữ. Có thể truyền thư mục đó qua `-VcRuntimeDir`. Người dùng vẫn cài theo tài khoản Windows hiện tại. [Cách triển khai runtime cạnh ứng dụng của Microsoft](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
 
 ## Mỗi bản phát hành
 
@@ -37,7 +39,7 @@ Cần FFmpeg bản GPL có `h264_nvenc` (gyan.dev full) và `uv` trong PATH, ho�
 4. **Kiểm cài sạch** trên máy (hoặc tài khoản Windows) chưa có `uv`, `ffmpeg`, `cargo` trong PATH và chưa có `%LOCALAPPDATA%\PhaNgu`:
    - chạy bộ cài, mở Phá Ngữ, bấm OK ở hộp thoại; cửa sổ dòng lệnh tải xong 5 bước và app mở;
    - chạy một clip 3 phút trong `samples/` đến khi có MP4; xác nhận file trung gian trong `%LOCALAPPDATA%\PhaNgu\work\<job>` được dọn sau khi xong, và còn nguyên khi bấm Tạm dừng giữa chừng;
-   - nhập API dịch trong Cài đặt nâng cao, đóng và mở lại, key còn đó.
+   - mở **Tệp → Cấu hình Antigravity (agy)…**, cài CLI chính thức, đăng nhập Google và kiểm tra model. Lưu, khởi động lại app và kiểm tra model cùng số luồng đã lưu.
 5. Đẩy tag. Workflow `.github/workflows/release.yml` tự kiểm tag khớp `version` trong `Cargo.toml`, trích ghi chú phát hành từ `CHANGELOG.md`, dựng bộ cài trên `windows-latest` và đăng GitHub Release kèm `PhaNgu-Setup-<version>.exe` và `.sha256`:
    ```powershell
    git tag v<version>; git push origin v<version>
@@ -50,7 +52,7 @@ Người dùng tải bộ cài mới từ trang Releases và chạy đè lên. B
 
 ## Gỡ cài
 
-Gỡ qua Settings. Bộ gỡ hỏi có xóa `%LOCALAPPDATA%\PhaNgu` (lịch sử, API key, model đã tải) không; mặc định giữ.
+Gỡ qua Settings. Bộ gỡ hỏi có xóa `%LOCALAPPDATA%\PhaNgu` (lịch sử, cấu hình app, model đã tải) không. Mặc định giữ dữ liệu.
 
 ## Việc chưa làm
 

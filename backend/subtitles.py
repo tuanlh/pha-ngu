@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import threading
+from agy_timing import span
 import time
 
 from common import (
@@ -228,9 +229,9 @@ def _ensure_keys_file(model_dir, cache_name):
 
 
 def _ocr_workers():
-    """Number of parallel CPU OCR worker threads (DUB_OCR_WORKERS, clamped [1, 8]; 1 = sequential)."""
-    default = min(4, max(1, (os.cpu_count() or 4) // 4))
-    return bounded_env_int("DUB_OCR_WORKERS", default=default, maximum=8)
+    """Number of parallel CPU OCR worker threads (DUB_OCR_WORKERS, clamped [1, 12]; 1 = sequential)."""
+    default = min(8, max(2, (os.cpu_count() or 4) // 2))
+    return bounded_env_int("DUB_OCR_WORKERS", default=default, maximum=12)
 
 
 def _load_ocr_engines(threads=None):
@@ -674,7 +675,8 @@ def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
 
     if workers <= 1:
         engine_pool = queue.Queue()
-        engine_pool.put(_load_ocr_engines())
+        with span("separate_ocr_models", workers=workers):
+            engine_pool.put(_load_ocr_engines())
         with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
             try:
@@ -707,10 +709,11 @@ def scan_frames(source, video, ffmpeg, on_frames, start_ms=0, end_ms=None):
                     process.kill()
         return cues
 
-    per_worker_threads = max(2, min(4, (os.cpu_count() or 4) // (workers * 2)))
+    per_worker_threads = max(1, min(3, (os.cpu_count() or 4) // max(1, workers)))
     engine_pool = queue.Queue()
-    for _ in range(workers):
-        engine_pool.put(_load_ocr_engines(threads=per_worker_threads))
+    with span("separate_ocr_models", workers=workers, threads=per_worker_threads):
+        for _ in range(workers):
+            engine_pool.put(_load_ocr_engines(threads=per_worker_threads))
 
     pending = collections.deque()
     in_flight = 0
@@ -783,6 +786,7 @@ def crop_cues(cues, start_ms, end_ms=None, offset_ms=0):
     return moved
 
 
+@span("separate_ocr_total")
 def run(source, output, on_frames=lambda _: None, *, start_ms=0, end_ms=None):
     started = time.monotonic()
     ffmpeg = os.environ.get("DUB_SUBTITLE_FFMPEG", "ffmpeg")
