@@ -214,4 +214,4 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 
 - [x] Tích hợp MSVC và T129–T134 từ cây sạch, kiểm Rust, Python, đóng gói, phạm vi và nội dung công khai. [Bằng chứng](qa.md#phát-hành-v040)
 - [x] Xác minh độc lập, kiểm bộ cài và ảnh giao diện trên Windows runner, lưu kết quả trong QA. [Bằng chứng](qa.md#phát-hành-v040)
-- [ ] Công khai bản ổn định từ tag đúng commit, kiểm CI và tải lại bộ cài để đối chiếu SHA-256.
+- [x] Công khai bản ổn định từ tag đúng commit, kiểm CI và tải lại bộ cài để đối chiếu SHA-256. [Bằng chứng](qa.md#phát-hành-v040)
