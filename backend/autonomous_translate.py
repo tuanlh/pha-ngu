@@ -185,12 +185,6 @@ def translate_sections(client, lines, output, bible, images, progress, waiting, 
             text = (ws / "out/final.tsv").read_text(encoding="utf-8-sig")
             delta = None if locked else ab.read_update(ws / "out/bible-update.json")
         rows = validate(text, part)
-        if not locked:
-            ab.validate(delta, part, summary)
-            section = dict(start=start, source_hash=_hash(part), delta=delta, summary=summary)
-            book = ab.merge(book, [section], episode, episode, policy)
-            updates.append(section)
-            bible = ab.effective(book, base, notes, rules)
         check_stop(root)
         for row in rows:
             approved = row.get("confirmed_dialogue") or {}
@@ -198,6 +192,13 @@ def translate_sections(client, lines, output, bible, images, progress, waiting, 
                 row["vi"] = approved["vi"]
             if approved.get("speaker"):
                 row["speaker_guess"] = approved["speaker"] + ">" + approved["listener"]
+        if not locked:
+            ab.validate(delta, part, summary)
+            section = dict(start=start, source_hash=_hash(part), delta=delta, summary=summary,
+                           excerpt=ab.summary_excerpt(delta, rows, summary))
+            book = ab.merge(book, [section], episode, episode, policy)
+            updates.append(section)
+            bible = ab.effective(book, base, notes, rules)
         if not checkpoint.exists():
             digest = _hash([key, text, summary] + ([] if locked else [delta]))
             write_json(checkpoint, {"digest": digest, "tsv": text, "summary": summary,

@@ -168,10 +168,13 @@ impl Runtime {
         }
         let pid = job.project_id.as_deref().context("Thiếu mã Project")?;
         let project = project::project_dir(&self.work, pid)?;
+        let current = self.store.get_project(pid)?.context("Thiếu Project khi đồng bộ")?;
+        ensure!(current.id == pid, "Sai Project khi đồng bộ");
         let output = self
             .model("sync-project", &dir.join("project-sync.json"), &project)
             .env("DUB_PROJECT_ID", pid)
             .env("DUB_EPISODE_ID", &job.id)
+            .env("DUB_PROJECT_POLICY", current.update_policy.as_str())
             .output()?;
         ensure!(
             output.status.success(),

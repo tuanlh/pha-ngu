@@ -78,6 +78,29 @@ def launch_directory(workspace, executable):
     return local
 
 
+def update_receipt(path):
+    stat = path.stat()
+    if stat.st_size > 1024 * 1024:
+        raise ValueError("E Bible update too large")
+    return stat.st_mtime_ns, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def acknowledge_update(workspace):
+    if (workspace / "out/draft.tsv").exists():
+        raise RuntimeError("E draft existed before update review")
+    receipt = update_receipt(workspace / "out/bible-update.json")
+    _record(workspace / "bible-read.json", {"sha256": receipt[1]})
+    return receipt
+
+
+def check_update(workspace, receipt):
+    update = workspace / "out/bible-update.json"
+    draft = workspace / "out/draft.tsv"
+    stamp = draft.stat()
+    if update_receipt(update) != receipt or getattr(stamp, "st_birthtime_ns", stamp.st_ctime_ns) < receipt[0]:
+        raise RuntimeError("E Bible changed after review or written after the draft")
+
+
 def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagent=False,
              stop_root=None, require_draft=False):
     """One fresh, explicitly authorized workspace and evidence directory per invocation."""
@@ -98,6 +121,7 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
     install_dialogue_rules(workspace)
     with (workspace / "TASK.md").open("x", encoding="utf8", newline="") as task:
         task.write(goal)
+    receipt = None
     required = {workspace / "AGENTS.md", workspace / "TASK.md"}
     if require_draft:
         required.update(workspace / name for name in (
@@ -170,6 +194,10 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                     if isinstance(path, str):
                         observed = (workspace / path).resolve()
                         update = workspace / "out/bible-update.json"
+                        if update in required and same_receipt_path(update, observed):
+                            if required - {update, workspace / "out/draft.tsv"}:
+                                raise RuntimeError("Read E inputs before the Bible update")
+                            receipt = acknowledge_update(workspace)
                         if update in required and same_receipt_path(workspace / "out/draft.tsv", observed):
                             raise RuntimeError("Read the E Bible update before reviewing the draft")
                         required = {p for p in required if not same_receipt_path(p, observed)}
@@ -212,6 +240,8 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                             continue
                     if process.returncode:
                         raise RuntimeError(f"AGY exited with code {process.returncode}")
+                    if receipt is not None:
+                        check_update(workspace, receipt)
                     return result | {"conversation_id": result.get("conversation_id") or conversation}
         finally:
             if process is not None and process.poll() is None:

@@ -307,3 +307,5 @@ Dựng GUI và qa.exe từ Git, tạo hai tập giả và lưu model trong SQLit
 
 ### Tích lũy Film Bible
 Rust cấp notes từ Project của job. Backend đóng gói profile và Bible, kiểm bản cập nhật theo đoạn, chuyển tiếp dữ liệu có hiệu lực cùng tám câu trước. Rust kiểm liên tục sau Translate rồi phát lại project-sync.json dưới khóa ghi. Giữ đường retry cuối job. Chỉ nhận dữ liệu E theo hợp đồng mới, giữ nguyên QA khóa và chat.
+
+Khi restart Translate, chỉ khôi phục prior khi mã commit dành trước, biên nhận, Project, job và hash snapshot còn khớp. Lần retry so policy hiện hành và giữ strict_lock khi có thay đổi. Khi bản ghi Project bị sửa, dùng lại dữ liệu mới và bỏ đề xuất chuyển biến phụ thuộc cặp cũ.

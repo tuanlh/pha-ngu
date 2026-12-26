@@ -2273,6 +2273,10 @@ def run(source, output, client=None):
     proj_dir = (os.environ.get("DUB_PROJECT_DIR") or "").strip()
     proj_id = (os.environ.get("DUB_PROJECT_ID") or "").strip()
     proj_bible = project_bible.load(proj_dir, proj_id) if proj_dir else None
+    if (proj_bible is not None and os.getenv("DUB_TRANSLATION_MODE") == "autonomous"
+            and not os.getenv("DUB_QA_LOCKED")):
+        from project_sync import prior_on_resume
+        proj_bible = prior_on_resume(output.parent, proj_dir, proj_bible)
     use_vision = vision_speakers.active(output)
     references = []
     if use_vision and proj_bible is not None and (os.environ.get("DUB_PROJECT_VISION_REFS") or "1") != "0":

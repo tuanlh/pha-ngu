@@ -100,13 +100,13 @@ def _writer(project_dir):
         yield pdir
 
 
-def _commit(pdir, current, data):
+def _commit(pdir, current, data, *, revision=None):
     _validate(data, current["project_id"])
     if current["revision"] != data.get("revision", ""):
         raise ValueError("Project Bible đã thay đổi. Hãy mở lại Project trước khi lưu.")
     if current["revision"]:
         write_json(pdir / "snapshots" / "previous.json", current)
-    updated = dict(data, revision=uuid.uuid4().hex)
+    updated = dict(data, revision=revision or uuid.uuid4().hex)
     write_json(pdir / "bible.json", updated)
     data["revision"] = updated["revision"]
 
@@ -117,7 +117,7 @@ def save(project_dir, data):
         _commit(pdir, current, data)
 
 
-def commit_episode(project_dir, original, episode_bible, sync_id=None, **kwargs):
+def commit_episode(project_dir, original, episode_bible, sync_id=None, commit_token=None, **kwargs):
     from project_bible import merge_episode
 
     with _writer(project_dir) as pdir:
@@ -145,7 +145,7 @@ def commit_episode(project_dir, original, episode_bible, sync_id=None, **kwargs)
             updated["story_memory"]["rolling_summary"] = overview
         if sync_id:
             updated["sync_receipts"] = [*current.get("sync_receipts", []), sync_id]
-        _commit(pdir, current, updated)
+        _commit(pdir, current, updated, revision=commit_token)
 
 
 def save_snapshot(project_dir, episode_id, data):

@@ -42,7 +42,7 @@ class OfflineRoute(unittest.TestCase):
         text = "\t".join(row[:3] + ["甲", "?", "Xin chào."])
         for name in ["draft.tsv", "final.tsv", "review.txt"]:
             (ws / "out" / name).write_text(text, encoding="utf8")
-        (ws / "out/summary.txt").write_text("synthetic summary", encoding="utf8")
+        (ws / "out/summary.txt").write_text("Xin chào.", encoding="utf8")
         write_json(ws / "out/bible-update.json",
                    dict(characters=[], relationships=[], glossary=[], uncertain=[],
                         summary_refs=[list(map(int, row[:3]))]))
@@ -70,7 +70,7 @@ class OfflineRoute(unittest.TestCase):
             self.run_stage()
             self.assertEqual(len(self.calls), 2)
             self.assertIn("TRUOC-1", (self.calls[1] / "context.tsv").read_text(encoding="utf8"))
-            self.assertEqual(read_json(self.calls[1] / "Bible.json")["summary"], "synthetic summary")
+            self.assertEqual(read_json(self.calls[1] / "Bible.json")["summary"], "Xin chào.")
             self.assertEqual(len(read_json(self.out)), 2)
             self.run_stage()
             self.assertEqual(len(self.calls), 2)
@@ -78,6 +78,34 @@ class OfflineRoute(unittest.TestCase):
             self.run_stage()
             self.assertEqual(len(self.calls), 3)
             self.assertEqual(len(set(self.calls)), 3)
+
+    def test_resume_after_project_commit_ignores_own_changes_only(self):
+        import project_bible
+        project = self.root / "projects" / "p"
+        with patch.dict(os.environ, {"DUB_PROJECT_DIR": str(project), "DUB_PROJECT_ID": "p",
+                                    "DUB_EPISODE_ID": self.root.name, "DUB_PROJECT_NOTES": "notes"}), \
+                patch.object(self.client, "run_autonomous_task", side_effect=self.fake):
+            from project_sync import write_json as send
+            def lose_ack(path, value):
+                if value.get("state") == "synced":
+                    raise OSError("lost acknowledgement")
+                send(path, value)
+            with patch("project_sync.write_json", side_effect=lose_ack):
+                self.run_stage()
+            self.assertEqual(read_json(self.root/"project-sync.json")["state"], "pending")
+            saved = project_bible.load(project, "p")
+            self.assertEqual(len(saved["e_history"]), 2)
+            self.assertEqual(read_json(self.calls[0]/"Bible.json")["notes"], "notes")
+            self.run_stage()
+            self.run_stage()
+            self.assertEqual(len(self.calls), 2)
+            self.assertEqual(project_bible.load(project, "p"), saved)
+            saved["story_memory"]["rolling_summary"] = "manual"
+            project_bible.save(project, saved)
+            self.run_stage()
+            self.assertEqual(len(self.calls), 4)
+            self.assertEqual(read_json(self.calls[-1]/"Bible.json")["project_overview"], "manual")
+            self.assertEqual(len(project_bible.load(project, "p")["e_history"]), 2)
 
     def test_invalid_tsv(self):
         for text in ["", "1\t1\t601\t甲\t?\tHello", "1\t1\t600\tbad\t?\tHello",

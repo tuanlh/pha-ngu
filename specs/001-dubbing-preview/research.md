@@ -1301,3 +1301,5 @@ Lượt thử đầu với Neon cho thấy cmd.exe đổi đường dẫn mở r
 
 ## Film Bible tích lũy trong E
 Thay giới hạn chỉ lấy summary của Audit 29 cho E thường. Không thêm phiên chat và không lấy tên tệp nối Project vì dễ trộn bộ. Giữ QA khóa riêng để bảo toàn giao thức và điểm đã có. Dùng chung phép hợp nhất trong bộ nhớ và khi có khóa ghi. Khi quan hệ đổi, giữ quan hệ cũ cùng đề xuất có mốc để duyệt thay vì tự đảo vai. Đã kiểm 8 test cục bộ, chưa đo chất lượng thật hay quota.
+
+Rà độc lập tìm thấy cập nhật muộn, mất mốc chuyển về, xung đột tên và danh xưng, tóm tắt lỗi thời và chính sách cũ sau khi chờ. Chọn biên nhận trước nháp, giữ lịch sử cặp có dẫn nguồn và lưu đề xuất riêng vì GUI chỉ áp dụng đồng âm. Tách project_overview khỏi diễn biến tự động. Không dựa riêng vào việc trùng tên để khẳng định vai hoặc nội dung đúng. Không dùng mô hình phụ để chấm. 15 test tập trung đạt sau sửa, chưa đo thoại thật.

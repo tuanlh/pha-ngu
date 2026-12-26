@@ -50,7 +50,9 @@ class Evidence(unittest.TestCase):
         new = self.merge()
         for field in ("characters", "relationships", "glossary", "e_summary"):
             self.assertEqual(new[field], self.book[field])
-        self.assertEqual(len(new["pending_conflicts"]), 3)
+        self.assertEqual(new["e_history"][-1]["statuses"]["characters"], ["uncertain", "uncertain"])
+        self.delta["uncertain"].clear()
+        self.assertEqual(len(self.merge()["e_history"][-1]["conflicts"]), 3)
         self.assertEqual(new["e_history"][-1]["statuses"]["uncertain"], ["uncertain"])
         self.assertNotIn("unverified", str(ab.effective(new, {}, "", [])))
         self.assertEqual(self.book["relationships"][0]["b_to_a"]["other_vi"], "huynh")
@@ -62,9 +64,107 @@ class Evidence(unittest.TestCase):
         self.delta["characters"][0]["aliases"].append("林公子")
         for policy in ("ask_before_overwrite", "strict_lock"):
             updated = self.merge(policy)
-            self.assertEqual(len(updated["pending_conflicts"]), 1)
+            self.assertEqual(len(updated["e_history"][-1]["conflicts"]), 1)
             self.assertEqual(updated["characters"], self.book["characters"])
-        self.assertFalse(self.merge()["pending_conflicts"])
+        self.assertFalse(self.merge()["e_history"][-1]["conflicts"])
+
+    def test_timeline_requires_later_source_and_unchanged_pair(self):
+        self.book = self.merge()
+        self.lines[0].update(zh="林河王松今日结拜", start_ms=180, end_ms=240)
+        self.delta.update(characters=[], glossary=[], summary_refs=[[1,180,240]])
+        rel = self.delta["relationships"][0]
+        rel.update(relation="kết nghĩa", refs=[[1,180,240]], transition_zh="今日结拜")
+        rel["a_to_b"]["other_vi"] = "hiền đệ"
+        changed = self.merge()
+        events = ab.effective(changed, {}, "", [])["relationship_history"]
+        self.assertEqual([x["status"] for x in events], ["provisional", "transition"])
+        self.assertEqual(events[-1]["a_to_b"]["other_vi"], "hiền đệ")
+        self.assertEqual(changed["relationships"], self.book["relationships"])
+        original = self.book
+        self.book = changed
+        self.lines[0].update(zh="林河王松恢复原状", start_ms=300, end_ms=430)
+        self.delta["summary_refs"] = [[1,300,430]]
+        rel.update(relation="anh em", refs=[[1,300,430]], transition_zh="恢复原状")
+        rel["a_to_b"]["other_vi"] = "đệ"
+        restored = ab.effective(self.merge(), {}, "", [])["relationship_history"]
+        self.assertEqual(len(restored), 3)
+        self.assertEqual(restored[-1]["a_to_b"]["other_vi"], "đệ")
+        self.book = original
+        changed["relationships"][0]["locked"] = True
+        self.assertEqual(ab.effective(changed, {}, "", [])["relationship_history"], [])
+        self.book["relationships"][0]["relation_type"] = "manual"
+        self.assertEqual(self.merge()["e_history"][-1]["statuses"]["relationships"], ["pending"])
+        rel.update(transition_zh="没有")
+        with self.assertRaises(ValueError):
+            self.merge()
+
+    def test_locked_alias_is_not_a_new_place(self):
+        self.book = self.merge()
+        self.book["characters"][0]["locked"] = True
+        self.delta["glossary"][0]["zh"] = "小河"
+        new = self.merge()
+        self.assertEqual(new["glossary"], self.book["glossary"])
+        self.assertEqual(new["e_history"][-1]["statuses"]["glossary"], ["pending"])
+        self.assertFalse(new["pending_conflicts"])
+
+    def test_uncertain_same_source_unrelated_summary_and_title_collision(self):
+        self.delta["characters"][0]["role"] = "doctor"
+        self.delta["uncertain"].append(dict(note="Unclear role", refs=[[1,40,100]]))
+        self.assertNotIn("doctor", str(ab.effective(self.merge(), {}, "", [])))
+        self.delta["uncertain"].clear()
+        self.section["summary"] = "The emperor died."
+        self.assertFalse(ab.effective(self.merge(), {}, "", [])["summary"])
+        self.delta["characters"][0]["titles"] = ["王松"]
+        self.assertFalse(self.merge()["characters"])
+        self.delta.update(characters=[], glossary=[], relationships=[])
+        self.assertFalse(ab.effective(self.merge(), {}, "", [])["summary"])
+
+    def test_title_collision_and_stale_overview(self):
+        self.book = self.merge()
+        self.book["story_memory"]["rolling_summary"] = "Bản cũ"
+        self.delta["characters"][1]["titles"] = ["小河"]
+        new = self.merge()
+        self.assertEqual(new["e_history"][-1]["statuses"]["characters"][1], "pending")
+        effective = ab.effective(new, {}, "", [])
+        self.assertEqual(effective["summary"], self.section["summary"])
+        self.assertEqual(effective["project_overview"], "Bản cũ")
+
+    def test_update_receipt_order_and_revision(self):
+        from agy_autonomous import acknowledge_update, check_update, update_receipt
+        import os
+        with tempfile.TemporaryDirectory() as folder:
+            ws = Path(folder)
+            update = ws / "out/bible-update.json"
+            write_json(update, self.delta)
+            (ws / "out/draft.tsv").touch()
+            with self.assertRaises(RuntimeError):
+                acknowledge_update(ws)
+            receipt = update_receipt(update)
+            check_update(ws, receipt)
+            update.write_text("{}", encoding="utf8")
+            with self.assertRaises(RuntimeError):
+                check_update(ws, receipt)
+            future = receipt[0] + 10000000000
+            os.utime(update, ns=(future, future))
+            with self.assertRaises(RuntimeError):
+                check_update(ws, update_receipt(update))
+
+    def test_retry_respects_new_policy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            job, project = Path(temp)/"job", Path(temp)/"p"
+            self.book = self.merge()
+            self.book["characters"][0]["aliases"] = []
+            pb.save(project, self.book)
+            write_json(job/"translation.json", self.lines)
+            def queue(policy):
+                project_sync.queue(job, self.book, dict(e_sections=[self.section]), "job", "title",
+                                   policy, None, [], translated=self.lines)
+            queue("auto_merge_safe")
+            queue("strict_lock")
+            self.assertEqual(read_json(job/"project-sync.json")["policy"], "strict_lock")
+            queue("auto_merge_safe")
+            project_sync.retry(job, project, "p", "job", current_policy="strict_lock")
+            self.assertEqual(pb.load(project, "p")["characters"][0]["aliases"], [])
 
     def test_replay_binding_and_lost_ack(self):
         with tempfile.TemporaryDirectory() as temp:

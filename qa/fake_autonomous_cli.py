@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 
 if sys.argv[1:] in (["login", "--status"], ["usage"]):
     sys.exit(0)
@@ -43,17 +44,24 @@ for index, name in enumerate(["AGENTS.md", "TASK.md", ".agents/skills/clip-dialo
                               "Bible.json", "confirmed.json", "context.tsv"]):
     read(index, name)
 rows = read(6, "thoại.tsv").splitlines()[1:]
-if "out/bible-update.json" in Path("TASK.md").read_text(encoding="utf8"):
+accumulating = "out/bible-update.json" in Path("TASK.md").read_text(encoding="utf8")
+if accumulating:
     ref = list(map(int, rows[0].split("\t")[:3]))
     updates = dict(characters=[], relationships=[], glossary=[], uncertain=[], summary_refs=[ref])
     if "林河" in rows[0]:
         updates["characters"].append(dict(zh="林河", vi="Lâm Hà", aliases=[], titles=[], role="", refs=[ref]))
     Path("out/bible-update.json").write_text(json.dumps(updates), encoding="utf8")
     read(8, "out/bible-update.json")
+    deadline = time.monotonic() + 4
+    while not Path("bible-read.json").is_file():
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Missing host acknowledgement")
+        time.sleep(0.01)
 tsv = "".join("\t".join(row.split("\t")[:3] + ["甲", "?", "Xin chào."]) + "\n" for row in rows)
 Path("out/draft.tsv").write_text(tsv, encoding="utf8")
 read(7, "out/draft.tsv")
-Path("out/summary.txt").write_text("synthetic summary", encoding="utf8")
+summary = "Lâm Hà đến." if "林河" in rows[0] else "Xin chào."
+Path("out/summary.txt").write_text(summary if accumulating else "synthetic summary", encoding="utf8")
 Path("out/review.txt").write_text("synthetic review", encoding="utf8")
 Path("out/final.tsv").write_text(tsv, encoding="utf8")
 emit(event="result", result=dict(status="SUCCESS", conversation_id="offline", usage={

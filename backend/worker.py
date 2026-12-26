@@ -66,7 +66,7 @@ def main():
             if args.stage == "sync-project":
                 import project_sync
                 project_sync.retry(args.input.parent, args.output, os.environ["DUB_PROJECT_ID"],
-                                   os.environ["DUB_EPISODE_ID"])
+                                   os.environ["DUB_EPISODE_ID"], current_policy=os.getenv("DUB_PROJECT_POLICY"))
             elif args.stage == "cloud-check":
                 import cloud
                 cloud.check(args.output)
