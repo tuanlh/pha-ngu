@@ -82,7 +82,7 @@ AGENT_PROMPT = "Hoàn thành mục tiêu trong TASK.md theo AGENTS.md. Bạn t�
 
 
 def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagent=False,
-             stop_root=None, require_draft=False, agent_led=False):
+             stop_root=None, require_draft=False, agent_led=False, rules=None):
     """One fresh, explicitly authorized workspace and evidence directory per invocation."""
     root, workspace = Path(root).resolve(), Path(workspace).resolve()
     if not isinstance(goal, str) or not goal.strip():
@@ -98,7 +98,11 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
     check_cancel()
     if (workspace / "TASK.md").exists():
         raise ValueError("Existing task file")
-    install_dialogue_rules(workspace)
+    if rules is None:
+        install_dialogue_rules(workspace)
+    else:
+        with (workspace / "AGENTS.md").open("x", encoding="utf8") as stream:
+            stream.write(rules)
     with (workspace / "TASK.md").open("x", encoding="utf8", newline="") as task:
         task.write(goal)
     prompt = AGENT_PROMPT if agent_led else PROMPT

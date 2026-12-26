@@ -194,6 +194,9 @@ pub struct Job {
     /// None keeps jobs created before autonomous translation on their existing route.
     #[serde(default)]
     pub translation_settings: Option<CloudSettings>,
+    /// Old E snapshots must resume with their six-column and Bible contract.
+    #[serde(default)]
+    pub grid4_translation: bool,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
@@ -574,7 +577,13 @@ mod voice_tests {
             assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
             let rows: serde_json::Value = serde_json::from_slice(&fs::read(output).unwrap()).unwrap();
             assert_eq!(rows[0]["vi"], "Xin chào.");
-            assert_eq!(rows[0]["speaker_guess"], "甲>?");
+            assert!(rows[0].get("speaker_guess").is_none());
+            assert!(!dir.join("project-sync.json").exists());
+            assert!(job.grid4_translation);
+            assert_eq!(job.translation_settings.as_ref().unwrap().model, "gemini-helium-high");
+            let mut old = serde_json::to_value(&job).unwrap();
+            old.as_object_mut().unwrap().remove("grid4_translation");
+            assert!(!serde_json::from_value::<Job>(old).unwrap().grid4_translation);
         }
         let mut chat = CloudSettings::default();
         chat.autonomous = false;
@@ -647,6 +656,7 @@ mod voice_tests {
                 recover_mixed_export: false,
                 translation_profile: TranslationProfile::Auto,
                 translation_settings: None,
+                grid4_translation: false,
                 project_id: None,
                 episode_order: None,
                 project_sync_pending: false,

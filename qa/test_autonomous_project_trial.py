@@ -170,7 +170,7 @@ emit(event='result', result=dict(status='SUCCESS',conversation_id='fake',usage=d
                     argv = [sys.executable, str(script), *argv[1:]]
                 return real_popen(argv, **kwargs)
 
-            client = AgyClient(config={}, executable="fake")
+            client = AgyClient(config={}, model=trial.MODEL, executable="fake")
             self.addCleanup(client.close)
             with patch.dict(os.environ, {"DUB_CLOUD_LOG": str(root / "usage.log")}), \
                     patch.object(trial.subprocess, "Popen", side_effect=launch), patch.object(trial, "agy_bin", return_value="fake"):

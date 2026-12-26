@@ -89,6 +89,7 @@ impl Runtime {
             default_voice()
         };
         fs::create_dir(&dir)?;
+        let translation = self.cloud_settings()?;
         let job = Job {
             id,
             source,
@@ -100,7 +101,8 @@ impl Runtime {
             burn_subtitles,
             recover_mixed_export: false,
             translation_profile,
-            translation_settings: Some(self.cloud_settings()?),
+            grid4_translation: translation.autonomous,
+            translation_settings: Some(translation),
             description: None,
             project_id,
             episode_order,

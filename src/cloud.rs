@@ -7,7 +7,7 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
 pub const SETTING_NAME: &str = "cloud_api";
-pub const DEFAULT_MODEL: &str = "gemini-helium-medium";
+pub const DEFAULT_MODEL: &str = "gemini-helium-high";
 pub const DEFAULT_MAX_CONCURRENT: u16 = 2;
 pub const MAX_CONCURRENT_LIMIT: u16 = 4;
 
@@ -237,12 +237,12 @@ mod tests {
         assert_eq!(parsed.format, CloudFormat::Legacy);
         let norm = parsed.normalized();
         assert_eq!(norm.format, CloudFormat::Agy);
-        assert_eq!(norm.model, "gemini-helium-medium");
+        assert_eq!(norm.model, "gemini-helium-high");
         assert_eq!(norm.max_concurrent, 4);
 
         let json = serde_json::to_value(CloudSettings::default()).unwrap();
         assert_eq!(json["format"], "agy");
-        assert_eq!(json["model"], "gemini-helium-medium");
+        assert_eq!(json["model"], "gemini-helium-high");
         assert_eq!(json["max_concurrent"], 2);
         assert_eq!(CloudFormat::from_detected("openai"), CloudFormat::Agy);
     }

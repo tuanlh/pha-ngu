@@ -26,6 +26,7 @@ def run():
         for number, folder in enumerate(jobs):
             timer.start(f"job-{number+1}", None)
             job = read(folder / "job.json")
+            job["grid4_translation"] = False  # Replay the original E contract.
             job["stage"] = "Translate"
             dump(folder / "job.json", job)
             with closing(sqlite3.connect(work / "pha-ngu.sqlite3")) as db, db:

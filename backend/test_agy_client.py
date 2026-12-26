@@ -100,7 +100,7 @@ class AgyClientTests(unittest.TestCase):
                 os.environ.pop("DUB_CLOUD_MAX_CONCURRENT", None)
                 cfg = agy_client.load_settings()
                 self.assertEqual(cfg["format"], "agy")
-                self.assertEqual(cfg["model"], "gemini-helium-medium")
+                self.assertEqual(cfg["model"], "gemini-helium-high")
                 self.assertEqual(cfg["max_concurrent"], 4)
 
             with patch.dict(os.environ, {

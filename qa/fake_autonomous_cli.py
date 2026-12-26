@@ -9,6 +9,7 @@ if sys.argv[1:] in (["login", "--status"], ["usage"]):
     sys.exit(0)
 if sys.argv[1:] == ["models"]:
     print("gemini-helium-medium Offline")
+    print("gemini-helium-high Offline")
     sys.exit(0)
 if "--input-format" in sys.argv:
     # Normal runtime readiness check only. A chat translation is a test failure.
@@ -23,7 +24,7 @@ assert "--input-format" not in sys.argv and "-p" in sys.argv
 assert "--dangerously-skip-permissions" in sys.argv
 assert sys.argv[sys.argv.index("--output-format")+1] == "stream-json"
 model = sys.argv[sys.argv.index("--model")+1]
-if model != os.environ.get("DUB_QA_MODEL", "gemini-helium-medium"):
+if model != os.environ.get("DUB_QA_MODEL", "gemini-helium-high"):
     raise ValueError("Fake CLI received the wrong model")
 assert sys.stdin.read() == ""
 
@@ -40,6 +41,15 @@ def read(index, name):
 
 
 emit(event="init", conversation_id="offline", init=dict(model=model, cwd=str(Path.cwd())))
+if os.getenv("DUB_GRID4") == "1" and not os.getenv("DUB_QA_LOCKED"):
+    rules, task = read(0, "AGENTS.md"), read(1, "TASK.md")
+    assert "Bible" not in rules + task and "biên tập viên" in task
+    assert not Path("Bible.json").exists()
+    rows = read(2, "thoại.tsv").splitlines()[1:]
+    Path("out/final.tsv").write_text("".join(f"{i}\tXin chào.\n" for i in range(1, len(rows)+1)), encoding="utf8")
+    emit(event="result", result=dict(status="SUCCESS", conversation_id="offline", usage={}))
+    sys.exit(0)
+
 for index, name in enumerate(["AGENTS.md", "TASK.md", ".agents/skills/clip-dialogue-qa/SKILL.md",
                               "Bible.json", "confirmed.json", "context.tsv"]):
     read(index, name)

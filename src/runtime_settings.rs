@@ -41,7 +41,7 @@ impl Runtime {
         self.store.set_narrator(id)
     }
 
-    /// The saved Antigravity CLI (`agy`) settings, or defaults (`gemini-helium-medium`, 2).
+    /// The saved Antigravity CLI (`agy`) settings, or defaults (`gemini-helium-high`, 2).
     pub fn cloud_settings(&self) -> Result<CloudSettings> {
         match self.store.setting(cloud::SETTING_NAME)? {
             Some(value) => {

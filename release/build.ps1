@@ -79,7 +79,7 @@ foreach ($file in $inputs) {
     $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest)
     Copy-Item -LiteralPath $file -Destination $dest
 }
-foreach ($file in 'backend/agy_autonomous.py','backend/autonomous_translate.py','backend/worker.py','assets/voices/catalog.json') {
+foreach ($file in 'backend/agy_autonomous.py','backend/autonomous_translate.py','backend/grid4.py','backend/grid4_templates/task.txt','backend/grid4_templates/rules.txt','backend/worker.py','assets/voices/catalog.json') {
     if (!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)) { throw "Missing tracked release file $file" }
 }
 Copy-Item LICENSE, THIRD_PARTY_NOTICES.md $stage

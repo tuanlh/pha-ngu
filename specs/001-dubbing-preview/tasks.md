@@ -368,4 +368,8 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 
 ## QA Helium High 4×4
 
-- [ ] Lưu cấu hình Helium High và xác minh offline trên dữ liệu giả, không chạy lại phim hoặc chấm lại.
+- [x] Lưu cấu hình Helium High và xác minh offline trên dữ liệu giả, không chạy lại phim hoặc chấm lại.
+
+## Mặc định E 4×4 cho job mới
+
+- [x] Kiểm job E mới qua CLI giả, ảnh ghép, biên tập, đầu ra, resume và tương thích đường cũ. [Bằng chứng](qa.md#mặc-định-e-44-cho-job-mới)

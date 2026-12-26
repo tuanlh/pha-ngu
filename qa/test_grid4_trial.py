@@ -40,7 +40,7 @@ class GridTrial(unittest.TestCase):
 
             def respond(root, ws, goal, **kwargs):
                 self.assertTrue(kwargs["agent_led"])
-                trial.agy_autonomous.install_dialogue_rules(ws)
+                (ws / "AGENTS.md").write_text(kwargs["rules"], encoding="utf8")
                 (ws / "TASK.md").write_text(goal, encoding="utf8")
                 self.assertIn("4×4", goal)
                 self.assertIn("17 câu", goal)

@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+Version 5.1.0 — Tuan quyết 2026-12-26 dùng Helium High, ảnh 4×4, dịch và biên tập trong một phiên E. Giữ job cũ và cấu hình riêng.
 Version 5.0.0 — Tuan quyết 2026-12-23: bỏ hẳn phụ thuộc API DeepSeek/OpenAI/Anthropic; toàn bộ luồng lập Film Bible, nhận diện người nói từ khung hình (Vision), dịch, soát lại và sửa lỗi chạy qua Antigravity CLI (`agy`) chính chủ (mặc định `gemini-helium-medium`, cho người dùng chọn động từ `agy models` và lưu SQLite; mặc định 2 luồng song song, tối đa 4; tái sử dụng phiên `stream-json` và chỉ cắt phiên khi chạm ngưỡng 200K token ngữ cảnh).
 Version 4.2.0 — Tuan quyết 2026-12-14 (T094): bỏ hẳn chức năng dùng tên tệp làm ngữ cảnh dịch (hộp tích GUI, bước LLM `check-title` và `DUB_SOURCE_TITLE`); giữ `DUB_SERIES_TITLE` cho kho tên riêng theo bộ phim.
 Version 4.1.0 — Tuan quyết 2026-12-14 (T093): bật mặc định nhận vai người nói từ khung hình tĩnh 768px (`DUB_CLOUD_VISION=1`, `DUB_CLOUD_VISION_REASONING=none`); khi có video nguồn, các khung hình tĩnh của từng câu thoại được gửi kèm văn bản lên LLM cloud (`DUB_CLOUD_VISION=0` giữ toàn bộ khung hình trong máy).
@@ -27,7 +28,7 @@ App Windows, giao diện, kiểm tra đầu vào, trạng thái và điều ph�
 
 ### III. GPU được kiểm chứng trên phần cứng đích
 
-Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch và hậu kiểm chạy qua **Antigravity CLI (`agy`)** chính chủ đã đăng nhập trên máy (mặc định `gemini-helium-medium`, cho người dùng chọn từ `agy models`, giới hạn 1–4 luồng song song, mặc định 2; tái sử dụng phiên `stream-json` và tự cắt phiên khi chạm 200.000 token ngữ cảnh). App kiểm tra `agy` khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi chưa đăng nhập hoặc hết hạn mức. Không trích xuất hay proxy OAuth token. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
+Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch và hậu kiểm chạy qua **Antigravity CLI (`agy`)** chính chủ đã đăng nhập trên máy (mặc định `gemini-helium-high` với E tự chủ dịch và biên tập trong một phiên, Vision chỉ cấp bảng 4×4, không yêu cầu Bible hay phân vai, cho người dùng chọn từ `agy models`, riêng Chat giới hạn 1–4 luồng song song, mặc định 2; tái sử dụng phiên `stream-json` và tự cắt phiên khi chạm 200.000 token ngữ cảnh). App kiểm tra `agy` khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi chưa đăng nhập hoặc hết hạn mức. Không trích xuất hay proxy OAuth token. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
 
 ### IV. Giao diện phản hồi và trạng thái phục hồi được
 
@@ -54,4 +55,4 @@ Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồn
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 5.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-23
+**Version**: 5.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-26

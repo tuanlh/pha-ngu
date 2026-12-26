@@ -327,3 +327,7 @@ Dùng hàng dịch cuối và mốc nguồn khi kiểm quan hệ, cả khi đồ
 ## QA Helium High 4×4
 
 Lưu quy trình đã dùng trong qa/grid4_trial.py. Tạo thư mục mới ngoài Project, kiểm SQLite, job, Bible và manifest trước khi ghép ảnh. Dùng đúng prompt hai lượt đã thử. Đo riêng chuẩn bị, dịch và tổng. Không thay luồng GUI.
+
+## Mặc định E 4×4 cho job mới
+
+Rust lưu cờ grid4_translation theo job, thiếu cờ dùng đường cũ. Python dùng chung bộ ghép và prompt QA. Đặt checkpoint riêng theo nguồn, ảnh, nhiệm vụ và model. Bỏ qua đồng bộ Bible.

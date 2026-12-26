@@ -9,7 +9,7 @@ startup/input overhead for both text and vision sessions.
 
 Environment variables:
 - DUB_AGY_BIN                 Path to `agy` executable (default: `agy`, with `~/.local/bin/agy.exe` fallback).
-- DUB_AGY_MODEL               Model slug from `agy models` (default: saved SQLite setting or `gemini-helium-medium`).
+- DUB_AGY_MODEL               Model slug from `agy models` (default: saved SQLite setting or `gemini-helium-high`).
 - DUB_AGY_MAX_CONCURRENT      Concurrent `agy` turns (default: saved SQLite setting or 2, clamped 1..4).
 - DUB_AGY_MAX_CONTEXT_TOKENS  Recycle session once active context >= N tokens (default: 200000).
 - DUB_AGY_GRID_COLS           Contact-sheet columns for Vision frames (default: 3).
@@ -37,7 +37,7 @@ import time
 import agy_timing as timing
 
 SETTING_NAME = "cloud_api"
-DEFAULT_MODEL = "gemini-helium-medium"
+DEFAULT_MODEL = "gemini-helium-high"
 DEFAULT_MAX_CONCURRENT = 2
 MIN_CONCURRENT = 1
 MAX_CONCURRENT_LIMIT = 4
@@ -972,7 +972,7 @@ class AgyClient:
             pass
 
     def run_autonomous_task(self, root, workspace, goal, *, timeout=DEFAULT_TIMEOUT,
-                            stop_root=None, require_draft=False, agent_led=False):
+                            stop_root=None, require_draft=False, agent_led=False, rules=None):
         """Explicit full-permission, single-task mode only. Never reuse a chat session."""
         from agy_autonomous import check_stop, run_task
 
@@ -989,7 +989,7 @@ class AgyClient:
         try:
             result = run_task(root, workspace, goal, executable=self.executable,
                               model=self.model, timeout=timeout if agent_led else deadline - time.monotonic(),
-                              stop_root=stop_root, require_draft=require_draft, agent_led=agent_led)
+                              stop_root=stop_root, require_draft=require_draft, agent_led=agent_led, rules=rules)
             elapsed = time.monotonic() - (deadline - timeout)
             usage = result.get("usage") or {}
             observed = {field: usage[k] for k, field in USAGE_FIELDS.items() if k in usage}

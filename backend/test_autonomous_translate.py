@@ -55,6 +55,34 @@ class OfflineRoute(unittest.TestCase):
         with patch.object(self.client, "chat", side_effect=AssertionError("unexpected fallback")):
             ct.run(self.src, self.out, self.client)
 
+    def test_grid4_translation_and_resume(self):
+        from PIL import Image
+        for path in self.frames.iterdir():
+            Image.new("RGB", (192, 108), "red").save(path)
+
+        def respond(evidence, ws, goal, **opts):
+            self.calls.append(ws)
+            self.assertTrue(opts["agent_led"])
+            self.assertIn("biên tập viên", goal)
+            self.assertIn("4×4", goal)
+            self.assertNotIn("Bible", goal + opts["rules"])
+            self.assertEqual({p.name for p in ws.iterdir()}, {"thoại.tsv", "out", "frames"})
+            self.assertEqual([p.name for p in (ws / "frames").iterdir()], ["001-002.jpg"])
+            (ws / "out/final.tsv").write_text("1\tChào!\n2\tTạm biệt.", encoding="utf8")
+            return {}
+
+        with patch.dict(os.environ, DUB_GRID4="1"), patch.object(self.client, "run_autonomous_task", respond):
+            self.run_stage()
+            self.run_stage()
+            self.assertEqual(len(self.calls), 1)
+            self.assertEqual(read_json(self.out), [dict(x, vi=v) for x, v in zip(self.lines, ["Chào!", "Tạm biệt."])])
+            Image.new("RGB", (192, 108), "green").save(next(self.frames.iterdir()))
+            self.run_stage()
+            self.assertEqual(len(self.calls), 2)
+            (self.root / "autonomous/STOP").touch()
+            with self.assertRaises(RuntimeError):
+                self.run_stage()
+
     def test_resume_image_hash_and_stop(self):
         with patch.object(self.client, "run_autonomous_task", side_effect=RuntimeError("interrupted")):
             with self.assertRaisesRegex(RuntimeError, "interrupted"):

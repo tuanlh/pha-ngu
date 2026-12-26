@@ -2285,6 +2285,24 @@ def run(source, output, client=None):
     progress(0.02, f"Đang dịch bằng Antigravity CLI ({client.model}).")
     proj_dir = (os.environ.get("DUB_PROJECT_DIR") or "").strip()
     proj_id = (os.environ.get("DUB_PROJECT_ID") or "").strip()
+    if accumulating and os.getenv("DUB_GRID4") == "1":
+        from grid4 import translate
+        if (proj_dir or proj_id) and not (proj_dir and proj_id and Path(proj_dir).resolve().name == proj_id
+                                         and output.parent.name == os.getenv("DUB_EPISODE_ID", output.parent.name)):
+            raise ValueError("Unexpected Project or episode")
+        images = vision_speakers.active(output)
+        started = time.monotonic()
+        with timing.span("autonomous"):
+            rows, cached = translate(client, lines, output, images, progress, waiting)
+        elapsed = round(time.monotonic() - started, 1)
+        write_json(output.with_name(output.name + ".cloud-stats.json"), {
+            "model": client.model, "format": client.config["format"], "lines": len(lines), "batches": 1,
+            "translate_seconds": elapsed, "vision_translate_seconds": elapsed, "review": True,
+            "translation_mode": mode, "workflow": "grid4", "checkpoint_hit": cached,
+            "vision_sheets": (len(lines) + 15) // 16 if images else 0, **client.usage})
+        write_json(output, rows)
+        progress(1.0, f"Đã lưu {len(rows)} đoạn dịch tiếng Việt.")
+        return
     proj_bible = project_bible.load(proj_dir, proj_id) if proj_dir else None
     if proj_bible is not None and accumulating:
         from project_sync import prior_on_resume

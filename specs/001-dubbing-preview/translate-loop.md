@@ -123,3 +123,7 @@ Giữ phân biệt chứng cứ tên bằng chữ và gợi ý dựa trên ảnh
 ## QA Helium High 4×4
 
 Chạy QA riêng khi có phê duyệt. Đặt PYTHONPATH=backend;qa và dùng python qa/grid4_trial.py --help. Mỗi phiên tự chọn công cụ và cách biên tập. Đo mức sửa từ những phiên bản final.tsv quan sát được, không coi đó là bằng chứng đã đọc từng dòng. So USD theo đơn giá riêng cho input, output gồm suy luận và cache đọc. Không suy chi phí từ phần trăm quota.
+
+## Mặc định E 4×4 cho job mới
+
+Job E mới dùng gemini-helium-high theo mặc định. Một phiên tự chủ cho cả job, đọc lại và biên tập trước khi giao. Không cần phân vai, Bible hay ảnh đơn. Cấu hình đã lưu và snapshot job cũ vẫn có hiệu lực.

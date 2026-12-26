@@ -1325,3 +1325,7 @@ Thử nghiệm chuyên gia dùng 261.144 token Medium và 434.998 High. Điểm 
 ## QA Helium High 4×4
 
 Ngày 26/12 Tuan chọn Helium High sau so sánh tuần tự bốn model trên 337 câu. Trên 313 câu chung, số đạt của Helium Medium, High, Neon Low và Medium là 298, 300, 288 và 301. High không có lỗi vừa hoặc nặng và rẻ hơn Neon Medium theo đơn giá API quy đổi. Bỏ so quota chung. Thiếu đối chứng ảnh đơn cùng cấu hình High. Giữ tên từ phim dù nghi có lỗi kịch bản.
+
+## Mặc định E 4×4 cho job mới
+
+Chọn cách đã thử trên 337 + 415 câu, tổng 473,51 giây cho hai phiên. Không áp đặt thêm lượt gọi, phân vai hay lập hồ sơ. Đánh đổi là thiếu bộ nhớ tên và xưng hô liên tập. Chưa đo lại phim khi tích hợp.

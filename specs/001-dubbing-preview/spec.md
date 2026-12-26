@@ -219,3 +219,7 @@ Giữ nguyên mô tả dài. Khi chỉ có xưng hô một chiều, kiểm đún
 ## QA Helium High 4×4
 
 Bản thử độc lập cho từng đoạn đã khóa dùng gemini-helium-high, chỉ dịch và biên tập. Cấp thoại và bảng ảnh 4×4 theo ID. Giữ tên theo phim. Không giao Bible, nhãn vai, lịch sử đoạn trước hay đáp án. Không đổi mặc định ứng dụng.
+
+## Mặc định E 4×4 cho job mới
+
+Ngày 26/12 Tuan chuyển phương án QA thành mặc định. Job E mới dùng Helium High nếu chưa chọn model riêng. Chỉ dịch và biên tập, giữ tên theo nguồn phim, không yêu cầu vai, không đọc hay cập nhật Bible. Giữ lựa chọn Chat, tắt Vision và job cũ. Quyết định này thay yêu cầu tích lũy Bible trong E mới.

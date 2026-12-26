@@ -38,7 +38,7 @@ Từ **v0.4.0**, Phá Ngữ dùng Antigravity CLI (`agy`) của Google cho Film 
 
 **Chuẩn bị → Tách âm và OCR → Nhận dạng lời thoại → Dịch và soát → Tạo giọng → Trộn âm và xuất MP4.**
 
-- **Film Bible theo Project.** Các tập cùng bộ phim dùng chung hồ sơ nhân vật, quan hệ xưng hô, thuật ngữ và tóm tắt. App lập ngữ cảnh khi dịch và cập nhật hồ sơ theo tập. Bạn có thể sửa hoặc khóa các mục đã duyệt trong **Nhân vật**, **Sơ đồ quan hệ** và **Film Bible**.
+- **Film Bible theo Project.** Các tập cùng bộ phim dùng chung hồ sơ nhân vật, quan hệ xưng hô, thuật ngữ và tóm tắt. Chat nhiều lượt dùng và cập nhật hồ sơ theo tập. E tự kiểm cho job mới dịch độc lập, không đọc hay cập nhật Film Bible. Prompt E không kèm ghi chú Project hoặc hồ sơ thể loại. Bạn có thể sửa hoặc khóa các mục đã duyệt trong **Nhân vật**, **Sơ đồ quan hệ** và **Film Bible**.
 - **Dịch có ngữ cảnh.** OCR trên CPU đọc phụ đề trên hình, ASR nhận dạng giọng gốc và Vision dùng khung hình để hỗ trợ xác định ai đang nói với ai. Bản dịch được soát và sửa các lỗi phát hiện được. Chữ khó đọc, cảnh đông người hoặc lời thoại chồng nhau vẫn có thể gây lỗi.
 - **Âm thanh ba lớp.** BS-RoFormer tách nền và giọng gốc. Phá Ngữ hạ giọng gốc khi có lời Việt, rồi trộn nền, giọng gốc và giọng Việt vào MP4 mới. Tệp nguồn được giữ nguyên. [Thiết kế trộn âm](specs/001-dubbing-preview/mix.md)
 
@@ -46,8 +46,8 @@ Từ **v0.4.0**, Phá Ngữ dùng Antigravity CLI (`agy`) của Google cho Film 
 
 1. Mở **Tệp → Cấu hình Antigravity (agy)…**. Nếu thiếu CLI, bấm **Cài Antigravity CLI** hoặc tự cài CLI cho Windows theo [hướng dẫn của Google](https://antigravity.google/docs/install/?tab=cli).
 2. Bấm **Đăng nhập** và hoàn tất trong trình duyệt. Nếu cài thủ công, mở terminal mới rồi chạy `agy login` và `agy models` để kiểm tra CLI và xem model.
-3. Job mới mặc định dùng **E tự kiểm** với `gemini-helium-medium`. Phiên AGY tự chủ dùng toàn quyền tài khoản Windows hiện tại, kể cả shell và đường dẫn ngoài thư mục job. Có thể chọn **Chat nhiều lượt** hoặc model khác trước khi tạo job. E dịch tuần tự để giữ mạch, cài đặt 1–4 luồng dành cho chat. Bấm **Kiểm tra lại**, rồi lưu khi trạng thái là **Sẵn sàng**.
-4. Khi phiên hết hạn, chọn **Đăng nhập lại** để thay phiên AGY hiện tại trên máy. Khi hết hạn mức, chờ hạn mức mở lại rồi tiếp tục từ điểm lưu. Job mới giữ model và cách dịch đã chọn lúc tạo. Job cũ chưa có trường này tiếp tục bằng chat. Lỗi E không tự chuyển sang chat. Giới hạn model, hạn mức và chi phí phụ thuộc tài khoản và dịch vụ Google.
+3. Job mới mặc định dùng **E tự kiểm** với `gemini-helium-high` nếu chưa chọn model riêng. Khi có video và bật Vision, AGY nhận bảng ảnh ghép 4×4 theo số câu. AGY dịch rồi đọc lại và biên tập toàn bộ trong một phiên, không cần gán vai. Phiên AGY tự chủ dùng toàn quyền tài khoản Windows hiện tại, kể cả shell và đường dẫn ngoài thư mục job. Có thể chọn **Chat nhiều lượt** hoặc model khác trước khi tạo job. E dịch tuần tự để giữ mạch, cài đặt 1–4 luồng dành cho chat. Bấm **Kiểm tra lại**, rồi lưu khi trạng thái là **Sẵn sàng**.
+4. Khi phiên hết hạn, chọn **Đăng nhập lại** để thay phiên AGY hiện tại trên máy. Khi hết hạn mức, chờ hạn mức mở lại rồi tiếp tục từ điểm lưu. Job mới giữ model và cách dịch đã chọn lúc tạo. Job E cũ giữ quy trình Bible và phân vai. Job chưa lưu cách dịch tiếp tục bằng chat. Lỗi E không tự chuyển sang chat. Giới hạn model, hạn mức và chi phí phụ thuộc tài khoản và dịch vụ Google.
 
 ![Cài đặt Antigravity sau khi kiểm tra model thành công](docs/images/19-antigravity-agy.png)
 
@@ -66,7 +66,7 @@ Từ **v0.4.0**, Phá Ngữ dùng Antigravity CLI (`agy`) của Google cho Film 
 
 ## Dữ liệu, hạn mức và quyền riêng tư
 
-- Tệp video đầy đủ và âm thanh được xử lý trên máy. Dịch cần Internet và gửi lời thoại, văn bản phụ đề đã đọc, ngữ cảnh Film Bible và nội dung soát/sửa qua Antigravity CLI. Khi Vision bật, mặc định nếu có video nguồn, ứng dụng có thể gửi bảng ảnh ghép từ khung hình tĩnh và ảnh tham chiếu nhân vật của Project.
+- Tệp video đầy đủ và âm thanh được xử lý trên máy. Dịch cần Internet và gửi lời thoại, văn bản phụ đề đã đọc và nội dung soát/sửa qua Antigravity CLI. Chat còn dùng ngữ cảnh Film Bible. Khi Vision bật, mặc định nếu có video nguồn, ứng dụng có thể gửi bảng ảnh ghép từ khung hình tĩnh và với Chat có thể gửi thêm ảnh tham chiếu nhân vật của Project.
 - Người dùng nâng cao có thể đặt biến môi trường `DUB_CLOUD_VISION=0` trước khi mở app để tắt Vision. Phần dịch văn bản vẫn cần dịch vụ trực tuyến. Chỉ dùng video và ảnh bạn được phép gửi cho dịch vụ đó.
 - Phá Ngữ miễn phí. Tài khoản Antigravity có hạn mức và có thể phát sinh phí theo gói dịch vụ. Thời gian và chất lượng xử lý thay đổi theo video, phần cứng, tải dịch vụ và model.
 - Bản cài giữ lịch sử, dữ liệu làm việc, runtime và model trong `%LOCALAPPDATA%\PhaNgu`. MP4 đầu ra ở cạnh tệp nguồn. Khi gỡ app, giữ dữ liệu nếu muốn dùng lại lịch sử, Project và model đã tải.

@@ -30,6 +30,7 @@ def main():
     if args == ["models"]:
         print("gemini-helium-low\tGemini Helium (Low)")
         if mode != "model_error":
+            print("gemini-helium-high\tGemini Helium (High)")
             print("gemini-helium-medium\tGemini Helium (Medium)")
         return 0
     if args == ["usage"]:

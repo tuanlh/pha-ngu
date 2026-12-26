@@ -2578,4 +2578,10 @@ python qa/grid4_trial.py --project PROJECT_ID --episode 2 --locked LOCKED_DIR --
 
 LOCKED_DIR chứa lines.json và inputs.json. MANIFEST_JSON là bản ghim riêng của đoạn, gồm project, episode (ID job), offset_ms, clip, lines và frames (tên JPG theo mốc giữa → SHA-256). Giữ manifest và ảnh đơn bên ngoài workspace cấp cho AGY.
 
-Verifier ??c l?p x?c nh?n hai h? s? v? hai test gi?. FFmpeg c?nh b?o Fontconfig, ?? ki?m th?m v?ng ch? ID tr?n ? m?u gi? v? ch?y l?i c? hai test ??t.
+Verifier độc lập xác nhận hai hồ sơ và hai test giả. FFmpeg cảnh báo Fontconfig. Kiểm pixel vùng chữ ID trên ô mẫu và cả hai test đều đạt.
+
+## Mặc định E 4×4 cho job mới
+
+Ngày 26/12, Graphify trên a84fb19 với autonomous_translate, translate_sections, grid4_trial dẫn tới cloud_translate.run. Đọc thêm cấu hình job Rust, script QA và tệp mới ngoài graph. cargo test --offline qua 90 test thư viện và 15 test ứng dụng. 59 test Python qua trong test_grid4_trial, test_autonomous_translate, test_autonomous_bible, test_agy_client và test_autonomous_project_trial sau khi ghim model của fixture cũ theo trial.MODEL.
+
+work/grid4-offline-jekox_qu dùng backend chép riêng, không PYTHONPATH, CLI giả, 17 dòng tổng hợp, xác nhận tay và 17 JPG đơn bên ngoài workspace. Chỉ hai bảng 001-016 và 017-017 trong frames, bảng cuối 3072×1728. Lượt sau lấy checkpoint, đúng mốc, giới tính, câu xác nhận và model High. Prompt QA sinh ra khớp a84fb19. App thêm chỉ dẫn giữ tên theo phim. Verifier độc lập kiểm 4 test và CLI giả 17 câu, không phát hiện lỗi chặn. Cảnh báo Fontconfig không làm mất số ID trong test pixel. Chưa chạy installer, phim, AGY thật hay chấm lại.

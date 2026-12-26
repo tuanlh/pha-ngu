@@ -82,3 +82,7 @@ Các trường văn bản mô tả role, meaning, relation và note không còn 
 ## QA Helium High 4×4
 
 Đầu vào QA gồm lines.json khóa, inputs.json, manifest gốc của đoạn có SHA-256 clip và từng JPG, ảnh giữa câu. Workspace chỉ chứa hướng dẫn, thoại.tsv, frames theo khoảng ID và out. Nhận out/final.tsv UTF-8 hai cột ID và lời Việt. Ghép lại đúng thời gian nguồn, giữ offset trong manifest. Không đồng bộ Project.
+
+## Mặc định E 4×4 cho job mới
+
+Job E mới truyền DUB_GRID4=1. QA khóa giữ hợp đồng riêng. Workspace nhận thoại.tsv và khi bật Vision chỉ nhận bảng JPG 4×4 theo khoảng ID. out/final.tsv có hai cột ID và tiếng Việt. Kiểm đủ thứ tự rồi khôi phục mốc, giọng và xác nhận tay từ nguồn. Không tạo project-sync.json.

@@ -716,7 +716,8 @@ mod tests {
 pub(crate) fn configure_translation(cmd: &mut std::process::Command, job: &crate::Job) {
     let saved = job.translation_settings.as_ref();
     let mode = if saved.is_some_and(|s| s.autonomous) { "autonomous" } else { "chat" };
-    cmd.env("DUB_TRANSLATION_MODE", mode);
+    cmd.env("DUB_TRANSLATION_MODE", mode)
+        .env("DUB_GRID4", if job.grid4_translation && mode == "autonomous" { "1" } else { "0" });
     if let Some(settings) = saved {
         cmd.env("DUB_AGY_MODEL", &settings.model)
             .env("DUB_AGY_MAX_CONCURRENT", settings.max_concurrent.to_string());
