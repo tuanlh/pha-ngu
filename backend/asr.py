@@ -4,7 +4,7 @@ import math
 import os
 from pathlib import Path
 import re
-from agy_timing import model_device, span
+from agy_timing import event, model_device, span
 from subtitle_evidence import load_evidence
 from subtitle_timeline import FILLER_CHAR, compact, fuse, is_sound_effect
 
@@ -260,6 +260,54 @@ def transcribe_chunks(model, audio, chunks, duration_ms, batch_size):
     return lines
 
 
+def repeated_generation_tail(tokens):
+    """Identify sustained repetition of a short token pattern."""
+    if len(tokens) < 64:
+        return False
+    return any(
+        tokens[-(64 // period * period):] == tokens[-period:] * (64 // period)
+        for period in range(1, 9)
+    )
+
+
+def guard_repeated_generation(model, torch):
+    """Opt-in QA guard for a decoder row that repeats while other rows finish."""
+    from transformers import StoppingCriteria, StoppingCriteriaList
+    from time import perf_counter
+
+    original = model.generate
+    generation_config = model.generation_config or model.thinker.generation_config
+    eos = generation_config.eos_token_id
+    special = set(eos if isinstance(eos, (tuple, list)) else (eos,))
+    special.add(generation_config.pad_token_id)
+
+    class StopRepeating(StoppingCriteria):
+        def __init__(self, prefix_length):
+            self.prefix_length = prefix_length
+            self.stopped = set()
+
+        def __call__(self, input_ids, scores, **kwargs):
+            steps = input_ids.shape[1] - self.prefix_length
+            if steps < 128 or steps % 8:
+                return False
+            started = perf_counter()
+            flags = [not special.intersection(tokens) and repeated_generation_tail(tokens)
+                     for tokens in input_ids[:, -64:].tolist()]
+            new = {i for i, flag in enumerate(flags) if flag} - self.stopped
+            if new:
+                event("asr_generation_repetition_stop", started, steps=steps, rows=len(new))
+                self.stopped.update(new)
+            return torch.tensor(flags, dtype=torch.bool, device=input_ids.device)
+
+    def generate(*args, **kwargs):
+        prefix = kwargs["input_ids"].shape[1]
+        criteria = StoppingCriteriaList(kwargs.pop("stopping_criteria", None) or [])
+        criteria.append(StopRepeating(prefix))
+        return original(*args, stopping_criteria=criteria, **kwargs)
+
+    model.generate = generate
+
+
 def run(source, output):
     batch_size = bounded_env_int("DUB_ASR_BATCH", default=DEFAULT_BATCH_SIZE, maximum=32)
     progress(0.0, "Đang phân đoạn lời thoại bằng VAD và nạp Qwen3-ASR 1.7B trên GPU.")
@@ -297,6 +345,8 @@ def run(source, output):
         )
 
     try:
+        if os.getenv("DUB_ASR_REPEAT_GUARD") == "1":
+            guard_repeated_generation(model.model, torch)
         if os.getenv("DUB_AGY_TIMING"):
             model_device("asr_model_device", model.model, model.backend)
             model_device("asr_aligner_device", model.forced_aligner.model)

@@ -967,6 +967,80 @@ class LongFilmHistoryTests(unittest.TestCase):
         self.assertIn("台词1500", earlier)  # 3200 // 1500 - 1 = 1: the block starts at line index 1500
         self.assertIn("台词3199", earlier)
 
+    def test_compact_review_and_fix_preserve_the_targets_and_main_history(self):
+        lines = [line(i * 2000, f"台词{i}。") for i in range(100)]
+        done = {i: f"lời {i}." for i in range(100)}
+        profile = load_profile("base")
+        with patch.dict(os.environ, {"DUB_CLOUD_HISTORY": "1", "DUB_AGY_COMPACT_REPAIR": "1"}):
+            main = ct.batch_user(lines, 80, 95, done, {}, profile, first=3)
+            fix = ct.batch_user(lines, 80, 95, done, {}, profile, [83], {83: "fix meaning"}, first=3)
+            review = ct.review_user(lines, 80, 95, done, {}, profile, {}, {}, first=3)
+        self.assertIn("台词3。", main)
+        for prompt in (fix, review):
+            self.assertNotIn("台词3。", prompt)
+            self.assertIn("台词40。", prompt)
+            self.assertIn("台词94。", prompt)
+        self.assertEqual(fix.count("台词83。"), 1)
+        self.assertIn("84|", fix.split("Translate these lines again")[-1])
+        self.assertIn("fix meaning", fix)
+        self.assertIn("lời 83.", review)
+
+    def test_split_acupoint_count_and_tentative_recognition(self):
+        from cloud_dialogue_checks import restore_split_meaning
+
+        rows = [line(0, "其中不致命的要穴72处", end=1200), line(1250, "致命的36处。", end=1900)]
+        self.assertEqual(restore_split_meaning(rows, 1, "Ba sáu tử."), "Ba mươi sáu tử huyệt.")
+        self.assertEqual(restore_split_meaning(rows, 1, "Ba mươi sáu tử huyệt."), "Ba mươi sáu tử huyệt.")
+        rows[0]["zh"] = "这次事故有72人受伤"
+        self.assertEqual(restore_split_meaning(rows, 1, "Ba sáu tử."), "Ba sáu tử.")
+        rows = [line(0, "她不会认出我来", end=900), line(900, "要和我打招呼吧", end=1500)]
+        roles = {0: "甲>乙", 1: "甲>乙"}
+        self.assertEqual(restore_split_meaning(rows, 0, "Chắc nhận ra mình,", roles), "Lẽ nào nhận ra mình,")
+        self.assertEqual(restore_split_meaning(rows, 0, "Chắc nhận ra mình,", {0: "甲>乙", 1: "乙>甲"}), "Chắc nhận ra mình,")
+        for negative in ("Chắc chắn không nhận ra tôi.", "Chắc chắn chưa nhận ra tôi.", "Chắc cô ấy không nhận ra mình."):
+            self.assertEqual(restore_split_meaning(rows, 0, negative, roles), negative)
+        rows[0]["zh"] = "她不会认出我来。"
+        self.assertEqual(restore_split_meaning(rows, 0, "Chắc cô ấy không nhận ra mình.", roles),
+                         "Chắc cô ấy không nhận ra mình.")
+        rows[0]["zh"] = "她不会知道这件事"
+        rows[1]["zh"] = "要保密吧。"
+        self.assertEqual(restore_split_meaning(rows, 0, "Chắc cô ấy không biết chuyện này.", roles),
+                         "Chắc cô ấy không biết chuyện này.")
+
+    def test_split_lineage_title_belongs_to_parent_instead_of_child(self):
+        from cloud_dialogue_checks import restore_split_lineage
+
+        source = [
+            line(0, "咱们海城地下世界老大", end=1400),
+            line(1400, "孟爷的公子，孟义成", end=2800),
+        ]
+        bible = {
+            "characters": [
+                {"zh": "孟爷", "vi": "Mạnh Gia"},
+                {"zh": "孟义诚", "aliases": ["孟义成", "孟少"], "vi": "Mạnh Nghĩa Thành"},
+            ],
+            "glossary": [{"zh": "海城", "vi": "Hải Thành"}],
+        }
+        previous = {0: "Công tử của Mạnh Gia,", 1: "Trùm giới ngầm Mạnh Nghĩa Thành,"}
+        self.assertEqual(restore_split_lineage(source, previous, bible), {
+            0: "Trùm giới ngầm Hải Thành là Mạnh Gia.",
+            1: "Con trai ông ấy, Mạnh Nghĩa Thành,",
+        })
+        doubled = [source[0], line(1400, "孟爷的儿子孟义成孟少", end=2800)]
+        self.assertEqual(restore_split_lineage(doubled, previous, bible),
+                         restore_split_lineage(source, previous, bible))
+        unmatched = [source[0], line(1400, "孟爷的儿子孟义成梁少", end=2800)]
+        self.assertEqual(restore_split_lineage(unmatched, previous, bible), {})
+        named_first = [line(0, "孟少是咱们海城地下世界老大", end=1400),
+                       line(1400, "孟爷的儿子。", end=2800)]
+        self.assertEqual(restore_split_lineage(named_first, previous, bible), {
+            0: "Mạnh Nghĩa Thành là con trai Mạnh Gia,",
+            1: "ông trùm giới ngầm Hải Thành.",
+        })
+        self.assertEqual(restore_split_lineage(source, previous, {**bible, "glossary": []}), {})
+        self.assertEqual(restore_split_lineage([source[0], {**source[1], "confirmed_dialogue": {"vi": "Đã duyệt"}}],
+                                              previous, bible), {})
+
 
 class SplitOnCutTests(unittest.TestCase):
     """A request that thinks through its whole budget and returns no line is split in two, not asked again."""
@@ -2204,6 +2278,18 @@ class VisionOverlapTests(unittest.TestCase):
             ct.run(source, experimental, resumed)
             self.assertEqual(resumed.prompts, [])
             self.assertEqual(read_json(baseline), read_json(experimental))
+
+            # A valid, unfinished group must not start before a later stale group is checked.
+            with patch.dict(os.environ, {"DUB_TRANSLATION_MODE": "chat"}):
+                early = experimental.with_name("experimental.json.cloud-checkpoint-group-1.json")
+                late = experimental.with_name("experimental.json.cloud-checkpoint-group-3.json")
+                write_json(early, {**read_json(early), "batches": {}})
+                write_json(late, {**read_json(late), "key": "old-version"})
+                original = (early.read_bytes(), late.read_bytes())
+                with self.assertRaisesRegex(ValueError, "Checkpoint chat"):
+                    ct.run(source, experimental, resumed)
+                self.assertEqual(resumed.prompts, [])
+                self.assertEqual(original, (early.read_bytes(), late.read_bytes()))
 
             first_group.clear()
             resuming, fail_vision = False, True

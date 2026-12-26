@@ -68,6 +68,14 @@ class AgyClientTests(unittest.TestCase):
         })
         self.assertEqual(agy_client.context_size_from_usage(d2), 2322 + 12828 + 27)
 
+    def test_usage_delta_preserves_missing_and_regressed_counters(self):
+        previous = {"input_tokens": 100, "output_tokens": 30, "thinking_tokens": 21}
+        current = {"input_tokens": 140, "output_tokens": 25, "cache_read_tokens": 0}
+        self.assertEqual(agy_client.usage_delta(current, previous), {
+            "input_tokens": 40,
+            "cache_read_tokens": 0,
+        })
+
     def test_load_settings_from_sqlite_and_migrates_legacy_model(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "pha-ngu.sqlite3"
@@ -114,12 +122,16 @@ class AgyClientTests(unittest.TestCase):
                 "for line in sys.stdin:\n"
                 "    if not line.strip(): continue\n"
                 "    turn += 1\n"
-                "    ctx = 120000 if turn == 1 else 210000\n"
+                "    content = json.loads(line)['message']['content']\n"
+                "    conv = '' if 'missing-identity' in content else 'conv-2' if 'rotate-identity' in content else 'conv-1'\n"
+                "    ctx = (120000, 150000, 210000)[turn - 1]\n"
                 "    if turn == 1:\n"
                 "        print(json.dumps({'event':'init','conversation_id':'conv-1'}), flush=True)\n"
                 "    step_u = {'input_tokens': ctx - 1000, 'cache_read_tokens': 900, 'output_tokens': 100, 'thinking_tokens': 50, 'total_tokens': ctx}\n"
                 "    print(json.dumps({'event':'step_update','step_update':{'step_type':'agent_response','state':'DONE','usage':step_u}}), flush=True)\n"
-                "    print(json.dumps({'event':'result','result':{'conversation_id':'conv-1','status':'SUCCESS','response':f'ok-{turn}','num_turns':turn,'usage':step_u}}), flush=True)\n",
+                "    result_u = {**step_u, 'output_tokens': 100 * turn}\n"
+                "    if turn == 2: del result_u['output_tokens']\n"
+                "    print(json.dumps({'event':'result','result':{'conversation_id':conv,'status':'SUCCESS','response':f'ok-{turn}','num_turns':turn,'usage':result_u}}), flush=True)\n",
                 encoding="utf-8",
             )
             wrapper = Path(tmp) / ("fake_agy.cmd" if os.name == "nt" else "fake_agy.sh")
@@ -131,23 +143,60 @@ class AgyClientTests(unittest.TestCase):
 
             session = agy_client.AgySession("gemini-helium-medium", max_context_tokens=200_000, executable=str(wrapper))
             try:
-                t1, _, m1 = session.send_turn("turn 1", timeout=15)
+                task = ("A detailed translation policy. " * 50, "translate these rows", False)
+                full_prompt = agy_client.prepare_text_prompt(*task)
+                t1, _, m1 = session.send_turn(full_prompt, timeout=15, text_task=task)
                 self.assertEqual(t1, "ok-1")
                 self.assertFalse(m1["recycled"])
                 self.assertEqual(m1["context_tokens"], 120_000)
+                self.assertFalse(m1["reused_text_policy"])
+                self.assertEqual(m1["prompt_chars"], len(full_prompt))
 
                 # Below 200K -> stays in same session (turn 2, not recycled)
-                t2, _, m2 = session.send_turn("turn 2", timeout=15)
+                t2, d2, m2 = session.send_turn(full_prompt, timeout=15, text_task=task)
                 self.assertEqual(t2, "ok-2")
                 self.assertFalse(m2["recycled"])
                 self.assertEqual(m2["session_turn"], 2)
-                self.assertEqual(m2["context_tokens"], 210_000)
+                self.assertEqual(m2["context_tokens"], 150_000)
+                self.assertNotIn("output_tokens", d2)
+                self.assertTrue(m2["reused_text_policy"])
+                self.assertLess(m2["prompt_chars"], len(full_prompt))
 
-                # At/above 200K -> recycles before turn 3
-                t3, _, m3 = session.send_turn("turn 3", timeout=15)
-                self.assertEqual(t3, "ok-1")
-                self.assertTrue(m3["recycled"])
-                self.assertEqual(m3["session_turn"], 1)
+                changed = ("A different policy.", "review these rows", False)
+                t3, d3, m3 = session.send_turn(agy_client.prepare_text_prompt(*changed), timeout=15, text_task=changed)
+                self.assertEqual(t3, "ok-3")
+                self.assertEqual(d3["output_tokens"], 200)
+                self.assertEqual(m3["usage_span_turns"]["output_tokens"], 2)
+                self.assertEqual(m3["context_tokens"], 210_000)
+                self.assertFalse(m3["reused_text_policy"])
+
+                # At/above 200K -> recycles before turn 4 and starts a new ledger.
+                t4, d4, m4 = session.send_turn(agy_client.prepare_text_prompt(*changed), timeout=15, text_task=changed)
+                self.assertEqual(t4, "ok-1")
+                self.assertTrue(m4["recycled"])
+                self.assertEqual(m4["session_turn"], 1)
+                self.assertEqual(d4["output_tokens"], 100)
+                self.assertEqual(m4["usage_span_turns"]["output_tokens"], 1)
+                self.assertFalse(m4["reused_text_policy"])
+
+                rotated = (changed[0], "rotate-identity", False)
+                text, delta, meta = session.send_turn(agy_client.prepare_text_prompt(*rotated), timeout=15,
+                                                      text_task=rotated)
+                self.assertEqual(text, "")
+                self.assertTrue(meta["policy_reset"])
+                self.assertEqual(meta["conversation_id"], "conv-2")
+                self.assertEqual(delta["input_tokens"], 149_000)
+
+                text, _, meta = session.send_turn(agy_client.prepare_text_prompt(*changed), timeout=15, text_task=changed)
+                self.assertEqual(text, "ok-1")
+                self.assertFalse(meta["reused_text_policy"])
+                unknown = (changed[0], "missing-identity", False)
+                text, delta, meta = session.send_turn(agy_client.prepare_text_prompt(*unknown), timeout=15,
+                                                      text_task=unknown)
+                self.assertEqual(text, "")
+                self.assertTrue(meta["policy_reset"])
+                self.assertEqual(meta["conversation_id"], "")
+                self.assertEqual(delta, {})
             finally:
                 session.close()
 

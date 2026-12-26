@@ -94,6 +94,80 @@ def condition_missing(line, following, vi, following_vi):
                 or _implicit_condition(source, consequence))
 
 
+def restore_split_meaning(lines, index, vi, labels=None):
+    """Resolve narrow elliptical continuations using the adjoining source card."""
+    line = lines[index]
+    if line.get("confirmed_dialogue"):
+        return vi
+    original = mandarin(line).strip()
+    source = original.rstrip("。.!！")
+    count = re.fullmatch(r"致命的([1-9][0-9]?)处", source)
+    if count and index:
+        previous = lines[index - 1]
+        if (0 <= line["start_ms"] - previous["end_ms"] <= 900
+                and re.search(r"不致命的?(?:要穴|穴位)", mandarin(previous))):
+            from postcheck_rules import spell_vi, vi_numbers
+
+            value = int(count[1])
+            if value not in vi_numbers(vi) or not re.search(r"tử huyệt|chỗ chí mạng|huyệt chí mạng", vi, re.I):
+                return f"{sorted(spell_vi(value))[0].capitalize()} tử huyệt."
+    if (labels and index + 1 < len(lines) and not original.endswith(("。", ".", "！", "!", "？", "?", "…"))
+            and re.match(r"^chắc(?: chắn)?\s+", vi, re.I)
+            and not re.search(r"\b(?:không|chẳng|chưa|chả)\b", vi, re.I)):
+        following = lines[index + 1]
+        if (labels.get(index) and labels[index] == labels.get(index + 1)
+                and 0 <= following["start_ms"] - line["end_ms"] <= 900
+                and re.fullmatch(r".{0,8}不会(?:认出|发现|看见|听见|记得|知道).{0,4}我.{0,4}", source)
+                and re.fullmatch(r"(?:还)?(?:要|想|打算)(?:和|跟|朝|向)我.{1,12}吧[。？?]?", mandarin(following).strip())):
+            return re.sub(r"^chắc(?: chắn)?\s+", "Lẽ nào ", vi, count=1, flags=re.I)
+    return vi
+
+
+def restore_split_lineage(lines, translated, bible):
+    """Keep the underworld title with the named parent when cards split the genealogy."""
+    revisions = {}
+    people = {}
+    for item in bible.get("characters") or ():
+        if item.get("vi"):
+            for name in (item.get("zh"), *(item.get("aliases") or [])):
+                if name:
+                    people.setdefault(name, set()).add(item["vi"])
+    places = {item["zh"]: item["vi"] for item in bible.get("glossary") or ()
+              if item.get("zh") and item.get("vi")}
+    for index in translated:
+        if index + 1 not in translated:
+            continue
+        first, second = lines[index:index + 2]
+        if (first.get("confirmed_dialogue") or second.get("confirmed_dialogue")
+                or not 0 <= second["start_ms"] - first["end_ms"] <= 350):
+            continue
+        title = re.fullmatch(r"(?:([\u3400-\u9fff]{2,6})是)?(?:咱们|我们)?"
+                             r"([\u3400-\u9fff]{1,8})地下世界老大[，,]?", mandarin(first).strip())
+        kin = re.fullmatch(r"([\u3400-\u9fff]{1,12})的(?:公子|儿子)[，,、\s]*([\u3400-\u9fff，,、\s]{0,14})[，,。]?",
+                           mandarin(second).strip())
+        if not title or not kin or title[2] not in places:
+            continue
+        place = places[title[2]]
+        parent = people.get(kin[1], set())
+        child_name = re.sub(r"[，,、\s]+", "", kin[2])
+        if title[1] and not child_name:
+            child = people.get(title[1], set())
+            if len(child) == len(parent) == 1 and child != parent:
+                revisions[index] = f"{next(iter(child))} là con trai {next(iter(parent))},"
+                revisions[index + 1] = f"ông trùm giới ngầm {place}."
+            continue
+        if title[1]:
+            continue
+        child = set(people.get(child_name, ()))
+        for boundary in range(2, len(child_name) - 1):
+            child.update(people.get(child_name[:boundary], set()) & people.get(child_name[boundary:], set()))
+        if len(parent) != 1 or len(child) != 1 or parent == child:
+            continue
+        revisions[index] = f"Trùm giới ngầm {place} là {next(iter(parent))}."
+        revisions[index + 1] = f"Con trai ông ấy, {next(iter(child))},"
+    return revisions
+
+
 def conditional_plan_labels(lines, start, end, labels):
     """Keep a single speaker through a plan, condition, and immediate first-person action."""
     revisions = {}

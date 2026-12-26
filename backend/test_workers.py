@@ -403,6 +403,15 @@ class WorkerTests(unittest.TestCase):
         with patch("faster_whisper.vad.get_speech_timestamps", return_value=[]):
             self.assertEqual(speech_chunks(audio, 62000), [])
 
+    def test_asr_repetition_guard_requires_a_sustained_token_cycle(self):
+        import asr
+
+        self.assertTrue(asr.repeated_generation_tail([91, 13, 14] + [16, 17] * 32))
+        self.assertTrue(asr.repeated_generation_tail([10] * 64))
+        self.assertFalse(asr.repeated_generation_tail([16, 17] * 31))
+        self.assertFalse(asr.repeated_generation_tail([16, 17] * 32 + [35]))
+        self.assertFalse(asr.repeated_generation_tail(list(range(64))))
+
     def test_asr_drops_aligner_tokens_outside_the_speech_chunk(self):
         items = [
             SimpleNamespace(text="嗯", start_time=0.1, end_time=0.3),
@@ -1148,6 +1157,52 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(collapse_unvoiced_ocr_echoes(spoken), spoken)
         separate = [rows[0], {**rows[2], "start_ms": 3300}]
         self.assertEqual(collapse_unvoiced_ocr_echoes(separate), separate)
+
+    def test_dense_ocr_flash_without_lexical_speech_is_not_narrated(self):
+        from subtitle_timeline import drop_unspoken_caption_flashes
+
+        captions = [
+            {"start_ms": i * 400, "end_ms": (i + 1) * 400, "zh": text,
+             "subtitle_primary": "ocr", "subtitle_asr": [], "subtitle_retry": "嗯。"}
+            for i, text in enumerate(("老两口决定暂不告诉女儿", "掌柜决定明早再通知商队", "村长写完家信准备出发了"))
+        ]
+        self.assertEqual(drop_unspoken_caption_flashes(captions), [])
+        repeated = {**captions[0], "start_ms": 4000, "end_ms": 4400}
+        spoken_repeat = {**repeated, "start_ms": 5000, "end_ms": 5400,
+                         "subtitle_asr": [captions[0]["zh"]]}
+        self.assertEqual(drop_unspoken_caption_flashes([*captions, repeated, spoken_repeat]), [spoken_repeat])
+        self.assertEqual(drop_unspoken_caption_flashes([captions[0], repeated]), [captions[0], repeated])
+        self.assertEqual(drop_unspoken_caption_flashes(captions[:2]), captions[:2])
+        heard = [captions[0], {**captions[1], "subtitle_retry": "掌柜决定"}, captions[2]]
+        self.assertEqual(drop_unspoken_caption_flashes(heard), heard)
+        transcript = [{**row, "subtitle_primary": "text"} for row in captions]
+        self.assertEqual(drop_unspoken_caption_flashes(transcript), transcript)
+
+    def test_caption_suffix_and_expansion_share_one_spoken_request(self):
+        from subtitle_timeline import merge_shared_speech_caption_suffixes
+
+        short = {"start_ms": 0, "end_ms": 333, "zh": "让他转800万过来",
+                 "subtitle_primary": "ocr", "subtitle_asr": ["让他转八百万过来。"]}
+        expanded = {**short, "start_ms": 333, "end_ms": 1050, "zh": "刘老板让他转800万过来"}
+        self.assertEqual(merge_shared_speech_caption_suffixes([short, expanded]),
+                         [{**short, "end_ms": 1050}])
+        another_utterance = {**expanded, "subtitle_asr": ["刘老板，让他转八百万过来。"]}
+        self.assertEqual(merge_shared_speech_caption_suffixes([short, another_utterance]), [short, another_utterance])
+
+    def test_ocr_preview_requires_two_spoken_parts_and_independent_audio_check(self):
+        from subtitle_timeline import drop_ocr_preview_echoes
+
+        preview = {"start_ms": 0, "end_ms": 650, "zh": "哥哥你真的没有骗我呀",
+                   "subtitle_primary": "ocr", "subtitle_asr": []}
+        call = {**preview, "start_ms": 1100, "end_ms": 1600, "zh": "哥哥", "subtitle_retry": "哥哥。"}
+        reply = {**preview, "start_ms": 1900, "end_ms": 3000, "zh": "你真的没有骗我呀",
+                 "subtitle_asr": ["你真的没有骗我。"]}
+        rows = [preview, call, reply]
+        self.assertEqual(drop_ocr_preview_echoes(rows, lambda _: ["嗯。"]), [call, reply])
+        self.assertEqual(drop_ocr_preview_echoes(rows, lambda _: ["真的没有"]), rows)
+        self.assertEqual(drop_ocr_preview_echoes(rows, lambda _: [None]), rows)
+        self.assertEqual(drop_ocr_preview_echoes(rows, lambda _: ["…"]), rows)
+        self.assertEqual(drop_ocr_preview_echoes(rows[:2], lambda _: self.fail("Unconfirmed echo retried")), rows[:2])
 
     def test_fuse_drops_phantom_boundary_and_bridge_asr_echoes_while_keeping_real_call(self):
         from subtitle_timeline import fuse

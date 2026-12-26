@@ -523,6 +523,97 @@ def collapse_unvoiced_ocr_echoes(rows):
     return kept
 
 
+def drop_unspoken_caption_flashes(rows):
+    """Discard dense runs of flash captions when audio-only retries heard only filler."""
+    def candidate(row):
+        retry = compact(row.get("subtitle_retry") or "")
+        return (row.get("subtitle_primary") == "ocr" and not row.get("subtitle_asr")
+                and 0 < len(retry) <= 2 and set(retry) <= FILLER_CHAR
+                and 0 < row["end_ms"] - row["start_ms"] <= 750 and len(compact(row["zh"])) >= 8)
+
+    kept = []
+    run = []
+    discarded = set()
+
+    def flush():
+        if not run:
+            return
+        duration_ms = run[-1]["end_ms"] - run[0]["start_ms"]
+        distinct = {compact(row["zh"]) for row in run}
+        dense = sum(len(text) for text in distinct) * 1000 >= 20 * duration_ms
+        if len(run) < 3 or len(distinct) != len(run) or duration_ms > 2000 or not dense:
+            kept.extend(run)
+        else:
+            discarded.update(distinct)
+        run.clear()
+
+    for row in rows:
+        if not candidate(row):
+            flush()
+            kept.append(row)
+        else:
+            if run and row["start_ms"] - run[-1]["end_ms"] > 100:
+                flush()
+            run.append(row)
+    flush()
+    return [row for row in kept if not (candidate(row) and compact(row["zh"]) in discarded)]
+
+
+def merge_shared_speech_caption_suffixes(rows):
+    """Keep one cue when a short OCR suffix and its expansion cite the same utterance."""
+    kept = []
+    for row in rows:
+        previous = kept[-1] if kept else None
+        if (previous and previous.get("subtitle_primary") == row.get("subtitle_primary") == "ocr"
+                and 0 <= row["start_ms"] - previous["end_ms"] <= 50
+                and 0 < previous["end_ms"] - previous["start_ms"] <= 400
+                and 0 < row["end_ms"] - previous["start_ms"] <= 1200):
+            speech = previous.get("subtitle_asr") or ()
+            if len(speech) == 1 and speech == row.get("subtitle_asr"):
+                spoken = normalize_numbers(compact(speech[0]))
+                first = normalize_numbers(compact(previous["zh"]))
+                second = normalize_numbers(compact(row["zh"]))
+                if (len(first) >= 7 and spoken == first and second.endswith(first)
+                        and 1 <= len(second) - len(first) <= 4):
+                    kept[-1] = {**previous, "end_ms": row["end_ms"]}
+                    continue
+        kept.append(row)
+    return kept
+
+
+def drop_ocr_preview_echoes(rows, retry):
+    """Drop an unvoiced preview of the next two spoken subtitle cards."""
+    def backed(row):
+        words = compact(row["zh"])
+        for fragment in (*(row.get("subtitle_asr") or ()), row.get("subtitle_retry") or ""):
+            spoken = compact(fragment)
+            if len(spoken) >= 2 and words.startswith(spoken) and set(words[len(spoken):]) <= FILLER_CHAR:
+                return True
+        return False
+
+    pending = []
+    for index, (preview, first, second) in enumerate(zip(rows, rows[1:], rows[2:])):
+        if (preview.get("subtitle_primary") != "ocr" or preview.get("subtitle_asr") or preview.get("subtitle_retry")
+                or not 0 < preview["end_ms"] - preview["start_ms"] <= 750
+                or not 0 <= first["start_ms"] - preview["end_ms"] <= 1000
+                or not 0 <= second["start_ms"] - first["end_ms"] <= 750):
+            continue
+        words = compact(preview["zh"])
+        if len(words) >= 8 and words == compact(first["zh"]) + compact(second["zh"]) and backed(first) and backed(second):
+            pending.append((index, words))
+    if not pending:
+        return rows
+    heard = retry([rows[index] for index, _ in pending])
+    dropped = set()
+    for (index, words), observation in zip(pending, heard, strict=True):
+        if observation is None:
+            continue
+        observed = compact(observation)
+        if observed and not any(words[offset:offset + 2] in observed for offset in range(len(words) - 1)):
+            dropped.add(index)
+    return [row for index, row in enumerate(rows) if index not in dropped]
+
+
 def fuse(lines, evidence, audio_ms, retry):
     """Prefer verified cues and preserve ASR in the gaps. Retry is an audio-only decoder."""
     kind = evidence.get("kind")
@@ -869,4 +960,8 @@ def fuse(lines, evidence, audio_ms, retry):
                 else:
                     continue
         cleaned.append(row)
-    return ocr_repair.reconcile_variants(collapse_unvoiced_ocr_echoes(cleaned), _same_syllable) if kind == "ocr" else cleaned
+    if kind != "ocr":
+        return cleaned
+    cleaned = drop_unspoken_caption_flashes(collapse_unvoiced_ocr_echoes(cleaned))
+    cleaned = merge_shared_speech_caption_suffixes(cleaned)
+    return ocr_repair.reconcile_variants(drop_ocr_preview_echoes(cleaned, retry), _same_syllable)

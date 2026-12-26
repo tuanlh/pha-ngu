@@ -1,7 +1,7 @@
 """Antigravity CLI (`agy`) backend client for translation, Film Bible, Vision, and review.
 
 Uses the official unmodified `agy` binary in headless `--input-format stream-json --output-format stream-json`
-mode inside isolated empty temp directories. Never reads, extracts, or proxies OAuth credentials.
+mode inside per-session temp directories. Never reads, extracts, or proxies OAuth credentials.
 
 Session recycling is governed by active context length (default: 200,000 tokens via
 `DUB_AGY_MAX_CONTEXT_TOKENS`) instead of a fixed turn count, preserving prompt cache and lowering
@@ -364,15 +364,24 @@ def get_usage(timeout=30):
     return parse_usage_output(proc.stdout)
 
 
+USAGE_FIELDS = {
+    "input_tokens": "input_tokens",
+    "output_tokens": "output_tokens",
+    "cache_read_tokens": "cached_tokens",
+    "thinking_tokens": "thinking_tokens",
+    "total_tokens": "total_tokens",
+}
+
+
 def usage_delta(current, previous):
-    """Compute per-turn token deltas from cumulative `result.usage` dicts."""
-    keys = ("input_tokens", "output_tokens", "thinking_tokens", "cache_read_tokens", "total_tokens")
-    out = {}
-    for key in keys:
-        cur = int((current or {}).get(key) or 0)
-        prev = int((previous or {}).get(key) or 0)
-        out[key] = max(0, cur - prev)
-    return out
+    """Return deltas for cumulative counters that were actually observed."""
+    delta = {}
+    for key in USAGE_FIELDS:
+        value = current.get(key) if isinstance(current, dict) else None
+        earlier = previous.get(key, 0) if previous else 0
+        if type(value) is int and value >= earlier:
+            delta[key] = value - earlier
+    return delta
 
 
 def context_size_from_usage(usage):
@@ -565,6 +574,23 @@ def prepare_text_prompt(system, user, json_mode=False):
     )
 
 
+TURN_RULES = (
+    "Khi dịch hoặc rà thoại, trước khi ghi hãy đối chiếu nguồn, Bible và cả lượt liền trước/sau. "
+    "Tách người nói, người nghe và người được nhắc. Xưng theo quan hệ với người nghe, "
+    "không theo người thứ ba. Phân biệt lời tự xưng mạnh với quan hệ ruột thịt. "
+    "Sau câu hỏi, thử đọc cả cụm tiếp theo từ góc người được hỏi, kể cả khi họ nhắc lại điều kiện "
+    "rồi hỏi tu từ. So với khả năng người cũ nói tiếp, tự hỏi hoặc độc thoại. "
+    "Không tự đảo vai theo dấu hỏi. Nếu chưa rõ đáp hay nghĩ thầm, ghi ? ở ô người nghe "
+    "dù biết người vừa hỏi. Giữ ? cho từng vai chưa rõ, dùng lời trung tính khi thiếu căn cứ. "
+    "Kiểm lại chủ thể, phủ định, số, sắc thái và mạch câu sau sửa. Giữ nguyên câu đúng."
+)
+
+
+def install_dialogue_rules(workspace):
+    with (workspace / "AGENTS.md").open("x", encoding="utf8") as file:
+        file.write(TURN_RULES + "\n")
+
+
 class AgySession:
     """One persistent `agy --input-format stream-json --output-format stream-json` process.
 
@@ -577,10 +603,13 @@ class AgySession:
         self.max_context_tokens = int(max_context_tokens or DEFAULT_MAX_CONTEXT_TOKENS)
         self.executable = executable or agy_bin()
         self.workspace = Path(tempfile.mkdtemp(prefix="pha-ngu-agy-"))
+        install_dialogue_rules(self.workspace)
         self.proc = None
         self.turns = 0
         self.last_context_tokens = 0
         self.prev_usage = {}
+        self.prev_usage_turns = {}
+        self.previous_text_policy = None
         self.conversation_id = ""
         self._stderr_lines = []
         self._stderr_thread = None
@@ -595,6 +624,8 @@ class AgySession:
         self.turns = 0
         self.last_context_tokens = 0
         self.prev_usage = {}
+        self.prev_usage_turns = {}
+        self.previous_text_policy = None
         self.conversation_id = ""
         self._stderr_lines = []
         cmd = [
@@ -678,7 +709,7 @@ class AgySession:
             self._terminate_proc()
             shutil.rmtree(self.workspace, ignore_errors=True)
 
-    def send_turn(self, prompt_text, timeout=DEFAULT_TIMEOUT):
+    def send_turn(self, prompt_text, timeout=DEFAULT_TIMEOUT, *, text_task=None):
         """Send one prompt turn and return `(response_text, delta_usage, meta)`."""
         with self._lock:
             if self._closed:
@@ -689,6 +720,14 @@ class AgySession:
                 recycled = True
             timing.mark("spawn_begin")
             self._start()
+            policy = (text_task[0].strip(), text_task[2]) if text_task is not None else None
+            expected_conversation = self.conversation_id
+            reused_policy = bool(expected_conversation and policy is not None and policy == self.previous_text_policy)
+            if reused_policy:
+                prompt_text = prepare_text_prompt(
+                    "Apply the full translation policy previously supplied in this conversation to this task.",
+                    text_task[1], text_task[2],
+                )
             timing.mark("spawn_end")
             proc = self.proc
             payload = json.dumps({"event": "user", "message": {"content": prompt_text}}, ensure_ascii=False)
@@ -717,10 +756,12 @@ class AgySession:
                         etype = event.get("event")
                         if etype == "init":
                             result_holder["init"] = timing.perf_counter()
-                            self.conversation_id = str(event.get("conversation_id") or "")
+                            result_holder["conversation_id"] = str(event.get("conversation_id") or "")
                         elif etype == "step_update":
                             result_holder.setdefault("first_step", timing.perf_counter())
                             step = event.get("step_update") or {}
+                            if os.getenv("DUB_AGY_AUDIT_STEPS") == "1":
+                                result_holder.setdefault("step_types", set()).add(str(step.get("step_type") or ""))
                             if (
                                 step.get("step_type") == "agent_response"
                                 and step.get("state") == "DONE"
@@ -755,26 +796,51 @@ class AgySession:
             res = result_holder["result"]
             status = str(res.get("status") or "").upper()
             elapsed = time.monotonic() - started
+            conversation = str(res.get("conversation_id") or result_holder.get("conversation_id") or "")
+            changed_conversation = bool(expected_conversation and conversation and conversation != expected_conversation)
+            if changed_conversation:
+                self.turns = 0
+                self.prev_usage.clear()
+                self.prev_usage_turns.clear()
+                self.last_context_tokens = 0
+            if conversation:
+                self.conversation_id = conversation
+            policy_reset = reused_policy and conversation != expected_conversation
             cum_usage = res.get("usage") or {}
-            delta = usage_delta(cum_usage, self.prev_usage)
-            self.prev_usage = dict(cum_usage)
+            delta = usage_delta(cum_usage, self.prev_usage) if conversation else {}
             self.turns += 1
+            usage_span_turns = {}
+            for key in delta:
+                usage_span_turns[USAGE_FIELDS[key]] = self.turns - self.prev_usage_turns.get(key, 0)
+                self.prev_usage[key] = cum_usage[key]
+                self.prev_usage_turns[key] = self.turns
             step_ctx = int(result_holder.get("step_context_tokens") or 0)
-            self.last_context_tokens = step_ctx if step_ctx > 0 else context_size_from_usage(delta)
+            self.last_context_tokens = step_ctx if step_ctx > 0 else max(
+                self.last_context_tokens, context_size_from_usage(delta))
             meta = {
                 "status": status,
-                "conversation_id": str(res.get("conversation_id") or self.conversation_id),
+                "conversation_id": conversation,
                 "num_turns": int(res.get("num_turns") or self.turns),
                 "session_turn": self.turns,
                 "context_tokens": self.last_context_tokens,
                 "recycled": recycled,
                 "elapsed_s": elapsed,
                 "error": str(res.get("error") or ""),
+                "usage_span_turns": usage_span_turns,
+                "prompt_chars": len(prompt_text),
+                "reused_text_policy": reused_policy,
+                "policy_reset": policy_reset,
+                **({"step_types": sorted(result_holder.get("step_types", set()))}
+                   if os.getenv("DUB_AGY_AUDIT_STEPS") == "1" else {}),
             }
             if status != "SUCCESS":
                 stderr_tail = " | ".join(self._stderr_lines[-4:])
                 self._terminate_proc()
                 raise AgyError(f"agy trả về trạng thái {status}: {meta['error'] or stderr_tail}")
+            if policy_reset:
+                self._terminate_proc()
+                return "", delta, meta
+            self.previous_text_policy = policy if conversation else None
             return str(res.get("response") or ""), delta, meta
 
 
@@ -816,11 +882,7 @@ class AgyClient:
         self._failure = None
         self.usage = {
             "requests": 0,
-            "input_tokens": 0,
-            "output_tokens": 0,
-            "cached_tokens": 0,
-            "thinking_tokens": 0,
-            "total_tokens": 0,
+            **dict.fromkeys(USAGE_FIELDS.values()),
             "seconds": 0.0,
             "retries": 0,
         }
@@ -891,6 +953,9 @@ class AgyClient:
                     "queue_ms", "wall_ms",
                     "input_tokens", "output_tokens", "cached_tokens", "thinking_tokens",
                     "total_tokens", "context_tokens", "usage_reported",
+                    "usage_span_turns",
+                    "reused_text_policy",
+                    "policy_reset",
                 )
                 sample = {k: event[k] for k in fields if k in event}
                 sample.update(stage=os.environ.get("DUB_JOB_STAGE"), format="agy")
@@ -905,6 +970,43 @@ class AgyClient:
                 handle.write(json.dumps(event, ensure_ascii=False) + "\n")
         except Exception:  # noqa: BLE001
             pass
+
+    def run_autonomous_task(self, root, workspace, goal, *, timeout=DEFAULT_TIMEOUT,
+                            stop_root=None, require_draft=False):
+        """Explicit full-permission, single-task mode only. Never reuse a chat session."""
+        from agy_autonomous import check_stop, run_task
+
+        deadline = time.monotonic() + timeout
+        while True:
+            check_stop(Path(root))
+            if stop_root is not None:
+                check_stop(stop_root)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Autonomous task queue timeout")
+            if self._semaphore.acquire(timeout=min(remaining, 0.25)):
+                break
+        try:
+            result = run_task(root, workspace, goal, executable=self.executable,
+                              model=self.model, timeout=deadline - time.monotonic(),
+                              stop_root=stop_root, require_draft=require_draft)
+            elapsed = time.monotonic() - (deadline - timeout)
+            usage = result.get("usage") or {}
+            observed = {field: usage[k] for k, field in USAGE_FIELDS.items() if k in usage}
+            with self.lock:
+                self.usage["requests"] += 1
+                self.usage["seconds"] += elapsed
+                for key, value in observed.items():
+                    self.usage[key] = (self.usage[key] or 0) + value
+            self._record(kind="autonomous", model=self.model, ok=True, attempt=1,
+                         ms=round(elapsed * 1000), usage_reported=bool(observed), **observed)
+            return result
+        except Exception:
+            self._record(kind="autonomous", model=self.model, ok=False, attempt=1,
+                         ms=round((time.monotonic() - (deadline - timeout)) * 1000))
+            raise
+        finally:
+            self._semaphore.release()
 
     def chat(self, system, user, max_tokens=4096, temperature=0.2, json_mode=False,
              timeout=DEFAULT_TIMEOUT, attempts=DEFAULT_ATTEMPTS, reasoning=None, tag=None):
@@ -925,6 +1027,7 @@ class AgyClient:
             created_files = []
             keep_session = True
             queue_ms = None
+            discarded = None
             try:
                 with self._semaphore:
                     timing.mark("admitted")
@@ -939,7 +1042,16 @@ class AgyClient:
                         else:
                             prompt_text = prepare_text_prompt(system, user, json_mode=json_mode)
                         timing.mark("prepared")
-                        text, delta, meta = session.send_turn(prompt_text, timeout=eff_timeout)
+                        reuse_policy = (not is_multimodal and os.environ.get("DUB_AGY_REUSE_TEXT_POLICY") == "1"
+                                        and (tag or {}).get("kind") in {"main", "review", "fix", "label"})
+                        if reuse_policy:
+                            text, delta, meta = session.send_turn(prompt_text, timeout=eff_timeout,
+                                                                  text_task=(system, user, json_mode))
+                        else:
+                            text, delta, meta = session.send_turn(prompt_text, timeout=eff_timeout)
+                        if meta.get("policy_reset"):
+                            discarded = (delta, meta)
+                            raise AgyError("AGY đã đổi hoặc không xác nhận phiên; gửi lại với đầy đủ hướng dẫn.")
                     except AgyError as exc:
                         if exc.state:
                             with self.lock:
@@ -953,6 +1065,7 @@ class AgyClient:
                                 pass
                         created_files = []
                 elapsed = time.monotonic() - started
+                observed = {USAGE_FIELDS[key]: value for key, value in delta.items()}
                 self._record(
                     provider="agy",
                     status=200,
@@ -964,29 +1077,25 @@ class AgyClient:
                     queue_ms=queue_ms,
                     wall_ms=round(elapsed * 1000),
                     model=self.model,
-                    input_tokens=delta["input_tokens"],
-                    cached_tokens=delta["cache_read_tokens"],
-                    output_tokens=delta["output_tokens"],
-                    thinking_tokens=delta["thinking_tokens"],
-                    total_tokens=delta["total_tokens"],
+                    **observed,
                     context_tokens=meta.get("context_tokens", 0),
                     recycled=meta.get("recycled", False),
-                    usage_reported=True,
+                    usage_reported=bool(observed),
+                    usage_span_turns=meta.get("usage_span_turns"),
                     conversation_id=meta["conversation_id"],
                     session_turn=meta["session_turn"],
                     pool=pool_name,
                     truncated=False,
                     answer_chars=len(text),
-                    prompt_chars=len(prompt_text),
+                    prompt_chars=meta.get("prompt_chars", len(prompt_text)),
+                    **({"step_types": meta["step_types"]} if "step_types" in meta else {}),
+                    reused_text_policy=meta.get("reused_text_policy", False),
                     tag=tag,
                 )
                 with self.lock:
                     self.usage["requests"] += 1
-                    self.usage["input_tokens"] += delta["input_tokens"]
-                    self.usage["output_tokens"] += delta["output_tokens"]
-                    self.usage["cached_tokens"] += delta["cache_read_tokens"]
-                    self.usage["thinking_tokens"] += delta["thinking_tokens"]
-                    self.usage["total_tokens"] += delta["total_tokens"]
+                    for key, value in observed.items():
+                        self.usage[key] = (self.usage[key] or 0) + value
                     self.usage["seconds"] += elapsed
                 trace = os.environ.get("DUB_CLOUD_TRACE")
                 if trace:
@@ -998,7 +1107,7 @@ class AgyClient:
                             "session_turn": meta["session_turn"],
                             "context_tokens": meta.get("context_tokens", 0),
                             "pool": pool_name,
-                            "prompt_chars": len(prompt_text),
+                            "prompt_chars": meta.get("prompt_chars", len(prompt_text)),
                             "answer": text,
                             "usage": delta,
                             "seconds": round(elapsed, 2),
@@ -1009,6 +1118,20 @@ class AgyClient:
                 keep_session = False
                 last_err = str(exc)
                 elapsed = time.monotonic() - started
+                observed = {}
+                policy_meta = {}
+                if discarded is not None:
+                    delta, meta = discarded
+                    observed = {USAGE_FIELDS[key]: value for key, value in delta.items()}
+                    policy_meta = {"policy_reset": True, "reused_text_policy": True,
+                                   "usage_reported": bool(observed),
+                                   "usage_span_turns": meta["usage_span_turns"],
+                                   "ms": round(meta["elapsed_s"] * 1000),
+                                   "prompt_chars": meta["prompt_chars"],
+                                   "conversation_id": meta["conversation_id"]}
+                    with self.lock:
+                        for key, value in observed.items():
+                            self.usage[key] = (self.usage[key] or 0) + value
                 self._record(
                     provider="agy",
                     status="error",
@@ -1021,6 +1144,8 @@ class AgyClient:
                     model=self.model,
                     pool=pool_name,
                     body=last_err[:1000],
+                    **observed,
+                    **policy_meta,
                     tag=tag,
                 )
                 if exc.state:
