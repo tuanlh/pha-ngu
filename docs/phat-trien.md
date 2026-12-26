@@ -36,6 +36,22 @@ Mỗi lô sau lần dịch đầu được gửi thêm một lượt soát (biê
 
 **Ưu tiên phụ đề khi dịch** mặc định bật cho job mới. Có thể bỏ chọn sau khi chọn video. App ưu tiên track chữ tiếng Trung, sau đó dùng OCR CPU trên vùng phụ đề. App ưu tiên câu phụ đề khớp âm thanh và dùng lời nhận dạng cho các khoảng thiếu phụ đề. Nếu thiếu phụ đề, luồng dịch tiếp tục từ lời nhận dạng.
 
+## Cổng QA E từ Git trên Windows
+
+Chạy trong PowerShell từ repo, dùng thư mục đích mới trên ổ đĩa cục bộ và không đặt biến `DUB_*`. Cần Rust MSVC, uv, FFmpeg, FFprobe và nvidia-smi. Tùy chọn `--release` cần thêm [Inno Setup và bộ runtime C++](../release/README.md). Các lệnh dưới đây chỉ dựng và kiểm gói, không cài hay phát hành.
+
+```powershell
+git worktree add --detach ..\phangu-check HEAD
+Set-Location ..\phangu-check
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r backend\requirements-ci.txt
+.\.venv\Scripts\python.exe -B qa\verify_checkout.py --release --model gemini-4-neon-medium
+```
+
+Cổng chạy build GUI và CLI, test Rust, backend và QA, sau đó tạo Project riêng cho Helium Medium mặc định và model thử. CLI giả kiểm tên model truyền qua các lớp, không kiểm quyền truy cập model thật. MP4 màu đen, câu thoại, ảnh giữ chỗ và ngữ cảnh đều được tạo cục bộ. Job dừng sau Translate. Sau build có thể kiểm riêng một model bằng `.\.venv\Scripts\python.exe -B qa\locked_smoke.py --model gemini-4-neon-low`.
+
+Xem `work/checkout/*/summary.json` cùng log từng pha và `work/offline-*` cho Project, manifest và checkpoint. Dùng `--baseline <summary.json>` khi có mốc cùng tải và cache. Lượt đầu chưa có mốc so tốc độ. Khi lỗi hãy giữ bằng chứng, kiểm SHA Git, cài đủ thư viện và dùng thư mục mới. Không sao chép SQLite thật hoặc sửa job cũ.
+
 ## Kiểm thử và chẩn đoán
 
 ```powershell

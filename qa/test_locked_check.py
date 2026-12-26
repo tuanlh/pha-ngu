@@ -19,6 +19,14 @@ class LockedCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "schema"):
             gate.schema(db)
 
+    def test_reject_matching_names_without_primary_key(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("pragma user_version=5")
+        db.execute("create table settings(name TEXT, value TEXT NOT NULL)")
+        with self.assertRaisesRegex(ValueError, "schema for settings"):
+            gate.schema(db)
+
     def test_missing_catalog_and_path_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -60,6 +68,7 @@ def negative_cases(folder, env):
                 ("source_sha", "bad", "source"), ("previous_job", "bad", "preceding"),
                 ("rows", [[2, 0, 1]], "timestamps"), ("context", "bad", "context"),
                 ("project_bible", "bad", "project_bible"), ("bible", "bad", "bible"),
+                ("payload", "bad", "payload"), ("offline", False, "receipt"),
                 ("frames", [], "frame"), ("exe", "wrong", "Rebuild")]:
             invalid = deepcopy(q)
             invalid[key] = value

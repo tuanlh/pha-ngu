@@ -34,8 +34,17 @@ def sha(path):
 def schema(db):
     require(db.execute("pragma user_version").fetchone() == (5,), "Expected SQLite user_version 5")
     for table, fields in COLUMNS.items():
-        actual = {row[1] for row in db.execute(f"pragma table_info({table})")}
-        require(actual == set(fields.split()), f"Wrong SQLite schema for {table}")
+        # Match v5 in src/store.rs, including keys needed by ON CONFLICT.
+        integers = {"checkpoint_at", "elapsed_ms", "episode_order", "use_subtitles",
+                    "use_vision_refs", "created_at", "updated_at", "archived"}
+        nullable = {"elapsed_ms", "stage_elapsed_ms", "project_id", "episode_order", "cover"}
+        expected = []
+        for index, field in enumerate(fields.split()):
+            kind = "INTEGER" if field in integers else "BLOB" if field == "cover" else "TEXT"
+            expected.append((index, field, kind, int(index != 0 and field not in nullable),
+                             "0" if field == "archived" else None, int(index == 0)))
+        actual = db.execute(f"pragma table_info({table})").fetchall()
+        require(actual == expected, f"Wrong SQLite schema for {table}")
 
 
 def catalog(root):
@@ -84,6 +93,10 @@ def package(stage):
     print(f"Verified {len(actual)} release inputs")
 
 
+def fake_command():
+    return f'@echo off\r\nchcp 65001 >nul\r\n"{sys.executable}" -I -B -X utf8 "{ROOT / "qa/fake_autonomous_cli.py"}" %*\r\n'.encode()
+
+
 def verify(mode, value, exe):
     work = Path(os.environ["DUB_WORK_DIR"]).resolve(strict=True)
     model = os.environ["DUB_QA_MODEL"]
@@ -123,6 +136,13 @@ def verify(mode, value, exe):
                 job["translation_settings"]["autonomous"] is True, "Wrong job model")
         require(sha(exe) == q["exe"] and inventory(ROOT) == q["files"], "Rebuild QA code and assets")
         require(sha(Path(os.environ["DUB_AGY_BIN"])) == q["cli"], "Unexpected CLI")
+        if q.get("offline"):
+            fake = Path(os.environ["DUB_AGY_BIN"])
+            require(fake.samefile(work.parent / "offline.cmd") and fake.read_bytes() == fake_command(),
+                    "Unexpected offline wrapper")
+            require(sha(ROOT / "qa/fake_autonomous_cli.py") == q["payload"], "Wrong fake CLI payload")
+        else:
+            require((folder / "preflight-ok").is_file(), "Missing live model preflight receipt")
         for key, path in (("project_bible", bible), ("context", folder / "previous.tsv"),
                           ("bible", folder / "shared-bible.json"), ("asr", folder / "asr.json"),
                           ("ocr", folder / "subtitles.json")):

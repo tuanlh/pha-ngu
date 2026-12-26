@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from locked_check import ROOT, catalog, imports, inventory, read, require, schema, sha
+from locked_check import ROOT, catalog, fake_command, imports, inventory, read, require, schema, sha
 from telemetry import Run
 
 
@@ -27,8 +27,7 @@ def prepare(base, model):
     work = base / "qa-locked-work"
     work.mkdir()
     fake = base / "offline.cmd"
-    fake.write_text(f'@echo off\n"{sys.executable}" -I -B -X utf8 "{ROOT / "qa/fake_autonomous_cli.py"}" %*\n',
-                    encoding="utf8")
+    fake.write_bytes(fake_command())
     env = {k: v for k, v in os.environ.items() if not k.startswith(("DUB_", "PYTHON"))}
     env.update(DUB_ROOT=str(ROOT), DUB_PYTHON=sys.executable, DUB_WORK_DIR=str(work),
                DUB_SERIES_DIR=str(work / "series"), DUB_AGY_BIN=str(fake), DUB_QA_MODEL=model,
@@ -70,6 +69,7 @@ def prepare(base, model):
     manifest = folder / "qa-input.json"
     dump(manifest, dict(project=pid, job=job, previous_job=prior, model=model, source=str(source),
                         source_sha=sha(source), exe=sha(exe), cli=sha(fake), files=inventory(ROOT),
+                        offline=True, payload=sha(ROOT / "qa/fake_autonomous_cli.py"),
                         project_bible=sha(work / "projects" / pid / "bible.json"),
                         context=sha(folder / "previous.tsv"), bible=sha(folder / "shared-bible.json"),
                         asr=sha(folder / "asr.json"), ocr=sha(folder / "subtitles.json"),
