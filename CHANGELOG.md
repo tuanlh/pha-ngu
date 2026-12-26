@@ -2,6 +2,15 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.4.0] - 2026-12-24
+
+- **Chuyển sang Antigravity CLI (AGY).** Film Bible, Vision, dịch và soát lỗi dùng CLI chính thức của Google. Bản này thay cấu hình API key và Base URL ở v0.3.1 bằng đăng nhập Google. Mặc định dùng `gemini-helium-medium` và 2 lượt xử lý song song.
+- **Cài đặt và đăng nhập.** Chạy bộ cài, mở Phá Ngữ và đợi tải runtime cùng model. Vào **Tệp → Cấu hình Antigravity (agy)…**, cài CLI nếu thiếu, đăng nhập trong trình duyệt, bấm **Kiểm tra lại** rồi **Lưu cài đặt** khi sẵn sàng. Hộp khôi phục hướng dẫn xử lý phiên hết hạn, model và hạn mức. Sau khi kết nối lại, dùng **Lưu & tiếp tục** để chạy từ điểm lưu.
+- **Runtime và xử lý.** Bộ cài kèm DLL Visual C++ x64 để sửa lỗi thiếu `VCRUNTIME140.dll`. ASR gom các đoạn dài tương đương thành lô. Một số worker ưu tiên lõi hiệu năng trên CPU lai có hỗ trợ. Phá Ngữ chuẩn bị ảnh Vision trong lúc chờ Film Bible và thêm kiểm tra nghĩa, người nói và xưng hô.
+- **Yêu cầu và giới hạn.** Windows x64, GPU NVIDIA với driver hỗ trợ CUDA 12.8, Internet và khoảng 25 GB trống để cài. Lần mở đầu tải thêm khoảng 11 GB. Bộ cài chưa ký mã. Hạn mức và model tùy tài khoản Google. Câu dịch, vai và xưng hô vẫn có thể sai. Hãy thử với một đoạn ngắn trước khi xử lý phim dài.
+
+[Bộ cài Windows](https://github.com/tuanlh/pha-ngu/releases/download/v0.4.0/PhaNgu-Setup-0.4.0.exe) · [SHA-256](https://github.com/tuanlh/pha-ngu/releases/download/v0.4.0/PhaNgu-Setup-0.4.0.exe.sha256) · [Hướng dẫn cài đặt](https://github.com/tuanlh/pha-ngu#cài-đặt) · [Thay đổi từ v0.3.1](https://github.com/tuanlh/pha-ngu/compare/v0.3.1...v0.4.0)
+
 ## [0.3.1] - 2026-12-23
 
 Bản vá cải thiện kiểm tra dịch thuật cloud (`cloud-bible-v14`, `cloud-dialogue-v41`) và hậu kiểm sau đợt rà soát tập 797–826:

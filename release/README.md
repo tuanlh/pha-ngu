@@ -1,6 +1,6 @@
 # Phát hành Phá Ngữ
 
-Bộ cài mỏng (khoảng 150 MB): chỉ có ứng dụng, `backend/`, FFmpeg và `uv`. Lần chạy đầu `pha-ngu-setup.exe` tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB) vào `%LOCALAPPDATA%\PhaNgu`. Quyết định thiết kế ở `specs/001-dubbing-preview/de-xuat-dong-goi.md`. Chưa ký mã (để sau).
+Bộ cài mỏng (khoảng 150 MB) gồm ứng dụng, runtime Visual C++ x64, `backend/`, FFmpeg và `uv`. Lần chạy đầu `pha-ngu-setup.exe` tải Python 3.12, PyTorch CUDA 12.8 và các model đã ghim phiên bản (khoảng 11 GB) vào `%LOCALAPPDATA%\PhaNgu`. Quyết định thiết kế ở `specs/001-dubbing-preview/de-xuat-dong-goi.md`. Bộ cài chưa ký mã.
 
 ## Nơi lưu dữ liệu
 
@@ -39,12 +39,12 @@ Máy dựng cần Visual Studio hoặc Build Tools có thành phần tái phân 
 4. **Kiểm cài sạch** trên máy (hoặc tài khoản Windows) chưa có `uv`, `ffmpeg`, `cargo` trong PATH và chưa có `%LOCALAPPDATA%\PhaNgu`:
    - chạy bộ cài, mở Phá Ngữ, bấm OK ở hộp thoại; cửa sổ dòng lệnh tải xong 5 bước và app mở;
    - chạy một clip 3 phút trong `samples/` đến khi có MP4; xác nhận file trung gian trong `%LOCALAPPDATA%\PhaNgu\work\<job>` được dọn sau khi xong, và còn nguyên khi bấm Tạm dừng giữa chừng;
-   - nhập API dịch trong Cài đặt nâng cao, đóng và mở lại, key còn đó.
-5. Đẩy tag. Workflow `.github/workflows/release.yml` tự kiểm tag khớp `version` trong `Cargo.toml`, trích ghi chú phát hành từ `CHANGELOG.md`, dựng bộ cài trên `windows-latest` và đăng GitHub Release kèm `PhaNgu-Setup-<version>.exe` và `.sha256`:
+   - mở **Tệp → Cấu hình Antigravity (agy)…**, cài CLI chính thức, đăng nhập Google và kiểm tra model. Lưu, khởi động lại app và kiểm tra model cùng số luồng đã lưu.
+5. Có thể đẩy nhánh `release/v<version>` trước để Windows runner dựng và thử bộ cài, mở lời nhắc chuẩn bị, kiểm DLL app-local, gỡ và chụp hộp thoại Antigravity bằng CLI giả. Đẩy tag khi ứng viên đạt nghiệm thu. Workflow `.github/workflows/release.yml` xác minh tag khớp phiên bản trong `Cargo.toml`, dựng và kiểm bộ cài trên `windows-latest`, lấy ghi chú từ `CHANGELOG.md` rồi đăng GitHub Release kèm EXE và SHA-256:
    ```powershell
    git tag v<version>; git push origin v<version>
    ```
-   Không cần dựng ở máy này; bước 3 chỉ để thử trước. Mỗi file đính kèm phải dưới 2 GB (bộ cài mỏng khoảng 150 MB). CI (`.github/workflows/ci.yml`) chạy fmt, clippy, test Rust và test Python không cần GPU cho mỗi push và PR.
+   Bản công khai được dựng trên runner. Mỗi file đính kèm phải dưới 2 GB (bộ cài mỏng khoảng 150 MB). CI (`.github/workflows/ci.yml`) chạy fmt, Clippy, test Rust và test Python không cần GPU khi đẩy lên `main` hoặc mở PR.
 
 ## Cập nhật (thủ công)
 
@@ -52,7 +52,7 @@ Người dùng tải bộ cài mới từ trang Releases và chạy đè lên. B
 
 ## Gỡ cài
 
-Gỡ qua Settings. Bộ gỡ hỏi có xóa `%LOCALAPPDATA%\PhaNgu` (lịch sử, API key, model đã tải) không; mặc định giữ.
+Gỡ qua Settings. Bộ gỡ hỏi có xóa `%LOCALAPPDATA%\PhaNgu` (lịch sử, cấu hình app, model đã tải) không. Mặc định giữ dữ liệu.
 
 ## Việc chưa làm
 

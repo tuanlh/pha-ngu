@@ -99,7 +99,9 @@ pub fn configure(ctx: &egui::Context) {
     style.visuals.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, AMBER);
     style.visuals.widgets.active.bg_stroke = Stroke::new(1.5_f32, AMBER);
     style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, BORDER);
-    ctx.set_style(style);
+    // The app's custom panels and text use one dark palette even if Windows
+    // reports a different theme after the first frame.
+    ctx.all_styles_mut(|active| *active = style.clone());
 }
 
 pub fn heading(label: &str, size: f32) -> egui::RichText {
@@ -1126,6 +1128,19 @@ pub fn process_wave(ui: &mut Ui, moving: bool) {
 #[cfg(test)]
 mod tests {
     use super::{decode_portrait_full, decode_portrait_square};
+
+    #[test]
+    fn custom_palette_survives_a_system_theme_change() {
+        use eframe::egui;
+        let ctx = egui::Context::default();
+        ctx.set_theme(egui::Theme::Dark);
+        super::configure(&ctx);
+        ctx.set_theme(egui::Theme::Light);
+
+        let style = ctx.style();
+        assert_eq!(style.visuals.widgets.inactive.bg_fill, super::SURFACE);
+        assert_eq!(style.visuals.override_text_color, Some(super::TEXT));
+    }
 
     #[test]
     fn play_icon_has_an_accesskit_button_label() {

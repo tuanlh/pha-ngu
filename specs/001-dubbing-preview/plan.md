@@ -6,7 +6,7 @@ Rust Windows desktop application (`Phá Ngữ`) for Chinese-only film voice-over
 
 ## Technical Context
 
-Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, Python CUDA model runners (BS-RoFormer, Qwen3-ASR 1.7B and Qwen3-ForcedAligner 0.6B, Wav2Vec2 gender classifier `prithivMLmods/Common-Voice-Geneder-Detection`, VieNeu v3 Turbo). Translation and video description call a cloud LLM (OpenAI-compatible or Anthropic Messages, detected automatically; default `deepseek-v4.1-flash`) with a configurable limit of concurrent requests machine-wide (default 8, at most 500 per key). GPU model runs are serial on the single physical GPU. Original video files and audio stay local; only dialogue text (and 768px still frames when Vision is active) is sent.
+Windows x64 MSVC stable, eframe/egui with native file picker, SQLite (`rusqlite`), serde JSON, FFmpeg CUDA/NVENC, and Python CUDA model runners (BS-RoFormer, Qwen3-ASR and Qwen3-ForcedAligner, Wav2Vec2, VieNeu). Antigravity CLI handles Film Bible, Vision, translation and review. The default is `gemini-helium-medium` and two concurrent requests, configurable from one to four. GPU model runs are serial on the single physical GPU. Original videos and audio stay local. The translation service receives dialogue, project context and still images when Vision is active.
 
 ## Constitution Check
 
@@ -67,7 +67,11 @@ Truyền profile từ GUI qua Job sang worker Translate, đưa lựa chọn vào
 
 ## Dịch bằng LLM cloud (T065)
 
-`backend/cloud.py` là client chung (OpenAI/Anthropic, tự nhận diện, thử lại có backoff, khóa liên tiến trình giới hạn request đồng thời). `backend/cloud_translate.py` thay hẳn đường dịch cục bộ (Hy-MT2, Qwen2.5 và llama.cpp đã gỡ khỏi mã và bootstrap). Rust lưu cấu hình ở `settings.cloud_api` (`src/cloud.rs`), gọi `worker.py cloud-check` trước khi lưu và trước stage dịch; worker đọc key trực tiếp từ SQLite qua `DUB_SETTINGS_DB`.
+`backend/agy_client.py` gọi Antigravity CLI và dùng lại phiên `stream-json` đến ngưỡng 200.000 token ngữ cảnh. `backend/cloud_translate.py` chuẩn bị Film Bible, ảnh, dịch, soát và sửa. Rust lưu model cùng số luồng trong SQLite rồi gọi `worker.py cloud-check` để kiểm tra trước khi lưu hoặc chạy công việc cần dịch. CLI quản lý đăng nhập Google.
+
+T129–T134 gom đoạn ASR theo độ dài trong cửa sổ hữu hạn, ưu tiên lõi hiệu năng cho worker âm thanh khi hệ điều hành phân biệt lớp lõi, chuẩn bị ảnh Vision trong lúc lập Bible và bổ sung kiểm tra nghĩa và vai. Cài đặt Antigravity và hộp khôi phục dùng chung kết quả kiểm tra CLI. QA ghi thời gian và tải phần cứng từng stage. Mốc đối chứng được cấp qua `DUB_QA_BASELINE`.
+
+Ứng viên Windows chạy cùng trình dựng bộ cài với tag. Nhánh `release/v*` chạy nghiệm thu trên Windows runner và chụp thiết lập Antigravity với fixture tự tạo. Tag `v*` chạy lại kiểm cài, mở tới lời nhắc chuẩn bị, xác minh DLL app-local và gỡ trước bước đăng bản ổn định. Cài model và kiểm thử NVIDIA thuộc lượt GPU riêng.
 
 
 ## Quyết định thiết kế 2026-12-08 đến 2026-12-11

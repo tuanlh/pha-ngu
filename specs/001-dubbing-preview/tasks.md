@@ -341,3 +341,9 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [ ] Chưa xác minh AGY thật, GUI tương tác, installer và chất lượng trên phim sau thay đổi. Không tự chạy ngoài phạm vi.
 
 - [ ] Kiểm QA riêng FULL đoạn 02 bằng job E mặc định, dừng sau Translate, khóa và đối chiếu phần thay đổi theo bảng chuẩn chữ.
+
+## Phát hành v0.4.0
+
+- [x] Tích hợp MSVC và T129–T134 từ cây sạch, kiểm Rust, Python, đóng gói, phạm vi và nội dung công khai. [Bằng chứng](qa.md#phát-hành-v040)
+- [x] Xác minh độc lập, kiểm bộ cài và ảnh giao diện trên Windows runner, lưu kết quả trong QA. [Bằng chứng](qa.md#phát-hành-v040)
+- [x] Công khai bản ổn định từ tag đúng commit, kiểm CI và tải lại bộ cài để đối chiếu SHA-256. [Bằng chứng](qa.md#phát-hành-v040)

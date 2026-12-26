@@ -21,8 +21,10 @@ $script:TS = [Windows.Automation.TreeScope]
 
 function Get-Root([System.Diagnostics.Process]$Process) {
     $Process.Refresh()
-    if ($Process.MainWindowHandle -eq 0) { return $null }
-    $script:AE::FromHandle($Process.MainWindowHandle)
+    if ($Process.HasExited) { return $null }
+    $handle = $Process.MainWindowHandle
+    if ($null -eq $handle -or $handle -eq [IntPtr]::Zero) { return $null }
+    $script:AE::FromHandle($handle)
 }
 
 function Get-ElementValue($Element) {
@@ -81,6 +83,7 @@ function Wait-Element($Process, [string]$Text, [string]$Type = $null, [int]$Seco
     $deadline = (Get-Date).AddSeconds($Seconds)
     while ((Get-Date) -lt $deadline) {
         $root = Get-Root $Process
+        if ($Process.HasExited) { throw "Phá Ngữ đã thoát (mã $($Process.ExitCode)) khi đợi '$Text'." }
         if ($root) {
             $e = Find-Element $root $Text $Type -Exact:$Exact
             if ($e) { return $e }
@@ -162,13 +165,18 @@ function Move-Away { [Win32]::SetCursorPos(5, 5) | Out-Null }
 
 function Save-Window([System.Diagnostics.Process]$Process, [string]$Path) {
     $handle = $Process.MainWindowHandle
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        [Win32]::ShowWindow($handle, 3) | Out-Null
+    }
     [Win32]::SetWindowPos($handle, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null
     try {
         [Win32]::SetForegroundWindow($handle) | Out-Null
         Move-Away
         Start-Sleep -Milliseconds 400
         $r = New-Object Win32+RECT
-        [Win32]::DwmGetWindowAttribute($handle, 9, [ref]$r, 16) | Out-Null
+        if ([Win32]::DwmGetWindowAttribute($handle, 9, [ref]$r, 16) -ne 0) {
+            throw 'Không đọc được khung cửa sổ Phá Ngữ.'
+        }
         $r.Left += 1; $r.Right -= 1; $r.Bottom -= 1
         $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
         $bitmap = New-Object System.Drawing.Bitmap $w, $h

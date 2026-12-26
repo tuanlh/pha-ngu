@@ -112,19 +112,30 @@ class TelemetryTests(unittest.TestCase):
             self.assertNotEqual(compute(10, 5), compute(10, 6))
 
     def test_project_concurrency_does_not_remove_asr_gate(self):
+        import json
         from types import SimpleNamespace
         import os
-        with patch.dict(os.environ, {}, clear=True), patch.object(
-            telemetry, "digest", return_value="f2c3a24f5254562870ef2f72c8155342ebc5bc244fe19e679c15110896857d0e"
-        ):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True):
+            source = Path(tmp) / "source.mp4"
+            source.write_bytes(b"synthetic source")
+            path = Path(tmp) / "baseline.json"
+            path.write_text(json.dumps({
+                "source_sha256": telemetry.digest(source), "reference": "synthetic baseline",
+                "seconds": {"asr": 39},
+            }))
             run = SimpleNamespace(summary={"mode": "project-run"})
-            config = telemetry.baseline(run, {
-                "full": True, "subs": True, "burn": False, "source": "sample",
+            event = {
+                "full": True, "subs": True, "burn": False, "source": str(source),
                 "project": "qa", "voice": "hai-dang", "profile": "historical",
                 "cloud": {"model": "gemini-helium-medium", "max_concurrent": 4},
-            })
-            self.assertEqual(config["seconds"]["asr"], 39.243)
+            }
+            with patch.object(telemetry, "DEFAULT", path):
+                config = telemetry.baseline(run, event)
+            self.assertEqual(config["seconds"]["asr"], 39)
             self.assertIn("screening", run.summary["translation_comparison"])
+            with patch.object(telemetry, "DEFAULT", Path(tmp) / "missing.json"):
+                self.assertEqual(telemetry.baseline(run, event), {})
+            self.assertEqual(run.summary["source_sha256"], telemetry.digest(source))
 
     def test_cpu_intervals(self):
         rows = [dict(cpu_busy=0, cpu_idle=0, cpu_pct=95),

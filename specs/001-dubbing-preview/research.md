@@ -63,6 +63,14 @@ Profile thể loại cung cấp cách diễn đạt và thuật ngữ, hồ sơ 
 - **Quyết định của người dùng**: chuyển toàn bộ dịch sang `deepseek-v4.1-flash`, tối đa 3 request đồng thời, cấu hình API trong GUI, tự nhận diện định dạng API, lưu SQLite sau khi kiểm tra API.
 - **Giới hạn**: lời thoại và tên tệp đi qua proxy bên thứ ba; proxy thử nghiệm trả 403 cho Anthropic Messages, nên nhánh Anthropic chỉ được kiểm thử bằng server giả theo tài liệu API.
 
+## Quyết định phát hành v0.4.0 (2026-12-24)
+
+| Quyết định phát hành | Lý do và bằng chứng |
+| --- | --- |
+| v0.4.0 cho thay đổi cấu hình dịch sang Antigravity CLI | Bắt đầu từ `origin/main` đã có PR #3. Tích hợp phần mã MSVC, T129–T134 trong một commit phát hành để phần lịch sử của ứng viên chỉ chứa tài liệu và mã công khai. Mốc đo riêng có thể nạp từ tệp ngoài Git qua `DUB_QA_BASELINE`. Xem mục v0.4.0 trong [QA](qa.md#phát-hành-v040). |
+| Nghiệm thu bộ cài trên Windows runner | Runner kiểm SHA-256, cài ở profile dùng một lần, mở tới lời nhắc lần đầu với DLL x64 cạnh app và gỡ. Kịch bản GUI dùng CLI giả và video khung màu im lặng. Lượt này đo cài, mở và gỡ. Tải model, hạn mức thực và thời gian xử lý GPU cần phép đo riêng. Đường tải công khai trỏ trực tiếp tới GitHub Releases. |
+| Áp dụng bảng màu Phá Ngữ cho cả hai lựa chọn giao diện Windows | Ảnh QA trên Windows nền sáng cho thấy chữ nhạt trên nút sáng trong hộp thoại tối. Cài cùng kiểu tùy chỉnh vào cả hai bảng màu của egui để lần nhận diện giao diện Windows sau khung đầu vẫn dùng đúng độ tương phản. Kiểm bằng chuyển chế độ trong unit test và chụp lại cả ba ảnh hộp thoại bị ảnh hưởng. [QA](qa.md#phát-hành-v040) |
+
 ## Sổ quyết định 2026-12-08 đến 2026-12-11
 
 Kết quả chất lượng T129 được cập nhật ngày 2026-12-24 trong [rà độc lập](qa.md#rà-độc-lập-t129-2026-12-24). Lượt soát trực tiếp bác bỏ con số “0 lỗi nặng” của PoC và chỉ ra thời gian mỗi lượt Vision cũ gộp thời gian đợi luồng. Giữ mặc định Medium theo các ca vai vế đã đối chiếu. Thêm bảo vệ từ chỉ đơn vị ở cue OCR ổn định và chặn các trường hợp xác định được là làm nhẹ ý không thể sau lượt sửa. Bằng chứng gồm 32 câu dịch lại và 12.810 dòng ghép từ job cũ. Chưa có số đo Vision, quota hoặc thời gian toàn pipeline sau thay đổi. Chưa thử lại lịch Vision xen kẽ vì hai cặp đo trước chưa cho lợi ích và số đo cũ có lẫn thời gian đợi.

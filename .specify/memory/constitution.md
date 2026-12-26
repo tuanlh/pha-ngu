@@ -39,7 +39,7 @@ Mỗi task chỉ được tick sau khi ghi bằng chứng kiểm tra. Ghi rõ l�
 
 ## Ràng buộc sản phẩm
 
-Ứng dụng desktop Windows x64, giữ tệp phim gốc và âm thanh trong máy (chỉ văn bản lời thoại, phụ đề đã đọc và khung hình tĩnh 768px của từng câu thoại khi `DUB_CLOUD_VISION` bật — mặc định bật khi có video, `DUB_CLOUD_VISION=0` để tắt — được gửi tới API dịch cloud; API key lưu trong SQLite của app, không vào Git, không nằm trên dòng lệnh hay log), chỉ hỗ trợ phim tiếng Trung Quốc (không hỗ trợ phim Nhật, Hàn). Cho phép tải dependency/mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
+Ứng dụng desktop Windows x64 xử lý tệp phim gốc và âm thanh tại máy, hỗ trợ phim tiếng Trung Quốc. Antigravity CLI nhận lời thoại, phụ đề đã đọc, ngữ cảnh Film Bible và nội dung soát/sửa. Khi bật Vision, mặc định nếu có video nguồn, CLI còn có thể nhận bảng ảnh tĩnh và ảnh tham chiếu nhân vật. Đặt `DUB_CLOUD_VISION=0` để tắt Vision. Antigravity CLI quản lý phiên đăng nhập. Cho phép tải dependency và mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
 - **Phân biệt giọng Nam/Nữ**: Tự động nhận dạng giới tính người nói trên giọng gốc đã tách, dùng một giọng nam cố định cho nhân vật nam và một giọng nữ cố định cho nhân vật nữ xuyên suốt phim; người dùng chọn riêng giọng nam và giọng nữ trong Cài đặt nâng cao.
 - **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture) và Vocal-Only Ducking**:
   - **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Giữ nguyên ở 0 dB xuyên suốt phim; không duck theo thoại, chỉ nén bảo vệ nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng che lấp giọng nói.

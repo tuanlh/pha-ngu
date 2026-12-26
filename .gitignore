@@ -10,6 +10,7 @@
 **/__pycache__/
 /release/pha-ngu.ico
 /_site/
+/qa/t129-baseline.json
 
 node_modules/
 out/

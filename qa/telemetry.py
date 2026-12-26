@@ -209,7 +209,6 @@ class Run:
 
 def baseline(run, event):
     explicit = os.getenv("DUB_QA_BASELINE")
-    config = json.loads(Path(explicit or DEFAULT).read_text(encoding="utf-8-sig"))
     summary = run.summary.copy()
     summary.update({k: v for k, v in event.items() if k not in ("event", "stage")})
     summary["settings"] = {key: value for key, value in os.environ.items()
@@ -218,6 +217,9 @@ def baseline(run, event):
                                       "DUB_PREFER_PERFORMANCE_CORES")}
     summary["source_sha256"] = digest(event["source"])
     run.summary.update(summary)
+    if not explicit and not DEFAULT.is_file():
+        return {}
+    config = json.loads(Path(explicit or DEFAULT).read_text(encoding="utf-8-sig"))
     if not explicit and (summary["mode"] not in ("run", "run-subtitles", "project-run", "stage", "resume", "pause-run") or
                          not event["full"] or not event["subs"] or event["burn"]):
         return {}
