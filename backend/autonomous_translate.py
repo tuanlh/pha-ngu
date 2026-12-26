@@ -80,8 +80,10 @@ def locked_inputs(path, output, source, lines):
     """Check the copied job's inputs before allowing one measured QA section."""
     from cloud_translate import heard, mandarin, voice
     folder = output.parent.resolve()
+    if hashlib.sha256(path.read_bytes()).hexdigest() != os.environ.get("DUB_QA_SHA256"):
+        raise ValueError("Locked QA manifest changed, prepare a fresh run")
     data = read_json(path)
-    if (path.resolve() != folder / "qa-input.json" or folder.parent.name != "qa-locked-work"
+    if (data["model"] != os.environ.get("DUB_QA_MODEL") or path.resolve() != folder / "qa-input.json" or folder.parent.name != "qa-locked-work"
             or folder.name != os.getenv("DUB_EPISODE_ID") or folder.name != data["job"]
             or data["project"] != os.getenv("DUB_PROJECT_ID") or len(lines) != data["count"]
             or len(list(sections(lines))) != 1 or any(r.get("confirmed_dialogue") for r in lines)):
@@ -177,4 +179,3 @@ def translate_sections(client, lines, output, bible, images, progress, waiting):
             write_json(checkpoint, {"digest": _hash([key, text, summary]), "tsv": text, "summary": summary})
         result.extend(rows)
     return result, summary
-

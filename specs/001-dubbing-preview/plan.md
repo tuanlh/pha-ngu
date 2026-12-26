@@ -300,3 +300,7 @@ Backend AgyClient.run_autonomous_task và E run_agent dùng chung agy_autonomous
 Rust lưu CloudSettings trong Job.translation_settings, kiểm model của job khi tiếp tục, đưa DUB_TRANSLATION_MODE, model và giới hạn luồng vào Translate. cloud_translate.run chọn nhánh E trước mọi chat tạo Bible. autonomous_translate.translate_sections chia tuần tự, ghi hồ sơ theo lần thử, dùng lại đoạn xác minh được theo hash, chuyển tám dòng trước và tóm tắt nếu có. Đầu ra đi qua bước giữ mạch và ghi translation.json hiện hữu. Phiên chat cũ có khóa hay cách chia nhóm không tương thích dừng trước ghi đè checkpoint.
 
 QA Translate với nguồn khóa dùng prepare-locked tạo job từ Project qua create_in_project, sau đó nhập nguồn vào checkpoint mới và dùng translate-locked với start_prechecked. Giữ nguyên cấu hình chụp từ app, chỉ cho phép bản sao có dấu QA, theo dõi tới Translate rồi dừng.
+
+## Audit 29
+
+Build tracked binaries and backend, create two synthetic episodes, verify hashes and SQLite read-only, then run only Translate with a fake CLI. Check the release stage against Git.

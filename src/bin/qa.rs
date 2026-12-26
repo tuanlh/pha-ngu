@@ -3,7 +3,7 @@ use std::{path::Path, time::Duration};
 use thuyet_minh::{Job, Runtime, Stage, Status};
 
 fn main() -> Result<()> {
-    let mut args = std::env::args_os().skip(1);
+    let mut args = std::env::args_os().skip(1).collect::<Vec<_>>().into_iter();
     let mode = args.next().unwrap_or_default();
     if mode == "help" || mode == "--help" || mode.is_empty() {
         println!(
@@ -11,8 +11,20 @@ fn main() -> Result<()> {
         );
         return Ok(());
     }
-    let mut runtime = Runtime::discover()?;
     let command = mode.to_str().context("Invalid mode")?;
+    if matches!(command, "prepare-locked" | "translate-locked") {
+        let root = thuyet_minh::discover_root()?;
+        let python = std::env::var_os("DUB_PYTHON").context("Set DUB_PYTHON to the QA interpreter")?;
+        let status = std::process::Command::new(python)
+            .args(["-I", "-B", "-X", "utf8"])
+            .arg(root.join("qa/locked_check.py"))
+            .arg(command)
+            .arg(args.clone().next().context("Missing clip or job")?)
+            .arg(std::env::current_exe()?)
+            .status().context("Cannot run qa/locked_check.py")?;
+        anyhow::ensure!(status.success(), "Locked QA preflight failed. Rebuild and use a fresh QA directory.");
+    }
+    let mut runtime = Runtime::discover()?;
     if matches!(command, "prepare-locked" | "translate-locked") {
         let work = std::env::var_os("DUB_WORK_DIR").context("Expected QA copy")?;
         let work = Path::new(&work).canonicalize()?;
@@ -24,6 +36,9 @@ fn main() -> Result<()> {
             let proj = runtime.get_project(&pid)?.context("Project missing")?;
             let mp4 = args.next().context("Missing clip")?;
             std::fs::File::create_new(work.join(".prepared"))?;
+            if let Some(previous) = args.next() {
+                runtime.create_in_project(&pid, Path::new(&previous), proj.use_subtitles, proj.genre)?;
+            }
             let job = runtime.create_in_project(&pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
             println!("{}", job.id);
             return Ok(());
@@ -34,8 +49,8 @@ fn main() -> Result<()> {
         anyhow::ensure!(job.project_id == Some(std::fs::read_to_string(work.join(".qa-copy"))?)
             && job.stage == Stage::Translate && job.status == Status::Ready
             && job.use_subtitles && job.full_source && job.episode_order == Some(2)
-            && job.translation_settings.as_ref().is_some_and(|s| s.autonomous && s.model == "gemini-helium-medium")
-            && dir.join("qa-input.json").is_file() && dir.join("preflight-ok").is_file()
+            && job.translation_settings.as_ref().is_some_and(|s| s.autonomous && std::env::var("DUB_QA_MODEL").as_ref() == Ok(&s.model) && !s.model.is_empty())
+            && dir.join("qa-input.json").is_file()
             && !dir.join("translation.json").exists() && !dir.join("autonomous").exists(),
             "Invalid QA job or checkpoint");
         runtime.start_qa_monitor(command)?;

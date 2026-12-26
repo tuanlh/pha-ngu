@@ -59,7 +59,7 @@ $vcRuntime = Join-Path $VcRuntimeDir 'vcruntime140.dll'
 
 if (!$SkipBuild) {
     # cargo reports progress on stderr; cmd keeps Windows PowerShell 5.1 from showing that as an error.
-    cmd /c 'cargo build --release --bin pha-ngu --bin pha-ngu-setup 2>&1'
+    cmd /c 'cargo build --locked --release --bin pha-ngu --bin pha-ngu-setup 2>&1'
     if ($LASTEXITCODE -ne 0) { throw 'cargo build failed.' }
 }
 
@@ -68,11 +68,20 @@ if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force -Path $stage, "$stage\bin" | Out-Null
 Copy-Item target\release\pha-ngu.exe, target\release\pha-ngu-setup.exe $stage
 Copy-Item -LiteralPath $vcRuntime -Destination $stage
-Copy-Item -Recurse assets "$stage\assets"
-Copy-Item -Recurse backend "$stage\backend"
-Get-ChildItem "$stage\backend" -Recurse -Force |
-    Where-Object { $_.Name -eq '__pycache__' -or $_.Name -like 'test_*.py' -or $_.Name -like 'bootstrap.ps1' } |
-    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+# Only tracked, unchanged runtime files belong in a release.
+git diff --quiet HEAD -- backend assets
+if ($LASTEXITCODE -ne 0) { throw 'Build from a clean Git checkout (backend/assets changed).' }
+$inputs = git -c core.quotepath=false ls-files -- backend assets
+if ($LASTEXITCODE -ne 0 -or !$inputs) { throw 'Cannot list tracked release files.' }
+foreach ($file in $inputs) {
+    if ($file -match '(^|/)(__pycache__/|test_[^/]+\.py$|bootstrap\.ps1$)') { continue }
+    $dest = Join-Path $stage $file
+    $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest)
+    Copy-Item -LiteralPath $file -Destination $dest
+}
+foreach ($file in 'backend/agy_autonomous.py','backend/autonomous_translate.py','backend/worker.py','assets/voices/catalog.json') {
+    if (!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)) { throw "Missing tracked release file $file" }
+}
 Copy-Item LICENSE, THIRD_PARTY_NOTICES.md $stage
 
 $ffmpeg = if ($FfmpegDir) { Join-Path $FfmpegDir 'ffmpeg.exe' } else { Resolve-Tool 'ffmpeg' '' }

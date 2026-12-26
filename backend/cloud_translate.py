@@ -2288,7 +2288,7 @@ def run(source, output, client=None):
         raise ValueError("Unknown translation mode")
     autonomous = mode == "autonomous"
     locked = os.environ.get("DUB_QA_LOCKED")
-    if locked and (not autonomous or client.model != "gemini-helium-medium" or not use_vision):
+    if locked and (not autonomous or client.model != os.environ.get("DUB_QA_MODEL") or not use_vision):
         raise ValueError("Unexpected QA translation settings")
     if autonomous:
         requested = os.environ.get("DUB_TRANSLATION_PROFILE", "auto")

@@ -553,7 +553,8 @@ mod voice_tests {
         let job = rt.load(&job.id).unwrap();
         assert!(job.translation_settings.as_ref().unwrap().autonomous);
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let python = root.join(".venv/Scripts/python.exe");
+        let python = std::env::var_os("DUB_PYTHON").map(PathBuf::from)
+            .unwrap_or_else(|| root.join(".venv/Scripts/python.exe"));
         if python.is_file() {
             let dir = rt.workspace(&job.id).unwrap();
             let fake = dir.join("fake.cmd");

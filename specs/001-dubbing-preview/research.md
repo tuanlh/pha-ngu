@@ -1290,3 +1290,7 @@ E dùng dữ liệu Project Bible đã có, các mục khóa, glossary và profi
 Đoạn 02 qua job mặc định. Chủ duyệt bỏ riêng probe sinh chữ để giới hạn một lượt suy luận. QA sao có chọn lọc Project, cấu hình và job 01 vào SQLite riêng, giữ user_version để tránh migration trùng. Đồng bộ glossary vào vùng thử. Kiểm đăng nhập, danh sách model và quota riêng. Không suy rộng sang GUI, tách nguồn hay nối job tự động.
 
 Trong lượt thật đoạn 02, thư mục init mang tiền tố Windows \\?\ còn read_file trả đường dẫn ổ đĩa thường. So trực tiếp khớp 0/7, samefile khớp 7/7. Chỉ chấp nhận khác tiền tố khi cùng đường dẫn đã chuẩn hóa và cùng tệp thật, giữ kiểm ID phiên và trạng thái DONE. Không dùng mỗi tên tệp hay suy đọc từ lời báo của agent. Phát lại sự kiện đã lưu bằng backend trên bản sao để kiểm logic, chưa kiểm lại trực tuyến sau sửa.
+
+## Audit 29
+
+Audit 29 found two fixed model gates plus a fixture tied to the default. A single model argument now seeds isolated SQLite before job creation. Keep expected hashes outside the job and validate before Runtime discovery can migrate a stale database.

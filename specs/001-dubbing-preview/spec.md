@@ -194,3 +194,7 @@ Chủ duyệt sửa ngôi theo người nghe và lượt đáp trong app. Thử 
 ### AGY tự chủ một nhiệm vụ
 
 Job mới mặc định dùng E tự kiểm Helium Medium, tôn trọng model và chế độ đã lưu. Job cũ thiếu trường chế độ tiếp tục chat. Mỗi phiên E nhận mục tiêu thật trong TASK.md UTF-8 riêng và hướng dẫn trong AGENTS.md. Gửi lời nhắc ngắn bằng -p, nhận stream-json. Giữ phiên chat đa lượt hiện có. Không tự bật reviewer, không kèm đáp án hay gợi ý lỗi. Mã định danh nguồn cần thiết cho hợp đồng đầu ra vẫn nằm trong dữ liệu nhiệm vụ.
+
+## Audit 29
+
+QA E offline starts with a fresh synthetic Project. Refuse mismatched source, schema, model, context or code before running the CLI.

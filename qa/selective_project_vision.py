@@ -9,7 +9,6 @@ import time
 
 import cv2
 import numpy as np
-import torch
 
 from compact_project_trial import MODEL, AgyClient, digest, gate, load, measured, packet, translate, usage, write
 import project_bible
@@ -43,10 +42,12 @@ def face_vectors(image, detector, recognizer):
 
 
 def gpu_unit(vectors):
+    import torch
     return torch.nn.functional.normalize(torch.as_tensor(np.array(vectors), device="cuda", dtype=torch.float32), dim=-1)
 
 
 def collect(args, lines, root, book):
+    import torch
     detector = cv2.FaceDetectorYN.create(str(args.models / next(iter(MODELS))), "", (WIDTH, HEIGHT), 0.83, 0.3, 200)
     recognizer = cv2.FaceRecognizerSF.create(str(args.models / tuple(MODELS)[1]), "")
     portraits = {}

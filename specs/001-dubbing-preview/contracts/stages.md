@@ -45,3 +45,7 @@ Chế độ job mới mặc định autonomous, có thể chọn chat trong cấ
 Riêng QA nguồn khóa, qa-input.json ràng buộc Project, job, SHA nguồn, Bible, ngữ cảnh, từng ảnh và các dòng có mốc theo clip. Chỉ cấp ngữ cảnh trước làm dữ liệu nối. Thiếu ảnh hoặc lệch dữ liệu phải dừng trước yêu cầu dịch. Không nhập bản dịch ứng viên vào job.
 
 Biên nhận AGY Windows chấp nhận hai dạng đường dẫn cùng vị trí có hoặc không tiền tố mở rộng nếu samefile xác nhận. Vẫn yêu cầu read_file DONE thuộc phiên khởi tạo. Không thay đổi đường chat.
+
+## Audit 29
+
+Locked QA requires DUB_QA_MODEL and DUB_QA_SHA256 for the pinned qa-input.json. Check model again in the worker. Never reuse a started workspace.

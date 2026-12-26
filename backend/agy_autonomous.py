@@ -68,6 +68,16 @@ def same_receipt_path(expected, observed):
         return False
 
 
+def launch_directory(workspace, executable):
+    # cmd.exe silently changes extended-length and UNC paths to %WINDIR%.
+    if not isinstance(workspace, WindowsPath) or Path(executable).suffix.lower() not in {".cmd", ".bat"}:
+        return workspace
+    local = Path(str(workspace).removeprefix("\\\\?\\"))
+    if len(local.drive) != 2 or len(str(local)) >= 248 or not same_receipt_path(workspace, local):
+        raise ValueError("Use a shorter local drive path for a Windows batch CLI")
+    return local
+
+
 def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagent=False,
              stop_root=None, require_draft=False):
     """One fresh, explicitly authorized workspace and evidence directory per invocation."""
@@ -106,7 +116,7 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
         (root / "events.jsonl").open("x", encoding="utf8", buffering=1) as log,
     ):
         try:
-            process = subprocess.Popen(argv, cwd=workspace, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            process = subprocess.Popen(argv, cwd=launch_directory(workspace, executable), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                        stderr=errors, text=True, encoding="utf8", errors="replace",
                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             _record(root / "process.json", {"pid": process.pid, "argv": argv})

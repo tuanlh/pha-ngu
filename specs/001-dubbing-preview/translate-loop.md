@@ -100,3 +100,7 @@ Tách người nói, người nghe và người được nhắc. Kiểm lời đ
 Phiên tự chủ một nhiệm vụ dùng [hợp đồng tệp](contracts/stages.md#hợp-đồng-tự-chủ-một-nhiệm-vụ). Chat nhiều lượt vẫn trao đổi NDJSON. Năm hướng nghiên cứu tách khỏi thay đổi vận chuyển mục tiêu.
 
 Mặc định mới từ GUI là E tự kiểm mỗi đoạn, chưa bật subagent. Thiếu công cụ đọc tệp bắt buộc, sai ID, thời gian, nhãn hoặc thiếu tự kiểm làm dừng đoạn. Chỉ chuyển sang chat cho job mới khi người dùng chọn, hoặc giữ chat cho job cũ.
+
+## Audit 29
+
+Run qa/locked_smoke.py for synthetic E regression on Windows. No quality scores or production data.

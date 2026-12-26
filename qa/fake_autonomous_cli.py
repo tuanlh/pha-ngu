@@ -1,5 +1,6 @@
 """Synthetic CLI for offline Windows job integration. No service calls."""
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -7,7 +8,8 @@ assert "--input-format" not in sys.argv and "-p" in sys.argv
 assert "--dangerously-skip-permissions" in sys.argv
 assert sys.argv[sys.argv.index("--output-format")+1] == "stream-json"
 model = sys.argv[sys.argv.index("--model")+1]
-assert model == "gemini-helium-medium"
+if model != os.environ.get("DUB_QA_MODEL", "gemini-helium-medium"):
+    raise ValueError("Fake CLI received the wrong model")
 assert sys.stdin.read() == ""
 
 
