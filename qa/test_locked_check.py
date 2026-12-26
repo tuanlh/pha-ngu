@@ -1,5 +1,6 @@
 """Offline negative cases for the production preflight."""
 from pathlib import Path
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -36,6 +37,12 @@ class LockedCheckTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "sample"):
                     gate.catalog(root)
 
+    @unittest.skipUnless(os.name == "nt", "Windows batch path")
+    def test_same_wrapper_after_rust_canonicalization(self):
+        expected = gate.fake_command()
+        with patch.object(gate, "ROOT", Path("\\\\?\\" + str(gate.ROOT))):
+            self.assertEqual(gate.fake_command(), expected)
+
     def test_missing_backend_import(self):
         with patch.dict("sys.modules", {"agy_autonomous": None}):
             with self.assertRaises(ImportError):
@@ -45,7 +52,6 @@ class LockedCheckTests(unittest.TestCase):
 def negative_cases(folder, env):
     """Exercise invalid contracts without touching the locked fixture or starting a CLI."""
     from copy import deepcopy
-    import os
     exe = gate.ROOT / "target/debug/qa.exe"
     manifest = folder / "qa-input.json"
     q = gate.read(manifest)

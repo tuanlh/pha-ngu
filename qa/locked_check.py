@@ -93,8 +93,18 @@ def package(stage):
     print(f"Verified {len(actual)} release inputs")
 
 
+def batch_path(path):
+    # Rust canonicalizes the script path before the second preflight.
+    local = Path(str(path).removeprefix("\\\\?\\"))
+    require(local.is_absolute() and len(local.drive) == 2 and local.samefile(path)
+            and "%" not in str(local), "Use an ordinary local Windows drive path without %")
+    return local
+
+
 def fake_command():
-    return f'@echo off\r\nchcp 65001 >nul\r\n"{sys.executable}" -I -B -X utf8 "{ROOT / "qa/fake_autonomous_cli.py"}" %*\r\n'.encode()
+    python = batch_path(Path(sys.executable))
+    payload = batch_path(ROOT / "qa/fake_autonomous_cli.py")
+    return f'@echo off\r\nchcp 65001 >nul\r\n"{python}" -I -B -X utf8 "{payload}" %*\r\n'.encode()
 
 
 def verify(mode, value, exe):
