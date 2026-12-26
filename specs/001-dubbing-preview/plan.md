@@ -242,6 +242,9 @@ Khi đo mẫu thật, kiểm tra nội dung độc lập với thời gian. Vớ
 Đồng hồ đơn điệu trong worker ghi mốc theo yêu cầu và lần thử, tách probe bằng PID. Dùng cùng quy trình đo và chốt stage T131. Chỉ khi bật Vision, có video và chưa có tệp Bible mới cho một tác vụ cắt hình chạy cùng prepare_bible. Giữ bốn tiến trình cắt tối đa như cũ. Khi Bible lỗi, chặn lượt cắt còn trong hàng đợi và đợi các lệnh đang chạy kết thúc. Lỗi cắt phải truyền lại trước Vision.
 
 
+## Graphify cục bộ cho repo Windows
+
+Dùng `graphifyy` 0.9.133 trong venv riêng ở `.git/graphify/`. Hook đăng ký trong Git config cục bộ, lấy blob chính quy theo danh sách mã nguồn cho phép từ `HEAD` và dựng snapshot tạm. Chạy `extract --code-only` và `cluster-only --no-label --no-viz` với môi trường đã lọc và chặn kết nối mạng trong tiến trình Python. Xuất `graph.json`, `GRAPH_REPORT.md` và `snapshot.json` vào thư mục Git của worktree. Khóa theo worktree khi ghi lại graph. Cách kiểm tra và gỡ cài đặt ở [qa.md](qa.md#graphify-cục-bộ-cho-repo-windows).
 ## Khôi phục kết nối AGY (T133)
 
 Worker kiểm tra trạng thái đăng nhập, liệt kê model và gửi một lượt dò ngắn. GUI chạy cài đặt và đăng nhập trên luồng nền có hủy, sau đó tự kiểm tra lại. Mã lỗi AGY được giữ qua worker để chính sách thử lại và hộp khôi phục dùng cùng một phân loại.
@@ -251,3 +254,45 @@ Worker kiểm tra trạng thái đăng nhập, liệt kê model và gửi một 
 Dùng cùng mẫu cắt và ảnh chụp dữ liệu Project như T132. Mỗi lượt tạo job, cơ sở dữ liệu, đầu ra và thư mục stem riêng. So khớp hash nguồn, OCR và ASR. Lấy mẫu từng luồng CPU logic bên cạnh các bộ đếm toàn máy và toàn card. Các dấu mốc monotonic tách nạp mô hình khỏi xử lý còn lại và tách thời gian ghi yêu cầu vào CLI khỏi chờ kết quả. Lọc lượt có tác vụ ngoài chạy nặng. Chốt dừng stage dùng mốc T132 B5. Chạy nền tuần tự với worker VM.
 
 Thử ưu tiên lõi hiệu năng cho riêng worker Separate, ASR và Voice trên Windows hybrid sau các lượt chậm và đối chứng cô lập. Dùng EfficiencyClass của CPU Sets để nhận diện lõi, giữ giới hạn affinity từ tiến trình cha, chỉ đổi khi nhóm hiệu năng đủ ít nhất bốn luồng logic và ít nhất một nửa số luồng đang được cấp. Trên hệ một lớp, nhiều processor group hoặc khi API không đọc được, dùng lịch CPU mặc định. Cờ `DUB_PREFER_PERFORMANCE_CORES=0` dùng lịch mặc định để đối chứng với cùng đầu vào. [CPU Sets](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-system_cpu_set_information)
+
+## T135 — Giảm token AGY khi hậu kiểm và sửa dòng
+
+Giữ đủ lượt Vision, dịch và soát trên cùng đầu vào và Film Bible. Ứng viên dùng 40 dòng gần nhất cho review và fix, tương ứng độ dài đuôi dùng để nối nhóm hiện có. Lượt dịch chính giữ đầy đủ lịch sử theo nhóm. Lượt fix giữ toàn cảnh, chữ nguồn, bản Việt đang xét, vai và ghi chú lỗi. Phần yêu cầu sửa chỉ liệt kê mốc dòng và vấn đề khi cảnh đã chứa câu nguồn. Cô lập ứng viên qua cờ thử và chỉ chọn mặc định sau đo A/B và chấm mù đạt. Sổ đếm giữ số cộng dồn gần nhất từng trường mỗi phiên, ghi khoảng bao phủ khi trường quay lại sau một lượt thiếu và giữ giá trị chưa biết trong log.
+
+## T136 — Bảo toàn câu và xử lý mix nóng
+
+Khi chuỗi thẻ OCR ngắn không thể là thoại và ASR thu hẹp chỉ nghe âm đệm, giữ ảnh/chữ nguồn cùng ASR thô và bỏ riêng lời thuyết minh do OCR điền. Giữ bằng chứng cho các sửa ngữ nghĩa theo thẻ kề. Dùng lại WAV không thay đổi khi phục hồi job. Làm tròn giới hạn mẫu về gần nhất trước chốt độ dài cứng. Dùng lề peak thận trọng cho mix nóng và giữ QC sau AAC. Giải mã toàn phần riêng sau khi xuất và rà nội dung độc lập.
+
+### Thử cô lập Goal, Skills và Swarm
+
+Thử một clip khóa SHA với đúng nguồn, Bible và Vision đã lưu. Nhánh Goal dùng planner và reviewer AGY, app giới hạn lượt, chọn dữ liệu và ghép theo ID. Nhánh Swarm dùng hai phần cảnh có mốc không giao nhau và hai cue giáp ranh để đọc, một Bible chung, format ID/tab escape, reviewer và kiểm hợp đồng trước khi ghi bản cuối. Mọi ứng viên giữ cổng thời gian và quota, không có quyền shell tùy ý. Chỉ chấp nhận bản hoàn tất sau reviewer, giữ partial khi timeout, bế tắc hoặc xung đột. Với câu trải nhiều cue, hậu kiểm và sửa trên nhóm câu và đối chiếu các thuật ngữ đã có với nguồn. Không tích hợp phương án thử vào mặc định.
+## Kế hoạch QA riêng cho Phần 01 Mang Siêu Thị Về Cổ Đại Xưng Bá
+
+CLI QA có giới hạn dừng sau stage để đo và xác minh trước khi chạy tiếp. Chốt OCR/ASR của job thuộc Project, sao lưu Bible rồi tạo Bible dùng chung chỉ từ chữ. Script QA dùng ba thư mục kết quả và một phiên Helium Medium cho dịch và hậu kiểm mỗi nhánh, kiểm ID/coverage của TSV và lưu JSON nội bộ với mốc clip. TSV bàn giao cộng offset theo manifest để giữ mốc phim. Nhánh A dùng bộ gán Full Vision hiện có. Nhánh B đọc bản sao thư viện Project và chỉ ghi kết quả thử vào bản sao. Nhánh C đọc đúng bộ đầu vào chữ đã khóa.
+
+Lượt đo lại Vision chọn lọc dùng checkpoint cục bộ của cùng clip. Ghi riêng chi phí đọc lại dấu vết cảnh, cụm mặt và vector giọng, chi phí gọi AGY mới và ảnh AGY xin thêm. Tính cả khâu chuẩn bị cục bộ ban đầu khi so với Full Vision từ đầu. Giữ cue thiếu bằng chứng không có nhãn và dịch tiếp qua cùng hợp đồng TSV sau khi qua cổng.
+
+Phép thử D có thư mục riêng. Dịch giả gửi TSV có thêm cột cờ. Reviewer chữ dùng phiên riêng, toàn bộ câu nguồn và nháp theo cửa sổ chồng biên. Hợp cờ, mở tối đa một cue mỗi bên trong cùng lượt gần và hợp các khoảng chồng. Ghi dấu băm danh sách trước pha ảnh. Vision xem theo nhóm cue đã khóa. Hậu kiểm sửa và rà toàn bản theo thứ tự cue, kiểm mốc và ID trước khi khóa màn chấm mù.
+
+E Windows dùng qa/autonomous_project_trial.py với --no-server --dangerously-skip-permissions cho riêng phiên, không truyền cấu hình giới hạn hay sandbox. Workspace tạm chứa nguồn và skill, là thư mục bắt đầu. Không tái dùng launcher lưu trong hồ sơ cũ. Watcher ghi sự kiện, bỏ nội dung suy luận, đếm thao tác theo chữ ký và ID, dừng lần thứ năm, khi có tệp STOP tại thư mục hồ sơ lượt hoặc đến 347,51 giây (125% tổng pha A đã khóa). Giữ kiểm model, phiên, quota, telemetry và hợp đồng TSV. Dừng riêng cây tiến trình đã mở. Không cấp kho chuẩn hay đường dẫn kho cho agent. Tách kho khỏi tài khoản chạy nếu cần cách ly thực sự.
+
+## Bảng chuẩn Codex
+
+1. Dùng một kho riêng cố định, ngoài thư mục bên dịch được phép đọc. Cấm đưa kho, nội dung, gói chấm và ghi chú nguồn vào prompt dịch, Bible hay thư mục chia sẻ. Điều phối tự kiểm quyền đọc và nhật ký điểm đã khóa trước khi phát. Công cụ không cấp ACL, không phát hiện người đã xem ứng viên, không nhận biết điểm cũ trước khi có sổ phát.
+2. Người độc lập đọc nguồn chữ trước ứng viên, tạo JSON UTF-8 gồm `meta` và `rows`. Xem fixture `qa/test_codex_blind.py`. Meta gồm project, source (mã phần ổn định), segment, version dạng chuỗi, origin independent, start_ms/end_ms của đoạn nửa mở, offset_ms cộng vào cue tương đối và source_sha256 của chính bytes lines.json. ID từ 1 theo thứ tự, start_ms/end_ms tuyệt đối, zh và asr sao từ nguồn. Điền FIELDS của qa/codex_blind.py, dùng — khi không áp dụng, chưa xác định khi thiếu nguồn, partial kèm unknown chỉ chi tiết tranh chấp, unknown toàn dòng khi không có chứng cứ. Không sao chép ứng viên hay phán quyết.
+3. Chạy `python qa/codex_blind.py lock VAULT lines.json draft.json`. Ghim mã SHA-256 tên tệp trả về trong sổ điều phối riêng trước khi nhận ứng viên. Dùng lại khóa nguyên vẹn, đoạn mới chỉ thêm khoảng chưa có, không đổi source hoặc kho để lách. Bảng hồi cứu ghi retrospective. SHA-256 xác nhận nguồn chữ, không chứng nhận tệp phim.
+4. Sau khi đóng băng bản mới, điều phối chuẩn hóa JSON từ đầu ra và manifest gốc của chính lượt đó. Meta như trên, từng dòng có id, start_ms, end_ms, zh, speaker, listener, vi. Không lấy mốc/ID từ đáp án để điền lỗ hổng. Kiểm nội dung các trường chữ không lộ mã. Chạy `python qa/codex_blind.py packet REFERENCE SHA256 lines.json candidate.json packet.json`. Giữ biên nhận riêng. Chỉ giao packet.json cho verifier mới trong môi trường chỉ đọc gói này. Không dùng --blind cũ, không xem ảnh, nghe hay gọi Vision. Đối chiếu ý liền mạch, vai và sắc thái, chấp nhận tương đương ngoài ví dụ. Khóa điểm theo cue trước mở mã. Không chấm lại đối chứng, không coi chưa xác định là đạt.
+
+## Rà lượt thoại ngày 26/12
+
+Dùng cùng quy tắc ngắn cho system dịch, hậu kiểm và AGENTS.md. Gợi ý kiểm danh xưng và câu đáp, chỉ nhận đổi nhãn có bằng chứng bổ trợ. Thử riêng hai workspace chữ. Giữ nguyên điểm cũ, chỉ phát thay đổi mới.
+
+Khóa checkpoint đã chứa system. Đổi quy tắc làm thay khóa dịch. Khi chỉ đổi nhãn hoặc dấu, xét lời hỏi có người nghe xác định, nhóm thẻ liên tục được đề nghị sửa và neo người đáp phía sau trên nhãn nháp. Không lấy nhãn mới làm bằng chứng vòng quanh. Giữ các kiểm tra nguồn, giọng, hình và xác nhận tay. Không gọi thêm phiên trong app.
+
+### Phiên tự chủ một nhiệm vụ
+
+Backend AgyClient.run_autonomous_task và E run_agent dùng chung agy_autonomous.run_task với workspace mới do bên gọi cấp. Cấm ghi đè nhiệm vụ, ghi một lần trước Popen, stdin DEVNULL, -p văn bản, stdout stream-json. Giữ model bên gọi và mặc định Helium Medium. GUI mặc định chọn E cho job mới. Chat nhiều lượt được chọn tường minh hoặc dùng cho job cũ thiếu cấu hình phiên. Quyền phiên đầy đủ chỉ áp dụng cho nhiệm vụ tự chủ được duyệt.
+
+Rust lưu CloudSettings trong Job.translation_settings, kiểm model của job khi tiếp tục, đưa DUB_TRANSLATION_MODE, model và giới hạn luồng vào Translate. cloud_translate.run chọn nhánh E trước mọi chat tạo Bible. autonomous_translate.translate_sections chia tuần tự, ghi hồ sơ theo lần thử, dùng lại đoạn xác minh được theo hash, chuyển tám dòng trước và tóm tắt nếu có. Đầu ra đi qua bước giữ mạch và ghi translation.json hiện hữu. Phiên chat cũ có khóa hay cách chia nhóm không tương thích dừng trước ghi đè checkpoint.
+
+QA Translate với nguồn khóa dùng prepare-locked tạo job từ Project qua create_in_project, sau đó nhập nguồn vào checkpoint mới và dùng translate-locked với start_prechecked. Giữ nguyên cấu hình chụp từ app, chỉ cho phép bản sao có dấu QA, theo dõi tới Translate rồi dừng.

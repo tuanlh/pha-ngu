@@ -1509,6 +1509,10 @@ Job `00000000000001797855627538873500-7316` xuất bản `_thuyetminh_v3.mp4` b�
 
 Hai cờ mức lỗi trong hậu kiểm v3 là cách đọc tên Tư Mã Ý đã dùng trong series và mâu thuẫn số ở 18:17 giữa chữ trên hình với lời nói. Giữ hai mục trong báo cáo để truy vết. Chưa nghe liên tục toàn bộ âm thanh bản xuất hoặc chạy dịch cloud lại đủ 334 câu. [Hậu kiểm v3](../../work/qa-linh-ho-797-826/v3-postcheck/postcheck.html).
 
+## Ảnh bàn tay cầm bút cho video kỹ thuật (2026-12-22)
+
+Đọc lại PNG và xác nhận RGBA 8 bit, 1536 × 1024, 836.310 byte. Toàn bộ 442.799 pixel có alpha dương thuộc cùng một vùng liên thông tám hướng. 1.130.065 pixel nền có alpha bằng 0. Soát ảnh trên nền trắng và tối, phóng to ngòi bút để kiểm viền. Tọa độ neo (299, 117) tính từ góc trên trái, bắt đầu từ 0. Lượt rà độc lập xác nhận ảnh, alpha và tọa độ neo. Chưa chạy bản dựng video. [Ảnh PNG](../../marketing/tech-explainer/public/kttv/pen-hand.png) · [Tọa độ ngòi](../../marketing/tech-explainer/public/kttv/pen-hand-meta.json).
+
 ## T129 — Chuyển sang Antigravity CLI (`agy`) & cắt phiên theo 200K context (2026-12-23)
 
 - **Phạm vi**: Loại bỏ hoàn toàn DeepSeek/OpenAI/Anthropic HTTP API (`backend/cloud.py`, `backend/translate.py`, `src/cloud.rs`, `src/runtime_settings.rs`, `src/ui/voices.rs`, `src/ui/mod.rs`, `src/ui/worker.rs`); thay bằng `backend/agy_client.py` gọi trực tiếp `agy.exe` chính chủ ở chế độ `--input-format stream-json --output-format stream-json --disable-slash-commands --mode auto`, gom ảnh Vision thành contact sheet 3×2 có nhãn `#số`, tự cắt phiên khi chạm `200.000` token ngữ cảnh (`DEFAULT_MAX_CONTEXT_TOKENS = 200_000`).
@@ -1680,6 +1684,16 @@ Job `00000000000001798070618251019600-3024` trong bản sao Project. Video QA `w
 Verifier chốt B5 đạt trong phạm vi kiểm tra. Đối chiếu 296 dòng, 268 nhãn cao, 27 vừa và 1 thấp, đủ 296 vai đầu ra. Tính lại 436 mẫu khớp, tối đa 4 yêu cầu đồng thời và 161.615 token ngữ cảnh. Kiểm riêng hai ca đa nghĩa và áp lại mã cuối lên B5 không đổi dòng nào. Verifier đọc bằng chứng media, không tự giải mã hay nghe.
 
 
+## Graphify cục bộ cho repo Windows
+
+- Git 2.56.1 trên Windows, Graphify 0.9.133 trong venv riêng. HEAD thật `53ada9348bed556141e503ef1f966929b212d035`. Graph gồm 66 tệp, 2.101 node, 5.052 cạnh. Lượt tạo graph mất khoảng 8,16 giây. Báo cáo Graphify ghi 0 token đầu vào và 0 token đầu ra.
+- Kiểm `git hook list --show-scope post-commit` thấy `local pha-ngu-graphify`. Hai khóa `hook.pha-ngu-graphify.*` nằm trong `.git/config`. Repo thật không đặt `core.hooksPath`; việc cài không sửa cấu hình đó hay tệp hook cũ.
+- Lượt commit cô lập dùng đường dẫn có khoảng trắng và `core.hooksPath=legacy hooks`. Graph đổi hash khi `before_refresh` đổi thành `after_refresh`. Hook pre/post cũ chạy đủ 5 cặp qua các commit, kể cả sau khi gỡ Graphify, và SHA-256 của cả hai hook giữ nguyên. Commit xóa sinh graph rỗng, commit rỗng cập nhật SHA HEAD trong manifest. Repo đối chứng không có Graphify. Fixture loại trừ gồm tệp bí mật, chuỗi thông tin xác thực giả, tệp chưa commit, QA, media và build. Bằng chứng ở `.git/graphify/isolated-test.json`. Chạy lại bằng `& .git/graphify/venv/Scripts/python.exe -I .git/graphify/verify-isolated.py`.
+- Xem `.git/graphify/graphify-out/GRAPH_REPORT.md` và `snapshot.json`. Đọc graph JSON bằng Graphify hoặc dùng trực tiếp trình chạy cục bộ `& .git/graphify/venv/Scripts/python.exe -I .git/graphify/refresh.py` để làm mới theo HEAD. Bật `GRAPHIFY_NO_AUTO_REFRESH=1` nếu gọi CLI Graphify trực tiếp để giữ tích hợp trợ lý ngoài repo.
+- Gỡ tự cập nhật bằng `git config --local --remove-section hook.pha-ngu-graphify`. Dữ liệu cục bộ nằm trong `.git/graphify/`. Git client cần dùng Git hỗ trợ hook theo config. Graph chỉ theo mã đã commit được cho phép, không tự cập nhật khi chỉ checkout hoặc sửa worktree. Lọc nội dung nhạy cảm nhận diện các mẫu credential đã biết. Cấu hình không cấp quyền gửi graph hay mã ra ngoài.
+- Lượt kiểm độc lập xác nhận 34 tệp Python và 32 tệp Rust đều thuộc HEAD, nguồn của node khớp manifest và truy vấn `runtime_jobs` trả về ký hiệu trong mã. SHA-256 graph `4b29f99e9f82daaee115721a5383e46e996f48094c461623152de94350a4e611`. Kiểm thêm `core.hooksPath` tuyệt đối với đường dẫn có khoảng trắng và dấu tiếng Việt. Khi một hook theo config trả lỗi, commit cô lập vẫn thành công và hook cũ vẫn chạy.
+- Verifier phát hiện khóa API trong dictionary Python bị bỏ sót. Đã mở rộng bộ lọc cho khóa giá trị trong mapping, literal trường Rust, khai báo có kiểu, URL có thông tin xác thực và Bearer. Lượt commit cô lập cuối bỏ đủ năm tệp nhạy cảm giả, thời gian hai commit có mã là 2,30 và 3,88 giây. Verifier chạy lại độc lập bốn dạng nhập và kiểm hook cũ đủ bảy lần, gồm lượt sau khi gỡ. Hiện bộ lọc chỉ nhận diện các mẫu đã biết và không đảm bảo phát hiện mọi bí mật viết trực tiếp trong mã.
+- Lượt tạo lại graph thật sau bản sửa mất 10,16 giây và giữ nguyên hash. Không đo gói tin mạng hoặc thử Git client ngoài Git 2.56.1. Một lệnh chẩn đoán ban đầu kích hoạt tự làm mới skill Claude dùng chung. Đã khôi phục `SKILL.md` từ bản sao của Graphify và đưa stamp cùng bộ tài liệu kèm về bản gói 0.9.123. Không có hash trước khi chạy cho bộ tài liệu kèm. Trình chạy chính tắt tự làm mới trước khi gọi Graphify.
 ## T133 — Cài đặt và khôi phục AGY
 
 - Graphify cục bộ tại đúng SHA của HEAD. Truy vấn `AGY Antigravity authentication retry settings checkpoint` tìm luồng thử lại và màn hình xử lý. `affected .ensure_cloud_ready()` dẫn tới Runtime start và start prechecked. Đối chiếu `git status`, `git diff HEAD` và mã mới chưa theo dõi. Luồng GUI preflight, cấu hình và phân loại Python mới được xác nhận trực tiếp vì chưa có trong snapshot.
@@ -1820,3 +1834,592 @@ Verifier độc lập tính lại 439 mẫu với 20 luồng logic, đọc đủ
 Job Complete và giải mã CUDA toàn tệp sạch. Luồng H.264 1920×1080 khớp SHA nguồn, 21.601 khung. AAC stereo 48 kHz bắt đầu cùng mốc 0, chênh thời lượng hình–tiếng 9,334 ms. Phối đủ 296 lời, 0 bị cắt hoặc vượt ngưỡng cứng, 7 vượt mức mềm, tốc độ tối đa 1,6×, đưa câu cuối sớm 174 ms. −14,6 LUFS và −1,6 dBTP. Đã kiểm mức tín hiệu ở năm mốc, công cụ phiên này không hỗ trợ nghe trực tiếp. Không chạy GUI hoặc kiểm mã hóa lại NVENC trên host. [MP4](../../work/qa-t134-performance/FINAL-D-v47-pcores-full/p2t1-12min_thuyetminh.mp4), [kiểm media](../../work/qa-t134-performance/FINAL-D-v47-pcores-full/media.json)
 
 Kiểm thử cuối V47 đạt 420 backend và 20 QA. Verifier rà độc lập bản lời, hồ sơ giải mã CUDA 31,815 giây và số liệu 439 mẫu của pipeline. Tra Graphify cục bộ sau commit bộ cài b25b972 bằng `query` cho Vision/Translate và `affected label_lines()`, dẫn tới `run_vision`. Đối chiếu git status/diff và tệp mới để xác nhận phần đo và AGY chưa có trong snapshot. [Backend](../../work/qa-t134-performance/backend-v47.log), [QA](../../work/qa-t134-performance/qa-v47.log)
+
+## T135 — Phần 01 và đo AGY trên clip đã khóa
+
+Project Shipper `proj-1798161411813012800-34728`, Phần 01 `00000000000001798161515342926000-10440`. Lượt đầu qua chuẩn bị 5,763 giây, Separate 1.249,209 giây và ASR 248,293 giây. Dừng Translate hai lần sau 250,661 và 376,022 giây vì chọn hồ sơ Xuyên không rồi Tự động suy ra Tiên hiệp. OCR và Film Bible cho thấy bối cảnh hiện đại có tu tiên. Cùng checkpoint chạy hồ sơ Hiện đại, Translate 1.459,159 giây, Voice 182,719 giây, Export 298,352 giây. Export vượt ngưỡng sàng lọc 276,191 giây, job Failed dù đã có MP4 ứng viên. Bộ đo giữ CPU, GPU, RAM, VRAM, I/O và thời gian, gồm các lượt lỗi. [Hồ sơ](../../work/projects/proj-1798161411813012800-34728/batch-manifest.json), [số đo AGY](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-modern-207a0e38d1/agy-translate-summary.md).
+
+Chỉ thử AGY trên clip 08:01,667–13:01,667, 155 câu và 1.413 ký tự nguồn theo dòng duy nhất. Lấy cùng ASR đã lưu, Film Bible và nhãn Vision đã cố định. Đo cặp nhánh thoại, không gọi lại Bible/Vision và không dịch lại cả phần. Giữ Helium Medium. Cặp rút ngữ cảnh review/fix tăng input mới 112.758 → 121.089 và thời gian 58,206 → 71,820 giây. Ứng viên tái dùng chính sách cũ trong phiên ghi 77.769 input mới, 292.453 cache-read, 15.005 output và 11.671 thinking. Mốc đối chứng tương ứng 112.758/362.668/9.308/5.854. Cả hai có 7 yêu cầu thành công, không retry. Tiết kiệm input mới 31,03%, tổng CLI 24,00%. Lượt ứng viên 77,104 giây vượt ngưỡng 72,757 giây. Request đầu cùng prompt chiếm 33,406 thay vì 19,547 giây và sinh thêm 3.684 thinking token. Chưa đạt cổng hiệu năng hay kết luận chất lượng. [Hồ sơ A/B](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/inputs.json).
+
+Tra Graphify `agy_client usage_delta telemetry`, `batch_user`, `review_user`, `usage_delta`. `affected` dẫn đến `send_turn`, `translate_batch`, `translate_wanted`, `draft_tail` và `stream`. Đồ thị khớp HEAD sau lần làm mới ban đầu. Xác nhận mã và diff worktree trực tiếp. Bài kiểm fake stream xác nhận giữ số cộng dồn qua trường thiếu, không đếm lại số phiên và gửi lại chính sách đầy đủ khi đổi phiên hoặc đổi hướng dẫn.
+
+## T136 — Chặn lỗi trên Phần 01 và xuất lại từ checkpoint
+
+Bản ứng viên giải mã CUDA toàn tệp được kiểm riêng dưới hồ sơ audit. Chưa nghiệm thu. Có 3.817 mốc nguồn, đích và Vision khớp. Hậu kiểm tự động báo 37 lỗi cần đọc theo ngữ cảnh. Ở 22:50,333, ảnh nguồn hiện 致命的36处 sau câu 72 huyệt không chí mạng nhưng đầu ra đọc “Ba sáu tử”. Ở 1:46:23,333 hai thẻ hỏi phỏng đoán của Dương Phàm bị chuyển sang cấu trúc chắc chắn. Vị trí 1:54,000 mất đúng một mẫu PCM do biểu diễn 111.360 mẫu thành 111.359,99999999999 trước ép kiểu; mẫu cuối −84,3 dBFS. Bốn cảnh báo vượt tốc độ cứng gồm ba cue OCR chớp không có lời tương ứng theo ASR thô và lượt nghe lại mô hình chỉ trả âm đệm, cùng một lời nhắc ngắn có thật. Lượt AAC đầu −0,5 dBTP, gây thêm mã hóa và QC khoảng 58 giây. [Bằng chứng ứng viên](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-modern-207a0e38d1/audit-structure.json).
+
+Tái phát từ hiện vật cũ xác định đúng ba cue OCR chớp 4.024,333–4.025,666 giây, cả ba có retry âm đệm và không có chữ khớp trong ASR thô. Khoảng ảnh nguồn cho thấy chữ thuộc diễn biến khác đang chớp trên cảnh cửa hàng. Phát lại quy tắc ngữ nghĩa khớp 699 và 3303. So mù clip phát hiện cả hai arm từng gán vai trùm giới ngầm cho con ở cặp thẻ 43–44. Đầu ra chính cũ câu 286–287 mơ hồ cùng quan hệ. Sửa phép ghép hai thẻ khi xác định được biệt danh hai người và tên địa điểm từ Film Bible, giữ nguyên thẻ đã xác nhận. [Bản chấm mù](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/blind/dialogue.csv).
+
+Phục hồi Phần 01 tái tạo đúng sáu WAV và dùng lại phần còn lại. Export mới 236,440 giây, tường bộ đo 241,993 giây và tường trình bao 242,385 giây. CPU trung bình 21,90%, GPU trung bình 0,68%, RAM đỉnh 19,70 GiB, VRAM đỉnh 2.100 MiB, I/O đọc 22.846.976 và ghi 8.284.048.896 byte. Giữ ngưỡng 276,191 giây. Lần AAC đầu đạt −15,7 LUFS và −2,0 dBTP, không mã hóa hiệu chỉnh lần hai. 3.814 câu thoại, 0 cắt, 0 vượt ngưỡng cứng, tempo tối đa 1,452×. Bản xuất cũ được chuyển nguyên tệp vào hồ sơ, lưu SHA. [Giọng phục hồi](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-repair/repair-result.json) và [telemetry Export](../../work/profiles/1798166745966026200-73670dcd23a2/summary.json).
+
+Bài fake AGY độc lập phát hiện một tiến trình có thể mô phỏng đổi ID phiên mà không khởi động lại. Bản sửa chặn dùng câu trả lời gửi tắt khi ID không khớp hoặc thiếu và gửi lại toàn bộ chính sách trong tiến trình mới. Sổ phiên đặt lại khi có ID mới; thiếu ID giữ trường token chưa biết, delta bù nhiều lượt được đưa vào tổng stage và để riêng khi không thể quy cho một loại request. Đây là phép thử giao thức cục bộ, chưa quan sát xoay ID trong các lượt AGY thật trên clip.
+
+Lượt AGY đo lại sau sửa cha–con và đổi phiên cho 7/7 thành công, 79.552 input mới, 298.385 cache-read, 16.877 output, 13.523 thinking; tương ứng 56.300/211.171/11.944/9.570 trên 1.000 ký tự nguồn. So đối chứng, giảm 29,45% input mới và 21,00% tổng CLI. Bộ đo chặn lượt 81,369 giây ở ngưỡng 72,757 giây. Request đầu giữ nguyên prompt và 24.552 input nhưng tốn 32,734 thay vì 19,547 giây, thinking 5.991 thay vì 1.975. Không đổi model hay nới ngưỡng. Cả hai bản sau áp dụng cùng quy tắc sửa cha–con được chấm mù đủ 155 câu, không còn ca đảo vai 43–44 và không thấy lỗi nặng mới trên clip. Hạn mức Gemini 5 giờ mức 9% trước và sau lượt này, theo số làm tròn của tài khoản. [Lượt đo lại](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/policy-reuse-recheck/summary.json) và [bảng chấm mù](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/blind-recheck/dialogue.csv).
+
+Phát lại 101 tệp ASR khác nhau với 52.852 dòng và 164 tệp dịch với 67.995 dòng từ bằng chứng trước đó. Không lọc thêm dòng nào và không thay đổi cách diễn đạt theo ba quy tắc mới. Đã chạy kiểm thử backend, QA, Rust và build CLI release. Không chạy GPU lại trên dữ liệu hồi quy cũ. [Hồi quy](../../work/projects/proj-1798161411813012800-34728/batch-evidence/historical-regression.json).
+
+Bản xuất sau sửa giải mã CUDA toàn tệp thành công. Giữ đủ 221.073 khung 1882×1080, cùng mốc bắt đầu và SHA luồng H.264. AAC stereo 48 kHz, độ dài tiếng tăng 11,32 ms so với tiếng nguồn. Khớp 3.814 dòng ASR/VI/Vision, độc lập xác nhận chỉ sửa sáu dòng và bỏ đúng ba thẻ OCR chớp. Verifier đọc các dòng bị đánh dấu nặng cùng mạch phụ cận và quy tắc hồi quy; ở 14:31,667 vẫn có chỗ ngắt hai vế cha–con dễ gây mơ hồ. Chưa đọc thủ công lần lượt toàn bộ 3.814 câu. Trích sáu cặp mẫu âm thanh và đo tín hiệu, nhưng phiên hiện tại không hỗ trợ đầu vào âm thanh để xác nhận bằng tai. Giữ Phần 01 ở trạng thái chờ nghiệm thu nội dung và giữ Phần 02–11 chờ. [Kiểm media](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-repair/export-run/audit-media.json) và [mẫu tín hiệu](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-repair/export-run/repaired-audio-excerpts/sample-signal.json).
+
+### Item 15 — Rà tuần tự và thử Hybrid
+
+Đã rà đủ 3.814 câu Việt đối chiếu bản nhận dạng tiếng Trung, đánh dấu vùng theo nhóm và mở ảnh nguồn tại các mốc có nghi vấn. Verifier xác nhận thẻ chữ chớp còn sót 2868 và lỗi chức danh cha–con 3382–3384. Hai quy tắc tổng quát sửa đúng bốn thẻ chớp và ba cặp cha–con khi phát lại dữ liệu gốc. Chạy 425 test Python thành công. Tách 476 và 619 dựa trên mốc ASR thô và ảnh nguồn, kiểm lại 3.815 cue từ checkpoint. Voice GPU 152,185 giây. Job dùng một giọng đọc Hải Đăng. Công cụ âm thanh nội bộ không đưa được WAV đến model. [Phạm vi, hồ sơ mốc và số đo](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-repair/item15-status.md).
+
+Hybrid chỉ thử trên đúng 155 cue 08:01,667–13:01,667 và Bible/Vision đã khóa của Project Shipper. App tra từ và xưng hô theo cảnh, proto dùng một phiên Helium Medium; kiểm format/coverage trước review nhóm rủi ro và mẫu định kỳ. Lượt replay đã xác nhận phạm vi, 9/5 mục thuật ngữ và 17/11 cặp xưng hô tại hai nhóm. Giữ ngưỡng 72,757 giây và chặn Phần 02. [Replay](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/hybrid-offline-checked/lookup-metrics.json).
+
+Hybrid live trên một phiên Helium Medium mất 42,191 giây và ba request, so đối chứng 58,206 giây và bảy request. Input mới 36.175 so 112.758, tổng CLI 45.177 so 122.066, cache 48.793 so 362.668. Thinking 5.745 nằm trong 9.002 output. Quota 5 giờ hiển thị 9% trước/sau. App gửi hai tập con Bible và AGY review 24 cue gồm điểm rủi ro và mẫu định kỳ. Chấm mù độc lập đủ 155 cue đạt tiêu chí chặn ở cả hai nhánh, đúng cha–con 43–44. Vẫn có khác biệt nhẹ về độ tự nhiên và sắc thái ép buộc. Prototype giữ cô lập. [Số đo và kết luận](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-repair/item15-status.md).
+
+Hồi quy lần cuối gồm 427 test backend và một test tập trung sau khi siết bằng chứng phản hồi trống. Hai nguồn âm chạy Whisper cục bộ thống nhất thẻ 3572 hiển thị sớm, có đúng một lần lời gọi bà và câu nói đúng ở các cue sau. Quy tắc OCR yêu cầu phần ghép hai thẻ được âm thanh xác nhận và cần lượt retry riêng có chữ khác, giữ cue nếu retry rỗng. Hai replay 32 job / 27.981 cue cho cặp OCR dùng chung ASR và thẻ đọc sớm không chọn thêm trường hợp ngoài nguồn đã xác minh.
+
+Thử riêng Vision chọn lọc 14 hình của đúng clip giữ nhãn: 17,182 giây, 24.471 input mới, 20.890 cache, 1.944 output, 1.633 thinking, 26.415 tổng CLI, ba step công cụ hoàn tất, 13/14 nhãn trùng. Quota hiển thị 8% trước/sau. Mốc Vision cũ 54,093 giây thuộc cửa sổ khác, không kết luận mức tiết kiệm Vision. [Bằng chứng Vision chọn lọc](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/vision-selective-probe/summary.json).
+
+Bản cuối giữ 3.813 cue. Export 237,780 giây dưới ngưỡng 276,191, 0 cắt và 0 vượt cứng, −15,7 LUFS và −2,1 dBTP. Giải mã CUDA 79,391 giây thành công, nguyên 221.073 khung và mã băm luồng hình. 10 cặp mẫu có tín hiệu đo được. Verifier so mốc nguồn, lời Việt, checkpoint, vai và bản xuất. Giữ giới hạn chưa nghe trực tiếp, giữ chặn Phần 02 và mặc định AGY hiện hành. [Bản kiểm cuối](../../work/projects/proj-1798161411813012800-34728/batch-evidence/ep01-repair/item15-preview-echo/export-run/audit-media.json).
+
+### Hybrid Vision A/B cô lập trên 155 cue
+
+Đo live Full và Hybrid trên cùng clip 08:01,667–13:01,667, Film Bible và OCR/ASR khóa, Helium Medium. Cả hai đủ 155 nhãn qua 8 request, năm phiên local mới mỗi nhánh, không retry. Hybrid giữ 170 phần ảnh thay 197, tường trước/sau 52,485/52,296 giây, input mới 147.583/148.810 và tổng CLI 163.258/165.606. Không có nhánh AGY bổ sung live được kích hoạt, test giả lập kiểm đúng phạm vi sửa. Quota Gemini 5 giờ hiển thị 8→7% rồi 7→6%; không quy đổi thành phí token. Chấm mù đủ cả 155 cue, có 151 đánh giá được cặp vai. Hybrid 148/151, Full 145/151. Hybrid sửa 49–53 nhưng đảo vai 21–22 và cùng Full sai 12. Cả hai đúng 43–45, 30 chưa chốt người nghe. Phát lại offline cờ xung đột giới tính nhận ra 12, 21–22; chưa áp dụng vào app hay đo live bổ sung. [Hồ sơ A/B, hệ thống và chấm mù](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/vision-ab/report.md).
+
+### A/B tín hiệu âm thanh và hình ảnh cục bộ
+
+YuNet và CAM++ chạy đúng clip Shipper khóa 155 cue. Trích 2.400 khung ở 8 fps, có mặt ở 112 cue, tương quan môi/âm yếu đủ ngưỡng ở 11, cụm giọng ở 91. Chạy song song cục bộ giảm 38,077 xuống 21,423 giây với cả 155 ảnh và bằng chứng cue giống hệt. AV ảnh rời gắn đủ 155 nhãn, 179.719 token CLI và 74,361 giây gồm chuẩn bị. AV bảng ảnh giảm còn 117.176 token CLI, tường 58,535 giây, nhãn thực 153/155. Chấm mù độc lập lần lượt 148 và 145 trên 151 cặp đủ căn cứ. Cả hai sửa các lượt 21–22, 49–53; bảng ảnh bỏ sót người nói của 74–75, dù đã gọi bổ sung. Không quy các cải thiện đã thấy cho chuyển động môi. Giữ Phần 02 chặn. [Hồ sơ đo và đối chiếu](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/av-report.md).
+
+### Phục hồi cue thiếu bằng ảnh riêng
+
+Tái dùng checkpoint AV bảng ảnh đã khóa, quy tắc tổng quát chọn 26, 74–75. Một lượt Helium Medium gửi ba ảnh riêng, 14,066 giây, 22.023 input mới, 18.374 cache, 1.690 output gồm 1.510 thinking, tổng CLI 23.713. Phục hồi đúng hai người nói còn thiếu, không đổi vai 26. Chấm mù 147/151 cặp, so 145/151 ở Full và bảng ảnh, đọc cả 155 cue. Cộng chi phí thực cho hai lượt được 140.889 token CLI nhưng tường tối thiểu 72,602 giây, đã vượt cổng 65,606 giây. Đây là cộng hai lần đo, không phải đo toàn lượt từ đầu. Không áp dụng mặc định, giữ chặn Phần 02. [Hồ sơ](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/av-recovery/report.md).
+
+### AGY Goal, định dạng gọn và Swarm trên Shipper
+
+Trên đúng clip tập 01 khóa SHA, 08:01,667–13:01,667, 155 cue, A Hybrid 61,339 giây và 54.368 token CLI. B Goal lần hoàn tất 64,173 giây và 107.450 token; tính cả lần lỗi parse 84,327 giây và 134.067 token. A có một lỗi nặng do đảo vai người cưới ở cue 107, B tránh lỗi này và có nhiều lỗi nhẹ hơn. Verifier chấm đủ 155 cue mỗi bản. Bộ chặn tổng quát ở prototype dẫn câu sai vào review và chặn xuất nếu còn xung đột vai. B đo lại sau sửa cổng có lượt sửa thật, nhưng sửa riêng cue 15 làm mất tên công ty xuyên cue 14–15. Reviewer thứ hai hết giờ; giữ partial. Chặn rơi thuật ngữ trên cả câu và gửi cả nhóm cue khi sửa, đã kiểm offline. [A/B, telemetry, quota và kiểm độc lập](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/agent-ab/report.md).
+
+Native D qua stream-json thêm hai worker và reviewer Helium Medium, thu đủ 82 + 73 nháp. Dừng ở 72,993 giây trong lúc đợi verifier native. Có 91.913 token quan sát ở coordinator, thiếu usage con. Nháp đảo vai cue 12. D hai phiên do app điều phối hoàn tất 50,536 giây và 73.063 token. Một phiên dịch gọn và reviewer riêng hoàn tất 49,758 giây và 50.902 token. Hai đối chứng app sửa đúng cue 12, còn hai lỗi vừa mỗi bản và chưa nghe kiểm. Chấm mù đủ 155 cue mỗi phương án, kiểm roundtrip TSV và thêm cổng xuất cho native, chưa đo native lần nữa sau sửa. Không thay cấu hình app hay mở tập 02. [Số đo D, định dạng, telemetry và chấm mù](../../work/projects/proj-1798161411813012800-34728/batch-evidence/agy-ab-0481667-0781667/agent-ab/compact-swarm/report.md).
+
+## Dọn dữ liệu tạm Project Shipper
+
+Kiểm kê riêng Project `proj-1798161411813012800-34728` và job Phần 01 `00000000000001798161515342926000-10440`. Đối chiếu manifest, `job.json`, thông tin đầu vào của clip và đường dẫn tuyệt đối. Danh sách bảy tệp được verifier độc lập duyệt trước. Mọi thành phần của đường dẫn đều được kiểm reparse point, mỗi tệp có một hardlink. Đã xóa đúng bốn `.pyc` (88.753 byte) và ba `input-audio.wav` (28.800.234 byte) trên C:. Đo ngay trước và sau khi xóa, dung lượng trống trên C: tăng từ 63.619.211.264 lên 63.648.108.544 byte, chênh 28.897.280 byte. D: giữ 50.505.752.576 byte trống.
+
+Đối chiếu metadata 12.978 tệp còn lại với kiểm kê trước dọn, không có chênh lệch ngoài bảy tệp trong danh sách. Giữ Project và job, Film Bible, SQLite, báo cáo, mã, dữ liệu đối chứng TSV, hai stem trên D:, clip 5 phút và bốn MP4 lưu trong hồ sơ. Nguồn và bản xuất chính của 11 tập ở các đường dẫn ghi trong manifest đã vắng trước kiểm kê. Không chạy video, QA media hay AGY, không thao tác desktop. Danh sách tuyệt đối, metadata trước dọn và kết quả lưu ở `%TEMP%\pha-ngu-shipper-cleanup-task_0fa77cfa2dc4`.
+
+Hậu kiểm độc lập xác nhận đủ bảy đường dẫn đã duyệt đều vắng, 12.978 tệp cần giữ đều còn. Có 12.977 tệp khớp metadata. SQLite dùng chung vẫn cùng ID tệp và kích thước, thời điểm sửa đổi tăng sau ảnh chụp ngay lúc dọn. Verifier đọc SQLite ở chế độ chỉ đọc và xác nhận job Phần 01 vẫn thuộc Project Shipper. Dùng số đo dung lượng trống ngay lúc dọn vì các tiến trình khác vẫn dùng ổ. Graphify khớp HEAD `d1ae8e0`, truy vấn cleanup/project và truy vết `stem_cache_dir()` đến luồng chạy và đổi giọng trong `src/runtime_jobs.rs`. Đã đối chiếu với mã hiện tại, trạng thái worktree và các manifest trong dữ liệu bỏ qua bởi Git.
+## QA Phần 01 Mang Siêu Thị Về Cổ Đại Xưng Bá
+
+Project `proj-1798201050037097700-5264`, profile xuyên không. Graphify của worktree khớp HEAD. Truy vấn Full Vision, AGY, TSV và Project, dùng `.create_job()` xác nhận việc khởi tạo job qua `src/runtime_projects.rs`, đối chiếu mã stage và các sửa đổi AGY/telemetry trong worktree.
+
+Nguồn Phần 01 dài 3.594,733 giây. Đã đo quét mốc cắt và kiểm bảng khung hình. Clip đầu có 27.326 khung 30 fps, audio và video cùng bắt đầu tại 0 và kết thúc ở 910,866667 giây, cắt CUDA/NVENC. Clip đầu thuộc job `00000000000001798201186800035100-9808`, trích âm 1,703 giây. [Hồ sơ clip](../../work/projects/proj-1798201050037097700-5264/part01/clip01-probe.json).
+
+### Rà độc lập clip đầu và CLI QA
+
+Graphify khớp `d1ae8e0`. Sau khi truy vấn `qa stop after stage Preview Separate compact_project_trial` và `runtime_jobs.rs`, truy vết `.execute_inner()` qua `.execute()` đến `.start_inner()`. Đối chiếu trạng thái Git, diff với HEAD và hai tệp mới ngoài graph. SQLite chỉ đọc xác nhận Project `proj-1798201050037097700-5264`, profile xuyên không, job `00000000000001798201186800035100-9808`, tập số 1. Snapshot SQLite khớp `job.json`. FFprobe đọc clip tại đường dẫn trong checkpoint, xác nhận 27.326 gói hình H.264, 30 fps, cả hai luồng từ 0 đến 910,866667 giây. Log quét đầu ghi khoảng lặng 50,165147–53,979070 giây theo đồng hồ cửa sổ. Với offset 860 giây, mốc cắt theo manifest tương ứng 50,866667 giây trong khoảng này. Bảng ảnh vùng cắt đầu có khoảng trống giữa hai phụ đề. Đã xem năm bảng ảnh và log quét. Các mốc sau vẫn là dự kiến. Log cắt có cảnh báo Late SEI, chưa kiểm giải mã toàn clip. [Bằng chứng quét và cắt](../../work/projects/proj-1798201050037097700-5264/part01/).
+
+Các lượt đã lưu cho thấy Preview dừng ở Separate, Separate dừng ở Asr và ASR vừa dừng ở Translate. Thời gian trong bộ đo stage và toàn lượt tương ứng là 0,983/15,201 giây, 172,390/185,521 giây và 69,997/83,342 giây. Checkpoint ghi 1,703, 173,147 và 70,947 giây do phạm vi đo khác. Ba summary có CPU, GPU, RAM, VRAM, I/O và ghi thiếu baseline cùng cấu hình. ASR có 403 cue thô và 337 cue hợp nhất. OCR có 336 cue. Mốc của OCR và ASR hợp nhất đều nằm trong clip. Chất lượng lời, vai, Bible khóa và AGY A/B/C chưa được xác nhận. [Preview](../../work/profiles/1798201186729441100-612829295f2a/summary.json), [Separate](../../work/profiles/1798201239186805400-7495deb722b9/summary.json), [ASR](../../work/profiles/1798201445774728700-532d2f264727/summary.json).
+
+Rà TSV ngoại tuyến xác nhận từ chối cue thiếu, lặp, ngoài dải và ô chứa tab hoặc xuống dòng. Bộ ghi CSV và bộ đọc tách tab hiện cho kết quả khác nhau khi ô có dấu ngoặc kép. Khi dùng lại thư mục thí nghiệm, phép kiểm một phiên có thể tính cả lượt cũ trong `requests.jsonl` và Vision có thể đọc lại cache. Các pha TSV tự tiếp tục sau khi đo, chưa có cổng thời gian giữa Vision, dịch và rà. Yêu cầu CHK002 còn thiếu quy tắc gán cue vắt qua mốc cắt. CHK004 còn thiếu định nghĩa đếm token mới, cached và output có thinking cùng cách xử lý số liệu thiếu, delta qua lần thử và quota. Lượt rà chưa chạy GPU hay AGY và chưa xem dữ liệu đối chiếu dùng để chấm mù.
+
+Separate và OCR chạy qua job Project, 172,390 giây, CPU/GPU trung bình 46,82%/80,58%, RAM/VRAM đỉnh 20,42 GiB/7.889 MiB, đọc/ghi vật lý 1.539/851 MB. ASR đầu 69,997 giây, CPU/GPU 14,72%/17,75%, RAM/VRAM đỉnh 21,09 GiB/10.843 MiB, đọc/ghi 7.595/293 MB. Dừng ở checkpoint Translate để đo lại ASR với cùng stem và OCR, đợi lượt đầu kết thúc và bật phân pha. Lượt cô lập 41,499 giây, đọc 188.416 byte. Hai tệp ASR đầu ra và raw trùng SHA-256 từng tệp, 337 cue trước chuẩn hóa. Lượt đầu có đọc đĩa toàn máy cao. Hai đo đạc quan sát không tách riêng nguyên nhân theo tiến trình. [Separate](../../work/profiles/1798201239186805400-7495deb722b9/summary.json), [ASR đầu](../../work/profiles/1798201445774728700-532d2f264727/summary.json), [ASR đo lại](../../work/profiles/1798201575929756700-6ab442a1ce9b/summary.json).
+
+Bible chữ chung trước A chạy Helium Medium, 31,140 giây của request, 25.993 input mới, 0 cache, 7.429 output gồm 4.599 thinking. Giá trị Gemini 5 giờ 95% trước/sau, tuần 71%→70%. Kiểm 337 cue giữa ASR và đầu vào khóa trùng ID theo thứ tự, mốc, chữ nguồn và nhãn giới tính. [Hồ sơ](../../work/projects/proj-1798201050037097700-5264/part01/locked/).
+
+A đủ 337 cue và 337 nhãn Vision. Full Vision 105,653 giây, 17 request, 217.213 input mới, 817.607 cache và 31.065 output gồm 23.294 thinking. Dịch TSV 141,044 giây, 10 request, 67.104 input mới, 375.170 cache và 32.659 output gồm 25.723 thinking. Rà 37,109 giây, 10 request cùng phiên, 31.476 input mới, 814.510 cache và 4.123 output gồm 3.966 thinking. 20 lượt chữ đều cùng conversation ID và không ghi bước gọi công cụ. Tổng tường 374,565 giây gồm chờ cổng. Cue 241 ở 11:33,667 sai vai sau lượt rà: tiểu nhị bị gán là người dọa sa thải, trong khi khung nguồn cho thấy Sở Vân Tiêu nói. Chốt chặn B/C và sản xuất. Thêm cổng nhận diện đảo vai khi người nói tiếp lời sau một lượt ngắt rất ngắn, yêu cầu reviewer xử lý nếu ba nhãn Vision tin cậy và chữ cùng hỗ trợ. Phát lại nháp tìm đúng cue 241. 17 test AGY và TSV đạt. Lượt đo lại dùng Vision A đã khóa, nên phải báo riêng chi phí Vision gốc và chi phí sửa thuật toán thoại. [Hồ sơ A](../../work/projects/proj-1798201050037097700-5264/part01/full/), [khung gốc](../../work/projects/proj-1798201050037097700-5264/part01/A-review-contact-239-241.png).
+
+Đo lại A trên cùng ảnh/nhãn Vision đã khóa và một phiên chữ mới. Dịch 124,924 giây với 63.217 input mới, 356.760 cache, 28.737 output gồm 21.766 thinking. Rà 47,429 giây với 29.767 input mới, 766.753 cache, 2.391 output gồm 2.324 thinking. 10 lượt dịch và 10 lượt rà, Gemini 5 giờ 91%→89%, tuần 69%→69%. Tổng tường 244,357 giây gồm chờ cổng, không gọi lại Vision. Cue 241 đúng từ nháp và giữ đúng sau rà; phát lại bản ghép xác nhận không còn xung đột theo quy tắc lượt ngắt. Vì lỗi không tái hiện tự nhiên ở nháp đo lại, không quy cải thiện này cho cổng mới. Đã bổ sung test giả lập lượt rà làm đảo vai trở lại và kiểm cổng chặn bản ghép. 18 test đạt. Sau cổng này mở phép thử B, giữ chặn sản xuất và đoạn hai tới khi chấm độc lập đủ ba bản. [Hồ sơ A đo lại](../../work/projects/proj-1798201050037097700-5264/part01/full-retest/).
+
+### R? ??c l?p cue 241 v? l??t ?o l?i A
+
+Graphify kh?p `d1ae8e0`. Truy v?n `label_lines vision_view guard_unclear_dialogue compact_project_trial` v? d?ng affected x?c nh?n `run_vision()` g?i `label_lines()`, `run()` b?n cloud g?i `guard_unclear_dialogue()`. ??c m? hi?n t?i v? diff HEAD. ??i chi?u tr?c ti?p hai t?p TSV m?i v? graph ch? l?y HEAD.
+
+??i chi?u ?nh ngu?n cho th?y S? V?n Ti?u h?i v? tr? l??ng ? 239, ti?u nh? ng?t m?t ti?ng ? 240, S? V?n Ti?u n?i ti?p l?i d?a sa th?i ? 241. B?n A g?c ??o c?p vai ? 241 trong c? nh?p v? k?t qu?. Hai unit test ??t. Ph?t l?i offline 337 cue v? nh?n Vision g?c nh?n ??ng m?t xung ??t ? 241. Replay v?i ph?n h?i gi? l?p ch?ng minh n?u nh?p c? ??ng c?p vai m? l??t r? m?i ??o vai th? b?n gh?p v?n tho?t c?ng, do ch? ki?m xung ??t c?a nh?p. C?n h?u ki?m b?n gh?p tr??c khi m? b??c ti?p. H?p ??ng escape gi? nguy?n ngo?c k?p v? d?u g?ch ch?o ng??c trong ph?p th?. M? m?i y?u c?u th? m?c l??t ch?y ch?a t?n t?i, x? l? nguy c? d?ng l?i log hay quy?t ??nh c? ?? b?o s?m.
+
+Manifest A v? A-retest kh?p, SHA-256 c?a cue v? Bible ?? ??i chi?u l?i v?i t?p kh?a, hai t?p g?i ? vai gi?ng nhau theo byte. Cache Vision g?c c? SHA-256 `07e2fc5ffbfa0dc02940dd95b3a206f89dedc8411e6a54d848bceabf1cb4425d`. M? ki?m digest ??u v?o v? t?n model, c?n digest c?a b?n th?n cache ch?a ???c d?ng ?? r?ng bu?c khi n?p. C?ng Vision v? d?ch ??i t?p quy?t ??nh tr??c khi ti?p t?c. A-retest ghi 0 request Vision v? ch?a c? b?n cu?i v?o l?c r?. CHK002 v? CHK004 ??t v? y?u c?u sau khi b? sung kho?ng s? h?u cue v? c?ch t?nh token/usage/quota. Kh?ng ch?y GPU hay AGY v? kh?ng xem k?t qu? B/C. [?nh ngu?n](../../work/projects/proj-1798201050037097700-5264/part01/A-review-contact-239-241.png), [A-retest](../../work/projects/proj-1798201050037097700-5264/part01/full-retest/).
+
+### Vision chọn lọc B và mốc khôi phục
+
+Khôi phục từ 337 cue của cùng job Project, graph khớp HEAD `d1ae8e0`. Truy vấn AGY, TSV, Vision và truy vết `.create_job()`; xác nhận `src/runtime_projects.rs` gọi tạo job thuộc Project. Hai script QA đang ngoài HEAD, đọc trực tiếp và đối chiếu worktree. Giữ A và ASR/OCR/Bible khóa. Các mục checklist của Phần 01 đã được đánh dấu đủ, checklist dọn Project khác nằm ngoài lượt này.
+
+B lần đầu 76,192 giây theo dõi cảnh/mặt, 71,677 giây vector giọng, 87,327 giây AGY và 340,013 giây tường gồm chờ cổng. Vector giọng đo lại 12,349 giây, hai tệp NPZ trùng SHA-256. Lượt AGY đầu gửi ảnh cả 337 cue, 189 cặp đủ điều kiện, không có ảnh xin bổ sung. 29/29 request, 202.946 input mới, 1.673.072 cache, 34.633 output gồm 22.654 thinking. Quota tuần 69%→69%, 5 giờ hiển thị 87%→89%. Giữ hai giá trị quan sát, không suy ra chi phí từ biến động hiển thị.
+
+B đo lại chỉ đọc checkpoint mặt/giọng cục bộ và gửi 85/337 cue. AGY chủ động xin hai ảnh ở một cue, gọi bổ sung một lần, giữ 38 cặp đủ điều kiện và không có cặp lan cục bộ đạt ngưỡng. 35,852 giây AGY, 43,327 giây tường. 9/9 request gồm bổ sung, 120.166 input mới, 251.600 cache, 14.619 output gồm 11.442 thinking. Quota Gemini 5 giờ 86% và tuần 68% trước/sau. Tài nguyên trong các pha đo CPU/GPU trung bình 9,54%/2,30%, RAM/VRAM đỉnh 18,36 GiB/1.551 MiB, đọc/ghi 4.626.944/205.401.600 byte toàn máy. Cộng thời gian các khâu liên quan 125,712 giây gồm chuẩn bị mô hình, cảnh/mặt, lượt giọng đo lại và AGY; dưới cổng 132,066 giây tính từ 125% của Vision A. Đây là tổng từ các lần đo riêng. Chưa đo lại toàn lượt B từ đầu, không kết luận giảm thời gian chuẩn bị hay tăng chất lượng vai. [Hồ sơ B đầu và đo lại](../../work/projects/proj-1798201050037097700-5264/part01/trial-metrics.json).
+B dịch đủ 337 cue trong một conversation Helium Medium gồm 10 lượt dịch và 10 lượt rà, tất cả thành công. Dịch 144,178 giây, 65.570 input mới, 363.274 cache, 33.010 output gồm 26.087 thinking. Rà 40,952 giây, 30.260 input mới, 789.153 cache, 3.886 output gồm 3.779 thinking. Tường pha chữ 193,556 giây, quota Gemini 5 giờ 86%→84% và tuần giữ 68%. CPU/GPU trung bình trong pha đo 6,51%/2,01%, RAM/VRAM đỉnh 17,74 GiB/1.472 MiB, đọc/ghi 442.506.240/923.485.696 byte toàn máy. Cả hai pha ở dưới cổng 156,155 và 59,286 giây tính theo A đo lại. Cue 241 giữ đúng người nói, cột người nghe để ngỏ. Chưa chấm đủ nội dung B. [Hồ sơ TSV B](../../work/projects/proj-1798201050037097700-5264/part01/selective/).
+
+C dịch đủ 337 cue. Dịch 149,522 giây, 10/10 request, 61.651 input mới, 346.998 cache, 29.807 output gồm 22.892 thinking. Rà 49,893 giây, 10/10 request, 29.606 input mới, 749.053 cache, 4.102 output gồm 3.827 thinking. Tường 210,618 giây, quota Gemini 5 giờ 84%→83%, tuần 68%→67%. CPU/GPU trung bình trong các pha đo 7,87%/1,99%, RAM/VRAM đỉnh 18,61 GiB/1.615 MiB, đọc/ghi 73.041.408/983.995.904 byte toàn máy. Cả hai pha ở dưới cổng. [Hồ sơ C](../../work/projects/proj-1798201050037097700-5264/part01/text/).
+
+Kiểm 337 cue, SHA khóa ASR/OCR/Bible, mốc và giới tính đầu vào khớp ở ba bản. Mỗi bản có đúng 20 lượt chữ cùng một ID riêng và không có lượt gọi công cụ. C không có video, nhãn ngoại vi, tệp gợi ý vai hay cột gợi ý vai trong prompt. Bộ chấm mù lấy A sau sửa cue 241 và giữ A gốc làm đối chứng Vision và kiểm hồi quy. Verifier dùng mã X/Y/Z, chấm trên cùng 337 cue và chưa có phán quyết. [Kiểm hợp đồng](../../work/projects/proj-1798201050037097700-5264/part01/contract-audit.json), [số đo tổng hợp](../../work/projects/proj-1798201050037097700-5264/part01/trial-metrics.json).
+
+Verifier báo sớm lỗi nặng ở cue 209–210, 09:49,667–09:53,333. Hai khung 590,333 và 592,500 giây cùng chuỗi câu liền trước xác nhận Nhị thúc là người đáp. C gán sai người nói và thêm ngôi tự nhủ, A đo lại và B giữ đúng người nói. Đã báo điều phối viên và giữ cổng đoạn hai. Phát lại kiểm tra câu hỏi chuyển tiếp trên 4 bản nháp × 337 cue tìm đúng cue 209 ở C và không gắn cờ ở ba bản khác. Năm test TSV đạt, gồm ca tổng quát câu đáp sau một câu hỏi chuyển tiếp và ca nối lời ngắn ở A. Lượt hồi quy này dùng hiện vật có sẵn. [Bằng chứng phát lại](../../work/projects/proj-1798201050037097700-5264/part01/echo-turn-replay.json).
+
+| Phương án | Cộng pha Vision, dịch và rà | Request tính cả Vision | Input mới | Cache đọc | Output | Thinking trong output |
+|---|---:|---:|---:|---:|---:|---:|
+| A, Vision đã khóa và chữ đo lại | 278,006 giây | 37 | 310.197 | 1.941.120 | 62.193 | 47.384 |
+| B, gồm chuẩn bị dữ liệu chọn ảnh | 310,842 giây | 29 | 215.996 | 1.404.027 | 51.515 | 41.308 |
+| C | 199,415 giây | 20 | 91.257 | 1.096.051 | 33.909 | 26.719 |
+
+B giảm 45,71% token CLI ở riêng Vision so với A. Khi tính cả việc làm cảnh, mặt và vector giọng lần đầu, tổng ba pha tăng 11,81%. C chuyển sớm hơn trong phép đo thời gian nhưng mắc lỗi đảo người ở lượt hỏi đáp. Bảng cộng các pha đã đo, chưa gồm OCR, ASR, Bible, dò quota, tải tệp và thời gian chờ cổng. Chưa chạy phương án chia nhỏ hơn, nên chưa định lượng tác động của độ dài đoạn lên lỗi vai hoặc chi phí.
+
+### Kết quả chấm mù đủ đoạn đầu
+
+Verifier gpt-6.2-sol medium khóa bảng 1.011 lượt trước khi điều phối viên mở mã. X là A, Y là B, Z là C. Đọc đủ văn bản 337 cue, xem ảnh ở 104 cue và ba ảnh sát mép, chưa nghe trực tiếp nguồn. Tỷ lệ lỗi dưới đây tính theo số cue đủ căn cứ kết luận của từng bản. [Bảng chấm và bằng chứng](../../work/projects/proj-1798201050037097700-5264/part01/blind-round1/independent-report.md).
+
+| Bản | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ căn cứ | Tỷ lệ lỗi trên cue đủ căn cứ |
+|---|---:|---:|---:|---:|---:|---:|
+| A Full Vision | 300 | 18 | 4 | 0 | 15 | 22/322 (6,83%) |
+| B chọn lọc | 250 | 65 | 9 | 0 | 13 | 74/324 (22,84%) |
+| C chỉ chữ | 251 | 63 | 9 | 2 | 12 | 74/325 (22,77%) |
+
+A đúng người nói 326/328 và đúng người nghe 227/227. B đạt 294/328 và 207/227, C đạt 292/328 và 204/227. B vẫn cần cải thiện độ phủ và cách xưng hô ở cảnh đổi vai. C sai người đáp ở hai cue thuộc cùng lượt hỏi giá. A có bốn lỗi vừa liên quan cân nặng hiện đại, ngày so với bữa, thành ngữ vận đánh bạc và đơn vị tiền đồng. Đoạn hai vẫn đóng trong khi kiểm lại. Mốc đầu đoạn sau chưa được đối chiếu với tiếng gốc.
+
+### Kiểm lại sau khi điều chỉnh hậu kiểm TSV
+
+Giữ nguyên ba bản chấm mù. Bản C dùng lại chính nháp chữ, không ảnh và không lấy vai của A/B. Lượt rà đầu chỉ trung tính hóa cue 209, vẫn giữ sai vai ở 210. Cổng tiếp tục đóng. Lượt thứ hai mở phạm vi theo quy tắc câu còn tiếp và kiểm cả cụm. AGY đổi 208 thành hỏi Nhị thúc, gán 209–210 đúng Nhị thúc đáp Sở Vân Tiêu và sửa xưng hô ở 209. Replay danh sách 1.348 cue từ bốn nháp chỉ cho cặp 209–210 ở C. [Lượt đầu](../../work/projects/proj-1798201050037097700-5264/part01/text-echo-focused-retest/result.json), [lượt cả cụm](../../work/projects/proj-1798201050037097700-5264/part01/text-echo-two-cues-retest/result.json).
+
+A rà ba nhóm chứa lỗi vừa trên đúng bản đã chấm với Vision khóa. Lượt đầu sửa ở 61, 90 và 280. Lượt sau mở rộng chỉ dẫn hiểu vận may theo hoạt động nhân vật đang viện dẫn, sửa 268 và lặp lại đề xuất 280 giống hệt. Bản ứng viên mới giữ nguyên 337 mốc và cả hai đầu vai, thay đúng bốn câu Việt từ hai lượt kiểm. Hai cờ QA là tùy chọn trong script, chưa đổi mặc định app. Sáu test QA cho TSV và chọn ảnh đạt. [Ứng viên A](../../work/projects/proj-1798201050037097700-5264/part01/full-reviewed-candidate/).
+
+| Lượt Helium Medium | Tường rà / tổng | Request thành công | Input mới / cache / output / thinking | Quota 5 giờ / tuần |
+|---|---:|---:|---:|---|
+| C rà cue đầu | 24,633 / 31,507 giây | 1/1 | 19.470 / 0 / 4.381 / 4.323 | 83→82% / 67→67% |
+| C rà cả lượt đáp | 22,988 / 29,314 giây | 1/1 | 19.510 / 0 / 4.823 / 4.706 | 83→83% / 67→67% |
+| A rà chi tiết nguồn | 41,293 / 48,110 giây | 3/3 | 31.288 / 45.555 / 8.635 / 8.567 | 83→82% / 67→67% |
+| A rà lại bối cảnh thành ngữ | 20,988 / 29,475 giây | 1/1 | 19.857 / 0 / 3.835 / 3.790 | 82→82% / 67→67% |
+
+Mỗi lượt có telemetry CPU/GPU, RAM/VRAM và đọc/ghi vật lý theo pha, lưu tại [hồ sơ tổng hợp](../../work/projects/proj-1798201050037097700-5264/part01/trial-metrics.json). Đây là thời gian hậu kiểm tập trung dùng checkpoint. Không quy số giây này cho việc chạy lại trọn một nhánh.
+
+Hậu kiểm độc lập đối chiếu lại SHA và đủ 337 cue của A, xác nhận đúng bốn lỗi vừa đã được xử lý, không đổi mốc hay vai. Kết quả C sửa đúng hai lỗi nặng ở nhóm 207–210. Câu hỏi 208 còn mơ hồ như trước. Cho phép cắt và rà đầu đoạn hai. Việc duyệt mối nối chờ bằng chứng hai phía. [Biên bản kiểm lại](../../work/projects/proj-1798201050037097700-5264/part01/blind-round1/recheck.md).
+
+### Khởi tạo đoạn hai trong cùng Project
+
+CLI QA nhập đúng bản A hậu kiểm vào job đầu `00000000000001798201186800035100-9808`. Kiểm SHA trùng ứng viên, giữ dừng tại Voice sau Translate. Đồng bộ Bible theo cơ chế snapshot và revision vào Project `proj-1798201050037097700-5264`, có 8 nhân vật, 5 quan hệ và 21 mục thuật ngữ. Cắt đoạn hai theo khoảng khung [27.326, 54.171), đúng 26.845 khung hình 30 fps. Video và tiếng cùng bắt đầu tại 0 trên clip, mốc phim gốc là 15:10,867 đến 30:05,700. Pha cắt đo 42,055 giây, dò clip 0,054 giây, thời gian tường 42,395 giây. Job đoạn hai `00000000000001798204873132225000-19500` thuộc cùng Project theo thứ tự 2. [Hồ sơ cắt, telemetry và Bible](../../work/projects/proj-1798201050037097700-5264/part01/segment02/).
+
+Preview 0,905 giây, Separate có OCR 152,447 giây, ASR 45,085 giây, 415 cue. Vượt phạm vi thoại của đoạn đầu thêm 78 cue dù thời lượng clip gần bằng nhau. Ghi CPU/GPU, RAM/VRAM và I/O theo bước tại [Preview](../../work/profiles/1798204873063067400-8d52e154e1f7/summary.json), [Separate](../../work/profiles/1798204889284012200-05e958e77427/summary.json), [ASR](../../work/profiles/1798205054598455200-5529d06838c7/summary.json).
+
+Verifier xác nhận hai câu ở hai phía mối nối thuộc hai lượt khác nhau, không lặp. Khoảng trống giữa cue khóa 868 ms, giữa hai cue ASR thô 1.131 ms. Mốc cắt nằm trong khoảng lặng nguồn từ 910,482 đến 911,613 giây, quy từ cửa sổ đo bắt đầu đúng 907,866667 giây. So hai mẫu audio với nguồn có hệ số tương quan 0,999998 và 0,999964, độ chênh trung bình ba ảnh xám 0,20–0,26 mức trên thang 0–255. Verifier chưa nghe trực tiếp. Đuôi tám cue đã duyệt dùng tiền tố `TRUOC-` để không trùng namespace ID số của đoạn sau. Test xác nhận từ chối ngữ cảnh chồng mốc và ID đoạn trước trong đầu ra. [Kiểm mối nối](../../work/projects/proj-1798201050037097700-5264/part01/segment02/boundary-review.md), [mốc cửa sổ âm](../../work/projects/proj-1798201050037097700-5264/part01/segment02/boundary-signal-with-window.json).
+
+Bible đoạn hai nhận prior từ đúng revision Project mới đồng bộ. Lượt Bible chữ 31,004 giây, tường 39,252 giây, 1/1 request Helium Medium, 29.352 input mới, 0 cache, 6.027 output gồm 4.392 thinking. Mốc cảnh báo Vision và chữ lấy A đoạn đầu rồi chuẩn hóa theo 415/337 cue, vượt cả 25% và 5 giây thì giữ cổng. Đây là ngưỡng sàng lọc cho hai đoạn kế nhau, chưa phải mốc thống kê theo thể loại.
+
+Full Vision đoạn hai dừng trước dịch ở cổng 162,634 giây. Đo 184,313 giây, riêng lấy ảnh bằng seek từng cue 94,141 giây, so với 30,578 giây ở đoạn đầu. Hai clip có cùng mẫu khoảng cách keyframe 8,333 giây ở cửa sổ đầu. Lượt AGY cho đủ nhãn ở 415 cue, 20/20 request, 282.970 input mới, 1.073.463 cache, 41.469 output gồm 31.830 thinking. Hạn mức Gemini 5 giờ 81%→78% và tuần 67%→66%. Chi phí các request AGY vẫn được tính vào đoạn hai, dù lần khôi phục không gọi lại Vision.
+
+Thử trích một lượt FFmpeg. Biểu thức cộng phẳng cho 415 chỉ số bị từ chối lúc khởi tạo bộ lọc sau 0,104 giây. Biểu thức nhóm cho đủ 415 JPEG trong 37,721 giây, giảm 59,93% so với lần seek rời. Đối chiếu 0,745 giây, 415/415 tệp giống từng byte. CPU/GPU trung bình 42,29%/0,90% trong hai pha đo, RAM/VRAM đỉnh 17,55 GiB/1.935 MiB, đọc/ghi 1.131.008/120.340.992 byte toàn máy. Cộng chi phí ảnh đo lại với phần AGY Vision còn lại được khoảng 127,893 giây. Đây là tổng tách pha từ hiện vật đã đo, chưa chạy lại Vision end-to-end. Dùng checkpoint 20 request đã có và tiếp tục pha chữ, không gửi trùng 415 ảnh. [Kiểm ảnh tương đương](../../work/projects/proj-1798201050037097700-5264/part01/segment02/full-vision-balanced-frame-retest/result.json), [telemetry và usage](../../work/projects/proj-1798201050037097700-5264/part01/segment02/segment-metrics.json).
+
+Dịch đoạn hai 162,071 giây, 12/12 request, 69.283 input mới, 480.486 cache, 29.054 output gồm 20.294 thinking. Rà 59,700 giây, 12/12 request, 36.677 input mới, 1.044.943 cache, 3.074 output gồm 3.050 thinking. Cùng một phiên Helium Medium, không có request Vision ở lần tiếp tục. Tường 231,815 giây. Quota 5 giờ 79%→77%, tuần giữ 66%. CPU/GPU trung bình trong pha đo 6,46%/2,65%, RAM/VRAM đỉnh 18,08 GiB/1.950 MiB, đọc/ghi 106.659.328/943.351.808 byte toàn máy. Cả hai bước dưới cổng. 415 cue trong TSV, mốc phim gốc từ 911.534 đến 1.799.533 ms. Đuôi `TRUOC-` không lặp đầu ra. [Kiểm hợp đồng đoạn hai](../../work/projects/proj-1798201050037097700-5264/part01/segment02/contract-check.json).
+
+Verifier chấm đủ 415 cue, 386 đạt, 19 nhẹ, 1 vừa, 1 nặng, 8 chưa đủ căn cứ. Xem 67 ảnh Vision theo cue và tám khung trích thêm, chưa nghe trực tiếp. Cảnh báo cue 148 đã được đối chiếu lại, TSV và Vision đều ghi Nhị thúc đáp Sở Vân Tiêu. Lỗi nặng xác nhận là cue 311 đổi người mời cơm sang Thanh Uyển. Cue 312 nối lời có hình nghiêng về Sở Vân Tiêu nhưng nhãn giới tính giọng ngược, nên cần kiểm thêm. Cue 75 làm mơ hồ một người bên tiệm cầm đồ thành một địa điểm và một người phụ nữ. Cổng đoạn ba giữ đóng. [Bảng rà độc lập](../../work/projects/proj-1798201050037097700-5264/part01/segment02/independent-report.md).
+
+Đã bổ sung quy tắc kiểm ngôi một xuyên thẻ liên tiếp trên ba nhãn ảnh tin cậy và hai cue trước/cue đầu cùng giới tính giọng chắc. Phát lại bốn nháp đoạn đầu và nháp đoạn hai chỉ tìm cue 311–312 ở đoạn hai. Tám test TSV đạt. Lượt rà tập trung từ bản đã chấm sửa metadata 311 và 312 về Sở Vân Tiêu, với ghi chú độ chắc ở cue 312, giữ nguyên lời Việt và mốc. Hậu kiểm tự động báo hai cờ phủ định ngoài cụm này. Cue 93 dùng thành ngữ “hết chê”, cue 394 là lời tán đồng “chứ còn gì nữa”, nên không phải mất phủ định theo ngữ cảnh. [Phát lại](../../work/projects/proj-1798201050037097700-5264/part01/segment02/continuing-speaker-offline.json), [rà tập trung](../../work/projects/proj-1798201050037097700-5264/part01/segment02/role-continuation-retest/result.json), [cờ tự động](../../work/projects/proj-1798201050037097700-5264/part01/segment02/postcheck-automatic.json).
+
+WeSpeaker cục bộ đối chiếu waveform gốc và stem thoại với tám mốc tham chiếu cho mỗi vai. Cue 311 có trung vị cosine với Sở Vân Tiêu 0,302/0,299 trên hai nguồn, với Thanh Uyển 0,048/0,049. Cue 312 có trung vị 0,256/0,255 với Sở Vân Tiêu và 0,186/0,202 với Thanh Uyển, nhưng mốc gần nhất của Thanh Uyển cao hơn mốc gần nhất của Sở Vân Tiêu. Hai cue đều dài một giây, chưa có ngưỡng xác nhận định danh đã hiệu chuẩn. Dùng cùng bằng chứng ảnh và lượt thoại để củng cố cue 311. Giữ ghi chú bất định của tín hiệu âm ở cue 312, không thay thế cho xác minh bằng tai. [Mẫu so giọng cục bộ](../../work/projects/proj-1798201050037097700-5264/part01/segment02/role-audio-corroboration/result.json).
+
+| Lượt tập trung đoạn hai | Pha rà / tường | Request | Input mới / cache / output / thinking | Quota 5 giờ / tuần |
+|---|---:|---:|---:|---|
+| Tiếp lời 311–312 | 12,607 / 19,727 giây | 1/1 | 20.303 / 0 / 2.299 / 2.258 | 77→77% / 66→66% |
+| Rà nghĩa cue 75 lần đầu | 25,184 / 32,201 giây | 1/1 | 20.387 / 0 / 5.182 / 5.143 | 77→76% / 66→65% |
+| Rà lại cụm danh từ cue 75 | 23,471 / 32,059 giây | 1/1 | 20.420 / 0 / 4.291 / 4.252 | 77→76% / 66→66% |
+
+Lượt thử đầu ở cue 75 bỏ cách gọi “mụ” nhưng vẫn tách địa điểm khỏi người. Sau khi thêm chỉ dẫn giữ cụm chỉ người gắn địa điểm, bản sửa dùng “Người giàu ở tiệm cầm đồ” theo chữ nhận dạng và không gán giới tính. Chỉ nhập vào ứng viên ba sửa cần thiết ở 75, 311, 312. Giữ 415 mốc và phần chữ Trung. Cue 312 có ghi chú độ chắc riêng. Đo giải mã và hai lượt so giọng lần lượt 0,485, 10,627 và 10,382 giây. CPU/GPU cả ba pha trung bình 15,52%/4,33%, RAM/VRAM đỉnh 19,40 GiB/1.978 MiB, đọc/ghi 3.212.800/544.546.816 byte toàn máy. [Ứng viên đoạn hai](../../work/projects/proj-1798201050037097700-5264/part01/segment02/full-reviewed-candidate/), [các lượt đo](../../work/projects/proj-1798201050037097700-5264/part01/segment02/segment-metrics.json).
+
+Hậu kiểm độc lập xác nhận đủ 415 cue, chỉ sửa 75, 311 và 312. Tính lại 16 thống kê giọng đúng bằng chứng lưu. Cue 311 đã sửa về Sở Vân Tiêu, 312 vẫn có bất định về giọng. Cho phép cắt và rà mối nối đoạn ba. CLI QA nhập bản đã rà vào job đoạn hai và đồng bộ tiếp Bible của cùng Project, 13 nhân vật, 10 cặp quan hệ và 32 mục thuật ngữ. Đoạn ba cắt [54.171, 80.997), đủ 26.826 khung 30 fps, mốc phim gốc 30:05,700 đến 44:59,900. Tường cắt và kiểm 42,599 giây. [Hậu kiểm đoạn hai](../../work/projects/proj-1798201050037097700-5264/part01/segment02/recheck.md), [bằng chứng đoạn ba](../../work/projects/proj-1798201050037097700-5264/part01/segment03/).
+
+### Dừng trước dịch đoạn ba để cô lập ASR
+
+Job đoạn ba `00000000000001798206605224155200-20516` thuộc cùng Project, thứ tự 3. Preview và Separate theo đồng hồ checkpoint 1,849 và 152,877 giây. ASR 58,589 giây theo profiler, checkpoint 59,591 giây, vượt ngưỡng 53 giây đã đặt trước. So ASR đoạn hai 45,085 giây, lượng đọc 4,148 MB và 4,048 MB gần nhau. GPU trung bình tăng từ 29,81% lên 40,31%, CPU giảm từ 15,35% xuống 11,90%, chưa có bằng chứng nghẽn đĩa. [ASR lượt đầu](../../work/profiles/1798206784911298400-ac126e857b5c/summary.json).
+
+Đo lại worker batch 16 với cùng WAV, OCR, stem và Bible, 59,904 giây tường. Hai SHA đầu ra trùng lượt đầu, giữ 265 cue và 311 đoạn thô. Phần Qwen nhận dạng/căn mốc 37,527 giây, VAD 1,869 giây, nạp ASR 5,280 giây, ghép OCR 1,824 giây và phân loại giọng 1,932 giây. Một lệnh chuẩn bị trước lượt này thiếu tên cờ CLI, thoát ở kiểm tham số trước khi nạp GPU. Batch 8 cô lập mất 62,890 giây, riêng nhận dạng/căn mốc 41,703 giây và đổi SHA, 309 đoạn thô. Loại batch 8. Chưa chạy dịch đoạn ba. [Lượt batch 16](../../work/projects/proj-1798201050037097700-5264/part01/segment03/asr-retest-instrumented/result.json), [batch 8](../../work/projects/proj-1798201050037097700-5264/part01/segment03/asr-batch8-retest/result.json).
+
+Thử batch 12 với cửa sổ sáu lô sau tính tải đệm VAD 175,70→118,58 giây mẫu. Tường 58,761 giây, nhận dạng/căn mốc 37,840 giây, cả hai SHA đổi. Loại vì chưa qua cổng. Dò riêng lần sinh cho thấy bốn lô còn lại dùng 13, 29, 46 và 14 bước, riêng lô dài dừng ở trần 512 bước với chi phí 25,562 giây. Lượt chẩn đoán hạ trần 192 phát hiện một dòng vẫn lặp đúng chu kỳ hai token, tường 42,224 giây và hai SHA trùng. Dòng lặp kéo dài mà không tạo thêm dữ liệu đầu ra có ích. [Hồ sơ batch 12](../../work/projects/proj-1798201050037097700-5264/part01/segment03/asr-batch12-window6-retest/result.json), [phân pha sinh token](../../work/projects/proj-1798201050037097700-5264/part01/segment03/asr-token-profile/generation.jsonl), [chẩn đoán giới hạn](../../work/projects/proj-1798201050037097700-5264/part01/segment03/asr-repetition-probe/result.json).
+
+Bật riêng `DUB_ASR_REPEAT_GUARD=1` trong QA để dừng từng dòng có chu kỳ token ngắn kéo dài, không hạ trần của hàng còn tiến triển. Cùng WAV/OCR/stem, guard dừng một dòng ở bước 128. Tường 40,729 giây, giảm 19,175 giây so với batch 16 cô lập. Hai SHA thô và sau ghép đều trùng, 265 cue. 12 test ASR chạy qua gồm hồi quy đoạn lặp dài và chuỗi chưa đủ bằng chứng. Dùng lại đầu ra đã khóa vì trùng từng byte. [Lượt guard](../../work/projects/proj-1798201050037097700-5264/part01/segment03/asr-repeat-guard-retest/result.json).
+
+Verifier tiếp tục với GPT-6.2 Sol medium sau giới hạn phiên và xác nhận mối nối 30:05,700. Hai câu thuộc hai lượt khác nhau, mốc nằm trong khoảng mức thấp 1,119274 giây. Kiểm 12 test ASR, mask CPU và hai SHA của guard. Chưa nghe trực tiếp và chưa xác định tỷ lệ dừng nhầm trên nguồn khác. Bible đoạn ba giữ đúng prior Project và đuôi đã duyệt, pha chữ 26,518 giây, tường 34,107 giây. 1/1 request Helium Medium, 26.465 input mới, 0 cache, 5.826 output gồm 3.874 thinking. [Kiểm mối nối và ASR](../../work/projects/proj-1798201050037097700-5264/part01/segment03/boundary-review.md).
+
+## Phép thử D chỉ trên 337 cue đầu Phần 01
+
+Graphify cục bộ khớp HEAD. Truy vấn `AGY Vision review TSV risk label_lines` và `affected label_lines()` dẫn tới `run_vision()` trong mã dịch. Đối chiếu status, diff và script chưa theo dõi trong worktree. D dùng riêng `risk_first_project_trial.py` và bộ khóa đoạn đầu. Hai test kiểm hợp đồng cờ, vùng ảnh theo cue và mốc lân cận đạt. Checklist bổ sung CHK007–CHK010 chờ verifier rà yêu cầu. Checklist dọn Project khác ngoài phạm vi.
+
+Giới hạn dừng theo pha gồm 176,305 giây cho dịch có cờ, 105 giây cho 8 lượt rà chữ, 47,152 giây cho ảnh cục bộ, 132,066 giây cho Vision, 112,5 giây cho sửa theo ảnh và 105 giây cho rà liên tục. Dịch và Vision dùng khoảng dư 25% từ A đo trên cùng clip. Trích ảnh dùng khoảng dư 25% từ lượt trích tuần tự tương đương đã đo. Ba pha chữ mới dùng mức khoảng 13–14 giây mỗi cửa sổ làm cổng sàng lọc, chưa có đối chứng đúng hợp đồng. Tất cả cổng đóng trước pha kế nếu vượt mốc.
+
+Dịch giả đánh dấu 47 cue, reviewer chữ đánh dấu 60, hợp 86 cue. Sau khi khóa SHA danh sách, thêm ngữ cảnh kề theo mốc được 138 cue ảnh. Vision trả đủ 138 bản ghi. Dịch 10 request trên một phiên, reviewer chữ 8 request trên phiên sạch tách biệt. Lượt rà liên tục đầu vượt cổng. Lượt đo lại 6 request trên một phiên riêng, gói bằng chứng gọn hơn, 91,914 giây và qua cùng cổng. Giữ nguyên tất cả tệp của lượt trước và xác nhận SHA của nháp, danh sách, chứng cứ ảnh, bản sửa trước khi đo lại. CSV/TSV bàn giao có đủ 337 cue. [Số đo từng pha và phần cứng](../../work/projects/proj-1798201050037097700-5264/part01/risk-first-d/metrics.json).
+
+| Pha D | Giây | Request | Input mới | Cache đọc | Output | Thinking trong output | Token CLI |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dịch và đánh dấu | 159,503 | 10 | 71.675 | 402.400 | 38.981 | 30.839 | 110.656 |
+| Rà chữ độc lập | 86,162 | 8 | 53.774 | 242.278 | 13.903 | 11.446 | 67.677 |
+| Trích 138 hình | 31,210 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Vision chọn lọc | 69,374 | 12 | 261.245 | 740.312 | 36.120 | 19.133 | 297.365 |
+| Sửa theo ảnh | 100,147 | 8 | 76.668 | 326.316 | 24.177 | 23.679 | 100.845 |
+| Rà liên tục lần đầu, dừng | 107,012 | 8 | 72.183 | 314.322 | 19.640 | 19.563 | 91.823 |
+| Rà liên tục đo lại, đạt | 91,914 | 6 | 57.667 | 186.681 | 18.213 | 18.114 | 75.880 |
+
+Các pha tạo bản cuối cộng 538,311 giây, 44 request, 521.029 input mới, 1.897.987 cache đọc, 131.394 output gồm 103.211 thinking, 652.423 token CLI. Tính cả lần dừng, 52/52 request có usage, 744.246 token CLI, 2.212.309 cache đọc và 679,897 giây tường. Quota Gemini 5 giờ 74→67→66%, tuần 65→64→64%. CPU/GPU trung bình trong pha đo lượt đầu 10,97%/4,77%, RAM/VRAM đỉnh 20,40 GiB/2.671 MiB, đọc/ghi 331.303.424/609.685.504 byte. Lượt đo lại tương ứng 6,82%/3,08%, 17,23 GiB/2.081 MiB và 5.801.984/77.139.456 byte. Dùng A/B/C đã lưu ở bước lập bộ chấm mù sau khi đã khóa D.
+
+## Phép thử E một mục tiêu trên clip đầu
+
+Graphify cục bộ khớp HEAD. Query AGY stream-json, goal, skill và workspace rồi `affected prepare_multimodal_prompt()` dẫn tới `AgyClient.chat()`. Đối chiếu worktree và mã chưa theo dõi. E tách runner riêng, không dùng phiên app vì phiên đó theo lịch prompt và quay vòng ngữ cảnh. Dùng workspace tạm ngoài repo, cài đặt riêng phiên `accept-edits`, tắt truy cập ngoài workspace, cấm shell, web và MCP, chỉ có nguồn clip đầu và ảnh theo cue. Kỹ năng được cung cấp bằng tệp workspace. [Quyền CLI](https://antigravity.google/docs/permissions/) · [Cài đặt theo phiên](https://antigravity.google/docs/settings/).
+
+Hai lượt chuẩn bị dừng trước AGY. Lượt đầu 0,308 giây, SHA của bản sao Bible được lưu lại khác SHA của tệp gốc trước khi serialize. Dùng SHA bản sao đã được xác minh trong manifest thí nghiệm trước. Lượt sau 45,815 giây, gồm 0,842 giây chuẩn bị chữ và 36,623 giây trích 337 ảnh. Python lỗi khi mở log, trước lúc tạo tiến trình AGY. Tái dùng bộ đã chuẩn bị. Có đúng một phiên AGY thật, một thông điệp mục tiêu.
+
+Pha agent kết thúc sau 99,117 giây, 107,129 giây tường tính cả dò quota. Tại giây 7,103, AGY thử liệt kê tệp bằng shell. CLI ghi thao tác ở trạng thái `ERROR` và ghi rõ deny rule đã chặn lệnh. Log còn hoạt động đến giây 67,336. Watchdog ghi yêu cầu dừng nhưng chưa lưu biên nhận lệnh dừng, nên chưa chốt được thời điểm hoặc cơ chế chấm dứt chính xác. Runner kết thúc khi thiếu sự kiện `result`, và PID đã vắng khi kiểm tra. Có 74 lượt `read_file` thành công gồm skill, Bible, bảng 337 cue và 71 ảnh khác nhau. Hai lượt `update_steps` thành công cho thấy agent tự lập và cập nhật các bước. Không có sự kiện ghi nháp, kết quả cuối, hay lượt agent con quan sát được. Thư mục đầu ra trống, 0/337 cue bàn giao. Phần lưu gồm log và kế hoạch quan sát, không có bản dịch partial để chấm. Giữ cùng bộ cấm quyền và bổ sung nhận diện yêu cầu qua cấu trúc `step_update.tool_info` vào runner. Ba test CPU kiểm hợp đồng TSV, nhận diện lặp và phạm vi tool. Chưa đo live cơ chế chặn đồng bộ trong mã đã sửa. [Xác minh độc lập](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run/independent-report.md).
+
+Các pha đo của phiên thật dùng trung bình CPU/GPU 7,35%/4,91%, RAM/VRAM đỉnh 17,00 GiB/1.998 MiB, đọc/ghi 1.748.992/85.473.792 byte toàn máy. Quan sát 10 event `agent_response` hoàn tất có usage, cộng 60.223 input mới, 306.713 cache đọc và 8.666 output gồm 3.777 thinking, 68.889 token CLI báo theo các bước đã thấy. Tách các event mô hình khỏi 76 thao tác tool thành công và một yêu cầu shell bị từ chối. Thiếu result tổng, không suy số request vật lý, lượt retry phía dịch vụ hoặc chi phí của phần đang chạy lúc bị dừng. Quota Gemini hiển thị 66% trong 5 giờ và 64% trong tuần trước/sau. Số làm tròn này không xác định chi phí. [Telemetry](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run/metrics.json).
+
+A giữ điểm khóa 300 đạt, 18 nhẹ, 4 vừa, 0 nặng và 15 chưa đủ nguồn trên 337 cue. Tổng pha A 278,006 giây và 372.390 token CLI. E dừng trước khi bàn giao nên chưa có điểm nội dung và thời gian/token hoàn tất để đối chiếu. Chỉ xác minh partial và dừng chờ duyệt.
+
+### Tiền kiểm lượt E duyệt shell
+
+Graphify khớp HEAD, query AGY terminal sandbox workspace stream-json, affected `._terminate_proc()` chỉ tới vòng đời phiên trong `backend/agy_client.py`. Đối chiếu worktree và runner E mới chưa có trong graph. Không thấy tiến trình AGY hoặc QA của lượt này. Checkpoint cũ vẫn partial, 0/337 cue.
+
+CLI Windows 1.6.4 có cờ terminal sandbox. Theo tài liệu của nhà cung cấp, Windows cho đọc ngoài hồ sơ người dùng và có vùng ghi mặc định ngoài workspace. Cờ sandbox và cwd chưa đạt điều kiện xác minh ranh giới thực của E. Docker Desktop không có daemon trả lời. WSL Ubuntu có bubblewrap nhưng chưa có CLI AGY. Phép thử offline tại `/tmp/pha-ngu-e-probe.PjybOy` xác nhận shell con đọc nguồn và ghi trong workspace giả, tệp giả ngoài namespace không đọc/ghi được, và mount ổ Windows không hiện. Phép thử này chưa xác nhận đường thực thi của AGY. [Tài liệu sandbox CLI](https://antigravity.google/docs/sandbox/?tab=cli).
+
+Dừng trước lượt AGY và trước bước đo quota. Không có chi phí model hay điểm mới. Không có phép đo pipeline phần cứng hoặc lượt chấm độc lập vì chưa đưa phim vào lượt mới. Không đổi mặc định, checkpoint E cũ hay kết quả đối chứng.
+
+### E Windows tự duyệt theo phiên
+
+Đúng một mục tiêu Helium Medium trên 337 cue từ đầu tới 15:10,867. Graphify khớp HEAD, query `autonomous agy` dẫn đến `CloudFormat::Agy`, affected `Agy` không có nơi gọi. Đọc diff và runner chưa theo dõi để xác nhận `setup`, `run_agent`, `validate`. Không có AGY hay trial đang chạy lúc bắt đầu. Giữ nguyên lượt 0 cue. So khớp SHA của clip, nguồn, Bible trước A, TSV, kỹ năng và từng ảnh trong 337 ảnh đã chuẩn bị. Không giải mã phim lại.
+
+[Phiên thử](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run-full/) ghi TSV ở khoảng giây 123 rồi sửa và ghi lại ở khoảng giây 139. Bản cuối 337/337 đúng ID, mốc và sáu cột, SHA-256 `7e848721fbd64feaefe9116608568c81dad93db1fcfe87e56a573a0979665358`. Log ghi 74 lượt đọc gồm 71 ảnh khác nhau, 4 lệnh shell thành công, 5 cập nhật kế hoạch, 1 lần ghi và 1 lần sửa script. Tham số lệnh dài bị CLI rút gọn nên không thể xác minh mọi thao tác con.
+
+[Tổng hợp đo](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run-full/metrics.json) gồm tái dùng fixture 4,221 giây, quota trước 4,721, agent 151,355, kiểm 0,005, quota sau 3,067. Tổng tường 164,311 giây gồm cả chi phí đo. Pha agent có 157 mẫu, CPU/GPU trung bình 5,86%/1,47%, RAM/VRAM đỉnh 17,04 GiB/1.920 MiB, đọc/ghi toàn máy 1.949.696/132.714.496 byte. CLI SUCCESS khớp 17 phản hồi có usage, 82.652 input mới, 737.642 cache đọc, 22.265 output gồm 6.202 thinking, tổng CLI 104.917. Gemini 5 giờ 66→65%, tuần 65→64%. Không suy chi phí chính xác hoặc số request vật lý từ các số này.
+
+[Verifier độc lập](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run-full/blind-e/independent-report.md) dùng gpt-6.3-astra medium, chấm một lần 337 cue chữ và xem 55 ảnh, chưa nghe trực tiếp. [Điểm E](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run-full/blind-e/independent-scores.tsv) gồm 313 đạt, 13 nhẹ, 3 vừa, 0 nặng được xác nhận và 8 chưa đủ nguồn. Ba lỗi vừa ở 90 (ngày thành bữa), 198 (mất ý câu đùa nối 199), 268 (giả định thiếu rõ). A khóa tương ứng 300, 18, 4, 0 và 15. Bảng E đã khôi phục dấu UTF-8, giữ nguyên điểm. Hai lệnh dài bị rút gọn và script tạm không còn trong out. Verifier kiểm Graphify `AGY stream-json all-cues.tsv`, affected `stream_json` không duy nhất nên đối chiếu launcher thực và log. Dừng tại mẫu này.
+
+## Bảng chuẩn Codex
+
+Ngày 25/12/2026, Project proj-1798201050037097700-5264, part01 clip01 [0, 910867) ms. Graphify khớp HEAD, query `blind codex` không có node và affected `blind` không duy nhất. Status, diff HEAD, rg và mã trực tiếp xác nhận hàm blind trong qa/compact_trial_report.py chưa theo dõi từng ghép nhiều bản. Đã bỏ hàm và --blind. Kiểm checkpoint, không có tác vụ QA này đang chạy. Gốc chứng cứ là [part01](../../work/projects/proj-1798201050037097700-5264/part01/). Không thấy bảng đáp án chung độc lập khóa trước ứng viên trong hồ sơ đã kiểm. Có nhiều hơn điểm tổng.
+
+- [Vòng 1](../../work/projects/proj-1798201050037097700-5264/part01/blind-round1/independent-report.md) X/Y/Z tương ứng full-retest, selective, text theo blind-mapping.json. Cùng chữ và mốc khóa, 337 × 3, cùng cột người nói/nghe nguồn, căn cứ và ghi chú trong independent-scores.tsv. Báo cáo ghi 104 cue có xem ảnh và ba ảnh mép, 233 dùng chữ. Không có bằng chứng các cột này đã khóa trước khi xem ứng viên. recheck.md là hậu kiểm riêng.
+- [D](../../work/projects/proj-1798201050037097700-5264/part01/blind-d/independent-report.md) dùng lại nguồn và ba đầu ra K/M/N lần lượt text, selective, full-retest theo blind-d-mapping.json. L là risk-first-d-continuity-retest. Đã chấm đủ 1.348 trước khi nhận lệnh dừng, thêm 0 sau đó. Có cột vai tham chiếu trong bảng điểm, báo cáo ghi 64 cue xem ảnh. Không thể mô tả lượt D là chỉ dùng lại điểm.
+- [E](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run-full/blind-e/independent-report.md) dùng lại lines.json, chấm riêng 337 cue E, báo cáo ghi 55 ảnh, không mở đối chứng. So sánh sau đó dùng điểm A đã khóa. Lượt E partial trước đó không có bản hoàn chỉnh để chấm. Ba báo cáo đều không ghi nghe trực tiếp.
+
+Bảng riêng v1 retrospective có SHA-256 `6f33f8ac30deaff3cfbad3e18822a93335cdfd6d6ef011f88c868d9d3a0e485c`. Nguồn chữ locked/lines.json SHA-256 `0b8f9fec4db6d720fd263262975c7ad7f883d2e690feebf9ecd3ecfd2c0f5c01`. Đối chiếu 337/337 ID, mốc và zh với cột nguồn vòng 1. Ghi ý theo OCR/ASR và ngữ cảnh, vai hồi cứu lấy từ cột nguồn, bỏ phán quyết và cột ứng viên. Ghi chép cũ có dựa trên hình, lần này chỉ đọc chữ. Đủ 337 mục nghĩa, 327 người nói, 307 người nghe, 250 xưng hô kể cả nội tâm. 242 medium, 95 partial. Có 16 mục tên, 19 mục số, 91 dấu hiệu phủ định/nghi vấn từ chữ, không chứng nhận đã bắt hết hoặc đúng ngữ nghĩa. Không có mức high. Chi tiết tranh chấp giữ trong unknown. Không kiểm chứng lại hình, tiếng, phim hay chất lượng ứng viên.
+
+Trên i5-14600KF, tạo bảng riêng đọc/ghép/kiểm/khóa lần lượt 5,079/1,754/4,325/21,505 ms, tổng 32,664 ms, CPU tiến trình 15,625 ms theo độ phân giải hệ thống, chưa đo RAM pha tạo. Bộ đo RAM lần đầu dừng trước fixture do handle Windows, đã sửa bộ đo cục bộ. Kiểm mới 5/5 fixture đạt, kiểm cấu trúc 337/337. Nạp/fixture/cấu trúc/tổng lần lượt 19,814/127,288/8,715/156,152 ms tường, 0/46,875/15,625/62,5 ms CPU, RAM đỉnh lũy kế 22.228/25.108/26.292/26.292 KiB. Ngưỡng dừng cục bộ 3 giây. Không gọi GPU, AGY hay Vision, không đo lại quota, hiệu năng phim hoặc điểm.
+
+Verifier độc lập GPT-6.3 Astra medium, dispatch ctx_fbd4f0fa4f9d, Graphify đúng HEAD, query codex_blind và affected compact_trial_report thiếu tệp mới nên rà status, diff và mã trực tiếp. Xác nhận SHA, 337/337 ID, mốc, zh, ASR, 95 partial có ghi chú. Khởi tạo/đọc/cấu trúc/fixture/tổng (ms tường, ms CPU, MiB RAM) lần lượt 25,46/15,63/17,98 · 7,44/15,63/19,27 · 0,16/0/19,31 · 0,21/0/19,33 · 33,26/31,25/19,33. Tìm thấy dấu — có thể lọt ở evidence mức high và gói mất origin. Đã chặn dấu thay thế, yêu cầu đánh dấu thiếu vai và giữ origin, chạy lại đúng hai fixture liên quan đạt 2/2 cùng kiểm cấu trúc 337 dòng. Nạp/fixture/cấu trúc/tổng (ms tường, ms CPU, KiB đỉnh) 55,054/46,875/25652 · 64,741/15,625/26364 · 7,487/0/27948 · 127,630/62,5/27948. Chưa xác minh phân quyền thật của tiến trình dịch. Không chuyển bảng cho bên dịch.
+
+### E Low chấm chữ hồi cứu ngày 25/12
+
+**Chặn xuất vì 5 cue nặng.** 159–160 đảo người nói và người nghe giữa Sở Vân Tiêu và Tam ca. Chuẩn thiếu xưng hô ở đây nhưng có chứng cứ về hai vai. 245–247 chuyển suy nghĩ của người làm tiệm cầm đồ sang người mang đồ tới. Đã báo riêng cả hai cụm. Cần sửa gốc gán vai trước khi xuất. Không sửa sản xuất hoặc đầu ra trong lượt QA này.
+
+Graphify của điều phối và verifier khớp HEAD. Query `codex_blind` và affected `packet` thiếu nút vì tệp mới chưa theo dõi. Đối chiếu status, diff và mã trực tiếp xác nhận `packet` gọi `validate`, kiểm SHA, phạm vi, ID, mốc và chữ. TSV đã khóa SHA-256 `f109deed47b21206b88c567e60c81db36f580e85194cb2c8558bb1339570c40a`. CLI lỗi trước tạo biên nhận. Kiểm kho còn trống biên nhận rồi gọi hàm theo vị trí đúng một lần. SHA gói `897af97db10b160193e0d1b676a575c322f3323feae12806e1f1b633490032dd`. Verifier GPT-6.3 Astra medium chỉ nhận gói chữ. SHA điểm khóa trước ghép `73d6356751d0dcc8e5ce2071e1bb2616046dd411bcf5f45b909ad9fba9ceb659`.
+
+Theo bằng chứng worker CLI, `qa/codex_blind.py` đã ánh xạ sha256 sang expected. `test_cli_lock_and_packet` dữ liệu giả kiểm khóa, sai SHA, sai Project, phát đúng và chặn trùng đạt 1/1 trong 514 ms, verifier độc lập 1/1 trong 474 ms. Không chạy lại.
+
+| Phạm vi | Preset | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ nguồn |
+|---|---|---:|---:|---:|---:|---:|
+| 337 | Low | 224 | 10 | 16 | 5 | 82 |
+| 337 | Medium khóa | 313 | 13 | 3 | 0 | 8 |
+| 252 cùng có kết luận | Low | 224 | 7 | 16 | 5 | 0 |
+| 252 cùng có kết luận | Medium khóa | 239 | 10 | 3 | 0 | 0 |
+| 241 cùng có kết luận và loại partial | Low | 224 | 5 | 9 | 3 | 0 |
+| 241 cùng có kết luận và loại partial | Medium khóa | 231 | 8 | 2 | 0 | 0 |
+
+Trong 95 partial có 82 chưa đủ nguồn, 4 nhẹ, 7 vừa và 2 nặng theo phần đã biết. Mẫu 252 gồm 11 partial đủ căn cứ kết lỗi, có thiên lệch chọn lỗi. Ưu tiên mẫu 241 khi so tỷ lệ đạt, Low 92,95% và Medium 95,85%. Medium cũ có xem 55 ảnh. Low chỉ chấm chữ theo chuẩn hồi cứu. Không quy chênh lệch cho riêng preset.
+
+Đo kiểm ứng viên đã chuẩn hóa và phát gói 28,827 ms tường, 15,625 ms CPU, đỉnh 24.084.480 byte, đọc/ghi 1.108.931/237.717 byte. Verifier từ checkpoint tới khóa 87,68 giây. Riêng Python đọc/ghi khóa 11,1 ms tường, 15,625 ms CPU, đỉnh 20.373.504 byte, đọc/ghi 278.346/40.866 byte. Ghép ID 4,20 ms tường, CPU 0 ms theo độ phân giải bộ đếm, đỉnh 21.487.616 byte, đọc/ghi 249.849/2.884 byte. Không đo tài nguyên suy luận từ xa. [Số đo dịch đã lưu](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-run-low/comparison.md) có trước khi chấm. Không chạy AGY, chấm lại Medium hay đo lại quota.
+
+### E Medium và Low cùng chuẩn chữ hồi cứu
+
+Tuan duyệt đúng một ngoại lệ chấm chữ lại 337 cue E Medium Windows. Giữ nguyên bảng Medium cũ có xem ảnh. Hai bên tra Graphify khớp HEAD, query `codex_blind` không có nút và affected `packet` không duy nhất. Đối chiếu status, diff và đọc trực tiếp `qa/codex_blind.py` chưa theo dõi để xác nhận kiểm khóa, định danh và biên nhận. Không có tiến trình QA trùng. Xác minh SHA nguồn, TSV Medium gốc `7e848721fbd64feaefe9116608568c81dad93db1fcfe87e56a573a0979665358`, biên nhận Low và chuẩn `6f33f8ac30deaff3cfbad3e18822a93335cdfd6d6ef011f88c868d9d3a0e485c`. Phát đúng một gói Medium SHA `5f94663e6a7102df9c4af6a515b598e4a5f22219f9e480be5c1c006c21210ccd`. Origin và mọi trường chuẩn trùng gói Low theo thứ tự 337 ID. Phiên verifier mới GPT-6.3 Astra medium nhận hướng dẫn cũ chỉ đổi đường dẫn và SHA gói. Khóa điểm Medium `61794db7f70df21f83f6637549995c02241179fc2eecdfed0fd03520c171f0e9` rồi ghép với điểm Low giữ nguyên `73d6356751d0dcc8e5ce2071e1bb2616046dd411bcf5f45b909ad9fba9ceb659`.
+
+| Tập | Bản | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ |
+|---|---|---:|---:|---:|---:|---:|
+| 337 | Medium | 239 | 4 | 2 | 0 | 92 |
+| 337 | Low | 224 | 10 | 16 | 5 | 82 |
+| 242 chuẩn mức medium | Medium | 239 | 2 | 1 | 0 | 0 |
+| 242 chuẩn mức medium | Low | 224 | 6 | 9 | 3 | 0 |
+| 95 partial | Medium | 0 | 2 | 1 | 0 | 92 |
+| 95 partial | Low | 0 | 4 | 7 | 2 | 82 |
+| 244 cùng kết luận | Medium | 239 | 3 | 2 | 0 | 0 |
+| 244 cùng kết luận | Low | 224 | 7 | 10 | 3 | 0 |
+
+Theo thứ tự đạt, nhẹ, vừa, nặng, trong 242 ID đủ trường Medium tốt hơn 16, Low tốt hơn 2, hòa 224. Hai ID partial cùng có kết luận là 198 và 225, đều hòa, nâng tổng hòa lên 226/244. Không xếp hạng 93 ID còn lại. Low gán lời người làm tiệm cầm đồ cho khách ở 245–247, Medium đạt. 159–160 Low đảo vai, Medium chưa đủ nguồn do thiếu xưng hô. Giữ chặn xuất Low vì cả 5 cue nặng. Medium đổi ngày thành bữa ở 90 và gán nhầm chưởng quầy thành người làm ở 256, Low lần lượt đạt và nhẹ. Không có lỗi nặng được xác nhận ở Medium, còn 92 cue chưa kết luận. Chuẩn hồi cứu không có mức high và hai verifier có thể đánh giá khác nhau.
+
+| Pha cục bộ | Tường ms | CPU ms | RAM đỉnh lũy kế byte | Đọc byte | Ghi byte |
+|---|---:|---:|---:|---:|---:|
+| Kiểm khóa và biên nhận | 11,718 | 15,625 | 23764992 | 1364635 | 0 |
+| Chuẩn hóa | 7,824 | 0 | 23764992 | 427359 | 60281 |
+| Phát gói | 27,332 | 15,625 | 25182208 | 540391 | 238084 |
+| So chuẩn và biên nhận | 22,195 | 31,250 | 25182208 | 951492 | 0 |
+| Kiểm hai bảng điểm | 2,475 | 15,625 | 21434368 | 148570 | 0 |
+| Ghép và lưu | 2,596 | 0 | 21504000 | 0 | 3234 |
+
+Tổng tường từ tạo script phát gói đến ghép 113,916 giây, đến báo cáo verifier 129,516 giây. Verifier từ checkpoint đến xác minh khóa 76,84 giây. Bộ đếm Python sau khóa không đầy đủ. Kiểm TSV và hash PowerShell 240 ms, CPU cả khởi động 328 ms, đỉnh 88.488 KiB, đọc/ghi 488.271/132 byte. Các pha điều phối trong bảng cộng 74,14 ms tường, CPU 78,125 ms theo độ phân giải hệ thống, đọc/ghi 3.432.447/301.599 byte. Không có tổng tài nguyên suy luận từ xa hoặc cả phiên. Không chạy lại dịch, media hay đo quota.
+
+## Đọc hướng dẫn theo việc
+
+Đếm ký tự Unicode (LF, bỏ BOM, tính Markdown), mỗi phần một lần trên worktree trước sửa và sau sửa, gồm cả liên kết bắt buộc. Mục H2 từ dòng tiêu đề đến trước H2 kế tiếp, gồm H3. Đo các tình huống cụ thể, không tính mã, dữ liệu, chứng cứ ngoài hướng dẫn, kỹ năng công cụ hay liên kết tham khảo. Không suy ra token, thời gian hoặc quota.
+
+| Trường hợp Codex | Trước | Sau |
+|---|---:|---:|
+| Tra cứu quy tắc Graphify | 61418 | 12832 |
+| Giao lại việc tra cứu đó | 61418 | 13879 |
+| Điều phối đọc quy tắc chấm chữ | 63400 | 15645 |
+| Sửa hướng dẫn Graphify | 548127 | 19045 |
+| Sửa hướng dẫn đo QA T131 | 551518 | 34022 |
+
+Trước gồm AGENTS 9156, constitution 6916, tasks 45346. Khi sửa hướng dẫn QA hoặc Graphify tính cả spec 22100, plan 38089, bảng Sổ quyết định 23399 và qa 403121. Sau gồm AGENTS 2920, mục Graphify của workflow 2755, tính dư cả constitution 6916 cho đọc thuần, tasks theo H2 Graphify hoặc T131 (241 hoặc 429). Giao thêm mẫu 1047. Điều phối dùng ba dòng tasks chứa “Khóa bảng chữ” hoặc “Chấm chữ” (376), H2 Bảng chuẩn Codex trong plan cả hai lần và spec sau sửa. Khi sửa cộng mục Sửa và nghiệm thu 893, H2 tương ứng trong spec, research, plan, qa và dòng bảng chứa Graphify hoặc T131. T131 cộng H2 Đo hiệu năng khi QA video trong docs/phat-trien.md cả hai lần. Claude cộng 2861 trước và 168 sau, chỉ tính AGENTS nhập một lần. Nếu việc có thêm phụ thuộc, phải đọc thêm. Các số là lát cắt theo chủ đề, không phải mức trần. Không chạy phim, AGY hoặc chấm lại.
+
+Verifier độc lập xác nhận năm số sau sửa, đường dẫn, neo và các ràng buộc. Hai số gốc AGENTS và CLAUDE lấy từ phép đo trước sửa vì khác HEAD. Graphify khớp HEAD, query AGENTS CLAUDE speckit và affected AGENTS.md không định vị được hướng dẫn Markdown nên đối chiếu diff, status và tệp hiện tại, kể cả hai tệp mới. Spec Kit analyze phát hiện Claude lặp quy tắc và hướng dẫn chấm lịch sử dễ bị dùng nhầm. Đã nhập chung và chỉ rõ quy trình chữ hiện hành.
+
+### E Low bổ sung rà vai ngày 26/12
+
+**Dừng trước bàn giao.** Graphify khớp HEAD. Query `autonomous agy skill` tới CloudFormat::Agy, affected `agy_bin` tới get_usage. Đối chiếu diff, runner chưa theo dõi và launcher Low cũ xác nhận `check_tool_scope` giới hạn ghi trong out. Không có lượt trùng. SQLite Project proj-1798201050037097700-5264, job đầu 00000000000001798201186800035100-9808 và Bible khớp. Giữ mục tiêu, quyền phiên Windows, 337 cue, Bible trước A và từng ảnh đúng SHA Low cũ. Chỉ thêm ba câu vào skill trong workspace mới. [Bằng chứng](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-low-role/) gồm skill-change.json, events.jsonl, metrics.json và recovery.json.
+
+Init gemini-helium-low. Bước 2 đọc SKILL.md thành công, bước 5–6 đọc Bible và TSV, bước 8–11 đọc ảnh 004, 018, 020, 065. Không đủ chứng cứ đã kiểm hai phía từng lượt mơ hồ hay tự rà toàn cụm. Giây 48,256 ghi nhận write_file ACTIVE tới scratch/build_final.py của phiên ngoài out. Watcher dừng, out trống. Tệp đã tồn tại 27.082 byte. Theo chỉ đạo phục hồi, xác nhận đường dẫn, tệp thường và SHA rồi chỉ đọc hằng trong DATA qua AST, không chạy script. Nháp draft-unreviewed.tsv SHA-256 `a0708b7f55277a2f4d483a554056c9ac6323a70e57a077ee05981603cd9578f7` có 337 ID, không thiếu, trùng hay sai mốc. DATA không chứa mốc, lấy từ TSV nguồn sau đối chiếu locked/lines.json. Script có câu lệnh kiểm số hàng, ID và ký tự phân cách, không có bằng chứng đã chạy. Phục hồi 23,271 ms, CPU 15,625 ms, đỉnh 23.748.608 byte, đọc/ghi 263.397/25.263 byte.
+
+| Pha | Giây | CPU/GPU TB % | RAM GiB/VRAM MiB đỉnh | Đọc/ghi byte |
+|---|---:|---:|---:|---:|
+| Tái dùng | 5,181 | 14,95/3,50 | 11,07/1152 | 620216832/19456000 |
+| Quota trước | 5,335 | 12,88/6,00 | 11,31/1128 | 1786368/5156864 |
+| Agent | 48,453 | 14,13/3,74 | 12,27/1298 | 3142483456/202314240 |
+| Quota sau | 2,826 | 12,62/0 | 11,99/1196 | 222720/5328896 |
+| Tổng tường, TB theo số mẫu pha | 63,008 | 13,97/3,67 | 12,27/1298 | 3764709376/232256000 |
+
+Bốn phản hồi quan sát có 34.873 input mới, 67.511 cache đọc, 10.873 output gồm 1.449 thinking, tổng CLI 45.746. Không có result cuối. Gemini 5 giờ 100→99%, tuần 64→64%. Chưa phát gói, chưa chấm, chưa kết luận chất lượng hoặc so chi phí hoàn tất.
+
+### Kiểm quyền phiên E ngoại tuyến 26/12
+
+Graphify khớp d1ae8e0. query và affected check_tool_scope không có nút đúng vì runner chưa theo dõi. Đối chiếu Git và đọc qa/autonomous_project_trial.py, test và launch.py Low lưu trong hồ sơ. Giữ nguyên các lượt cũ. Đã bỏ check_tool_scope và cấu hình chặn công cụ khỏi runner E. Không kiểm cách ly OS, chạy AGY, script, media hay chấm.
+
+[Đo 4 test giả](../../work/e-session-check/1798240651986419500-2b0cc0391357/summary.json) đạt. Pha công cụ 0,270 giây gồm nạp module, chốt dừng 0,075, hợp đồng TSV 0,022. Tổng 1,185 giây gồm đo, CPU/GPU trung bình 9,85%/7%, RAM/VRAM đỉnh 11,91 GiB/1.164 MiB, đọc/ghi 230.400/1.273.856 byte. Get-ChildItem, write_file scratch, tệp ngoài workspace, MCP và web đi qua. Đếm đúng bốn thao tác với chỉ số đầu bằng 0, dừng lần năm, quá giờ, STOP và lệch phiên. Sau khi bổ sung kiểm STOP ngay lúc nhận event, [kiểm lại phần watcher](../../work/e-session-check/1798240668967762100-3dd5eaba4928/summary.json) đạt 3 test gồm dừng giữa phiên, tổng 0,847 giây. Hai hồ sơ giữ số đo phần cứng từng pha và tổng, không có baseline cùng tải trước lần đầu.
+
+Verifier độc lập GPT-6.3 Astra medium (task_8ab1a423b41a) rà tĩnh phần mới và hai summary, không thấy lỗi chặn. Graphify khớp d1ae8e03, query autonomous_project_trial agy_client dẫn tới AgyClient, affected .run_agy() không khớp nên đối chiếu diff và hai tệp chưa theo dõi. Không xác minh quyền thực tế trong AGY.
+
+### E Low rà vai với runner Windows đã sửa 26/12
+
+Tuan duyệt một phiên từ đầu sau khi bỏ chặn scratch. Graphify khớp HEAD, query `autonomous agy run_agent` tới CloudFormat::Agy, affected run_agent không duy nhất. Đối chiếu status, diff và tệp chưa theo dõi xác nhận `qa/autonomous_project_trial.py` có STOP, cổng 347,51 giây và chống lặp. [Hồ sơ lượt mới](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-low-role-full/) có start.py gọi trực tiếp run_agent của runner đã kiểm, SHA-256 `85288d1f185fbbd15c9806b182d0f89794d0a37d35bb9092055f51e683cde126`. Không có lượt trùng. SQLite, job đầu, Bible và manifest nguồn khớp Project. Tạo workspace sạch, dùng lại 337 ảnh gốc, TSV nguồn, Bible trước A và đúng đoạn bổ sung rà vai. Không chuyển nháp hay script cũ cho AGY.
+
+Init gemini-helium-low, một mục tiêu, SUCCESS. Bước 2 đọc skill, 9–14 đọc ảnh 004, 154, 182, 213, 243, 321. AGY báo rà vai và nội tâm. Bước 17 ghi script mới trong out, 20 chạy kiểm đủ 337 ID, mốc, vai và sáu cột. Không thấy chuỗi ảnh hai phía cùng lượt hoặc sửa lại sau kiểm. Không suy rằng đã tự rà từng cụm. TSV SHA-256 `7f0f8c4e45a589308eb05558c7b753b818fd8b4914cfe8d737a7fdb16bd64a62`.
+
+| Pha | Giây | CPU/GPU TB % | RAM GiB/VRAM MiB đỉnh | Đọc/ghi byte |
+|---|---:|---:|---:|---:|
+| Tái dùng | 4,016 | 9,83/12,20 | 12,16/1159 | 717824/15339520 |
+| Quota trước | 3,635 | 8,47/7,75 | 12,36/1158 | 118784/4399104 |
+| Agent | 58,087 | 6,34/11,40 | 12,35/1159 | 1121280/31539712 |
+| Kiểm TSV | 0,015 | 6,21/5,00 | 11,98/1150 | 16384/147456 |
+| Quota sau | 2,886 | 8,93/8,75 | 12,15/1150 | 53248/2732032 |
+| Tổng tường, 82 mẫu kể cả chi phí đo | 70,219 | 6,83/10,78 | 12,36/1159 | 2027520/54841856 |
+
+Usage cuối khớp 7 phản hồi. Input mới 54.860, cache đọc 204.639, output 11.818 gồm thinking 1.169, tổng CLI 66.678. Gemini tuần 63→63%, 5 giờ 99→98%. Không suy chi phí chính xác. So Low cũ, agent giảm 10,27%, tổng giảm 9,07%, token CLI tăng 7,84%. So Medium, giảm tương ứng 61,62%, 57,26%, 36,45%. Không cộng phiên dừng trước đây vào lần chạy mới.
+
+Verifier mới GPT-6.3 Astra medium tra Graphify đúng HEAD, query codex_blind và affected packet thiếu nút nên đối chiếu diff và mã chưa theo dõi. Một gói chữ SHA `95a11f4fb6e8f44f2427f718cbca4c5116e4b6452eef3d6f25526d24e9447be1` dùng chuẩn `6f33f8ac30deaff3cfbad3e18822a93335cdfd6d6ef011f88c868d9d3a0e485c` trùng 337 ID và nội dung hai gói cũ. Khóa điểm `6f0898d3c4c4577d80f13a0ea4fb6dc5db570edde6f9e7c0ad4a92899e8b3f87` trước ghép với điểm chữ Low và Medium đã khóa.
+
+| Phạm vi | Bản | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ |
+|---|---|---:|---:|---:|---:|---:|
+| 337 | Low mới | 225 | 11 | 6 | 4 | 91 |
+| 337 | Low cũ | 224 | 10 | 16 | 5 | 82 |
+| 337 | Medium | 239 | 4 | 2 | 0 | 92 |
+| 242 đủ trường | Low mới | 225 | 9 | 4 | 4 | 0 |
+| 242 đủ trường | Low cũ | 224 | 6 | 9 | 3 | 0 |
+| 242 đủ trường | Medium | 239 | 2 | 1 | 0 | 0 |
+| 95 partial | Low mới | 0 | 2 | 2 | 0 | 91 |
+| 95 partial | Low cũ | 0 | 4 | 7 | 2 | 82 |
+| 95 partial | Medium | 0 | 2 | 1 | 0 | 92 |
+
+Không có ID partial cùng kết luận cả ba. Trên 242 ID chung, Low mới tốt hơn/kém hơn/ngang Low cũ 12/9/221 và Medium 2/16/224. Lỗi Low cũ chuyển đạt tại 2, 21, 100, 145, 253, 254, 268, 329, 330. Câu đạt chuyển lỗi tại 30, 85, 88, 180, 204, 304, 305, 325. Nhãn 159–160 đã đổi thành Sở Vân Tiêu nói với Tam ca, chưa đủ nguồn về xưng hô nên không tính đạt. **Chặn xuất** vì lỗi nặng mới ở 88 đảo vợ chồng cả nhãn lẫn lời, và 245–247 vẫn biến nội tâm người làm tiệm cầm đồ thành lời khách. Đã báo ngay cả hai cụm. Chuẩn hồi cứu, verifier khác nhau và một lần chạy không đủ tách ảnh hưởng skill khỏi thay đổi runner hay biến thiên mô hình.
+
+Phát và kiểm gói 175,174 ms, CPU 78,125 ms, đỉnh 24.608.768 byte, đọc/ghi 4.264.671/297.015 byte. Từ giao verifier đến ghi điểm 125,298 giây theo đồng hồ Windows, báo cáo verifier thiếu số tường riêng. Verifier sửa bộ đếm bằng ctypes sau lỗi psutil và handle trước khi ghi điểm. Hai tiến trình trích chữ và ghi điểm lần lượt dùng 78,125 ms CPU mỗi tiến trình, đỉnh 20.013.056/20.029.440 byte, đọc 839.899/903.602 byte và ghi 0/37.092 byte. Ghép 14,265 ms, CPU 15,625 ms, đỉnh 21.917.696 byte, đọc/ghi 222.754/3.240 byte. Không đo tài nguyên suy luận từ xa.
+
+### Medium biên tập nháp Low gốc ngày 26/12
+
+Graphify khớp HEAD, query `autonomous agy edit` tới CloudFormat::Agy, affected run_agent không duy nhất. Đọc diff, status và runner chưa theo dõi xác nhận run_agent kiểm STOP, thời gian, lặp, model và phiên. Không có lượt trùng. SQLite, job 1, Bible và khóa nguồn đúng Project proj-1798201050037097700-5264, part01 clip01. [Hồ sơ](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-medium-edit/) giữ phiên mới gemini-helium-medium, chỉ thêm draft.tsv SHA `f109deed47b21206b88c567e60c81db36f580e85194cb2c8558bb1339570c40a` bên cạnh nguồn và skill gốc của runner Windows đã sửa. Bước 7 đọc nháp, 11 lỗi dấu nháy Python -c, tự chuyển sang audit.py trong scratch cùng phiên. Bước 23 tạo tám ảnh ghép có 195 vị trí theo log, đọc tám ảnh và một ảnh ghép tập trung, không suy số khung duy nhất. Chạy kiểm xưng hô, ghi và đọc lại TSV. SUCCESS, 337/337 đúng ID và mốc. SHA `18b82a763833d3d45cd46d0c8bafda67caa9531351313b1cb319464e2f5c2c3c`.
+
+| Pha | Giây | CPU/GPU TB % | RAM GiB/VRAM MiB đỉnh | Đọc/ghi byte |
+|---|---:|---:|---:|---:|
+| Tái dùng nguồn và nháp | 3,985 | 8,77/8,20 | 11,98/1161 | 122880/15241216 |
+| Quota trước | 3,185 | 8,89/12,25 | 12,20/1162 | 69632/3690496 |
+| Biên tập | 127,209 | 5,95/0,72 | 12,52/1419 | 18265600/96716288 |
+| Kiểm TSV | 0,016 | 6,17/0 | 12,00/1239 | 0/4096 |
+| Quota sau | 3,119 | 5,42/0 | 12,17/1239 | 36864/4915200 |
+| Tổng, 150 mẫu toàn máy | 139,138 | 6,11/1,68 | 12,52/1419 | 18499072/121361920 |
+
+| Lượt | Agent s | Tường s | Input mới | Cache đọc | Output | Trong đó thinking | Tổng CLI |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Low gốc | 64,734 | 77,223 | 48801 | 155101 | 13028 | 2840 | 61829 |
+| Biên tập | 127,209 | 139,138 | 107672 | 1244354 | 17408 | 9249 | 125080 |
+| Ước tính cộng hai lượt | 191,943 | 216,361 | 156473 | 1399455 | 30436 | 12089 | 186909 |
+| Medium trực tiếp | 151,355 | 164,311 | 82652 | 737642 | 22265 | 6202 | 104917 |
+
+Usage biên tập khớp 24 phản hồi. Gemini 5 giờ 98→96%, tuần 63→62%. Low và Medium trực tiếp đều giữ số cũ, mỗi lượt giảm một điểm ở mỗi kỳ. Không suy giá tiền từ quota làm tròn. Riêng biên tập giảm 15,32% thời gian tường nhưng tăng 19,22% token CLI so Medium trực tiếp. Ghép Low tăng 26,82% thời gian agent, 31,68% tường, 78,15% token CLI. Phép cộng gồm hai lần chuẩn bị fixture, đọc nguồn, khởi tạo phiên, kiểm TSV và hai cặp dò quota, chưa đo pipeline gộp. Không cộng thinking lần hai hoặc cache vào tổng CLI, không tính lại OCR, ASR, tạo ảnh hay chấm chữ.
+
+Gói chữ SHA `435b141fb6cbb5aa6ef628e176c50e8758093f2c713158e5fa716abd1aa2e6e0` đối chiếu đúng chuẩn hồi cứu `6f33f8ac30deaff3cfbad3e18822a93335cdfd6d6ef011f88c868d9d3a0e485c` và nội dung theo ID của hai gói cũ. Verifier mới GPT-6.3 Astra medium tra Graphify codex_blind và affected packet, đối chiếu trực tiếp tệp chưa theo dõi, chỉ chấm chữ một lần. SHA điểm `f164344b6dfd27cac4ea8709b3d5564ebfe8e3486840252add843e7b64f0f7a2` khóa trước ghép.
+
+| Phạm vi | Bản | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ |
+|---|---|---:|---:|---:|---:|---:|
+| 337 | Biên tập | 226 | 8 | 9 | 5 | 89 |
+| 337 | Low gốc | 224 | 10 | 16 | 5 | 82 |
+| 337 | Medium trực tiếp | 239 | 4 | 2 | 0 | 92 |
+| 242 đủ trường | Biên tập | 226 | 6 | 7 | 3 | 0 |
+| 242 đủ trường | Low gốc | 224 | 6 | 9 | 3 | 0 |
+| 242 đủ trường | Medium trực tiếp | 239 | 2 | 1 | 0 | 0 |
+| 95 partial | Biên tập | 0 | 2 | 2 | 2 | 89 |
+| 95 partial | Low gốc | 0 | 4 | 7 | 2 | 82 |
+| 95 partial | Medium trực tiếp | 0 | 2 | 1 | 0 | 92 |
+
+**Chặn giao.** 159–160 đảo vai Sở Vân Tiêu và Tam ca, thiếu xưng hô nhưng có chứng cứ về vai. 245–247 gán suy nghĩ của người làm tiệm cầm đồ cho khách. Đã báo cả hai cụm. Trên 242 ID đủ trường, biên tập tốt hơn/kém hơn/ngang Low 3/2/237, so Medium trực tiếp 1/14/227. Không có ID partial cùng kết luận ở cả ba.
+
+AGY báo 11 thao tác, nhưng 291–293 giống hệt. Tám dòng thay đổi gồm 208–210 sửa đúng vai hỏi đáp giá gạo từ vừa sang đạt, 92 và 231 chuyển từ vừa sang chưa đủ, 115, 119 và 205 vẫn chưa đủ. Không xác nhận lỗi mới trong tám dòng này. Không quy thay đổi điểm ở câu giữ nguyên cho biên tập. 69 từ đạt sang nhẹ, 256 từ nhẹ sang vừa. 198, 222–225 và 332 cũng lệch điểm dù không đổi TSV. Giữ điểm Low ở các dòng không đổi để kiểm độ nhạy thì 242 đủ trường có 227 đạt, 6 nhẹ, 6 vừa và 3 nặng. Đây là phép ghép điểm đã khóa, không chấm lại. Chuẩn hồi cứu và khác verifier giới hạn suy rộng.
+
+Kiểm và phát gói 133,188 ms, CPU 93,75 ms, đỉnh 24.600.576 byte, đọc/ghi 4.266.609/297.661 byte. Verifier đến kiểm sau khóa 156,47 giây. Bộ đếm Windows lỗi handle lần đầu, đã sửa và đo riêng xác minh trên cùng TSV, CPU 62,5 ms, đỉnh 18,95 MiB, đọc 938.852 byte, ghi 0. Không có tài nguyên toàn phiên suy luận. Ghép 16,698 ms, CPU 15,625 ms, đỉnh 22.122.496 byte, đọc/ghi 270.649/3.284 byte.
+
+### E Medium trực tiếp đoạn 02 ngày 26/12
+
+Graphify khớp HEAD, query `autonomous agy project_bible` tới ProjectBible, affected run_agent không duy nhất. Kiểm status, diff và runner chưa theo dõi. Đối chiếu `boundary_context`, `frame_name` và `run_agent`. Không thấy lượt trùng. [Hồ sơ riêng](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-medium-02/) gồm start.py, inputs.json, frames.json, metrics.json và cost.json. SQLite, job 00000000000001798204873132225000-19500, Bible đầu đoạn và clip đều khớp Project proj-1798201050037097700-5264, thứ tự 2. Dùng SHA khóa ASR, OCR, Bible, clip và 415 ảnh giữa cue gốc. Đã thay ngữ cảnh cũ bằng tám cue cuối E Medium đoạn 01, tên TRUOC-330 đến TRUOC-337, SHA ngữ cảnh `a84c00244f43710227a326133e88079137f7d2aa31a98fec4d85bdde3dbce0d0`. Không chuyển bản dịch A. Không giải mã lại, không gọi OCR/ASR, TTS hay xuất phim.
+
+Bước 6 đọc context.tsv. AGY đọc 12 ảnh ghép tự tạo, không suy số khung duy nhất từ tên tệp. Bước 35 ghi TSV, bước 37 sửa script, bước 40 chạy lại trong cùng một phiên. SUCCESS đủ 415 ID và sáu cột, mốc tuyệt đối 911534 đến 1799533 ms, nằm trọn trong [910867,1805700). TSV khóa SHA `0e67d462f47b11cd94e7262d30f05cd8355efc2ac3dc2075e0fc49a9f76cbe3d`.
+
+| Pha | Giây | CPU/GPU TB % | RAM GiB/VRAM MiB đỉnh | Đọc/ghi byte |
+|---|---:|---:|---:|---:|
+| Tái dùng | 6,024 | 8,34/1,14 | 12,33/1242 | 964224000/21487616 |
+| Quota trước | 5,171 | 5,10/1,83 | 12,51/1242 | 651264/5853184 |
+| Agent | 144,383 | 4,44/1,42 | 12,85/1249 | 10636800/127385088 |
+| Kiểm TSV | 0,006 | 9,68/1,00 | 12,40/1240 | 20480/77824 |
+| Quota sau | 3,321 | 6,50/2,25 | 12,63/1288 | 473600/4460544 |
+| Tổng 177 mẫu toàn máy | 159,822 | 4,67/1,46 | 12,85/1288 | 976047104/159849984 |
+
+14 phản hồi khớp usage cuối, 160.298 input mới, 551.869 cache đọc, 24.797 output gồm 8.384 thinking, tổng CLI 185.095. Gemini 5 giờ 96→94%, tuần 62→62%. Không suy chi phí từ phần trăm làm tròn.
+
+Đối chiếu tĩnh hai script tạo ảnh của chính phiên với log đọc 12 ảnh ghép và SHA 415 tệp nguồn sau chạy. Các dải ID không chồng gồm 1–20, 32–190 và 267–415, tổng 328 khung nguồn. Không khẳng định đã nhận dạng đủ mọi vai trong ảnh ghép. Cue 337 trước kết thúc 910666 ms ở độc thoại của Sở Vân Tiêu. Sau 868 ms, chú hai hỏi cháu định đi đâu tiêu xài. Không lặp đuôi E, không xuất TRUOC-, không chồng mốc. Dùng lại chứng cứ mối nối đã khóa, không nghe lại.
+
+Kho chỉ có clip01 khi bắt đầu. Agent nguồn riêng GPT-6.3 Astra medium, query codex_blind và affected lock không định vị được mã chưa theo dõi, đối chiếu trực tiếp hash nguồn và biên clip01. Tạo chuẩn chữ độc lập v1 bằng OCR/ASR khóa, không đọc ứng viên hoặc bảng điểm trước. Khóa SHA `568ef6ef41a8585a509cdb34f02c016421f2bbfd84da97e6f7d71e3e2f7d3d82` trước khi mở nội dung TSV. 188 high, 134 medium, 92 partial, 1 unknown ở 210. Khoảng 305 giây, 29 mẫu sau kiểm đầu có đỉnh CPU 23%, RAM 13.354.004 KiB, GPU 4%, VRAM 1280 MiB. Thiếu I/O toàn máy. Riêng lock 95 ms, CPU 78 ms, đọc/ghi 1.877.517/272.187 byte. Phát một gói SHA `70061877396861c09eaf03e388810f4dd8012a061761f324a87324b9bf5c7c60`, kiểm và phát 61,027 ms, CPU 46,875 ms, đỉnh 25.767.936 byte, đọc/ghi 2.458.646/408.361 byte.
+
+**Chặn giao vì hai lỗi nặng trên bốn cue.** Cue 342 (27:35,200–27:36,200) nhị thúc nói với cháu mà xưng “cha”. Cue 349–351 (27:44,867–27:48,867) gán lời Hổ Tử cho Sở Vân Tiêu sau câu hỏi ở 348. Đủ chứng cứ về người nói, chưa kết luận người nghe hay cách phát lời. Đã báo điều phối ngay khi phát hiện. Không sửa riêng TSV hoặc chạy lại.
+
+| Mức bằng chứng | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ |
+|---|---:|---:|---:|---:|---:|
+| High và medium, 322 | 305 | 16 | 0 | 1 | 0 |
+| Partial, 92 | 0 | 2 | 6 | 3 | 81 |
+| Unknown, 1 | 0 | 0 | 0 | 0 | 1 |
+| Tổng 415 | 305 | 18 | 6 | 4 | 82 |
+
+Verifier GPT-6.3 Astra medium mới, Graphify đúng HEAD nhưng query codex_blind và affected packet không có nút phù hợp, đọc mã chưa theo dõi để xác nhận kiểm hash và IDENTITY. Chấm chữ đúng một lần, khóa SHA `12074b3831403c0a5e291a5ce25a6ec534b5416fc686ea6fe2c01e72551d61f3`. Cue 1 đạt về nghĩa và vai. Công cụ đối chiếu mốc ứng viên trước phát vì gói chỉ mang mốc chuẩn. Từ kiểm cấu trúc đến khóa 88,03 giây. Thiếu psutil và lỗi handle lúc chuẩn bị đo, verifier xác nhận bộ đếm Windows đã sửa trước khi chấm. Tám tiến trình Python cộng 0,375 giây CPU, đỉnh lớn nhất 20.611.072 byte, đọc/ghi 7.544.865/49.199 byte. Không có số đo toàn bộ suy luận từ xa. Không chấm lại đối chứng.
+
+### Bản sửa riêng bốn câu đoạn 02 ngày 26/12
+
+Trong work/projects/proj-1798201050037097700-5264/part01/autonomous-e-medium-02-fix4, translation.tsv SHA256 c99fc0cf594c7c366eb8c84f1d7d1b47ba9a2efc9c8e62f6ac69ffadd447739e. Kiểm trực tiếp 411 dòng giữ nguyên từng byte và 415 ID, mốc khớp nguồn cộng 910867 ms. TSV gốc và điểm khóa không đổi. Dùng chuẩn 568ef6ef41a8585a509cdb34f02c016421f2bbfd84da97e6f7d71e3e2f7d3d82, chỉ giao bốn dòng từ gói đã đối chiếu khóa. Verifier mới GPT-6.3 Astra medium chấm chữ một lần, điểm SHA256 82e99dac5d05b855f599b126ceaf01d8a651860cc191748257d192ded1169c7e. Cả hai tra Graphify đúng HEAD d1ae8e0, query codex_blind và affected packet thiếu nút phù hợp nên kiểm tra hàm packet và IDENTITY trực tiếp trên qa/codex_blind.py chưa theo dõi.
+
+342 nặng thành nhẹ, đổi cha thành chú, giữ quan hệ chú cháu và lời dọa nhưng giảm sắc thái 老子. 349–351 từ ba lỗi nặng sang ba câu chưa đủ nguồn, đổi Sở Vân Tiêu hỏi Hổ Tử thành Hổ Tử tự nêu điều kiện và hỏi tu từ. Đúng phần có chứng cứ, để ? vì chưa rõ nghĩ thầm hay đáp và xưng hô. Không suy điểm mới cho cả đoạn.
+
+qa-timing.json ghi 161,74 giây từ kiểm đầu đến xác minh khóa, gồm điều phối. Sửa, kiểm diff, đóng gói và kiểm cuối lần lượt 2,826 / 27,260 / 57,932 / 3,075 ms trong Python, CPU cộng 31,25 ms theo độ phân giải Windows, đỉnh RAM 25.243.648 byte, đọc/ghi 2.801.836/442.913 byte. Mẫu GPU 0%, VRAM 1209–1210 MiB. Verifier đo 13,018 giây, CPU máy đầu/cuối 20/5%, RAM trống 54016172/54050292 KiB, đĩa 0 B/s tại hai mẫu, GPU 0%, VRAM 1210 MiB. Không đo liên tục, không bao gồm tài nguyên suy luận từ xa. Đã đọc lại JSON đo UTF-16 bằng nhận dạng BOM sau lỗi đọc UTF-8, không chấm lại.
+
+### Rà lượt thoại trên nháp gốc đoạn 02 ngày 26/12
+
+Graphify khớp HEAD d1ae8e03. Query agy_client cloud_translate, affected AgyClient dẫn đến backend/cloud_translate.py. translate_agy không duy nhất. Đã kiểm status -uall, diff HEAD và đọc trực tiếp runner chưa theo dõi. Hai verifier chữ tra codex_blind và affected packet, đọc trực tiếp qa/codex_blind.py vì thiếu nút. Verifier mã xác nhận đường gọi. Cả ba cấu hình GPT-6.3 Astra medium.
+
+App chạy Stage::Translate qua src/media.rs, src/lib.rs → backend/worker.py → translate.run → cloud_translate.run → dialogue_system và translate_batch → review_user → save_batch. work/cloud-requests.jsonl PID 7524 có Vision 24 dòng, main 84 dòng 28.016 ms và review 84 dòng 21.469 ms ngày 25/12, HTTP 200. Hai dòng log toàn cục không parse được, không dùng. Lịch sử gọi thành công không chứng minh đúng nghĩa. App gửi prompt văn bản không dùng công cụ. Bản thử compact ở segment02/full-retest-echo-source-retest có 12 tsv-main và 12 tsv-review-fix gồm khối 325–360. E gốc lại dùng một mục tiêu tự chủ. Log E bước 2 đọc SKILL.md, 5–7 đọc Bible, nối và nguồn, 12/24 dựng ảnh, 29 đọc ghép 331–364 trong 12 ảnh ghép, 32 viết script, 35/37/40 chạy và sửa. Skill nhắc kiểm lượt chung nhưng thiếu tách ngôi theo người nghe và người thứ ba. Không có bằng chứng rà độc lập từng vai trước ghi. Kiểm cấu trúc TSV không phát hiện hai lỗi. Không kết luận nguyên nhân từ ảnh hay suy luận ẩn.
+
+[Hồ sơ](../../work/projects/proj-1798201050037097700-5264/part01/dialogue-audit-02/) có run.py, costs.json, profiles, suite-final.log và self, native. Đối chiếu job 00000000000001798204873132225000-19500, SQLite, Bible, ASR, TSV gốc 0e67d462, điểm 12074b38 và 82e99dac. Mẫu 325–352, 1629534–1670200 ms, đổi ID thành 1–28 trong hai workspace tách biệt, hash nháp 29b816e9 và nguồn d6f1cfcd, Bible 172cdf48. Không cấp chuẩn, điểm, bản sửa, ID lỗi hay hình. Hai phiên Helium Medium toàn quyền phiên Windows. Log bước 2–5 đọc AGENTS.md, source.tsv, Bible.json, draft.tsv. Phiên tự rà ghi self.tsv bước 7. Native bước 7 define_subagent, 9 invoke_subagent, con 48837cee-305c-4545-915b-b4a80ff21f8d đọc bốn tệp, tự ghi peer.tsv, báo về. Transcript SHA 6e817c2d, model gemini-helium-medium, nội dung write_file khớp peer.tsv. initial_prompt không chứa nhận định. Phiên chính bước 13 đọc đề xuất, 15–16 ghi edit.tsv và decisions.txt, 18 kiểm cột. Cùng quyền không bảo đảm cách ly. Không chứng minh AGY tự nạp AGENTS.md ở app, đã chứng minh đọc trực tiếp ở QA và truyền cùng quy tắc qua prompt app.
+
+| Pha | Giây | CPU/GPU TB % | RAM GiB/VRAM MiB đỉnh | Đọc/ghi byte |
+|---|---:|---:|---:|---:|
+| Tự rà, chuẩn bị | 0,125 | 12,11/0 | 12,21/1180 | 0/159744 |
+| Quota trước | 5,075 | 10,55/0,50 | 12,47/1180 | 12288/2117632 |
+| Agent | 56,422 | 9,08/0,86 | 12,49/1180 | 9471488/39229440 |
+| Quota sau | 3,150 | 9,57/0 | 12,34/1180 | 53248/2727936 |
+| Kiểm | 0,036 | 14,74/0 | 12,16/1180 | 16384/155648 |
+| Tổng tự rà | 66,223 | 9,31/0,85 | 12,49/1180 | 9618944/46127104 |
+| Native, chuẩn bị | 0,050 | 12,15/7 | 12,20/1180 | 0/122880 |
+| Quota trước | 2,747 | 10,23/2,67 | 12,35/1180 | 16384/2248704 |
+| Agent gồm con | 82,756 | 9,01/1,00 | 12,45/1180 | 1734656/44840960 |
+| Trong đó chờ con, 34 mẫu | 33,94 | 8,66/1,21 | 12,44/1180 | 715776/17112064 |
+| Quota sau | 3,070 | 9,85/1 | 12,35/1180 | 118784/3125248 |
+| Kiểm | 0,039 | 10,64/0 | 12,17/1180 | 0/118784 |
+| Tổng native | 90,183 | 9,14/1,14 | 12,45/1180 | 1935360/52905984 |
+| Phát gói | 0,172 | 12,17/0 | 12,15/1180 | 0/172032 |
+| Chấm 4 dòng | 18,550 | 10,21/4,05 | 12,36/1180 | 3769344/9646080 |
+| Chấm 2 dòng mới | 17,024 | 10,96/0,50 | 12,31/1180 | 3736576/9744384 |
+| Offline 215 | 15,889 | 14,45/4,82 | 12,47/1180 | 30505984/17027072 |
+| Offline 217 sau sửa | 14,351 | 14,70/3,80 | 12,41/1180 | 114688/11468800 |
+
+Số đo toàn máy theo từng lượt, không tách tài nguyên máy chủ hay chi phí Codex. Hai lượt AGY cộng 156,406 giây. Tự rà input mới/cache đọc/output/thinking 32763/63934/10887/9767, CLI 43650. Native chính 39647/145315/8771/5032, CLI 48418 khớp tổng bước chính. Con theo transcript 25467/47202/7845, không có thinking riêng. Cộng input mới và output hai phiên cha con 81730. Quota tuần 62% giữ nguyên, 5 giờ 94→94% và 95→94%, không quy đổi tiền. Lúc tổng hợp đã loại trường stage dạng chữ khỏi phép tính số, giữ nguyên mẫu.
+
+Cả hai bắt đúng bốn vị trí, không bỏ sót lỗi nặng đã biết, giữ 24 câu khác (23 đạt, một chưa đủ nguồn). Tự rà dùng “lão tử”, native dùng “chú”. Cả hai đổi sang Hổ Tử và hỏi tu từ nhưng điền người nghe cụ thể dù còn bất định. Native báo nhầm nháp 344 đảo vai, thực tế đề xuất trùng nguyên văn và nhãn. Không tính là sửa. Kết quả peer và edit cùng SHA becb8e0f, tự rà 97cbfb1c. Bản cuối native không tốt hơn đề xuất con về số lỗi bắt được. Không bật mặc định.
+
+Chấm chữ một lần theo chuẩn 568ef6ef. Gói d4a29d07 có bốn dòng, điểm 42370120 bị mất dấu khi ghi, chính verifier phục hồi từ phán quyết đã có thành d14a307e, giữ bản cũ, không chấm lại. Gói f31b7782 chỉ còn hai dòng khác ở 342, 351, điểm 984c4b48. Verifier thứ hai đã thấy 342 khi kiểm đầu trước đo. Hai dòng 349–350 trùng được dùng lại. 342 đạt theo hai verifier. 349–351 đạt phần có căn cứ, chưa đủ nguồn cho người nghe và xưng hô, không tính đạt toàn câu. Không thay điểm cũ hoặc giao phim.
+
+Verifier mã phát hiện helper QA từng nhận SUCCESS thiếu reviewer và đổi dấu có thể kéo theo đổi vai. Đã bắt buộc kiểm sự kiện, danh tính phiên con và đầu ra, tách sửa dấu khỏi sửa nhãn, verifier kiểm lại 8/8. Suite cuối 217/217 đạt. Sau thử đã nhấn mạnh thêm ghi ? khi chưa rõ độc thoại và bổ sung kiểm xưng hô theo cặp trong app. Các thay đổi cuối chỉ kiểm offline. Chưa chạy app thật với prompt cuối, không chạy lại media, Vision, xuất hay hồi quy phim khác.
+
+### E Medium trực tiếp tự kiểm đoạn 02 ngày 26/12
+
+Lượt riêng [autonomous-e-medium-02-r28](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-medium-02-r28/) cho khoảng 910867–1805700 ms. Kiểm SQLite, job, Bible, mốc tuyệt đối, 415 ảnh theo hash, OCR/ASR, skill, tám câu nối và chữ đầu vào khớp lượt gốc trước khi chạy. Kiểm lại tệp nguồn sau chạy. Lỗi BOM lúc kiểm cú pháp launcher được sửa bằng utf-8-sig trước khi gọi AGY. Một phiên mới gemini-helium-medium Windows có --no-server --dangerously-skip-permissions, không đổi mặc định. Cấm giao việc qua mục tiêu, watcher dừng nếu thấy sự kiện subagent, không có lời gọi con trong log. Không có cờ tắt tính năng ở cấp CLI được xác minh. Quyền tài khoản hiện tại không bảo đảm cách ly.
+
+Bước 2 đọc AGENTS.md do install_dialogue_rules tạo, 3 đọc skill, 6–8 đọc Bible, context và thoại. 81 ảnh riêng được mở, không suy mức dùng mỗi ảnh. Bước 98 tạo draft.tsv, 101 đọc lại, 105–106 mở ảnh 348 và 350, 109 sửa, 110 ghi review.txt, 113 và 115 kiểm cấu trúc. Diff nháp và cuối khớp bốn mục tự báo ở 311, 342, 353, 410. TSV 298f88f008a0ab4fc14ac74f57c837b606916c850317ee3d95e82ae620fb918e đủ 415 ID và mốc.
+
+| Pha | Giây | CPU % TB | GPU % TB | RAM đỉnh GiB | VRAM đỉnh MiB | Đọc/ghi byte máy |
+|---|---:|---:|---:|---:|---:|---:|
+| Dùng lại nguồn | 6,145 | 11,83 | 0 | 12,31 | 1181 | 262144 / 17063936 |
+| Quota trước | 3,185 | 10,93 | 0,75 | 12,55 | 1181 | 49152 / 2748416 |
+| AGY | 176,517 | 8,61 | 1,76 | 12,55 | 1181 | 1835008 / 105140224 |
+| Kiểm TSV | 0,011 | 7,81 | 0 | 12,25 | 1181 | 0 / 118784 |
+| Quota sau | 3,280 | 10,00 | 1,75 | 12,41 | 1181 | 118784 / 4882432 |
+| Tổng gồm điều phối | 190,664 | 8,80 | 1,63 | 12,55 | 1181 | 2330624 / 134459392 |
+
+metrics.json, cost.json và split.json lưu số đo máy, không đại diện tài nguyên suy luận từ xa. Gốc → mới mất 159,822 → 190,664 giây (+19,3%), agent 144,383 → 176,517 giây. Input mới 160298 → 112541, cache đọc 551869 → 1058542, output 24797 → 26073 gồm thinking 8384 → 5708. Tổng CLI 185095 → 138614 (−25,1%). Quota tuần 63→62%, 5 giờ 94→93%, không quy riêng theo ảnh. Sau bước 98 đến hết lượt khoảng 59 giây, 31717 mới + 6818 output gồm 2741 thinking, cache 550892. Khoảng này gồm kiểm cấu trúc và kết thúc, không tách riêng chi phí rà nghĩa. Hai lượt có cách dùng ảnh và cache khác nhau nên không suy tác động riêng của quy tắc.
+
+Giữ 103 điểm trùng bản gốc và điểm 342 trùng bản đã khóa 984c4b48 theo cả vai và chữ. Phát 311 dòng mới cùng ngữ cảnh chỉ đọc, chuẩn 568ef6ef, gói bfa64c9a. Verifier mới GPT-6.3 Astra medium chấm một lần. Điểm UTF-8 b5a8e302c1fae3721123499b48b1eff4481a804bbb537e501abee88887ca9c43 sau khi phục hồi dấu. Lần ghép đầu dừng đúng khi hash bản lỗi 592772f6 thay đổi. Giữ bản lỗi, kiểm đủ 311 ID, mức lỗi và confidence trùng sau khi mô phỏng mất dấu ASCII rồi mới ghép. Hai bên tra Graphify khớp HEAD d1ae8e0, query autonomous_project_trial AGENTS và codex_blind, affected packet thiếu quan hệ phù hợp nên kiểm mã untracked trực tiếp, run_agent cài luật trước Popen và packet kiểm SHA, validate, IDENTITY.
+
+| Phạm vi | Đạt | Nhẹ | Vừa | Nặng | Chưa đủ |
+|---|---:|---:|---:|---:|---:|
+| Gốc 415 | 305 | 18 | 6 | 4 | 82 |
+| Chấm mới 311 | 206 | 33 | 4 | 1 | 67 |
+| Ghép 415 | 285 | 34 | 5 | 3 | 88 |
+| Đủ trường 322 | 285 | 34 | 3 | 0 | 0 |
+| Partial 92 | 0 | 0 | 2 | 3 | 87 |
+| Unknown 1 | 0 | 0 | 0 | 0 | 1 |
+
+Trên 326 cùng chấm được, 5 tốt hơn, 25 kém hơn và 296 ngang mức. 342 từ cha sang lão tử đạt. 349–350 giữ nguyên điểm nặng, 351 vẫn nặng do giữ người hỏi thay cho Hổ Tử, chưa biết độc thoại hay đáp. Không thêm lỗi nặng. 22 đạt xuống nhẹ, 137–138 từ đạt xuống vừa do chuyển tự nhủ thành nói với nhị thúc, 236 từ đạt xuống vừa do đổi ý thích nghi thành đổi địa vị. 302 từ thiếu nguồn sang vừa vì người nghe. Không tính đổi từ vừa sang thiếu nguồn là sửa thành công. Một lượt, verifier khác nhau và ngữ cảnh gói mới ngắn hơn có thể ảnh hưởng điểm.
+
+QA sau dịch từ phát tới ghép khoảng 209 giây gồm điều phối. qa-profiles ghi tách gói 0,126 giây, ghép dừng 0,006 giây và ghép thành công 0,016 giây. Verifier đo 93,97 giây với CPU RAM đĩa GPU VRAM theo mẫu CSV, ngoài thời gian phục hồi dấu. Không chấm lại đối chứng.
+
+### AGY một nhiệm vụ và mặc định E ngày 26/12
+
+Graphify đúng HEAD d1ae8e0. Query AgyClient run_agent và create_job cloud_translate, affected AgyClient và create_job xác nhận cloud.py, cloud_translate.py, runtime_projects.rs và runtime_jobs.rs. Đối chiếu diff HEAD và untracked vì graph chưa có agy_autonomous.py, autonomous_translate.py, E và test mới. Giữ 34 mục checklist mở theo duyệt. Đã kiểm hash TSV r28 298f88f0, điểm b5a8e302 và chỉ đọc hồ sơ 28 dòng. Không gọi suy luận, chấm lại, chạy phim hoặc xuất.
+
+[Hồ sơ offline](../../work/agy-print-offline/) dùng telemetry đo toàn máy. AGY 1.6.4 --version và --help xác nhận -p/--print, --output-format stream-json. Không truyền mục tiêu thật qua argv. first phát hiện phải đóng stdout, pipes hết cảnh báo, tổng 6,164 giây. job1 dừng khi biến waiting che heartbeat, job2 sau sửa đạt. Verifier phát hiện thiếu kiểm ID trên event, parent reviewer, chờ semaphore và prepared. Đã chặn khác phiên, kiểm ID cha, tính cả chờ trong timeout, kiểm STOP và hash TSV/ảnh prepared. default1 28,294 giây. Verifier tiếp phát hiện khả năng thay checkpoint v47 bằng v48. Đã thêm chốt bất tương thích và kiểm giả checkpoint, không sửa tệp gốc. Bản v47 giả dùng nhãn phiên bản cũ với TURN_RULES trống, kiểm khác khóa và giữ nguyên byte, không phải bản chạy phim. Không cam kết tiếp tục được checkpoint không tương thích. Chat có thể chuẩn bị Bible hoặc Vision trước khi so khóa batch.
+
+| default2 | Giây | CPU/GPU TB % | RAM GiB / VRAM MiB đỉnh | I/O đọc/ghi byte |
+|---|---:|---:|---:|---:|
+| 17 test E | 2,303 | 13,93 / 2 | 12,88 / 1305 | 557056 / 4456448 |
+| 209 test chat và hồi quy | 14,384 | 13,19 / 0,8 | 12,92 / 1305 | 606208 / 9289728 |
+| Job Project Rust tới CLI giả | 2,007 | 13,72 / 0 | 12,87 / 1305 | 212992 / 2641920 |
+| cargo check GUI | 1,382 | 17,36 / 0 | 12,93 / 1305 | 98304 / 1310720 |
+| 3 test cài đặt | 0,919 | 17,27 / 0 | 12,86 / 1305 | 98304 / 7512064 |
+| 2 test job cũ và profile | 0,853 | 13,65 / 0 | 12,86 / 1305 | 0 / 733184 |
+| Backend tách khỏi repo | 1,526 | 15,35 / 0 | 12,87 / 1305 | 458752 / 8318976 |
+| Tổng có điều phối | 25,381 | 13,86 / 4,96 | 13,01 / 1305 | 2080768 / 34971648 |
+
+Mọi pha đạt. Test Rust tạo Project và job từ tệp giả, lấy cấu hình lưu, dùng cùng configure_translation và backend/worker.py tới CLI giả và đọc translation.json, không chạy các stage media. Test đóng gói sao backend như release/build.ps1, bỏ PYTHONPATH và tệp test, thay CLI bằng chương trình giả ngoài gói, xác nhận TSV, JSON và log token. Không chạy installer hay GUI tương tác. Ảnh chỉ là byte giả, chưa kiểm giải mã, suy luận, quota, chất lượng hoặc hủy cây AGY thật. STOP và resume kiểm với dữ liệu tổng hợp.
+
+Kiểm lại sau sửa v47 xác nhận chặn chat thường và lưu tóm tắt riêng, nêu thêm nguy cơ nhóm chạy trước khi nhóm khác phát hiện lệch khóa ở chế độ chồng Vision. Đã hoãn nộp các tác vụ dịch đến khi xác thực mọi nhóm trong lần tiếp tục có checkpoint. Hồ sơ overlap chạy 5/5 test dữ liệu giả gồm một nhóm chưa hoàn thành, nhóm sau sai khóa, không gửi prompt dịch và giữ byte cả hai. Pha 2,340 giây, CPU/GPU 13,67/0%, RAM/VRAM 12,91 GiB/1305 MiB, I/O 98304/2990080 byte. Tổng 2,596 giây, 13,80/3%, 12,91 GiB/1305 MiB, 98304/3108864 byte. Khâu chuẩn bị Bible và gắn nhãn Vision chat vẫn có thể diễn ra trước khi biết khóa tương thích.
+
+Verifier cuối GPT-6.3 Astra medium xác nhận chốt nhóm sau sửa qua Graphify cloud_translate restore_batches, affected restore_batches, diff và hồ sơ overlap 5/5, không còn phát hiện trong phạm vi này.
+
+### Job app mặc định đoạn 02, một lượt thật và phục hồi offline
+
+Project proj-1798201050037097700-5264, Mùa 1–2 phần 01, clip 910867–1805700 ms. Hồ sơ trong work/app-e-02-check, job 00000000000001798253411914014600-13592. Graphify query runtime_jobs, agy_client và affected .create_job(), AgyClient khớp HEAD d1ae8e0. Đối chiếu git status cả untracked, diff HEAD và đọc trực tiếp agy_autonomous.py, autonomous_translate.py vì graph chỉ chứa commit. Verifier trước lượt thật và sau sửa cùng GPT-6.3 Astra medium, tự tra graph và kiểm mã mới trực tiếp.
+
+- Bản sao SQLite chỉ lấy Project, job 01 và settings. Lần đầu thiếu user_version nên lỗi migration trước tạo job, đã giữ bản lỗi và sao đúng phiên bản. prepare-locked dùng Runtime.create_in_project, mặc định autonomous true, gemini-helium-medium, max concurrent 4, một section. Bản sao chỉ chuyển stage sang Translate, nhập nguồn và 415 ảnh có hash, Project Bible trước, shared-bible và 8 câu nối E 01. Job dùng mốc clip, 8 câu trước giữ mốc phim. Cộng 910867 ms vào TSV riêng khi đối chiếu. Glossary cách ly. Không kiểm GUI, nối tự động qua job hay tạo nguồn. Preflight kiểm login, models, quota rồi start_prechecked bỏ probe sinh chữ. Kiểm giả 415 dòng, sai context, thiếu preflight và 4 test autonomous_translate đạt.
+- Đúng một phiên thật --no-server --dangerously-skip-permissions --model gemini-helium-medium --output-format stream-json -p đọc AGENTS.md và TASK.md, không subagent hoặc fallback. Log ghi 55 read_file DONE gồm 47 ảnh, đọc nháp bước 73, review.txt và diff xác nhận sửa 59, 97, 126, 239. Đọc ảnh không chứng minh đã diễn giải đúng. Agent trả SUCCESS sau 192,105 giây tính từ launcher, duration_seconds nội bộ 180,451. Input mới 103535, cache 834226, output 29709 gồm thinking 6818, tổng không cache 133244. Quota tuần 63→62%, 5 giờ 93→92%, số hiển thị làm tròn. E gốc 159,822 giây và 185095 token, r28 190,664 giây và 138614 token. Khác preflight, prompt, mốc và xử lý lỗi nên không suy tốc độ chung.
+- Job thật vẫn Failed ở Translate vì so đường dẫn Windows, không có translation.json. Phép thử 10/10 test_autonomous_project_trial gồm tiền tố, thiếu, sai vị trí và khác phiên. Verifier xác nhận 7/7 cùng phiên, kiểm mã và hồ sơ, không tự chạy lại. Lần phát lại offline đầu mock toàn tiến trình ảnh hưởng nvidia-smi, dừng vì sensor_error. recover2.py chỉ thay subprocess của module vận chuyển và đổi gốc đường dẫn trong log sang bản sao, giữ phiên, so hash đầu vào, chạy cloud_translate.run và kiểm ID mốc. Kết quả recovery2/qa-locked-work/00000000000001798253411914014600-13592/translation.json SHA256 3a51215d328674e6ba26561c8dc98eef77ead10df63c15d7e9bb85a67fb6474d khớp TSV cuối đủ 415 câu không hậu chỉnh. Không tính lại usage trong replay. Không xác nhận exit code AGY sau lỗi, chưa chạy lại app thật sau sửa. Không Voice, TTS hoặc xuất.
+
+Số đo toàn máy trong profiles và qa-locked-work/profiles. CPU và GPU trung bình %, RAM đỉnh GiB, VRAM đỉnh MiB, I/O đọc và ghi byte. Các dòng tổng bao gồm các pha con.
+
+| Pha | Giây | CPU | GPU | RAM | VRAM | Đọc | Ghi |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Build |11.65|16.73|1.50|13.16|1302|35278848|60534784|
+| Prepare lỗi |1.56|12.75|2|13.55|1303|196608|2469888|
+| Prepare |4.93|14.49|1.83|13.78|1335|1163264|19480576|
+| Offline |6.88|14.74|2.75|13.61|1311|1409024|48570368|
+| Preflight |7.54|12.43|1.62|13.79|1323|49152|3919872|
+| Translate gồm QA launcher |196.65|11.64|2.04|13.41|1479|43361792|176912896|
+| Quota sau |3.16|11.62|6.5|13.02|1412|98304|2662400|
+| Tổng lượt thật lỗi |208.19|11.69|1.96|13.79|1479|43509248|183958016|
+| Trace |0.06|17.42|1|12.84|1316|0|90112|
+| Test biên nhận |1.29|13.41|2.5|12.8|1323|16384|4239360|
+| Sao phục hồi |1.54|17.5|0|13.67|1269|49152|5189632|
+| Backend offline |7.72|12.76|0|12.92|1267|573440|16547840|
+| Kiểm kết quả |0.03|19.28|0|12.88|1267|81920|1830912|
+| Tổng phục hồi hợp lệ |10.23|13.8|0.09|13.67|1269|720896|26505216|
+|diff-packet|0.154|16.22|0|13.1|1269.0|0|319488|
+|join|0.02|11.97|0|12.97|1263.0|49152|172032|
+|validate|0.011|16.67|0|12.97|1276.0|16384|155648|
+|review|87.01|9.36|0.69|13.12|1321.0|393216|48615424|
+|lock|0.013|13.93|0|12.99|1263.0|0|0|
+
+Chuẩn chữ đoạn 02 SHA256 568ef6ef41a8585a509cdb34f02c016421f2bbfd84da97e6f7d71e3e2f7d3d82. Gói chữ mới 252 dòng, verifier độc lập GPT-6.3 Astra medium tra Graphify codex_blind và affected packet rồi đọc công cụ chưa theo dõi. Chấm mù một lần trong 87,70 giây, khóa SHA256 9af9d329ebd7039ee43d70fd06ffbd2228839a49ba3074157131d553e949ffc9 trước khi ghép. Đạt/nhẹ/vừa/nặng/thiếu lần lượt 169/20/6/3/54. Giữ 110 điểm gốc và 53 điểm r28 trùng cả hai vai và câu Việt. Tổng mới 296/26/8/4/81 so gốc 305/18/6/4/82 và r28 285/34/5/3/88. Trong 322 đủ trường, mới 296/20/5/1/0. Trong 92 partial, mới 0/6/3/3/80. Một unknown chưa đủ. Trên 330 ID cùng chấm được với gốc, mới tốt hơn/ngang/kém 10/300/20. Với r28 trên 326 ID là 24/288/14. Riêng 322 đủ trường lần lượt 10/292/20 và 24/284/14.
+
+Chặn giao. 342 Nhị thúc nói đúng với cháu, từ nặng ở gốc thành đạt như r28. 349 giữ điểm gốc, 350–351 chấm mới, cả ba vẫn nặng do gán lời Hổ Tử cho Vân Tiêu. Chưa rõ tự nhủ hay trả lời. 137 tự nhủ thành nói với Nhị thúc và xưng cháu, gốc đạt, r28 vừa, mới nặng. 138 vừa, 26, 146 và 375 từ đạt ở cả hai bản sang vừa. Một mẫu, khác phiên người chấm và phạm vi ngữ cảnh, không quy thay đổi chất lượng cho riêng giao thức.
+
+Tổng verifier 87,70 giây, CPU 9,39%, GPU 0,66%, RAM đỉnh 13,12 GiB, VRAM đỉnh 1321 MiB, đọc 409600 và ghi 48873472 byte. Không cộng thời gian chờ điều phối vào các tổng đo riêng. Giữ task nghiệm thu mở do job thật dừng lỗi và còn sai vai.

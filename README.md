@@ -51,8 +51,8 @@
 
 1. Mở **Tệp → Cấu hình Antigravity (agy)…**. Nếu thiếu CLI, bấm **Cài Antigravity CLI** hoặc tự cài CLI cho Windows theo [hướng dẫn của Google](https://antigravity.google/docs/install/?tab=cli).
 2. Bấm **Đăng nhập** và hoàn tất trong trình duyệt. Nếu cài thủ công, mở terminal mới rồi chạy `agy login` và `agy models` để kiểm tra CLI và xem model.
-3. App mặc định chọn `gemini-helium-medium` và 2 lượt xử lý song song. Có thể chọn model từ danh sách AGY và đặt từ 1 đến 4 lượt. Bấm **Kiểm tra lại**, rồi lưu khi trạng thái là **Sẵn sàng**.
-4. Khi phiên hết hạn, chọn **Đăng nhập lại** để thay phiên AGY hiện tại trên máy. Khi hết hạn mức, chờ hạn mức mở lại hoặc chọn model còn dùng được, kiểm tra và bấm **Lưu & tiếp tục** để chạy từ điểm lưu. Giới hạn model, hạn mức và chi phí phụ thuộc tài khoản và dịch vụ Google.
+3. Job mới mặc định dùng **E tự kiểm** với `gemini-helium-medium`. Phiên AGY tự chủ dùng toàn quyền tài khoản Windows hiện tại, kể cả shell và đường dẫn ngoài thư mục job. Có thể chọn **Chat nhiều lượt** hoặc model khác trước khi tạo job. E dịch tuần tự để giữ mạch, cài đặt 1–4 luồng dành cho chat. Bấm **Kiểm tra lại**, rồi lưu khi trạng thái là **Sẵn sàng**.
+4. Khi phiên hết hạn, chọn **Đăng nhập lại** để thay phiên AGY hiện tại trên máy. Khi hết hạn mức, chờ hạn mức mở lại rồi tiếp tục từ điểm lưu. Job mới giữ model và cách dịch đã chọn lúc tạo. Job cũ chưa có trường này tiếp tục bằng chat. Lỗi E không tự chuyển sang chat. Giới hạn model, hạn mức và chi phí phụ thuộc tài khoản và dịch vụ Google.
 
 ## Xử lý lỗi
 

@@ -2,14 +2,8 @@
 
 @AGENTS.md
 
-## Spec Kit (Claude Code)
+Claude Code dùng các lệnh `/speckit-*` trong `.claude/skills/` tương ứng với kỹ năng Codex. Dùng chung quy tắc, mẫu và script trong `.specify/`.
 
-Spec Kit is integrated for both Codex (`.agents/skills/`) and Claude Code (`.claude/skills/`).
-In Claude Code use the slash commands: `/speckit-constitution`, `/speckit-specify`, `/speckit-clarify`,
-`/speckit-plan`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-checklist`, `/speckit-implement`, `/speckit-converge`.
-Where AGENTS.md says "Spec Kit Codex integration", Claude Code uses these skills instead; the shared
-constitution, templates and scripts live in `.specify/`.
+## AGY tự chủ trên Windows
 
-## Rules for every Claude thread
-
-Read `specs/001-dubbing-preview/` first (start with the "Sổ quyết định" table in `research.md`), record every decision and experiment there in the same change, and ask Tuan before deviating from any project rule, explaining why and giving the pros, cons and trade-offs. The full text is in AGENTS.md, section "Specs first, decisions recorded, rules respected".
+Chỉ phiên AGY tự chủ dùng toàn quyền tài khoản hiện tại, không hạn chế shell, công cụ, scratch hay đường dẫn. Không nâng quyền, đổi chính sách chung hoặc ảnh hưởng ứng dụng khác. Không cấp đáp án, đường dẫn kho chuẩn hay đối chứng cho bên dịch. Cùng quyền không bảo đảm cách ly. Giữ hợp đồng đầu ra, đo đạc và dừng theo lệnh chủ, chậm bất thường hoặc lặp. Quy tắc này không tự cấp phép chạy.

@@ -208,6 +208,10 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - Nếu thay đổi phần nhìn của GUI, dùng `qa/screenshots.ps1` chụp lại các màn hình bị ảnh hưởng, soát trực tiếp ảnh và commit ảnh cùng thay đổi. Bảo toàn nguồn, MP4, checkpoint và log theo AGENTS.md.
 - Ghi bằng chứng đã chạy vào `qa.md` trước khi tick. Nhờ đúng `independent_verifier` toàn cục rà diff và log; xử lý phát hiện có ảnh hưởng trước khi báo hoàn tất.
 
+## Tài nguyên cho video kỹ thuật
+
+- [x] Tạo PNG RGBA bàn tay phải cầm bút hướng lên trái, lưu kích thước và tọa độ ngòi bút vào JSON. Lượt rà độc lập xác nhận hai tệp theo bằng chứng trong `qa.md`.
+
 ## T129 — Rà lại tích hợp Antigravity
 
 - [x] Rà bản dịch mẫu 12 phút độc lập, đối chiếu chữ trên hình, sửa ghép OCR ở cụm số và việc làm nhẹ ý không thể, xác nhận lại các đoạn có lỗi và kiểm dữ liệu nhiều phim. Kiểm thời hạn I/O và số đo hàng đợi của CLI. [Bằng chứng](qa.md#rà-độc-lập-t129-2026-12-24).
@@ -234,6 +238,10 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Đo A/B lặp trên cùng Project, giữ review và hạn mức, kiểm 296 lời và chạy toàn pipeline, rà độc lập.
 
 
+## Graphify cục bộ cho repo Windows
+
+- [x] Cài Graphify, tạo graph cục bộ và đăng ký post-commit riêng cho Phá Ngữ. Kiểm commit cô lập, hook cũ, dữ liệu loại trừ, gỡ hook và rà độc lập. [Bằng chứng](qa.md#graphify-cục-bộ-cho-repo-windows).
+
 ## T133 — Cài đặt và khôi phục AGY
 
 - [x] Phân loại trạng thái, thực hiện cài đặt/đăng nhập theo quy trình Google, kiểm tra lại và hủy.
@@ -246,3 +254,90 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Cô lập Voice quá ngưỡng, xác nhận biện pháp khôi phục qua worker và kiểm đầu ra từng WAV. [Bằng chứng](qa.md#cô-lập-voice-trước-khi-tiếp-tục)
 - [ ] Đo A/B lặp theo cache và tải tương đương, với thời gian Vision, review, truyền cho CLI, chờ AGY và xử lý cục bộ. Cặp hoàn tất có tải khác, lượt lặp B4 hết quota. Đã loại phương án Vision thử nghiệm. [Bằng chứng](qa.md#ab-cô-lập-lịch-vision-trên-cùng-296-ảnh)
 - [x] Đối chiếu 296 lời, vai, đồng bộ và bản xuất. Chốt kết quả sau khi rà độc lập, với phạm vi đồng bộ theo hồ sơ và giải mã, chưa nghe trực tiếp. [Bằng chứng](qa.md#v47-hoàn-chỉnh-trên-host)
+
+## T135 — Đo và tối ưu token AGY trên Phần 01
+
+- [x] T135a Ghi bằng chứng nguồn, quota, token từng loại request và thời gian tường các lượt Phần 01. Kiểm đếm delta phiên thường, thiếu trường, số giảm và khởi tạo lại phiên.
+- [x] T135b Phát lại prompt trên một clip khoảng năm phút Phần 01, giữ cùng đầu vào, Film Bible và nhãn Vision. Thử bỏ ngữ cảnh lặp ở review/fix, giữ đầy đủ cơ chế hậu kiểm và phạm vi dịch.
+- [ ] T135c Đo A/B AGY Medium có quota thực và telemetry, chấm mù theo nghĩa, thiếu lời, vai, xưng hô và tên. Kiểm độc lập mã và clip trước khi áp dụng. Giữ cổng Phần 02 cho đến khi QA Phần 01 và cặp thử đạt.
+
+## T136 — Khôi phục Phần 01 từ checkpoint
+
+- [x] T136a Xác minh chữ và nguồn ở mốc có vấn đề, chặn câu đếm huyệt sai và câu hỏi hai thẻ bị khẳng định, bỏ chuỗi OCR chớp khi lượt ASR chỉ thấy âm đệm. Thêm test hồi quy và phát lại dữ liệu cũ.
+- [x] T136b Giữ chính xác giới hạn mẫu PCM, ghi các mốc vượt tốc độ cứng và thử lề peak đầu bằng mức hiệu chỉnh đã có với mix nóng. Đo lại Export cùng các ngưỡng chất lượng, giữ bản ứng viên cũ.
+- [ ] T136c Tái tạo giọng những dòng đã sửa, kiểm nội dung, xuất, giải mã toàn phần và kiểm độc lập. Chỉ tiếp tục Phần 02 khi T135 và T136 đạt.
+
+- [x] Item 15 Rà theo nhóm 3.814 cue bản cũ, xác minh hai lỗi nặng từ nguồn, kiểm thử và phát lại quy tắc OCR và cha–con.
+- [ ] Item 15 Xác nhận bản xuất mới, đối chứng Hybrid live, chấm mù 155 cue và kiểm cổng trước Phần 02.
+
+- [x] Thử Full Vision và Hybrid Vision thật trên đúng clip khóa 155 câu, ghi telemetry và chấm mù. Ứng viên bác vì tăng token và có đảo vai mới. Giữ mặc định, Phần 02 vẫn chặn.
+
+- [x] Thử AV clip khóa 155 cue, đo CPU/GPU và AGY hai bố trí ảnh, chấm mù và đo lại. Giữ mặc định và Phần 02 chặn.
+
+- [x] Thử bổ sung ảnh riêng có giới hạn trên checkpoint bảng ảnh, kiểm live và chấm mù. Phục hồi hai người nói, trượt cổng thời gian cộng dồn.
+
+- [x] Thử cô lập AGY Goal, Skills và Swarm trên clip Shipper 155 cue, ghi cặp A/B, D nháp, đối chứng TSV, số đo và chấm mù độc lập. Ứng viên native trượt cổng, chưa có usage toàn cây. Giữ cổng triển khai và tiếp tục chặn Phần 02. [QA](qa.md#agy-goal-định-dạng-gọn-và-swarm-trên-shipper)
+
+## QA riêng Project Mang Siêu Thị Về Cổ Đại Xưng Bá
+
+- [ ] Tạo Project, chia Mùa 1-2 Phần 01 theo chuyển cảnh, xác minh mốc gốc và khóa OCR/ASR/Bible đoạn đầu.
+- [x] Chạy A Full Vision, B Vision chọn lọc và C chỉ chữ trên cùng đoạn đầu. Đo từng bước kể cả thử lại. [Hồ sơ](qa.md#qa-phần-01-mang-siêu-thị-về-cổ-đại-xưng-bá)
+- [x] Chấm mù độc lập đủ cue ba bản và báo kết quả trước đoạn hai. [Bảng chấm](qa.md#kết-quả-chấm-mù-đủ-đoạn-đầu)
+- [x] Kiểm lại các lỗi nặng chấm mù qua quy tắc tổng quát trong lượt QA cô lập. Giữ bản gốc và xác nhận vai theo bằng chứng nguồn. [Hậu kiểm độc lập](qa.md#kiểm-lại-sau-khi-điều-chỉnh-hậu-kiểm-tsv)
+- [ ] Sau khi đạt cổng, chạy Full Vision + TSV tuần tự tới hết Phần 01, rà độc lập mỗi đoạn và mối nối trước đoạn sau.
+
+### D chỉ trên đoạn đầu được duyệt riêng
+
+- [x] Khóa đầu vào và chạy D theo thứ tự dịch chữ, review chữ độc lập, khóa rủi ro, Vision chọn lọc, sửa và rà liên tục thoại. Đo đủ tải, thời gian, token và quota. [Hồ sơ](qa.md#phép-thử-d-chỉ-trên-337-cue-đầu-phần-01)
+- [ ] Chấm mù đủ 337 cue theo nguồn, dùng lại A/B/C đã khóa. Mở mã sau khi có điểm và báo có chọn đúng lượt 209–210 từ đầu không. Dừng chờ duyệt.
+
+### E chỉ trên đoạn đầu được duyệt riêng
+
+- [x] Chuẩn bị nguồn cô lập, giao một mục tiêu E và đo phiên tự chủ có cổng dừng. Phiên kết thúc partial, không có TSV. [QA](qa.md#phép-thử-e-một-mục-tiêu-trên-clip-đầu)
+- [x] Thẩm định hành động và kết quả thực tế, chấm mù chỉ E nếu đủ đầu ra, đối chiếu điểm A đã khóa và dừng chờ duyệt. [QA](qa.md#e-windows-tự-duyệt-theo-phiên)
+- [x] Chạy đúng một lượt E trên Windows với quyền riêng theo phiên, giữ log cũ, kiểm 337 ID và mốc, ghi số liệu. [QA](qa.md#e-windows-tự-duyệt-theo-phiên)
+
+- [x] Khóa bảng chữ hồi cứu đoạn đầu, kiểm công cụ Codex trên fixture và kiểm cấu trúc độc lập, giữ điểm A–E.
+- [x] Chấm chữ một lần E Low, khóa điểm và so cùng ID với Medium cũ. [QA](qa.md#e-low-chấm-chữ-hồi-cứu-ngày-2512)
+- [ ] Khắc phục gán vai ở lượt đối đáp và độc thoại trước khi xuất, giữ nguyên điểm khóa.
+- [x] Chấm chữ lại Medium theo ngoại lệ một lần, dùng nguyên chuẩn và điểm Low, so từng ID sau khóa. [QA](qa.md#e-medium-và-low-cùng-chuẩn-chữ-hồi-cứu)
+
+## Đọc hướng dẫn theo việc
+
+- [x] Gộp quy tắc, đo cả liên kết và rà độc lập phạm vi, đường dẫn, ràng buộc. [QA](qa.md#đọc-hướng-dẫn-theo-việc)
+
+## E Low bổ sung rà vai
+
+- [x] Thử một lượt và phục hồi tĩnh nháp sau khi watcher dừng. [QA](qa.md#e-low-bổ-sung-rà-vai-ngày-2612)
+- [ ] Xác minh hiệu quả rà vai khi có bản bàn giao được duyệt. Chưa chấm nháp.
+
+## Quyền phiên E Windows
+
+- [X] Sửa launcher, watcher và hướng dẫn. Kiểm sự kiện giả và rà độc lập, giữ nguyên điểm và nháp. [QA](qa.md#kiểm-quyền-phiên-e-ngoại-tuyến-2612)
+- [x] Đo lượt Low sạch sau sửa quyền, khóa chấm chữ và ghép ID với điểm đã có. [QA](qa.md#e-low-rà-vai-với-runner-windows-đã-sửa-2612)
+- [ ] Chặn xuất đến khi sửa gốc đảo vai vợ chồng và đổi chủ thể độc thoại.
+
+## Medium biên tập Low gốc
+- [x] Đo một phiên, chấm chữ bản biên tập, khóa rồi ghép điểm và so chi phí. [QA](qa.md#medium-biên-tập-nháp-low-gốc-ngày-2612)
+- [ ] Chặn giao bản biên tập đến khi sửa gốc hai cụm đảo vai.
+
+## E Medium đoạn 02
+
+- [x] Chạy một phiên trực tiếp, kiểm mối nối, lập và khóa chuẩn chữ nguồn độc lập, chấm mù một lần. [QA](qa.md#e-medium-trực-tiếp-đoạn-02-ngày-2612)
+- [ ] Chặn giao cho tới khi sửa gốc lỗi xưng hô và chủ thể lượt đáp trên 342, 349–351.
+
+- [x] Tạo autonomous-e-medium-02-fix4 riêng, kiểm diff và chấm mù bốn câu theo [QA](qa.md#bản-sửa-riêng-bốn-câu-đoạn-02-ngày-2612). Giữ chặn giao và điểm gốc.
+
+## Rà lượt thoại ngày 26/12
+
+- [X] Kiểm ngôi và lượt lời trong app, đo thử tự rà và rà độc lập trên nháp gốc, nghiệm thu phần đổi theo [chuẩn chữ](qa.md#rà-lượt-thoại-trên-nháp-gốc-đoạn-02-ngày-2612). Giữ chặn giao vì chưa đủ chứng cứ người nghe và chưa chạy app thật với thay đổi cuối.
+
+- [x] Một lượt E Medium tự kiểm đoạn 02, giữ điểm trùng và chấm mù 311 dòng mới, [số đo và giới hạn](qa.md#e-medium-trực-tiếp-tự-kiểm-đoạn-02-ngày-2612). Còn chặn giao 349–351.
+
+## AGY một nhiệm vụ ngày 26/12
+
+- [x] Kiểm đường -p của backend và E bằng CLI giả, giữ chat đa lượt, ghi nghiên cứu năm hướng và rà độc lập.
+- [x] Tích hợp mặc định E cho job mới, cấu hình GUI, resume và kiểm backend đóng gói bằng [dữ liệu giả](qa.md#agy-một-nhiệm-vụ-và-mặc-định-e-ngày-2612).
+- [ ] Chưa xác minh AGY thật, GUI tương tác, installer và chất lượng trên phim sau thay đổi. Không tự chạy ngoài phạm vi.
+
+- [ ] Kiểm QA riêng FULL đoạn 02 bằng job E mặc định, dừng sau Translate, khóa và đối chiếu phần thay đổi theo bảng chuẩn chữ.

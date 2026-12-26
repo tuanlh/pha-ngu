@@ -25,3 +25,23 @@ Separate có thể tạo `subtitles.json` gồm `kind` và `cues` có `start_ms`
 Đọc `translation.json` đầy đủ, dùng Qwen local và ghi nguyên tử `description.json` gồm chuỗi `description`. Rust xác thực trước khi chuyển sang Export. Tạm dừng giữ các bước đã hoàn tất, mô tả được lưu trong Job trước khi xuất video.
 
 Translate nhận DUB_TRANSLATION_PROFILE (auto hoặc historical). Job cũ đọc mặc định auto. Historical tách cache refine và dịch. ASR lưu thêm asr.raw.json gồm các lượt nhận dạng đã căn thời gian ngay trước khi ghép phụ đề, lọc và phân loại giới tính. Danh sách rỗng khi VAD không có đoạn thoại. Khi hậu kiểm một job cũ thiếu tệp này, subtitle_asr chỉ là các mảnh liên kết với phụ đề.
+
+## E Windows tự chủ
+
+Phiên dùng quyền tài khoản hiện tại. Nơi tạo nháp tùy agent. Chỉ nhận out/final.tsv đủ sáu cột ID, đầu ms, cuối ms, người nói, người nghe và câu Việt, đủ 337 ID theo thứ tự và đúng mốc sau khi phiên báo thành công. Dừng hoặc lỗi giữ hồ sơ partial.
+
+## Rà lượt thoại ngày 26/12
+
+Workspace AGY có AGENTS.md. Phiên văn bản app giữ hợp đồng hiện có. Trong thử nghiệm chỉ nhận đề xuất có ID hợp lệ, vai, lời và lý do, yêu cầu chứng cứ công cụ native khi thử reviewer.
+
+Đề xuất thử là OK hoặc từng dòng gồm ID, vai nói, vai nghe, lời Việt và căn cứ, phân tách tab. Giữ self.tsv, peer.tsv, edit.tsv và decisions.txt riêng. SUCCESS một mình không đủ. Kiểm đọc AGENTS.md và với native cần đúng một invoke_subagent hoàn thành, ID phiên con khác và URI log. Đối chiếu transcript và nội dung tệp trước khi kết luận.
+
+### Hợp đồng tự chủ một nhiệm vụ
+
+Một thư mục phiên mới với AGENTS.md và TASK.md UTF-8, -p yêu cầu đọc cả hai bằng read_file, không --input-format. Bắt buộc init đúng model, cwd và phiên, sự kiện đọc DONE đúng đường dẫn, result thành công và thoát mã 0. STOP, timeout, gọi lặp lần năm hoặc lỗi kết thúc lượt, giữ bằng chứng và không tự thử lại. Giữ events.jsonl, stderr.log, process.json và goal.json chứa prompt ngắn và task. Hợp đồng TSV và hồ sơ tài nguyên E giữ nguyên.
+
+Chế độ job mới mặc định autonomous, có thể chọn chat trong cấu hình. Job cũ thiếu translation_settings dùng chat. Thư mục autonomous dưới job có STOP và checkpoint riêng theo đoạn, không dùng tệp checkpoint chat. Mỗi workspace nhận Bible.json, thoại.tsv, context.tsv, confirmed.json, skill, ảnh khi bật và hai tệp hướng dẫn. Bắt buộc đọc nháp out/draft.tsv, có out/review.txt và out/final.tsv đúng sáu cột. summary.txt nếu có chỉ dùng cho mạch và ghi nhớ, không thay khóa tên. Mọi lần thử lại do tiếp tục tạo workspace mới cho đoạn thiếu. Hủy worker qua cây tiến trình Windows hiện có.
+
+Riêng QA nguồn khóa, qa-input.json ràng buộc Project, job, SHA nguồn, Bible, ngữ cảnh, từng ảnh và các dòng có mốc theo clip. Chỉ cấp ngữ cảnh trước làm dữ liệu nối. Thiếu ảnh hoặc lệch dữ liệu phải dừng trước yêu cầu dịch. Không nhập bản dịch ứng viên vào job.
+
+Biên nhận AGY Windows chấp nhận hai dạng đường dẫn cùng vị trí có hoặc không tiền tố mở rộng nếu samefile xác nhận. Vẫn yêu cầu read_file DONE thuộc phiên khởi tạo. Không thay đổi đường chat.

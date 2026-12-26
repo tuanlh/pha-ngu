@@ -77,6 +77,10 @@ Bảng này là chỉ mục: mỗi dòng trỏ tới nơi ghi chi tiết (làm g
 
 | Quyết định | Trạng thái | Chi tiết |
 |---|---|---|
+| Đồ thị Graphify AST và Git post-commit cục bộ | Cài riêng cho repo Windows | [Graphify cục bộ cho repo Windows](#graphify-cục-bộ-cho-repo-windows) |
+| T135: Rút ngữ cảnh hậu kiểm và tái dùng chính sách AGY khi phiên xác nhận cùng ID | Ứng viên giữ tắt mặc định. Clip 155 câu giảm 29,45% input mới, nhưng 81,369 giây vượt ngưỡng 72,757 giây | [T135](#t135--ứng-viên-rút-ngữ-cảnh-review-và-fix-agy), QA T135 |
+| T135: Goal, Skills, TSV và Swarm cô lập | B Goal hoàn tất nhưng tăng 97,63% CLI so A; Swarm native chạm giới hạn. Một dịch giả gọn có 50.902 token trên một lượt và hai lỗi vừa. Giữ cổng áp dụng. | [QA clip Shipper](qa.md#agy-goal-định-dạng-gọn-và-swarm-trên-shipper) |
+| T136: Sửa thẻ OCR chớp, nối nghĩa qua thẻ kề và xuất lại giữ giới hạn âm thanh | Export 236,440 giây, 0 cắt, 0 vượt cứng, giải mã toàn phần đạt. Còn chờ nghiệm thu nội dung toàn Phần 01 | [T136](#t136--quyết-định-xử-lý-export-và-nguồn-phần-01), QA T136 |
 | Dịch, mô tả và đánh giá tên tệp trên cloud `deepseek-v4.1-flash`, tối đa 3 request cùng lúc (giới hạn của khóa thử lúc đó; 2026-12-11 Tuan cho biết mỗi khóa nay cho tới 500, nên 2026-12-12 giới hạn nâng lên 500 ở cả Python và Rust (giao diện cho nhập tới 500), mặc định đổi thành 8 ở cả hai phía, và giá trị đã lưu trong cài đặt app của Tuan đổi từ 3 lên 500, có sao lưu `work/pha-ngu.sqlite3.bak-20261212-maxconc`; số request thực tế vẫn do kế hoạch chia nhóm quyết định, tối đa khoảng 6 mỗi phim) | Tuan chọn 2026-12-08 | mục "Dịch bằng LLM cloud" ở trên, `qa.md` T065 |
 | Mức suy nghĩ `low` cho dịch, soát và sửa; Film Bible không suy nghĩ | Tuan chọn 2026-12-08 | "Mức suy nghĩ" dưới đây |
 | Dịch tuần tự, mỗi khối thấy toàn bộ lịch sử trước đó | Mặc định | "Dịch tuần tự có lịch sử" dưới đây, `qa.md` T068 |
@@ -1106,6 +1110,10 @@ Chưa đo lại chất lượng dịch, chi phí API hay hiệu suất GPU trong
 - Hai hệ ASR đọc “二十三十” ở 18:17. Chữ gắn trên hình lại ghi “二千零三十”. Hai tiếng rao trước đó có hai giá 20 và 30, nên lấy lời nói làm căn cứ cho bản xuất ở duy nhất ca đã đối chứng này, giữ chữ ảnh gốc trong hồ sơ QA. Ở 19:18 và 19:22, chữ “龙行石” và các lần sau “龙晶石” chỉ cùng vật phẩm tự luyện dùng để mua bí kíp trong một cuộc đối thoại. Dùng Long Tinh Thạch xuyên suốt bản xuất. Giữ nguyên hồ sơ Project và đưa lựa chọn đã đối chiếu vào job xuất qua luồng xác nhận T112.
 - Dùng lại mốc thoại và stem của job đã chạy. Xuất riêng bằng Hải Đăng, phụ đề Việt dính hình. Kiểm định dạng, SHA-256 bản cũ, giải mã và các câu sửa. Chưa đo lại tỷ lệ lỗi trên lượt dịch cloud toàn tập hoặc nghe liên tục toàn bản lồng tiếng. [Bằng chứng QA](qa.md#hậu-kiểm-và-xuất-lại-linh-hồ-tiên-duyên-tập-797826).
 
+## Ảnh bàn tay cầm bút cho video kỹ thuật (2026-12-22)
+
+Dùng ImageGen tạo ảnh bàn tay phải cầm bút xanh đen. Bỏ bản đầu vì khớp ngón tay cao hơn ngòi bút và có thể che nét vẽ phía trên. Bản thứ hai đặt bút dốc về góc trên trái và toàn bộ bàn tay về phía dưới phải. Giữ độ phân giải gốc 1536 × 1024, loại nhiễu alpha ngoài viền và chọn pixel có độ đục lớn nhất trên hàng đầu tiên của ngòi làm tọa độ neo. Bằng chứng ở mục cùng tên trong `qa.md`.
+
 ## T131 — Cách nhận diện chậm bất thường
 
 Không suy ra ranh giới bước bằng stdout cách 500 ms vì có thể bỏ sót Preview, gán Voice thành Translate và phát hiện chậm sau khi GPU đã chạy bước sau. Dùng thời gian tường từng lần gọi Runtime. Dùng tệp SHA-256 và trạng thái cache để tránh suy diễn từ lượt khác tải. Không chạy lại phương án tăng batch ASR đã loại ở T130. Mốc 125% và tăng trên 5 s là quy ước cảnh báo bảo thủ cho một máy và ít lượt đo, chưa đủ dữ liệu để tuyên bố khoảng tin cậy. Dịch dùng Project với Bible, 4 luồng, khác T129 2 luồng không Project nên chỉ dùng mốc cũ để phát hiện cần điều tra. Không đổi cài đặt cá nhân. Số liệu và các lượt dừng xem [QA](qa.md#t131--đo-hiệu-năng-qa).
@@ -1129,3 +1137,148 @@ B1 và B3 có cùng lỗi vai với Vision mức vừa. Một đại từ gọi 
 T132 đo hai cặp A/B, giảm 39,768 giây ở cặp riêng stage và 8,462 giây ở cặp toàn pipeline. Riêng giao giữa cắt ảnh và Bible đo được 17,500 và 18,451 giây. Trên cùng v45 A2/B4 tổng thực 417,621 và 409,065 giây. Giữ cắt ảnh sớm vì cùng ảnh, cùng số lần review, không phụ thuộc thời gian dịch vụ. Không lấy B3 nhanh nhất vì sai vai. Verifier và hậu kiểm thủ công B4 phát hiện xưng hô không theo quan hệ Project đã khóa. Bổ sung kiểm đại từ trực tiếp sau review khi người nói và người nghe khớp Vision mạnh. Không suy đoán cặp còn thiếu hoặc thay lời người dùng xác nhận.
 
 B5-full mất 414,993 giây, Translate 194,732 giây, giao cắt hình với Bible 19,092 giây. Chậm hơn A2 ở Translate 1,468 giây dù tổng giảm 2,628 giây. Giữ phép tối ưu nhờ khoảng chồng lấp đo trực tiếp lặp lại và không thay đổi nội dung ảnh. Thời gian chờ CLI dao động, nhất là Vision và review, vẫn là giới hạn. Áp dụng đại từ Project khóa sau review có kiểm số nhiều, đại từ ngôi ba, từ đa nghĩa và xác nhận thủ công. B5 đạt sáu câu trước đó lệch Bible. Không khẳng định hoàn hảo mọi cách xưng hô hoặc nghe liên tục 12 phút.
+
+
+## Graphify cục bộ cho repo Windows
+
+Chọn gói [graphifyy](https://pypi.org/project/graphifyy/0.9.133/) từ Graphify Labs và [CLI AST chính thức](https://github.com/Graphify-Labs/graphify/blob/v0.9.133/README.md). Dùng venv riêng vì máy đã có một bản Graphify dùng chung. Chọn [hook cấu hình Git](https://git-scm.com/docs/git-hook) vì Git 2.56.1 đã hỗ trợ đồng thời hook cấu hình và hook trong `core.hooksPath`. Không dùng `graphify hook install` vì lệnh tích hợp thêm nhiều sự kiện ngoài post-commit. Không chọn scan trực tiếp worktree hoặc semantic extraction vì đầu vào có thay đổi chưa commit, dữ liệu và tài sản ngoài phạm vi. Giới hạn đầu vào bằng danh sách mã Rust/Python được phép và lọc đường dẫn, blob nhị phân, Git LFS và mẫu thông tin xác thực trước khi trình phân tích được đọc dữ liệu.
+
+Lượt tạo graph có 66 tệp, 2.101 node và 5.052 cạnh trong khoảng 8,16 giây. Hai commit có mã trong repo cô lập mất 2,41 và 2,34 giây, tính cả Git và hook. Hai commit tiếp theo kiểm xóa hết mã đủ điều kiện và commit rỗng. Chưa đo overhead qua từng Git client, hiệu năng ứng dụng và GPU nằm ngoài phạm vi.
+
+## T135 — Ứng viên rút ngữ cảnh review và fix AGY
+
+Phần 01 có 3.817 câu và 31.708 ký tự theo các dòng nguồn duy nhất. Lượt Hiện đại qua Translate trong 1.459,159 giây, 324 yêu cầu thành công gồm 176 Vision, 3 Bible, 51 dịch, 51 review, 43 sửa. Review và fix dùng 3.432.744 input mới, 46,25% của 7.422.371 input mới. Hai lượt dừng hồ sơ tiêu tốn thêm 626,683 giây ở Translate. Ưu tiên loại ngữ cảnh lặp của review/fix và xác định hồ sơ bằng nội dung trước khi dịch. Giữ lượt dịch chính đầy đủ vì T068 từng thấy tên trôi khi cắt ngắn ngữ cảnh dịch. Giữ Vision và hậu kiểm đầy đủ. Không tái thử đổi model, cỡ lô nhỏ hoặc lịch Vision đã bị loại. Đo A/B trên duy nhất một đoạn 5 phút cùng nguồn và Film Bible. Không chạy lại toàn Phần 01 để nghiên cứu.
+
+## T136 — Quyết định xử lý Export và nguồn Phần 01
+
+Tái hiện đúng một mẫu bị cắt tại 1:54,000 bằng phép đổi từ giây trở lại 48 kHz. Làm tròn sang mẫu gần nhất và vẫn chặn cứng theo số frame còn lại của video. Ba OCR chớp ở 1:07:04 thiếu bằng chứng thoại, có tốc độ hơn 20 ký tự/giây và cả ba lượt ASR thu hẹp chỉ trả âm đệm. Dùng chốt hẹp cho cụm ít nhất ba cue OCR liền kề, tốc độ cao, thời lượng ngắn, nội dung khác nhau và retry âm đệm; giữ nguyên ASR thô, dấu vết OCR và âm nguồn. Dùng ngữ cảnh cặp thẻ cho đơn vị tử huyệt và câu suy đoán, không ép sang phủ định đơn.
+
+Lượt AAC đầu của nguồn này đo −0,5 dBTP, lượt hiệu chỉnh dùng limiter 0,70666 và đạt −2,0 dBTP. Thử dùng cùng hệ số hiệu chỉnh làm lề ngay lượt đầu khi peak trộn sau gain dự báo từ +6 dB trở lên, vẫn giữ toàn bộ QC, chuẩn loudness và quyền mã hóa lại. Mức +6 dB là ngưỡng thử có tính bảo thủ cho mix nóng, chưa suy từ một nguồn rằng tổng thể luôn nhanh hơn. Loại nới peak, bỏ QC và nới ngưỡng thời gian. Kết quả chạy lại sẽ ghi ở QA T136.
+
+## Item 15 — Nhận diện thẻ chớp lặp và thử Hybrid cô lập
+
+Chỉ loại thẻ OCR lẻ khi nó khớp nội dung của một thẻ thuộc cụm chớp đã bị loại, đồng thời bản thân nó ngắn, dài về chữ, không có ASR khớp và retry chỉ là âm đệm. Giữ thẻ có lời khớp. Quy tắc cha–con nhận thêm hai biệt danh kế nhau nếu cả hai cùng chỉ một người trong Bible, và dạng tên người con đứng đầu thẻ trước. Không mở mẫu cho chức danh mơ hồ hay biệt danh chưa được xác định.
+
+Dùng kết quả đường găng request đã ghi để tránh lặp lấy một lượt nhanh. Prompt cold giống nhau vẫn tăng từ 19,547 lên 32,734 giây, còn response sau first_step tăng 13,488 giây. Hai lượt dùng lại policy đều trượt ngưỡng dù giảm token. Thử Hybrid theo cảnh với app tra Bible, phiên giữ ngữ cảnh, kiểm tra cục bộ và review có chọn điểm. CLI sandbox chỉ mô tả hạn chế lệnh terminal; giữ workspace rỗng trong lúc gọi AGY, chỉ truyền dữ liệu đã chọn và kiểm loại step. Cách này chưa chứng minh quyền đọc tệp bị giới hạn. Không bật prototype mặc định, không gộp lợi ích Vision chưa đo. [Bằng chứng](qa.md#item-15--rà-tuần-tự-và-thử-hybrid).
+
+Lượt rà tuần tự còn phát hiện hai dạng OCR trùng ngoài cụm chớp. Dạng thẻ hậu tố ngắn và thẻ mở rộng trích đúng một đoạn ASR giữ chữ được ASR xác nhận, hợp thời điểm trong giới hạn và không thêm chủ thể từ phần mở rộng chưa xác nhận. Dạng thẻ sớm lặp hai thẻ liên tiếp chỉ hủy khi cả hai phần sau có xác nhận âm, câu ghép trùng chính xác và lượt retry của chính thẻ sớm trả chữ khác. Phản hồi trống hoặc chỉ dấu câu không phải bằng chứng. Điều này giữ câu có lời nếu cùng chữ thực sự được nói hai lần. Phần 01 xác nhận bằng hai nguồn Whisper cục bộ, không nhận dạng lại toàn phim. Chưa đo tác động lên tốc độ ASR toàn phim, chỉ kiểm phạm vi và thời gian replay.
+
+## Hybrid Vision trên clip Shipper đã khóa
+
+Thử lọc khung gần trùng trong năm cue và gắn nhóm cảnh từ sai khác ảnh hoặc khoảng trống, dùng lại đại diện trong cùng nhóm và giữ ảnh tham chiếu. Giữ cùng luồng gói hiện hành để tránh gán giảm token cho thay đổi số phiên. A/B thật giảm 13,71% phần ảnh nhưng tăng 1,44% tổng CLI, thời gian tường có tiền xử lý chênh 0,188 giây. Chấm mù phát hiện ứng viên đảo hai lượt 21–22 dù sửa đúng cảnh 49–53. Không triển khai. Tín hiệu xung đột giới tính có độ tin cậy cao từ ASR có thể mở lượt kiểm lại, chưa được chứng minh bằng live Vision; không thay tên tự động vì cảnh phản ứng và ASR mẩu ngắn còn bất định. Không chạy lặp để chọn lượt thuận lợi. [Kết quả](qa.md#hybrid-vision-ab-cô-lập-trên-155-cue).
+
+## Thử đối chiếu chuyển động miệng, cảnh và cụm giọng ở clip Shipper
+
+Giữ bằng chứng cục bộ theo cue và chỉ gửi AGY ảnh, văn bản cùng tín hiệu tóm tắt ẩn danh. YuNet thay detector Haar do OpenCV hiện tại thiếu hàm. Song song hai nhánh CPU cho đầu ra giống hệt. Đóng nhóm ảnh theo chuẩn AGY giảm tổng CLI 28,23% so Full nhưng lượt live bỏ sót nhãn người nói có căn cứ ở 74–75. Không áp dụng biến thể nào. Giữ kiểm coverage thật và cue đã được phục hồi bằng chứng là cổng nhận xét, chưa suy riêng tác động từng tín hiệu. [Kết quả](qa.md#ab-tín-hiệu-âm-thanh-và-hình-ảnh-cục-bộ).
+
+## Phục hồi cue thiếu bằng ảnh riêng từ checkpoint AV
+
+Nhánh bổ sung có ngân sách một request và tối đa tám cue, tự sắp ưu tiên thiếu người nói, mâu thuẫn bằng chứng và độ chắc thấp. Hai người nói được phục hồi ở nguồn thử và phép gộp bảo thủ offline cho đầu ra giống hệt live. Tổng 140.889 CLI sau bổ sung thấp hơn Full nhưng tường tối thiểu 72,602 giây vượt cổng 65,606. Dừng ở kết quả đã đo. Chưa đo phương án thay lượt review bảng cũ bằng ảnh riêng ngay từ lần đầu. [Bằng chứng](qa.md#phục-hồi-cue-thiếu-bằng-ảnh-riêng).
+
+## Goal, Skills và Swarm trong phiên AGY cô lập
+
+Probe stream-json xác nhận marker Goal và một skill chỉ có trong fixture. B đo thật chọn ba cảnh bằng model nhưng app vẫn chọn packet, chạy lịch và kiểm ngưỡng. B có bốn phiên và nhiều input đầu phiên hơn A dù tổng ký tự prompt ít hơn. Không chọn làm mặc định vì tăng token và chưa vượt trội khi chấm mù. Xây cổng không xuất nếu còn lỗi hay chạm giới hạn. Lần đo lại cho thấy sửa một cue riêng có thể làm rơi tên ở một câu trải hai cue, nên giữ nhóm câu và chặn mất thuật ngữ đã xác nhận.
+
+Thử object, mảng schema và TSV escape cùng dữ liệu. Mảng giảm 30,44% và TSV có schema giảm 38,50% byte ở packet nguồn. Không quy đổi bytes thành token. Swarm native thật chạy hai worker song song, không chốt trong giới hạn và thiếu usage toàn cây. Hai phiên do app điều phối và một phiên gọn có cùng định dạng để đối chiếu. Chưa đo lặp, chưa thử workflow cần duyệt script, chưa đo live các guard sau cùng, chưa đủ điều kiện thay mặc định. [QA và số đo](qa.md#agy-goal-định-dạng-gọn-và-swarm-trên-shipper).
+
+## Phạm vi dọn dữ liệu tạm Project Shipper ngày 2026-12-25
+
+Dọn theo danh sách tệp của Project `proj-1798161411813012800-34728`. Chọn bốn tệp bytecode có mã nguồn Python tương ứng và ba WAV PCM cùng SHA-256, trích được từ clip 5 phút còn đúng SHA-256 đã khóa. Giữ hai stem trên D:, clip 5 phút và bốn bản xuất lưu trong hồ sơ vì tất cả đường dẫn nguồn và bản xuất chính ghi trong manifest đã vắng trước khi kiểm kê. Giữ các WAV giọng trong hồ sơ có hardlink giữa những lần sửa, cũng như ảnh và mẫu dùng làm bằng chứng. Phạm vi và số đo ở [QA](qa.md#dọn-dữ-liệu-tạm-project-shipper) và [checklist](checklists/shipper-cleanup.md).
+## Quyết định QA Phần 01 Mang Siêu Thị Về Cổ Đại Xưng Bá
+
+Chọn profile xuyên không theo thiết lập riêng của Project. So A/B/C trên cùng 27.326 khung đầu, dừng ở 00:15:10,867 giữa hai lượt thoại. Mốc dự kiến tiếp theo 00:30:05,700 và 00:44:59,900. Mốc cắt dựa trên chuyển cảnh, khoảng nghỉ âm và chữ hiện trên hình. Loại điểm 00:15:03,633 vì phụ đề cùng một câu xuất hiện ở hai phía. Khóa một Bible chữ chung để loại biến thiên do dựng Bible lặp. Tách usage Vision khỏi các lượt dịch và rà TSV, ghi lần rà sửa cùng phiên dịch. Chưa đo so sánh A/B/C.
+
+A đầu rà đủ cấu trúc nhưng giữ một lỗi đảo vai đã xác nhận ở cue 241. Chọn bổ sung kiểm tra chung cho lượt nói bị ngắt, dựa trên ba nhãn tin cậy và hình dạng thoại. Giữ A nguyên vẹn và tái dùng Vision đã khóa cho lượt đo lại thoại để cô lập thay đổi. Không dùng kết quả của A làm đầu vào B. [QA](qa.md#qa-phần-01-mang-siêu-thị-về-cổ-đại-xưng-bá).
+
+B đầu rơi về việc gửi ảnh cho cả 337 cue khi phép suy vai tại chỗ không đủ căn cứ. Giữ lần thử để đối chiếu, bỏ nhánh gửi hết. Lượt đo lại giới hạn bốn cue ảnh mỗi 16 cue, ưu tiên cụm mặt có mẫu lặp, đổi cảnh hay giọng và lượt chen ngắn. Cho phép AGY xin ảnh bổ sung theo ID đã gửi. Chỉ lan vai người nghe khi hai mốc độc lập cùng cảnh, cụm mặt, giọng và cặp vai. Cô lập lượt sửa bằng cách dùng lại ảnh, dấu vết và vector cục bộ. Không đọc nhãn AGY cũ khi đo lại B. C bỏ hẳn trường gợi ý vai trong gói đầu vào, giữ OCR, ASR và Bible chữ.
+
+Trong C, người vừa nghe một câu hỏi có thể nhắc lại câu ấy để hỏi người thứ ba. Bản nháp và rà ban đầu gán câu đáp ngôi một cho người chuyển câu hỏi. Thêm tín hiệu rà cô lập cho cặp câu hỏi lặp theo chữ, xuất hiện liền nhau, có đổi vai ở câu chuyển và câu đáp ngôi một bị gán trở lại cùng người. Rà cả lượt đáp và cue kề nhau, cho phép giữ vai chưa biết và lời Việt trung tính khi chữ không đủ căn cứ. Không tự gán tên người thứ ba bằng quy tắc và không đưa hình vào C.
+
+Lượt rà tập trung một cue chỉ bỏ được gán sai tại cue đầu. Mở lại phạm vi bằng điều kiện liền thời gian, cùng người nói trong nháp và chưa hết câu, rồi yêu cầu rà cả lượt đáp. Lượt đo lại sửa đủ hai cue. Giữ bảng mù ban đầu để so A/B/C. Với A, thêm rà nguồn về đơn vị, thời lượng và thành ngữ theo bối cảnh. Kiểm lần đầu sửa ba trong bốn lỗi vừa. Kiểm lại thành ngữ dựa trên lý do được nhân vật nhắc lại trong cùng cảnh sửa lỗi còn lại. Bản ứng viên A dùng các sửa đã rà từ hai lượt và giữ nguyên vai, chữ nguồn và timecode. B, C giữ làm đối chứng, không thay mặc định của ứng dụng.
+
+Chọn A Full Vision cho các đoạn kế bằng kết quả chấm mù và hậu kiểm. A có 22/322 cue có lỗi trong số đủ căn cứ trước sửa bốn lỗi vừa. B có 74/324 cue có lỗi và chuẩn bị cục bộ khiến thời gian pha Vision cộng dồn tăng. C nhanh hơn nhưng có một lượt đáp bị đảo vai ở hai cue. Nạp bản A đã hậu kiểm vào đúng job Project bằng cổng kiểm liên tục của CLI QA. Đồng bộ Bible đã khóa bằng cơ chế lưu revision và snapshot có sẵn, dùng đuôi TSV đã duyệt và giữ mỗi cue ở đúng job của nó.
+
+Vision đoạn hai chậm ở bước seek từng ảnh. Thử một lượt giải mã với danh sách chỉ số khung theo đúng mốc seek cũ trên clip 30 fps. Nhóm biểu thức vì biến thể cộng phẳng vượt độ sâu bộ lọc. 415 JPEG trùng SHA-256 từng ảnh. Giảm chuẩn bị từ 94,141 còn 37,721 giây. Giữ cache nhãn Vision nguyên và không gọi AGY lần nữa. Chọn cờ QA tường minh cho lượt Full Vision mới trên clip có tốc độ khung hình cố định, giữ mặc định app và không suy rộng mức giảm sang clip chưa đo.
+
+Đoạn hai có lỗi nhãn trong lượt mời cơm dù lời Việt giữ được ngôi. Bản nháp đổi người nói giữa hai thẻ khít nhau dù ba ảnh liên tiếp cùng nhãn tin cậy và thẻ đầu của câu ngôi một khớp giới tính cue dẫn. Cổng hậu kiểm yêu cầu trả lại các cue xung đột cùng người nói đã đối chiếu. Giữ kiểm tra sau khi ghép kết quả rà. Với cụm chỉ người gắn địa điểm ở cue 75, giữ cả cụm như một đối tượng và tránh gán giới tính khi OCR/ASR không đủ rõ. Các điều chỉnh nằm trong workflow TSV thử nghiệm.
+
+Đoạn ba ASR vượt cổng dù đầu vào có ít đoạn VAD và ít tiếng hơn đoạn hai. Giữ kết quả batch 16 đã khóa. Loại batch 8 và batch 12 vì không vượt cổng tốc độ và thay SHA. Xác định lô 512 bước vì một chu kỳ token lặp kéo dài. Hạ trần toàn lô dùng để chẩn đoán, dễ ảnh hưởng câu dài hợp lệ. Guard QA theo dõi đuôi 64 token, chỉ xét sau 128 bước và dừng riêng từng hàng lặp. Kiểm lại trên cùng đầu vào cho hai SHA khớp, 40,729 giây. Giữ mặc định app, chưa suy rộng tác động sang nguồn chưa đo.
+
+D thử chọn ảnh sau khi dịch và rà chữ độc lập, để ca khó theo nguồn quyết định ảnh nào cần đọc. Khóa cả cờ gốc lẫn vùng ảnh mở rộng trước Vision để có thể kiểm độ phủ riêng. Dùng lại ba bản đối chứng đã lưu cho chấm mù, giữ lịch sử phép đo và lựa chọn mặc định.
+
+D lượt đầu vượt cổng ở rà liên tục, 107,012 giây so với 105 giây. Giữ kết quả các pha đã qua cổng. Lượt sửa dùng sáu cửa sổ tối đa 60 cue, vẫn giữ bốn cue kề mỗi mép, cùng chữ nguồn và nháp sau sửa ảnh. Gửi nhãn, cặp vai và độ chắc ở dạng TSV gọn, dùng chỉ dẫn ngắn tập trung mạch thoại. Đo lại trên cùng mốc 105 giây. Không gọi lại Vision hoặc dịch nháp.
+
+E thử quyền tự quyết trong một lượt agent AGY với công cụ đọc/ghi giới hạn, khác với lịch prompt theo lô của A/D. Chọn stream-json vì có thể đo sự kiện và giữ kết quả từng thao tác. Tách thư mục agent khỏi repo để không nạp đối chứng theo đường workspace. Cấm shell và web thay vì dùng chế độ tự duyệt mọi quyền. Chưa kết luận mức độ hỗ trợ skill, ảnh hay usage nội bộ trước khi có log.
+
+Lượt E duyệt shell giữ cổng tiền kiểm. Tài liệu Antigravity mô tả Windows cho đọc các đường dẫn ngoài hồ sơ người dùng và cho ghi vùng tạm hoặc cache mặc định. Thử WSL bubblewrap với dữ liệu giả thành công ở ranh giới hệ điều hành, nhưng không có AGY trong Ubuntu để xác minh đúng đường chạy dự kiến. Docker engine chưa chạy. Chọn dừng trước quota thay vì coi cwd hay cờ sandbox đủ chứng minh cách ly.
+
+**E Windows ngày 25/12.** Tuan cho phép tự duyệt theo phiên để loại cả deny lệnh và điều kiện dừng khi dùng shell đã chặn lượt trước. Không đổi quyền mặc định. Giữ nguyên nguồn và giới hạn một mục tiêu. Kết quả 337/337 dòng hợp lệ trong 151,355 giây agent, 104.917 token CLI. Tái dùng A 278,006 giây tổng pha, 372.390 token CLI và điểm đã khóa. Không đo lại A hoặc các phương án khác. Phạm vi thời gian khác nhau do E dùng lại ảnh. [Bằng chứng](qa.md#e-windows-tự-duyệt-theo-phiên).
+Chấm độc lập E có thêm 13 cue đạt và giảm 7 cue chưa đủ nguồn so với A khóa. Còn 3 lỗi vừa và 13 nhẹ. Chưa nghe trực tiếp và độ phủ bằng chứng khác nhau nên chưa kết luận ưu thế cho phim khác hay thay đổi sản xuất.
+
+## Bảng chuẩn Codex
+
+Ngày 25/12/2026 quyết định khóa đáp án trước khi người lập chuẩn xem ứng viên. Các bảng cũ ghép phán quyết với đầu ra, nên không dùng điểm, lời dịch, đa số hoặc nhãn ứng viên làm chuẩn. Chọn khóa riêng theo phạm vi, SHA-256 và biên nhận phát từng ứng viên, bỏ trình tạo gói nhiều đối chứng của compact_trial_report. Giữ công cụ thống kê. Không dùng lại ảnh, không chạy lại đối chứng. Chuẩn hồi cứu đoạn đã chấm chỉ là bản dựng từ chữ, có chỉ rõ vai lấy từ ghi chép nguồn cùng lượt chấm. Không thể chứng nhận độc lập trước A–E. [Độ phủ và chi phí](qa.md#bảng-chuẩn-codex).
+
+Sau rà độc lập, giữ nhãn retrospective trong từng dòng gói để verifier biết giới hạn của chuẩn và từ chối dùng ký hiệu trống thay bằng chứng cho khẳng định chắc chắn. Hai fixture liên quan đạt, không mở lại điểm cũ.
+
+**E Low chấm chữ hồi cứu.** Giữ chặn xuất do 5 cue nặng ở hai cụm gán sai vai. Trên 241 ID cùng có kết luận và bỏ partial, Low đạt 224 so với 231 Medium. Số đo đã khóa cho thấy Low giảm 57,2% thời gian agent (64,734 so với 151,355 giây), 53,0% tổng (77,223 so với 164,311 giây) và 41,1% token CLI (61.829 so với 104.917). Chưa chọn Low thay Medium vì lỗi vai. Một lượt mỗi preset, chấm chữ hồi cứu khác cách chấm cũ có ảnh. [QA](qa.md#e-low-chấm-chữ-hồi-cứu-ngày-2512).
+
+**Ngoại lệ Medium cùng chuẩn chữ.** Chỉ chấm lại Medium để bỏ khác biệt về nguồn chứng cứ của so sánh trước. Trong 242 cue đủ trường, Medium đạt 239 (98,76%), Low 224 (92,56%). Giữ kết luận chưa chọn Low thay Medium. Low tiết kiệm 57,2% thời gian agent và 41,1% token CLI theo số đo cũ nhưng có 5 cue nặng, gồm 2 partial. Một mẫu hồi cứu và hai verifier khác nhau chưa cho phép suy rộng. [QA](qa.md#e-medium-và-low-cùng-chuẩn-chữ-hồi-cứu).
+
+## Đọc hướng dẫn theo việc
+
+Theo yêu cầu Tuan, dùng AGENTS.md làm đầu mối, Claude nhập trực tiếp. Giữ quy trình trong .specify/memory/workflow.md và mẫu .specify/templates/handoff.md. Tra mục theo ID và chủ đề để tránh bắt đọc cả lịch sử hoặc nhân đôi quy tắc. Giữ nguyên quyết định cũ, không coi ngoại lệ từng phiên là quyền chạy lại. So sánh lượng đọc trong [QA](qa.md#đọc-hướng-dẫn-theo-việc).
+
+**Low rà vai ngày 26/12.** Thử bổ sung kiểm vai phụ, độc thoại, lượt đáp và ảnh hai phía trong skill riêng để xử lý lỗi gán vai. Giữ nguyên watcher Low cũ. Phiên dừng sau 48,453 giây agent do ghi scratch ngoài out. Phục hồi tĩnh đủ 337 dòng nháp, không coi là bản đã tự rà. Không chạy lại, không đo lại đối chứng, không kết luận đã sửa lỗi. [QA](qa.md#e-low-bổ-sung-rà-vai-ngày-2612).
+
+## Quyền E Windows ngày 26/12
+
+Get-ChildItem từng bị chặn theo loại lệnh, write_file scratch bị chặn theo đường dẫn dù launcher Low đã mở shell. Theo Tuan, thay cả hai giới hạn và chỉ dẫn cũ bằng quyền phiên như lượt Windows đã thử, không dùng cấu hình toàn máy. Cùng tài khoản không tạo ranh giới bảo mật. Không chạy lại đối chứng hay đánh giá chất lượng dịch.
+
+### Kiểm quyền phiên E ngoại tuyến 26/12
+
+Graphify khớp d1ae8e0. query và affected check_tool_scope không có nút đúng vì runner chưa theo dõi. Đối chiếu Git và đọc qa/autonomous_project_trial.py, test và launch.py Low lưu trong hồ sơ. Giữ nguyên các lượt cũ. Đã bỏ check_tool_scope và cấu hình chặn công cụ khỏi runner E. Không kiểm cách ly OS, chạy AGY, script, media hay chấm.
+
+[Đo 4 test giả](../../work/e-session-check/1798240651986419500-2b0cc0391357/summary.json) đạt. Pha công cụ 0,270 giây gồm nạp module, chốt dừng 0,075, hợp đồng TSV 0,022. Tổng 1,185 giây gồm đo, CPU/GPU trung bình 9,85%/7%, RAM/VRAM đỉnh 11,91 GiB/1.164 MiB, đọc/ghi 230.400/1.273.856 byte. Get-ChildItem, write_file scratch, tệp ngoài workspace, MCP và web đi qua. Đếm đúng bốn thao tác với chỉ số đầu bằng 0, dừng lần năm, quá giờ, STOP và lệch phiên. Sau khi bổ sung kiểm STOP ngay lúc nhận event, [kiểm lại phần watcher](../../work/e-session-check/1798240668967762100-3dd5eaba4928/summary.json) đạt 3 test gồm dừng giữa phiên, tổng 0,847 giây. Hai hồ sơ giữ số đo phần cứng từng pha và tổng, không có baseline cùng tải trước lần đầu.
+
+**Low rà vai sau sửa quyền Windows 26/12.** Lượt trước dừng vì watcher chặn scratch. Tuan duyệt chạy sạch sau sửa. Giữ hướng dẫn rà vai, không dùng lại nháp. Trên 242 cue đủ trường, đạt 225 so với 224 Low cũ và 239 Medium. Không chọn thay Medium vì phát sinh lỗi nặng 88, còn 245–247. Tổng 70,219 giây, 66.678 token CLI. Không đo lại đối chứng, không kết luận nhân quả từ một lượt. [QA](qa.md#e-low-rà-vai-với-runner-windows-đã-sửa-2612).
+
+**Medium biên tập Low ngày 26/12.** Kiểm liệu dùng nháp có giảm tải so với dịch trực tiếp. Không chọn ghép hai lượt. Chỉ 8 dòng thực đổi, sửa 208–210 nhưng còn 5 cue nặng. Riêng biên tập 139,138 giây và 125.080 token CLI. Cộng Low gốc thành 216,361 giây và 186.909 token, cao hơn Medium trực tiếp 31,68% và 78,15%. Hai phiên lặp chuẩn bị, đọc nguồn và kiểm đầu ra. Không đo lại đối chứng hay pipeline dùng chung cache. [QA](qa.md#medium-biên-tập-nháp-low-gốc-ngày-2612).
+
+**E Medium trực tiếp đoạn 02.** Tuan chọn thử Medium độc lập sau khi ghép Low và Medium không giảm chi phí và còn lỗi vai. Dùng lại nguồn khóa và ảnh giữa cue, thay ngữ cảnh nối bằng tám cue E Medium đoạn 01. Một phiên 144,383 giây agent, tổng 159,822 giây, 185.095 token CLI. Có 305 đạt, 18 nhẹ, 6 vừa, 4 nặng và 82 thiếu nguồn. Không chọn giao vì lỗi ngôi chú cháu và gán nhầm người đáp. Không đo lại các lượt cũ. [QA](qa.md#e-medium-trực-tiếp-đoạn-02-ngày-2612).
+
+Ngày 26/12, chủ duyệt ngoại lệ sửa riêng bốn cue ở autonomous-e-medium-02-fix4 bằng chữ. Giữ người nghe chưa rõ ở 349–351 để tránh áp đặt hình thức đối đáp. Chỉ sửa đầu ra, chưa xử lý nguyên nhân ở app. Số đo và giới hạn trong [QA](qa.md#bản-sửa-riêng-bốn-câu-đoạn-02-ngày-2612).
+
+## Rà lượt thoại ngày 26/12
+
+Log E đoạn 02 bước 29 đã đọc ảnh ghép 331–364. Bước 32 tạo script, 35 chạy, 37 sửa, 40 chạy lại. Hợp đồng TSV chỉ chứng minh cấu trúc. App kiểm xưng hô chủ yếu ta/tôi và có thể bỏ sửa chỉ đổi nhãn khi thiếu bằng chứng giọng, hình hoặc mâu thuẫn tên. Không ép đổi người sau mọi dấu hỏi.
+
+Tự rà 28 dòng mất 66,223 giây và 43.650 token. Thêm reviewer native trên cùng nháp gốc trong workspace riêng mất 90,183 giây và 81.730 token cộng cha con. Hai luồng bắt cả bốn vị trí, cùng điền người nghe chưa chắc chắn. Reviewer nêu thêm một lỗi không tồn tại, không đổi nội dung câu đó. Giữ native ở QA, không tự đảo vai theo dấu hỏi. Quy tắc cuối yêu cầu ? nếu chưa phân biệt được đáp với nghĩ thầm, chỉ kiểm offline sau bổ sung. [Số đo, khóa và giới hạn](qa.md#rà-lượt-thoại-trên-nháp-gốc-đoạn-02-ngày-2612).
+
+Ngày 26/12, [lượt tự kiểm đoạn 02](qa.md#e-medium-trực-tiếp-tự-kiểm-đoạn-02-ngày-2612) sửa được ngôi 342 nhưng còn nguyên lỗi chuyển lượt 349–351 dù mở ảnh trong cụm. Token CLI giảm, thời gian tăng, 25 câu xuống mức so với 5 câu lên trên phần cùng chấm được. Giữ chặn giao, chưa có bằng chứng lợi ích chung từ một lượt.
+
+## Giao thức một nhiệm vụ và năm hướng nghiên cứu ngày 26/12
+
+AGY Windows 1.6.4 có -p là bí danh --print. TASK.md giúp tách mục tiêu dài, Unicode và ký tự shell khỏi argv. Mô hình vẫn cần đọc tài liệu và có thể phát sinh thêm lượt công cụ. Chưa có số đo suy luận cho giao thức này. Không suy ra giảm token hay tăng chất lượng. Giữ phiên cache nhiều lượt cho chat. Chỉ đổi giao thức trong lần sửa này.
+
+Bằng chứng cũ ở [r28](../../work/projects/proj-1798201050037097700-5264/part01/autonomous-e-medium-02-r28/) gồm draft.tsv, translation.tsv, events.jsonl và review.txt. Nháp lẫn quan hệ cha con ở 342, tự kiểm sửa cha thành lão tử. Sau câu hỏi 348, cả nháp và bản cuối giữ người hỏi suốt 349–351 rồi mới đổi vai ở 352. Đã mở ảnh 348, 350 ở bước 105–106 sau đọc nháp, chưa chứng minh dùng đúng diễn biến. Giữ nguyên điểm khóa. Các số câu chỉ phục vụ phân tích tại đây.
+
+### Ưu tiên thử sau khi được duyệt
+
+1. Kỹ thuật phân tích trong skill, chi phí chữ thấp. AGENTS đã nhắc thử góc người được hỏi nhưng chưa có bằng chứng đã so hai cách đọc ở cụm còn sai. Thử riêng một bảng ngắn cho lượt mơ hồ gồm người nói, người nghe, người thứ ba, hành vi hỏi hay đáp và dấu hiệu từ lượt sau. Để ? ở trường thiếu căn cứ. Đo sai chủ thể và số đảo nhầm trên những câu vốn đúng.
+2. Vai biên dịch cổ trang Việt, chi phí prompt thấp. Cách xưng mạnh và quan hệ ruột thịt có thể bị trộn, trong khi từ Hán Việt khó nghe cũng có thể tăng. Thử chỉ thay một câu định vai, giữ nguyên skill. Đo tự nhiên, sắc thái, sai ngôi và tên theo Bible. Chưa có bằng chứng định vai tự nó sửa chuyển lượt.
+3. Tự kiểm độc lập hơn, chi phí tăng theo ngữ cảnh. [Thử 28 dòng](../../work/projects/proj-1798201050037097700-5264/part01/dialogue-audit-02/costs.json) dùng cùng nháp gốc, tự rà 66,223 giây và 43.650 token, native cha con 90,183 giây và 81.730 token. Cả hai phát hiện bốn vị trí nhưng cùng đoán người nghe, native còn báo thừa. Nháp và quy tắc ở thử nhỏ khác r28. So lần lượt tự rà trong phiên với phiên mới tự xác định vai từ nguồn trước khi xem nháp, rồi mới cân nhắc native cùng dữ liệu, tính cả chi phí cha con. Tách phiên không bảo đảm độc lập nếu đã thấy nháp. Không bật native mặc định.
+4. Diễn biến hình, chi phí giải mã và token ảnh. vision_speakers.frame_name chỉ dùng giữa cue. Thử yêu cầu theo cụm mơ hồ, thêm khung trước và sau trong cùng cảnh có mốc, giữ ảnh giữa làm đối chứng. So đúng lượt, số lần gọi, thời gian và tổng usage, ghi các khung đã mở. Cảnh phản ứng hoặc lời ngoài hình không đủ gán người nói. Chưa tách được chi phí từng ảnh.
+5. Phân biệt giọng ngoài giới tính, chi phí triển khai và GPU cao. gender.classify_lines chỉ cho giới tính và độ tin cậy. Thử cục bộ embedding giọng trên đoạn thoại sạch rồi gom cụm ẩn danh, đánh dấu đổi giọng hoặc chưa chắc, không tự gán tên, không gửi âm thanh. Kiểm riêng độ tin cậy khi cùng giới, câu ngắn, lồng tiếng hoặc chồng lời trước khi thử thêm một cột cụm vào nguồn.
+
+Mỗi phép thử giữ model, nguồn, Bible, dữ liệu nối, công cụ, hợp đồng và giao thức cố định, chỉ thay biến đang xét. Khóa chuẩn trước, dùng lại điểm trùng, chỉ chấm mù chữ phần đổi và ảnh hưởng trực tiếp, ghi riêng trường thiếu và chi phí. Chưa thực hiện các phép thử này.
+
+### Mặc định theo job
+
+Theo quyết định tiếp theo của chủ, thay đổi giao thức được đưa vào đường dịch mặc định của job mới. Chụp cấu hình khi tạo job để lần tiếp tục không vô tình đổi model hoặc trộn E với chat. Khi không có trường cấu hình trong job cũ, giữ chat. Không tự chuyển khi E lỗi. App giữ cấu hình model đã chọn, giới hạn song song áp dụng cho chat. E chạy tuần tự từng đoạn tối đa 415 dòng và khoảng 900 giây, chuyển tám câu đã dịch gần nhất. Đây là chính sách chia đoạn sản xuất mới, chưa đo chất lượng chỗ cắt trên phim thật.
+
+E dùng dữ liệu Project Bible đã có, các mục khóa, glossary và profile chọn tại máy. Không chạy bước lập Bible bằng chat trong nhánh E. Tệp summary.txt cập nhật tóm tắt nếu có. Không dùng lại prior làm bằng chứng mới để ghi tên, quan hệ hay chân dung vào Project. Luồng E chưa tự mở rộng dàn nhân vật và chân dung như chat. Hướng cụm giọng có thể dùng lại voice_embeddings và voice_letters của cloud_translate.py với dữ liệu DUB_CLOUD_VOICE_IDS, chưa bật trong E. Không có kết luận chất lượng từ thay đổi giao thức hay kiểm giả.
+
+Đoạn 02 qua job mặc định. Chủ duyệt bỏ riêng probe sinh chữ để giới hạn một lượt suy luận. QA sao có chọn lọc Project, cấu hình và job 01 vào SQLite riêng, giữ user_version để tránh migration trùng. Đồng bộ glossary vào vùng thử. Kiểm đăng nhập, danh sách model và quota riêng. Không suy rộng sang GUI, tách nguồn hay nối job tự động.
+
+Trong lượt thật đoạn 02, thư mục init mang tiền tố Windows \\?\ còn read_file trả đường dẫn ổ đĩa thường. So trực tiếp khớp 0/7, samefile khớp 7/7. Chỉ chấp nhận khác tiền tố khi cùng đường dẫn đã chuẩn hóa và cùng tệp thật, giữ kiểm ID phiên và trạng thái DONE. Không dùng mỗi tên tệp hay suy đọc từ lời báo của agent. Phát lại sự kiện đã lưu bằng backend trên bản sao để kiểm logic, chưa kiểm lại trực tuyến sau sửa.

@@ -152,3 +152,45 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 ## T131 — Hiệu năng QA
 
 Mỗi lần chạy QA media qua CLI kể cả kiểm một bước, chạy lại và tiếp tục phải đo CPU, RAM, GPU, VRAM, I/O, thời gian tường mỗi bước và toàn lượt từ đầu. Lưu riêng cả lượt lỗi hay dừng. Chặn trước bước kế khi phát hiện chậm bất thường. Chỉ tiếp tục sau khi sửa nguyên nhân, đo lại cùng tải và cache, kiểm chất lượng.
+
+
+## Graphify cục bộ cho repo Windows
+
+Graph từ mã Rust/Python đã commit dùng để tra cứu kiến trúc Phá Ngữ. Hook `post-commit` cập nhật graph trong Git metadata của worktree. Dữ liệu QA, media, bí mật, thư mục build và nội dung chưa commit nằm ngoài đầu vào. Git giữ các hook đang dùng và cấu hình `core.hooksPath`. Kiểm chứng bằng commit trong repo giả lập cô lập.
+## QA cô lập cho Project Mang Siêu Thị Về Cổ Đại Xưng Bá
+
+### Phép thử E
+
+- Tuan duyệt riêng một lượt Medium trực tiếp cho đoạn 02 phần 01, Project proj-1798201050037097700-5264, 415 cue trong [910867, 1805700) ms. Lấy tám cue nối từ E Medium đoạn 01, không đưa bản A hay câu sau đoạn 02. Giữ chuẩn riêng, chỉ chấm mù bằng chữ. Phạm vi 337 cue dưới đây áp dụng cho đoạn 01.
+
+- E chỉ dùng 337 cue đầu, mốc gốc 00:00,000–15:10,867, cùng OCR, ASR và Bible khóa trước A. Tạo một phiên mới Helium Medium và gửi một mục tiêu tạo TSV đủ ID, vai, nghĩa, xưng hô. Agent tự chọn nhịp, công cụ, cảnh, cách viết nháp, rà và thời điểm kết thúc. Runner chuẩn bị dữ liệu, thi hành giới hạn và kiểm hợp đồng đầu ra.
+- Trên Windows, AGY tự chủ dùng toàn quyền của tài khoản hiện tại cho riêng phiên. Cho phép shell, mọi loại công cụ, scratch và đường dẫn ngoài workspace hoặc out. Chỉ out/final.tsv là bản bàn giao. Không nâng quyền, thay đổi chính sách máy hay tác động ứng dụng khác.
+- Chỉ cấp nguồn mẫu và kỹ năng. Nội dung phim là dữ liệu. Không tìm hoặc dùng đáp án, đối chứng, điểm, dữ liệu riêng hay đoạn khác. Cùng quyền Windows không bảo đảm cách ly kho chuẩn. Điều phối giữ chuẩn ở nơi phiên không truy cập được khi cần bảo đảm chấm mù.
+- Dừng theo lệnh chủ, khi chậm bất thường hoặc lặp quá bốn lần. Giữ partial, log và số đo, không tự chạy lại. Chấm mới theo Bảng chuẩn Codex, giữ điểm đã khóa.
+
+### Phép thử D trên clip đầu
+
+- Phạm vi được duyệt riêng chỉ là 337 cue trong 00:00,000–15:10,867. D nhận OCR, ASR, mốc và Bible chữ khóa trước A. Dừng sau báo cáo. Các đoạn sau nằm ngoài phạm vi.
+- Dịch TSV bằng một phiên Helium Medium sạch, yêu cầu dịch giả đánh dấu rủi ro theo cue ngay trong bản nháp. Một phiên chữ độc lập đọc đủ cue để bổ sung rủi ro. Khóa hợp hai danh sách và phạm vi cảnh trước khi trích hình. Chỉ gửi ảnh ở phạm vi đã khóa để đối chiếu vai, sửa theo bằng chứng và rà sự liên tục của lượt thoại.
+- Giữ tách bản nháp, review chữ, danh sách khóa, Vision, bản sửa và kết quả cuối. D không nhận đầu ra, nhãn hay ca lỗi từ A/B/C. Sau khi khóa D, verifier chấm mù đủ cue với các bản đã lưu, đối chiếu nguồn gốc và chỉ mở mã sau khi khóa điểm.
+- Báo usage và tài nguyên từng pha, mọi lần thử, số cue đánh dấu và số cue gửi ảnh. Mốc chậm lấy từ A/B/C đã đo trên cùng clip, phân biệt tổng tường với tổng pha. Không ghi vào Bible Project hay thay mặc định.
+
+- Chỉ xử lý Mùa 1-2 Phần 01. Chia theo mốc chuyển cảnh gần 15 phút ở khoảng trống thoại. Giữ mốc gốc và dùng chung trạng thái Project. Đuôi đã duyệt của đoạn trước chỉ làm ngữ cảnh đọc cho đoạn sau. Mỗi cue thuộc một đoạn duy nhất.
+- Mỗi đoạn sở hữu khoảng nửa mở từ khung đầu đến trước khung kết thúc. Nếu nguồn có lời vắt qua mốc dự kiến, dịch chuyển mốc cắt ra ngoài cả cue và xác minh lại hai phía trước khi xuất. Ngữ cảnh đuôi có mốc gốc cùng vai và thoại đã duyệt, nằm ngoài tập ID phải xuất ở đoạn kế.
+- Trên đoạn đầu, khóa OCR, ASR, Bible chữ trước A, mốc và ngữ cảnh. A dùng Full Vision. B dùng cảnh, khuôn mặt và giọng cục bộ để chọn ca cần AGY, cho phép xin thêm ảnh trong clip. C chỉ đưa bằng chứng chữ, mốc và Bible khóa. Mỗi bản dùng một phiên dịch Helium Medium mới, TSV và cùng quy trình rà.
+- Đo tài nguyên, thời gian, request, input mới, cache, output gồm thinking, quota và mọi lần thử. Dừng trước bước kế khi phát hiện chậm bất thường hoặc lỗi nặng. Điều tra rồi đo lại trước khi chạy tiếp.
+- Lấy delta theo phiên từ bộ đếm AGY. Input mới lấy `input_tokens`, cache đọc lấy `cache_read_tokens` và output đã gồm thinking, nên không cộng thinking lần hai. Tách lượt Vision, dịch TSV, rà sửa, Bible và dò model. Báo số request thử, thành công, thất bại và request thiếu usage. Ghi delta gộp hoặc trường thiếu rõ ràng nếu không quy được về một stage. Đọc phần trăm hạn mức Gemini 5 giờ và tuần trước/sau mỗi nhánh, giữ ảnh chụp JSON, không quy đổi hạn mức thành token.
+- Chấm mù đủ cue A/B/C theo nguồn, báo số lượng và tỷ lệ theo mức độ và loại lỗi. Chỉ sang đoạn hai sau báo cáo, rà độc lập và sửa lỗi chặn. Giữ Full Vision cho các đoạn sản xuất.
+- Chấm theo ID, mốc video và chữ hoặc tiếng gốc. Mỗi cue được đánh dấu lỗi vai, xưng hô, nghĩa, phủ định, số, sót hoặc lặp nếu gặp. Mức nặng gồm đảo quan hệ người nói/nghe, đảo ngôi vế, mất phủ định hoặc đổi nghĩa quan trọng. Mức vừa làm sai một chi tiết có ý nghĩa nhưng không đảo mạch truyện. Mức nhẹ chỉ ảnh hưởng tự nhiên hoặc sắc thái. Ghi cue nguồn mơ hồ riêng và nêu mẫu số câu đủ căn cứ khi báo tỷ lệ vai.
+
+## Bảng chuẩn Codex
+
+Áp dụng cho lượt chấm mới, thay hướng dẫn mở ảnh và so lại nhiều đối chứng trước đây. Tách người lập chuẩn trước khi xem ứng viên, bên dịch không có quyền đọc kho, điều phối giữ khóa và verifier chỉ nhận chữ một ứng viên mới cùng chuẩn. Mỗi cue có nghĩa, vai nói/nghe, xưng hô, tên, số, phủ định, biến thể, bằng chứng, độ chắc và điểm chưa xác định. So tương đương theo ngữ cảnh. Thiếu chứng cứ không kết luận đúng hay sai. Khóa Project, nguồn chữ SHA-256, đoạn, phiên bản, ID và mốc tuyệt đối. Từ chối sai khóa, thiếu dòng, lệch mốc, phạm vi chồng hoặc ứng viên đã phát. Giữ điểm cũ, không chấm lại để chuyển quy trình. Phân biệt rõ bảng hồi cứu với bảng độc lập lập trước.
+
+## Rà lượt thoại ngày 26/12
+
+Chủ duyệt sửa ngôi theo người nghe và lượt đáp trong app. Thử chữ riêng từ nháp E gốc đoạn 02, giữ mẫu đúng và bất định. Không mặc định gọi agent con.
+
+### AGY tự chủ một nhiệm vụ
+
+Job mới mặc định dùng E tự kiểm Helium Medium, tôn trọng model và chế độ đã lưu. Job cũ thiếu trường chế độ tiếp tục chat. Mỗi phiên E nhận mục tiêu thật trong TASK.md UTF-8 riêng và hướng dẫn trong AGENTS.md. Gửi lời nhắc ngắn bằng -p, nhận stream-json. Giữ phiên chat đa lượt hiện có. Không tự bật reviewer, không kèm đáp án hay gợi ý lỗi. Mã định danh nguồn cần thiết cho hợp đồng đầu ra vẫn nằm trong dữ liệu nhiệm vụ.

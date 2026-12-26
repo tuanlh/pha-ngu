@@ -88,3 +88,15 @@ V45 xử lý đại từ đứng riêng nối ngay câu phản ứng khi Vision 
 V46 giữ cùng người nói giữa lệnh ngăn người thứ ba bỏ đi và lời giải thích nối ngay rằng người đó toan bỏ trốn. Chỉ sửa khi người bị gán nhầm vừa nói sẽ rời đi, hai câu có cùng người nghe, đại từ khớp và không có xác nhận tay hoặc nhãn Vision mạnh mâu thuẫn. Áp dụng khi chuẩn bị gợi ý Vision và lúc chốt nhãn từ lượt thoại. Phát lại nhãn đã lưu xác nhận ca lỗi, không ghi lại bản dịch cũ. [QA](qa.md#ab-cô-lập-lịch-vision-trên-cùng-296-ảnh)
 
 V47 mở rộng ca đại từ đứng riêng của V45 cho góc nhìn trước đó có nhãn mức vừa. Cần thêm một câu tiếp nối với nhãn mạnh của cùng người đáp, giọng tương hợp và cách nhau tối đa 900 ms. Không sửa nếu có xác nhận tay. [QA](qa.md#kiểm-thật-v46-sau-khi-hạn-mức-mở-lại)
+
+## E tự chủ Windows
+
+Dùng launcher E trong qa cho phiên mới. Không giới hạn công cụ, shell, scratch hoặc đường dẫn. Chỉ giao nguồn được duyệt, không tiết lộ kho chuẩn. Cùng quyền Windows không cách ly được đáp án. Giữ cổng dừng, đo và kiểm out/final.tsv theo [kế hoạch](plan.md#bảng-chuẩn-codex).
+
+## Rà lượt thoại ngày 26/12
+
+Tách người nói, người nghe và người được nhắc. Kiểm lời đáp qua nhiều thẻ, kể cả câu tự hỏi. Giữ ? cho vai thiếu căn cứ. Thử reviewer chỉ trong QA.
+
+Phiên tự chủ một nhiệm vụ dùng [hợp đồng tệp](contracts/stages.md#hợp-đồng-tự-chủ-một-nhiệm-vụ). Chat nhiều lượt vẫn trao đổi NDJSON. Năm hướng nghiên cứu tách khỏi thay đổi vận chuyển mục tiêu.
+
+Mặc định mới từ GUI là E tự kiểm mỗi đoạn, chưa bật subagent. Thiếu công cụ đọc tệp bắt buộc, sai ID, thời gian, nhãn hoặc thiếu tự kiểm làm dừng đoạn. Chỉ chuyển sang chat cho job mới khi người dùng chọn, hoặc giữ chat cho job cũ.
