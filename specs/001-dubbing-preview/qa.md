@@ -2470,3 +2470,57 @@ Không chạy GUI tương tác, phim thật, AGY thật, OCR/ASR, TTS, xuất ph
 Bluegill fast-forward sạch lên 372721d. Dựng lại Graphify cục bộ 2255 nút, query agy bible tới cloud_translate.prepare_bible. affected FilmBible không duy nhất nên đọc trực tiếp autonomous_translate, project_sync, runtime_jobs và diff kể cả untracked. Không có tiến trình AGY hay job trùng trong worktree. Dùng lại điểm khóa, không chấm hay chạy phim. 8 test test_autonomous*.py đạt trong pha 2,05 giây ở work/profiles/1798257877218221300-a3efc9abb514. Chờ cổng checkout sạch và rà độc lập.
 
 Cổng c3872d4 ở C:/Users/ad/Code/pg-e-8add/work/checkout/1798257957707104500-0096cba5afe2 đạt 9 pha, 105 Rust, 439/441 backend (2 skip), 57 QA, hai job E tổng hợp, hai model giả QA khóa và 84 đầu vào gói. Sau rà tĩnh, sửa biên nhận, chuyển về cặp cũ, danh xưng, policy, mất xác nhận, xung đột và tóm tắt. Các hồ sơ work/profiles/1798258306269578600-1efeddc7ddcf, 1798258536725760600-5246bebdddea và 1798258591012045200-b25795cf28bc đạt lần lượt 14, 14, 15 test tập trung. Đã dùng lại chứng cứ chữ, không chấm lại. Lỗi vai lịch sử vẫn chặn giao phim.
+
+### Rà lại sau tích hợp
+
+Hai vòng independent_verifier GPT-6.3 Astra medium, có phục hồi phiên cùng cấu hình. Vòng mã dùng Graphify query autonomous_bible, check_update, prior_on_resume, affected translate_sections và check_update, đối chiếu mã gọi cloud_translate.run, run_task và commit_episode. Rà lại bcab48c không còn lỗi chặn ở các ca đã nêu. Mã cũ chỉ nhận thứ tự đọc, nay từ chối nháp có sẵn trước khi đọc update và kiểm hash trở lại. Giữ mốc A → B → A. Job chờ có policy đổi sử dụng chính sách chặt. Đã chạy riêng 7 test OfflineRoute ở bluegill/work/profiles/1798258752099366800-f8fd34e05271, gồm hai ca bổ sung sau bcab48c kiểm đúng 8 câu cuối trong 10 câu, từ chối Project lệch trước CLI, lỗi bản cập nhật đoạn hai không ghi dở, tiếp tục chỉ chạy đoạn thiếu. Hai ca bổ sung chỉ đổi tệp test.
+
+Vòng nội dung chỉ đối chiếu chứng cứ chữ Project được phép, giữ nguyên điểm. Xác minh 415 ID và mốc, cùng bản Bible khóa cho ba cấu hình đã tìm thấy. Phân biệt Bible ở Project hiện tại, bản trước đoạn, hồ sơ rút gọn đầu vào và dữ liệu tổng hợp. Các lỗi lịch sử về vai, xưng hô, đổi người nghe và độc thoại vẫn chặn giao phim. Chưa có phép so sánh chỉ thay Bible để kết luận nhân quả. Không ghi chuẩn hoặc bảng đáp án vào Git. Báo cáo riêng cho điều phối ở work/bluegill-quality/report.md gồm 33 profile, tổng 14,143 giây đo. Không chạy media thật, dịch, chấm lại, cài đặt hay phát hành.
+
+### Cổng Windows sau sửa
+
+Checkout sạch C:/Users/ad/Code/pg-e-8add tại bcab48c, Python 3.12, cache Rust có sẵn, work/checkout/1798258645767720500-d7641436206d. Chín pha đạt. 105 Rust, backend 446/448 đạt và 2 skip theo môi trường, 57 QA Python. Hai lượt khóa dùng CLI giả Helium Medium mặc định và Neon Medium. Kiểm đủ 84 đầu vào stage. SHA-256 bộ cài QA cục bộ 0a7b6a6c2897e64594942dda4a1f8e3e3b6fc8ad670a373d28b3bf0289461c14. Giữ bản dựng c3872d4 riêng. Không dùng chênh lệch giữa cache mới và cache có sẵn làm số đo tăng tốc.
+
+Project tổng hợp work/offline-bible-i3gnyjap từ rỗng qua hai đoạn, job thứ hai nhận lại tên và diễn biến. Có ba biên nhận đọc trước nháp và hai lần ghi Project. Số đo sâu nằm trong profiles của fixture và qa-locked-work/profiles. Dưới đây lần lượt là hai cổng c3872d4 và bcab48c, rồi ba pha con của fixture cuối. CPU và GPU trung bình toàn máy, RAM và VRAM đỉnh. Không cộng lặp pha con vào tổng.
+
+| Pha | Giây | CPU % | GPU % | RAM GiB | VRAM MiB | Đọc MiB | Ghi MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| build | 68.68 | 37.21 | 6.47 | 15.74 | 1362.00 | 36.66 | 1057.78 |
+| rust | 17.62 | 30.08 | 5.74 | 15.36 | 1273.00 | 6.71 | 432.91 |
+| backend | 23.78 | 20.06 | 5.92 | 14.27 | 1273.00 | 8.13 | 330.23 |
+| qa | 3.56 | 20.74 | 3.60 | 13.99 | 1272.00 | 3.88 | 32.97 |
+| bible | 10.43 | 23.25 | 6.64 | 13.99 | 1273.00 | 3.22 | 91.04 |
+| default | 5.71 | 21.14 | 3.67 | 13.91 | 1273.00 | 0.50 | 32.74 |
+| alternate | 5.48 | 19.74 | 6.83 | 13.90 | 1272.00 | 0.41 | 33.80 |
+| release | 302.05 | 30.33 | 3.54 | 15.79 | 1580.00 | 44.29 | 2078.16 |
+| package | 0.81 | 14.72 | 9.50 | 13.95 | 1305.00 | 0.00 | 0.35 |
+| Tổng 1798257957 | 441.23 | 30.26 | 4.43 | 15.79 | 1580.00 | 103.80 | 4102.61 |
+| build | 6.85 | 23.33 | 5.75 | 15.00 | 1305.00 | 0.33 | 106.71 |
+| rust | 12.27 | 28.72 | 5.00 | 15.59 | 1306.00 | 24.92 | 250.40 |
+| backend | 23.72 | 21.15 | 5.80 | 14.32 | 1306.00 | 1.41 | 292.18 |
+| qa | 3.40 | 18.38 | 6.00 | 14.10 | 1305.00 | 0.36 | 18.52 |
+| bible | 10.41 | 20.59 | 5.25 | 14.08 | 1306.00 | 5.23 | 51.31 |
+| default | 5.50 | 18.72 | 5.83 | 14.06 | 1306.00 | 0.36 | 26.62 |
+| alternate | 5.55 | 19.62 | 7.00 | 14.08 | 1306.00 | 0.31 | 18.40 |
+| release | 207.44 | 19.56 | 4.80 | 14.72 | 1579.00 | 373.43 | 804.77 |
+| package | 0.81 | 17.67 | 7.00 | 14.00 | 1282.00 | 0.02 | 0.67 |
+| Tổng 1798258645 | 279.06 | 20.22 | 5.10 | 15.59 | 1579.00 | 406.38 | 1578.52 |
+| prepare | 1.81 | 16.37 | 4.50 | 14.05 | 1306.00 | 4.97 | 11.44 |
+| job-1 | 4.06 | 23.87 | 3.67 | 14.07 | 1306.00 | 0.20 | 20.21 |
+| job-2 | 3.54 | 19.35 | 6.00 | 14.07 | 1305.00 | 0.06 | 11.04 |
+| Tổng 1798258693 | 10.13 | 20.85 | 4.47 | 14.07 | 1306.00 | 5.23 | 42.85 |
+
+Các lần kiểm hẹp lưu ở work/profiles trong bluegill, gồm mẫu phần cứng và trạng thái từng pha. Không dùng lại tải khác làm mốc.
+
+| Pha | Giây | CPU % | GPU % | RAM GiB | VRAM MiB | Đọc MiB | Ghi MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| focused | 2.05 | 15.01 | 6.33 | 13.77 | 1347.00 | 0.03 | 1.29 |
+| Tổng 1798257877 | 2.37 | 14.98 | 5.50 | 13.77 | 1347.00 | 0.03 | 1.29 |
+| review | 2.20 | 31.73 | 0.33 | 14.21 | 1206.00 | 0.12 | 13.64 |
+| Tổng 1798258306 | 2.48 | 31.47 | 0.50 | 14.21 | 1206.00 | 0.27 | 15.67 |
+| focused | 2.10 | 17.03 | 1.33 | 13.95 | 1305.00 | 0.21 | 2.98 |
+| Tổng 1798258536 | 2.38 | 17.65 | 1.50 | 13.95 | 1305.00 | 0.21 | 3.42 |
+| focused | 2.15 | 20.24 | 10.33 | 13.93 | 1312.00 | 0.07 | 6.25 |
+| Tổng 1798258591 | 2.43 | 19.97 | 8.50 | 13.93 | 1312.00 | 0.07 | 6.25 |
+| boundaries | 2.32 | 26.46 | 6.33 | 14.57 | 1311.00 | 0.18 | 25.35 |
+| Tổng 1798258752 | 2.62 | 26.37 | 6.75 | 14.57 | 1311.00 | 0.18 | 47.35 |

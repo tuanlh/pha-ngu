@@ -38,8 +38,9 @@ class OfflineRoute(unittest.TestCase):
         self.assertTrue(options["require_draft"])
         self.assertTrue((ws / "frames/001.jpg").is_file())
         self.assertTrue((ws / "Bible.json").is_file())
-        row = (ws / "thoại.tsv").read_text(encoding="utf8").splitlines()[1].split("\t")
-        text = "\t".join(row[:3] + ["甲", "?", "Xin chào."])
+        rows = [line.split("\t") for line in (ws / "thoại.tsv").read_text(encoding="utf8").splitlines()[1:]]
+        row = rows[0]
+        text = "\n".join("\t".join(cells[:3] + ["甲", "?", "Xin chào."]) for cells in rows)
         for name in ["draft.tsv", "final.tsv", "review.txt"]:
             (ws / "out" / name).write_text(text, encoding="utf8")
         (ws / "out/summary.txt").write_text("Xin chào.", encoding="utf8")
@@ -106,6 +107,47 @@ class OfflineRoute(unittest.TestCase):
             self.assertEqual(len(self.calls), 4)
             self.assertEqual(read_json(self.calls[-1]/"Bible.json")["project_overview"], "manual")
             self.assertEqual(len(project_bible.load(project, "p")["e_history"]), 2)
+
+    def test_exactly_eight_previous_lines_and_project_isolation(self):
+        lines = [dict(zh="你好", start_ms=i*1000+1, end_ms=i*1000+600) for i in range(10)]
+        write_json(self.src, lines + self.lines[1:])
+        for line in lines:
+            (self.frames / ct.vision_speakers.frame_name(line)).write_bytes(b"frame")
+        project = self.root / "projects" / "p"
+        with patch.dict(os.environ, {"DUB_PROJECT_DIR": str(project), "DUB_PROJECT_ID": "other",
+                                    "DUB_EPISODE_ID": self.root.name, "DUB_SERIES_TITLE": "Same title"}), \
+                patch.object(self.client, "run_autonomous_task", side_effect=self.fake), \
+                patch.object(ct.series_glossary, "record", side_effect=AssertionError("cross-project")):
+            with self.assertRaises(ValueError):
+                self.run_stage()
+            self.assertFalse(self.calls)
+            os.environ["DUB_PROJECT_ID"] = "p"
+            self.run_stage()
+            context = (self.calls[1] / "context.tsv").read_text(encoding="utf8").splitlines()
+            self.assertEqual([s.split("\t")[0] for s in context], [f"TRUOC-{i}" for i in range(3, 11)])
+            self.assertEqual(len(read_json(self.out)), 11)
+            self.assertEqual(read_json(project / "bible.json")["project_id"], "p")
+
+    def test_invalid_second_update_does_not_publish_partial_bible(self):
+        def invalid(evidence, ws, goal, **options):
+            result = self.fake(evidence, ws, goal, **options)
+            if len(self.calls) == 2:
+                path = ws / "out/bible-update.json"
+                write_json(path, {**read_json(path), "project_id": "foreign"})
+            return result
+
+        project = self.root / "projects" / "p"
+        with patch.dict(os.environ, {"DUB_PROJECT_DIR": str(project), "DUB_PROJECT_ID": "p",
+                                    "DUB_EPISODE_ID": self.root.name}), \
+                patch.object(self.client, "run_autonomous_task", side_effect=invalid):
+            with self.assertRaises(ValueError):
+                self.run_stage()
+            self.assertFalse((project / "bible.json").exists())
+            self.assertFalse((self.root / "project-sync.json").exists())
+            self.assertFalse(self.out.exists())
+            self.run_stage()
+            self.assertEqual(len(self.calls), 3)
+            self.assertEqual(len(read_json(project / "bible.json")["e_history"]), 2)
 
     def test_invalid_tsv(self):
         for text in ["", "1\t1\t601\t甲\t?\tHello", "1\t1\t600\tbad\t?\tHello",
