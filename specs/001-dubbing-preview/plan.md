@@ -323,3 +323,7 @@ Dùng hàng dịch cuối và mốc nguồn khi kiểm quan hệ, cả khi đồ
 Đối chiếu trạng thái chưa xác minh khi phát lại. Không đưa tên chỉ dựa trên ảnh vào quan hệ chính thức. Giữ hai ô rỗng cùng chiều nếu chưa có lời đáp.
 
 Đối chiếu SHA và kiểm lại tệp đã ghi trước khi đồng bộ offline. Mọi thay đổi sau thử nghiệm được kiểm riêng, không thay điểm đã khóa.
+
+## QA Helium High 4×4
+
+Lưu quy trình đã dùng trong qa/grid4_trial.py. Tạo thư mục mới ngoài Project, kiểm SQLite, job, Bible và manifest trước khi ghép ảnh. Dùng đúng prompt hai lượt đã thử. Đo riêng chuẩn bị, dịch và tổng. Không thay luồng GUI.

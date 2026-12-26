@@ -78,3 +78,7 @@ Nếu không có đủ hai tên trực tiếp trong các câu dẫn, chỉ nhậ
 E có Vision tách các mục thiếu chứng cứ chữ vào unverified_visual, không thêm vào danh mục có hiệu lực. Cách xưng hô chưa rõ có thể để trống cả hai ô của một chiều, chiều kia phải có dữ liệu.
 
 Các trường văn bản mô tả role, meaning, relation và note không còn giới hạn độ dài cũ. Khi chỉ có một chiều xưng hô, nhãn vai thay tên phải khớp chiều đó. Nếu summary_refs trùng refs chưa xác minh hoặc tóm tắt nêu nguyên tên chưa xác minh, giữ bản này riêng ở unverified_visual.provisional_summary.
+
+## QA Helium High 4×4
+
+Đầu vào QA gồm lines.json khóa, inputs.json, manifest gốc của đoạn có SHA-256 clip và từng JPG, ảnh giữa câu. Workspace chỉ chứa hướng dẫn, thoại.tsv, frames theo khoảng ID và out. Nhận out/final.tsv UTF-8 hai cột ID và lời Việt. Ghép lại đúng thời gian nguồn, giữ offset trong manifest. Không đồng bộ Project.

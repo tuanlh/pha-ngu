@@ -2556,3 +2556,26 @@ Graphify khớp 3a610eba, query autonomous_bible validate, affected backend_auto
 | High 02 | 323,25 | 4,81 | 0,75 | 12,29 | 1083 | 6,92 | 239,57 | 227417 | 20/36 |
 
 Bốn phiên CLI thành công. Chỉ Medium 01 qua ngay. Ba lần còn lại lưu lỗi và hash rồi đồng bộ offline từ nguyên tệp sau sửa kiểm chứng. High 01 giữ ba gợi ý chưa đủ chứng cứ chữ riêng. High 02 dùng bản chuyển tiếp trước sửa tách tóm tắt cuối. Không coi đây là bốn lượt hoàn tất trực tiếp trên mã cuối. audit.py đối chiếu 1504 hàng, đúng mốc, vai và lời so với TSV, không chấm dịch. Bốn verifier độc lập khóa điểm Bible theo chữ, không phát hiện mâu thuẫn nặng. Hai đoạn 02 cùng thiếu 16 tiêu chí, riêng Medium ghi bạc thay vải. Chưa kiểm nghe, chưa chạy lại phim sau sửa. 461 backend và 59 QA đạt trước kiểm bổ sung cuối, verified.log 40 ca tập trung đạt sau sửa.
+
+## QA Helium High 4×4
+
+Ngày 26/12, Project proj-1798201050037097700-5264. Hồ sơ work/expert-e-3a610eb/grid4 và grid4-02. Mỗi đoạn dùng một phiên AGY riêng với quyền tài khoản hiện tại. Không cung cấp kho chuẩn cho AGY. Ảnh giữa câu 768×432 ghép 16 ô có ID, giữ kích thước ô. Bảng cuối để đen ô dư.
+
+| Đoạn | Câu | Bảng mở | Giây dịch | Tổng token AGY | USD API quy đổi |
+|---|---:|---:|---:|---:|---:|
+| 01 | 337 | 22/22 | 199,32 | 119424 | 0,4273 |
+| 02 | 415 | 26/26 | 274,19 | 159270 | 0,5932 |
+
+Đơn giá Helium khi thử theo [Google](https://aistudio.google.com/docs/pricing) là 1,50 / 7,50 / 0,075 USD mỗi triệu token đầu vào / đầu ra gồm suy luận / đọc cache. Đây là số quy đổi. Đoạn 01 có 313 đạt, 13 nhẹ, 10 thiếu nguồn và một điểm cũ phụ thuộc nhãn vai. Đoạn 02 có 349 đạt, 25 nhẹ, một vừa, 38 thiếu nguồn và hai điểm cũ phụ thuộc nhãn vai. Đoạn 02 có 92 thay đổi giữa nháp scratch và bản cuối nhưng chỉ hai thay đổi giữa hai lần xuất final.tsv. Không có cam kết mọi bản nháp sẽ quan sát được. Chưa thử TTS hoặc tích hợp vào GUI.
+
+Đóng gói offline sau thử nghiệm. Graphify tại 3a610eb với autonomous_translate, affected translate_sections dẫn đến cloud_translate. Đối chiếu work/ trực tiếp do thư mục bị loại khỏi graph. Xác nhận khớp prompt, thoại.tsv và translation.json cho cả hai hồ sơ hiện có. 58 test Python tập trung và một test Rust preflight đạt, không gọi model hoặc chấm lại. Mã QA đã đóng gói chưa chạy với tài khoản thật.
+
+Ví dụ cấu trúc lệnh cho mẫu được phép chạy, từ gốc repo với PYTHONPATH gồm backend và qa. Dùng thư mục đầu ra mới. Mặc định chỉ chuẩn bị. Thêm --run để gọi AGY khi đã được phép.
+
+```text
+python qa/grid4_trial.py --project PROJECT_ID --episode 2 --locked LOCKED_DIR --manifest MANIFEST_JSON --frames VISION_FRAMES_DIR --output NEW_TRIAL_DIR
+```
+
+LOCKED_DIR chứa lines.json và inputs.json. MANIFEST_JSON là bản ghim riêng của đoạn, gồm project, episode (ID job), offset_ms, clip, lines và frames (tên JPG theo mốc giữa → SHA-256). Giữ manifest và ảnh đơn bên ngoài workspace cấp cho AGY.
+
+Verifier ??c l?p x?c nh?n hai h? s? v? hai test gi?. FFmpeg c?nh b?o Fontconfig, ?? ki?m th?m v?ng ch? ID tr?n ? m?u gi? v? ch?y l?i c? hai test ??t.

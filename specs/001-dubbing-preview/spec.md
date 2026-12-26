@@ -215,3 +215,7 @@ Khi kiểm quan hệ E, tách dẫn chứng xác định danh tính khỏi dẫn
 Với Vision, giữ riêng đề xuất chỉ có trên hình và thiếu bằng chứng chữ. Cho phép thiếu chiều xưng hô chưa có chứng cứ.
 
 Giữ nguyên mô tả dài. Khi chỉ có xưng hô một chiều, kiểm đúng chiều tại lời dẫn dùng vai thay tên. Tách tóm tắt dựa vào mục chưa xác minh khỏi lịch sử chính.
+
+## QA Helium High 4×4
+
+Bản thử độc lập cho từng đoạn đã khóa dùng gemini-helium-high, chỉ dịch và biên tập. Cấp thoại và bảng ảnh 4×4 theo ID. Giữ tên theo phim. Không giao Bible, nhãn vai, lịch sử đoạn trước hay đáp án. Không đổi mặc định ứng dụng.

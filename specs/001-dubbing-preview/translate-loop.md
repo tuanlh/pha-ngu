@@ -119,3 +119,7 @@ Giao vai trò chuyên gia điện ảnh, giữ độ tự nhiên, cảm xúc, ng
 Khi xưng hô thay tên riêng, kiểm cặp vai tại câu dẫn quan hệ và tên chính từ hồ sơ có chứng cứ chữ. Nhãn không thay cho dẫn chứng tên.
 
 Giữ phân biệt chứng cứ tên bằng chữ và gợi ý dựa trên ảnh. Không bịa xưng hô ngược chiều.
+
+## QA Helium High 4×4
+
+Chạy QA riêng khi có phê duyệt. Đặt PYTHONPATH=backend;qa và dùng python qa/grid4_trial.py --help. Mỗi phiên tự chọn công cụ và cách biên tập. Đo mức sửa từ những phiên bản final.tsv quan sát được, không coi đó là bằng chứng đã đọc từng dòng. So USD theo đơn giá riêng cho input, output gồm suy luận và cache đọc. Không suy chi phí từ phần trăm quota.

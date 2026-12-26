@@ -1321,3 +1321,7 @@ Medium đoạn 02 kết thúc thành công ở CLI nhưng app từ chối do l�
 High đoạn 01 dẫn tên và biển hiệu từ hình. Không suy diễn các chữ đó là đúng. Giữ nguyên đề xuất ở lịch sử và cung cấp gợi ý tách biệt, không ghi vào các mục đã có căn cứ chữ.
 
 Thử nghiệm chuyên gia dùng 261.144 token Medium và 434.998 High. Điểm Bible 45 và 50 trên 68. App đã chặn hai lượt vì căn cứ không trùng nguyên tên và một lượt do giới hạn 160 ký tự cho vai. Kiểm lại nguyên tệp offline. Không thể tách tác động prompt khỏi thay đổi luồng tự chủ và xử lý bằng chứng. Không suy điểm dịch từ Bible.
+
+## QA Helium High 4×4
+
+Ngày 26/12 Tuan chọn Helium High sau so sánh tuần tự bốn model trên 337 câu. Trên 313 câu chung, số đạt của Helium Medium, High, Neon Low và Medium là 298, 300, 288 và 301. High không có lỗi vừa hoặc nặng và rẻ hơn Neon Medium theo đơn giá API quy đổi. Bỏ so quota chung. Thiếu đối chứng ảnh đơn cùng cấu hình High. Giữ tên từ phim dù nghi có lỗi kịch bản.

@@ -365,3 +365,7 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Kiểm quan hệ khi dùng cách xưng hô thay tên, bao gồm đồng bộ và từ chối dẫn chứng không hợp lệ.
 
 [Bằng chứng và giới hạn](qa.md#thử-nghiệm-vai-trò-chuyên-gia-ngày-2612).
+
+## QA Helium High 4×4
+
+- [ ] Lưu cấu hình Helium High và xác minh offline trên dữ liệu giả, không chạy lại phim hoặc chấm lại.
