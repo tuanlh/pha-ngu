@@ -200,4 +200,18 @@ Job mới mặc định dùng E tự kiểm Helium Medium, tôn trọng model v�
 QA E phải chạy được từ checkout sạch trên Windows với Project tổng hợp riêng, CLI giả và model do người kiểm chọn. Dừng trước suy luận khi sai mã, schema, nguồn, mốc, Project, Bible, ngữ cảnh nối hoặc model. Không cần dữ liệu phim hay tài khoản dịch thật.
 
 ### Film Bible trong E
-Mỗi đoạn của job E thường phải lập hoặc bổ sung hồ sơ trước bản nháp ngay cả với Project rỗng. Dùng hồ sơ ngay để dịch và soát trong một phiên. Giữ hướng xưng hô, mốc chuyển biến và căn cứ. Tách điều chưa chắc, giữ khóa, sửa tay và ranh giới Project. Không thay đầu vào hoặc kết quả QA khóa.
+Job E thường lập hoặc bổ sung hồ sơ ngay cả với Project rỗng. AGY tự chọn thứ tự dịch, xem ảnh, sửa hồ sơ và soát trong một phiên. Giữ hướng xưng hô, mốc chuyển biến và căn cứ. Tách điều chưa chắc, giữ khóa, sửa tay và ranh giới Project. Không thay đầu vào hoặc kết quả QA khóa.
+
+## AGY tự quyết quy trình dịch
+
+Theo yêu cầu Tuan ngày 26/12, E thường giao một mục tiêu cho toàn job. AGY tự chọn công cụ, cách chia việc, ủy quyền, thời điểm và số lần sửa Bible, xem ảnh, dịch và kiểm. Chỉ nghiệm thu sản phẩm cuối. Quy định này thay yêu cầu lập Bible trước nháp và biên nhận thao tác của E thường. Giữ nguồn, xác nhận tay, Project, STOP, phát hiện lặp, mất tiến triển và đo đạc.
+
+## Vai trò biên dịch phim trong E
+
+Tuan duyệt định vai chuyên gia biên dịch và biên tập lời thoại phim Trung Quốc sang tiếng Việt trong E thường. Giữ toàn quyền lựa chọn phương pháp và công cụ.
+
+Khi kiểm quan hệ E, tách dẫn chứng xác định danh tính khỏi dẫn chứng cho lượt đối đáp. Giữ kiểm chữ nguồn cho từng tên, thuật ngữ và bí danh.
+
+Với Vision, giữ riêng đề xuất chỉ có trên hình và thiếu bằng chứng chữ. Cho phép thiếu chiều xưng hô chưa có chứng cứ.
+
+Giữ nguyên mô tả dài. Khi chỉ có xưng hô một chiều, kiểm đúng chiều tại lời dẫn dùng vai thay tên. Tách tóm tắt dựa vào mục chưa xác minh khỏi lịch sử chính.

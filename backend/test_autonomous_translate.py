@@ -35,30 +35,28 @@ class OfflineRoute(unittest.TestCase):
 
     def fake(self, evidence, ws, goal, **options):
         self.calls.append(ws)
-        self.assertTrue(options["require_draft"])
+        self.assertTrue(options["agent_led"])
+        self.assertNotIn("require_draft", options)
+        self.assertNotIn("read_file", goal)
+        self.assertNotIn("draft.tsv", goal)
         self.assertTrue((ws / "frames/001.jpg").is_file())
         self.assertTrue((ws / "Bible.json").is_file())
         rows = [line.split("\t") for line in (ws / "thoại.tsv").read_text(encoding="utf8").splitlines()[1:]]
         row = rows[0]
         text = "\n".join("\t".join(cells[:3] + ["甲", "?", "Xin chào."]) for cells in rows)
-        for name in ["draft.tsv", "final.tsv", "review.txt"]:
-            (ws / "out" / name).write_text(text, encoding="utf8")
+        (ws / "out/final.tsv").write_text(text, encoding="utf8")
         (ws / "out/summary.txt").write_text("Xin chào.", encoding="utf8")
         write_json(ws / "out/bible-update.json",
                    dict(characters=[], relationships=[], glossary=[], uncertain=[],
-                        summary_refs=[list(map(int, row[:3]))]))
+                        summary_refs=[int(row[0])]))
         return {}
 
     def run_stage(self):
         with patch.object(self.client, "chat", side_effect=AssertionError("unexpected fallback")):
             ct.run(self.src, self.out, self.client)
 
-    def test_resume_context_image_hash_and_stop(self):
-        def interrupt(*args, **kwargs):
-            if self.calls:
-                raise RuntimeError("interrupted")
-            return self.fake(*args, **kwargs)
-        with patch.object(self.client, "run_autonomous_task", side_effect=interrupt):
+    def test_resume_image_hash_and_stop(self):
+        with patch.object(self.client, "run_autonomous_task", side_effect=RuntimeError("interrupted")):
             with self.assertRaisesRegex(RuntimeError, "interrupted"):
                 self.run_stage()
         self.assertFalse(self.out.exists())
@@ -69,16 +67,24 @@ class OfflineRoute(unittest.TestCase):
                 self.run_stage()
             stop.unlink()
             self.run_stage()
-            self.assertEqual(len(self.calls), 2)
-            self.assertIn("TRUOC-1", (self.calls[1] / "context.tsv").read_text(encoding="utf8"))
-            self.assertEqual(read_json(self.calls[1] / "Bible.json")["summary"], "Xin chào.")
             self.assertEqual(len(read_json(self.out)), 2)
             self.run_stage()
-            self.assertEqual(len(self.calls), 2)
+            self.assertEqual(len(self.calls), 1)
             (self.frames / ct.vision_speakers.frame_name(self.lines[1])).write_bytes(b"changed")
             self.run_stage()
-            self.assertEqual(len(self.calls), 3)
-            self.assertEqual(len(set(self.calls)), 3)
+            self.assertEqual(len(set(self.calls)), 2)
+
+    def test_agent_owns_wording_and_has_source_evidence(self):
+        evidence = {"kind": "ocr", "cues": [{"start_ms": 1, "end_ms": 600, "text": "原文"}]}
+        with patch.object(ct, "load_evidence", return_value=evidence), \
+                patch.object(ct, "apply_evidence", side_effect=AssertionError), \
+                patch.object(ct, "guard_unclear_dialogue", side_effect=AssertionError), \
+                patch.object(ct, "restore_split_lineage", side_effect=AssertionError), \
+                patch.object(ct.name_variants, "consolidate", side_effect=AssertionError), \
+                patch.object(self.client, "run_autonomous_task", side_effect=self.fake):
+            self.run_stage()
+            self.assertEqual(read_json(self.calls[0]/"subtitles.json"), evidence["cues"])
+            self.assertEqual(read_json(self.out)[0]["vi"], "Xin chào.")
 
     def test_resume_after_project_commit_ignores_own_changes_only(self):
         import project_bible
@@ -95,21 +101,21 @@ class OfflineRoute(unittest.TestCase):
                 self.run_stage()
             self.assertEqual(read_json(self.root/"project-sync.json")["state"], "pending")
             saved = project_bible.load(project, "p")
-            self.assertEqual(len(saved["e_history"]), 2)
+            self.assertEqual(len(saved["e_history"]), 1)
             self.assertEqual(read_json(self.calls[0]/"Bible.json")["notes"], "notes")
             self.run_stage()
             self.run_stage()
-            self.assertEqual(len(self.calls), 2)
+            self.assertEqual(len(self.calls), 1)
             self.assertEqual(project_bible.load(project, "p"), saved)
             saved["story_memory"]["rolling_summary"] = "manual"
             project_bible.save(project, saved)
             self.run_stage()
-            self.assertEqual(len(self.calls), 4)
+            self.assertEqual(len(self.calls), 2)
             self.assertEqual(read_json(self.calls[-1]/"Bible.json")["project_overview"], "manual")
-            self.assertEqual(len(project_bible.load(project, "p")["e_history"]), 2)
+            self.assertEqual(len(project_bible.load(project, "p")["e_history"]), 1)
 
-    def test_exactly_eight_previous_lines_and_project_isolation(self):
-        lines = [dict(zh="你好", start_ms=i*1000+1, end_ms=i*1000+600) for i in range(10)]
+    def test_one_goal_across_old_limits_and_project_isolation(self):
+        lines = [dict(zh="你好", start_ms=i*1000+1, end_ms=i*1000+600) for i in range(416)]
         write_json(self.src, lines + self.lines[1:])
         for line in lines:
             (self.frames / ct.vision_speakers.frame_name(line)).write_bytes(b"frame")
@@ -123,15 +129,18 @@ class OfflineRoute(unittest.TestCase):
             self.assertFalse(self.calls)
             os.environ["DUB_PROJECT_ID"] = "p"
             self.run_stage()
-            context = (self.calls[1] / "context.tsv").read_text(encoding="utf8").splitlines()
-            self.assertEqual([s.split("\t")[0] for s in context], [f"TRUOC-{i}" for i in range(3, 11)])
-            self.assertEqual(len(read_json(self.out)), 11)
+            self.assertEqual(len(self.calls), 1)
+            self.assertEqual(len(read_json(self.out)), 417)
+            self.assertTrue((self.calls[0]/"frames/417.jpg").is_file())
+            journal = read_json(self.root / "project-sync.json")
+            self.assertEqual(journal["state"], "synced")
+            self.assertEqual(len(journal["bible"]["e_sections"]), 1)
             self.assertEqual(read_json(project / "bible.json")["project_id"], "p")
 
-    def test_invalid_second_update_does_not_publish_partial_bible(self):
+    def test_invalid_final_update_does_not_publish_partial_bible(self):
         def invalid(evidence, ws, goal, **options):
             result = self.fake(evidence, ws, goal, **options)
-            if len(self.calls) == 2:
+            if len(self.calls) == 1:
                 path = ws / "out/bible-update.json"
                 write_json(path, {**read_json(path), "project_id": "foreign"})
             return result
@@ -146,8 +155,80 @@ class OfflineRoute(unittest.TestCase):
             self.assertFalse((self.root / "project-sync.json").exists())
             self.assertFalse(self.out.exists())
             self.run_stage()
-            self.assertEqual(len(self.calls), 3)
-            self.assertEqual(len(read_json(project / "bible.json")["e_history"]), 2)
+            self.assertEqual(len(self.calls), 2)
+            self.assertEqual(len(read_json(project / "bible.json")["e_history"]), 1)
+
+    def test_manual_edits_and_project_portrait_reach_agent(self):
+        import project_bible
+        project = self.root/"projects"/"p"
+        book = project_bible.empty("p")
+        book["characters"].append(dict(id="who", zh="甲", vi="Giáp", locked=True,
+                                       portraits=[dict(path="face.jpg", source="manual")]))
+        project_bible.save(project, book)
+        (project/"face.jpg").write_bytes(b"face")
+        manual = self.root/"manual.json"
+        write_json(manual, [dict(zh="你好", start_ms=1, vi="Đã duyệt", speaker="乙", listener="甲")])
+        with patch.dict(os.environ, {"DUB_PROJECT_DIR": str(project), "DUB_PROJECT_ID": "p",
+                                    "DUB_CONFIRMED_DIALOGUE": str(manual)}), \
+                patch.object(self.client, "run_autonomous_task", side_effect=self.fake):
+            self.run_stage()
+            ws = self.calls[0]
+            portrait = read_json(ws/"Bible.json")["portraits"][0]
+            self.assertTrue(portrait["manual"])
+            self.assertEqual((ws/portrait["file"]).read_bytes(), b"face")
+            row = read_json(self.out)[0]
+            self.assertEqual((row["vi"], row["speaker_guess"]), ("Đã duyệt", "乙>甲"))
+            with patch.dict(os.environ, {"DUB_PROJECT_VISION_REFS": "0"}):
+                self.run_stage()
+                self.assertFalse((self.calls[-1]/"portraits").exists())
+
+    def test_pinned_fixture_keeps_original_scope_before_any_tool_call(self):
+        import hashlib
+        job = self.root/"qa-locked-work"/"job"
+        job.mkdir(parents=True)
+        manifest = job/"qa-input.json"
+        write_json(manifest, dict(model="test", project="p", job="job", count=len(self.lines)))
+        with patch.dict(os.environ, {"DUB_QA_MODEL":"test", "DUB_PROJECT_ID":"p", "DUB_EPISODE_ID":"job",
+                                    "DUB_QA_SHA256":hashlib.sha256(manifest.read_bytes()).hexdigest()}):
+            with self.assertRaisesRegex(ValueError, "Unexpected QA job"):
+                app.locked_inputs(manifest, job/"translation.json", self.src, self.lines)
+
+    def test_confirmed_ocr_variant_and_bible_replay_keep_source(self):
+        line = dict(zh="这不是周家的镇泉金蝉吗？", start_ms=900, end_ms=2200)
+        cue = dict(text="这不是周家的镇泉金蟾吗", start_ms=1000, end_ms=2000, samples=4, confidence=.98)
+        support = {**cue, "text": "他们供的金蟾", "start_ms": 8000, "end_ms": 9500}
+        manual = self.root/"manual.json"
+        write_json(manual, [dict(zh=cue["text"], start_ms=900, vi="Đã xác nhận.")])
+        write_json(self.src, [line])
+        (self.frames/ct.vision_speakers.frame_name(line)).write_bytes(b"face")
+        project = self.root/"projects"/"p"
+
+        def fake(evidence, ws, goal, **options):
+            response = self.fake(evidence, ws, goal, **options)
+            path = ws/"out/bible-update.json"
+            item = dict(zh="金蟾", vi="Kim Thiềm", kind="term", meaning="Cóc vàng", refs=[1])
+            write_json(path, {**read_json(path), "glossary": [item]})
+            return response
+
+        with patch.dict(os.environ, {"DUB_PROJECT_DIR": str(project), "DUB_PROJECT_ID": "p",
+                                    "DUB_CONFIRMED_DIALOGUE": str(manual)}), \
+                patch.object(ct, "load_evidence", return_value={"kind":"ocr", "cues":[cue, support]}), \
+                patch.object(self.client, "run_autonomous_task", side_effect=fake):
+            self.run_stage()
+        self.assertIn(line["zh"], (self.calls[0]/"thoại.tsv").read_text(encoding="utf8"))
+        row = read_json(self.out)[0]
+        self.assertEqual(row["vi"], "Đã xác nhận.")
+        self.assertEqual(row["source_subtitles"], [cue["text"]])
+        self.assertEqual(read_json(project/"bible.json")["glossary"][0]["zh"], "金蟾")
+
+    def test_film_translator_role_is_part_of_normal_task(self):
+        for images in (False, True):
+            goal = app.task(337, images)
+            self.assertTrue(goal.startswith("Bạn là chuyên gia biên dịch và biên tập lời thoại phim Trung Quốc sang tiếng Việt"))
+            self.assertIn("dụng ý của nguyên tác", goal)
+            self.assertIn("toàn quyền lựa chọn", goal)
+            self.assertIn("337 câu", goal)
+            self.assertNotIn(app.FILM_TRANSLATOR_ROLE, app.task(337, images, locked=True))
 
     def test_invalid_tsv(self):
         for text in ["", "1\t1\t601\t甲\t?\tHello", "1\t1\t600\tbad\t?\tHello",

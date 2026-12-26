@@ -50,19 +50,16 @@ if accumulating:
     updates = dict(characters=[], relationships=[], glossary=[], uncertain=[], summary_refs=[ref])
     if "林河" in rows[0]:
         updates["characters"].append(dict(zh="林河", vi="Lâm Hà", aliases=[], titles=[], role="", refs=[ref]))
-    Path("out/bible-update.json").write_text(json.dumps(updates), encoding="utf8")
-    read(8, "out/bible-update.json")
-    deadline = time.monotonic() + 4
-    while not Path("bible-read.json").is_file():
-        if time.monotonic() >= deadline:
-            raise RuntimeError("Missing host acknowledgement")
-        time.sleep(0.01)
 tsv = "".join("\t".join(row.split("\t")[:3] + ["甲", "?", "Xin chào."]) + "\n" for row in rows)
-Path("out/draft.tsv").write_text(tsv, encoding="utf8")
-read(7, "out/draft.tsv")
+if not accumulating:
+    Path("out/draft.tsv").write_text(tsv, encoding="utf8")
+    read(7, "out/draft.tsv")
 summary = "Lâm Hà đến." if "林河" in rows[0] else "Xin chào."
 Path("out/summary.txt").write_text(summary if accumulating else "synthetic summary", encoding="utf8")
-Path("out/review.txt").write_text("synthetic review", encoding="utf8")
+if not accumulating:
+    Path("out/review.txt").write_text("synthetic review", encoding="utf8")
 Path("out/final.tsv").write_text(tsv, encoding="utf8")
+if accumulating:
+    Path("out/bible-update.json").write_text(json.dumps(updates), encoding="utf8")
 emit(event="result", result=dict(status="SUCCESS", conversation_id="offline", usage={
     "input_tokens":11, "cache_read_tokens":7, "output_tokens":6, "thinking_tokens":2, "total_tokens":17}))

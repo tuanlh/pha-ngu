@@ -942,8 +942,9 @@ mod tests {
             "if args == ['login', '--status']:",
             "    sys.exit(0)",
             "if args == ['models']:",
+            "    with hits.open('a', encoding='utf-8') as f: f.write('models\\n')",
+            "    if mode == 'slow': time.sleep(0.25)",
             "    if mode == 'fail':",
-            "        with hits.open('a', encoding='utf-8') as f: f.write('1\\n')",
             "        sys.stderr.write('authentication required\\n')",
             "        sys.exit(1)",
             "    print('gemini-helium-medium\\tGemini Helium (Medium)')",
@@ -951,14 +952,8 @@ mod tests {
             "if args == ['usage']:",
             "    print('Gemini Models\\tFive Hour Limit Remaining\\t90%\\t2026-12-23T17:00:00Z')",
             "    sys.exit(0)",
-            "with hits.open('a', encoding='utf-8') as f: f.write('1\\n')",
-            "if mode == 'slow':",
-            "    time.sleep(0.25)",
-            "for line in sys.stdin:",
-            "    if not line.strip(): continue",
-            "    u = {'input_tokens': 10, 'cache_read_tokens': 0, 'output_tokens': 2, 'thinking_tokens': 1, 'total_tokens': 12}",
-            "    print(json.dumps({'event':'init','conversation_id':'c1'}), flush=True)",
-            "    print(json.dumps({'event':'result','result':{'conversation_id':'c1','status':'SUCCESS','response':'OK','num_turns':1,'usage':u}}), flush=True)",
+            "with hits.open('a', encoding='utf-8') as f: f.write('unexpected-probe\\n')",
+            "sys.exit(1)",
         ]
         .join("\n");
         std::fs::write(&fake_py, fake_script).unwrap();

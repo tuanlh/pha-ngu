@@ -78,31 +78,11 @@ def launch_directory(workspace, executable):
     return local
 
 
-def update_receipt(path):
-    stat = path.stat()
-    if stat.st_size > 1024 * 1024:
-        raise ValueError("E Bible update too large")
-    return stat.st_mtime_ns, hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def acknowledge_update(workspace):
-    if (workspace / "out/draft.tsv").exists():
-        raise RuntimeError("E draft existed before update review")
-    receipt = update_receipt(workspace / "out/bible-update.json")
-    _record(workspace / "bible-read.json", {"sha256": receipt[1]})
-    return receipt
-
-
-def check_update(workspace, receipt):
-    update = workspace / "out/bible-update.json"
-    draft = workspace / "out/draft.tsv"
-    stamp = draft.stat()
-    if update_receipt(update) != receipt or getattr(stamp, "st_birthtime_ns", stamp.st_ctime_ns) < receipt[0]:
-        raise RuntimeError("E Bible changed after review or written after the draft")
+AGENT_PROMPT = "Hoàn thành mục tiêu trong TASK.md theo AGENTS.md. Bạn tự chọn cách làm và công cụ."
 
 
 def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagent=False,
-             stop_root=None, require_draft=False):
+             stop_root=None, require_draft=False, agent_led=False):
     """One fresh, explicitly authorized workspace and evidence directory per invocation."""
     root, workspace = Path(root).resolve(), Path(workspace).resolve()
     if not isinstance(goal, str) or not goal.strip():
@@ -121,18 +101,16 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
     install_dialogue_rules(workspace)
     with (workspace / "TASK.md").open("x", encoding="utf8", newline="") as task:
         task.write(goal)
-    receipt = None
-    required = {workspace / "AGENTS.md", workspace / "TASK.md"}
+    prompt = AGENT_PROMPT if agent_led else PROMPT
+    required = set() if agent_led else {workspace / "AGENTS.md", workspace / "TASK.md"}
     if require_draft:
         required.update(workspace / name for name in (
             "out/draft.tsv", ".agents/skills/clip-dialogue-qa/SKILL.md", "Bible.json", "thoại.tsv"))
-        if "out/bible-update.json" in goal:
-            required.update({workspace / "confirmed.json", workspace / "out/bible-update.json"})
         if (workspace / "context.tsv").stat().st_size:
             required.add(workspace / "context.tsv")
-    _record(root / "goal.json", {"prompt": PROMPT, "task": goal})
+    _record(root / "goal.json", {"prompt": prompt, "task": goal})
     argv = [executable, "--no-server", "--dangerously-skip-permissions",
-            "--model", model, "--output-format", "stream-json", "-p", PROMPT]
+            "--model", model, "--output-format", "stream-json", "-p", prompt]
     tool_counts, seen = Counter(), set()
     process = None
     reader = None
@@ -157,13 +135,18 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
 
             reader = threading.Thread(target=receive, daemon=True)
             reader.start()
+            # A busy harness can work longer than a single chat turn. Repeated
+            # heartbeats with the same step/state are not evidence of progress.
+            last_progress = time.perf_counter()
+            milestones = set()
             while True:
                 check_cancel()
                 elapsed = time.perf_counter() - started
-                if elapsed >= timeout:
+                remaining = timeout - (time.perf_counter() - last_progress if agent_led else elapsed)
+                if remaining <= 0:
                     raise TimeoutError("Autonomous turn exceeded the time gate")
                 try:
-                    line = events.get(timeout=min(1, timeout - elapsed))
+                    line = events.get(timeout=min(1, remaining))
                 except Empty:
                     continue
                 check_cancel()
@@ -185,7 +168,7 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                 if conversation and any(cid and cid != conversation for cid in ids):
                     raise RuntimeError("AGY event came from a different conversation")
                 name = step.get("tool_name")
-                if not allow_subagent and (name in {"define_subagent", "invoke_subagent"}
+                if not (allow_subagent or agent_led) and (name in {"define_subagent", "invoke_subagent"}
                                            or (step.get("subagent_info") or {}).get("subagents")):
                     raise RuntimeError("Unexpected autonomous delegation")
                 if name == "read_file" and step.get("state") == "DONE" and conversation and conversation in ids:
@@ -193,18 +176,16 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                     path = params.get("Path") or params.get("FilePath")
                     if isinstance(path, str):
                         observed = (workspace / path).resolve()
-                        update = workspace / "out/bible-update.json"
-                        if update in required and same_receipt_path(update, observed):
-                            if required - {update, workspace / "out/draft.tsv"}:
-                                raise RuntimeError("Read E inputs before the Bible update")
-                            receipt = acknowledge_update(workspace)
-                        if update in required and same_receipt_path(workspace / "out/draft.tsv", observed):
-                            raise RuntimeError("Read the E Bible update before reviewing the draft")
                         required = {p for p in required if not same_receipt_path(p, observed)}
                 sign = command_signature(step)
                 step_id = next((step[k] for k in ("step_id", "id", "step_index")
                                 if step.get(k) not in (None, "")), None)
                 marker = (step_id, sign)
+                if agent_led and step_id is not None:
+                    milestone = (step_id, kind, step.get("state"), name)
+                    if milestone not in milestones:
+                        milestones.add(milestone)
+                        last_progress = time.perf_counter()
                 if sign and (step_id is None or marker not in seen):
                     seen.add(marker)
                     tool_counts[sign] += 1
@@ -229,9 +210,10 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                                            ", ".join(sorted(p.name for p in required)))
                     if conversation and result.get("conversation_id") not in (None, "", conversation):
                         raise RuntimeError("AGY result came from a different conversation")
+                    exit_start = time.perf_counter() if agent_led else started
                     while process.poll() is None:
                         check_cancel()
-                        remaining = timeout - (time.perf_counter() - started)
+                        remaining = timeout - (time.perf_counter() - exit_start)
                         if remaining <= 0:
                             raise TimeoutError("Autonomous turn exceeded the time gate")
                         try:
@@ -240,8 +222,6 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                             continue
                     if process.returncode:
                         raise RuntimeError(f"AGY exited with code {process.returncode}")
-                    if receipt is not None:
-                        check_update(workspace, receipt)
                     return result | {"conversation_id": result.get("conversation_id") or conversation}
         finally:
             if process is not None and process.poll() is None:

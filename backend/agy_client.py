@@ -972,7 +972,7 @@ class AgyClient:
             pass
 
     def run_autonomous_task(self, root, workspace, goal, *, timeout=DEFAULT_TIMEOUT,
-                            stop_root=None, require_draft=False):
+                            stop_root=None, require_draft=False, agent_led=False):
         """Explicit full-permission, single-task mode only. Never reuse a chat session."""
         from agy_autonomous import check_stop, run_task
 
@@ -988,8 +988,8 @@ class AgyClient:
                 break
         try:
             result = run_task(root, workspace, goal, executable=self.executable,
-                              model=self.model, timeout=deadline - time.monotonic(),
-                              stop_root=stop_root, require_draft=require_draft)
+                              model=self.model, timeout=timeout if agent_led else deadline - time.monotonic(),
+                              stop_root=stop_root, require_draft=require_draft, agent_led=agent_led)
             elapsed = time.monotonic() - (deadline - timeout)
             usage = result.get("usage") or {}
             observed = {field: usage[k] for k, field in USAGE_FIELDS.items() if k in usage}
@@ -1167,7 +1167,7 @@ class AgyClient:
 
 
 def check(output):
-    """Worker `cloud-check`: list `agy` models, read quota, and send one tiny probe."""
+    """Worker `cloud-check`: list `agy` models, read quota, and probe chat only for the chat route."""
     from common import write_json
     report = {
         "ok": False,
@@ -1210,6 +1210,13 @@ def check(output):
             )
             return
 
+        if os.environ.get("DUB_TRANSLATION_MODE") == "autonomous":
+            if selected.startswith("gemini-") and any(
+                    item["remaining_pct"] <= 0 and item["pool"].lower() == "gemini models" for item in usage):
+                report.update(state="quota_exhausted", message=AGY_MESSAGES["quota_exhausted"])
+                return
+            report.update(ok=True, state="ready", message=f"Antigravity CLI ({selected}) đã đăng nhập.")
+            return
         client = AgyClient(model=selected)
         started = time.monotonic()
         text, _ = measure("probe", client.chat,

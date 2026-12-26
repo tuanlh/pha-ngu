@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 import autonomous_project_trial as trial
 from autonomous_project_trial import command_signature, validate
 from agy_client import AgyClient
-from agy_autonomous import PROMPT, same_receipt_path
+from agy_autonomous import AGENT_PROMPT, PROMPT, run_task, same_receipt_path
 
 
 class AutonomousTrialTest(unittest.TestCase):
@@ -55,7 +55,7 @@ class AutonomousTrialTest(unittest.TestCase):
                                            "tool_name": "read_file", "state": "DONE"}))
 
     def replay(self, calls, stop=False, limit=347.51, result_id="abc",
-               reads=("AGENTS.md", "TASK.md"), status="DONE", exit_code=0, step_id="abc", outer_id="abc"):
+               reads=("AGENTS.md", "TASK.md"), status="DONE", exit_code=0, step_id="abc", outer_id="abc", agent_led=False):
         with TemporaryDirectory() as folder:
             root = Path(folder).resolve()
             workspace = root / "workspace"
@@ -88,7 +88,11 @@ class AutonomousTrialTest(unittest.TestCase):
                         return proc
                     launch.side_effect = started
                 try:
-                    result = trial.run_agent(root, workspace)
+                    if agent_led:
+                        result = run_task(root, workspace, trial.GOAL, executable="fake", model=trial.MODEL,
+                                          timeout=limit, agent_led=True)
+                    else:
+                        result = trial.run_agent(root, workspace)
                 finally:
                     if stop is True:
                         launch.assert_not_called()
@@ -97,7 +101,7 @@ class AutonomousTrialTest(unittest.TestCase):
                                          ["fake", "--no-server", "--dangerously-skip-permissions"])
                         self.assertEqual(launch.call_args.kwargs["stdin"], subprocess.DEVNULL)
                         self.assertEqual(launch.call_args.args[0][3:],
-                                         ["--model", trial.MODEL, "--output-format", "stream-json", "-p", PROMPT])
+                                         ["--model", trial.MODEL, "--output-format", "stream-json", "-p", AGENT_PROMPT if agent_led else PROMPT])
                         self.assertEqual((workspace / "TASK.md").read_bytes(), trial.GOAL.encode())
                         for flag in ("--sandbox", "--settings", "--mode", "--input-format"):
                             self.assertNotIn(flag, launch.call_args.args[0])
@@ -108,6 +112,24 @@ class AutonomousTrialTest(unittest.TestCase):
                         self.assertTrue(proc.stdout.closed)
             self.assertEqual(len((root / "events.jsonl").read_text(encoding="utf8").splitlines()), len(events))
             self.assertEqual(result["status"], "DONE")
+
+    def test_agent_chooses_tools_and_delegation(self):
+        self.replay([("invoke_subagent", {"name": "review"}), ("run_command", {"CommandLine": "inspect"})],
+                    reads=(), agent_led=True)
+        with self.assertRaisesRegex(RuntimeError, "repeated"):
+            self.replay([("run_command", {"CommandLine": "same"})]*5, reads=(), agent_led=True)
+        with self.assertRaisesRegex(RuntimeError, "different conversation"):
+            self.replay([], reads=(), agent_led=True, outer_id="other")
+
+    def test_active_agent_can_run_longer_than_idle_timeout(self):
+        # Large gaps between milestones are allowed provided each is below the idle timeout.
+        import itertools
+        with patch("agy_autonomous.time.perf_counter", side_effect=itertools.count(0, 1)):
+            self.replay([("run_command", {"CommandLine": str(i)}) for i in range(8)],
+                        reads=(), limit=20, agent_led=True)
+        with patch("agy_autonomous.time.perf_counter", side_effect=itertools.count(0, 100)):
+            with self.assertRaises(TimeoutError):
+                self.replay([], reads=(), limit=20, agent_led=True)
 
     def test_required_reads_and_failure(self):
         for reads in [(), ("TASK.md",), ("AGENTS.md", "../TASK.md")]:

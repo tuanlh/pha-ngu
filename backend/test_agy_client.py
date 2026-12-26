@@ -313,6 +313,19 @@ class AgyClientTests(unittest.TestCase):
             self.assertLessEqual(timing[0]["end"], timing[1]["start"])
             self.assertNotIn("prompt", str(timing))
 
+    def test_agent_preflight_avoids_chat_and_checks_quota(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"DUB_TRANSLATION_MODE": "autonomous", "DUB_AGY_MODEL": "gemini-helium-high"}), \
+                patch.object(agy_client, "authentication_status"), \
+                patch.object(agy_client, "list_models", return_value=[("gemini-helium-high", "High")]), \
+                patch.object(agy_client, "get_usage") as usage, \
+                patch.object(agy_client, "AgyClient", side_effect=AssertionError("unexpected chat probe")):
+            for pct, expected in [(45, "ready"), (0, "quota_exhausted")]:
+                usage.return_value = [{"pool": "Gemini Models", "remaining_pct": pct}]
+                out = Path(tmp)/"check.json"
+                cloud.check(out)
+                self.assertEqual(json.loads(out.read_text(encoding="utf8"))["state"], expected)
+
     def test_check_report_schema(self):
         class FakeClient:
             def __init__(self, model=None):

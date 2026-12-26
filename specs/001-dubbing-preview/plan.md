@@ -306,6 +306,20 @@ QA Translate với nguồn khóa dùng prepare-locked tạo job từ Project qua
 Dựng GUI và qa.exe từ Git, tạo hai tập giả và lưu model trong SQLite của Project riêng. Khóa manifest bên ngoài job, kiểm trước khi mở runtime và kiểm lại đầu vào trong backend. Chỉ chạy Translate, yêu cầu dừng ở Voice và có biên nhận đồng bộ. Đo từng pha và toàn lượt bằng telemetry, giữ cả lỗi. Chỉ tích hợp khi cổng kiểm từ checkout sạch, đối chiếu gói và rà độc lập đạt. [Lệnh chạy](../../docs/phat-trien.md#cổng-qa-e-từ-git-trên-windows).
 
 ### Tích lũy Film Bible
-Rust cấp notes từ Project của job. Backend đóng gói profile và Bible, kiểm bản cập nhật theo đoạn, chuyển tiếp dữ liệu có hiệu lực cùng tám câu trước. Rust kiểm liên tục sau Translate rồi phát lại project-sync.json dưới khóa ghi. Giữ đường retry cuối job. Chỉ nhận dữ liệu E theo hợp đồng mới, giữ nguyên QA khóa và chat.
+Rust cấp notes từ Project của job. Backend đóng gói hồ sơ và toàn bộ nguồn job, kiểm bản cập nhật cuối rồi chuyển hồ sơ có hiệu lực sang job kế tiếp. Rust kiểm liên tục sau Translate rồi phát lại project-sync.json dưới khóa ghi. Giữ đường retry cuối job. Chỉ nhận dữ liệu E theo hợp đồng mới, giữ nguyên QA khóa và chat.
 
 Khi restart Translate, chỉ khôi phục prior khi mã commit dành trước, biên nhận, Project, job và hash snapshot còn khớp. Lần retry so policy hiện hành và giữ strict_lock khi có thay đổi. Khi bản ghi Project bị sửa, dùng lại dữ liệu mới và bỏ đề xuất chuyển biến phụ thuộc cặp cũ.
+
+## AGY tự quyết quy trình dịch
+
+Tách E thường khỏi chuẩn hóa tên, giới hạn khối và hậu sửa câu của chat. Dùng một workspace, một lần gọi CLI, truyền nguồn, ảnh nếu bật, Bible, xác nhận và quy tắc. Kiểm TSV và Bible cuối trước ghi, giữ checkpoint và đồng bộ theo Project. Tách đường QA đã khóa và phát lại biên bản cũ. Kiểm cả phiên giả qua CLI và dữ liệu tổng hợp.
+
+## Vai trò biên dịch phim trong E
+
+Đưa vai trò vào đầu task của E thường, bao gồm trong khóa checkpoint. Kiểm thử độc lập với Vision bật và tắt. Chạy hai nhánh Helium Medium và High trong bản sao riêng, mỗi nhánh kế thừa hồ sơ từ 01 sang 02.
+
+Dùng hàng dịch cuối và mốc nguồn khi kiểm quan hệ, cả khi đồng bộ lại. Kiểm offline từ tệp nguyên vẹn, tách số đo trước và sau sửa, không gọi lại AGY.
+
+Đối chiếu trạng thái chưa xác minh khi phát lại. Không đưa tên chỉ dựa trên ảnh vào quan hệ chính thức. Giữ hai ô rỗng cùng chiều nếu chưa có lời đáp.
+
+Đối chiếu SHA và kiểm lại tệp đã ghi trước khi đồng bộ offline. Mọi thay đổi sau thử nghiệm được kiểm riêng, không thay điểm đã khóa.

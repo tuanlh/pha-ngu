@@ -129,25 +129,112 @@ class Evidence(unittest.TestCase):
         self.assertEqual(effective["summary"], self.section["summary"])
         self.assertEqual(effective["project_overview"], "Bản cũ")
 
-    def test_update_receipt_order_and_revision(self):
-        from agy_autonomous import acknowledge_update, check_update, update_receipt
-        import os
+    def test_agent_can_revise_after_draft_and_cite_by_id(self):
         with tempfile.TemporaryDirectory() as folder:
-            ws = Path(folder)
-            update = ws / "out/bible-update.json"
-            write_json(update, self.delta)
-            (ws / "out/draft.tsv").touch()
-            with self.assertRaises(RuntimeError):
-                acknowledge_update(ws)
-            receipt = update_receipt(update)
-            check_update(ws, receipt)
-            update.write_text("{}", encoding="utf8")
-            with self.assertRaises(RuntimeError):
-                check_update(ws, receipt)
-            future = receipt[0] + 10000000000
-            os.utime(update, ns=(future, future))
-            with self.assertRaises(RuntimeError):
-                check_update(ws, update_receipt(update))
+            path = Path(folder)/"out/bible-update.json"
+            write_json(path, {})
+            (path.parent/"draft.tsv").touch()
+            self.delta["characters"][0]["refs"] = [1]
+            write_json(path, self.delta)
+            update = ab.read_update(path, self.lines)
+            self.assertEqual(update["characters"][0]["refs"], [[1, 40, 100]])
+            ab.validate(update, self.lines, "Đến Bắc Thành.")
+            for bad in [0, 2, -1, True, [1, 40, 101]]:
+                write_json(path, {**self.delta, "summary_refs": [bad]})
+                with self.assertRaises(ValueError):
+                    ab.validate(ab.read_update(path, self.lines), self.lines, "Đến Bắc Thành.")
+
+    def test_ambiguity_does_not_erase_unrelated_claims_on_same_cue(self):
+        self.section["agent_led"] = True
+        self.delta["uncertain"].append(dict(note="Chưa rõ người đi cùng", refs=[[1,40,100]]))
+        self.section["summary"] = "Hai người đến thành."
+        new = self.merge()
+        self.assertEqual(len(new["relationships"]), 1)
+        self.assertEqual(len(new["characters"]), 2)
+        self.assertEqual(new["e_summary"], self.section["summary"])
+        self.assertNotIn("Chưa rõ", str(ab.effective(new, {}, "", [])))
+        self.assertEqual(new["e_history"][-1]["statuses"]["uncertain"], ["uncertain"])
+
+    def test_address_instead_of_names_requires_grounded_pair_and_matching_cue(self):
+        self.lines.append(dict(zh="兄长慢走", start_ms=200, end_ms=400, speaker_guess="王松>林河"))
+        self.delta["relationships"][0]["refs"] = [[2, 200, 400]]
+        self.section["agent_led"] = True
+
+        def check(rows):
+            ab.validate(self.delta, self.lines, "Hai anh em.", translated=rows)
+
+        check(self.lines)
+        for bad in [dict(speaker_guess="王松>他"), dict(speaker_guess="?>林河"),
+                    dict(start_ms=201), dict(speaker_guess="林河>王松>林河")]:
+            with self.assertRaises(ValueError):
+                check([self.lines[0], {**self.lines[1], **bad}])
+        with patch.dict(self.delta, {"characters": self.delta["characters"][:1]}):
+            with self.assertRaises(ValueError):
+                check(self.lines)
+        with patch.dict(self.delta["relationships"][0], {"transition_zh": "不存在"}):
+            with self.assertRaises(ValueError):
+                check(self.lines)
+        with tempfile.TemporaryDirectory() as tmp:
+            job, project = Path(tmp)/"job", Path(tmp)/"p"
+            write_json(job/"translation.json", self.lines)
+            project_sync.queue(job, self.book, dict(e_sections=[self.section]), "job", "title",
+                               "auto_merge_safe", None, [], translated=self.lines)
+            project_sync.retry(job, project, "p", "job")
+            self.assertEqual(len(pb.load(project, "p")["relationships"]), 1)
+
+    def test_visual_only_observations_are_not_confirmed(self):
+        self.delta["characters"][0]["zh"] = "张林河"
+        self.delta["relationships"][0]["a"] = "张林河"
+        self.delta["glossary"][0]["zh"] = "京城"
+        args = self.delta, self.lines, "两人入城", self.lines
+        with self.assertRaises(ValueError):
+            ab.section_evidence(*args, False)
+        flags = ab.section_evidence(*args, True)
+        self.assertEqual(flags["unverified"], {"characters":[0], "relationships":[0], "glossary":[0]})
+        self.section.update(agent_led=True, **flags)
+        book = ab.merge(self.book, [self.section], "job", "Episode", "auto_merge_safe")
+        self.assertEqual([x["zh"] for x in book["characters"]], ["王松"])
+        self.assertFalse(book["relationships"] or book["glossary"])
+        self.assertEqual(ab.effective(book, {}, "", [])["unverified_visual"]["glossary"][0]["zh"], "京城")
+        with patch.dict(self.delta["characters"][0], {"refs":[[1,40,999]]}):
+            with self.assertRaises(ValueError):
+                ab.section_evidence(*args, True)
+
+    def test_one_way_address_keeps_unknown_reverse_pair_empty(self):
+        rel = self.delta["relationships"][0]
+        rel["b_to_a"] = dict(self_vi="", other_vi="")
+        self.assertEqual(self.merge()["relationships"][0]["b_to_a"], rel["b_to_a"])
+        with patch.dict(rel, {"a_to_b": rel["b_to_a"]}):
+            with self.assertRaises(ValueError):
+                self.merge()
+
+    def test_long_role_direction_and_visual_summary(self):
+        self.delta["characters"][0]["role"] = "mô tả " * 40 + "nhân vật"
+        self.lines.append(dict(zh="兄长", start_ms=200, end_ms=400, speaker_guess="王松>林河"))
+        rel = self.delta["relationships"][0]
+        rel.update(refs=[[2,200,400]], b_to_a=dict(self_vi="", other_vi=""))
+        args = self.delta, self.lines, "Đến Kinh Thành.", self.lines
+        with self.assertRaises(ValueError):
+            ab.section_evidence(*args, False)
+        self.lines[-1]["speaker_guess"] = "林河>王松"
+        self.delta["glossary"][0].update(zh="京城", vi="Kinh Thành")
+        self.section.update(agent_led=True, summary=args[2], **ab.section_evidence(*args, True))
+        book = ab.merge(self.book, [self.section], "job", "Episode", "auto_merge_safe")
+        self.assertFalse(book["story_memory"]["episode_summaries"])
+        self.assertFalse(ab.effective(book, {}, "", [])["summary"])
+        self.assertEqual(len(book["relationships"]), 1)
+
+    def test_visual_relationship_summary_is_separate(self):
+        self.lines.append(dict(zh="兄长慢走", start_ms=200, end_ms=400, speaker_guess="?>?"))
+        self.delta["relationships"][0]["refs"] = self.delta["summary_refs"] = [[2,200,400]]
+        summary = "Hai người là anh em."
+        flags = ab.section_evidence(self.delta, self.lines, summary, self.lines, True)
+        self.section.update(agent_led=True, summary=summary, **flags)
+        book = ab.merge(self.book, [self.section], "job", "Episode", "auto_merge_safe")
+        self.assertFalse(book["story_memory"]["episode_summaries"])
+        effective = ab.effective(book, {}, "", [])
+        self.assertFalse(effective["summary"])
+        self.assertEqual(effective["unverified_visual"]["provisional_summary"], summary)
 
     def test_retry_respects_new_policy(self):
         with tempfile.TemporaryDirectory() as temp:

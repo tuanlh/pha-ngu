@@ -43,10 +43,11 @@ def run():
             require(saved["stage"] == "Voice" and saved["status"] == "Paused", "Wrong stage")
             require(read(folder / "project-sync.json")["state"] == "synced", "Pending Project")
             books = sorted((folder / "autonomous").glob("*/workspace/Bible.json"))
-            require(len(books) == len(lines), "Unexpected session count")
-            require(read(books[-1])["characters"][0]["vi"] == "Lâm Hà", "Missing continuity")
+            require(len(books) == 1, "Unexpected session count")
+            cast = read(books[0])["characters"]
+            require(cast[0]["vi"] == "Lâm Hà" if number else not cast, "Unexpected prior cast")
             require(read(books[0])["notes"] == "Synthetic note", "Project notes lost")
-            require(len(read(bible)["characters"]) == 1 and len(read(bible)["e_history"]) == 2+number,
+            require(len(read(bible)["characters"]) == 1 and len(read(bible)["e_history"]) == 1+number,
                     "Wrong persisted Project")
             require(timer.end(time.perf_counter()-timer.begin, True) == "ok", "Job failed")
         status = "ok"

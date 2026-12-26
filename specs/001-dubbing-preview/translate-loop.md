@@ -99,11 +99,23 @@ Tách người nói, người nghe và người được nhắc. Kiểm lời đ
 
 Phiên tự chủ một nhiệm vụ dùng [hợp đồng tệp](contracts/stages.md#hợp-đồng-tự-chủ-một-nhiệm-vụ). Chat nhiều lượt vẫn trao đổi NDJSON. Năm hướng nghiên cứu tách khỏi thay đổi vận chuyển mục tiêu.
 
-Mặc định mới từ GUI là E tự kiểm mỗi đoạn, chưa bật subagent. Thiếu công cụ đọc tệp bắt buộc, sai ID, thời gian, nhãn hoặc thiếu tự kiểm làm dừng đoạn. Chỉ chuyển sang chat cho job mới khi người dùng chọn, hoặc giữ chat cho job cũ.
+GUI mặc định chọn E cho job mới. AGY tự quyết định có ủy quyền hay không. Sai ID, thời gian hoặc cấu trúc bàn giao làm dừng job. Chỉ chuyển sang chat cho job mới khi người dùng chọn, hoặc giữ chat cho job cũ.
 
 ## Audit 29
 
 Dùng qa/locked_smoke.py với tham số --model để kiểm E trên Windows. Luôn tạo Project thử riêng, một câu và ảnh giữ chỗ. Không dùng giá trị dịch giả để đánh giá chất lượng. Chỉ kiểm luồng, cấu hình, biên nhận và điểm dừng.
 
 ### E thường
-Đầu mỗi đoạn kiểm chứng cứ và đọc lại hồ sơ trước khi soát nháp. Chỉ nối tám câu, hồ sơ có hiệu lực và tóm tắt an toàn. Xem [hợp đồng](contracts/stages.md#bản-cập-nhật-film-bible-e-thường).
+Xem [hợp đồng hiện hành](contracts/stages.md#agy-tự-quyết-quy-trình-dịch).
+
+## AGY tự quyết quy trình dịch
+
+E thường thay các bước bắt buộc ở trên bằng mục tiêu toàn job và hợp đồng tệp cuối. AGY có thể xem lại mọi câu, dùng công cụ hoặc agent con, sửa Bible kể cả sau bản dịch. App không tự sửa câu của AGY ngoài xác nhận tay. Không dùng phiên chat để dịch thử trước job E.
+
+## Vai trò biên dịch phim trong E
+
+Giao vai trò chuyên gia điện ảnh, giữ độ tự nhiên, cảm xúc, ngữ cảnh văn hóa, quan hệ và dụng ý nguyên tác xuyên suốt. Cách thực hiện do AGY chọn.
+
+Khi xưng hô thay tên riêng, kiểm cặp vai tại câu dẫn quan hệ và tên chính từ hồ sơ có chứng cứ chữ. Nhãn không thay cho dẫn chứng tên.
+
+Giữ phân biệt chứng cứ tên bằng chữ và gợi ý dựa trên ảnh. Không bịa xưng hô ngược chiều.

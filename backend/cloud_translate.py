@@ -1897,7 +1897,7 @@ def translate_batch(client, lines, start, end, done, bible, profile, system, lab
 # Stage
 
 
-def attach_confirmed_dialogue(lines, entries):
+def attach_confirmed_dialogue(lines, entries, *, prior_lines=None):
     """Match human review data by source text and time, even if alignment changed slightly."""
     def text_key(value):
         return re.sub(r"[\W_]+", "", value or "")
@@ -1909,7 +1909,9 @@ def attach_confirmed_dialogue(lines, entries):
         start = entry.get("start_ms")
         zh = text_key(entry["zh"]) if isinstance(entry.get("zh"), str) else ""
         matches = [i for i, line in enumerate(lines) if zh and isinstance(start, int)
-                   and abs(line["start_ms"] - start) <= 750 and text_key(mandarin(line)) == zh]
+                   and abs(line["start_ms"] - start) <= 750
+                   and (text_key(mandarin(line)) == zh or
+                        (prior_lines is not None and text_key(mandarin(prior_lines[i])) == zh))]
         if len(matches) != 1 or tagged[matches[0]].get("confirmed_dialogue"):
             raise CloudError(f"Không khớp lời thoại đã xác nhận tại {start} ms: {entry.get('zh', '')}")
         fields = {key: str(entry.get(key) or "").strip()
@@ -2249,16 +2251,27 @@ def _resume_chat(path, key, lines, batches):
 
 def run(source, output, client=None):
     client = client or Client()
+    mode = os.environ.get("DUB_TRANSLATION_MODE", "chat")
+    if mode not in ("chat", "autonomous"):
+        raise ValueError("Unknown translation mode")
+    autonomous = mode == "autonomous"
+    locked = os.environ.get("DUB_QA_LOCKED")
+    accumulating = autonomous and not locked
     raw_lines = read_json(source)
     output.parent.mkdir(parents=True, exist_ok=True)
     lines = normalize_dialogue(raw_lines)
     evidence = load_evidence(os.environ.get("DUB_SUBTITLE_EVIDENCE"))
-    if evidence:
+    if evidence and not accumulating:
         lines = apply_evidence(lines, evidence)
     confirmed_path = os.environ.get("DUB_CONFIRMED_DIALOGUE")
     if confirmed_path:
-        lines = attach_confirmed_dialogue(lines, read_json(Path(confirmed_path)))
-    if budget_enabled():
+        # Existing confirmations may have been saved against OCR-corrected text.
+        prior = apply_evidence(lines, evidence) if accumulating and evidence else None
+        lines = attach_confirmed_dialogue(lines, read_json(Path(confirmed_path)), prior_lines=prior)
+    if accumulating and evidence:
+        from autonomous_translate import link_subtitles
+        lines = link_subtitles(lines, evidence["cues"])
+    if not accumulating and budget_enabled():
         extent = os.environ.get("DUB_VIDEO_END_MS", "").strip()
         video_end = int(extent) if extent.isdecimal() else None
         slots = reading_slots(lines, video_end)
@@ -2273,28 +2286,22 @@ def run(source, output, client=None):
     proj_dir = (os.environ.get("DUB_PROJECT_DIR") or "").strip()
     proj_id = (os.environ.get("DUB_PROJECT_ID") or "").strip()
     proj_bible = project_bible.load(proj_dir, proj_id) if proj_dir else None
-    if (proj_bible is not None and os.getenv("DUB_TRANSLATION_MODE") == "autonomous"
-            and not os.getenv("DUB_QA_LOCKED")):
+    if proj_bible is not None and accumulating:
         from project_sync import prior_on_resume
         proj_bible = prior_on_resume(output.parent, proj_dir, proj_bible)
     use_vision = vision_speakers.active(output)
     references = []
     if use_vision and proj_bible is not None and (os.environ.get("DUB_PROJECT_VISION_REFS") or "1") != "0":
-        references = project_bible.reference_portraits(proj_dir, proj_bible)
+        references = project_bible.reference_portraits(
+            proj_dir, proj_bible, max_chars=None if accumulating else 9)
     confirmed_references = {item["zh"] for item, _, manual in references if manual and item.get("zh")}
     transcript_raw = "\n".join(mandarin(row) for row in lines)
     prior_bible, locked_names = (
         project_bible.to_translation_prior(proj_bible, transcript_raw, confirmed_references)
         if proj_bible is not None else (None, {})
     )
-    mode = os.environ.get("DUB_TRANSLATION_MODE", "chat")
-    if mode not in ("chat", "autonomous"):
-        raise ValueError("Unknown translation mode")
-    autonomous = mode == "autonomous"
-    locked = os.environ.get("DUB_QA_LOCKED")
     if locked and (not autonomous or client.model != os.environ.get("DUB_QA_MODEL") or not use_vision):
         raise ValueError("Unexpected QA translation settings")
-    accumulating = autonomous and not locked
     if accumulating and (proj_dir or proj_id):
         from autonomous_bible import require
         require(bool(proj_id and proj_dir) and Path(proj_dir).resolve().name == proj_id
@@ -2306,34 +2313,39 @@ def run(source, output, client=None):
     else:
         raw_bible, profile = bible_with_frames(client, lines, output, prior_bible, use_vision)
     series_title = os.environ.get("DUB_SERIES_TITLE", "")
-    series = "" if autonomous and proj_dir and not locked else series_glossary.series_key(series_title)
+    series = "" if accumulating else series_glossary.series_key(series_title)
     series_entries = series_glossary.load(series)
-    locked_spellings = set(locked_names) | {zh for zh, entry in series_entries.items() if entry.get("source") == "user"}
-    locked_edits = {(fix.get("wrong"), fix.get("right")) for fix in (proj_bible or {}).get("homophone_fixes") or []
-                    if fix.get("locked")}
-    raw_bible, trusted_fixes = repair_name_evidence(raw_bible, transcript_raw)
-    recorded_fixes = raw_bible.get("homophone_fixes") or []
-    allowed = keep_ocr_spellings(lines, {fix["wrong"]: fix["right"] for fix in recorded_fixes + trusted_fixes},
-                                locked_spellings, locked_edits)
-    recorded_fixes = [fix for fix in recorded_fixes if allowed.get(fix["wrong"]) == fix["right"]]
-    trusted_fixes = [fix for fix in trusted_fixes if allowed.get(fix["wrong"]) == fix["right"]]
-    raw_bible = {**raw_bible, "homophone_fixes": recorded_fixes}
-    lines = apply_fixes(lines, recorded_fixes, trusted_fixes)
-    if not autonomous and names_review_enabled():
-        merged_names, unsure = review_names(client, lines, raw_bible, series_entries, output)
+    if accumulating:
+        # All source spellings and final editorial decisions belong to the agent.
+        bible = {**raw_bible, "profile": {"id": profile.id, "version": profile.version,
+                                         "fingerprint": profile.fingerprint}, "setting": profile.setting}
     else:
-        _, merged_names = name_variants.consolidate(lines, raw_bible)
-        unsure = []
-    merged_names = keep_ocr_spellings(lines, merged_names, locked_spellings, locked_edits)
-    if merged_names:
-        lines = name_variants.apply_mapping(lines, merged_names)
-        raw_bible = {**raw_bible, "name_variants": merged_names, **({"name_variants_unsure": unsure} if unsure else {})}
-        progress(0.14, f"Gộp {len(merged_names)} cách viết lệch của tên riêng thành một.")
-    bible = finalize(raw_bible, lines, profile, series_entries)
-    if locked_names:
-        bible = project_bible.enforce_locked_names(bible, locked_names)
-    if confirmed_references:
-        bible = project_bible.add_confirmed_reference_cast(bible, references)
+        locked_spellings = set(locked_names) | {zh for zh, entry in series_entries.items() if entry.get("source") == "user"}
+        locked_edits = {(fix.get("wrong"), fix.get("right")) for fix in (proj_bible or {}).get("homophone_fixes") or []
+                        if fix.get("locked")}
+        raw_bible, trusted_fixes = repair_name_evidence(raw_bible, transcript_raw)
+        recorded_fixes = raw_bible.get("homophone_fixes") or []
+        allowed = keep_ocr_spellings(lines, {fix["wrong"]: fix["right"] for fix in recorded_fixes + trusted_fixes},
+                                    locked_spellings, locked_edits)
+        recorded_fixes = [fix for fix in recorded_fixes if allowed.get(fix["wrong"]) == fix["right"]]
+        trusted_fixes = [fix for fix in trusted_fixes if allowed.get(fix["wrong"]) == fix["right"]]
+        raw_bible = {**raw_bible, "homophone_fixes": recorded_fixes}
+        lines = apply_fixes(lines, recorded_fixes, trusted_fixes)
+        if not autonomous and names_review_enabled():
+            merged_names, unsure = review_names(client, lines, raw_bible, series_entries, output)
+        else:
+            _, merged_names = name_variants.consolidate(lines, raw_bible)
+            unsure = []
+        merged_names = keep_ocr_spellings(lines, merged_names, locked_spellings, locked_edits)
+        if merged_names:
+            lines = name_variants.apply_mapping(lines, merged_names)
+            raw_bible = {**raw_bible, "name_variants": merged_names, **({"name_variants_unsure": unsure} if unsure else {})}
+            progress(0.14, f"Gộp {len(merged_names)} cách viết lệch của tên riêng thành một.")
+        bible = finalize(raw_bible, lines, profile, series_entries)
+        if locked_names:
+            bible = project_bible.enforce_locked_names(bible, locked_names)
+        if confirmed_references:
+            bible = project_bible.add_confirmed_reference_cast(bible, references)
     if locked:
         from autonomous_translate import locked_inputs
         bible = locked_inputs(Path(locked), output, source, lines)["bible"]
@@ -2344,12 +2356,13 @@ def run(source, output, client=None):
     if autonomous:
         from autonomous_translate import sections, translate_sections
         started = pipeline_started = first_translation = vision_finished = time.monotonic()
-        batches = list(sections(lines))
+        batches = list(sections(lines, legacy=bool(locked)))
         counts, vision_counts, seen, overlap = {}, {}, {}, False
         with timing.span("autonomous"):
             translated, summary, bible, updates = translate_sections(
                 client, lines, output, bible, use_vision, progress, waiting,
-                project=proj_bible, rules=profile.prompt_rules)
+                project=proj_bible, rules=profile.prompt_rules,
+                subtitle_evidence=evidence if accumulating else None, references=references if accumulating else ())
         if accumulating:
             write_json(output.with_name(output.name + ".final-bible.json"), {"bible": bible})
         elif summary:
@@ -2546,12 +2559,13 @@ def run(source, output, client=None):
             completed = time.monotonic()
         if tail_log:
             write_json(output.with_name(output.name + ".part-tails.json"), {str(i): tail_log[i] for i in sorted(tail_log)})
-    locked = project_bible.locked_addresses(proj_bible or {})
-    results.update(restore_split_lineage(lines, results, bible))
-    for i, line in enumerate(lines):
-        results[i] = locked_address_text(line, results[i], who.get(i), locked)
+    if not accumulating:
+        locked_addresses = project_bible.locked_addresses(proj_bible or {})
+        results.update(restore_split_lineage(lines, results, bible))
+        for i, line in enumerate(lines):
+            results[i] = locked_address_text(line, results[i], who.get(i), locked_addresses)
     rows = [{**{k: v for k, v in line.items() if k not in ("budget", "seen", "seen_high", "reply_address")},
-             "vi": (results[i] if line.get("confirmed_dialogue") else guard_unclear_dialogue(line, results[i])),
+             "vi": (results[i] if accumulating or line.get("confirmed_dialogue") else guard_unclear_dialogue(line, results[i])),
              **({"speaker_seen": line["seen"]} if line.get("seen") else {}),
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
     if accumulating:

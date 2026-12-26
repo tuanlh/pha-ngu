@@ -38,6 +38,8 @@ Workspace AGY có AGENTS.md. Phiên văn bản app giữ hợp đồng hiện c�
 
 ### Hợp đồng tự chủ một nhiệm vụ
 
+Phần dưới mô tả giao thức cũ và QA khóa. Job E thường hiện dùng [hợp đồng mục tiêu](#agy-tự-quyết-quy-trình-dịch).
+
 Một thư mục phiên mới với AGENTS.md và TASK.md UTF-8, -p yêu cầu đọc cả hai bằng read_file, không --input-format. Bắt buộc init đúng model, cwd và phiên, sự kiện đọc DONE đúng đường dẫn, result thành công và thoát mã 0. STOP, timeout, gọi lặp lần năm hoặc lỗi kết thúc lượt, giữ bằng chứng và không tự thử lại. Giữ events.jsonl, stderr.log, process.json và goal.json chứa prompt ngắn và task. Hợp đồng TSV và hồ sơ tài nguyên E giữ nguyên.
 
 Chế độ job mới mặc định autonomous, có thể chọn chat trong cấu hình. Job cũ thiếu translation_settings dùng chat. Thư mục autonomous dưới job có STOP và checkpoint riêng theo đoạn, không dùng tệp checkpoint chat. Mỗi workspace nhận Bible.json, thoại.tsv, context.tsv, confirmed.json, skill, ảnh khi bật và hai tệp hướng dẫn. Bắt buộc đọc nháp out/draft.tsv, có out/review.txt và out/final.tsv đúng sáu cột. summary.txt nếu có chỉ dùng cho mạch và ghi nhớ, không thay khóa tên. Mọi lần thử lại do tiếp tục tạo workspace mới cho đoạn thiếu. Hủy worker qua cây tiến trình Windows hiện có.
@@ -51,8 +53,28 @@ Biên nhận AGY Windows chấp nhận hai dạng đường dẫn cùng vị tr�
 prepare-locked và translate-locked cần DUB_WORK_DIR riêng, DUB_PYTHON và DUB_QA_MODEL. translate-locked kiểm SHA-256 của qa-input.json qua DUB_QA_SHA256, liên kết job với snapshot SQLite, Project, tập trước, nguồn, mốc, Bible, TSV nối, khung và CLI. Chỉ nhánh offline đã kiểm cả wrapper lẫn payload mới dùng CLI giả thay biên nhận preflight thật. Không chạy lại thư mục có .started hoặc đầu ra dịch.
 
 ### Bản cập nhật Film Bible E thường
+
+Lịch sử trước khi chuyển sang giao mục tiêu, dùng để hiểu nhật ký cũ.
 Trước nháp, đọc Bible.json, confirmed.json, nguồn và đọc lại out/bible-update.json bằng read_file. Bàn giao thêm draft.tsv, final.tsv, review.txt, summary.txt không rỗng. JSON UTF-8 tối đa 1 MiB có đúng characters, relationships, glossary, uncertain (mảng) và summary_refs. Mỗi mục có refs, cùng dạng với summary_refs là danh sách [ID từ 1, start_ms, end_ms] tăng theo ID cục bộ. Tên và thuật ngữ phải xuất hiện trong dòng dẫn. Hợp đồng chi tiết đồng nhất với INSTRUCTIONS trong backend/autonomous_bible.py.
 
 Project v2 thêm titles, e_history và e_summary tùy chọn. Ứng dụng cấp Project, job, vị trí đoạn và hash nguồn. Các trạng thái provisional, consistent, pending và uncertain do app gán. Digest checkpoint bao gồm bản cập nhật. Đồng bộ kiểm digest, Project, tập và dữ liệu dịch trước khi ghi. Giữ biên nhận để retry sau mất xác nhận.
 
 App phát bible-read.json khi đã thấy read_file nguồn, hồ sơ cập nhật và chưa có draft. Đổi tệp sau đó bị chặn. Chuyển biến có transition_zh trích từ dòng đầu được giữ theo thứ tự trong relationship_history khi cặp gốc tự động chưa sửa hoặc khóa và policy cho phép. Kể cả khi quay lại quan hệ ban đầu, mỗi chuyển biến phải có mốc sau. Đề xuất mâu thuẫn ở e_history[].conflicts, không chuyển vào nút xử lý đồng âm cũ. Mục cùng căn cứ nghi vấn bị giữ riêng. Tóm tắt nối đoạn cần tên hoặc thuật ngữ ở các dòng dẫn, nếu không có thì dùng nguyên một câu dịch có ID dẫn. Đây là điều kiện cấu trúc, chưa xác minh được nghĩa bằng máy.
+
+## AGY tự quyết quy trình dịch
+
+Thay quy định thao tác ở trên cho E thường. Một job có một phiên. Dùng công cụ và thứ tự tùy chọn. Chỉ yêu cầu out/final.tsv sáu cột, out/bible-update.json và out/summary.txt. Cho phép refs và summary_refs là danh sách ID, app bổ sung mốc từ nguồn trước kiểm và lưu. Giữ kiểm mốc nếu nhận bộ ba. Không yêu cầu nháp, xác nhận đọc hoặc review.txt. Kết thúc bằng result thành công và mã thoát 0. Dừng khi STOP, lặp hoặc không có tiến triển. Không đưa ghi chú nghi vấn vào dữ kiện chỉ vì trùng dòng. Chat và QA khóa giữ hợp đồng riêng.
+
+AGY có thể dùng phụ đề trong subtitles.json và ảnh tham chiếu cùng Project khi bật Vision và ảnh tham chiếu. App kiểm ID, mốc, bằng chứng, phiên, mã thoát, khóa và Project. Tệp translation.json giữ source_subtitles khi có chữ phụ đề trùng thời gian để kiểm lại lúc đồng bộ. Trường agent_led trong nhật ký do app đặt. Khi thiếu trường này, phát lại theo cách chia đoạn trước đây. Không tự dùng kết quả một phần khi phiên lỗi.
+
+Giới hạn chờ mặc định 300 giây tính từ khi thấy bước mới hoặc trạng thái mới của bước, không cộng dồn thời gian làm việc của các bước trước. Sự kiện lặp nguyên trạng không gia hạn. Lệnh STOP và phát hiện lần gọi giống hệt thứ năm vẫn có hiệu lực.
+
+## Vai trò biên dịch phim trong E
+
+TASK.md của E thường bắt đầu bằng vai trò chuyên gia biên dịch và biên tập lời thoại phim Trung Quốc sang tiếng Việt. Không thay hợp đồng tệp hoặc prompt QA khóa.
+
+Nếu không có đủ hai tên trực tiếp trong các câu dẫn, chỉ nhận quan hệ khi cả hai tên đều có dẫn chứng chữ ở characters trong bản cập nhật và có ít nhất một câu trong refs mang đúng hai vai, theo một trong hai chiều. Không nới mốc hay transition_zh.
+
+E có Vision tách các mục thiếu chứng cứ chữ vào unverified_visual, không thêm vào danh mục có hiệu lực. Cách xưng hô chưa rõ có thể để trống cả hai ô của một chiều, chiều kia phải có dữ liệu.
+
+Các trường văn bản mô tả role, meaning, relation và note không còn giới hạn độ dài cũ. Khi chỉ có một chiều xưng hô, nhãn vai thay tên phải khớp chiều đó. Nếu summary_refs trùng refs chưa xác minh hoặc tóm tắt nêu nguyên tên chưa xác minh, giữ bản này riêng ở unverified_visual.provisional_summary.

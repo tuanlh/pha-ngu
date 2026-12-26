@@ -353,3 +353,15 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 - [x] Kiểm build từ Git, model E trong Project giả, ca sai manifest và nội dung gói. [Bằng chứng và giới hạn](qa.md#audit-29).
 
 - [x] Kiểm tích lũy Film Bible trong E thường qua hai job tổng hợp, khóa và tranh chấp, kiểm gói và rà độc lập. [QA](qa.md#cổng-windows-sau-sửa).
+
+## AGY tự quyết quy trình dịch
+
+- [x] Kiểm đường E toàn job, tự chọn công cụ và trình tự, sửa Bible muộn, ghi nhớ, dừng và tương thích QA khóa. Đã rà độc lập và lưu [bằng chứng offline](qa.md#agy-tự-quyết-quy-trình-dịch).
+
+## Vai trò biên dịch phim trong E
+
+- [x] Kiểm prompt vai trò và chạy E thường trên hai đoạn mẫu với hai model, lưu kết quả và giới hạn.
+
+- [x] Kiểm quan hệ khi dùng cách xưng hô thay tên, bao gồm đồng bộ và từ chối dẫn chứng không hợp lệ.
+
+[Bằng chứng và giới hạn](qa.md#thử-nghiệm-vai-trò-chuyên-gia-ngày-2612).

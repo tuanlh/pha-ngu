@@ -1305,3 +1305,19 @@ Thay giới hạn chỉ lấy summary của Audit 29 cho E thường. Không th�
 Rà độc lập tìm thấy cập nhật muộn, mất mốc chuyển về, xung đột tên và danh xưng, tóm tắt lỗi thời và chính sách cũ sau khi chờ. Chọn biên nhận trước nháp, giữ lịch sử cặp có dẫn nguồn và lưu đề xuất riêng vì GUI chỉ áp dụng đồng âm. Tách project_overview khỏi diễn biến tự động. Không dựa riêng vào việc trùng tên để khẳng định vai hoặc nội dung đúng. Không dùng mô hình phụ để chấm. 15 test tập trung đạt sau sửa, chưa đo thoại thật.
 
 Vòng rà chữ xác nhận ba cấu hình đã dùng cùng bản rút gọn ở đoạn kiểm tra, kết quả khác nhau. Tách việc có đủ quan hệ khỏi việc gán vai đúng cho câu, bổ sung yêu cầu tự kiểm lượt đáp, nội tâm và quan hệ với người thứ ba ngay trong phiên. Chưa thử lại trên phim, không suy chất lượng từ CLI giả. Nếu cần định lượng sau này, chỉ thay Bible với các điều kiện khác giữ nguyên và xin duyệt trước. Ước tính từ hồ sơ cũ khoảng 139–185 nghìn token CLI cho một lượt, chưa gồm chấm thay đổi.
+
+## AGY tự quyết quy trình dịch
+
+Lượt 337 câu ở work/bible-e-3a610eb/metrics-01.json cho thấy biên nhận trước nháp loại Medium sau hai lần sửa, đồng hồ toàn phiên loại High dù có hoạt động ở giây 345,7. Cả hai mất quan hệ vợ chồng khi mô phỏng vì ghi chú trùng cue. Thay lựa chọn cũ bằng kiểm kết quả và đồng hồ mất tiến triển. Không suy mức tiết kiệm so với chat. Một phiên dài phụ thuộc quản lý ngữ cảnh của harness và mất checkpoint từng khối nếu bị ngắt. Không tự chạy lại phim.
+
+Kết quả tổng hợp qua CLI giả ghi ở [QA](qa.md#agy-tự-quyết-quy-trình-dịch). Hai job E thường mất tổng 4,59 giây gồm chuẩn bị. Kiểm QA khóa mất 3,04 giây. Không dùng các thời gian này để dự báo tốc độ AGY thật. Dùng phụ đề gốc làm chứng cứ và chỉ tính biến thể OCR cũ để nhận xác nhận tay. Cách này tránh ghi đè nguồn hoặc bỏ mất xác nhận khi hai cách viết khác nhau.
+
+## Vai trò biên dịch phim trong E
+
+Nêu chuyên môn, đối tượng khán giả và mục tiêu chất lượng ngay trong nhiệm vụ. So hai nhánh với cùng nguồn và hồ sơ khởi tạo rỗng. Không quy khác biệt với lượt cũ riêng cho vai trò vì luồng E cũng đã thay đổi.
+
+Medium đoạn 02 kết thúc thành công ở CLI nhưng app từ chối do lời xưng hô không lặp tên chính. Đối chiếu vai do AGY bàn giao chỉ là kiểm nhất quán, không chứng minh vai đúng về nghĩa. Không dùng nhãn để tự xác nhận tên không có nguồn.
+
+High đoạn 01 dẫn tên và biển hiệu từ hình. Không suy diễn các chữ đó là đúng. Giữ nguyên đề xuất ở lịch sử và cung cấp gợi ý tách biệt, không ghi vào các mục đã có căn cứ chữ.
+
+Thử nghiệm chuyên gia dùng 261.144 token Medium và 434.998 High. Điểm Bible 45 và 50 trên 68. App đã chặn hai lượt vì căn cứ không trùng nguyên tên và một lượt do giới hạn 160 ký tự cho vai. Kiểm lại nguyên tệp offline. Không thể tách tác động prompt khỏi thay đổi luồng tự chủ và xử lý bằng chứng. Không suy điểm dịch từ Bible.

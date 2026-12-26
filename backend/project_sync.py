@@ -60,9 +60,13 @@ def retry(job, project_dir, project_id, episode_id, frames_dir=None, *, current_
         options["commit_token"] = record["commit_token"]
         rows = read_json(Path(job) / "translation.json")
         require(_hash(rows) == record["translation_hash"])
-        for (start, part), section in zip(sections(rows), record["bible"]["e_sections"], strict=True):
+        updates = record["bible"]["e_sections"]
+        legacy = not any(x.get("agent_led") for x in updates)
+        for (start, part), section in zip(sections(rows, legacy=legacy), updates, strict=True):
             require(section["start"] == start)
-            validate(section["delta"], part, section["summary"])
+            held = validate(section["delta"], part, section["summary"], translated=None if legacy else part,
+                            vision=not legacy and bool(section.get("unverified")))
+            require(held == section.get("unverified", {}))
     project_bible.commit_episode(
         project_dir, original, record["bible"], sync_id=record["sync_id"],
         episode_id=episode_id, episode_title=record["episode_title"], policy=record["policy"],

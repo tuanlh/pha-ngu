@@ -2524,3 +2524,35 @@ Các lần kiểm hẹp lưu ở work/profiles trong bluegill, gồm mẫu phầ
 | Tổng 1798258591 | 2.43 | 19.97 | 8.50 | 13.93 | 1312.00 | 0.07 | 6.25 |
 | boundaries | 2.32 | 26.46 | 6.33 | 14.57 | 1311.00 | 0.18 | 25.35 |
 | Tổng 1798258752 | 2.62 | 26.37 | 6.75 | 14.57 | 1311.00 | 0.18 | 47.35 |
+
+## AGY tự quyết quy trình dịch
+
+26/12/2026, worktree trên 3a610eba. Graphify cùng HEAD, query autonomous translate_sections project_sync agy, affected translate_sections dẫn tới cloud_translate.run. Đối chiếu trực tiếp Rust, mã Python và diff vì graph không chứa thay đổi chưa commit.
+
+Kiểm offline bằng .venv và cargo test --locked --all-targets. Hồ sơ work/agent-goal-3a610eb có backend-final.log 456 đạt, qa-final.log 59 đạt, rust3.log 90 + 15 đạt. rust.log phát hiện fixture đếm chat probe cũ. Đổi fixture đếm models và từ chối chat khi kiểm E. rust2.log gặp LNK1104 lúc liên kết, lần sau đạt. recheck.log có 34 kiểm thử tập trung. Người rà độc lập tái hiện rồi kiểm lại xác nhận theo biến thể OCR, dẫn chứng thuật ngữ OCR khi lưu và giới hạn một đoạn của QA khóa. Không còn lỗi chặn ở ba ca này.
+
+E thường nhận 417 dòng qua cả hai biên cũ trong một phiên giả. Kiểm nhật ký cũ, STOP, mất tiến triển, lặp, gọi agent con giả, quyền chọn công cụ, ghi Bible sau dịch, bỏ nháp, ảnh tham chiếu, mốc sai, xác nhận và nghi vấn cùng cue. Kiểm Windows bằng qa/bible_smoke.py và qa/locked_smoke.py qua CLI giả. Ghi mẫu và tổng từng lượt ở profiles trong các thư mục dưới work. Lượt đầu offline-bible-pt0sylku 6,24 giây và offline-1798270407958810500 3,35 giây với model giả High ở QA khóa. Lượt cuối offline-bible-18wetysp 4,59 giây và offline-1798270661148673300 3,04 giây.
+
+| Lượt cuối | Giây | CPU TB % | GPU TB % | RAM đỉnh GiB | VRAM đỉnh MiB | Đọc MiB | Ghi MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bible chuẩn bị | 0,66 | 10,37 | 0 | 11,42 | 1093 | 0,05 | 1,76 |
+| Job 1 | 1,78 | 13,55 | 0 | 11,47 | 1089 | 0,02 | 3,96 |
+| Job 2 | 1,71 | 13,27 | 0 | 11,47 | 1089 | 0,03 | 3,52 |
+| QA khóa chuẩn bị | 0,65 | 13,09 | 0 | 11,48 | 1076 | 0,02 | 1,73 |
+| Từ chối đầu vào sai | 0,30 | 17,43 | 0,5 | 11,47 | 1076 | 0 | 0,20 |
+| Dịch giả lập | 1,53 | 8,71 | 0 | 11,49 | 1076 | 0 | 1,60 |
+
+Không gọi AGY thật, chạy phim, chấm lại ứng viên, đo token hay kiểm gói phát hành trong thay đổi này. Chưa kiểm khả năng tự quản lý ngữ cảnh phim dài hoặc chất lượng bản dịch thật.
+
+## Thử nghiệm vai trò chuyên gia ngày 26/12
+
+Graphify khớp 3a610eba, query autonomous_bible validate, affected backend_autonomous_bible_validate chỉ tới translate_sections và project_sync.retry. Đối chiếu worktree, mã và hồ sơ ngoài graph. Project proj-1798201050037097700-5264, mẫu phần 01, đoạn 01 và 02, 337 + 415 câu. Thư mục work/expert-e-3a610eb, metrics-01.json ghi cả hai đoạn, profiles từng job có thời gian và phần cứng từng bước, kể cả lỗi. Kiểm app qua backend, dùng lại nguồn chữ và ảnh khóa. Mỗi nhánh một Bible trống. Tệp gốc không thay đổi.
+
+| Model và đoạn | Giây toàn lượt ban đầu | CPU TB % | GPU TB % | RAM đỉnh GiB | VRAM đỉnh MiB | Đọc MiB | Ghi MiB | Token CLI | Bible |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Medium 01 | 200,46 | 5,83 | 1,18 | 12,16 | 1193 | 360,21 | 289,70 | 128627 | 25/32 |
+| Medium 02 | 192,83 | 5,29 | 1,26 | 12,39 | 1189 | 3,10 | 136,56 | 132517 | 20/36 |
+| High 01 | 335,15 | 5,21 | 0,71 | 12,01 | 1222 | 37,35 | 395,28 | 207581 | 30/32 |
+| High 02 | 323,25 | 4,81 | 0,75 | 12,29 | 1083 | 6,92 | 239,57 | 227417 | 20/36 |
+
+Bốn phiên CLI thành công. Chỉ Medium 01 qua ngay. Ba lần còn lại lưu lỗi và hash rồi đồng bộ offline từ nguyên tệp sau sửa kiểm chứng. High 01 giữ ba gợi ý chưa đủ chứng cứ chữ riêng. High 02 dùng bản chuyển tiếp trước sửa tách tóm tắt cuối. Không coi đây là bốn lượt hoàn tất trực tiếp trên mã cuối. audit.py đối chiếu 1504 hàng, đúng mốc, vai và lời so với TSV, không chấm dịch. Bốn verifier độc lập khóa điểm Bible theo chữ, không phát hiện mâu thuẫn nặng. Hai đoạn 02 cùng thiếu 16 tiêu chí, riêng Medium ghi bạc thay vải. Chưa kiểm nghe, chưa chạy lại phim sau sửa. 461 backend và 59 QA đạt trước kiểm bổ sung cuối, verified.log 40 ca tập trung đạt sau sửa.
