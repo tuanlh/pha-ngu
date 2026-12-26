@@ -6,6 +6,9 @@ from collections import defaultdict
 from pathlib import Path
 
 
+TOKEN_FIELDS = ("input_tokens", "cached_tokens", "output_tokens", "thinking_tokens", "total_tokens", "cache_write_tokens")
+
+
 def estimate(row, rates):
     rate = rates.get(row.get("model"))
     if not rate or not row.get("usage_reported", True):
@@ -60,15 +63,19 @@ def report(folder, rates):
             continue
         ok = [r for r in attempts if r["ok"]]
         costs = [estimate(r, rates) for r in ok]
+        usage_events = [r for r in attempts if r["ok"] or r.get("usage_reported") is True]
         stage.update(requests=sum(r.get("requests", 1) for r in ok),
                      retries=sum(r.get("retries", 0) if r.get("aggregate") else int(r.get("attempt", 1) > 1)
                                  for r in attempts),
                      failed_attempts=None if attempts[0].get("aggregate") else len(attempts) - len(ok),
                      models=sorted({r["model"] for r in attempts if r.get("model")}),
                      estimated_usd=sum(costs) if costs and None not in costs and not invalid else None)
-        for k in ("input_tokens", "output_tokens", "cached_tokens", "cache_write_tokens"):
-            stage[k] = (sum(r[k] for r in ok) if ok and all(r.get(k) is not None and
-                        r.get("usage_reported", True) for r in ok) else None)
+        for k in TOKEN_FIELDS:
+            observed = [r[k] for r in usage_events if r.get(k) is not None and r.get("usage_reported", True)]
+            stage[k] = sum(observed) if observed and len(observed) == len(usage_events) else None
+            stage.setdefault("usage_records_by_field", {})[k] = len(observed)
+            if observed and stage[k] is None:
+                stage.setdefault("observed_token_subtotal", {})[k] = sum(observed)
         if not attempts[0].get("aggregate"):
             kinds = {}
             for r in attempts:
@@ -77,12 +84,19 @@ def report(folder, rates):
                 kind["request_ms"] += r.get("ms", 0)
                 if not r["ok"]:
                     kind["failed_attempts"] = kind.get("failed_attempts", 0) + 1
-                    continue
-                for k in ("input_tokens", "cached_tokens", "output_tokens", "cache_write_tokens"):
+                    if r.get("usage_reported") is not True:
+                        continue
+                spans = r.get("usage_span_turns") or {}
+                for k in TOKEN_FIELDS:
                     count = r.get(k) if r.get("usage_reported", True) else None
+                    if spans.get(k, 1) > 1:
+                        if count is not None:
+                            carried = stage.setdefault("usage_not_attributed_to_operation", {})
+                            carried[k] = carried.get(k, 0) + count
+                        count = None
                     if kind.get(k, 0) is not None:
                         kind[k] = None if count is None else kind.get(k, 0) + count
-                price = estimate(r, rates)
+                price = None if any(span > 1 for span in spans.values()) else estimate(r, rates)
                 if kind["estimated_usd"] is not None:
                     kind["estimated_usd"] = None if price is None or invalid else kind["estimated_usd"] + price
             for kind in kinds.values():
