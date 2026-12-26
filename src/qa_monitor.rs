@@ -22,6 +22,24 @@ impl Monitor {
 }
 
 impl Runtime {
+    pub fn enable_locked_inputs(&mut self) -> Result<()> {
+        ensure!(self.settings.monitor.is_some() && self.settings.qa_through == Some(Stage::Translate)
+            && self.work.ends_with("qa-locked-work") && self.work.join(".qa-copy").is_file(),
+            "Expected isolated Translate QA");
+        self.settings.qa_locked = true;
+        Ok(())
+    }
+
+    pub fn set_qa_stage_limit(&mut self, stage: Stage) {
+        self.settings.qa_through = Some(stage);
+    }
+
+    pub fn set_qa_translation(&mut self, path: PathBuf) -> Result<()> {
+        ensure!(self.settings.monitor.is_some(), "Translation import requires QA telemetry");
+        self.settings.qa_translation = Some(path.canonicalize()?);
+        Ok(())
+    }
+
     pub fn start_qa_monitor(&mut self, mode: &str) -> Result<()> {
         let mut child = Command::new(self.python())
             .args(["-X", "utf8", "-u"])

@@ -13,6 +13,39 @@ fn main() -> Result<()> {
     }
     let mut runtime = Runtime::discover()?;
     let command = mode.to_str().context("Invalid mode")?;
+    if matches!(command, "prepare-locked" | "translate-locked") {
+        let work = std::env::var_os("DUB_WORK_DIR").context("Expected QA copy")?;
+        let work = Path::new(&work).canonicalize()?;
+        anyhow::ensure!(work.ends_with("qa-locked-work") && work.join(".qa-copy").is_file()
+            && runtime.workspace("1")?.parent().unwrap().canonicalize()? == work
+            && std::env::var_os("DUB_QA_TRANSLATION").is_none(), "Expected isolated QA copy");
+        if command == "prepare-locked" {
+            let pid = std::fs::read_to_string(work.join(".qa-copy"))?;
+            let proj = runtime.get_project(&pid)?.context("Project missing")?;
+            let mp4 = args.next().context("Missing clip")?;
+            std::fs::File::create_new(work.join(".prepared"))?;
+            let job = runtime.create_in_project(&pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
+            println!("{}", job.id);
+            return Ok(());
+        }
+        let id = args.next().context("Missing job")?;
+        let job = runtime.load(id.to_str().context("Invalid ID")?)?;
+        let dir = runtime.workspace(&job.id)?;
+        anyhow::ensure!(job.project_id == Some(std::fs::read_to_string(work.join(".qa-copy"))?)
+            && job.stage == Stage::Translate && job.status == Status::Ready
+            && job.use_subtitles && job.full_source && job.episode_order == Some(2)
+            && job.translation_settings.as_ref().is_some_and(|s| s.autonomous && s.model == "gemini-helium-medium")
+            && dir.join("qa-input.json").is_file() && dir.join("preflight-ok").is_file()
+            && !dir.join("translation.json").exists() && !dir.join("autonomous").exists(),
+            "Invalid QA job or checkpoint");
+        runtime.start_qa_monitor(command)?;
+        runtime.set_qa_stage_limit(Stage::Translate);
+        runtime.enable_locked_inputs()?;
+        std::fs::File::create_new(work.join(".started"))?;
+        let result = follow_prechecked(&runtime, job, false, Some(Stage::Translate), true);
+        runtime.qa_event(serde_json::json!({"event":"finish","ok":result.is_ok()}))?;
+        return result;
+    }
     if matches!(
         command,
         "run"
@@ -28,7 +61,22 @@ fn main() -> Result<()> {
     ) {
         runtime.start_qa_monitor(command)?;
     }
-    let result = execute(&runtime, mode, args);
+    let through = std::env::var("DUB_QA_THROUGH_STAGE")
+        .ok()
+        .map(|value| -> Result<Stage> {
+            anyhow::ensure!(matches!(command, "project-run" | "resume"), "Stage limit requires project-run or resume");
+            Ok(*Stage::ALL.get(value.parse::<usize>()?).context("Invalid QA stage")?)
+        })
+        .transpose()?;
+    if let Some(stage) = through {
+        runtime.set_qa_stage_limit(stage);
+    }
+    if let Some(path) = std::env::var_os("DUB_QA_TRANSLATION") {
+        anyhow::ensure!(command == "resume" && through == Some(Stage::Translate),
+            "Translation import requires resume through Translate");
+        runtime.set_qa_translation(path.into())?;
+    }
+    let result = execute(&runtime, mode, args, through);
     let measured = runtime.qa_event(serde_json::json!({"event":"finish","ok":result.is_ok()}));
     result.and(measured)
 }
@@ -37,6 +85,7 @@ fn execute(
     runtime: &Runtime,
     mode: std::ffi::OsString,
     mut args: impl Iterator<Item = std::ffi::OsString>,
+    through: Option<Stage>,
 ) -> Result<()> {
     if mode == "project-create" {
         let name = args.next().context("Missing project name")?;
@@ -59,7 +108,7 @@ fn execute(
         let proj = runtime.get_project(pid)?.context("Project not found")?;
         let job =
             runtime.create_in_project(pid, Path::new(&mp4), proj.use_subtitles, proj.genre)?;
-        return follow(runtime, job, false);
+        return follow(runtime, job, false, through);
     }
     if mode == "voice" {
         if let Some(id) = args.next() {
@@ -79,20 +128,21 @@ fn execute(
             } else {
                 runtime.create(Path::new(&target))?
             };
-            follow(runtime, job, mode == "pause-test" || mode == "pause-run")
+            follow(runtime, job, mode == "pause-test" || mode == "pause-run", None)
         }
         Some("revoice") => {
             let voice = args.next().context("Missing voice ID")?;
             let job =
                 runtime.restart_with_voice(id?, voice.to_str().context("Invalid voice ID")?)?;
-            follow(runtime, job, false)
+            follow(runtime, job, false, None)
         }
         Some("recover-subtitles") => follow(
             runtime,
             runtime.prepare_mixed_subtitle_recovery(id?)?,
             false,
+            None,
         ),
-        Some("resume") => follow(runtime, runtime.load(id?)?, false),
+        Some("resume") => follow(runtime, runtime.load(id?)?, false, through),
         Some("sync-project") => runtime.retry_project_sync(id?),
         Some("status") => {
             println!("{}", serde_json::to_string_pretty(&runtime.load(id?)?)?);
@@ -114,10 +164,23 @@ fn execute(
     }
 }
 
-fn follow(runtime: &Runtime, job: Job, pause: bool) -> Result<()> {
+fn follow(runtime: &Runtime, job: Job, pause: bool, through: Option<Stage>) -> Result<()> {
+    follow_prechecked(runtime, job, pause, through, false)
+}
+
+fn follow_prechecked(runtime: &Runtime, job: Job, pause: bool, through: Option<Stage>, locked: bool) -> Result<()> {
+    if let Some(limit) = through {
+        anyhow::ensure!(job.stage.index() <= limit.index(), "Job has passed this QA limit");
+    }
     let id = job.id.clone();
     println!("job={id}");
-    let running = runtime.start(job)?;
+    let running = if locked || std::env::var_os("DUB_QA_TRANSLATION").is_some() {
+        anyhow::ensure!(job.project_id.is_some() && job.stage == Stage::Translate,
+            "Translation import requires a Project job at Translate");
+        runtime.start_prechecked(job)?
+    } else {
+        runtime.start(job)?
+    };
     if pause {
         std::thread::sleep(Duration::from_secs(3));
         running.pause();
@@ -140,7 +203,7 @@ fn follow(runtime: &Runtime, job: Job, pause: bool) -> Result<()> {
     }
     let final_job = runtime.load(&id)?;
     println!("{}", serde_json::to_string_pretty(&final_job)?);
-    if pause && final_job.status == Status::Paused {
+    if (pause || through.is_some()) && final_job.status == Status::Paused {
         runtime.qa_event(serde_json::json!({"event":"paused"}))
     } else if final_job.status == Status::Complete {
         Ok(())

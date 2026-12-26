@@ -194,9 +194,30 @@ impl Runtime {
             Stage::Translate => {
                 let end_ms = self.timeline_end(video, dir, report)?;
                 let output = dir.join("translation.json");
+                if let Some(candidate) = &self.settings.qa_translation {
+                    ensure!(job.project_id.is_some() && base == dir, "QA import requires a Project checkpoint");
+                    let before = read_lines(&base.join("asr.json"), Stage::Asr, end_ms)?;
+                    let contents = fs::read(candidate)?;
+                    let after: Vec<Line> = serde_json::from_slice(&contents)?;
+                    validate_lines(&after, candidate, Stage::Translate, end_ms)?;
+                    verify_continuity(&before, &after)?;
+                    if output.exists() {
+                        ensure!(fs::read(&output)? == contents, "QA translation differs from existing checkpoint");
+                    } else {
+                        let temporary = dir.join(format!("qa-translation-{}.tmp", crate::clock().as_nanos()));
+                        fs::write(&temporary, contents)?;
+                        fs::rename(&temporary, &output)?;
+                    }
+                    return Ok(());
+                }
                 let mut cmd = self.model("translate", &base.join("asr.json"), &output);
+                cmd.env_remove("DUB_QA_LOCKED");
+                if self.settings.qa_locked {
+                    cmd.env("DUB_QA_LOCKED", dir.join("qa-input.json"));
+                }
                 cmd.env("DUB_JOB_METRICS", dir)
                     .env("DUB_VIDEO_END_MS", end_ms.to_string());
+                configure_translation(&mut cmd, job);
                 cmd.env(
                     "DUB_TRANSLATION_PROFILE",
                     job.translation_profile.env_value(),
@@ -688,5 +709,15 @@ mod tests {
         ws.finalize().unwrap();
         assert!(read_wav_f32_direct(&stereo_path, 10).unwrap().is_none());
         let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+pub(crate) fn configure_translation(cmd: &mut std::process::Command, job: &crate::Job) {
+    let saved = job.translation_settings.as_ref();
+    let mode = if saved.is_some_and(|s| s.autonomous) { "autonomous" } else { "chat" };
+    cmd.env("DUB_TRANSLATION_MODE", mode);
+    if let Some(settings) = saved {
+        cmd.env("DUB_AGY_MODEL", &settings.model)
+            .env("DUB_AGY_MAX_CONCURRENT", settings.max_concurrent.to_string());
     }
 }

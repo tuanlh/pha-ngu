@@ -97,13 +97,16 @@ impl Runtime {
                 closing_slot(seconds, slot, slot_end == hard_end_ms || slot_end == end_ms);
             let fit = mix::plan_fit(seconds, planning_slot, borrow, OVERFLOW_MS as f64 / 1000.0);
             fit_stats.over_soft += usize::from(fit.over_soft);
-            fit_stats.over_hard += usize::from(fit.over_hard);
+            if fit.over_hard {
+                fit_stats.over_hard += 1;
+                fit_stats.over_hard_start_ms.push(line.start_ms);
+            }
             fit_stats.tempo_max = fit_stats.tempo_max.max(fit.tempo);
             if last {
                 fit_stats.advanced_final_ms = line.start_ms.saturating_sub(start_ms);
             }
             let room = hard_end.saturating_sub(begin);
-            let allowed = ((fit.max_seconds * 48_000.0) as u64).min(room) as usize;
+            let allowed = allowed_samples(fit.max_seconds, room);
             let mut saved = if (fit.tempo - 1.0).abs() < 1e-4
                 && let Some(direct) = read_wav_f32_direct(&source, allowed.saturating_add(1))?
             {
@@ -201,10 +204,15 @@ pub(super) struct FitStats {
     lines: usize,
     over_soft: usize,
     over_hard: usize,
+    over_hard_start_ms: Vec<u64>,
     truncated: usize,
     truncated_start_ms: Vec<u64>,
     advanced_final_ms: u64,
     tempo_max: f64,
+}
+
+fn allowed_samples(seconds: f64, room: u64) -> usize {
+    ((seconds * 48_000.0).round() as u64).min(room) as usize
 }
 
 fn wav_seconds(path: &Path) -> Result<f64> {
@@ -295,7 +303,14 @@ fn write_silence(
 
 #[cfg(test)]
 mod tests {
-    use super::{advance_closing_cue, closing_slot};
+    use super::{advance_closing_cue, allowed_samples, closing_slot};
+
+    #[test]
+    fn exact_pcm_durations_keep_the_last_sample_and_respect_the_hard_end() {
+        let seconds = 111_360.0 / 48_000.0;
+        assert_eq!(allowed_samples(seconds, 200_000), 111_360);
+        assert_eq!(allowed_samples(seconds, 100_000), 100_000);
+    }
 
     #[test]
     fn tempo_headroom_applies_only_to_an_overlong_closing_cue() {

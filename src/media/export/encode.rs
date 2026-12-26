@@ -213,7 +213,7 @@ impl Runtime {
             mix::ensure_finite(measured.integrated, "độ lớn")?,
             narration_level.integrated,
         );
-        let mut limit = mix::LIMIT_DEFAULT;
+        let mut limit = mix::initial_master_limit(measured.true_peak, gain);
 
         let mut result = None;
         let mut final_audio: Option<PathBuf> = None;

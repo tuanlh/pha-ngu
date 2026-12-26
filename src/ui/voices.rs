@@ -373,9 +373,16 @@ impl VoiceDialog {
                 });
                 ui.end_row();
 
-                ui.label(heading("Luồng song song", 15.0));
+                ui.label(heading("Dịch job mới", 15.0));
+                ui.add_enabled_ui(editable, |ui| {
+                    ui.selectable_value(&mut cloud.autonomous, true, "E tự kiểm")
+                        .on_hover_text("AGY có toàn quyền tài khoản hiện tại, kể cả shell và đường dẫn ngoài thư mục job.");
+                    ui.selectable_value(&mut cloud.autonomous, false, "Chat nhiều lượt");
+                });
+                ui.end_row();
+                ui.label(heading("Luồng chat", 15.0));
                 ui.add_enabled(
-                    editable,
+                    editable && !cloud.autonomous,
                     egui::DragValue::new(&mut cloud.max_concurrent)
                         .range(1..=thuyet_minh::cloud::MAX_CONCURRENT_LIMIT),
                 )

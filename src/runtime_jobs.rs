@@ -100,6 +100,7 @@ impl Runtime {
             burn_subtitles,
             recover_mixed_export: false,
             translation_profile,
+            translation_settings: Some(self.cloud_settings()?),
             description: None,
             project_id,
             episode_order,
@@ -254,7 +255,7 @@ impl Runtime {
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
         // Translation runs on the cloud model: check before hours of GPU work.
         if check_cloud && job.stage.index() <= Stage::Translate.index() {
-            self.ensure_cloud_ready()?;
+            self.ensure_translation_ready(job.translation_settings.as_ref(), &AtomicBool::new(false))?;
         }
         if job.stage != Stage::Export {
             publish::ensure_available(&job.output)?;
@@ -507,6 +508,15 @@ impl Runtime {
                     started.elapsed().as_secs_f64()
                 ),
             )?;
+            if self.settings.qa_through == Some(stage)
+                && let Some(next) = Stage::ALL.get(stage.index() + 1)
+            {
+                job.stage = *next;
+                job.status = Status::Paused;
+                job.message = "QA đã dừng sau bước vừa xác nhận".into();
+                self.save(job)?;
+                return Ok(());
+            }
         }
         job.recover_mixed_export = false;
         job.status = Status::Complete;

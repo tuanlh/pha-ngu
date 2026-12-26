@@ -43,6 +43,7 @@ pub struct CloudSettings {
     pub format: CloudFormat,
     pub model: String,
     pub max_concurrent: u16,
+    pub autonomous: bool,
 }
 
 impl Default for CloudSettings {
@@ -51,6 +52,7 @@ impl Default for CloudSettings {
             format: CloudFormat::Agy,
             model: DEFAULT_MODEL.into(),
             max_concurrent: DEFAULT_MAX_CONCURRENT,
+            autonomous: true,
         }
     }
 }
@@ -155,6 +157,7 @@ impl CloudSettings {
             } else {
                 model.to_owned()
             },
+            autonomous: self.autonomous,
             max_concurrent: self.max_concurrent.clamp(1, MAX_CONCURRENT_LIMIT),
         }
     }
@@ -180,7 +183,7 @@ impl CloudSettings {
     /// Same model and concurrency limit.
     pub fn same_connection(&self, other: &Self) -> bool {
         let (a, b) = (self.normalized(), other.normalized());
-        a.model == b.model && a.max_concurrent == b.max_concurrent
+        a.model == b.model && a.max_concurrent == b.max_concurrent && a.autonomous == b.autonomous
     }
 }
 
@@ -208,6 +211,7 @@ mod tests {
             format: CloudFormat::Agy,
             model: "  ".into(),
             max_concurrent: 0,
+            autonomous: true,
         };
         let settings = raw.normalized();
         assert_eq!(settings.format, CloudFormat::Agy);
@@ -229,6 +233,7 @@ mod tests {
     fn deserializes_legacy_deepseek_settings_safely() {
         let legacy = r#"{"format":"openai","base_url":"https://api.example.com","api_key":"sk-old","model":"deepseek-v4.1-flash","max_concurrent":8}"#;
         let parsed: CloudSettings = serde_json::from_str(legacy).unwrap();
+        assert!(parsed.autonomous);
         assert_eq!(parsed.format, CloudFormat::Legacy);
         let norm = parsed.normalized();
         assert_eq!(norm.format, CloudFormat::Agy);

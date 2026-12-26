@@ -154,7 +154,18 @@ impl Runtime {
     }
 
     pub fn ensure_cloud_ready_cancellable(&self, cancel: &AtomicBool) -> Result<()> {
-        let settings = self.cloud_settings()?;
+        self.ensure_translation_ready(None, cancel)
+    }
+
+    pub fn ensure_translation_ready(
+        &self,
+        saved: Option<&CloudSettings>,
+        cancel: &AtomicBool,
+    ) -> Result<()> {
+        let settings = match saved {
+            Some(settings) => settings.clone(),
+            None => self.cloud_settings()?,
+        };
         ensure!(
             settings.is_configured(),
             "Chưa chọn model Antigravity CLI (agy). Mở File → Cài đặt → Antigravity (agy)."

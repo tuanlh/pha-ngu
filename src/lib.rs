@@ -191,6 +191,9 @@ pub struct Job {
     recover_mixed_export: bool,
     #[serde(default)]
     pub translation_profile: TranslationProfile,
+    /// None keeps jobs created before autonomous translation on their existing route.
+    #[serde(default)]
+    pub translation_settings: Option<CloudSettings>,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
@@ -217,6 +220,12 @@ pub struct Runtime {
 struct Settings {
     #[serde(skip)]
     monitor: Option<Arc<std::sync::Mutex<qa_monitor::Monitor>>>,
+    #[serde(skip)]
+    qa_through: Option<Stage>,
+    #[serde(skip)]
+    qa_translation: Option<PathBuf>,
+    #[serde(skip)]
+    qa_locked: bool,
     python: Option<PathBuf>,
     /// Ignored: translation no longer runs on a local llama.cpp server. Kept so older config files still load.
     #[allow(dead_code)]
@@ -495,6 +504,7 @@ mod profile_tests {
             "message": "", "checkpoint_at": 0, "source_length": 1024, "source_modified": 0
         });
         let mut job: Job = serde_json::from_value(legacy).unwrap();
+        assert!(job.translation_settings.is_none());
         assert_eq!(job.translation_profile, TranslationProfile::Auto);
         job.translation_profile = TranslationProfile::Historical;
         let restored: Job = serde_json::from_str(&serde_json::to_string(&job).unwrap()).unwrap();
@@ -529,6 +539,49 @@ mod voice_tests {
         {"id":"mai-anh","name":"Mai Anh","gender":"female","sample":"b.wav"},
         {"id":"quang-son","name":"Quang Sơn","gender":"male","sample":"c.wav"}
     ]"#;
+
+    #[test]
+    fn autonomous_job_route() {
+        let fixture = Fixture::new("autonomous-route");
+        let rt = &fixture.runtime;
+        let source = fixture.root.join("fake.mp4");
+        fs::write(&source, b"synthetic").unwrap();
+        let project = rt.create_project("Offline", TranslationProfile::Auto, None, true, false, "").unwrap();
+        let job = rt.create_in_project_with_export_options(
+            &project.id, &source, true, TranslationProfile::Auto, false,
+        ).unwrap();
+        let job = rt.load(&job.id).unwrap();
+        assert!(job.translation_settings.as_ref().unwrap().autonomous);
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let python = root.join(".venv/Scripts/python.exe");
+        if python.is_file() {
+            let dir = rt.workspace(&job.id).unwrap();
+            let fake = dir.join("fake.cmd");
+            fs::write(&fake, format!("@echo off\r\n\"{}\" \"{}\" %*\r\n",
+                python.display(), root.join("qa/fake_autonomous_cli.py").display())).unwrap();
+            let input = dir.join("asr.json");
+            let output = dir.join("translation.json");
+            fs::write(&input, r#"[{"start_ms":1,"end_ms":1000,"zh":"你好","gender":"male"}]"#).unwrap();
+            let mut cmd = std::process::Command::new(&python);
+            crate::media::configure_translation(&mut cmd, &job);
+            let result = cmd.current_dir(&root).args(["-B", "backend/worker.py", "translate", "--input"])
+                .arg(&input).arg("--output").arg(&output)
+                .env("DUB_AGY_BIN", &fake).env("DUB_CLOUD_VISION","0")
+                .env("DUB_PROJECT_ID", &project.id).env("DUB_PROJECT_DIR", rt.project_dir(&project.id).unwrap())
+                .env("DUB_SETTINGS_DB", rt.store.path()).env("DUB_CLOUD_LOG", dir.join("usage.log"))
+                .env("DUB_JOB_METRICS", &dir).output().unwrap();
+            assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+            let rows: serde_json::Value = serde_json::from_slice(&fs::read(output).unwrap()).unwrap();
+            assert_eq!(rows[0]["vi"], "Xin chào.");
+            assert_eq!(rows[0]["speaker_guess"], "甲>?");
+        }
+        let mut chat = CloudSettings::default();
+        chat.autonomous = false;
+        rt.store.set_setting(cloud::SETTING_NAME, &serde_json::to_string(&chat).unwrap()).unwrap();
+        let next = rt.create(&source).unwrap();
+        assert!(!next.translation_settings.unwrap().autonomous);
+        assert!(rt.load(&job.id).unwrap().translation_settings.unwrap().autonomous);
+    }
 
     struct Fixture {
         root: PathBuf,
@@ -592,6 +645,7 @@ mod voice_tests {
                 burn_subtitles: false,
                 recover_mixed_export: false,
                 translation_profile: TranslationProfile::Auto,
+                translation_settings: None,
                 project_id: None,
                 episode_order: None,
                 project_sync_pending: false,

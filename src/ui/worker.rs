@@ -664,7 +664,7 @@ fn run_start_preflight(
                 return None;
             }
             if job.stage.index() <= Stage::Translate.index() {
-                let readiness = runtime.ensure_cloud_ready_cancellable(cancel);
+                let readiness = runtime.ensure_translation_ready(job.translation_settings.as_ref(), cancel);
                 if cancel.load(Ordering::Acquire) {
                     emit(Event::Stopped(job));
                     return None;
@@ -992,6 +992,7 @@ mod tests {
                 model: "gemini-helium-medium".into(),
                 format: thuyet_minh::CloudFormat::Agy,
                 max_concurrent: 1,
+                autonomous: true,
             },
         );
         let mut fail_events = Vec::new();

@@ -68,6 +68,8 @@ pub(crate) const MASTER_GAIN_MIN_DB: f64 = -6.0;
 pub(crate) const MASTER_GAIN_MAX_DB: f64 = 8.0;
 /// -2 dBFS at 4x oversampling; AAC may add a dB, the QC after encoding wants true peak at or below -1 dBTP.
 pub(crate) const LIMIT_DEFAULT: f64 = 0.794;
+const PEAK_CORRECTION_FACTOR: f64 = 0.89;
+const HOT_MASTER_PEAK_DB: f64 = 6.0;
 pub(crate) const TRUE_PEAK_MAX_DB: f64 = -1.0;
 
 /// Speed-up above this is audible as rushed Vietnamese tones; borrow time before going faster.
@@ -1034,6 +1036,15 @@ pub(crate) fn master_gain_db(mix_lufs: f64, narration_lufs: f64) -> f64 {
         .clamp(MASTER_GAIN_MIN_DB, MASTER_GAIN_MAX_DB)
 }
 
+pub(crate) fn initial_master_limit(raw_peak_db: f64, gain_db: f64) -> f64 {
+    // For very hot mixes, start with the existing AAC peak correction margin.
+    if raw_peak_db + gain_db >= HOT_MASTER_PEAK_DB {
+        LIMIT_DEFAULT * PEAK_CORRECTION_FACTOR
+    } else {
+        LIMIT_DEFAULT
+    }
+}
+
 /// What to change after an encode that missed the targets, or `None` when it passed or cannot be improved:
 /// true peak over the limit lowers the limiter ceiling; a film outside the band is moved just inside it.
 pub(crate) fn correction(gain_db: f64, limit: f64, result: Loudness) -> Option<(f64, f64)> {
@@ -1046,7 +1057,11 @@ pub(crate) fn correction(gain_db: f64, limit: f64, result: Loudness) -> Option<(
         0.0
     };
     let peak_over = result.true_peak > TRUE_PEAK_MAX_DB;
-    let new_limit = if peak_over { limit * 0.89 } else { limit };
+    let new_limit = if peak_over {
+        limit * PEAK_CORRECTION_FACTOR
+    } else {
+        limit
+    };
     let new_gain = (gain_db + loud_off).clamp(MASTER_GAIN_MIN_DB, MASTER_GAIN_MAX_DB);
     ((new_gain - gain_db).abs() > 0.2 || (new_limit - limit).abs() > 1e-6)
         .then_some((new_gain, new_limit))
@@ -1426,6 +1441,18 @@ mod tests {
             true_peak: -3.0,
         };
         assert!((correction(2.0, LIMIT_DEFAULT, loud).unwrap().0 - -0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn hot_master_starts_with_peak_margin_and_retains_post_aac_correction() {
+        let limit = initial_master_limit(4.6, 2.6);
+        assert!(limit < LIMIT_DEFAULT);
+        assert_eq!(initial_master_limit(1.8, 2.4), LIMIT_DEFAULT);
+        let hot = Loudness {
+            integrated: -16.0,
+            true_peak: -0.5,
+        };
+        assert!(correction(2.6, limit, hot).unwrap().1 < limit);
     }
 
     #[test]
