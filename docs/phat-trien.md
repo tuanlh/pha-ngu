@@ -155,3 +155,6 @@ Chốt đồng bộ từ chối chuyển bước khi thời gian vượt cả 12
 ### Đo chi tiết AGY
 
 Khi đo QA, chọn thư mục riêng cho từng lượt. Đặt `DUB_AGY_TIMING` tới tệp JSONL mới để ghi mốc đơn điệu, `DUB_CLOUD_LOG` tới tệp khác để đối chiếu model, mã cuộc hội thoại và token. Giữ đo phần cứng tự động và mốc so sánh theo T131. Với một thư mục chứa `timing.jsonl`, `agy.jsonl` và một hồ sơ `work/profiles/*/summary.json`, chạy `python qa/agy_timing_report.py THU_MUC` để tạo `report.json`. Đối chiếu trên đúng Project đã xác nhận, cùng đầu vào, cache, giới hạn và review. Mặc định cắt khung hình trong lúc chờ Bible nếu dùng Vision. Đặt `DUB_AGY_PREFETCH=0` cho đối chứng. Không cộng thời gian các yêu cầu chạy song song thành tổng lượt.
+
+### Kiểm tích lũy Film Bible
+Cổng checkout chạy thêm qa/bible_smoke.py với hai job Project tổng hợp qua lệnh resume, CLI giả và giới hạn đến Translate. Xem work/offline-bible-*/profiles và project-sync.json. QA khóa giữ hợp đồng cũ.

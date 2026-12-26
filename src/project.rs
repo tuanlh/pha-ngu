@@ -93,6 +93,8 @@ pub struct ProjectCharacter {
     #[serde(default)]
     pub aliases: Vec<String>,
     #[serde(default)]
+    pub titles: Vec<String>,
+    #[serde(default)]
     pub gender: String,
     #[serde(default)]
     pub faction: String,
@@ -218,6 +220,10 @@ pub struct ProjectBible {
     #[serde(default)]
     pub sync_receipts: Vec<String>,
     #[serde(default)]
+    pub e_history: Vec<serde_json::Value>,
+    #[serde(default)]
+    pub e_summary: String,
+    #[serde(default)]
     pub revision: String,
     pub schema_version: u32,
     pub project_id: String,
@@ -234,6 +240,8 @@ impl ProjectBible {
         Self {
             schema_version: 2,
             sync_receipts: Vec::new(),
+            e_history: Vec::new(),
+            e_summary: String::new(),
             revision: String::new(),
             project_id: project_id.to_string(),
             characters: Vec::new(),

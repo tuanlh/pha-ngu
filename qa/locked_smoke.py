@@ -17,7 +17,7 @@ def dump(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf8")
 
 
-def prepare(base, model):
+def prepare(base, model, *, accumulation=False):
     exe = ROOT / "target/debug/qa.exe"
     require(exe.is_file(), "Run cargo build --locked --bin qa")
     require(not (ROOT / "local-runtime.json").exists(), "Use a clean checkout without local-runtime.json")
@@ -39,7 +39,7 @@ def prepare(base, model):
     source = base / "tập 02.mp4"
     previous = base / "01.mp4"
     subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i",
-                    "color=black:s=160x90:d=2", "-c:v", "mpeg4", source], check=True, timeout=15)
+                    "color=black:s=160x90:r=1:d=905" if accumulation else "color=black:s=160x90:d=2", "-c:v", "mpeg4", source], check=True, timeout=15)
     previous.write_bytes(source.read_bytes())
     pid = command("project-create", "Synthetic QA").split("project_id=")[1]
     (work / ".qa-copy").write_text(pid, encoding="utf8")
@@ -58,6 +58,8 @@ def prepare(base, model):
     with closing(sqlite3.connect(dbfile)) as db, db:
         db.execute("update jobs set snapshot=? where id=?", (json.dumps(snapshot), job))
         prior, = db.execute("select id from jobs where project_id=? and episode_order=1", (pid,)).fetchone()
+    if accumulation:
+        return work, pid, [work / prior, folder], env
     line = dict(start_ms=100, end_ms=1000, zh="你好", gender="male")
     dump(folder / "asr.json", [line])
     dump(folder / "subtitles.json", {"lines": [line]})

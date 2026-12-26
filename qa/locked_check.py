@@ -70,8 +70,8 @@ def inventory(root):
 def imports(root):
     if str(root / "backend") not in sys.path:
         sys.path.insert(0, str(root / "backend"))
-    import agy_autonomous, autonomous_translate, cloud_translate, project_bible, vision_speakers
-    for module in (agy_autonomous, autonomous_translate, cloud_translate, project_bible, vision_speakers):
+    import autonomous_bible, agy_autonomous, autonomous_translate, cloud_translate, project_bible, vision_speakers
+    for module in (autonomous_bible, agy_autonomous, autonomous_translate, cloud_translate, project_bible, vision_speakers):
         require(Path(module.__file__).resolve().parent == (root / "backend").resolve(),
                 f"Unexpected import path for {module.__name__}")
 

@@ -508,6 +508,14 @@ impl Runtime {
                     started.elapsed().as_secs_f64()
                 ),
             )?;
+            if stage == Stage::Translate && job.project_id.is_some()
+                && job.translation_settings.as_ref().is_some_and(|s| s.autonomous)
+                && !self.settings.qa_locked && self.settings.qa_translation.is_none()
+                && !pause.load(std::sync::atomic::Ordering::Relaxed)
+                && let Err(error) = self.sync_episode(job)
+            {
+                self.health(Some(&job.id), &format!("Project Bible pending: {error:#}"))?;
+            }
             if self.settings.qa_through == Some(stage)
                 && let Some(next) = Stage::ALL.get(stage.index() + 1)
             {

@@ -158,3 +158,6 @@ Hiện tại, Phá Ngữ vận hành theo mô hình **đơn lẻ từng file vid
 2. **Giai đoạn 2 (Backend Bible & Merge)**: Cập nhật `cloud_translate.py` + `refine.py` hỗ trợ tiêm Project Bible v2, sinh delta an toàn, khóa mục người dùng sửa, phát hiện xung đột.
 3. **Giai đoạn 3 (Vision Reference Portraits)**: Mở rộng `vision_speakers.py` gửi Character Reference Sheet và trích ảnh chân dung đề xuất.
 4. **Giai đoạn 4 (GUI chính thức)**: Tích hợp giao diện Project Hub + Workspace vào `pha-ngu` và cập nhật ảnh chụp `docs/images/` theo `AGENTS.md`.
+
+### Triển khai E
+Dữ liệu tự động chưa được duyệt. Chỉ ghép bí danh và danh xưng mới vào mục không khóa ở auto_merge_safe. Cả ba policy đều giữ giá trị cũ khi mâu thuẫn. Lịch sử tách theo job, đoạn và ID, kể cả chuyển biến quan hệ chờ duyệt.

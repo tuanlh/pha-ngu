@@ -34,6 +34,7 @@ def _validate(data, project_id):
             and data["schema_version"] == SCHEMA_VERSION)
     require(isinstance(data.get("project_id"), str) and (not project_id or data["project_id"] == project_id))
     require(isinstance(data.get("revision", ""), str))
+    require(isinstance(data.get("e_history", []), list) and isinstance(data.get("e_summary", ""), str))
     receipts = data.get("sync_receipts", [])
     require(isinstance(receipts, list) and all(isinstance(r, str) for r in receipts))
     memory = data.get("story_memory")
@@ -52,7 +53,7 @@ def _validate(data, project_id):
             for k in ("vi", "gender", "role", "notes", "meaning", "episode_id", "visual_description",
                       "tier", "faction", "first_episode", "last_episode", "relation_type"):
                 require(isinstance(row.get(k, ""), str))
-            for k in ("aliases", "evidence_episodes"):
+            for k in ("aliases", "titles", "evidence_episodes"):
                 require(isinstance(row.get(k, []), list) and all(isinstance(x, str) for x in row.get(k, [])))
     for ch in data["characters"]:
         portraits = ch.get("portraits", [])
@@ -129,7 +130,14 @@ def commit_episode(project_dir, original, episode_bible, sync_id=None, **kwargs)
             # Never automatically replace edits made while the cloud request ran.
             kwargs["policy"] = "ask_before_overwrite"
         save_snapshot(pdir, kwargs["episode_id"], current)
-        updated = merge_episode(current, episode_bible, project_dir=pdir, **kwargs)
+        if "e_sections" in episode_bible:
+            from autonomous_bible import merge
+            updated = merge(current, episode_bible["e_sections"], kwargs["episode_id"],
+                            kwargs["episode_title"], kwargs["policy"])
+            if current["revision"] != original["revision"]:
+                updated["e_summary"] = current.get("e_summary", "")
+        else:
+            updated = merge_episode(current, episode_bible, project_dir=pdir, **kwargs)
         # A user can edit the overview while the worker is waiting on the API.
         # Keep that text, while still appending the episode to the timeline.
         overview = current["story_memory"]["rolling_summary"]

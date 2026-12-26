@@ -198,3 +198,6 @@ Job mới mặc định dùng E tự kiểm Helium Medium, tôn trọng model v�
 ## Audit 29
 
 QA E phải chạy được từ checkout sạch trên Windows với Project tổng hợp riêng, CLI giả và model do người kiểm chọn. Dừng trước suy luận khi sai mã, schema, nguồn, mốc, Project, Bible, ngữ cảnh nối hoặc model. Không cần dữ liệu phim hay tài khoản dịch thật.
+
+### Film Bible trong E
+Mỗi đoạn của job E thường phải lập hoặc bổ sung hồ sơ trước bản nháp ngay cả với Project rỗng. Dùng hồ sơ ngay để dịch và soát trong một phiên. Giữ hướng xưng hô, mốc chuyển biến và căn cứ. Tách điều chưa chắc, giữ khóa, sửa tay và ranh giới Project. Không thay đầu vào hoặc kết quả QA khóa.

@@ -4,9 +4,10 @@ import uuid
 
 from common import read_json, write_json
 import project_bible
+from cloud_checkpoint import _hash
 
 
-def queue(job, original, bible, episode_id, title, policy, seen, lines):
+def queue(job, original, bible, episode_id, title, policy, seen, lines, *, translated=None):
     # Retain only the context needed to replay a merge and locate existing frames.
     record = {
         "state": "pending", "sync_id": uuid.uuid4().hex, "episode_id": episode_id,
@@ -16,6 +17,10 @@ def queue(job, original, bible, episode_id, title, policy, seen, lines):
         "seen": seen or {}, "lines": [{"start_ms": r["start_ms"], "end_ms": r["end_ms"]}
                                      for r in lines] if seen else [],
     }
+    if translated is not None:
+        record["translation_hash"] = _hash(translated)
+        record["sync_id"] = _hash([original["project_id"], episode_id, bible])
+        record["digest"] = _hash(record)
     write_json(job / "project-sync.json", record)
 
 
@@ -30,6 +35,18 @@ def retry(job, project_dir, project_id, episode_id, frames_dir=None):
         return
     if record["state"] != "pending" or not record["sync_id"]:
         raise ValueError("Trạng thái đồng bộ không hợp lệ.")
+    if "e_sections" in record["bible"] or "translation_hash" in record:
+        from autonomous_bible import require, validate
+        from autonomous_translate import sections
+        from agy_autonomous import check_stop
+        check_stop(Path(job) / "autonomous")
+        require(Path(project_dir).resolve().name == project_id and Path(job).resolve().name == episode_id)
+        require(record.get("digest") == _hash({k: v for k, v in record.items() if k != "digest"}))
+        rows = read_json(Path(job) / "translation.json")
+        require(_hash(rows) == record["translation_hash"])
+        for (start, part), section in zip(sections(rows), record["bible"]["e_sections"], strict=True):
+            require(section["start"] == start)
+            validate(section["delta"], part, section["summary"])
     project_bible.commit_episode(
         project_dir, original, record["bible"], sync_id=record["sync_id"],
         episode_id=episode_id, episode_title=record["episode_title"], policy=record["policy"],

@@ -43,6 +43,9 @@ class OfflineRoute(unittest.TestCase):
         for name in ["draft.tsv", "final.tsv", "review.txt"]:
             (ws / "out" / name).write_text(text, encoding="utf8")
         (ws / "out/summary.txt").write_text("synthetic summary", encoding="utf8")
+        write_json(ws / "out/bible-update.json",
+                   dict(characters=[], relationships=[], glossary=[], uncertain=[],
+                        summary_refs=[list(map(int, row[:3]))]))
         return {}
 
     def run_stage(self):

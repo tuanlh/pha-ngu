@@ -104,3 +104,6 @@ Mặc định mới từ GUI là E tự kiểm mỗi đoạn, chưa bật subage
 ## Audit 29
 
 Dùng qa/locked_smoke.py với tham số --model để kiểm E trên Windows. Luôn tạo Project thử riêng, một câu và ảnh giữ chỗ. Không dùng giá trị dịch giả để đánh giá chất lượng. Chỉ kiểm luồng, cấu hình, biên nhận và điểm dừng.
+
+### E thường
+Đầu mỗi đoạn kiểm chứng cứ và đọc lại hồ sơ trước khi soát nháp. Chỉ nối tám câu, hồ sơ có hiệu lực và tóm tắt an toàn. Xem [hợp đồng](contracts/stages.md#bản-cập-nhật-film-bible-e-thường).

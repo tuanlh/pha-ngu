@@ -351,3 +351,5 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 ## Audit 29
 
 - [x] Kiểm build từ Git, model E trong Project giả, ca sai manifest và nội dung gói. [Bằng chứng và giới hạn](qa.md#audit-29).
+
+- [ ] Kiểm tích lũy Film Bible trong E thường qua hai job tổng hợp, khóa và tranh chấp, kiểm gói và rà độc lập.

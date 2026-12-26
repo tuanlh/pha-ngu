@@ -49,3 +49,8 @@ Biên nhận AGY Windows chấp nhận hai dạng đường dẫn cùng vị tr�
 ## Audit 29
 
 prepare-locked và translate-locked cần DUB_WORK_DIR riêng, DUB_PYTHON và DUB_QA_MODEL. translate-locked kiểm SHA-256 của qa-input.json qua DUB_QA_SHA256, liên kết job với snapshot SQLite, Project, tập trước, nguồn, mốc, Bible, TSV nối, khung và CLI. Chỉ nhánh offline đã kiểm cả wrapper lẫn payload mới dùng CLI giả thay biên nhận preflight thật. Không chạy lại thư mục có .started hoặc đầu ra dịch.
+
+### Bản cập nhật Film Bible E thường
+Trước nháp, đọc Bible.json, confirmed.json, nguồn và đọc lại out/bible-update.json bằng read_file. Bàn giao thêm draft.tsv, final.tsv, review.txt, summary.txt không rỗng. JSON UTF-8 tối đa 1 MiB có đúng characters, relationships, glossary, uncertain (mảng) và summary_refs. Mỗi mục có refs, cùng dạng với summary_refs là danh sách [ID từ 1, start_ms, end_ms] tăng theo ID cục bộ. Tên và thuật ngữ phải xuất hiện trong dòng dẫn. Hợp đồng chi tiết đồng nhất với INSTRUCTIONS trong backend/autonomous_bible.py.
+
+Project v2 thêm titles, e_history và e_summary tùy chọn. Ứng dụng cấp Project, job, vị trí đoạn và hash nguồn. Các trạng thái provisional, consistent, pending và uncertain do app gán. Digest checkpoint bao gồm bản cập nhật. Đồng bộ kiểm digest, Project, tập và dữ liệu dịch trước khi ghi. Giữ biên nhận để retry sau mất xác nhận.

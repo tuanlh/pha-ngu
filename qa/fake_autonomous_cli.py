@@ -4,6 +4,20 @@ import os
 from pathlib import Path
 import sys
 
+if sys.argv[1:] in (["login", "--status"], ["usage"]):
+    sys.exit(0)
+if sys.argv[1:] == ["models"]:
+    print("gemini-helium-medium Offline")
+    sys.exit(0)
+if "--input-format" in sys.argv:
+    # Normal runtime readiness check only. A chat translation is a test failure.
+    probe = sys.stdin.readline()
+    assert "Reply with one Vietnamese word only." in probe or "你好" in probe
+    print(json.dumps(dict(event="init", conversation_id="offline-probe")), flush=True)
+    print(json.dumps(dict(event="result", result=dict(status="SUCCESS", conversation_id="offline-probe",
+                                                       response="Chào", usage={}))), flush=True)
+    sys.exit(0)
+
 assert "--input-format" not in sys.argv and "-p" in sys.argv
 assert "--dangerously-skip-permissions" in sys.argv
 assert sys.argv[sys.argv.index("--output-format")+1] == "stream-json"
@@ -29,6 +43,13 @@ for index, name in enumerate(["AGENTS.md", "TASK.md", ".agents/skills/clip-dialo
                               "Bible.json", "confirmed.json", "context.tsv"]):
     read(index, name)
 rows = read(6, "thoại.tsv").splitlines()[1:]
+if "out/bible-update.json" in Path("TASK.md").read_text(encoding="utf8"):
+    ref = list(map(int, rows[0].split("\t")[:3]))
+    updates = dict(characters=[], relationships=[], glossary=[], uncertain=[], summary_refs=[ref])
+    if "林河" in rows[0]:
+        updates["characters"].append(dict(zh="林河", vi="Lâm Hà", aliases=[], titles=[], role="", refs=[ref]))
+    Path("out/bible-update.json").write_text(json.dumps(updates), encoding="utf8")
+    read(8, "out/bible-update.json")
 tsv = "".join("\t".join(row.split("\t")[:3] + ["甲", "?", "Xin chào."]) + "\n" for row in rows)
 Path("out/draft.tsv").write_text(tsv, encoding="utf8")
 read(7, "out/draft.tsv")

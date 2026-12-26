@@ -304,3 +304,6 @@ QA Translate với nguồn khóa dùng prepare-locked tạo job từ Project qua
 ## Audit 29
 
 Dựng GUI và qa.exe từ Git, tạo hai tập giả và lưu model trong SQLite của Project riêng. Khóa manifest bên ngoài job, kiểm trước khi mở runtime và kiểm lại đầu vào trong backend. Chỉ chạy Translate, yêu cầu dừng ở Voice và có biên nhận đồng bộ. Đo từng pha và toàn lượt bằng telemetry, giữ cả lỗi. Chỉ tích hợp khi cổng kiểm từ checkout sạch, đối chiếu gói và rà độc lập đạt. [Lệnh chạy](../../docs/phat-trien.md#cổng-qa-e-từ-git-trên-windows).
+
+### Tích lũy Film Bible
+Rust cấp notes từ Project của job. Backend đóng gói profile và Bible, kiểm bản cập nhật theo đoạn, chuyển tiếp dữ liệu có hiệu lực cùng tám câu trước. Rust kiểm liên tục sau Translate rồi phát lại project-sync.json dưới khóa ghi. Giữ đường retry cuối job. Chỉ nhận dữ liệu E theo hợp đồng mới, giữ nguyên QA khóa và chat.

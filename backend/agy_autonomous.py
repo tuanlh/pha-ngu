@@ -102,6 +102,8 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
     if require_draft:
         required.update(workspace / name for name in (
             "out/draft.tsv", ".agents/skills/clip-dialogue-qa/SKILL.md", "Bible.json", "thoại.tsv"))
+        if "out/bible-update.json" in goal:
+            required.update({workspace / "confirmed.json", workspace / "out/bible-update.json"})
         if (workspace / "context.tsv").stat().st_size:
             required.add(workspace / "context.tsv")
     _record(root / "goal.json", {"prompt": PROMPT, "task": goal})
@@ -167,6 +169,9 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                     path = params.get("Path") or params.get("FilePath")
                     if isinstance(path, str):
                         observed = (workspace / path).resolve()
+                        update = workspace / "out/bible-update.json"
+                        if update in required and same_receipt_path(workspace / "out/draft.tsv", observed):
+                            raise RuntimeError("Read the E Bible update before reviewing the draft")
                         required = {p for p in required if not same_receipt_path(p, observed)}
                 sign = command_signature(step)
                 step_id = next((step[k] for k in ("step_id", "id", "step_index")

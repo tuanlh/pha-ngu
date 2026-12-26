@@ -2290,6 +2290,11 @@ def run(source, output, client=None):
     locked = os.environ.get("DUB_QA_LOCKED")
     if locked and (not autonomous or client.model != os.environ.get("DUB_QA_MODEL") or not use_vision):
         raise ValueError("Unexpected QA translation settings")
+    accumulating = autonomous and not locked
+    if accumulating and (proj_dir or proj_id):
+        from autonomous_bible import require
+        require(bool(proj_id and proj_dir) and Path(proj_dir).resolve().name == proj_id
+                and output.parent.name == os.getenv("DUB_EPISODE_ID", output.parent.name))
     if autonomous:
         requested = os.environ.get("DUB_TRANSLATION_PROFILE", "auto")
         profile = load_profile(resolve_profile_id(requested, transcript_raw))
@@ -2297,7 +2302,7 @@ def run(source, output, client=None):
     else:
         raw_bible, profile = bible_with_frames(client, lines, output, prior_bible, use_vision)
     series_title = os.environ.get("DUB_SERIES_TITLE", "")
-    series = series_glossary.series_key(series_title)
+    series = "" if autonomous and proj_dir and not locked else series_glossary.series_key(series_title)
     series_entries = series_glossary.load(series)
     locked_spellings = set(locked_names) | {zh for zh, entry in series_entries.items() if entry.get("source") == "user"}
     locked_edits = {(fix.get("wrong"), fix.get("right")) for fix in (proj_bible or {}).get("homophone_fixes") or []
@@ -2338,8 +2343,12 @@ def run(source, output, client=None):
         batches = list(sections(lines))
         counts, vision_counts, seen, overlap = {}, {}, {}, False
         with timing.span("autonomous"):
-            translated, summary = translate_sections(client, lines, output, bible, use_vision, progress, waiting)
-        if summary:
+            translated, summary, bible, updates = translate_sections(
+                client, lines, output, bible, use_vision, progress, waiting,
+                project=proj_bible, rules=profile.prompt_rules)
+        if accumulating:
+            write_json(output.with_name(output.name + ".final-bible.json"), {"bible": bible})
+        elif summary:
             bible = {**bible, "summary": summary}
             write_json(output.with_name(output.name + ".final-bible.json"), {"bible": bible})
         results = {i: row["vi"] for i, row in enumerate(translated)}
@@ -2541,7 +2550,11 @@ def run(source, output, client=None):
              "vi": (results[i] if line.get("confirmed_dialogue") else guard_unclear_dialogue(line, results[i])),
              **({"speaker_seen": line["seen"]} if line.get("seen") else {}),
              **({"speaker_guess": who[i]} if who.get(i) else {})} for i, line in enumerate(lines)]
-    write_json(output, rows)
+    if accumulating:
+        from agy_autonomous import check_stop
+        check_stop(output.parent / "autonomous")
+    else:
+        write_json(output, rows)
     if REVIEW_DIFFS:
         write_json(output.with_name(output.name + ".review-diffs.json"), sorted(REVIEW_DIFFS, key=lambda d: d["line"]))
     if counts.get("review_errors"):
@@ -2564,13 +2577,22 @@ def run(source, output, client=None):
         policy = (os.environ.get("DUB_PROJECT_POLICY") or "auto_merge_safe").strip()
         # Never promote the supplied project prior to new episode evidence.
         episode = {**_empty_bible(), "summary": summary} if autonomous else bible
+        if accumulating:
+            episode = {"e_sections": updates}
+            check_stop(output.parent / "autonomous")
         project_sync.queue(output.parent, proj_bible, episode, ep_id, ep_title, policy,
-                           seen if use_vision else None, lines)
+                           seen if use_vision else None, lines, translated=rows if accumulating else None)
+        if accumulating:
+            check_stop(output.parent / "autonomous")
+            write_json(output, rows)
         try:
-            project_sync.retry(output.parent, proj_dir, proj_id, ep_id,
-                               vision_speakers.frames_dir(output) if use_vision else None)
+            if not accumulating or os.getenv("DUB_E_DEFER_SYNC") != "1":
+                project_sync.retry(output.parent, proj_dir, proj_id, ep_id,
+                                   vision_speakers.frames_dir(output) if use_vision else None)
         except (OSError, ValueError) as exc:
             progress(0.99, f"Chờ đồng bộ Project Bible: {exc}")
+    elif accumulating:
+        write_json(output, rows)
     if series:
         try:
             series_glossary.record(series, bible, "\n".join(mandarin(row) for row in lines),

@@ -1298,3 +1298,6 @@ Tại d1ae8e0, mã E và QA còn nằm ngoài Git. Cây src và backend của c5
 Chọn truyền model từ một tham số qua settings SQLite trước khi tạo job. Không sửa hằng riêng trong Rust, backend và CLI giả. Kiểm SQLite ở chế độ chỉ đọc trước Runtime::discover vì khâu mở tự chạy migration. Verifier tái hiện cấu trúc chỉ đúng tên cột vẫn lọt, nên so thứ tự, kiểu, NOT NULL, mặc định và khóa chính. Khóa cả tệp lệnh lẫn mã Python đích. Chốt hash chịu trách nhiệm phát hiện thay đổi sau chuẩn bị, không xác minh danh tính tác giả manifest.
 
 Lượt thử đầu với Neon cho thấy cmd.exe đổi đường dẫn mở rộng sang C:\Windows. Chỉ đổi tiền tố cho batch trên ổ cục bộ sau khi kiểm samefile, dừng khi UNC hoặc quá dài. Lượt tối giản phát hiện import torch ở mức module trong công cụ chọn khung. Đưa vào hai hàm thực sự chạy CUDA để kiểm thuật toán chọn cue mà không cần mô hình. Số đo và giới hạn trong [QA](qa.md#audit-29).
+
+## Film Bible tích lũy trong E
+Thay giới hạn chỉ lấy summary của Audit 29 cho E thường. Không thêm phiên chat và không lấy tên tệp nối Project vì dễ trộn bộ. Giữ QA khóa riêng để bảo toàn giao thức và điểm đã có. Dùng chung phép hợp nhất trong bộ nhớ và khi có khóa ghi. Khi quan hệ đổi, giữ quan hệ cũ cùng đề xuất có mốc để duyệt thay vì tự đảo vai. Đã kiểm 8 test cục bộ, chưa đo chất lượng thật hay quota.

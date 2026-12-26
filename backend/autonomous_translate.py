@@ -11,6 +11,8 @@ from agy_client import TURN_RULES
 from cloud_checkpoint import _hash
 from common import read_json, write_json
 import vision_speakers
+import autonomous_bible as ab
+import project_bible
 
 SKILL = """---
 name: clip-dialogue-qa
@@ -100,23 +102,33 @@ def locked_inputs(path, output, source, lines):
             "context": (folder / "previous.tsv").read_text(encoding="utf8")}
 
 
-def translate_sections(client, lines, output, bible, images, progress, waiting):
+def translate_sections(client, lines, output, bible, images, progress, waiting, *, project=None, rules=()):
     from cloud_translate import heard, mandarin, voice
     root = output.parent / "autonomous"
     root.mkdir(exist_ok=True)
     result = []
+    locked = os.environ.get("DUB_QA_LOCKED")
+    episode = os.environ.get("DUB_EPISODE_ID") or output.parent.name
+    policy = os.environ.get("DUB_PROJECT_POLICY", "auto_merge_safe")
+    notes = os.environ.get("DUB_PROJECT_NOTES", "") if project else ""
+    book = project or project_bible.empty()
+    updates = []
+    base = bible
+    if not locked:
+        bible = ab.effective(book, base, notes, rules)
     summary = ""
     for start, part in sections(lines):
         check_stop(root)
         context = packet((f"TRUOC-{i}", r["start_ms"], r["end_ms"], *r["speaker_guess"].split(">"), r["vi"])
                          for i, r in enumerate(result[-8:], start=max(1, start - 7)))
-        locked = os.environ.get("DUB_QA_LOCKED")
         if locked:
             fixture = locked_inputs(Path(locked), output, output.parent / "asr.json", lines)
             context = fixture["context"]
         source = "ID\tstart_ms\tend_ms\tOCR_zh\tASR\tgiọng\n" + packet(
             (i, r["start_ms"], r["end_ms"], mandarin(r), heard(r), voice(r)) for i, r in enumerate(part, 1))
         goal = task(len(part), images)
+        if not locked:
+            goal = ab.INSTRUCTIONS + goal
         paths = []
         if images:
             folder = vision_speakers.frames_dir(output)
@@ -130,12 +142,15 @@ def translate_sections(client, lines, output, bible, images, progress, waiting):
             raise ValueError("QA frames or Bible changed")
         key = _hash([client.model, os.getenv("DUB_PROJECT_ID"), os.getenv("DUB_EPISODE_ID"),
                      part, bible, summary, source, context, hashes, goal, SKILL, TURN_RULES, PROMPT])
+        if not locked:
+            key = _hash([key, episode, policy, book["revision"]])
         checkpoint = root / f"{start}-{key}.json"
         if checkpoint.exists():
             saved = read_json(checkpoint)
             text = saved["tsv"]
             summary = saved["summary"]
-            if saved["digest"] != _hash([key, text, summary]):
+            delta = saved.get("delta")
+            if saved["digest"] != _hash([key, text, summary] + ([] if locked else [delta])):
                 raise ValueError("Invalid autonomous checkpoint")
         else:
             evidence = Path(tempfile.mkdtemp(dir=root, prefix=f"{start}-"))
@@ -144,7 +159,7 @@ def translate_sections(client, lines, output, bible, images, progress, waiting):
             skill = ws / ".agents/skills/clip-dialogue-qa/SKILL.md"
             skill.parent.mkdir(parents=True)
             skill.write_text(SKILL, encoding="utf8")
-            write_json(ws / "Bible.json", {**bible, "summary": summary or bible.get("summary", "")})
+            write_json(ws / "Bible.json", bible)
             write_json(ws / "confirmed.json", {str(i): r["confirmed_dialogue"] for i, r in enumerate(part, 1)
                                                if r.get("confirmed_dialogue")})
             (ws / "thoại.tsv").write_text(source, encoding="utf8")
@@ -168,7 +183,15 @@ def translate_sections(client, lines, output, bible, images, progress, waiting):
             memory = ws / "out/summary.txt"
             summary = memory.read_text(encoding="utf-8-sig").strip() if memory.exists() else ""
             text = (ws / "out/final.tsv").read_text(encoding="utf-8-sig")
+            delta = None if locked else ab.read_update(ws / "out/bible-update.json")
         rows = validate(text, part)
+        if not locked:
+            ab.validate(delta, part, summary)
+            section = dict(start=start, source_hash=_hash(part), delta=delta, summary=summary)
+            book = ab.merge(book, [section], episode, episode, policy)
+            updates.append(section)
+            bible = ab.effective(book, base, notes, rules)
+        check_stop(root)
         for row in rows:
             approved = row.get("confirmed_dialogue") or {}
             if approved.get("vi"):
@@ -176,6 +199,8 @@ def translate_sections(client, lines, output, bible, images, progress, waiting):
             if approved.get("speaker"):
                 row["speaker_guess"] = approved["speaker"] + ">" + approved["listener"]
         if not checkpoint.exists():
-            write_json(checkpoint, {"digest": _hash([key, text, summary]), "tsv": text, "summary": summary})
+            digest = _hash([key, text, summary] + ([] if locked else [delta]))
+            write_json(checkpoint, {"digest": digest, "tsv": text, "summary": summary,
+                                    **({} if locked else {"delta": delta})})
         result.extend(rows)
-    return result, summary
+    return result, summary, bible, updates

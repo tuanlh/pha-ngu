@@ -2465,3 +2465,6 @@ Verifier kiểm archive và tái hiện schema sai vẫn lọt ở `pg29-backup/
 Lượt kiểm phần ảnh hưởng `pg29-backup/profiles/1798257142185121100-e58f0498c5bd/` mất 13,64 giây, CPU 20,51%, GPU 2,26%, RAM 13,66 GiB, VRAM 1321 MiB, đọc 0,89 MiB và ghi 44,60 MiB. Hai dạng đường dẫn nhận cùng wrapper (0,51 giây), 5 test chốt đạt (0,38 giây). Helium Medium 5,50 giây và Neon Medium 5,42 giây qua các ca từ chối manifest, model, Project, ID, mốc, hash, Bible, ngữ cảnh, payload và biên nhận trước khi chạy CLI giả. Cả hai dừng đúng ở Voice. Đối chiếu lại 83 tệp stage đạt trong 0,81 giây. Không cộng lượt sửa lỗi hoặc chờ rà vào tổng lượt sạch.
 
 Không chạy GUI tương tác, phim thật, AGY thật, OCR/ASR, TTS, xuất phim hay chấm lại. Không đánh giá chất lượng thoại, khả năng đăng nhập, quota hoặc model trực tuyến.
+
+## Film Bible tự tích lũy trong E
+Bluegill fast-forward sạch lên 372721d. Dựng lại Graphify cục bộ 2255 nút, query agy bible tới cloud_translate.prepare_bible. affected FilmBible không duy nhất nên đọc trực tiếp autonomous_translate, project_sync, runtime_jobs và diff kể cả untracked. Không có tiến trình AGY hay job trùng trong worktree. Dùng lại điểm khóa, không chấm hay chạy phim. 8 test test_autonomous*.py đạt trong pha 2,05 giây ở work/profiles/1798257877218221300-a3efc9abb514. Chờ cổng checkout sạch và rà độc lập.

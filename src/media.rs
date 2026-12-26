@@ -235,23 +235,24 @@ impl Runtime {
                         subtitle_evidence_path(base, &job.id),
                     );
                 }
-                if let Some(pid) = &job.project_id
-                    && let Ok(proj_dir) = crate::project::project_dir(&self.work, pid)
-                {
-                    let _ = fs::create_dir_all(proj_dir.join("portraits"));
-                    let _ = fs::create_dir_all(proj_dir.join("snapshots"));
+                cmd.env("DUB_E_DEFER_SYNC", "1")
+                    .env_remove("DUB_PROJECT_DIR")
+                    .env_remove("DUB_PROJECT_ID")
+                    .env_remove("DUB_PROJECT_NOTES")
+                    .env_remove("DUB_EPISODE_ID")
+                    .env_remove("DUB_PROJECT_POLICY");
+                if let Some(pid) = &job.project_id {
+                    let proj_dir = crate::project::project_dir(&self.work, pid)?;
+                    let proj = self.store.get_project(pid)?.context("Thiếu Project của job")?;
+                    ensure!(&proj.id == pid, "Sai Project của job");
                     cmd.env("DUB_PROJECT_DIR", &proj_dir)
                         .env("DUB_PROJECT_ID", pid)
-                        .env("DUB_EPISODE_ID", &job.id);
+                        .env("DUB_EPISODE_ID", &job.id)
+                        .env("DUB_PROJECT_POLICY", proj.update_policy.as_str())
+                        .env("DUB_PROJECT_NOTES", proj.notes)
+                        .env("DUB_PROJECT_VISION_REFS", if proj.use_vision_refs { "1" } else { "0" });
                     if let Some(stem) = job.source.file_stem() {
                         cmd.env("DUB_EPISODE_TITLE", stem);
-                    }
-                    if let Ok(Some(proj)) = self.store.get_project(pid) {
-                        cmd.env("DUB_PROJECT_POLICY", proj.update_policy.as_str());
-                        cmd.env(
-                            "DUB_PROJECT_VISION_REFS",
-                            if proj.use_vision_refs { "1" } else { "0" },
-                        );
                     }
                 }
                 report.run(&mut cmd, None)?;
