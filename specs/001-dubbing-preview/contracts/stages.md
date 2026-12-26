@@ -48,4 +48,4 @@ Biên nhận AGY Windows chấp nhận hai dạng đường dẫn cùng vị tr�
 
 ## Audit 29
 
-Locked QA requires DUB_QA_MODEL and DUB_QA_SHA256 for the pinned qa-input.json. Check model again in the worker. Never reuse a started workspace.
+prepare-locked và translate-locked cần DUB_WORK_DIR riêng, DUB_PYTHON và DUB_QA_MODEL. translate-locked kiểm SHA-256 của qa-input.json qua DUB_QA_SHA256, liên kết job với snapshot SQLite, Project, tập trước, nguồn, mốc, Bible, TSV nối, khung và CLI. Chỉ nhánh offline đã kiểm cả wrapper lẫn payload mới dùng CLI giả thay biên nhận preflight thật. Không chạy lại thư mục có .started hoặc đầu ra dịch.

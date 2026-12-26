@@ -197,4 +197,4 @@ Job mới mặc định dùng E tự kiểm Helium Medium, tôn trọng model v�
 
 ## Audit 29
 
-QA E offline starts with a fresh synthetic Project. Refuse mismatched source, schema, model, context or code before running the CLI.
+QA E phải chạy được từ checkout sạch trên Windows với Project tổng hợp riêng, CLI giả và model do người kiểm chọn. Dừng trước suy luận khi sai mã, schema, nguồn, mốc, Project, Bible, ngữ cảnh nối hoặc model. Không cần dữ liệu phim hay tài khoản dịch thật.

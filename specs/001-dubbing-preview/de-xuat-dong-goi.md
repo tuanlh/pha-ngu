@@ -84,3 +84,7 @@ Mỗi bản phát hành:
 4. Đồng ý chuyển dữ liệu mặc định sang `%LOCALAPPDATA%\PhaNgu` và tự chuyển `work\pha-ngu.sqlite3` cũ không?
 
 Việc cần kiểm trước khi công khai (chưa kiểm, không có trong số liệu trên): VRAM tối thiểu và card NVIDIA cũ nhất chạy được; phiên bản driver tối thiểu cho torch cu128; giấy phép từng model (mô hình tải từ HF nên không phân phối lại, nhưng nên ghi rõ trong bản phát hành); bản FFmpeg gói kèm có đủ `h264_nvenc` và `-hwaccel cuda` trên card khác ngoài card hiện dùng.
+
+## Audit 29
+
+Bộ cài chỉ lấy backend và assets do Git quản lý. Cổng [QA E](../../docs/phat-trien.md#cổng-qa-e-từ-git-trên-windows) đối chiếu SHA-256 thư mục stage với nguồn, kiểm danh mục và tệp giọng, nạp backend từ stage bằng Python -I. Công cụ ngoài repo vẫn cần Visual C++ x64, FFmpeg, FFprobe, uv và Inno Setup. Không suy ra việc cài hay tải model đã thành công từ kiểm tra thư mục stage.

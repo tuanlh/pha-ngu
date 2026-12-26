@@ -1293,4 +1293,8 @@ Trong lượt thật đoạn 02, thư mục init mang tiền tố Windows \\?\ c
 
 ## Audit 29
 
-Audit 29 found two fixed model gates plus a fixture tied to the default. A single model argument now seeds isolated SQLite before job creation. Keep expected hashes outside the job and validate before Runtime discovery can migrate a stale database.
+Tại d1ae8e0, mã E và QA còn nằm ngoài Git. Cây src và backend của c520dda khớp 897e95c dù không có cặp commit cùng patch-id. Sau khi đưa mã E vào Git, giữ các thay đổi E trên nền mã chung, nhận theme sáng, ảnh, script chụp, telemetry và bộ cài của upstream. Hợp nhất cả hai phần ghi chú QA và tasks. Không đưa tệp đáp án hoặc thay đổi marketing vào commit.
+
+Chọn truyền model từ một tham số qua settings SQLite trước khi tạo job. Không sửa hằng riêng trong Rust, backend và CLI giả. Kiểm SQLite ở chế độ chỉ đọc trước Runtime::discover vì khâu mở tự chạy migration. Verifier tái hiện cấu trúc chỉ đúng tên cột vẫn lọt, nên so thứ tự, kiểu, NOT NULL, mặc định và khóa chính. Khóa cả tệp lệnh lẫn mã Python đích. Chốt hash chịu trách nhiệm phát hiện thay đổi sau chuẩn bị, không xác minh danh tính tác giả manifest.
+
+Lượt thử đầu với Neon cho thấy cmd.exe đổi đường dẫn mở rộng sang C:\Windows. Chỉ đổi tiền tố cho batch trên ổ cục bộ sau khi kiểm samefile, dừng khi UNC hoặc quá dài. Lượt tối giản phát hiện import torch ở mức module trong công cụ chọn khung. Đưa vào hai hàm thực sự chạy CUDA để kiểm thuật toán chọn cue mà không cần mô hình. Số đo và giới hạn trong [QA](qa.md#audit-29).

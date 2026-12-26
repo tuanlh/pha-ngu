@@ -2435,3 +2435,33 @@ Tổng verifier 87,70 giây, CPU 9,39%, GPU 0,66%, RAM đỉnh 13,12 GiB, VRAM �
 - Ứng viên cuối qua 102 test Rust, gồm hồi quy chuyển bảng màu, cùng fmt và Clippy. Runner Intel Xeon 6973P-C, RAM 16 GiB, dựng bộ cài bằng Inno Setup trong 113,953 giây, cài trong 13,787 giây, mở lời nhắc và nạp DLL trong 0,200 giây, gỡ trong 1,030 giây. Bộ kiểm GUI chạy 19,216 giây với CLI giả, gồm thiếu CLI, đăng nhập, hết phiên, hạn mức, model và hủy thao tác. Soát lại ba ảnh `02`, `19`, `20`: khung đầy đủ, chữ Việt và chữ Hán rõ, nút và trạng thái có độ tương phản phù hợp. Dùng tên Project tổng hợp và clip im lặng tự tạo. [Kết quả Windows runner](https://github.com/tuanlh/pha-ngu/actions/runs/51512121991)
 - Tag công khai `v0.4.0` trỏ đến `126c6a1531b4409d97b982460bed6ad6b898c6bf`. Workflow tag dựng và thử đúng bộ cài đăng lên GitHub. Inno Setup mất 99,281 giây, kiểm cài 14,496 giây, mở lời nhắc và nạp DLL 0,209 giây, gỡ 1,026 giây. Tải lại trực tiếp EXE 149.494.089 byte và tệp checksum. SHA-256 `724570c28d260fe7cf51a34b6aa225e6b3d95cce378d8a9208e3616bae498504` khớp log, metadata GitHub và tệp checksum tải về. v0.4.0 là bản ổn định mới nhất. Xác nhận ngày phát hành, kích thước và digest hai tệp của v0.3.1 giữ nguyên. [Release](https://github.com/tuanlh/pha-ngu/releases/tag/v0.4.0) · [Workflow tag](https://github.com/tuanlh/pha-ngu/actions/runs/51513361054)
 - CI trên commit tag đạt. Pages triển khai đúng commit và trả HTTP 200 tại địa chỉ GitHub Pages. Bản triển khai có cả ba ảnh đã soát và bốn liên kết tải EXE trực tiếp từ GitHub Releases. [CI](https://github.com/tuanlh/pha-ngu/actions/runs/51513015140) · [Pages](https://github.com/tuanlh/pha-ngu/actions/runs/51513015183)
+
+## Audit 29
+
+Ngày 26/12/2026. Sau fetch, main d1ae8e0 đi trước 8 và sau 7 so với origin/main 6ec814b. Index sạch, 31 tệp sửa, 30 tệp mới, 34 xóa marketing ngoài phạm vi. Đã giữ nhánh rescue/29-local, rescue/29-origin, bản sao index, diff nhị phân và ZIP đối chiếu đủ 61 tệp ở `C:\Users\ad\Code\pg29-backup`. Không đưa đáp án, dữ liệu thử hay thư mục runtime vào commit. Tách backend edba7fc, Rust và CLI giả 5158bc6, công cụ QA dafc98b, tài liệu 122c983. Merge c39612b có hai cha 122c983 và 6ec814b. Graphify cục bộ `query runtime_jobs` và `affected .create_job()` xác nhận đường tạo job Project. Đối chiếu trực tiếp các script mới vì graph ban đầu chỉ có HEAD.
+
+### Cổng kiểm từ checkout sạch
+
+Chạy [quy trình Windows](../../docs/phat-trien.md#cổng-qa-e-từ-git-trên-windows) với Python 3.12 và requirements-ci tại `C:\Users\ad\Code\pg29-clean` ở commit `586f7e1b1b6d6264a3f1c526dd9bb42fef302b85`. Bằng chứng `work/checkout/1798256710743987300-e16e63a70b43/` gồm summary.json, samples.jsonl và log từng pha. Môi trường mới mất 1,80 giây riêng ở `pg29-backup/profiles/1798256708478867800-4bbd141f7ba0`. Lượt đầu không có mốc cùng tải và cache. Số đo toàn máy, CPU và GPU trung bình, RAM và VRAM đỉnh.
+
+| Pha | Giây | CPU % | GPU % | RAM GiB | VRAM MiB | Đọc MiB | Ghi MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GUI và qa.exe | 65,27 | 37,55 | 1,19 | 15,41 | 1291 | 47,72 | 1067,71 |
+| Rust | 17,51 | 29,87 | 1,16 | 14,68 | 1287 | 20,35 | 467,60 |
+| Backend | 23,20 | 19,81 | 1,50 | 13,67 | 1303 | 14,57 | 372,41 |
+| QA Python | 3,30 | 26,32 | 8,60 | 13,43 | 1420 | 0,61 | 22,92 |
+| Helium giả | 5,92 | 24,82 | 2,00 | 13,55 | 1420 | 2,08 | 62,69 |
+| Neon giả | 5,42 | 20,80 | 1,57 | 13,38 | 1358 | 0,82 | 43,49 |
+| Release và Inno | 295,76 | 30,22 | 4,82 | 15,60 | 1866 | 480,82 | 1981,92 |
+| Đối chiếu stage | 0,81 | 21,70 | 12,00 | 13,56 | 1252 | 0,02 | 5,05 |
+| Toàn lượt | 419,91 | 30,50 | 3,85 | 15,60 | 1866 | 567,12 | 4041,93 |
+
+Rust đạt 105, backend đạt 435/437, bỏ qua hai bài cần vieneu và faster-whisper. QA đạt 55. Hai job tổng hợp kiểm CLI giả và đồng bộ Project trước khi dừng Paused ở Voice. Inno mất 168,360 giây. Bộ cài cục bộ `target/installer/PhaNgu-Setup-0.4.0.exe` dài 149104547 byte, SHA-256 `6fca9abfffb2de526443c57f14389df2901fafa8a7b73f5d98e2cf6a1bd271cb`. Kiểm 83 tệp backend và assets ở stage, import Python cô lập, 25 giọng và tệp mẫu. Đây là bản dựng QA cục bộ, chưa cài đặt hoặc phát hành.
+
+### Rà độc lập và hồi quy
+
+Verifier kiểm archive và tái hiện schema sai vẫn lọt ở `pg29-backup/verify29/`. Giữ hồ sơ lỗi batch ở `pg29-merge/work/offline-1798256451847260300`, lỗi thiếu torch ở `pg29-backup/profiles/1798256614507587900-e76bafa9805d`, khác tiền tố đường dẫn ở `pg29-backup/profiles/1798257019409247600-1e1c4bf0ff53`. Sửa schema, hash payload và đường dẫn ở 33d8249 và 41bf357. Checkout sạch tiến tới 41bf357, chỉ đổi script QA và tài liệu so với 586f7e1. Không thay đổi đầu vào build hoặc gói.
+
+Lượt kiểm phần ảnh hưởng `pg29-backup/profiles/1798257142185121100-e58f0498c5bd/` mất 13,64 giây, CPU 20,51%, GPU 2,26%, RAM 13,66 GiB, VRAM 1321 MiB, đọc 0,89 MiB và ghi 44,60 MiB. Hai dạng đường dẫn nhận cùng wrapper (0,51 giây), 5 test chốt đạt (0,38 giây). Helium Medium 5,50 giây và Neon Medium 5,42 giây qua các ca từ chối manifest, model, Project, ID, mốc, hash, Bible, ngữ cảnh, payload và biên nhận trước khi chạy CLI giả. Cả hai dừng đúng ở Voice. Đối chiếu lại 83 tệp stage đạt trong 0,81 giây. Không cộng lượt sửa lỗi hoặc chờ rà vào tổng lượt sạch.
+
+Không chạy GUI tương tác, phim thật, AGY thật, OCR/ASR, TTS, xuất phim hay chấm lại. Không đánh giá chất lượng thoại, khả năng đăng nhập, quota hoặc model trực tuyến.

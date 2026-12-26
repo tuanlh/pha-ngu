@@ -103,4 +103,4 @@ Mặc định mới từ GUI là E tự kiểm mỗi đoạn, chưa bật subage
 
 ## Audit 29
 
-Run qa/locked_smoke.py for synthetic E regression on Windows. No quality scores or production data.
+Dùng qa/locked_smoke.py với tham số --model để kiểm E trên Windows. Luôn tạo Project thử riêng, một câu và ảnh giữ chỗ. Không dùng giá trị dịch giả để đánh giá chất lượng. Chỉ kiểm luồng, cấu hình, biên nhận và điểm dừng.

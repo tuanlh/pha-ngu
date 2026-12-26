@@ -350,4 +350,4 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 
 ## Audit 29
 
-- [ ] Audit 29: verify clean build, isolated E model selection, invalid manifests and release contents.
+- [x] Kiểm build từ Git, model E trong Project giả, ca sai manifest và nội dung gói. [Bằng chứng và giới hạn](qa.md#audit-29).
