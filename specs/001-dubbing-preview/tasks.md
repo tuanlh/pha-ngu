@@ -392,4 +392,4 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 
 ## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
 
-- [ ] Đồng bộ màn hình chọn phim, cài đặt dịch, ảnh README và ghi chú 0.5.0. Kiểm build, gói cài đặt và rà độc lập.
+- [x] Đồng bộ màn hình chọn phim, cài đặt dịch, ảnh README và ghi chú 0.5.0. Kiểm build, gói cài đặt và rà độc lập.
