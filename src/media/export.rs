@@ -346,7 +346,10 @@ fn parse_frame_rate(rate: Option<&str>) -> Option<f64> {
     let (num, den) = rate?.split_once('/')?;
     let num = num.parse::<u64>().ok()?;
     let den = den.parse::<u64>().ok()?;
-    (num > 0 && den > 0).then(|| num as f64 / den as f64)
+    if num == 0 || den == 0 {
+        return None;
+    }
+    Some(num as f64 / den as f64)
 }
 
 fn compatible_frame_rates(source: Option<&str>, result: Option<&str>, seconds: f64) -> bool {
