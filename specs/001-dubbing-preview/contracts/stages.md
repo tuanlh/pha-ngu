@@ -86,3 +86,19 @@ Các trường văn bản mô tả role, meaning, relation và note không còn 
 ## Mặc định E 4×4 cho job mới
 
 Job E mới truyền DUB_GRID4=1. QA khóa giữ hợp đồng riêng. Workspace nhận thoại.tsv và khi bật Vision chỉ nhận bảng JPG 4×4 theo khoảng ID. out/final.tsv có hai cột ID và tiếng Việt. Kiểm đủ thứ tự rồi khôi phục mốc, giọng và xác nhận tay từ nguồn. Không tạo project-sync.json.
+
+## Cố định phụ đề Việt khi xuất phim
+
+Separate thu tọa độ OCR cho phim đầy đủ. Export dùng lời Việt của translation.json và tọa độ OCR, kể cả khi use_subtitles tắt. Trường burn_subtitles trong checkpoint chỉ phục vụ nhận biết bản trộn cũ khi phục hồi. Không dùng trường này để quyết định có gắn chữ hay không.
+
+## Video độc lập từ 27/12/2026
+
+Dịch chỉ nhận dữ liệu của job. Không đọc hay ghi Bible, không yêu cầu Project, không tạo delta hoặc đồng bộ sau dịch. E dùng thoại và bảng ảnh 4×4 khi bật Vision. Giữ checkpoint của các stage đã hoàn tất.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+E dùng một phiên AGY. Cấp thoại.tsv, confirmed.json khi có và bảng 4×4 trong frames khi bật Vision. Agent tự chọn ảnh, dịch và tự biên tập. Chỉ nhận out/final.tsv UTF-8 hai cột ID và lời Việt, đủ dòng theo thứ tự. Lưu usage.json của phiên đó. Báo lỗi khi phát hiện giao việc cho agent con. Không đòi draft.tsv, editor.json hay transcript ngoài job. Checkpoint grid4-abc-v5 tách khỏi các bản cũ.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+Hiển thị cách dịch áp dụng cho video mới. Đổi nhãn không đổi giá trị autonomous, lựa chọn model, dữ liệu đã lưu hay giao thức dịch. Giữ nguyên giới hạn Chat khi chuyển chế độ.

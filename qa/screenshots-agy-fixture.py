@@ -34,7 +34,8 @@ def main():
             print("gemini-helium-medium\tGemini Helium (Medium)")
         return 0
     if args == ["usage"]:
-        print("Gemini Models\tFive Hour Limit Remaining\t82%")
+        remaining = 0 if mode == "quota_exhausted" else 82
+        print(f"Gemini Models\tFive Hour Limit Remaining\t{remaining}%")
         return 0
     for line in sys.stdin:
         if line.strip():

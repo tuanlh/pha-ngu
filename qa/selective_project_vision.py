@@ -11,7 +11,6 @@ import cv2
 import numpy as np
 
 from compact_project_trial import MODEL, AgyClient, digest, gate, load, measured, packet, translate, usage, write
-import project_bible
 import vision_speakers
 
 
@@ -50,13 +49,7 @@ def collect(args, lines, root, book):
     import torch
     detector = cv2.FaceDetectorYN.create(str(args.models / next(iter(MODELS))), "", (WIDTH, HEIGHT), 0.83, 0.3, 200)
     recognizer = cv2.FaceRecognizerSF.create(str(args.models / tuple(MODELS)[1]), "")
-    portraits = {}
-    for person, path, _manual in project_bible.reference_portraits(args.project_dir, book):
-        image = cv2.resize(cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR), (WIDTH, HEIGHT))
-        features = face_vectors(image, detector, recognizer)
-        if len(features) == 1:
-            portraits[person["zh"]] = features[0]
-    references = gpu_unit(list(portraits.values())) if portraits else None
+    # Compare faces only within the clip.
     frames_dir = root / "samples"
     frames_dir.mkdir()
     targets = defaultdict(set)
@@ -103,10 +96,6 @@ def collect(args, lines, root, book):
                         centers[cluster] = torch.nn.functional.normalize(
                             centers[cluster] * (center_counts[cluster] - 1) + feature, dim=0)
                     clusters.append(cluster)
-                    if references is not None:
-                        sims = references @ feature
-                        if float(sims.max()) >= 0.72:
-                            names.append(list(portraits)[int(sims.argmax())])
             tracks = [cluster for cluster in clusters if cluster in previous and k - previous[cluster] <= 3]
             previous.update({cluster: k for cluster in clusters})
             for cue in targets[k]:
@@ -114,7 +103,7 @@ def collect(args, lines, root, book):
                                    "references": names})
         if process.wait():
             raise RuntimeError("FFmpeg selective frame decode failed")
-    return shots, {str(i): records for i, records in local.items()}, center_counts, len(portraits)
+    return shots, {str(i): records for i, records in local.items()}, center_counts, 0
 
 
 def embed_voice(args, root):
@@ -130,7 +119,7 @@ def call_vision(client, samples, lines, ids, local, bible, duration):
         "Không gán người trên hình là người nói chỉ vì thấy mặt. Có thể xin thêm khung trước hoặc sau "
         "ở mốc ms nằm trong clip. Chỉ trả object JSON theo ID, từng giá trị là "
         "{\"speaker\":\"tên Hán hoặc ?\",\"listener\":\"tên Hán hoặc ?\",\"confidence\":\"high/low\"} "
-        "hoặc {\"frame_ms\":[mốc,...]} khi cần thêm ảnh. Hồ sơ: " + str(vision_speakers.cast(bible)))}]
+        "hoặc {\"frame_ms\":[mốc,...]} khi cần thêm ảnh. Hồ sơ: " + str(bible.get("characters", [])))}]
     for i in ids:
         row = lines[i]
         contents.append({"type": "text", "text": f"{i}|" + packet([(row["start_ms"], row["end_ms"],
@@ -157,7 +146,7 @@ def call_extra(client, root, video, lines, requested, bible):
     contents = [{"type": "text", "text": (
         "Ảnh bổ sung đã xin. Trả đúng object JSON theo từng ID đã nhận ảnh, "
         "mỗi giá trị gồm speaker, listener, confidence high/low. Dùng ? nếu không đủ chứng cứ. "
-        f"Hồ sơ: {vision_speakers.cast(bible)}")}]
+        f"Hồ sơ: {bible.get("characters", [])}")}]
     for i, ms in requested:
         picture = root / f"extra-{i}-{ms}.jpg"
         subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-ss", f"{ms / 1000:.3f}",

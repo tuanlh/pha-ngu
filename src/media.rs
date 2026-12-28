@@ -113,10 +113,10 @@ impl Runtime {
                 }
                 let mut cmd = self.model("separate", &original, &backing_out);
                 cmd.arg("--vocals-output").arg(&vocals_out);
-                if job.use_subtitles || job.burn_subtitles {
+                if job.use_subtitles || job.writes_captions() {
                     cmd.env(
                         "DUB_BURN_SUBTITLES",
-                        if job.burn_subtitles { "1" } else { "0" },
+                        if job.writes_captions() { "1" } else { "0" },
                     );
                     cmd.arg("--subtitle-video")
                         .arg(video)
@@ -167,25 +167,6 @@ impl Runtime {
                         subtitle_evidence_path(base, &job.id),
                     );
                 }
-                if let Some(pid) = &job.project_id
-                    && let Ok(proj_dir) = crate::project::project_dir(&self.work, pid)
-                {
-                    let _ = fs::create_dir_all(proj_dir.join("portraits"));
-                    let _ = fs::create_dir_all(proj_dir.join("snapshots"));
-                    cmd.env("DUB_PROJECT_DIR", &proj_dir)
-                        .env("DUB_PROJECT_ID", pid)
-                        .env("DUB_EPISODE_ID", &job.id);
-                    if let Some(stem) = job.source.file_stem() {
-                        cmd.env("DUB_EPISODE_TITLE", stem);
-                    }
-                    if let Ok(Some(proj)) = self.store.get_project(pid) {
-                        cmd.env("DUB_PROJECT_POLICY", proj.update_policy.as_str());
-                        cmd.env(
-                            "DUB_PROJECT_VISION_REFS",
-                            if proj.use_vision_refs { "1" } else { "0" },
-                        );
-                    }
-                }
                 report.run(&mut cmd, None)?;
                 let end_ms = self.timeline_end(video, dir, report)?;
                 read_lines(&output, Stage::Asr, end_ms)?;
@@ -195,16 +176,20 @@ impl Runtime {
                 let end_ms = self.timeline_end(video, dir, report)?;
                 let output = dir.join("translation.json");
                 if let Some(candidate) = &self.settings.qa_translation {
-                    ensure!(job.project_id.is_some() && base == dir, "QA import requires a Project checkpoint");
+                    ensure!(base == dir, "QA import requires a job checkpoint");
                     let before = read_lines(&base.join("asr.json"), Stage::Asr, end_ms)?;
                     let contents = fs::read(candidate)?;
                     let after: Vec<Line> = serde_json::from_slice(&contents)?;
                     validate_lines(&after, candidate, Stage::Translate, end_ms)?;
                     verify_continuity(&before, &after)?;
                     if output.exists() {
-                        ensure!(fs::read(&output)? == contents, "QA translation differs from existing checkpoint");
+                        ensure!(
+                            fs::read(&output)? == contents,
+                            "QA translation differs from existing checkpoint"
+                        );
                     } else {
-                        let temporary = dir.join(format!("qa-translation-{}.tmp", crate::clock().as_nanos()));
+                        let temporary =
+                            dir.join(format!("qa-translation-{}.tmp", crate::clock().as_nanos()));
                         fs::write(&temporary, contents)?;
                         fs::rename(&temporary, &output)?;
                     }
@@ -224,36 +209,11 @@ impl Runtime {
                 )
                 .env("DUB_SUBTITLE_FFMPEG", self.ffmpeg().get_program())
                 .env("DUB_CLOUD_VISION_VIDEO", video);
-                // Always pass the file name so episodes of one series share names, even when the
-                // title is not used as a translation hint.
-                if let Some(stem) = job.source.file_stem() {
-                    cmd.env("DUB_SERIES_TITLE", stem);
-                }
                 if job.use_subtitles {
                     cmd.env(
                         "DUB_SUBTITLE_EVIDENCE",
                         subtitle_evidence_path(base, &job.id),
                     );
-                }
-                cmd.env("DUB_E_DEFER_SYNC", "1")
-                    .env_remove("DUB_PROJECT_DIR")
-                    .env_remove("DUB_PROJECT_ID")
-                    .env_remove("DUB_PROJECT_NOTES")
-                    .env_remove("DUB_EPISODE_ID")
-                    .env_remove("DUB_PROJECT_POLICY");
-                if let Some(pid) = &job.project_id {
-                    let proj_dir = crate::project::project_dir(&self.work, pid)?;
-                    let proj = self.store.get_project(pid)?.context("Thiếu Project của job")?;
-                    ensure!(&proj.id == pid, "Sai Project của job");
-                    cmd.env("DUB_PROJECT_DIR", &proj_dir)
-                        .env("DUB_PROJECT_ID", pid)
-                        .env("DUB_EPISODE_ID", &job.id)
-                        .env("DUB_PROJECT_POLICY", proj.update_policy.as_str())
-                        .env("DUB_PROJECT_NOTES", proj.notes)
-                        .env("DUB_PROJECT_VISION_REFS", if proj.use_vision_refs { "1" } else { "0" });
-                    if let Some(stem) = job.source.file_stem() {
-                        cmd.env("DUB_EPISODE_TITLE", stem);
-                    }
                 }
                 report.run(&mut cmd, None)?;
                 verify_continuity(
@@ -296,7 +256,7 @@ impl Runtime {
                     &vocals,
                     &base.join(&job.voice_folder),
                     &publication,
-                    job.burn_subtitles.then_some(base),
+                    job.writes_captions().then_some(base),
                     dir,
                     report,
                 )
@@ -562,6 +522,23 @@ fn verify_continuity(input: &[Line], output: &[Line]) -> Result<()> {
     Ok(())
 }
 
+pub(crate) fn configure_translation(cmd: &mut std::process::Command, job: &crate::Job) {
+    let saved = job.translation_settings.as_ref();
+    let mode = if saved.is_some_and(|s| s.autonomous) {
+        "autonomous"
+    } else {
+        "chat"
+    };
+    cmd.env("DUB_TRANSLATION_MODE", mode)
+        .env("DUB_GRID4", if mode == "autonomous" { "1" } else { "0" });
+    if let Some(settings) = saved {
+        cmd.env("DUB_AGY_MODEL", &settings.model).env(
+            "DUB_AGY_MAX_CONCURRENT",
+            settings.max_concurrent.to_string(),
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -710,16 +687,5 @@ mod tests {
         ws.finalize().unwrap();
         assert!(read_wav_f32_direct(&stereo_path, 10).unwrap().is_none());
         let _ = fs::remove_dir_all(&dir);
-    }
-}
-
-pub(crate) fn configure_translation(cmd: &mut std::process::Command, job: &crate::Job) {
-    let saved = job.translation_settings.as_ref();
-    let mode = if saved.is_some_and(|s| s.autonomous) { "autonomous" } else { "chat" };
-    cmd.env("DUB_TRANSLATION_MODE", mode)
-        .env("DUB_GRID4", if job.grid4_translation && mode == "autonomous" { "1" } else { "0" });
-    if let Some(settings) = saved {
-        cmd.env("DUB_AGY_MODEL", &settings.model)
-            .env("DUB_AGY_MAX_CONCURRENT", settings.max_concurrent.to_string());
     }
 }

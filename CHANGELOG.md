@@ -2,6 +2,15 @@
 
 Mỗi phiên bản mới cần có mục `## [<version>] - YYYY-MM-DD` tương ứng; workflow `.github/workflows/release.yml` tự động trích đúng mục này làm ghi chú phát hành trên GitHub Release.
 
+## [0.5.0] - 2026-12-28
+
+- **Dịch và tự biên tập trong một phiên.** Mặc định Gemini Helium (High) đọc trọn ý trước khi chia dòng, tự kiểm tra những ý thêm vào và thử cách hiểu khác theo mạch cảnh. Khi bật Vision, AGY tự chọn bảng ảnh 4×4 cần xem.
+- **Chọn trực tiếp từng MP4.** Bỏ giao diện Project và Film Bible. Giữ dữ liệu cũ và lịch sử trên máy. Mỗi video được dịch độc lập nên tên riêng và xưng hô có thể khác giữa các tập.
+- **Cài đặt ngay trên màn hình chọn phim.** Nút bánh răng hiện cách dịch đã lưu. Chỉ Chat nhiều lượt có lựa chọn thể loại và 1–4 luồng song song.
+- **Phụ đề Việt luôn được gắn trên hình.** Tùy chọn ưu tiên phụ đề chỉ áp dụng cho việc đọc phụ đề nguồn để dịch.
+- **Khi nâng cấp**, chạy bộ cài đè lên bản cũ rồi kiểm tra model đã lưu trong **Tệp → Cấu hình Antigravity (agy)…**. Bước dịch còn dở có thể phải chạy lại. Nên thử một đoạn ngắn và kiểm tra lời dịch trước khi dùng bản xuất.
+- **Quyền và yêu cầu hệ thống.** Chế độ Dịch và tự biên tập cho AGY toàn quyền tài khoản Windows hiện tại, kể cả chạy lệnh và truy cập tệp ngoài thư mục video. Cần Windows x64, GPU NVIDIA hỗ trợ CUDA 12.8, Internet, tài khoản Antigravity và khoảng 25 GB trống. Bộ cài chưa ký mã.
+
 ## [0.4.0] - 2026-12-24
 
 - **Chuyển sang Antigravity CLI (AGY).** Film Bible, Vision, dịch và soát lỗi dùng CLI chính thức của Google. Bản này thay cấu hình API key và Base URL ở v0.3.1 bằng đăng nhập Google. Mặc định dùng `gemini-helium-medium` và 2 lượt xử lý song song.

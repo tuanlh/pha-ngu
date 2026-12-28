@@ -20,7 +20,7 @@ import draft_probe as dp              # noqa: E402  (puts backend/ on sys.path a
 FIRST, LAST = 22, 45
 SYSTEM = ('You are a script editor for a Chinese drama. The transcript comes from subtitles and speech recognition and '
           'has no speaker names. A change of speaker can happen with no pause and between two voices of the same gender. '
-          'Work only from the story and the lines.')
+          'Work only from the lines.')
 TURNS = ('Who speaks each of lines {first}-{last}? Answer with one row per line, `number|speaker>listener`, with '
          'Chinese names or roles, and nothing else.')
 PAIR = ('Line 33 and line 34 follow each other with no pause. Is line 34 said by the same person as line 33, or by the '
@@ -31,20 +31,17 @@ VOICE_NOTE = 'A comparison of the two voices hears another person at line 34 tha
 
 def question(kind):
     client = dp.Client()
-    bible = json.load(open(dp.JOB / 'translation.json.final-bible.json', encoding='utf-8'))['bible']
-    lines = dp.job_lines(bible)
+    lines = dp.job_lines()
     rows = []
     for i in range(FIRST - 1, LAST):
         line = lines[i]
         rows.append(f"{i + 1}|[{dp.ct.voice(line)}] {dp.ct.mandarin(line)}")
         if i == 33 and kind == 'turns-voice':
             rows[-1] += '   (voice check: sounds like another person than line 33)'
-    cast = '\n'.join(f"{c['zh']} ({c.get('role', '')})" for c in bible.get('characters') or []
-                     if c['zh'] in ('张二狗', '胡堂主', '王将军'))
     ask = TURNS.format(first=FIRST, last=LAST) if kind.startswith('turns') else PAIR
     if kind == 'pair-voice':
         ask = VOICE_NOTE + '\n' + ask
-    user = f"Story: {bible['summary']}\n\nCharacters:\n{cast}\n\nLines:\n" + '\n'.join(rows) + '\n\n' + ask
+    user = "Lines:\n" + '\n'.join(rows) + '\n\n' + ask
     return client, user
 
 

@@ -109,7 +109,7 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
     required = set() if agent_led else {workspace / "AGENTS.md", workspace / "TASK.md"}
     if require_draft:
         required.update(workspace / name for name in (
-            "out/draft.tsv", ".agents/skills/clip-dialogue-qa/SKILL.md", "Bible.json", "thoại.tsv"))
+            "out/draft.tsv", ".agents/skills/clip-dialogue-qa/SKILL.md", "thoại.tsv"))
         if (workspace / "context.tsv").stat().st_size:
             required.add(workspace / "context.tsv")
     _record(root / "goal.json", {"prompt": prompt, "task": goal})
@@ -172,7 +172,7 @@ def run_task(root, workspace, goal, *, executable, model, timeout, allow_subagen
                 if conversation and any(cid and cid != conversation for cid in ids):
                     raise RuntimeError("AGY event came from a different conversation")
                 name = step.get("tool_name")
-                if not (allow_subagent or agent_led) and (name in {"define_subagent", "invoke_subagent"}
+                if not allow_subagent and (name in {"define_subagent", "invoke_subagent"}
                                            or (step.get("subagent_info") or {}).get("subagents")):
                     raise RuntimeError("Unexpected autonomous delegation")
                 if name == "read_file" and step.get("state") == "DONE" and conversation and conversation in ids:

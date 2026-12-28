@@ -1,6 +1,6 @@
 """Community VietPhrase lookup for genre terms (筑基 → Trúc Cơ, 灵根 → Linh căn).
 
-The table sits below the user, series, Bible and profile layers: it only fills a glossary term that
+The table sits below the genre profile: it only fills a glossary term that
 none of them rendered. It is optional: without data/vietphrase.json.gz every lookup returns "".
 """
 import gzip

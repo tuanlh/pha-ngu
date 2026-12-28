@@ -17,6 +17,12 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - uses: astral-sh/setup-uv@v6
+      - name: Ensure FFmpeg is available for the 4x4 Vision test
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --no-progress -y
+          }
       - name: Offline unit tests (no GPU, no models)
         shell: pwsh
         run: |

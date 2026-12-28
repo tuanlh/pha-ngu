@@ -1,5 +1,8 @@
 <!--
 Sync Impact Report
+Version 6.2.0 — 2026-12-28 Tuan chọn E một phiên A + B + C, bỏ biên tập viên riêng. Đồng bộ spec, plan, hợp đồng và QA.
+Version 6.1.0 — 2026-12-27 Tuan chọn Helium High dịch chính và subagent Helium High biên tập chỉ bằng chữ.
+Version 6.0.0 — 2026-12-27 chọn video trực tiếp, bỏ giao diện Project và xử lý Bible, giữ dữ liệu cũ.
 Version 5.1.0 — Tuan quyết 2026-12-26 dùng Helium High, ảnh 4×4, dịch và biên tập trong một phiên E. Giữ job cũ và cấu hình riêng.
 Version 5.0.0 — Tuan quyết 2026-12-23: bỏ hẳn phụ thuộc API DeepSeek/OpenAI/Anthropic; toàn bộ luồng lập Film Bible, nhận diện người nói từ khung hình (Vision), dịch, soát lại và sửa lỗi chạy qua Antigravity CLI (`agy`) chính chủ (mặc định `gemini-helium-medium`, cho người dùng chọn động từ `agy models` và lưu SQLite; mặc định 2 luồng song song, tối đa 4; tái sử dụng phiên `stream-json` và chỉ cắt phiên khi chạm ngưỡng 200K token ngữ cảnh).
 Version 4.2.0 — Tuan quyết 2026-12-14 (T094): bỏ hẳn chức năng dùng tên tệp làm ngữ cảnh dịch (hộp tích GUI, bước LLM `check-title` và `DUB_SOURCE_TITLE`); giữ `DUB_SERIES_TITLE` cho kho tên riêng theo bộ phim.
@@ -28,7 +31,7 @@ App Windows, giao diện, kiểm tra đầu vào, trạng thái và điều ph�
 
 ### III. GPU được kiểm chứng trên phần cứng đích
 
-Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch và hậu kiểm chạy qua **Antigravity CLI (`agy`)** chính chủ đã đăng nhập trên máy (mặc định `gemini-helium-high` với E tự chủ dịch và biên tập trong một phiên, Vision chỉ cấp bảng 4×4, không yêu cầu Bible hay phân vai, cho người dùng chọn từ `agy models`, riêng Chat giới hạn 1–4 luồng song song, mặc định 2; tái sử dụng phiên `stream-json` và tự cắt phiên khi chạm 200.000 token ngữ cảnh). App kiểm tra `agy` khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi chưa đăng nhập hoặc hết hạn mức. Không trích xuất hay proxy OAuth token. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
+Giải mã/mã hóa video dùng CUDA/NVENC. Các stage suy luận tách stem, ASR, phân biệt giới tính và tổng hợp giọng phải chạy GPU và báo lỗi rõ ràng nếu thiếu GPU. Dịch và hậu kiểm chạy qua **Antigravity CLI (`agy`)** chính chủ đã đăng nhập trên máy (mặc định `gemini-helium-high` với E dịch và tự biên tập A + B + C trong cùng phiên, tự chọn bảng 4×4 khi bật Vision, không dùng Bible, không yêu cầu phân vai, cho người dùng chọn từ `agy models`, riêng Chat giới hạn 1–4 luồng song song, mặc định 2; tái sử dụng phiên `stream-json` và tự cắt phiên khi chạm 200.000 token ngữ cảnh). App kiểm tra `agy` khả dụng trước khi lưu và trước mỗi job, báo lỗi rõ ràng khi chưa đăng nhập hoặc hết hạn mức. Không trích xuất hay proxy OAuth token. Việc đọc đĩa, mux, giải mã/mã hóa AAC, trộn PCM và xác thực định dạng có thể chạy CPU. Nhánh phụ đề tùy chọn được giải mã khung hình và chạy OCR trên CPU để không chiếm tải suy luận CUDA. Ghi bằng chứng backend và đo theo từng stage. Mô hình cần có nguồn và căn cứ lựa chọn, rồi đối chiếu với ứng xử trên đoạn mẫu.
 
 ### IV. Giao diện phản hồi và trạng thái phục hồi được
 
@@ -40,7 +43,7 @@ Mỗi task chỉ được tick sau khi ghi bằng chứng kiểm tra. Ghi rõ l�
 
 ## Ràng buộc sản phẩm
 
-Ứng dụng desktop Windows x64 xử lý tệp phim gốc và âm thanh tại máy, hỗ trợ phim tiếng Trung Quốc. Antigravity CLI nhận lời thoại, phụ đề đã đọc, ngữ cảnh Film Bible và nội dung soát/sửa. Khi bật Vision, mặc định nếu có video nguồn, CLI còn có thể nhận bảng ảnh tĩnh và ảnh tham chiếu nhân vật. Đặt `DUB_CLOUD_VISION=0` để tắt Vision. Antigravity CLI quản lý phiên đăng nhập. Cho phép tải dependency và mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
+Ứng dụng desktop Windows x64 xử lý tệp phim gốc và âm thanh tại máy, hỗ trợ phim tiếng Trung Quốc. Antigravity CLI nhận lời thoại, phụ đề đã đọc, nội dung soát/sửa. Khi bật Vision, mặc định nếu có video nguồn, CLI còn có thể nhận bảng ảnh tĩnh của video đang xử lý. Đặt `DUB_CLOUD_VISION=0` để tắt Vision. Antigravity CLI quản lý phiên đăng nhập. Cho phép tải dependency và mô hình công khai lúc cài. Sản phẩm theo triết lý **thuyết minh thông minh (Voice-over Narration)** thay vì lồng tiếng:
 - **Phân biệt giọng Nam/Nữ**: Tự động nhận dạng giới tính người nói trên giọng gốc đã tách, dùng một giọng nam cố định cho nhân vật nam và một giọng nữ cố định cho nhân vật nữ xuyên suốt phim; người dùng chọn riêng giọng nam và giọng nữ trong Cài đặt nâng cao.
 - **Kiến trúc 3-Stem không phá hủy (Non-destructive 3-Stem Architecture) và Vocal-Only Ducking**:
   - **Stem 1 — M&E (Nhạc nền + Hiệu ứng âm thanh)**: Giữ nguyên ở 0 dB xuyên suốt phim; không duck theo thoại, chỉ nén bảo vệ nhẹ 2–3 dB nếu M&E quá ồn vượt ngưỡng che lấp giọng nói.
@@ -55,4 +58,4 @@ Thứ tự bắt buộc là constitution, spec, nghiên cứu, plan/hợp đồn
 
 Constitution là nguồn chính cho quyết định triển khai và nghiệm thu. Sửa đổi cần ghi nguồn yêu cầu, tác động, phiên bản và ngày. Bỏ nguyên tắc hoặc đổi tiêu chí không tương thích tăng major, thêm nguyên tắc tăng minor, sửa câu chữ tăng patch.
 
-**Version**: 5.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-26
+**Version**: 6.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-28

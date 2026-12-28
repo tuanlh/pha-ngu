@@ -2585,3 +2585,62 @@ Verifier độc lập xác nhận hai hồ sơ và hai test giả. FFmpeg cảnh
 Ngày 26/12, Graphify trên a84fb19 với autonomous_translate, translate_sections, grid4_trial dẫn tới cloud_translate.run. Đọc thêm cấu hình job Rust, script QA và tệp mới ngoài graph. cargo test --offline qua 90 test thư viện và 15 test ứng dụng. 59 test Python qua trong test_grid4_trial, test_autonomous_translate, test_autonomous_bible, test_agy_client và test_autonomous_project_trial sau khi ghim model của fixture cũ theo trial.MODEL.
 
 work/grid4-offline-jekox_qu dùng backend chép riêng, không PYTHONPATH, CLI giả, 17 dòng tổng hợp, xác nhận tay và 17 JPG đơn bên ngoài workspace. Chỉ hai bảng 001-016 và 017-017 trong frames, bảng cuối 3072×1728. Lượt sau lấy checkpoint, đúng mốc, giới tính, câu xác nhận và model High. Prompt QA sinh ra khớp a84fb19. App thêm chỉ dẫn giữ tên theo phim. Verifier độc lập kiểm 4 test và CLI giả 17 câu, không phát hiện lỗi chặn. Cảnh báo Fontconfig không làm mất số ID trong test pixel. Chưa chạy installer, phim, AGY thật hay chấm lại.
+
+## Cố định phụ đề Việt khi xuất phim
+
+Tuan duyệt xuất thêm 3 bản Linh Hồ 827–1000 có chữ Việt và bỏ công tắc. Giữ nguyên job, bản thuyết minh và nguồn, phục hồi bản trộn trong workspace riêng. Phần 01 và 02 dùng CLI trước thay đổi qua recover-subtitles, Phần 03 dùng CLI release dựng lại. Không chạy lại dịch, tách âm hay TTS. Bản sao SQLite đầu tiên thiếu user_version, đã đồng bộ schema trước khi khởi động stage. Lần build test gặp LNK1104, chạy lại -j 2 thành công.
+
+- cargo test --locked --lib --bins -j 2 đạt 91 + 14, build release pha-ngu, project_preview và qa đạt. Kiểm tra job full khi không ưu tiên OCR, cờ cũ false và preview. Verifier rà độc lập đường GUI, CLI, đổi giọng và khôi phục. Chưa chạy phim mới từ đầu trên binary mới.
+- Chụp bằng qa/screenshots.ps1 -SkipRun với clip tổng hợp và desktop riêng. Kiểm tra bằng mắt 03-san-sang và 10-phu-de-project cùng trạng thái sẵn sàng, prototype có dòng thông báo tương ứng. Bản sao prototype chụp từ framebuffer. Lưu ảnh và log tests3.log dưới work/qa-lh827-review.
+- Đối chiếu ASS và translation.json đủ 1142, 956, 244 câu. Độ phân giải, số khung và SHA-256 luồng AAC khớp từng bản trộn. Xem 3 mốc đầu, giữa, cuối mỗi bản. Xem captions1–3/frames.png, profiles, published.json trong thư mục trên. Ghi nhận vùng OCR có thể hụt nét ngang đầu 一, rõ nhất ở Phần 03 giây 9 và Phần 02 phút 42 giây 27,667. Xem edges.png. Không thay thuật toán che chữ hoặc chấm lại bản đã xuất.
+
+## Video độc lập từ 27/12/2026
+
+- Graphify tại HEAD 5a77a58, query ProjectBible, runtime_jobs, project_views, cloud_translate và affected ProjectBible, create_job chỉ ra các đường tạo job, giao diện, đồng bộ và dịch. Đối chiếu trực tiếp mã, diff và import vì đồ thị chưa chứa thay đổi chưa commit.
+- Đạt 93 kiểm thử Rust với cargo test --locked --all-targets, 336 kiểm thử backend và 61 kiểm thử qa với unittest discover. Có kiểm tra mở lại cơ sở dữ liệu cũ, giữ ghi chú, ảnh bìa và liên kết tập, job mới độc lập, tiếp tục job cũ và dùng lại kết quả 4×4 đúng đầu vào. Clippy tất cả target với -D warnings, build release pha-ngu và qa, git diff --check đều đạt.
+- qa/locked_smoke.py dùng MP4 tổng hợp và AGY giả lập. Job 00000000000001798379877736576600-2588 tại work/offline-1798379876229069200/qa-locked-work không có Project, chạy qua Translate và tạm dừng tại Voice. Log kiểm thử trong %TEMP%/pha-direct-{rs,py,qa,smoke}-final.txt.
+- Kiểm tra bằng mắt giao diện release từ qa/screenshots.ps1 -Demo, ảnh docs/images/01-chon-phim.png, 03-san-sang.png, 04-dang-xu-ly.png, 05-ket-qua.png và 06-lich-su.png.
+- Verifier độc lập rà mã, log và ảnh, không phát hiện lỗi chặn app. Đã gỡ công cụ dựng Bible cũ, sửa các import QA còn sót và kiểm tra nạp draft_probe, speaker_probe, replay_review, series_bible_collect. Chạy lại bộ Rust trên mã cuối xác nhận discover_keeps_v4_and_checkpoint_only_legacy_jobs_unassigned đạt.
+- Không chạy AGY thật, phim thật, TTS hay chấm lại bản dịch. Kiểm tra tương thích trên dữ liệu mô phỏng, không chuyển đổi kho người dùng.
+
+## Biên tập độc lập bằng chữ trong E
+
+- Graphify tại HEAD 5a77a58, query grid4 agy_autonomous, affected run_task dẫn đến agy_client, autonomous_translate và cloud_translate. Tra mã và diff trực tiếp vì graph chưa có thay đổi bỏ Project, template editorial.txt và triển khai phiên con.
+- Bản Windows release với nhãn E hai agent được chụp bằng qa/screenshots.ps1 -Demo trên dữ liệu giả. Soát trực quan docs/images/19-antigravity-agy.png, model mặc định High, nút E được chọn, Luồng chat bị vô hiệu hóa. Chữ và điều khiển không bị cắt.
+- Đạt 93 kiểm thử Rust, 339 backend, 61 QA, Clippy -D warnings và build release. Log %TEMP%/pha-direct-peer-{rs6,py5,qa4,clippy5,release2,smoke5}.txt. Khắc phục thử nghiệm Windows bị lỗi khóa tệp khi liên kết bằng chạy lại tuần tự. USERPROFILE giả khiến FFmpeg mất font, đã chuyển sang chỉ đổi thư mục transcript giả, chạy đạt tại work/offline-1798380815713773600.
+- Rà độc lập tìm thấy thiếu kiểm model khi mất nhật ký và thiếu nhận diện view_image qua FilePath. Đã sửa, kiểm thêm log rỗng, sai model, ảnh, thiếu nháp, phiên dở và tách cache v4. Verifier xác nhận lại bằng 7 mock. Không dùng sự kiện khởi chạy làm bằng chứng đã biên tập xong.
+
+### Phần 01 với E hai agent
+
+Linh Hồ Tiên Duyên, Mùa 2, tập 827–1000 Phần 01. Lượt mới đủ 1.142 câu, 42 câu khác nháp (3,68%). 72/72 bảng 4×4 được mở trước nháp. Một subagent AGY Helium High nhận thoại gốc và nháp. Không thấy lệnh mở ảnh hay đường dẫn ảnh trong công cụ phiên con. Đó là bằng chứng từ log, không phải cô lập quyền truy cập.
+
+| Phiên | Token vào mới | Token ra | Tổng không cộng cache | Đọc cache |
+|---|---:|---:|---:|---:|
+| Chính | 166.054 | 41.887 | 207.941 | 2.406.085 |
+| Biên tập | 104.427 | 35.444 | 139.871 | 1.181.066 |
+| Tổng | 270.481 | 77.331 | 347.812 | 3.587.151 |
+| Tự biên tập cũ | 139.128 | 47.936 | 187.064 | 1.316.372 |
+
+Thời gian từ lúc khởi chạy AGY đến kết quả cuối tăng từ 368,61 lên 746,77 giây. Lượt mới thêm 85,93% token và 102,59% thời gian AGY. Lượt cũ mở riêng 50/72 bảng, lượt này yêu cầu xem đủ. Không thể quy hết chênh lệch cho việc đổi người biên tập. Tính cả chuẩn bị và kiểm tệp, lượt mới mất 748,74 giây với ảnh đã ghép sẵn. Không chạy lại nhận dạng, giọng hay xuất phim.
+
+Kiểm tra có chọn lọc. Các câu 698–701 dùng nó và ngươi để phân biệt hai người, 841 giữ ý tái tạo chi đứt. Các câu 129, 781, 1031 giữ đúng ý gần giống, từng ăn sống, linh khoáng. Nháp đã có các ý này. Câu 537 sau biên tập chỉ nói mất đồ, có thể thiếu ý con bé cũng bị lừa đi. Lời ở 870 còn gượng. Chưa chấm mù, không suy tỷ lệ đạt từ số câu sửa.
+
+Giữ nguyên job 00000000000001798363184360123400-25520. SQLite, job và hồ sơ lịch sử khớp proj-1797573978228064200-22140. Dùng workspace mới work/qa-lh827-p01-high-high. Xem trial.py, inputs.json, profiles, run/events.jsonl, run/workspace, verify.py, verified/editor.json, verified/report.json, verified/bien-tap.csv và verified/Phan-01.vi.srt. Đã đối chiếu lại thoại với nguồn chữ cũ, ID, thời gian, hash ảnh, hash nháp trước và sau biên tập, đầu giữa cuối bản dịch. Tác vụ dùng prompt và hàm chạy E chung, kiểm chứng bổ sung trên log sau khi siết điều kiện kết thúc trong lúc phiên đang chạy. Không chạy lại đối chứng.
+
+Ba profile inputs, translation và total đều ok. CPU trung bình 8,06% đỉnh 42,41%, RAM đỉnh 16,23 GiB, GPU trung bình 1,11% đỉnh 41%, VRAM đỉnh 2458 MiB. Đọc 572.853.248 byte, ghi 1.397.940.224 byte. Chỉ số toàn máy bao gồm build và kiểm thử offline song song.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+Graphify query grid4 agy_autonomous codex_blind và affected run_task() ở HEAD 5a77a58 xác định agy_client gọi agy_autonomous. Đối chiếu thêm diff HEAD, mẫu prompt và work vì graph thiếu thay đổi chưa commit cùng dữ liệu thử nghiệm.
+
+- Trong work/qa-abc-default-1228, red.log ghi lỗi trước khi đổi, green.log qua 20 bài. Khớp SHA-256 của ba expected-task.txt đã thử với 1.142, 956 và 244 câu, kiểm xác nhận tay, Vision tùy chọn, từ chối giao việc sang phiên con, thiếu dòng, STOP và cache. Giữ điểm khóa, không chạy lại phim. Phần 02 câu 842 vẫn là lỗi nặng đã biết.
+- backend.log qua 339 bài, qa.log qua 61 bài, rust.log qua 93 bài. Build debug và release thành công. Kiểm giao diện release qua demo trên desktop riêng, ảnh docs/images/19-antigravity-agy.png hiện Gemini Helium (High) và E tự biên tập.
+- Hai lượt locked_smoke dùng CLI giả và dữ liệu tổng hợp. Helium High ở work/offline-1798433470216897200 và Neon Medium ở work/offline-1798433474351153200. Mỗi lượt ghi một usage.json, nhận bản cuối, dừng trước tổng hợp giọng, lưu đo đạc trong profiles. Không dùng số đo giả để so chi phí. Không chạy AGY thật hay xuất phim.
+- Rà độc lập xác nhận ba prompt khớp từng byte, ảnh cài đặt đúng, hai lượt mô phỏng đều có một phiên và một yêu cầu. Không có phát hiện chặn nghiệm thu. Đối chiếu thêm AGENTS.md và TASK.md đã dùng trong ba workspace thử nghiệm. Chưa thao tác GUI trực tiếp.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+- Graphify query cloud_section_body voices và affected .cloud_section_body() ở 5a77a58 xác nhận cloud_section gọi phần cài đặt trong src/ui/voices.rs. Kiểm thêm diff HEAD, worker, trang chọn và ảnh chụp vì graph chỉ chứa mã đã commit.
+- Trong work/qa-v050, red.log và rust.log ghi kiểm thử trạng thái trước và sau khi lưu. Qua 94 bài Rust, fmt và Clippy. ci.log ghi qa/test.ps1 trong môi trường tối thiểu, qua 11 bài telemetry, 6 bài đo AGY, 337 bài backend và bỏ qua 2 bài cần môi trường đầy đủ. Bộ backend đầy đủ trước đó qua 339 bài trên cùng mã dịch.
+- Đã xem ảnh release từ desktop tách biệt, CLI giả. docs/images/01, 03, 19 và 20 thể hiện mặc định, quyền tài khoản, khôi phục và chữ Việt, Hán. Ảnh 21 và work/qa-v050/chat-ready.png xác nhận cấu hình Chat 3 luồng, model riêng và chọn thể loại. Không dùng chuột, bàn phím máy chủ, tài khoản AGY thật hay dịch lại phim.
+- Rà độc lập phát hiện kết quả kiểm tra cũ còn dùng được khi đổi chế độ, thông báo sai về kiểm tra model, mô phỏng hết hạn mức không sát chế độ tự chủ và ảnh 02, 07 cũ. Đã sửa và chụp lại. red-mode.log tái hiện lỗi trước sửa. rust4.log qua 95 bài sau lần liên kết bị lỗi LNK1104 trong rust3.log. fmt, clippy3.log và build3.log đạt. Bộ CLI giả trả đúng 5 trạng thái trong ready.json, login_required.json, session_expired.json, quota_exhausted.json và model_error.json. Phần hướng dẫn nêu rõ cách tiếp tục video đã chốt model.

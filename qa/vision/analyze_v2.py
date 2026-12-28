@@ -144,19 +144,18 @@ def targeted_cases_and_postcheck():
         print(f"  {run:6s}: L145-184 humble={len(th_lines)} {th_lines} | whole-slice humble={len(all_th)} {all_th[:10]}")
 
     print("\n--- Post-check & deterministic problems across all runs ---")
-    print(f"{'Film':5s} {'Run':6s} {'?':>3s} {'humble_unmk':>11s} {'self_inv':>8s} {'pair_err':>8s} {'line_prob':>9s}")
+    print(f"{'Film':5s} {'Run':6s} {'?':>3s} {'humble_unmk':>11s} {'self_inv':>8s} {'line_prob':>9s}")
     for film in FILMS:
         for run in runs_for(film):
             p = RUNS_DIR / film / run
             rows = json.loads((p / "translation.json").read_text(encoding="utf-8"))
-            bible = json.loads((p / "translation.json.final-bible.json").read_text(encoding="utf-8"))["bible"]
+            profile = ct.load_profile(ct.resolve_profile_id("auto", "\n".join(map(ct.mandarin, rows))))
             qmark = sum(1 for r in rows if not (r.get("speaker_guess") or "").strip() or (r.get("speaker_guess") or "").startswith("?"))
             unmk = sum(1 for i, r in enumerate(rows) if pr.check_unmarked_humble(i, r))
-            reg_issues = [iss for i, r in enumerate(rows) for iss in pr.check_register(i, r, bible)]
-            inv = sum(1 for iss in reg_issues if "self_register" in iss.get("code", ""))
-            pair_e = sum(1 for iss in reg_issues if "pair_" in iss.get("code", ""))
-            lp = sum(1 for r in rows if ct.line_problems(r, r["vi"], bible))
-            print(f"{film:5s} {run:6s} {qmark:3d} {unmk:11d} {inv:8d} {pair_e:8d} {lp:9d}")
+            reg_issues = [iss for i, r in enumerate(rows) for iss in pr.check_register(i, r)]
+            inv = sum(1 for iss in reg_issues if "self_register" in iss.code)
+            lp = sum(1 for r in rows if ct.line_problems(r, r["vi"], profile))
+            print(f"{film:5s} {run:6s} {qmark:3d} {unmk:11d} {inv:8d} {lp:9d}")
 
 
 def cost_and_vision_cut_diagnosis():

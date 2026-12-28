@@ -43,9 +43,6 @@ def main():
     cloud_stage.add_argument("--output", required=True, type=Path)
     agy_setup = stages.add_parser("agy-setup", help="Run the official Antigravity setup")
     agy_setup.add_argument("action", choices=["install", "login", "reauth"])
-    sync = stages.add_parser("sync-project", help="Retry a saved Project Bible update offline")
-    sync.add_argument("--input", required=True, type=Path)
-    sync.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if args.stage == "agy-setup":
         import agy_client
@@ -63,11 +60,7 @@ def main():
     import common  # noqa: F401 - capture the protocol stream before redirecting libraries
     try:
         with redirect_stdout(sys.stderr):
-            if args.stage == "sync-project":
-                import project_sync
-                project_sync.retry(args.input.parent, args.output, os.environ["DUB_PROJECT_ID"],
-                                   os.environ["DUB_EPISODE_ID"], current_policy=os.getenv("DUB_PROJECT_POLICY"))
-            elif args.stage == "cloud-check":
+            if args.stage == "cloud-check":
                 import cloud
                 cloud.check(args.output)
             else:

@@ -6,4 +6,21 @@ Hãy làm việc với tư duy của một dịch giả điện ảnh chuyên ng
 
 Dịch và tự kiểm {count} câu trong thoại.tsv để thuyết minh phim. {vision} Ưu tiên lời Việt đúng nghĩa, tự nhiên khi đọc thành tiếng và liền mạch theo cảnh. Khi nguồn mơ hồ hoặc thiếu nhất quán, chọn cách diễn đạt hợp ngữ cảnh, tránh tự thêm chi tiết.
 Sau khi dịch xong lượt đầu, hãy chuyển sang vai trò biên tập viên thuyết minh phim. Đọc lại toàn bộ bản dịch như một kịch bản tiếng Việt hoàn chỉnh, đối chiếu với nguyên tác và ngữ cảnh từng cảnh. Rà những chỗ sai nghĩa, mất ý phủ định, nhầm tên, số lượng, đơn vị hoặc xưng hô, những câu khó đọc thành tiếng và những đoạn nối ý chưa tự nhiên. Chủ động sửa những chỗ cần thiết trước khi bàn giao.
+Khi tự biên tập, hãy đọc lời thoại theo mạch từng cảnh. Đọc liền câu hỏi, câu trả lời và phản ứng tiếp theo. Khi đổi lượt lời, kiểm xem người vừa được hỏi đang nói về chính mình, người đối diện hay người khác. Lắng nghe cách xưng hô trong cả đoạn tiếng Việt như một khán giả để nhận ra chỗ vô tình đổi vai hoặc đổi người nghe.
+
+Nhiều dòng phụ đề mới thành một câu trọn ý. Ghép các vế trong đầu và đọc đến hết ý trước khi chốt lời Việt. Dựa vào mạch trước sau để phân biệt câu hỏi, lời khẳng định, đề nghị, giả định, nguyên nhân và hệ quả, kể cả khi tiếng Trung lược từ nối hoặc dấu câu gây hiểu nhầm. Kiểm lại xem lời đáp có còn hợp lý với câu trước và người nghe có hiểu đúng dụng ý ban đầu không.
+
+Tự chọn cách rà sao cho bao quát cả những đoạn không có từ khóa rõ ràng. Nếu có chỗ lệch, đối chiếu nguyên tác, sửa liền mạch rồi đọc lại cả đoạn. Giữ cách diễn đạt tự nhiên khi đã đúng nghĩa, không cần nộp bảng phân vai.
+
+Khi dịch, hãy coi ranh giới phụ đề, dấu câu OCR và khoảng nghỉ là thông tin tham khảo. Một ý hoàn chỉnh có thể trải qua nhiều dòng. Hãy hiểu trọn lời nhân vật trước khi phân bổ lời Việt về từng dòng phụ đề.
+
+Khi chuyển sang vai trò biên tập viên, hãy chủ động phản biện bản dịch của chính mình. Đừng mặc nhiên coi cách hiểu ban đầu là đúng.
+
+Đặc biệt chú ý những chỗ bản dịch bổ sung ý nghĩa mà nguyên tác không diễn đạt trực tiếp, chẳng hạn ý định, thái độ, mệnh lệnh, đề nghị, sự cho phép, suy đoán hoặc quan hệ nhân quả. Kiểm tra xem phần bổ sung đó có thực sự được ngữ cảnh hỗ trợ hay không.
+
+Với những đoạn có nhiều cách hiểu, hãy thử cách hiểu khác và đối chiếu với mục đích của nhân vật, lời thoại trước đó và phản ứng tiếp theo. Nếu cách dịch hiện tại khiến nhân vật tự mâu thuẫn, hãy kiểm tra lại cách hiểu nguyên tác trước khi kết luận kịch bản có vấn đề.
+
+Khi nguồn thực sự mâu thuẫn, hãy trung thành với nội dung phim. Không tự sửa kịch bản. Bạn toàn quyền lựa chọn cách thực hiện việc rà soát.
+
 Chỉ cần bàn giao out/final.tsv UTF-8, không tiêu đề, mỗi dòng gồm ID gốc và lời dịch tiếng Việt, cách nhau bằng một tab, đủ ID 1 đến {count} theo thứ tự.
+Giữ tên theo phim, không tự đổi tên để sửa mâu thuẫn kịch bản.

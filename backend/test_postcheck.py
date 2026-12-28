@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from postcheck_rules import run_checks, spell_vi, summarize, vi_numbers, zh_numbers
-
+from profiles import load_profile
 
 def line(zh, vi, start=0, end=2000, **extra):
     return {"start_ms": start, "end_ms": end, "zh": zh, "vi": vi, "subtitle_primary": "ocr", **extra}
@@ -16,7 +16,7 @@ def codes(issues, line_index=None):
     return {(i.stage, i.code) for i in issues if line_index is None or i.line == line_index}
 
 
-TIEN_HIEP = {"profile": {"id": "tien-hiep"}, "setting": "historical"}
+TIEN_HIEP = "tien-hiep"
 
 
 class DialogueMeaningRegressionTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class DialogueMeaningRegressionTests(unittest.TestCase):
             ("假的经不起查验。", "Đồ giả khó mà bị nhìn thấu."),
             ("我的伪装经不起细查", "Lớp ngụy trang khó tra kỹ,"),
         ]:
-            self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(source, draft, {}))
+            self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(source, draft, load_profile("base")))
             self.assertIn(("translate", "impossibility_weakened"),
                           codes(run_checks([line(source, draft)], TIEN_HIEP)[1]))
         for source, vi in [
@@ -56,9 +56,9 @@ class DialogueMeaningRegressionTests(unittest.TestCase):
             ("这案子很难调查。", "Vụ này khó điều tra."),
             ("经不起考验吗？", "Khó kiểm tra sao?"),
         ]:
-            self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(source, vi, {}))
+            self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(source, vi, load_profile("base")))
         grouped = group_problems([line("账本经不起细查", ""), line("只能先走。", "")],
-                                 0, 2, {0: ("Sổ khó kiểm tra,", []), 1: ("đành đi trước.", [])}, {})
+                                 0, 2, {0: ("Sổ khó kiểm tra,", []), 1: ("đành đi trước.", [])}, load_profile("base"))
         self.assertTrue(any(IMPOSSIBILITY_NOTE in note for note in grouped))
 
     def test_negative_existence_idiom_keeps_negation(self):
@@ -86,8 +86,8 @@ class DialogueMeaningRegressionTests(unittest.TestCase):
             ("我们绝无胜算。", "Chúng ta chắc thua.", "Chúng ta không thể thắng."),
         ]:
             with self.subTest(zh=zh):
-                self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, draft, {}))
-                self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, fixed, {}))
+                self.assertIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, draft, load_profile("base")))
+                self.assertNotIn(IMPOSSIBILITY_NOTE, meaning_problems(zh, fixed, load_profile("base")))
         self.assertFalse(impossibility_rendered_as_difficulty("跑不掉吗？", "Khó thoát à?"))
         self.assertFalse(impossibility_rendered_as_difficulty("很难逃脱。", "Khó thoát lắm."))
         self.assertFalse(impossibility_rendered_as_difficulty("这不是不可能。", "Có lẽ sẽ được."))
@@ -118,19 +118,6 @@ class ReversedHierarchyTests(unittest.TestCase):
     def test_a_superior_who_says_thuoc_ha_is_flagged(self):
         self.assertEqual([i.severity for i in self.issues("老夫喜欢大鱼", "Thuộc hạ thích cá lớn")], ["error"])
         self.assertEqual(self.issues("老夫喜欢大鱼", "Lão phu thích cá lớn"), [])
-
-    def test_the_pair_of_the_bible_decides_when_the_line_says_nothing(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "二狗", "vi": "Nhị Cẩu"}, {"zh": "东家", "vi": "Đông Gia"}],
-                 "relationships": [{"pair": "二狗 → 东家", "self_vi": "con", "other_vi": "đông gia"}]}
-        _, found = run_checks([line("我准时来", "Ta đến đúng giờ.", speaker_guess="二狗>东家")], bible)
-        self.assertIn("pair_self_register", {i.code for i in found})
-        _, found = run_checks([line("我准时来", "Con đến đúng giờ.", speaker_guess="二狗>东家")], bible)
-        self.assertNotIn("pair_self_register", {i.code for i in found})
-
-    def test_a_bible_pair_that_calls_the_listener_elder_but_says_ta_is_an_error(self):
-        bible = {**TIEN_HIEP, "relationships": [{"pair": "二狗 → 陈哥", "self_vi": "ta", "other_vi": "huynh"}]}
-        _, found = run_checks([], bible)
-        self.assertIn("pair_self_inverted", {i.code for i in found})
 
     def test_ordinary_chinese_and_vietnamese_words_are_not_a_register_clash(self):
         for zh, vi in (("我小的时候很调皮", "Hồi nhỏ ta rất nghịch."), ("他的属下来了", "Người của anh ta đến rồi."),
@@ -227,23 +214,6 @@ class HanVietNameTests(unittest.TestCase):
 
 
 class StageBlameTests(unittest.TestCase):
-    def test_bible_name_with_wrong_reading_is_blamed_on_bible(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "齐王殿下", "vi": "Đích Vương Điện Hạ"}]}
-        _, issues = run_checks([line("参见齐王殿下", "Tham kiến Đích Vương Điện Hạ")], bible)
-        self.assertIn(("bible", "name_invalid_reading"), codes(issues))
-        suggestion = next(i for i in issues if i.code == "name_invalid_reading").evidence["suggest"]
-        self.assertEqual(suggestion, "Tề vương điện hạ")
-
-    def test_profile_vocabulary_name_is_not_checked_as_hanviet(self):
-        bible = {"profile": {"id": "co-trang"}, "characters": [{"zh": "金蟾", "vi": "cóc vàng", "vi_source": "profile"}]}
-        _, issues = run_checks([line("金蟾说话了", "Cóc vàng nói rồi.")], bible)
-        self.assertEqual([i for i in issues if i.stage in ("bible", "translate") and i.severity != "info"], [])
-
-    def test_reordered_title_is_not_a_wrong_reading(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "陈将军", "vi": "Tướng quân Trần"}]}
-        _, issues = run_checks([line("陈将军到了", "Tướng quân Trần đến rồi")], bible)
-        self.assertNotIn(("bible", "name_invalid_reading"), codes(issues))
-
     def test_vocative_conflict_is_blamed_on_discourse(self):
         row = line("十四哥，别杀我！", "Thập Tứ ca, đừng giết ta!",
                    discourse={"s": "ta", "o": "ngươi", "rel": "enemy"})
@@ -255,26 +225,6 @@ class StageBlameTests(unittest.TestCase):
         third_person = line("我去找熊将军", "Ta đi tìm Hùng tướng quân", discourse={"s": "ta", "o": "ngươi", "rel": "enemy"})
         _, issues = run_checks([third_person], TIEN_HIEP)
         self.assertNotIn(("discourse", "vocative_conflict"), codes(issues))
-
-    def test_bare_name_vocative_cannot_be_deferential(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "二狗子", "vi": "Nhị Cẩu Tử"}, {"zh": "李大哥", "vi": "Lý đại ca"},
-                                            {"zh": "陈将军", "vi": "Trần tướng quân"}]}
-        rude = line("二狗子你死哪去了", "Nhị Cẩu Tử, ngài chết đi đâu rồi?", discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"})
-        titled = line("陈将军，救救我", "Trần tướng quân, cứu tôi với", 2000, 4000,
-                      discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"})
-        kin = line("李大哥，你来了", "Lý đại ca, ngài đến rồi", 4000, 6000, discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"})
-        _, issues = run_checks([rude, titled, kin], bible)
-        self.assertIn(("discourse", "bare_name_deference"), codes(issues, 0))
-        self.assertNotIn(("discourse", "bare_name_deference"), codes(issues, 1))
-        self.assertNotIn(("discourse", "bare_name_deference"), codes(issues, 2))
-
-    def test_titles_hailed_alone_are_not_bare_names(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "道长"}, {"zh": "师尊"}, {"zh": "阿福"}]}
-        rows = [line("道长，你救救我们", "Đạo trưởng, xin ngài cứu chúng tôi.", discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"}),
-                line("师尊，弟子知错了", "Sư tôn, đệ tử biết sai rồi.", 2000, 4000, discourse={"s": "đệ tử", "o": "ngài", "rel": "to_superior"}),
-                line("阿福你去哪了", "A Phúc, con đi đâu rồi?", 4000, 6000, discourse={"s": "tôi", "o": "ngài", "rel": "to_superior"})]
-        _, issues = run_checks(rows, bible)
-        self.assertEqual([(i.line, i.severity) for i in issues if i.code == "bare_name_deference"], [(2, "warn")])
 
     def test_translation_meaning_checks(self):
         rows = [
@@ -329,7 +279,6 @@ class StageBlameTests(unittest.TestCase):
         self.assertNotIn(("discourse", "authority_deference"), codes(issues, 1))
 
     def test_correct_translations_raise_no_errors(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "姬仓", "vi": "Cơ Thương"}]}
         rows = [
             line("姬仓已经是筑基后期", "Cơ Thương đã là Trúc Cơ hậu kỳ.", 0, 1800),
             line("一个不会骗人的朋友", "Một người bạn chẳng bao giờ lừa dối.", 2000, 4000),
@@ -337,16 +286,14 @@ class StageBlameTests(unittest.TestCase):
             line("活了一千多年", "Sống hơn một nghìn năm rồi.", 6000, 8000),
             line("我是安昌县令", "Ta là quan huyện An Xương.", 8000, 10000),
         ]
-        _, issues = run_checks(rows, bible)
+        _, issues = run_checks(rows, TIEN_HIEP)
         self.assertEqual([i for i in issues if i.severity == "error"], [])
         self.assertNotIn(("translate", "term_not_followed"), codes(issues))
 
-    def test_name_not_followed_and_refine_protected_edit(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "姬仓", "vi": "Cơ Thương"}]}
+    def test_refine_protected_edit(self):
         rows = [line("姬仓来了", "Cơ Sảng đến rồi."),
                 line("我有三块灵石", "Ta có ba khối linh thạch.", 2000, 4000, zh_corrected="我有五块灵石")]
-        _, issues = run_checks(rows, bible)
-        self.assertIn(("translate", "name_not_followed"), codes(issues, 0))
+        _, issues = run_checks(rows, TIEN_HIEP)
         self.assertIn(("refine", "protected_edit"), codes(issues, 1))
 
     def test_thirty_minute_round_false_positives(self):
@@ -409,20 +356,6 @@ class StageBlameTests(unittest.TestCase):
                                TIEN_HIEP)
         self.assertNotIn(("refine", "protected_edit"), codes(issues))
         self.assertIn(("refine", "pronoun_gender_edit"), codes(issues))
-        # A short Bible name at the edge of a longer word (有良 in 你有良知) is not that name.
-        bible = {**TIEN_HIEP, "characters": [{"zh": "有良", "vi": "Hữu Lương"}, {"zh": "小满", "vi": "Tiểu Mãn"}]}
-        _, issues = run_checks([line("你有良知", "Ngươi vẫn còn lương tâm."),
-                                line("这小满来了", "Cái con bé đó đến rồi.", 2000, 4000)], bible)
-        self.assertNotIn(("translate", "name_not_followed"), codes(issues, 0))
-        self.assertIn(("translate", "name_not_followed"), codes(issues, 1))
-        # Another character's name in place of the one spoken is an error.
-        bible = {**TIEN_HIEP, "characters": [{"zh": "陈将军", "vi": "Trần tướng quân"}, {"zh": "夏明远", "vi": "Hạ Minh Viễn"}]}
-        _, issues = run_checks([line("青州总兵夏明远是我大表哥", "Trần tướng quân ở Thanh Châu là biểu ca của ta.")], bible)
-        self.assertEqual([i.severity for i in issues if i.code == "name_not_followed"], ["error"])
-        places = {**TIEN_HIEP, "glossary": [{"zh": "青州", "vi": "Thanh Châu"}, {"zh": "三阳郡", "vi": "quận Tam Dương"}]}
-        _, issues = run_checks([line("青州边境的陈将军", "Trần tướng quân ở biên giới quận Tam Dương.")], places)
-        self.assertEqual([i.severity for i in issues if i.code == "term_not_followed"], ["error"])
-
     def test_ocr_stage_checks(self):
         import ocr_repair
         if ocr_repair._font() is None:
@@ -484,39 +417,18 @@ class StageBlameTests(unittest.TestCase):
         self.assertIn(("asr", "asr_homophone"), codes(issues))
 
     def test_summary_counts_by_stage(self):
-        bible = {**TIEN_HIEP, "characters": [{"zh": "齐王", "vi": "Đích Vương"}]}
-        _, issues = run_checks([line("你跟我走", "Cậu đi theo tôi.")], bible)
+        _, issues = run_checks([line("你跟我走", "Cậu đi theo tôi.")], TIEN_HIEP)
         summary = summarize(issues)
-        self.assertEqual(summary["by_stage"]["bible"]["error"], 1)
         self.assertEqual(summary["by_stage"]["translate"]["error"], 1)
 
-    def test_compliance_role_reversed_is_error(self):
-        bible = {
-            **TIEN_HIEP,
-            "characters": [{"zh": "家主", "vi": "Gia Chủ"}, {"zh": "护卫", "vi": "Hộ Vệ"}],
-            "relationships": [
-                {"pair": "家主 → 护卫", "self_vi": "ta", "other_vi": "ngươi"},
-                {"pair": "护卫 → 家主", "self_vi": "thuộc hạ", "other_vi": "gia chủ"},
-            ],
-        }
-        bad = line("是。", "Được.", speaker_guess="家主>护卫")
-        _, issues = run_checks([bad], bible)
-        self.assertIn(("discourse", "compliance_role_reversed"), codes(issues, 0))
-        self.assertEqual([i.severity for i in issues if i.code == "compliance_role_reversed"], ["error"])
-        good = line("是。", "Vâng.", speaker_guess="护卫>家主")
-        _, good_issues = run_checks([good], bible)
-        self.assertNotIn(("discourse", "compliance_role_reversed"), codes(good_issues, 0))
-
     def test_thay_mo_in_historical_warns_only_for_historical_profiles(self):
-        xuyen_khong = {**TIEN_HIEP, "profile": {"id": "xuyen-khong"}}
-        _, issues = run_checks([line("他是部落的巫。", "Hắn là thầy mo của bộ lạc.")], xuyen_khong)
+        _, issues = run_checks([line("他是部落的巫。", "Hắn là thầy mo của bộ lạc.")], "xuyen-khong")
         self.assertIn(("translate", "thay_mo_in_historical"), codes(issues, 0))
 
-        _, ok_issues = run_checks([line("他是部落的巫。", "Hắn là Vu sư của bộ lạc.")], xuyen_khong)
+        _, ok_issues = run_checks([line("他是部落的巫。", "Hắn là Vu sư của bộ lạc.")], "xuyen-khong")
         self.assertNotIn(("translate", "thay_mo_in_historical"), codes(ok_issues, 0))
 
-        modern = {"setting": "modern", "profile": {"id": "hien-dai"}}
-        _, mod_issues = run_checks([line("他是部落的巫。", "Hắn là thầy mo của bộ lạc.")], modern)
+        _, mod_issues = run_checks([line("他是部落的巫。", "Hắn là thầy mo của bộ lạc.")], "hien-dai")
         self.assertNotIn(("translate", "thay_mo_in_historical"), codes(mod_issues, 0))
 
 

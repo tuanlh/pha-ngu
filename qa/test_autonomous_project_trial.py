@@ -113,9 +113,11 @@ class AutonomousTrialTest(unittest.TestCase):
             self.assertEqual(len((root / "events.jsonl").read_text(encoding="utf8").splitlines()), len(events))
             self.assertEqual(result["status"], "DONE")
 
-    def test_agent_chooses_tools_and_delegation(self):
-        self.replay([("invoke_subagent", {"name": "review"}), ("run_command", {"CommandLine": "inspect"})],
-                    reads=(), agent_led=True)
+    def test_agent_chooses_tools_in_one_session(self):
+        self.replay([("run_command", {"CommandLine": "inspect"})], reads=(), agent_led=True)
+        for tool in ("invoke_subagent", "define_subagent"):
+            with self.assertRaisesRegex(RuntimeError, "delegation"):
+                self.replay([(tool, {"name": "review"})], reads=(), agent_led=True)
         with self.assertRaisesRegex(RuntimeError, "repeated"):
             self.replay([("run_command", {"CommandLine": "same"})]*5, reads=(), agent_led=True)
         with self.assertRaisesRegex(RuntimeError, "different conversation"):

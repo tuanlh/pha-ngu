@@ -11,6 +11,9 @@ use super::copy;
 use super::theme::{ALERT, AMBER, BACKDROP, BORDER, GOOD, Icon, SURFACE, button, heading};
 use super::worker::{Request, Worker};
 
+pub(super) const SELF_EDIT: &str = "Dịch và tự biên tập";
+pub(super) const CHAT: &str = "Chat nhiều lượt";
+
 enum Playback {
     Starting(String),
     Playing { id: String, until: Instant },
@@ -59,8 +62,8 @@ pub struct VoiceDialog {
     pub cloud: Option<CloudSettings>,
     pub cloud_error: Option<String>,
     check_task: Option<(Arc<AtomicBool>, Option<AgyAction>)>,
-    check: Option<Result<CloudCheck, String>>,
-    checked_model: Option<String>,
+    pub(super) check: Option<Result<CloudCheck, String>>,
+    checked_mode: Option<(String, bool)>,
     section: Section,
     cloud_prompt: Option<CloudPrompt>,
     auto_checked_agy: bool,
@@ -112,7 +115,7 @@ impl VoiceDialog {
             cloud_error: None,
             check_task: None,
             check: None,
-            checked_model: None,
+            checked_mode: None,
             section: Section::Voices,
             cloud_prompt: None,
             auto_checked_agy: false,
@@ -360,7 +363,7 @@ impl VoiceDialog {
             .num_columns(2)
             .spacing([12.0, 9.0])
             .show(ui, |ui| {
-                ui.label(heading("Model agy", 15.0));
+                ui.label(heading("Model", 15.0));
                 ui.add_enabled_ui(editable, |ui| {
                     egui::ComboBox::from_id_salt("agy_models")
                         .selected_text(&current_label)
@@ -373,22 +376,32 @@ impl VoiceDialog {
                 });
                 ui.end_row();
 
-                ui.label(heading("Dịch job mới", 15.0));
+                ui.label(heading("Cách dịch", 15.0));
                 ui.add_enabled_ui(editable, |ui| {
-                    ui.selectable_value(&mut cloud.autonomous, true, "E tự kiểm")
-                        .on_hover_text("AGY có toàn quyền tài khoản hiện tại, kể cả shell và đường dẫn ngoài thư mục job.");
-                    ui.selectable_value(&mut cloud.autonomous, false, "Chat nhiều lượt");
+                    ui.selectable_value(&mut cloud.autonomous, true, SELF_EDIT);
+                    ui.selectable_value(&mut cloud.autonomous, false, CHAT);
                 });
                 ui.end_row();
-                ui.label(heading("Luồng chat", 15.0));
-                ui.add_enabled(
-                    editable && !cloud.autonomous,
-                    egui::DragValue::new(&mut cloud.max_concurrent)
-                        .range(1..=thuyet_minh::cloud::MAX_CONCURRENT_LIMIT),
-                )
-                .on_hover_text("Giới hạn 1–4 phiên agy song song (mặc định 2 để giữ cache cao và an toàn hạn mức).");
-                ui.end_row();
+                if !cloud.autonomous {
+                    ui.label(heading("Luồng Chat", 15.0));
+                    ui.add_enabled_ui(editable, |ui| {
+                        ui.add(
+                            egui::DragValue::new(&mut cloud.max_concurrent)
+                                .range(1..=thuyet_minh::cloud::MAX_CONCURRENT_LIMIT),
+                        );
+                        ui.label(copy("1–4 luồng song song, mặc định 2", 14.0));
+                    });
+                    ui.end_row();
+                }
             });
+        ui.add_space(6.0);
+        if cloud.autonomous {
+            ui.label(copy("AGY dịch rồi đọc lại toàn bộ lời thoại trong cùng một phiên. Khi bật Vision, AGY tự chọn bảng ảnh 4×4 để đối chiếu từng cảnh.", 14.0));
+            ui.add_space(3.0);
+            ui.label(copy("AGY có toàn quyền tài khoản Windows hiện tại, kể cả chạy lệnh và truy cập tệp ngoài thư mục video.", 13.0).color(AMBER));
+        } else {
+            ui.label(copy("Chat có thể dịch nhiều đoạn song song. Bạn có thể chọn thể loại trên màn hình chọn video.", 14.0));
+        }
         if let Some(Ok(check)) = &self.check
             && !check.usage.is_empty()
         {
@@ -436,8 +449,10 @@ impl VoiceDialog {
             && self
                 .cloud
                 .as_ref()
-                .zip(self.checked_model.as_ref())
-                .is_some_and(|(cloud, model)| &cloud.model == model)
+                .zip(self.checked_mode.as_ref())
+                .is_some_and(|(cloud, (model, autonomous))| {
+                    &cloud.model == model && cloud.autonomous == *autonomous
+                })
             && matches!(&self.check, Some(Ok(check)) if check.ok)
     }
 
@@ -445,7 +460,7 @@ impl VoiceDialog {
         let Some(settings) = self.cloud.as_ref().map(CloudSettings::normalized) else {
             return;
         };
-        self.checked_model = Some(settings.model.clone());
+        self.checked_mode = Some((settings.model.clone(), settings.autonomous));
         self.error = None;
         let cancel = Arc::new(AtomicBool::new(false));
         if worker.send(Request::CheckCloud {
@@ -474,14 +489,14 @@ impl VoiceDialog {
         }
         let action = self.check_task.take().and_then(|(_, action)| action);
         if cancel.load(Ordering::Acquire) {
-            self.checked_model = None;
+            self.checked_mode = None;
             self.check = Some(Err(
                 "Đã hủy thao tác. Bấm Kiểm tra lại khi bạn sẵn sàng.".into()
             ));
         } else if action.is_some()
             && let Err(error) = result
         {
-            self.checked_model = None;
+            self.checked_mode = None;
             self.error = Some(error);
         } else {
             self.check = Some(result);
@@ -538,12 +553,12 @@ impl VoiceDialog {
                     Some(AgyState::SessionExpired) => ("Phiên đăng nhập đã hết hạn", "Đăng nhập lại sẽ đăng xuất phiên Antigravity hiện tại trên máy, sau đó mở Google để bạn đăng nhập.", Some((AgyAction::Reauth, "Đăng nhập lại"))),
                     Some(AgyState::QuotaExhausted) => ("Hết hạn mức", "Chọn model khác hoặc chờ đến khi hạn mức được đặt lại.", None),
                     Some(AgyState::ModelError) => ("Model gặp lỗi", "Chọn model khác hoặc kiểm tra lại model này.", None),
-                    Some(AgyState::Ready) => ("Sẵn sàng", if self.cloud_prompt.is_some() { "Bấm Lưu & tiếp tục để chạy lại từ điểm lưu." } else { "Model đã trả lời yêu cầu kiểm tra." }, None),
+                    Some(AgyState::Ready) => ("Sẵn sàng", if self.cloud_prompt.is_some() { "Bấm Lưu & tiếp tục để chạy lại từ điểm lưu." } else if self.cloud.as_ref().is_some_and(|settings| settings.autonomous) { "Đã đăng nhập và tìm thấy model đã chọn trong Antigravity." } else { "Model đã trả lời yêu cầu kiểm tra Chat." }, None),
                     Some(AgyState::CheckError) => ("Chưa kiểm tra được Antigravity", match &self.check {
                         Some(Err(error)) => error,
                         _ => "Hãy kiểm tra lại kết nối Antigravity.",
                     }, None),
-                    None => ("Cần kiểm tra model", "Kiểm tra model đã chọn trước khi lưu.", None),
+                    None => ("Cần kiểm tra lại", "Kiểm tra model và cách dịch đã chọn trước khi lưu.", None),
                 };
                 let color = if state == Some(AgyState::Ready) { GOOD } else { AMBER };
                 ui.label(heading(title, 15.0).color(color));
@@ -622,6 +637,28 @@ impl VoiceDialog {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn changing_mode_requires_a_new_check_even_for_the_same_model() {
+        let (worker, _rx, _tx) = Worker::mock();
+        let mut dialog = VoiceDialog::cloud();
+        let settings = CloudSettings::default();
+        dialog.cloud = Some(settings.clone());
+        dialog.start_check(&worker, None);
+        let cancel = dialog.check_task.as_ref().unwrap().0.clone();
+        dialog.finish_check(
+            &cancel,
+            Ok(CloudCheck {
+                ok: true,
+                state: AgyState::Ready,
+                selected_model: settings.model,
+                ..CloudCheck::default()
+            }),
+        );
+        assert!(dialog.current_model_is_ready());
+        dialog.cloud.as_mut().unwrap().autonomous = false;
+        assert!(!dialog.current_model_is_ready());
+    }
 
     #[test]
     fn voice_dialog_constructors_set_expected_section_and_prompt() {

@@ -2,8 +2,7 @@
     [string]$Exe,
     [string]$Out,
     [string]$Fixture,
-    [string]$RecoverySource,
-    [string]$RecoveryProject
+    [string]$RecoverySource
 )
 
 $oldWork = $env:DUB_WORK_DIR
@@ -83,12 +82,11 @@ try {
     $null = $process.CloseMainWindow()
     if (!$process.WaitForExit(10000)) { throw 'Không đóng được cửa sổ thử thiếu CLI' }
 
-    if ($RecoverySource -and $RecoveryProject) {
+    if ($RecoverySource) {
         $env:DUB_WORK_DIR = Join-Path $fixturePath 'recovery-work'
-        if (!(Test-Path (Join-Path $env:DUB_WORK_DIR 'pha-ngu.sqlite3'))) { throw 'Thiếu bản sao Project đã xác nhận' }
         $env:DUB_AGY_BIN = Join-Path $fixturePath 'fake-agy.cmd'
         Set-Content -LiteralPath $env:PHA_NGU_AGY_FIXTURE -Encoding Ascii -Value 'session_expired'
-        $process = Start-Process $Exe -ArgumentList '--open-project',$RecoveryProject,'--tab','episodes' -PassThru
+        $process = Start-Process $Exe -PassThru
         Invoke-AgyControl (Wait-Element $process 'Chọn video' 'Button' 20)
         Start-Sleep -Milliseconds 1100
         $clipboard = [System.Windows.Forms.Clipboard]::GetDataObject()

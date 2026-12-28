@@ -5,12 +5,9 @@ pub mod layout;
 mod media;
 mod mix;
 mod process;
-pub mod project;
 mod publish;
 mod qa_monitor;
 mod runtime_jobs;
-mod runtime_projects;
-pub use runtime_projects::CoverCandidate;
 mod runtime_settings;
 pub mod setup;
 mod store;
@@ -34,7 +31,6 @@ use std::{
 };
 
 pub const CHECKPOINT_INTERVAL: Duration = Duration::from_secs(120);
-pub const PENDING_SYNC_MESSAGE: &str = "Đã xuất video, chưa đồng bộ hồ sơ phim";
 pub const PREVIEW_SECONDS: f64 = 180.0;
 
 /// The narrator every line is read with unless the user picks another: Hải Đăng, a deep warm male
@@ -185,8 +181,9 @@ pub struct Job {
     pub earlier_outputs: Vec<PathBuf>,
     #[serde(default)]
     pub use_subtitles: bool,
-    #[serde(default)]
-    pub burn_subtitles: bool,
+    /// Historical export state for recovery of old mixed drafts only.
+    #[serde(default, rename = "burn_subtitles")]
+    captioned_export: bool,
     #[serde(default)]
     recover_mixed_export: bool,
     #[serde(default)]
@@ -194,7 +191,6 @@ pub struct Job {
     /// None keeps jobs created before autonomous translation on their existing route.
     #[serde(default)]
     pub translation_settings: Option<CloudSettings>,
-    /// Old E snapshots must resume with their six-column and Bible contract.
     #[serde(default)]
     pub grid4_translation: bool,
     #[serde(default)]
@@ -203,10 +199,14 @@ pub struct Job {
     pub project_id: Option<String>,
     #[serde(default)]
     pub episode_order: Option<u32>,
-    #[serde(default)]
-    pub project_sync_pending: bool,
     source_length: u64,
     source_modified: u128,
+}
+
+impl Job {
+    fn writes_captions(&self) -> bool {
+        self.full_source
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -365,7 +365,6 @@ impl Runtime {
             store,
         };
         runtime.import_checkpoints()?;
-        runtime.store.adopt_legacy_jobs()?;
         Ok(runtime)
     }
 
@@ -424,12 +423,10 @@ impl Runtime {
         if let Some(home) = self.layout.hf_home() {
             command.env("HF_HOME", home);
         }
-        if self.layout.installed {
-            // Everything that grows stays out of the install folder, so an update replaces only code.
-            command.env("DUB_SERIES_DIR", self.work.join("series"));
-            if let Some(models) = &self.layout.models {
-                command.env("DUB_OCR_KEYS_DIR", models.join("ocr-keys"));
-            }
+        if self.layout.installed
+            && let Some(models) = &self.layout.models
+        {
+            command.env("DUB_OCR_KEYS_DIR", models.join("ocr-keys"));
         }
         if let Some(models) = self
             .settings
@@ -544,53 +541,113 @@ mod voice_tests {
     ]"#;
 
     #[test]
+    fn full_exports_always_caption_even_with_legacy_flags_or_asr_only() {
+        let fixture = Fixture::new("fixed-captions");
+        let rt = &fixture.runtime;
+        let source = fixture.root.join("source.mp4");
+        fs::write(&source, b"synthetic").unwrap();
+        let job = rt.create_with_options(&source, false).unwrap();
+        let job = rt.load(&job.id).unwrap();
+        assert!(!job.use_subtitles);
+        assert!(job.writes_captions());
+        assert!(job.captioned_export);
+        let mut old = serde_json::to_value(&job).unwrap();
+        old["burn_subtitles"] = false.into();
+        let legacy: Job = serde_json::from_value(old).unwrap();
+        assert!(!legacy.captioned_export);
+        assert!(legacy.writes_captions());
+        let no_ocr = rt.create_with_options(&source, false).unwrap();
+        assert!(!no_ocr.use_subtitles && no_ocr.writes_captions());
+        assert!(!rt.create_preview(&source).unwrap().writes_captions());
+    }
+
+    #[test]
     fn autonomous_job_route() {
         let fixture = Fixture::new("autonomous-route");
         let rt = &fixture.runtime;
         let source = fixture.root.join("fake.mp4");
         fs::write(&source, b"synthetic").unwrap();
-        let project = rt.create_project("Offline", TranslationProfile::Auto, None, true, false, "").unwrap();
-        let job = rt.create_in_project_with_export_options(
-            &project.id, &source, true, TranslationProfile::Auto, false,
-        ).unwrap();
+        let job = rt.create(&source).unwrap();
+        assert!(job.project_id.is_none());
         let job = rt.load(&job.id).unwrap();
         assert!(job.translation_settings.as_ref().unwrap().autonomous);
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let python = std::env::var_os("DUB_PYTHON").map(PathBuf::from)
+        let python = std::env::var_os("DUB_PYTHON")
+            .map(PathBuf::from)
             .unwrap_or_else(|| root.join(".venv/Scripts/python.exe"));
         if python.is_file() {
             let dir = rt.workspace(&job.id).unwrap();
             let fake = dir.join("fake.cmd");
-            fs::write(&fake, format!("@echo off\r\n\"{}\" \"{}\" %*\r\n",
-                python.display(), root.join("qa/fake_autonomous_cli.py").display())).unwrap();
+            fs::write(
+                &fake,
+                format!(
+                    "@echo off\r\n\"{}\" \"{}\" %*\r\n",
+                    python.display(),
+                    root.join("qa/fake_autonomous_cli.py").display()
+                ),
+            )
+            .unwrap();
             let input = dir.join("asr.json");
             let output = dir.join("translation.json");
-            fs::write(&input, r#"[{"start_ms":1,"end_ms":1000,"zh":"你好","gender":"male"}]"#).unwrap();
+            fs::write(
+                &input,
+                r#"[{"start_ms":1,"end_ms":1000,"zh":"你好","gender":"male"}]"#,
+            )
+            .unwrap();
             let mut cmd = std::process::Command::new(&python);
             crate::media::configure_translation(&mut cmd, &job);
-            let result = cmd.current_dir(&root).args(["-B", "backend/worker.py", "translate", "--input"])
-                .arg(&input).arg("--output").arg(&output)
-                .env("DUB_AGY_BIN", &fake).env("DUB_CLOUD_VISION","0")
-                .env("DUB_PROJECT_ID", &project.id).env("DUB_PROJECT_DIR", rt.project_dir(&project.id).unwrap())
-                .env("DUB_SETTINGS_DB", rt.store.path()).env("DUB_CLOUD_LOG", dir.join("usage.log"))
-                .env("DUB_JOB_METRICS", &dir).output().unwrap();
-            assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
-            let rows: serde_json::Value = serde_json::from_slice(&fs::read(output).unwrap()).unwrap();
+            let result = cmd
+                .current_dir(&root)
+                .args(["-B", "backend/worker.py", "translate", "--input"])
+                .arg(&input)
+                .arg("--output")
+                .arg(&output)
+                .env("DUB_AGY_BIN", &fake)
+                .env("DUB_CLOUD_VISION", "0")
+                .env("DUB_SETTINGS_DB", rt.store.path())
+                .env("DUB_CLOUD_LOG", dir.join("usage.log"))
+                .env("DUB_JOB_METRICS", &dir)
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            let rows: serde_json::Value =
+                serde_json::from_slice(&fs::read(output).unwrap()).unwrap();
             assert_eq!(rows[0]["vi"], "Xin chào.");
             assert!(rows[0].get("speaker_guess").is_none());
             assert!(!dir.join("project-sync.json").exists());
             assert!(job.grid4_translation);
-            assert_eq!(job.translation_settings.as_ref().unwrap().model, "gemini-helium-high");
+            assert_eq!(
+                job.translation_settings.as_ref().unwrap().model,
+                "gemini-helium-high"
+            );
             let mut old = serde_json::to_value(&job).unwrap();
             old.as_object_mut().unwrap().remove("grid4_translation");
-            assert!(!serde_json::from_value::<Job>(old).unwrap().grid4_translation);
+            assert!(
+                !serde_json::from_value::<Job>(old)
+                    .unwrap()
+                    .grid4_translation
+            );
         }
-        let mut chat = CloudSettings::default();
-        chat.autonomous = false;
-        rt.store.set_setting(cloud::SETTING_NAME, &serde_json::to_string(&chat).unwrap()).unwrap();
+        let chat = CloudSettings {
+            autonomous: false,
+            ..Default::default()
+        };
+        rt.store
+            .set_setting(cloud::SETTING_NAME, &serde_json::to_string(&chat).unwrap())
+            .unwrap();
         let next = rt.create(&source).unwrap();
         assert!(!next.translation_settings.unwrap().autonomous);
-        assert!(rt.load(&job.id).unwrap().translation_settings.unwrap().autonomous);
+        assert!(
+            rt.load(&job.id)
+                .unwrap()
+                .translation_settings
+                .unwrap()
+                .autonomous
+        );
     }
 
     struct Fixture {
@@ -652,14 +709,13 @@ mod voice_tests {
                 voice_folder: voice_folder("hai-dang"),
                 earlier_outputs: Vec::new(),
                 use_subtitles: false,
-                burn_subtitles: false,
+                captioned_export: false,
                 recover_mixed_export: false,
                 translation_profile: TranslationProfile::Auto,
                 translation_settings: None,
                 grid4_translation: false,
                 project_id: None,
                 episode_order: None,
-                project_sync_pending: false,
                 description: Some("Mô tả".into()),
                 source_length: 6,
                 source_modified: 0,
@@ -847,7 +903,7 @@ mod voice_tests {
     }
 
     #[test]
-    fn discover_adopts_v4_and_checkpoint_only_legacy_jobs_idempotently() {
+    fn discover_keeps_v4_and_checkpoint_only_legacy_jobs_unassigned() {
         let base = std::env::temp_dir().join(format!(
             "pha-ngu-legacy-adopt-{}-{}",
             std::process::id(),
@@ -866,7 +922,6 @@ mod voice_tests {
                 store,
             };
             runtime.import_checkpoints()?;
-            runtime.store.adopt_legacy_jobs()?;
             Ok(runtime)
         };
 
@@ -912,10 +967,8 @@ mod voice_tests {
         for work in [&v4_work, &cp_work] {
             for _ in 0..2 {
                 let rt = make_runtime(work).unwrap();
-                let projects = rt.list_projects().unwrap();
-                assert_eq!(projects.len(), 1);
-                assert_eq!(projects[0].id, project::LEGACY_PROJECT_ID);
-                let jobs = rt.project_jobs(project::LEGACY_PROJECT_ID).unwrap();
+                let jobs = rt.history().unwrap();
+                assert!(jobs[0].project_id.is_none());
                 assert_eq!(jobs.len(), 1);
                 assert_eq!(jobs[0].id, "500-1");
                 assert_eq!(jobs[0].status, Status::Paused);

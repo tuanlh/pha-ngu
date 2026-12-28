@@ -1,4 +1,4 @@
-"""Antigravity CLI (`agy`) backend client for translation, Film Bible, Vision, and review.
+"""Antigravity CLI (`agy`) backend client for translation, Vision, and review.
 
 Uses the official unmodified `agy` binary in headless `--input-format stream-json --output-format stream-json`
 mode inside per-session temp directories. Never reads, extracts, or proxies OAuth credentials.
@@ -575,7 +575,7 @@ def prepare_text_prompt(system, user, json_mode=False):
 
 
 TURN_RULES = (
-    "Khi dịch hoặc rà thoại, trước khi ghi hãy đối chiếu nguồn, Bible và cả lượt liền trước/sau. "
+    "Khi dịch hoặc rà thoại, trước khi ghi hãy đối chiếu nguồn và cả lượt liền trước/sau. "
     "Tách người nói, người nghe và người được nhắc. Xưng theo quan hệ với người nghe, "
     "không theo người thứ ba. Phân biệt lời tự xưng mạnh với quan hệ ruột thịt. "
     "Sau câu hỏi, thử đọc cả cụm tiếp theo từ góc người được hỏi, kể cả khi họ nhắc lại điều kiện "

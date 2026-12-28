@@ -32,7 +32,6 @@ def main():
         ("rust", ["cargo", "test", "--locked", "--all-targets"]),
         ("backend", py + ["-m", "unittest", "discover", "-s", "backend"]),
         ("qa", py + ["-m", "unittest", "discover", "-s", "qa"]),
-        ("bible", py + ["qa/bible_smoke.py"]),
         ("default", py + ["qa/locked_smoke.py"]),
         ("alternate", py + ["qa/locked_smoke.py", "--model", args.model]),
     ]

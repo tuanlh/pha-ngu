@@ -3,7 +3,7 @@
 Usage: python qa/postcheck.py JOB_DIR [JOB_DIR ...] [--out DIR]
 
 Reads subtitles.json (OCR cues), translation.json.refined.json (homophone repairs and discourse),
-translation.json.final-bible.json or translation.json.bible.json, and translation.json. No GPU.
+and translation.json. No GPU.
 """
 import argparse
 import html
@@ -17,7 +17,7 @@ from postcheck_rules import STAGES, as_dict, run_checks, summarize  # noqa: E402
 from translate import mandarin  # noqa: E402
 
 STAGE_LABELS = {"segment": "Cắt câu/thời gian", "ocr": "OCR", "asr": "ASR", "fusion": "Ghép nguồn",
-                "refine": "Sửa đồng âm", "bible": "Hồ sơ phim/tên", "discourse": "Vai xưng hô",
+                "refine": "Sửa đồng âm", "discourse": "Vai xưng hô",
                 "translate": "Dịch"}
 
 
@@ -39,20 +39,13 @@ def load_job(job):
                 if key in refined[i] and key not in merged:
                     merged[key] = refined[i][key]
         lines.append(merged)
-    bible = (_optional(job / "translation.json.final-bible.json", {}).get("bible")
-             or _optional(job / "translation.json.bible.json", {}).get("bible") or {})
-    # Jobs translated before final-bible.json existed kept the LLM-resolved names in names.json.
-    names = _optional(job / "translation.json.names.json", {}).get("names") or {}
-    if names and not (job / "translation.json.final-bible.json").is_file():
-        bible = {**bible, "characters": [
-            {**c, "vi": c.get("vi") or names.get(c.get("zh"), "")} for c in bible.get("characters") or []]}
     cues = _optional(job / "subtitles.json", {}).get("cues") or []
-    return lines, bible, cues
+    return lines, cues
 
 
 def postcheck(job):
-    lines, bible, cues = load_job(job)
-    profile, issues = run_checks(lines, bible, cues)
+    lines, cues = load_job(job)
+    profile, issues = run_checks(lines, cues=cues)
     by_line = {}
     for issue in issues:
         by_line.setdefault(issue.line, []).append(as_dict(issue))

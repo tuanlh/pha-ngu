@@ -1,4 +1,4 @@
-"""Dialogue and editorial pass in a single autonomous AGY session."""
+"""One autonomous AGY session for translation and self-review."""
 import hashlib
 import os
 from pathlib import Path
@@ -16,11 +16,14 @@ from common import read_json, write_json
 TEMPLATES = Path(__file__).with_name("grid4_templates")
 
 
-def task(count, images=True):
+def task(count, images=True, confirmed=False):
     hint = ("Có thể xem ảnh ghép 4×4 trong frames nếu hữu ích. Tên tệp ghi khoảng ID. "
             "Mỗi ô có ID câu ở góc trên bên trái, theo thứ tự từ trái sang phải rồi xuống dòng.")
-    return (TEMPLATES / "task.txt").read_text("utf8").format(
+    goal = (TEMPLATES / "task.txt").read_text("utf8").format(
         count=count, vision=hint if images else "Không có ảnh.")
+    if confirmed:
+        goal += "\nGiữ các xác nhận tay theo ID trong confirmed.json."
+    return goal
 
 
 def digest(path):
@@ -66,12 +69,9 @@ def translate(client, lines, output, images, progress, waiting):
     root.mkdir(exist_ok=True)
     check_stop(root)
     source = dialogue(lines)
-    goal = task(len(lines), images)
     rules = (TEMPLATES / "rules.txt").read_text("utf8")
-    goal += "\nGiữ tên theo phim, không tự đổi tên để sửa mâu thuẫn kịch bản."
     confirmed = {str(i): x["confirmed_dialogue"] for i, x in enumerate(lines, 1) if x.get("confirmed_dialogue")}
-    if confirmed:
-        goal += "\nGiữ các xác nhận tay theo ID trong confirmed.json."
+    goal = task(len(lines), images, bool(confirmed))
     paths = []
     if images:
         folder = vision_speakers.frames_dir(output)
@@ -80,8 +80,8 @@ def translate(client, lines, output, images, progress, waiting):
             progress(0.05, "Đang lấy ảnh giữa câu cho bảng 4×4.")
             vision_speakers.cut_frames(vision_speakers.video_path(output), lines, folder)
     hashes = [digest(p) for p in paths]
-    key = _hash(["grid4-v1", client.model, os.getenv("DUB_PROJECT_ID"), os.getenv("DUB_EPISODE_ID"),
-                 source, lines, hashes, goal, rules, AGENT_PROMPT])
+    payload = [source, lines, hashes, goal, rules, AGENT_PROMPT]
+    key = _hash(["grid4-abc-v5", client.model, *payload])
     checkpoint = root / f"grid4-{key}.json"
     check_stop(root)
     cached = checkpoint.exists()
@@ -114,14 +114,15 @@ def translate(client, lines, output, images, progress, waiting):
         message = f"AGY đang dịch và biên tập {len(lines)} câu."
         progress(0.15, message)
         with waiting(0.15, message):
-            response = client.run_autonomous_task(evidence, ws, goal, stop_root=root, agent_led=True, rules=rules)
+            result = client.run_autonomous_task(evidence, ws, goal, stop_root=root,
+                                                agent_led=True, rules=rules)
         check_stop(root)
-        write_json(evidence / "usage.json", response.get("usage") or {})
+        write_json(evidence / "usage.json", result.get("usage") or {})
+        text = (ws / "out/final.tsv").read_text(encoding="utf-8-sig")
         if ((ws / "thoại.tsv").read_text("utf8") != source
                 or (confirmed and read_json(ws / "confirmed.json") != confirmed)
                 or (images and {p.name: digest(p) for p in (ws / "frames").iterdir()} != grid)):
             raise ValueError("Grid4 inputs changed during translation")
-        text = (ws / "out/final.tsv").read_text(encoding="utf-8-sig")
     rows = []
     for line, answer in zip(lines, parse(text, lines), strict=True):
         approved = line.get("confirmed_dialogue") or {}

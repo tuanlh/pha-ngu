@@ -161,3 +161,7 @@ Hiện tại, Phá Ngữ vận hành theo mô hình **đơn lẻ từng file vid
 
 ### Triển khai E
 Dữ liệu tự động chưa được duyệt. Chỉ ghép bí danh và danh xưng mới vào mục không khóa ở auto_merge_safe. Cả ba policy đều giữ giá trị cũ khi mâu thuẫn. Lịch sử tách theo job, đoạn và ID, kể cả chuyển biến quan hệ chờ duyệt.
+
+## Video độc lập từ 27/12/2026
+
+Đề xuất này chỉ còn giá trị lịch sử. Không dùng để triển khai hoặc khôi phục hồ sơ.

@@ -112,7 +112,14 @@ impl Runtime {
             .env("PYTHONUTF8", "1")
             .env("DUB_SETTINGS_DB", self.store.path())
             .env("DUB_AGY_MODEL", &settings.model)
-            .env("DUB_TRANSLATION_MODE", if settings.autonomous { "autonomous" } else { "chat" })
+            .env(
+                "DUB_TRANSLATION_MODE",
+                if settings.autonomous {
+                    "autonomous"
+                } else {
+                    "chat"
+                },
+            )
             .env(
                 "DUB_AGY_MAX_CONCURRENT",
                 settings.max_concurrent.to_string(),

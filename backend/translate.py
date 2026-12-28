@@ -477,27 +477,7 @@ def _said(forms, text):
         for position, form in enumerate(forms))
 
 
-def scene_bible(bible, focus, nearby):
-    """The part of the Film Bible this prompt may show.
-
-    A listed name or term that the line never says gets used for a near word (枪杆子 → the rendering of 钻杆,
-    大姐 → another person's name), so a glossary term has to be in the translated text itself (`focus`) and a
-    character has to be named there or in the dialogue around it (`nearby`)."""
-    if not bible:
-        return bible
-    def named(item):
-        zh = str(item.get("zh", "")).strip()
-        # An alias (狗子哥, 陈先生) counts only as written: a short form matched by sound would hit common words.
-        return (_said(_name_forms(zh), nearby) or any(form in nearby for form in _family_forms(zh))
-                or any(alias in nearby for alias in item.get("aliases") or []))
-
-    return {**bible,
-            "characters": [c for c in bible.get("characters") or [] if named(c)],
-            "glossary": [g for g in bible.get("glossary") or []
-                         if (term := str(g.get("zh", "")).strip()) and any(form in focus for form in _term_forms(term))]}
-
-
-def quantity_note(source_zh, vi_text, bible=None):
+def quantity_note(source_zh, vi_text):
     """A retry hint when a quantity of the Chinese line is missing or changed (20多岁 → 'mười mấy tuổi')."""
     from postcheck_rules import ONE_TAEL, missing_numbers  # postcheck imports this module: load it lazily
 
@@ -505,11 +485,7 @@ def quantity_note(source_zh, vi_text, bible=None):
                                                    (vi_text or "").lower()):
         return ("CRITICAL: 一两 here is one tael (a weight or an amount of silver): write 'một lượng' (money) or "
                 "'một lạng' (weight), not 'một hai' or 'vài'.")
-    skip = [str(item.get("zh", "")) for group in ("characters", "glossary")
-            for item in ((bible or {}).get(group) or []) if isinstance(item, dict) and item.get("zh")]
-    skip += [str(alias) for item in ((bible or {}).get("characters") or []) if isinstance(item, dict)
-             for alias in item.get("aliases") or []]
-    missing = missing_numbers(source_zh, vi_text, skip)
+    missing = missing_numbers(source_zh, vi_text)
     if not missing:
         return ""
     return ("CRITICAL: keep every quantity of the Chinese line exactly: "

@@ -127,3 +127,15 @@ Chạy QA riêng khi có phê duyệt. Đặt PYTHONPATH=backend;qa và dùng py
 ## Mặc định E 4×4 cho job mới
 
 Job E mới dùng gemini-helium-high theo mặc định. Một phiên tự chủ cho cả job, đọc lại và biên tập trước khi giao. Không cần phân vai, Bible hay ảnh đơn. Cấu hình đã lưu và snapshot job cũ vẫn có hiệu lực.
+
+## Video độc lập từ 27/12/2026
+
+Dịch và biên tập theo từng video. E dùng hợp đồng 4×4 kể cả khi bước dịch của job cũ chưa xong. Không dùng Bible trong bất kỳ chế độ nào.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+Một phiên Helium High dịch và tự biên tập. Khi bật Vision, agent tự chọn bảng 4×4 cần xem. Đọc câu hỏi, lời đáp và phản ứng theo cảnh. Kiểm ý tự thêm (A), thử cách hiểu khác (B), đọc trọn lời rồi phân bổ về từng dòng (C). Giữ mâu thuẫn có thật của phim và các xác nhận tay. Bàn giao bản cuối, không yêu cầu bảng vai hay ghi chú ảnh.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+Trong giao diện, Dịch và tự biên tập tương ứng E một phiên. Chat nhiều lượt hiển thị số luồng và lựa chọn thể loại. Mặc định áp dụng khi chưa có lựa chọn riêng.

@@ -6,7 +6,6 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use thuyet_minh::project::{LEGACY_PROJECT_ID, Project, ProjectBible};
 use thuyet_minh::{
     AgyAction, CloudCheck, CloudSettings, Job, RunningJob, Runtime, Stage, TranslationProfile,
     Voice,
@@ -14,24 +13,13 @@ use thuyet_minh::{
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_FILENAME, SND_NODEFAULT};
 
 #[derive(Clone)]
-pub struct ProjectSummary {
-    pub project: Project,
-    pub episode_count: usize,
-    pub conflict_count: usize,
-    pub cover: Option<Arc<egui::ColorImage>>,
-}
-
-#[derive(Clone)]
 pub enum Request {
-    StartInProject {
-        project_id: String,
+    Start {
         path: PathBuf,
         use_subtitles: bool,
-        burn_subtitles: bool,
         translation_profile: TranslationProfile,
     },
     Resume(String),
-    RetrySync(String),
     Pause,
     LoadVoices,
     SaveSettings {
@@ -55,40 +43,6 @@ pub enum Request {
     },
     StopVoice,
     History,
-    LoadProjects,
-    CreateProject {
-        name: String,
-        genre: TranslationProfile,
-        use_subtitles: bool,
-        use_vision_refs: bool,
-        notes: String,
-    },
-    OpenProject(String),
-    RenameProject {
-        id: String,
-        name: String,
-    },
-    InspectArchive(String),
-    ArchiveProject(String),
-    CoverSources(String),
-    FindCovers {
-        ticket: u64,
-        path: PathBuf,
-    },
-    ImportCover {
-        id: String,
-        path: PathBuf,
-    },
-    SaveCover {
-        id: String,
-        jpeg: Option<Vec<u8>>,
-    },
-    SaveProject(Project),
-    SaveProjectBible {
-        expected: String,
-        project_id: String,
-        bible: ProjectBible,
-    },
 }
 
 pub struct VoiceOptions {
@@ -99,7 +53,6 @@ pub struct VoiceOptions {
 #[derive(Clone, PartialEq, Eq)]
 pub(super) struct ShellOrigin {
     pub page: super::Page,
-    pub project_id: Option<String>,
     pub job_id: Option<String>,
 }
 
@@ -127,18 +80,6 @@ pub enum Event {
     },
     VoicePlayback(String, Result<Duration, String>),
     History(Result<Vec<Job>, String>),
-    ProjectsLoaded(Result<Vec<ProjectSummary>, String>),
-    ProjectOpened(Result<(Project, ProjectBible, Vec<Job>, PathBuf), String>),
-    ProjectSaved(Result<Project, String>),
-    ProjectSettingsSaved(String, Result<Project, String>),
-    ArchiveInspected(String, Result<usize, String>),
-    ProjectArchived(Result<String, String>),
-    CoverSources(String, Result<Vec<PathBuf>, String>),
-    CoverCandidates(u64, Result<Vec<super::library::Candidate>, String>),
-    CoverImported(String, Option<PathBuf>),
-    CoverSaved(String, Result<(), String>),
-    ProjectSynced(Result<(Job, ProjectBible), String>),
-    ProjectBibleSaved(String, String, Result<(), String>),
 }
 
 pub struct Worker {
@@ -170,6 +111,11 @@ impl Worker {
                     return;
                 }
             };
+            notify(Event::CloudSettings(
+                runtime
+                    .cloud_settings()
+                    .map_err(|error| format!("{error:#}")),
+            ));
             match runtime.latest() {
                 Ok(job) => notify(Event::Ready(job)),
                 Err(error) => {
@@ -177,7 +123,6 @@ impl Worker {
                     notify(Event::Error(error.to_string()));
                 }
             }
-            notify(Event::ProjectsLoaded(load_project_summaries(&runtime)));
             let voice_rt = runtime.clone();
             let voice_send = send.clone();
             let voice_repaint = repaint.clone();
@@ -277,7 +222,8 @@ fn run(
                         if let Some((cloud, check)) = cloud
                             && !cloud.same_connection(&runtime.cloud_settings()?)
                         {
-                            runtime.save_checked_cloud_settings(&cloud, &check)?;
+                            let saved = runtime.save_checked_cloud_settings(&cloud, &check)?;
+                            let _ = send.send(Event::CloudSettings(Ok(saved)));
                         }
                         if let Some(voice) = &voice {
                             runtime.set_voice_preference(voice)?;
@@ -316,146 +262,6 @@ fn run(
             Ok(Request::History) => notify(Event::History(
                 runtime.history().map_err(|error| error.to_string()),
             )),
-            Ok(Request::LoadProjects) => {
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::CreateProject {
-                name,
-                genre,
-                use_subtitles,
-                use_vision_refs,
-                notes,
-            }) => {
-                let res = runtime
-                    .create_project(&name, genre, None, use_subtitles, use_vision_refs, &notes)
-                    .and_then(|proj| {
-                        let bible = runtime.load_project_bible(&proj.id)?;
-                        let jobs = runtime.project_jobs(&proj.id)?;
-                        let dir = runtime.project_dir(&proj.id)?;
-                        Ok((proj, bible, jobs, dir))
-                    })
-                    .map_err(|error| format!("{error:#}"));
-                notify(Event::ProjectOpened(res));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::OpenProject(id)) => {
-                notify(Event::ProjectOpened(
-                    open_project_bundle(runtime, &id).map_err(|error| format!("{error:#}")),
-                ));
-            }
-            Ok(Request::RenameProject { id, name }) => {
-                let res = runtime
-                    .rename_project(&id, &name)
-                    .map_err(|e| format!("{e:#}"));
-                notify(Event::ProjectSaved(res));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::InspectArchive(id)) => {
-                let result = runtime
-                    .project_jobs(&id)
-                    .map(|jobs| {
-                        jobs.iter()
-                            .filter(|job| job.status != thuyet_minh::Status::Complete)
-                            .count()
-                    })
-                    .map_err(|error| format!("{error:#}"));
-                notify(Event::ArchiveInspected(id, result));
-            }
-            Ok(Request::ArchiveProject(id)) => {
-                let result = if active.is_none() && preflight.is_none() {
-                    runtime
-                        .archive_project(&id)
-                        .map(|()| id)
-                        .map_err(|e| format!("{e:#}"))
-                } else {
-                    Err("Đợi lượt thuyết minh hiện tại kết thúc trước khi xóa Project.".into())
-                };
-                notify(Event::ProjectArchived(result));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::CoverSources(id)) => {
-                let result = runtime
-                    .project_jobs(&id)
-                    .map(|jobs| {
-                        let mut seen = std::collections::HashSet::new();
-                        jobs.into_iter()
-                            .rev()
-                            .map(|job| job.source)
-                            .filter(|path| path.is_file() && seen.insert(path.clone()))
-                            .collect()
-                    })
-                    .map_err(|e| format!("{e:#}"));
-                notify(Event::CoverSources(id, result));
-            }
-            Ok(Request::FindCovers { ticket, path }) => {
-                let runtime = runtime.clone();
-                let send = send.clone();
-                let repaint = repaint.clone();
-                std::thread::spawn(move || {
-                    let result = runtime
-                        .project_cover_candidates(&path)
-                        .map(|frames| {
-                            frames
-                                .into_iter()
-                                .filter_map(|frame| {
-                                    Some(super::library::Candidate {
-                                        seconds: frame.seconds,
-                                        image: decode_cover(&frame.jpeg)?,
-                                        jpeg: frame.jpeg,
-                                    })
-                                })
-                                .collect()
-                        })
-                        .map_err(|e| format!("{e:#}"));
-                    let _ = send.send(Event::CoverCandidates(ticket, result));
-                    repaint.request_repaint();
-                });
-            }
-            Ok(Request::ImportCover { id, path }) => {
-                let res = runtime
-                    .import_project_cover(&id, &path)
-                    .map_err(|e| format!("{e:#}"));
-                notify(Event::CoverSaved(id, res));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::SaveCover { id, jpeg }) => {
-                let res = runtime
-                    .save_project_cover(&id, jpeg.as_deref())
-                    .map_err(|e| format!("{e:#}"));
-                notify(Event::CoverSaved(id, res));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::SaveProject(proj)) => {
-                let id = proj.id.clone();
-                let res = runtime
-                    .update_project(proj)
-                    .map_err(|error| format!("{error:#}"));
-                notify(Event::ProjectSettingsSaved(id, res));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::SaveProjectBible {
-                project_id,
-                bible,
-                expected,
-            }) => {
-                let res = runtime
-                    .save_project_bible(&project_id, &bible, &expected)
-                    .map_err(|error| format!("{error:#}"));
-                notify(Event::ProjectBibleSaved(project_id, bible.revision, res));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
-            Ok(Request::RetrySync(id)) if active.is_none() && preflight.is_none() => {
-                let result = runtime.retry_project_sync(&id).and_then(|()| {
-                    let job = runtime.load(&id)?;
-                    let bible = runtime
-                        .load_project_bible(job.project_id.as_deref().unwrap_or_default())?;
-                    Ok((job, bible))
-                });
-                notify(Event::ProjectSynced(
-                    result.map_err(|err| format!("{err:#}")),
-                ));
-                notify(Event::ProjectsLoaded(load_project_summaries(runtime)));
-            }
             Ok(Request::Pause) => {
                 if let Some((cancel, _)) = &preflight {
                     cancel.store(true, Ordering::Release);
@@ -465,27 +271,8 @@ fn run(
                 }
             }
             Ok(Request::Revoice { id, voice }) if active.is_none() && preflight.is_none() => {
-                let visible = runtime.load(&id).and_then(|job| {
-                    let pid = job.project_id.as_deref().unwrap_or(LEGACY_PROJECT_ID);
-                    anyhow::ensure!(
-                        runtime.project_is_visible(pid)?,
-                        "Project đã bị xóa khỏi thư viện nên không thể đổi giọng cho tập này."
-                    );
-                    Ok(())
-                });
-                if let Err(error) = visible {
-                    notify(Event::StartError {
-                        job_id: Some(id),
-                        error: format!("{error:#}"),
-                    });
-                    continue;
-                }
                 match runtime.start_with_voice(&id, &voice) {
                     Ok((job, running)) => {
-                        let pid = job.project_id.as_deref().unwrap_or(LEGACY_PROJECT_ID);
-                        if let Ok(bundle) = open_project_bundle(runtime, pid) {
-                            notify(Event::ProjectOpened(Ok(bundle)));
-                        }
                         notify(Event::Snapshot(job));
                         active = Some((id, running));
                     }
@@ -495,7 +282,7 @@ fn run(
                     }),
                 }
             }
-            Ok(request @ (Request::StartInProject { .. } | Request::Resume(_)))
+            Ok(request @ (Request::Start { .. } | Request::Resume(_)))
                 if active.is_none() && preflight.is_none() =>
             {
                 let cancel = Arc::new(AtomicBool::new(false));
@@ -552,39 +339,6 @@ fn run(
     }
 }
 
-fn load_project_summaries(runtime: &Runtime) -> Result<Vec<ProjectSummary>, String> {
-    let projects = runtime.list_projects().map_err(|e| format!("{e:#}"))?;
-    let mut out = Vec::with_capacity(projects.len());
-    for project in projects {
-        let jobs = runtime.project_jobs(&project.id).unwrap_or_default();
-        let bible = runtime
-            .load_project_bible(&project.id)
-            .unwrap_or_else(|_| ProjectBible::empty(&project.id));
-        out.push(ProjectSummary {
-            episode_count: jobs.len(),
-            conflict_count: bible.pending_conflicts.len(),
-            cover: runtime
-                .project_cover(&project.id)
-                .ok()
-                .flatten()
-                .and_then(|jpeg| decode_cover(&jpeg))
-                .map(Arc::new),
-            project,
-        });
-    }
-    Ok(out)
-}
-
-pub(super) fn decode_cover(jpeg: &[u8]) -> Option<egui::ColorImage> {
-    let image = image::load_from_memory_with_format(jpeg, image::ImageFormat::Jpeg)
-        .ok()?
-        .into_rgba8();
-    Some(egui::ColorImage::from_rgba_unmultiplied(
-        [image.width() as usize, image.height() as usize],
-        image.as_raw(),
-    ))
-}
-
 fn run_start_preflight(
     runtime: &Runtime,
     request: Request,
@@ -592,12 +346,10 @@ fn run_start_preflight(
     mut emit: impl FnMut(Event),
 ) -> Option<(String, RunningJob)> {
     match request {
-        Request::StartInProject {
-            project_id,
+        Request::Start {
             path,
             use_subtitles,
             translation_profile,
-            burn_subtitles,
         } => {
             let readiness = runtime.ensure_cloud_ready_cancellable(cancel);
             if cancel.load(Ordering::Acquire) {
@@ -611,13 +363,7 @@ fn run_start_preflight(
                 });
                 return None;
             }
-            let job = match runtime.create_in_project_with_export_options(
-                &project_id,
-                &path,
-                use_subtitles,
-                translation_profile,
-                burn_subtitles,
-            ) {
+            let job = match runtime.create_with_profile(&path, use_subtitles, translation_profile) {
                 Ok(job) => job,
                 Err(error) => {
                     emit(Event::StartError {
@@ -655,16 +401,9 @@ fn run_start_preflight(
                     return None;
                 }
             };
-            let pid = job.project_id.as_deref().unwrap_or(LEGACY_PROJECT_ID);
-            if !matches!(runtime.project_is_visible(pid), Ok(true)) {
-                emit(Event::StartError {
-                    job_id: Some(id),
-                    error: "Project đã bị xóa khỏi thư viện nên không thể tiếp tục tập này.".into(),
-                });
-                return None;
-            }
             if job.stage.index() <= Stage::Translate.index() {
-                let readiness = runtime.ensure_translation_ready(job.translation_settings.as_ref(), cancel);
+                let readiness =
+                    runtime.ensure_translation_ready(job.translation_settings.as_ref(), cancel);
                 if cancel.load(Ordering::Acquire) {
                     emit(Event::Stopped(job));
                     return None;
@@ -694,23 +433,6 @@ fn run_start_preflight(
         }
         _ => None,
     }
-}
-
-fn open_project_bundle(
-    runtime: &Runtime,
-    id: &str,
-) -> anyhow::Result<(Project, ProjectBible, Vec<Job>, PathBuf)> {
-    anyhow::ensure!(
-        runtime.project_is_visible(id)?,
-        "Project đã bị xóa khỏi thư viện."
-    );
-    let project = runtime
-        .get_project(id)?
-        .ok_or_else(|| anyhow::anyhow!("Không tìm thấy Project"))?;
-    let bible = runtime.load_project_bible(id)?;
-    let jobs = runtime.project_jobs(id)?;
-    let dir = runtime.project_dir(id)?;
-    Ok((project, bible, jobs, dir))
 }
 
 fn voice_options(runtime: &Runtime) -> Result<VoiceOptions, String> {
@@ -874,38 +596,6 @@ mod tests {
     }
 
     #[test]
-    fn open_project_bundle_and_resume_reject_archived_project() {
-        let (_env, rt, src) = ScopedEnv::new("archived");
-        let proj = rt
-            .create_project("Phim Test", TranslationProfile::Auto, None, true, true, "")
-            .unwrap();
-        let job = rt
-            .create_in_project_with_export_options(
-                &proj.id,
-                &src,
-                true,
-                TranslationProfile::Auto,
-                true,
-            )
-            .unwrap();
-        rt.archive_project(&proj.id).unwrap();
-
-        assert!(open_project_bundle(&rt, &proj.id).is_err());
-
-        let mut events = Vec::new();
-        let cancel = AtomicBool::new(false);
-        let res = run_start_preflight(&rt, Request::Resume(job.id.clone()), &cancel, |ev| {
-            events.push(ev);
-        });
-        assert!(res.is_none());
-        assert!(matches!(
-            events.as_slice(),
-            [Event::StartError { job_id: Some(id), error }] if id == &job.id && error.contains("đã bị xóa")
-        ));
-        assert!(rt.history().unwrap().iter().any(|j| j.id == job.id));
-    }
-
-    #[test]
     fn preflight_calls_cloud_once_respects_cancel_and_emits_ready_snapshot_on_lock_error() {
         let python = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".venv/Scripts/python.exe");
         if !python.is_file() {
@@ -913,17 +603,6 @@ mod tests {
         }
         let (env, rt, src) = ScopedEnv::new("preflight");
         let work = env.root.join("work");
-        let proj = rt
-            .create_project(
-                "Phim Preflight",
-                TranslationProfile::Auto,
-                None,
-                true,
-                true,
-                "",
-            )
-            .unwrap();
-
         let fake_py = env.root.join("fake_agy.py");
         let hits_file = env.root.join("agy_hits.txt");
         let mode_file = env.root.join("agy_mode.txt");
@@ -994,11 +673,9 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let res = run_start_preflight(
             &rt,
-            Request::StartInProject {
-                project_id: proj.id.clone(),
+            Request::Start {
                 path: src.clone(),
                 use_subtitles: true,
-                burn_subtitles: true,
                 translation_profile: TranslationProfile::Auto,
             },
             &cancel,
@@ -1038,11 +715,9 @@ mod tests {
         reset_hits();
         let res = run_start_preflight(
             &rt,
-            Request::StartInProject {
-                project_id: proj.id.clone(),
+            Request::Start {
                 path: src.clone(),
                 use_subtitles: true,
-                burn_subtitles: true,
                 translation_profile: TranslationProfile::Auto,
             },
             &cancel,
@@ -1110,7 +785,7 @@ mod tests {
 
         // Cancel during slow agy check creates no new job.
         std::fs::write(&mode_file, "slow").unwrap();
-        let before_count = rt.project_jobs(&proj.id).unwrap().len();
+        let before_count = rt.history().unwrap().len();
         let cancel_flag = Arc::new(AtomicBool::new(false));
         let cancel_thread = Arc::clone(&cancel_flag);
         std::thread::spawn(move || {
@@ -1120,11 +795,9 @@ mod tests {
         let mut cancel_events = Vec::new();
         let _ = run_start_preflight(
             &rt,
-            Request::StartInProject {
-                project_id: proj.id.clone(),
+            Request::Start {
                 path: src,
                 use_subtitles: true,
-                burn_subtitles: true,
                 translation_profile: TranslationProfile::Auto,
             },
             &cancel_flag,
@@ -1134,7 +807,7 @@ mod tests {
             std::env::remove_var("DUB_AGY_BIN");
         }
         assert!(matches!(cancel_events.as_slice(), [Event::StartCancelled]));
-        assert_eq!(rt.project_jobs(&proj.id).unwrap().len(), before_count);
+        assert_eq!(rt.history().unwrap().len(), before_count);
         let _ = fake_cloud_server;
     }
 }

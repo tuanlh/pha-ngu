@@ -1,4 +1,4 @@
-"""Assemble a chronological, time-stamped Film Bible input from cached and scanned intervals."""
+"""Assemble time-stamped dialogue from cached and scanned intervals."""
 
 import argparse
 from pathlib import Path
@@ -6,9 +6,29 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from common import read_json, write_json  # noqa: E402
-from series_bible import transcript  # noqa: E402
-from subtitle_timeline import compact  # noqa: E402
+import cloud_translate as ct  # noqa: E402
+from subtitle_timeline import compact, collapse_unvoiced_ocr_echoes, is_sound_effect  # noqa: E402
 from translate import mandarin  # noqa: E402
+
+
+def transcript(source):
+    ocr = ct.load_evidence(source.get("ocr"))
+    if source.get("asr"):
+        rows = ct.normalize_dialogue(read_json(Path(source["asr"])))
+        return collapse_unvoiced_ocr_echoes(ct.apply_evidence(rows, ocr) if ocr else rows)
+    if not ocr:
+        return []
+    kind = ocr["kind"]
+    rows = []
+    for cue in ocr["cues"]:
+        words = compact(cue["text"])
+        if not words or is_sound_effect(words):
+            continue
+        if kind == "ocr" and (cue["confidence"] < 0.95 or cue["samples"] < 2):
+            continue
+        rows.append({"start_ms": cue["start_ms"], "end_ms": cue["end_ms"], "zh": cue["text"],
+                     "subtitle_primary": kind})
+    return sorted(rows, key=lambda row: row["start_ms"])
 
 
 def gaps(intervals, duration):

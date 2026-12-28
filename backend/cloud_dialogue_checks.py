@@ -123,51 +123,6 @@ def restore_split_meaning(lines, index, vi, labels=None):
     return vi
 
 
-def restore_split_lineage(lines, translated, bible):
-    """Keep the underworld title with the named parent when cards split the genealogy."""
-    revisions = {}
-    people = {}
-    for item in bible.get("characters") or ():
-        if item.get("vi"):
-            for name in (item.get("zh"), *(item.get("aliases") or [])):
-                if name:
-                    people.setdefault(name, set()).add(item["vi"])
-    places = {item["zh"]: item["vi"] for item in bible.get("glossary") or ()
-              if item.get("zh") and item.get("vi")}
-    for index in translated:
-        if index + 1 not in translated:
-            continue
-        first, second = lines[index:index + 2]
-        if (first.get("confirmed_dialogue") or second.get("confirmed_dialogue")
-                or not 0 <= second["start_ms"] - first["end_ms"] <= 350):
-            continue
-        title = re.fullmatch(r"(?:([\u3400-\u9fff]{2,6})是)?(?:咱们|我们)?"
-                             r"([\u3400-\u9fff]{1,8})地下世界老大[，,]?", mandarin(first).strip())
-        kin = re.fullmatch(r"([\u3400-\u9fff]{1,12})的(?:公子|儿子)[，,、\s]*([\u3400-\u9fff，,、\s]{0,14})[，,。]?",
-                           mandarin(second).strip())
-        if not title or not kin or title[2] not in places:
-            continue
-        place = places[title[2]]
-        parent = people.get(kin[1], set())
-        child_name = re.sub(r"[，,、\s]+", "", kin[2])
-        if title[1] and not child_name:
-            child = people.get(title[1], set())
-            if len(child) == len(parent) == 1 and child != parent:
-                revisions[index] = f"{next(iter(child))} là con trai {next(iter(parent))},"
-                revisions[index + 1] = f"ông trùm giới ngầm {place}."
-            continue
-        if title[1]:
-            continue
-        child = set(people.get(child_name, ()))
-        for boundary in range(2, len(child_name) - 1):
-            child.update(people.get(child_name[:boundary], set()) & people.get(child_name[boundary:], set()))
-        if len(parent) != 1 or len(child) != 1 or parent == child:
-            continue
-        revisions[index] = f"Trùm giới ngầm {place} là {next(iter(parent))}."
-        revisions[index + 1] = f"Con trai ông ấy, {next(iter(child))},"
-    return revisions
-
-
 def conditional_plan_labels(lines, start, end, labels):
     """Keep a single speaker through a plan, condition, and immediate first-person action."""
     revisions = {}
@@ -300,7 +255,7 @@ def future_rank_inversion(previous, line, vi, previous_label, label):
     )
 
 
-def line_problems(line, vi, bible, grouped=False):
+def line_problems(line, vi, profile, grouped=False):
     """Deterministic problems of one translated line, as retry notes (hard problems first).
 
     In a sentence cut over several cards (`grouped`) negation and numbers may sit in a neighbouring piece:
@@ -328,13 +283,11 @@ def line_problems(line, vi, bible, grouped=False):
     if foreign:
         problems.append("non-Vietnamese words " + ", ".join(f"'{w}'" for w in foreign))
     if not grouped:
-        problems += meaning_problems(source, vi, bible)
+        problems += meaning_problems(source, vi, profile)
         if question_rendered_as_statement(source, vi):
             problems.append("the Chinese asks a question; use a Vietnamese question, not a statement")
         if _plural_collapsed(source, vi):
             problems.append("the Chinese uses plural first-person (我们/咱们/我等) — keep it plural (e.g. 'chúng ta', 'bọn thuộc hạ'), not singular")
-    if direct_address(source, vi, (bible or {}).get("characters") or []) != vi:
-        problems.append("the pronoun conflicts with the named listener's gender. Keep the name and omit the pronoun")
     hail = respectful_hail(source)
     if hail and re.search(r"\bngươi\b", vi.lower()):
         problems.append(f"the line respectfully addresses {hail}; do not call them 'ngươi'")
@@ -347,17 +300,7 @@ def line_problems(line, vi, bible, grouped=False):
     return problems
 
 
-def _is_historical_bible(bible):
-    if not isinstance(bible, dict):
-        return False
-    if bible.get("setting") == "historical":
-        return True
-    profile = bible.get("profile")
-    pid = profile.get("id") if isinstance(profile, dict) else profile
-    return pid in ("co-trang", "xuyen-khong", "tien-hiep")
-
-
-def meaning_problems(source, vi, bible):
+def meaning_problems(source, vi, profile):
     problems = []
     if experiential_negation_reversed(source, vi):
         problems.append("the Chinese negation describes a past experience, not a prohibition; "
@@ -374,10 +317,10 @@ def meaning_problems(source, vi, bible):
         problems.append("the Chinese says this outcome is possible, not certain; keep 'có thể', 'có khi' or an equivalent")
     if impossibility_rendered_as_difficulty(source, vi):
         problems.append(IMPOSSIBILITY_NOTE)
-    note = quantity_note(source, vi, bible)
+    note = quantity_note(source, vi)
     if note:
         problems.append(note.replace("CRITICAL: ", ""))
-    if _is_historical_bible(bible) and re.search(r"\bthầy\s+mo\b", vi, re.I):
+    if profile.historical and re.search(r"\bthầy\s+mo\b", vi, re.I):
         problems.append(
             "never use 'thầy mo' in a Chinese historical/tribal/xianxia setting; "
             "use 'Vu sư' (class/profession), 'Vu y' (healer), or 'Đại Vu' (supreme shaman or direct address)"
@@ -393,7 +336,7 @@ def respectful_hail(source):
     return next((token for token in RESPECTFUL_VOCATIVES if token in plain and _is_vocative(plain, token)), "")
 
 
-def group_problems(lines, first, last, best, bible):
+def group_problems(lines, first, last, best, profile):
     """Negation and numbers checked on one sentence cut over the cards lines[first:last]."""
     if last - first < 2 or any(i not in best for i in range(first, last)):
         return []
@@ -401,7 +344,7 @@ def group_problems(lines, first, last, best, bible):
 
     zh = "".join(mandarin(lines[i]) for i in range(first, last))
     vi = " ".join(best[i][0] for i in range(first, last))
-    problems = meaning_problems(zh, vi, bible)
+    problems = meaning_problems(zh, vi, profile)
     negated = ZH_NEGATION.search(ZH_NEGATION_EXEMPT.sub("", zh))
     if (negated and not re.search(r"[？?吗呢]", zh) and not VI_NEGATION.search(vi) and not VI_IMPLIED_NEGATION.search(vi)
             and not any("negation" in p for p in problems)):

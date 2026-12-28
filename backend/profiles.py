@@ -169,19 +169,6 @@ def resolve_profile_id(requested, text=""):
     return requested
 
 
-def profile_for_bible(bible):
-    """The profile recorded in a Film Bible, defaulting by its setting for older bibles."""
-    if not bible:
-        return load_profile("base")
-    recorded = bible.get("profile")
-    if isinstance(recorded, dict):
-        recorded = recorded.get("id")
-    recorded = ALIASES.get(recorded, recorded)
-    if recorded in PROFILE_IDS:
-        return load_profile(recorded)
-    return load_profile("co-trang" if bible.get("setting") == "historical" else "base")
-
-
 # ---------------------------------------------------------------------------------------------
 # Naming: split titles and place types from a name, then compose Vietnamese in Vietnamese order.
 

@@ -45,7 +45,6 @@ const GROUP_2A_FILES: &[&str] = &[
     "translation.json.checkpoint.json.tmp",
     "translation.json.cloud-checkpoint.json",
     "translation.json.cloud-checkpoint.json.tmp",
-    "translation.json.bible.json.tmp",
     "translation.json.refined.json.tmp",
     "description.json.tmp",
     "description.checkpoint.json",
@@ -131,8 +130,7 @@ pub(crate) fn completed(work: &Path) -> Result<()> {
                 if fs::read_dir(&path)?.next().is_none() {
                     fs::remove_dir(&path)?;
                 }
-            } else if name == "vision-frames" && !crate::project::sync_pending(work).unwrap_or(true)
-            {
+            } else if name == "vision-frames" {
                 for sub in fs::read_dir(&path)? {
                     let sub = sub?;
                     if sub
@@ -155,24 +153,6 @@ pub(crate) fn completed(work: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn pending_or_unreadable_sync_keeps_frames_until_synced() {
-        let dir = std::env::temp_dir().join(format!("pha-ngu-sync-{}", std::process::id()));
-        let frame = dir.join("vision-frames/000000010.jpg");
-        fs::create_dir_all(frame.parent().unwrap()).unwrap();
-        fs::write(&frame, b"fixture").unwrap();
-        let record = dir.join("project-sync.json");
-        for raw in [r#"{"state":"pending"}"#, "{", r#"{"state":"unknown"}"#] {
-            fs::write(&record, raw).unwrap();
-            completed(&dir).unwrap();
-            assert!(frame.exists());
-        }
-        fs::write(&record, r#"{"state":"synced"}"#).unwrap();
-        completed(&dir).unwrap();
-        assert!(!frame.exists() && record.exists());
-        fs::remove_dir_all(dir).unwrap();
-    }
 
     #[test]
     fn cleanup_removes_group_2a_and_keeps_debug_files() {

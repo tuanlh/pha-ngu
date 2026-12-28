@@ -23,9 +23,13 @@ impl Monitor {
 
 impl Runtime {
     pub fn enable_locked_inputs(&mut self) -> Result<()> {
-        ensure!(self.settings.monitor.is_some() && self.settings.qa_through == Some(Stage::Translate)
-            && self.work.ends_with("qa-locked-work") && self.work.join(".qa-copy").is_file(),
-            "Expected isolated Translate QA");
+        ensure!(
+            self.settings.monitor.is_some()
+                && self.settings.qa_through == Some(Stage::Translate)
+                && self.work.ends_with("qa-locked-work")
+                && self.work.join(".qa-copy").is_file(),
+            "Expected isolated Translate QA"
+        );
         self.settings.qa_locked = true;
         Ok(())
     }
@@ -35,7 +39,10 @@ impl Runtime {
     }
 
     pub fn set_qa_translation(&mut self, path: PathBuf) -> Result<()> {
-        ensure!(self.settings.monitor.is_some(), "Translation import requires QA telemetry");
+        ensure!(
+            self.settings.monitor.is_some(),
+            "Translation import requires QA telemetry"
+        );
         self.settings.qa_translation = Some(path.canonicalize()?);
         Ok(())
     }
@@ -83,7 +90,7 @@ impl Runtime {
         }
         self.qa_event(serde_json::json!({"event":"start", "stage":stage.slug(), "job":job.id,
             "source":job.source,"base":base,"dir":dir,"full":job.full_source,"subs":job.use_subtitles,
-            "burn":job.burn_subtitles,"voice":job.voice,"project":job.project_id,
+            "burn":job.writes_captions(),"voice":job.voice,"project":job.project_id,
             "voice_folder":job.voice_folder, "stems":crate::cleanup::stem_cache_dir(&job.id),
             "profile":job.translation_profile,"cloud":self.cloud_settings()?}))?;
         let start = Instant::now();

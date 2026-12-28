@@ -12,7 +12,6 @@ from telemetry import digest, measured
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from agy_client import AgyClient, get_usage
 import cloud_translate as translate
-import project_bible
 import vision_speakers
 
 
@@ -122,18 +121,8 @@ def prepare(args, root):
     evidence = translate.load_evidence(str(ocr))
     if evidence:
         lines = translate.apply_evidence(lines, evidence)
-    transcript = "\n".join(translate.mandarin(row) for row in lines)
-    prior, _locked = project_bible.to_translation_prior(book, transcript)
     write(root / "lines.json", lines)
-    client = AgyClient(model=MODEL, max_concurrent=4)
-    try:
-        usage(root, "quota-before")
-        raw, profile = phase(root, "text-bible", lambda: translate.bible_with_frames(
-            client, lines, root / "common.json", prior, False))
-        write(root / "shared-bible.json", translate.finalize(raw, lines, profile, {}))
-    finally:
-        client.close()
-        usage(root, "quota-after")
+    write(root / "shared-bible.json", book)  # Only a frozen historical QA input.
 
 
 def requests(root):
@@ -406,10 +395,10 @@ def run_arm(args, locked, root):
                         write(root / "frame-preparation.json",
                               prepare_frames(args.video, lines, vision_speakers.frames_dir(output)))
                     return vision_speakers.label_lines(
-                        client, lines, translate.plan_batches(lines), bible, output, translate.mandarin)
+                        client, lines, translate.plan_batches(lines), output, translate.mandarin)
 
                 seen, stats = phase(root, "full-vision", label)
-            visible, _, _ = translate.vision_view(lines, seen, bible)
+            visible, _, _ = translate.vision_view(lines, seen)
             labels = {i: row["seen"] for i, row in enumerate(visible) if row.get("seen")}
             strong = {i: row["seen"] for i, row in enumerate(visible) if row.get("seen_high")}
             write(root / "vision-stats.json", stats)

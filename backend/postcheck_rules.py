@@ -2,7 +2,7 @@
 
 Every issue names the pipeline stage where it most likely arose, so a reviewer starts from the right
 artifact: segment (timing), ocr, asr, fusion (choosing OCR vs ASR text), refine (homophone repair),
-bible (names and terms), discourse (who speaks to whom, pronouns) or translate. No model is loaded;
+discourse (who speaks to whom, pronouns) or translate. No model is loaded;
 the checks read the job's JSON artifacts only.
 """
 from dataclasses import asdict, dataclass, field
@@ -14,13 +14,13 @@ import unicodedata
 import hanviet
 import ocr_repair
 import vietphrase
-from profiles import compose_name, profile_for_bible
-from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char, bare_name_vocative
+from profiles import load_profile, resolve_profile_id
+from refine import AUTHORITY_SELF_RE, DEFERENCE_IN_LINE_RE, PROTECTED_HAN, _near_homophone_char
 from translate import COMPARATIVE_SELF, VI_SELF_COMPARED, ambush_reduced_to_killing, detect_follow_reversal, detect_kin_self_swap, detect_subject_swap, detect_vocative_flip, detect_dropped_negation, experiential_negation_reversed, forbidden_pronoun_pattern, detect_english_leaks, detect_foreign_words, detect_pinyin_leaks, mandarin
 
 from translate import cultivation_group_split, impostor_reversed, impossibility_rendered_as_difficulty, possibility_stated_as_fact
 
-STAGES = ("segment", "ocr", "asr", "fusion", "refine", "bible", "discourse", "translate")
+STAGES = ("segment", "ocr", "asr", "fusion", "refine", "discourse", "translate")
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
 VI_NEGATION = re.compile(r"\b(?:không|chẳng|chả|chưa|đừng|chớ|khỏi|đâu|làm gì có|vô|phi|bất)\b", re.IGNORECASE)
 # Negation carried by a rhetorical question or an either/or frame: 才不会起疑 → "làm sao nghi ngờ được",
@@ -272,7 +272,7 @@ def check_sources(i, line, cues, neighbors=()):
     return issues
 
 
-def check_refine(i, line, bible_terms):
+def check_refine(i, line, genre_terms):
     corrected = line.get("zh_corrected")
     if not corrected or corrected == line.get("zh"):
         return []
@@ -292,44 +292,18 @@ def check_refine(i, line, bible_terms):
                             "Bước sửa đồng âm đổi số, phủ định, đại từ hoặc độ dài câu.",
                             {"before": raw, "after": corrected}))
     asr = "".join(line.get("subtitle_asr") or ())
-    backed = any(b in asr for _, b in changed) or any(term in corrected and term not in raw for term in bible_terms)
+    backed = any(b in asr for _, b in changed) or any(term in corrected and term not in raw for term in genre_terms)
     if changed and not backed and line.get("subtitle_primary"):
         issues.append(Issue(i, "refine", "unbacked_edit", "warn",
-                            "Sửa chữ trên phụ đề mà không có ASR hay mục Bible làm bằng chứng.",
+                                "Sửa chữ trên phụ đề mà thiếu bằng chứng từ ASR hoặc thuật ngữ thể loại.",
                             {"before": raw, "after": corrected}))
-    return issues
-
-
-def check_bible(bible, profile):
-    issues = []
-    for item in (bible or {}).get("characters") or []:
-        zh, vi = str(item.get("zh", "")), str(item.get("vi", "")).strip()
-        if not zh:
-            continue
-        if item.get("vi_source") in ("profile", "user", "foreign"):  # chosen wording, not a transliteration to check
-            continue
-        expected = compose_name(zh, profile, "person")
-        if not vi:
-            issues.append(Issue(-1, "bible", "name_empty", "warn", f"{zh} chưa có tên tiếng Việt.",
-                                {"zh": zh, "suggest": expected}))
-        elif hanviet.name_mismatches(zh, vi):
-            issues.append(Issue(-1, "bible", "name_invalid_reading", "error",
-                                f"{zh} → {vi}: có âm tiết không phải âm Hán-Việt của chữ tương ứng.",
-                                {"zh": zh, "vi": vi, "suggest": expected,
-                                 "mismatch": hanviet.name_mismatches(zh, vi)}))
-        elif expected and item.get("vi_source") not in ("user", "series") and _fold(expected) != _fold(vi):
-            issues.append(Issue(-1, "bible", "name_differs_from_hanviet", "info",
-                                f"{zh} → {vi}, bảng Hán-Việt cho {expected}.", {"zh": zh, "vi": vi, "suggest": expected}))
-        if item.get("vi_rejected"):
-            issues.append(Issue(-1, "bible", "name_replaced", "info",
-                                f"Tên {item['vi_rejected']} đã được thay bằng {vi}.", {"zh": zh}))
     return issues
 
 
 DEFERENTIAL_ADDRESS = ("ngài", "điện hạ", "đại nhân", "bệ hạ", "nương nương", "sư phụ", "tướng quân", "tiền bối")
 
 
-def check_discourse(i, line, bible=None, profile=None):
+def check_discourse(i, line, profile=None):
     disc = line.get("discourse") or {}
     source = mandarin(line)
     other = (disc.get("o") or "").lower()
@@ -341,13 +315,6 @@ def check_discourse(i, line, bible=None, profile=None):
         return [Issue(i, "discourse", "authority_deference", "error" if shown else "warn",
                       f"Người nói tự xưng {AUTHORITY_SELF_RE.search(source).group(0)} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
                       {"rel": disc.get("rel"), "o": other})]
-    if other in DEFERENTIAL_ADDRESS and bible:
-        name = bare_name_vocative(source, bible, profile)
-        if name:
-            shown = re.search(rf"\b{re.escape(other)}\b",(line.get("vi") or "").lower())
-            return [Issue(i, "discourse", "bare_name_deference", "error" if shown else "warn",
-                          f"Câu gọi thẳng tên {name} nhưng vai xưng hô gán '{other}' ({disc.get('rel')}).",
-                          {"vocative": name, "rel": disc.get("rel"), "o": other})]
     if disc.get("rel") in ("mother_to_child", "father_to_child"):
         from refine import parent_vocative_relation
         if parent_vocative_relation(source):
@@ -537,61 +504,6 @@ VI_LORDLY_SELF = re.compile(
     r"(?<!chúng )(?<!bọn )(?<!các )(?<!của )(?<!anh )(?<!ông )(?<!bà )(?<!cô )(?<!chị )(?<!hắn )(?<!nó )(?<!y )"
     r"(?<!gã )(?<!thằng )(?<!người )(?<!lão )(?<!cậu )(?<!bác )(?<!chú )\b(?:ta|lão phu|bổn tọa|bản tọa|bổn tướng|bản tướng|bổn quan|bản quan|"
     r"bổn vương|bản vương|trẫm|lão tử|bổn cung|bản cung)\b", re.IGNORECASE)
-# Same classes for the xưng hô pairs of the Film Bible (self_vi / other_vi of a speaker → listener pair).
-PAIR_SELF_INFERIOR = frozenset({
-    "thuộc hạ", "hạ quan", "tiểu nhân", "nô tỳ", "nô tì", "nô tài", "tại hạ", "vãn bối", "mạt tướng", "ti chức",
-    "đệ tử", "thảo dân", "tiện nô", "tiểu đệ", "đệ", "con", "cháu", "em", "muội", "thần", "tôi"})
-PAIR_SELF_LORDLY = frozenset({"ta", "lão phu", "bổn tọa", "bản tọa", "bổn tướng", "bản tướng", "bổn quan", "bản quan",
-                              "bổn vương", "bản vương", "trẫm", "lão tử", "tao"})
-PAIR_OTHER_ELDER = frozenset({"huynh", "ca", "đại ca", "tỷ", "tỷ tỷ", "chị", "sư huynh", "sư tỷ", "sư phụ", "sư tôn",
-                              "tiền bối", "bá", "bác", "thúc", "ngài", "đại nhân", "tướng quân", "bệ hạ",
-                              "điện hạ", "đông gia", "lão gia", "ân công", "chủ nhân", "đường chủ", "đà chủ"})
-
-
-def _term_class(term):
-    term = (term or "").strip().lower()
-    if term in PAIR_SELF_LORDLY:
-        return "lordly"
-    if term in PAIR_SELF_INFERIOR:
-        return "inferior"
-    return ""
-
-
-def bible_pair_issues(bible):
-    """Film-level: a pair whose address terms contradict each other cannot give every line the right register."""
-    issues = []
-    pairs = {}
-    for item in (bible or {}).get("relationships") or []:
-        names = [part.strip() for part in str(item.get("pair", "")).split("→")]
-        if len(names) == 2 and all(names):
-            pairs[tuple(names)] = item
-    for (speaker, listener), item in pairs.items():
-        self_vi, other_vi = str(item.get("self_vi", "")).strip().lower(), str(item.get("other_vi", "")).strip().lower()
-        if _term_class(self_vi) == "lordly" and other_vi in PAIR_OTHER_ELDER:
-            issues.append(Issue(-1, "bible", "pair_self_inverted", "error",
-                                f"{speaker} → {listener}: gọi người nghe là '{other_vi}' (bậc trên) nhưng tự xưng '{self_vi}'.",
-                                {"pair": f"{speaker} → {listener}", "self_vi": self_vi, "other_vi": other_vi}))
-        back = pairs.get((listener, speaker))
-        if back and other_vi in PAIR_OTHER_ELDER and str(back.get("other_vi", "")).strip().lower() in PAIR_OTHER_ELDER \
-                and other_vi not in ("ngài", "huynh", "đại nhân", "anh") and str(back.get("other_vi", "")).strip().lower() == other_vi:
-            issues.append(Issue(-1, "bible", "pair_both_defer", "warn",
-                                f"{speaker} ↔ {listener}: hai bên cùng gọi nhau là '{other_vi}', một bên phải là bậc dưới.",
-                                {"pair": f"{speaker} → {listener}", "other_vi": other_vi}))
-    return issues
-
-
-def _pair_names(bible):
-    """{alias or name: canonical zh} so a speaker_guess like 张二苟>陈将军 finds the Bible pair."""
-    names = {}
-    for item in (bible or {}).get("characters") or []:
-        zh = str(item.get("zh", "")).strip()
-        if zh:
-            names[zh] = zh
-            for alias in item.get("aliases") or []:
-                names.setdefault(str(alias).strip(), zh)
-    return names
-
-
 def _own_rank_word(source, words):
     """The first of `words` the speaker says about themself: not 他的属下, not 小的时候, not 在下面."""
     for word in words:
@@ -628,15 +540,9 @@ def check_unmarked_humble(i, line):
                   {"zh": mandarin(line), "vi": vi, "speaker_guess": line.get("speaker_guess")})]
 
 
-def check_register(i, line, bible=None, pairs=None):
-    """Reversed hierarchy: the self-reference or the address the Vietnamese uses does not fit who speaks to whom.
-
-    Evidence 1 (error): the Chinese itself names the speaker's rank (属下 / 老夫) and the Vietnamese uses the
-    opposite register. Evidence 2 (warn): the speaker and listener the pipeline labelled have a Film Bible pair
-    whose self term is humble ('thuộc hạ', 'con', 'đệ') but the line says 'ta', or the reverse."""
+def check_register(i, line):
     vi = line.get("vi") or ""
     source = mandarin(line)
-    low = vi.lower()
     inferior = VI_INFERIOR_SELF.search(vi)
     lordly = VI_LORDLY_SELF.search(vi)
     issues = []
@@ -651,31 +557,6 @@ def check_register(i, line, bible=None, pairs=None):
         issues.append(Issue(i, "discourse", "self_register_inverted", "error",
                             f"Người nói tự xưng {lord_in} (bậc trên) nhưng bản Việt tự xưng '{inferior.group(0)}'.",
                             {"zh": source, "vi": vi}))
-    if issues or not pairs:
-        return issues
-    spoken = str(line.get("speaker_guess") or "")
-    if ">" not in spoken:
-        return issues
-    names = _pair_names(bible)
-    speaker, listener = (names.get(part.strip()) for part in spoken.split(">", 1))
-    from cloud_translate import BARE_COMPLIANCE_RE, is_superior_over
-    if speaker and listener and BARE_COMPLIANCE_RE.match(source.strip()) and is_superior_over(speaker, listener, pairs):
-        issues.append(Issue(i, "discourse", "compliance_role_reversed", "error",
-                            f"{speaker} ở vai trên nhưng lại nói câu vâng lệnh '{source.strip()}' với {listener}.",
-                            {"speaker": speaker, "listener": listener, "zh": source, "vi": vi}))
-        return issues
-    pair = pairs.get((speaker, listener)) if speaker and listener else None
-    if not pair or not re.search(r"[我咱俺]", source) and not (hard_in or soft_in or lord_in):
-        return issues
-    klass = _term_class(pair.get("self_vi"))
-    if klass == "inferior" and lordly and not inferior and pair.get("self_vi", "").lower() not in low:
-        issues.append(Issue(i, "discourse", "pair_self_register", "warn",
-                            f"{speaker} nói với {listener} (cặp xưng hô: '{pair.get('self_vi')}') nhưng bản Việt tự xưng '{lordly.group(0)}'.",
-                            {"pair": pair.get("pair"), "self_vi": pair.get("self_vi")}))
-    elif klass == "lordly" and inferior and not lordly:
-        issues.append(Issue(i, "discourse", "pair_self_register", "warn",
-                            f"{speaker} nói với {listener} (cặp xưng hô: '{pair.get('self_vi')}') nhưng bản Việt tự xưng '{inferior.group(0)}'.",
-                            {"pair": pair.get("pair"), "self_vi": pair.get("self_vi")}))
     return issues
 
 
@@ -763,34 +644,22 @@ def check_ocr(lines, cues):
     return issues
 
 
-def run_checks(lines, bible, cues=()):
+def run_checks(lines, profile_id="auto", cues=()):
     """All issues for one job, plus per-line records for the report."""
     from cloud_dialogue_checks import (condition_missing, contextual_question_missing, deferential_departure, future_rank_inversion,
                                        keep_deferential_departure)
-    from vision_speakers import cast_characters, contested_death_roles, without_dead_participant
+    from vision_speakers import explicit_names, contested_death_roles, without_dead_participant
 
-    profile = profile_for_bible(bible)
-    bible = bible or {}
-    names = {str(c["zh"]): str(c.get("vi", "")).strip() for c in bible.get("characters") or [] if c.get("zh")}
-    terms = {str(g["zh"]): str(g.get("vi", "")).strip() for g in bible.get("glossary") or []
-             if g.get("zh") and str(g.get("vi", "")).strip()}
-    character_zh = tuple(names)
-    names = {zh: vi for zh, vi in names.items() if vi}
     text = "\n".join(mandarin(l) for l in lines)
+    profile = load_profile(resolve_profile_id(profile_id, text))
     term_data = {}
     for item in list(profile.titles) + list(profile.terms):  # a term's alt/check wins over a bare title entry
         term_data[item["zh"]] = {**term_data.get(item["zh"], {}), **item}
-    all_terms = {**{zh: vi for zh, vi, _ in profile.all_terms_in(text) if term_data.get(zh, {}).get("check", True)}, **terms}
+    all_terms = {zh: vi for zh, vi, _ in profile.all_terms_in(text) if term_data.get(zh, {}).get("check", True)}
     alternatives = {zh: tuple(item.get("alt", ())) for zh, item in term_data.items()}
-    bible_terms = tuple(names) + tuple(all_terms)
-    pairs = {}
-    for item in bible.get("relationships") or []:
-        names_pair = [part.strip() for part in str(item.get("pair", "")).split("→")]
-        if len(names_pair) == 2 and all(names_pair):
-            pairs[tuple(names_pair)] = item
-    issues = check_bible(bible, profile) + bible_pair_issues(bible) + check_ocr(lines, cues)
+    issues = check_ocr(lines, cues)
     speaker_labels = {i: line["speaker_guess"] for i, line in enumerate(lines) if line.get("speaker_guess")}
-    cast = cast_characters(bible)
+    cast = explicit_names(lines, mandarin)
     dead_roles = contested_death_roles(lines, cast, mandarin)
     for i, blocked in dead_roles.items():
         label = speaker_labels.get(i)
@@ -802,14 +671,14 @@ def run_checks(lines, bible, cues=()):
         following = lines[i + 1] if i + 1 < len(lines) else None
         issues += check_segment(i, line, following)
         issues += check_sources(i, line, cues, lines[max(0, i - 2):i] + lines[i + 1:i + 3])
-        issues += check_refine(i, line, bible_terms)
-        issues += check_discourse(i, line, bible, profile)
+        issues += check_refine(i, line, tuple(all_terms))
+        issues += check_discourse(i, line, profile)
         if line.get("vi") and contextual_question_missing(lines, i, line["vi"], speaker_labels):
             issues.append(Issue(i, "translate", "contextual_question_lost", "warn",
                                 "Câu sau giả thiết có thể là câu hỏi. Người đối thoại đáp rằng làm vậy vô ích.",
                                 {"zh": mandarin(line), "vi": line["vi"]}))
         if "vi" in line and profile.historical:
-            issues += check_register(i, line, bible, pairs)
+            issues += check_register(i, line)
             if (keep_deferential_departure(line["vi"]) != line["vi"]
                     and deferential_departure(lines, i, speaker_labels.get(i), speaker_labels)):
                 issues.append(Issue(i, "discourse", "deferential_departure", "error",
@@ -827,7 +696,7 @@ def run_checks(lines, bible, cues=()):
                 issues.append(Issue(i, "translate", "conditional_as_fact", "error",
                                     "Câu nêu điều kiện cho hành động tiếp theo đang được dịch thành lời khẳng định.",
                                     {"zh": mandarin(line), "vi": line["vi"]}))
-            issues += check_translation(i, line, profile, names, all_terms, character_zh, alternatives)
+            issues += check_translation(i, line, profile, {}, all_terms, (), alternatives)
     return profile, issues
 
 

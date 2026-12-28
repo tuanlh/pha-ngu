@@ -70,8 +70,8 @@ def inventory(root):
 def imports(root):
     if str(root / "backend") not in sys.path:
         sys.path.insert(0, str(root / "backend"))
-    import autonomous_bible, agy_autonomous, autonomous_translate, cloud_translate, project_bible, vision_speakers
-    for module in (autonomous_bible, agy_autonomous, autonomous_translate, cloud_translate, project_bible, vision_speakers):
+    import grid4, agy_autonomous, autonomous_translate, cloud_translate, vision_speakers
+    for module in (grid4, agy_autonomous, autonomous_translate, cloud_translate, vision_speakers):
         require(Path(module.__file__).resolve().parent == (root / "backend").resolve(),
                 f"Unexpected import path for {module.__name__}")
 
@@ -112,16 +112,11 @@ def verify(mode, value, exe):
     model = os.environ["DUB_QA_MODEL"]
     require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", model), "Invalid model slug")
     require(work.name == "qa-locked-work" and not (work / ".started").exists(), "Expected unused QA copy")
-    pid = (work / ".qa-copy").read_text(encoding="utf8")
-    require(re.fullmatch(r"proj-[0-9-]+", pid), "Invalid Project ID")
+    require((work / ".qa-copy").read_text(encoding="utf8") == "standalone", "Invalid QA scope")
     voices = catalog(ROOT)
     imports(ROOT)
-    bible = work / "projects" / pid / "bible.json"
-    require(read(bible)["project_id"] == pid, "Wrong Project Bible")
     with closing(sqlite3.connect((work / "pha-ngu.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
         schema(db)
-        require(db.execute("select default_voice from projects where id=? and archived=0 and use_subtitles=1",
-                           (pid,)).fetchone() in [(v,) for v in voices], "Unknown Project or narrator")
         settings = json.loads(db.execute("select value from settings where name='cloud_api'").fetchone()[0])
         require(settings["model"] == model and settings["autonomous"] is True, "Wrong SQLite model or mode")
         if mode == "prepare-locked":
@@ -133,12 +128,10 @@ def verify(mode, value, exe):
         require(sha(manifest) == os.environ["DUB_QA_SHA256"], "Manifest SHA-256 mismatch")
         q = read(manifest)
         job = read(folder / "job.json")
-        row = db.execute("select source,snapshot from jobs where project_id=? and id=? and episode_order=2",
-                         (pid, value)).fetchone()
-        require(row and json.loads(row[1]) == job and job["project_id"] == q["project"] == pid
-                and job["id"] == q["job"] == value and job["voice"] in voices, "Wrong SQLite job or Project")
-        require(db.execute("select id from jobs where project_id=? and episode_order=1",
-                           (pid,)).fetchall() == [(q["previous_job"],)], "Wrong preceding episode")
+        row = db.execute("select source,snapshot from jobs where project_id is null and id=? and episode_order is null",
+                         (value,)).fetchone()
+        require(row and json.loads(row[1]) == job and job.get("project_id") is None
+                and job["id"] == q["job"] == value and job["voice"] in voices, "Wrong SQLite job")
         source = Path(job["source"])
         require(source.is_absolute() and source.samefile(row[0]) and source.samefile(q["source"])
                 and sha(source) == q["source_sha"], "Wrong source path or digest")
@@ -153,11 +146,9 @@ def verify(mode, value, exe):
             require(sha(ROOT / "qa/fake_autonomous_cli.py") == q["payload"], "Wrong fake CLI payload")
         else:
             require((folder / "preflight-ok").is_file(), "Missing live model preflight receipt")
-        for key, path in (("project_bible", bible), ("context", folder / "previous.tsv"),
-                          ("bible", folder / "shared-bible.json"), ("asr", folder / "asr.json"),
+        for key, path in (("asr", folder / "asr.json"),
                           ("ocr", folder / "subtitles.json")):
             require(sha(path) == q[key], f"Wrong hash for {key}")
-        require((folder / "previous.tsv").read_text(encoding="utf8").strip(), "Missing previous context")
         import cloud_translate as ct
         lines = read(folder / "asr.json")
         rows = [[i, line["start_ms"], line["end_ms"], ct.mandarin(line), ct.heard(line), ct.voice(line)]

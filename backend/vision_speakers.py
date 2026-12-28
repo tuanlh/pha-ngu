@@ -2,8 +2,8 @@
 
 Text and audio alone often leave the speaker open, and a wrong speaker turns a pair's xưng hô upside down (the most
 severe translation error). A viewer settles it by looking. Before the translation, every translation block goes to
-the cloud model once more with one still frame per line (taken at the middle of the line) and the Film Bible's
-characters; the model answers `number|speaker>listener|h/m/l` per line. Labels it is sure of (h, m) are shown to the
+the cloud model with one still frame per line (taken at the middle of the line).
+The model answers number|speaker>listener|h/m/l per line. Confident labels are shown to the
 translation as a `[seen 甲>乙]` tag on the row: advice, not an order (one still frame cannot show who moves their lips).
 
 Frames are cut once per film with ffmpeg (DUB_SUBTITLE_FFMPEG or ffmpeg on PATH) into DUB_CLOUD_VISION_FRAMES
@@ -57,12 +57,12 @@ SEEN_TAG_RE = re.compile(r"[\[(（［【]\s*seen\s+[^\]）)］】]*[\])）］】
 SYSTEM = """You watch a Chinese film (often animated) to tell who speaks each subtitle line and to whom. For each numbered line you get its Chinese text, its time and one still frame taken in the middle of that line.
 How to decide:
 - Learn what each character looks like from lines that settle it: a line that calls someone by name or title is said TO that person, so the other person on screen is the speaker; a caption naming a character on screen (name text near a person) names that person.
-- In an unquoted first-person introduction (我是X or 我叫X), X is the speaker, even if the frame cuts away. A preceding first-person reply can show the same speaker's face while the introduction itself cuts to an object or a reaction shot. Match the face from the whole exchange. An introduction frame is not a confirmed portrait. Keep the speaker who introduces themself distinct from the people asking about them or discussing bringing them along. If the Film Bible's role contradicts the visible exchange or explicit source words, trust the exchange and leave an unconfirmed name open.
+- In an unquoted first-person introduction (我是X or 我叫X), X is the speaker, even if the frame cuts away. A preceding first-person reply can show the same speaker's face while the introduction itself cuts to an object or a reaction shot. Match the face from the whole exchange. An introduction frame is not a confirmed portrait. Keep the speaker who introduces themself distinct from the people asking about them or discussing bringing them along. Trust the exchange and leave an unconfirmed name open.
 - In a frame the speaker is usually the one in close-up or in focus, facing the listener, gesturing or acting out what the line says. Over-the-shoulder shots usually show the listener's back and the speaker's face. A still frame cannot show moving lips: never give that as a reason.
 - Lines in a row with no cut and the same framing are often the same speaker; a shot change often means a new speaker. A new scene (other place, other people) resets who is present.
 - A voice-over, a narrator or someone off screen is possible: then say who you think it is or ?.
-- Never use the same person on both sides. Put ? for an unidentified participant, including an unknown listener or a monologue. The list may omit people in this scene. Use a short visual or local role for a participant whose personal name is not grounded in this exchange or a confirmed portrait. A character whose words are reported by another speaker is not the person doing the reporting.
-- Use the characters' Chinese names from the list; for someone not on the list use a short Chinese role (守卫, 老者, 少女) or ?.
+- Never use the same person on both sides. Put ? for an unidentified participant, including an unknown listener or a monologue. Use a short visual or local role for a participant whose personal name is not grounded in this exchange. A character whose words are reported by another speaker is not the person doing the reporting.
+- Use a name grounded in the exchange, a short Chinese role (守卫, 老者, 少女) or ?.
 Answer only with one line per numbered line to label, formatted `number|speaker>listener|confidence`, confidence h (the frames and text settle it), m (likely) or l (a guess). Nothing else."""
 
 VISUAL_ROLE_SYSTEM = SYSTEM + """
@@ -147,46 +147,6 @@ def cut_frames(video, lines, folder, workers=4, cancelled=None):
     return len(missing)
 
 
-def cast(bible):
-    """The Film Bible's characters as prompt rows: name, Vietnamese name, gender, role, other names.
-
-    Also includes characters referenced in `relationships` that are missing from `characters`
-    (for example a monarch pruned or only entered under `relationships`), and hides names superseded
-    by `homophone_fixes` when the canonical character is already listed.
-    """
-    rows = []
-    known = set()
-    chars = [item for item in (bible.get("characters") or []) if item.get("zh")]
-    present = {str(item["zh"]).strip() for item in chars}
-    superseded = {
-        str(fix.get("wrong", "")).strip()
-        for fix in (bible.get("homophone_fixes") or [])
-        if str(fix.get("wrong", "")).strip() and str(fix.get("right", "")).strip() in present
-        and str(fix.get("wrong", "")).strip() != str(fix.get("right", "")).strip()
-    }
-    for item in chars:
-        zh = str(item["zh"]).strip()
-        if zh in superseded:
-            continue
-        aliases = [str(a).strip() for a in item.get("aliases") or [] if str(a).strip()]
-        vis = str(item.get("visual_description") or "").strip()
-        rows.append(f"- {zh} ({item.get('vi', '')}; {item.get('gender', '?')}; {item.get('role', '')})"
-                    + (f"; also called {', '.join(aliases)}" if aliases else "")
-                    + (f"; appearance: {vis}" if vis else ""))
-        known.add(zh)
-        known.update(aliases)
-    for rel in bible.get("relationships") or []:
-        pair = str(rel.get("pair") or "")
-        left, _, right = pair.partition("→")
-        for raw in (left, right):
-            name = raw.strip()
-            if not name or name in known or name in superseded or name in {"?", "？"}:
-                continue
-            rows.append(f"- {name} (; ?; referenced in address pairs)")
-            known.add(name)
-    return "\n".join(rows) or "(none listed)"
-
-
 def _image(path, fmt):
     data = base64.b64encode(Path(path).read_bytes()).decode()
     if fmt == "anthropic":
@@ -251,12 +211,14 @@ def _intro_reply(lines, index, mandarin):
     return None
 
 
-def cast_characters(bible):
-    characters = {item["zh"]: item for item in bible.get("characters") or [] if item.get("zh")}
-    for item in tuple(characters.values()):
-        for alias in item.get("aliases") or []:
-            characters.setdefault(alias, item)
-    return characters
+def explicit_names(lines, mandarin):
+    """Only use names from explicit self-introductions in the current dialogue."""
+    result = {}
+    for line in lines:
+        match = re.fullmatch(r"我(?:叫|名叫)([一-鿿]{2,4})[。！!…\s]*", mandarin(line))
+        if match:
+            result[match[1]] = {"zh": match[1]}
+    return result
 
 
 def _arrival_search_end(lines, end):
@@ -310,8 +272,8 @@ def contested_death_roles(lines, characters, mandarin):
         names = set()
         for j in range(i + 2, stop):
             match = NAMED_DEATH_RE.fullmatch(mandarin(lines[j]))
-            if match and match[1] in characters:
-                names.add(characters[match[1]]["zh"])
+            if match:
+                names.add(match[1])
         if len(names) != 1:
             continue
         victim = names.pop()
@@ -332,29 +294,16 @@ def without_dead_participant(label, blocked, characters):
     if not separator:
         return label
     blocked_speaker, blocked_listener = blocked
-    if blocked_speaker and characters.get(speaker, {}).get("zh") == blocked_speaker:
+    if blocked_speaker and speaker == blocked_speaker:
         speaker = "?"
-    if blocked_listener and characters.get(listener, {}).get("zh") == blocked_listener:
+    if blocked_listener and listener == blocked_listener:
         listener = "?"
     return f"{speaker}>{listener}"
 
 
-def block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=None, confirmed_portraits=(), references=None):
-    """Build a dialogue request with traditional cast evidence or anonymous visual references."""
+def block_content(lines, start, end, folder, fmt, mandarin, references=None):
     references = references or {}
-    if references:
-        content = [{"type": "text", "text": "Use consistent visual roles for the speakers and listeners. "
-                    "Start with the reference replies below so their roles can also be found in the dialogue."}]
-    else:
-        content = [{"type": "text", "text": "Film context: " + (bible.get("summary") or "(none)")
-                    + "\nCharacters:\n" + cast(bible)}]
-    for name, path in confirmed_portraits:
-        content.append({"type": "text", "text": f"User-confirmed portrait of {name}. If this person is speaking in a "
-                        "dialogue frame, use this exact name in the speaker column."})
-        content.append(_image(path, fmt))
-    if ref_sheet and not references and Path(ref_sheet).is_file():
-        content.append({"type": "text", "text": "Character reference portraits from earlier episodes (match faces/outfits to names):"})
-        content.append(_image(ref_sheet, fmt))
+    content = [{"type":"text", "text":"Use consistent visual roles for the speakers and listeners."}]
     for reply in references:
         content.append({"type": "text", "text": "Reference reply. Identify the foreground person giving the "
                         "first-person reply, not the listener.\n" + _row(reply, lines[reply], mandarin)})
@@ -398,9 +347,9 @@ def parse(text, start, end, extra=(), *, visual_roles=False):
     return found
 
 
-def visual_references(lines, start, end, bible, mandarin):
+def visual_references(lines, start, end, names, mandarin):
     """Use a first-person reply to establish an identity before or after an explicit name cue."""
-    names = cast_characters(bible)
+
     first = _reference_search_start(lines, start)
     last = _arrival_search_end(lines, end)
     latest = {}
@@ -461,7 +410,7 @@ def _hash(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
-def label_lines(client, lines, batches, bible, output, mandarin, progress=None, ref_sheet=None, confirmed_portraits=(),
+def label_lines(client, lines, batches, output, mandarin, progress=None,
                 on_block=None):
     """Label every Vision block. Optionally publish finalized blocks to the coordinator as they arrive."""
     effort = reasoning_effort()
@@ -472,10 +421,8 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
     if progress and cut:
         progress(f"Đã cắt {cut} khung hình để nhận người nói.")
     cache_path = Path(output).with_name(Path(output).name + ".cloud-vision.json")
-    ref_sig = Path(ref_sheet).stat().st_mtime_ns if ref_sheet and Path(ref_sheet).is_file() else 0
-    portrait_sigs = [(name, Path(path).stat().st_mtime_ns) for name, path in confirmed_portraits]
-    key = _hash([VISION_VERSION, SYSTEM, VISUAL_ROLE_SYSTEM, client.model, cast(bible), bible.get("summary"), effort, ref_sig,
-                 *([portrait_sigs] if portrait_sigs else [])])
+    names = explicit_names(lines, mandarin)
+    key = _hash([VISION_VERSION, SYSTEM, VISUAL_ROLE_SYSTEM, client.model, sorted(names), effort])
     try:
         record = read_json(cache_path)
         saved = record["blocks"] if record.get("key") == key and isinstance(record.get("blocks"), dict) else {}
@@ -484,20 +431,18 @@ def label_lines(client, lines, batches, bible, output, mandarin, progress=None, 
     fmt = client.config["format"]
     stats = {"vision_requests": 0, "vision_missing": 0, "vision_cut": 0, "vision_reasoning": effort}
     lock = threading.Lock()
-    cast_names = {name for item in bible.get("characters") or []
-                  for name in (item.get("zh"), *(item.get("aliases") or [])) if name}
 
     def ask(start, end):
-        references = {} if confirmed_portraits else visual_references(lines, start, end, bible, mandarin)
-        content = block_content(lines, start, end, folder, bible, fmt, mandarin, ref_sheet=ref_sheet,
-                                confirmed_portraits=confirmed_portraits, references=references)
+        references = visual_references(lines, start, end, names, mandarin)
+        content = block_content(lines, start, end, folder, fmt, mandarin, references=references)
+
         system = VISUAL_ROLE_SYSTEM if references else SYSTEM
         text, truncated = client.chat(system, content, max_tokens=800 + 60 * (end - start + len(references)), temperature=0.2,
                                       reasoning=effort,
                                       tag={"kind": "vision", "block": f"{start + 1}-{end}", "lines": end - start})
         found = parse(text, start, end, extra=references, visual_roles=bool(references))
         if references:
-            found = _resolve_visual_roles(lines, found, references, cast_names, start, end)
+            found = _resolve_visual_roles(lines, found, references, set(names), start, end)
         with lock:
             stats["vision_requests"] += 1
             stats["vision_cut"] += bool(truncated)

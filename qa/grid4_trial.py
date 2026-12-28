@@ -34,7 +34,6 @@ def require(ok, message):
 def prepare(args, workspace):
     manifest = load(args.manifest)
     work = Path("work")
-    project = work / "projects" / args.project
     db = sqlite3.connect((work / "pha-ngu.sqlite3").resolve().as_uri() + "?mode=ro", uri=True)
     try:
         (episode, clip, status), = db.execute(
@@ -44,7 +43,7 @@ def prepare(args, workspace):
         db.close()
     job = work / episode
     require(status == "Paused" and manifest["project"] == args.project
-            == load(project / "bible.json")["project_id"] == load(job / "job.json")["project_id"]
+            == load(job / "job.json")["project_id"]
             and manifest["episode"] == episode and digest(Path(clip)) == manifest["clip"],
             "Project or clip mismatch")
     inputs = load(args.locked / "inputs.json")

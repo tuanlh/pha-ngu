@@ -21,16 +21,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=Path(os.environ.get("DUB_WORK_DIR", REPO / "work")))
     parser.add_argument("--video", type=Path)
-    parser.add_argument("--project")
     parser.add_argument("--resume", default=os.environ.get("DUB_RESUME_JOB"))
     args = parser.parse_args()
     work = args.work.resolve()
-    if args.resume and not (args.project or args.video):
+    if args.resume and not args.video:
         cmd = [str(QA_EXE), "resume", args.resume]
-    elif not args.resume and args.project and args.video and args.video.is_file():
-        cmd = [str(QA_EXE), "project-run", args.project, str(args.video.resolve())]
+    elif not args.resume and args.video and args.video.is_file():
+        cmd = [str(QA_EXE), "run", str(args.video.resolve())]
     else:
-        parser.error("provide --project ID --video SAMPLE or --resume JOB")
+        parser.error("provide --video SAMPLE or --resume JOB")
     output = work / "profiles" / ("agy-" + uuid4().hex)
     output.mkdir(parents=True)
     agy_log = output / "agy-requests.jsonl"

@@ -482,50 +482,6 @@ class WorkerTests(unittest.TestCase):
                  {"start_ms": 250, "end_ms": 340, "zh": "是是"}]
         self.assertEqual(deduplicate(lines), [lines[0], lines[2]])
 
-    def test_translation_prompt_lists_only_the_bible_entries_the_scene_says(self):
-        from cloud_translate import batch_user
-        from profiles import load_profile
-
-        bible = {
-            "characters": [{"zh": "姬哥", "vi": "Cơ Ca"}, {"zh": "王小虎", "vi": "Vương Tiểu Hổ"},
-                           {"zh": "陈时珍", "vi": "Trần Thời Trân"}, {"zh": "齐王殿下", "vi": "Tề vương điện hạ"},
-                           {"zh": "李大哥", "vi": "Lý đại ca"}],
-            "glossary": [{"zh": "钻杆", "vi": "cần khoan"}, {"zh": "干粮", "vi": "lương khô"}],
-        }
-
-        def prompt(*texts, index=0):
-            rows = [{"start_ms": i * 1000, "end_ms": i * 1000 + 900, "zh": zh} for i, zh in enumerate(texts)]
-            return batch_user(rows, index, index + 1, {}, bible, load_profile("base"))
-
-        # Nothing here is said: a near word must not be offered the rendering of another one.
-        unrelated = prompt("大姐，枪杆子和粮食都得抓住", "李先生请进")
-        for foreign in ("Cơ Ca", "cần khoan", "lương khô", "Vương Tiểu Hổ", "Trần Thời Trân", "Lý đại ca"):
-            self.assertNotIn(foreign, unrelated)
-        self.assertIn("干粮 → lương khô", prompt("带上干粮"))
-        # A term said only in a neighbouring line stays out; a person named there stays in.
-        around = prompt("带上粮食", "干粮给姬哥", index=0)
-        self.assertNotIn("lương khô", around)
-        self.assertIn("姬哥 → Cơ Ca", around)
-        # Given name alone, a homophone spelling and the name without its title still find the person.
-        self.assertIn("王小虎 → Vương Tiểu Hổ", prompt("小虎过来"))
-        self.assertIn("陈时珍 → Trần Thời Trân", prompt("去把陈世珍叫来"))
-        self.assertIn("齐王殿下 → Tề vương điện hạ", prompt("若亮出齐王身份"))
-        # The family of a person and the place a post is named after keep the same spelling of the name.
-        bible["characters"] += [{"zh": "姜月初", "vi": "Khương Nguyệt Sơ"}, {"zh": "绥德卫总旗", "vi": "Tuy Đức Vệ tổng kỳ"}]
-        bible["glossary"] += [{"zh": "安昌县令", "vi": "huyện lệnh An Xương"}]
-        self.assertIn("姜月初", prompt("姜家一案早已定性"))
-        self.assertIn("绥德卫总旗", prompt("去绥德买粮"))
-        self.assertIn("安昌县令", prompt("安昌的人口"))
-        self.assertNotIn("姜月初", prompt("姜汤趁热喝"))
-        # A title or kinship word after a surname is said to anyone, and a short form is not matched by sound.
-        bible["characters"] += [{"zh": "王大人", "vi": "Vương đại nhân"}, {"zh": "王师傅", "vi": "Vương sư phụ"},
-                                {"zh": "陈将军", "vi": "Trần tướng quân"}]
-        for line, name in (("大人饶命", "王大人"), ("师傅请", "王师傅"), ("我去禀告将军", "陈将军"),
-                           ("大哥快走", "李大哥"), ("这是真的吗", "陈时珍")):
-            self.assertNotIn(name + " →", prompt(line), line)
-        self.assertIn("王大人 →", prompt("王大人到"))
-        self.assertIn("陈时珍 →", prompt("时祯领命"))  # the given name, spelled with other characters
-
     def test_normalize_dialogue_keeps_raw_text_and_drops_identity_corrections(self):
         lines = [
             {"start_ms": 0, "end_ms": 1000, "zh": "沈娘在家"},
@@ -545,7 +501,7 @@ class WorkerTests(unittest.TestCase):
         import re as _re
         here = Path(__file__).parent
         modules = ("translate.py", "refine.py", "asr.py", "subtitles.py", "subtitle_timeline.py", "subtitle_evidence.py",
-                   "profiles.py", "series_glossary.py", "hanviet.py", "postcheck_rules.py",
+                   "profiles.py", "grid4.py", "hanviet.py", "postcheck_rules.py",
                    "ocr_repair.py", "vietphrase.py")
         # Comments and docstrings may cite past cases; only executable code and prompt strings may not hold them.
         code = ""
@@ -786,7 +742,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual([row["vi"] for row in manifest], ["Ta cứ nghĩ... khí linh còn đó", "Thế à", "…"])
 
     def test_pinyin_guardrail_allows_homophones_and_blocks_rewrites(self):
-        from refine import is_valid_homophone_edit, merge_bible
+        from refine import is_valid_homophone_edit
 
         self.assertTrue(is_valid_homophone_edit("没有乡也没有供桌", "没有香也没有供桌"))
         self.assertTrue(is_valid_homophone_edit("这可是金蝉", "这可是金蟾"))
@@ -798,17 +754,6 @@ class WorkerTests(unittest.TestCase):
         self.assertFalse(is_valid_homophone_edit("这可是金蝉", "这是一只大老虎"))
         self.assertFalse(is_valid_homophone_edit("你好", "你好"))
 
-        bible = merge_bible({}, {
-            "summary": "Câu chuyện tượng Cóc Vàng nhà họ Chu.",
-            "characters": [{"zh": "小满", "vi": "Tiểu Mãn", "gender": "female", "role": "con gái"}],
-            "glossary": [{"zh": "镇泉金蟾", "vi": "Cóc Vàng Trấn Tuyền", "note": "tượng đá"}],
-            "homophone_fixes": [
-                {"wrong": "金蝉", "right": "金蟾", "reason": "cóc vàng"},
-                {"wrong": "金蝉", "right": "大象", "reason": "invalid"},
-            ],
-        })
-        self.assertEqual(len(bible["homophone_fixes"]), 1)
-        self.assertEqual(bible["homophone_fixes"][0]["right"], "金蟾")
 
         preserved = normalize_dialogue([
             {"start_ms": 0, "end_ms": 2000, "zh": "镇权金蝉", "zh_corrected": "镇泉金蟾"},
@@ -1080,8 +1025,8 @@ class WorkerTests(unittest.TestCase):
         self.assertFalse(detect_dropped_negation("实在撑不下去时", "Nếu thật sự không trụ nổi."))
         self.assertFalse(detect_dropped_negation("实在撑得下去时", "Nếu còn trụ được."))
 
-    def test_numeral_syllable_fusion_bible_dedupe_and_scene_splitting(self):
-        from refine import deduplicate_bible, is_near_homophone_phrase
+    def test_numeral_syllable_fusion_and_homophones(self):
+        from refine import is_near_homophone_phrase
         from subtitle_timeline import fuse, near_match, numbers_to_cn
 
         self.assertEqual(numbers_to_cn("25文一升"), "二十五文一升")
@@ -1096,18 +1041,6 @@ class WorkerTests(unittest.TestCase):
 
         self.assertTrue(is_near_homophone_phrase("全新石", "泉心石"))
         self.assertTrue(is_near_homophone_phrase("老江鱼", "老犟驴"))
-        lines = [
-            {"start_ms": 0, "end_ms": 1000, "zh": "蛇口山老犟驴前几天死了"},
-            {"start_ms": 1500, "end_ms": 2500, "zh": "老犟驴一共开垦了一亩荒地"},
-            {"start_ms": 12000, "end_ms": 13000, "zh": "难怪老江鱼会看上"},
-        ]
-        bible = {
-            "summary": "",
-            "characters": [{"zh": "老犟驴", "gender": "male"}, {"zh": "老江鱼", "gender": "male"}],
-            "glossary": [],
-        }
-        deduped = deduplicate_bible(bible, lines)
-        self.assertEqual([c["zh"] for c in deduped["characters"]], ["老犟驴"])
 
     def test_30min_qa_regressions_tael_overlap_recurring_protection_and_classical_units(self):
         from subtitle_timeline import fuse, normalize_numbers, transfer_punctuation
@@ -1358,7 +1291,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(detect_pinyin_leaks("重制成钨碳合金", "Hợp kim wolfram-carbon."), [])
         self.assertEqual(detect_pinyin_leaks("原蓟镇边军少官", "Quân biên giới Kế Trấn."), [])
 
-    def test_full_film_ocr_cluster_dedup_dominant_bible_variants_and_single_syllable_pinyin(self):
+    def test_full_film_ocr_cluster_dedup_single_syllable_pinyin(self):
         import numpy as np
         from subtitles import dedupe_double_subtitle_lines, select_subtitle_boxes
         from translate import detect_pinyin_leaks
@@ -1440,27 +1373,8 @@ class WorkerTests(unittest.TestCase):
         self.assertFalse(is_named_character_candidate("陈胖子"))
         self.assertFalse(is_named_character_candidate("大鹅"))
 
-    def test_animal_and_official_pruning_and_dropped_negation_guard(self):
-        from refine import _prune_unattested_bible
+    def test_dropped_negation_guard(self):
         from translate import detect_dropped_negation
-
-        # 1. Prune animal/flock nouns (preceded by 只/头/匹/条/群) and generic roles from Bible characters.
-        bible = {
-            "summary": "Plot",
-            "characters": [
-                {"zh": "大鹅", "vi": "", "gender": "male", "role": "rebel fighter"},
-                {"zh": "县令", "vi": "", "gender": "male", "role": "county magistrate"},
-                {"zh": "司马义", "vi": "", "gender": "male", "role": "rebel leader"},
-            ],
-            "glossary": [],
-        }
-        lines = [
-            {"zh": "上次四十二只大鹅参战"},
-            {"zh": "县令想活便会咬死司马家"},
-            {"zh": "司马义能听到我说话吗"},
-        ]
-        pruned = _prune_unattested_bible(bible, lines)
-        self.assertEqual([c["zh"] for c in pruned["characters"]], ["司马义"])
 
         # 3. detect_dropped_negation catches dropped declarative 不是 and ignores rhetorical forms / preserved negations.
         self.assertTrue(detect_dropped_negation("我上次修不是水渠", "Lần trước tôi sửa là đường dẫn nước mà."))
@@ -1487,22 +1401,6 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(detect_foreign_words(vietnamese), [])
 
     def test_vocatives_and_authority_self_reference(self):
-        # A turn that hails someone by bare name is never deferential (no 'ngài'), whatever the model says;
-        # titled or kinship forms of address keep the model's relation.
-        from refine import bare_name_vocative
-        named_bible = {"summary": "", "characters": [{"zh": "阿福", "vi": "A Phúc"}, {"zh": "王大叔", "vi": "Vương đại thúc"},
-                                                     {"zh": "陈将军", "vi": "Trần tướng quân"}]}
-        self.assertEqual(bare_name_vocative("阿福你跑哪去了", named_bible), "阿福")
-        self.assertEqual(bare_name_vocative("阿福的鞋呢", named_bible), "")
-        self.assertEqual(bare_name_vocative("王大叔，你来了", named_bible), "")
-        self.assertEqual(bare_name_vocative("陈将军，救我", named_bible), "")
-        # A title or honorific hailed on its own is a respectful form of address, never a bare name.
-        titles_bible = {"profile": {"id": "tien-hiep"}, "characters": [
-            {"zh": zh} for zh in ("师尊", "道长", "仙子", "公主", "韩老", "城主", "王妃", "总旗大人")]}
-        for hail in ("师尊，弟子知错了", "道长，救命", "仙子，留步", "公主，你", "韩老，您来了", "城主，你",
-                     "王妃，你", "总旗大人，你"):
-            self.assertEqual(bare_name_vocative(hail, titles_bible), "", hail)
-        # Words that merely contain 本官/本王 are not self-reference, and a subordinate's reply or a '我…' line next
         # to the official keeps its own relation.
         from refine import AUTHORITY_SELF_RE
         for word in ("日本官方已经回应了你", "日本官员", "书本王子", "根本官司"):

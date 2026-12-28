@@ -4,16 +4,13 @@ The prompt is built by the production code (translate_batch is run until its fir
 the model sees is what the app sends. Each answer is saved with its `reasoning_content`, and the speaker labels of
 lines 33-38 are tallied: lines 34-38 are the Hall master speaking (胡堂主), as Tuan confirmed.
 
-    python qa/e5_voice/draft_probe.py <name> [--n 10] [--bible <final-bible.json>] [--change <key> ...]
+    python qa/e5_voice/draft_probe.py <name> [--n 10] [--profile ID] [--change <key> ...]
 
 Changes (for finding the cause and trying a fix; none of them is in the app):
-    no-summary     the system prompt without the Film Bible's story summary
-    neutral-pairs  the system prompt without the xưng hô conventions
     --effort high  more thinking for this one request (the app's DUB_CLOUD_MAIN_REASONING)
     voice-id:<t>   a "[voice X]" tag on every row: the block's lines clustered by voice (CAM++, cosine distance t)
     voice          a "[đổi giọng]" tag on the rows the CAM++ hint marks, and one rule explaining it
     rule:<file>    add the rule in <file> to the system prompt
-    summary:<file> replace the story summary with the text in <file>
 """
 import argparse, json, os, sys, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -26,7 +23,6 @@ OUT = ROOT / 'work' / 'e5-diarization' / 'probe'
 os.environ.setdefault('DUB_WORK_DIR', str(ROOT / 'work'))
 
 import cloud_translate as ct          # noqa: E402
-import name_variants                  # noqa: E402
 from cloud import Client              # noqa: E402
 from profiles import load_profile     # noqa: E402
 from subtitle_evidence import apply_evidence, load_evidence  # noqa: E402
@@ -56,33 +52,23 @@ class Capture:
         raise Captured(system, user, kwargs)
 
 
-def job_lines(bible):
+def job_lines():
     lines = ct.normalize_dialogue(json.load(open(JOB / 'asr.json', encoding='utf-8')))
     evidence = load_evidence(str(JOB / 'subtitles.json'))
     if evidence:
         lines = apply_evidence(lines, evidence)
     lines = [{**l, 'budget': ct.syllable_budget(s)} for l, s in zip(lines, ct.reading_slots(lines), strict=True)]
-    raw = json.load(open(JOB / 'translation.json.cloud-bible.json', encoding='utf-8'))['bible']
-    lines = ct.apply_fixes(lines, raw.get('homophone_fixes'))
-    return name_variants.apply_mapping(lines, bible.get('name_variants') or {})
+    return lines
 
 
-def draft_request(client, bible_path, changes, hints):
-    bible = json.load(open(bible_path, encoding='utf-8'))['bible']
-    if 'no-summary' in changes:
-        bible = {**bible, 'summary': ''}
-    if 'neutral-pairs' in changes:
-        bible = {**bible, 'relationships': []}
-    for change in changes:
-        if change.startswith('summary:'):
-            bible = {**bible, 'summary': Path(change[8:]).read_text(encoding='utf-8').strip()}
-    profile = load_profile(bible['profile']['id'])
-    lines = job_lines(bible)
+def draft_request(client, profile_id, changes, hints):
+    profile = load_profile(profile_id)
+    lines = job_lines()
     start, end = next(b for b in ct.plan_batches(lines) if b[0] <= 33 < b[1])
     assert start == 0, 'the probe only rebuilds the first block'
-    system = ct.dialogue_system(bible, profile)
+    system = ct.dialogue_system(profile)
     try:
-        ct.translate_batch(Capture(client), lines, start, end, {}, bible, profile, system, {}, {})
+        ct.translate_batch(Capture(client), lines, start, end, {}, profile, system, {}, {})
     except Captured as caught:
         system, user, kwargs = caught.args
     for change in changes:
@@ -137,7 +123,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('name')
     ap.add_argument('--n', type=int, default=10)
-    ap.add_argument('--bible', default=str(JOB / 'translation.json.final-bible.json'))
+    ap.add_argument("--profile", default="base")
     ap.add_argument('--hints', default=str(ROOT / 'work' / 'e5-diarization' / 'hints' / '22496.json'))
     ap.add_argument('--change', action='append', default=[])
     ap.add_argument('--effort', help='thinking effort of this request instead of the app\'s (low, medium, high)')
@@ -149,17 +135,16 @@ def main():
     client = Client()
     if args.model:
         client.config['model'] = args.model
-    lines, start, end, system, user, kwargs = draft_request(client, args.bible, args.change, args.hints)
+    lines, start, end, system, user, kwargs = draft_request(client, args.profile, args.change, args.hints)
     if args.split:
         assert end == 57
         rows = json.load(open(args.split, encoding='utf-8'))
-        bible = json.load(open(args.bible, encoding='utf-8'))['bible']
         done = {i: rows[i]['vi'] for i in range(28)}
         labels = {i: rows[i].get('speaker_guess', '') for i in range(28)}
         voices = ct.voice_letters(lines, 0, 57, ct.voice_embeddings())
         if args.context_tags == 'off':
             voices = {i: v for i, v in voices.items() if i >= 28}
-        user = ct.batch_user(lines, 28, 57, done, bible, load_profile(bible['profile']['id']), list(range(28, 57)),
+        user = ct.batch_user(lines, 28, 57, done, load_profile(args.profile), list(range(28, 57)),
                              None, labels, None, None, voices)
         start = 28
     if args.effort:

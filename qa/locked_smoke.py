@@ -1,4 +1,4 @@
-"""Generate a fresh two-episode QA project. No production inputs or inference."""
+"""Check a standalone job using only synthetic input and a fake CLI."""
 import argparse
 from contextlib import closing
 import json
@@ -17,7 +17,7 @@ def dump(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf8")
 
 
-def prepare(base, model, *, accumulation=False):
+def prepare(base, model):
     exe = ROOT / "target/debug/qa.exe"
     require(exe.is_file(), "Run cargo build --locked --bin qa")
     require(not (ROOT / "local-runtime.json").exists(), "Use a clean checkout without local-runtime.json")
@@ -30,50 +30,42 @@ def prepare(base, model, *, accumulation=False):
     fake.write_bytes(fake_command())
     env = {k: v for k, v in os.environ.items() if not k.startswith(("DUB_", "PYTHON"))}
     env.update(DUB_ROOT=str(ROOT), DUB_PYTHON=sys.executable, DUB_WORK_DIR=str(work),
-               DUB_SERIES_DIR=str(work / "series"), DUB_AGY_BIN=str(fake), DUB_QA_MODEL=model,
+               DUB_AGY_BIN=str(fake), DUB_QA_MODEL=model,
                PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
 
     def command(*args):
         return subprocess.check_output([exe, *args], env=env, cwd=ROOT, encoding="utf8", timeout=60).strip()
 
     source = base / "tập 02.mp4"
-    previous = base / "01.mp4"
     subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i",
-                    "color=black:s=160x90:r=1:d=905" if accumulation else "color=black:s=160x90:d=2", "-c:v", "mpeg4", source], check=True, timeout=15)
-    previous.write_bytes(source.read_bytes())
-    pid = command("project-create", "Synthetic QA").split("project_id=")[1]
-    (work / ".qa-copy").write_text(pid, encoding="utf8")
+                    "color=black:s=160x90:d=2", "-c:v", "mpeg4", source], check=True, timeout=15)
+    command("voice")
+    (work / ".qa-copy").write_text("standalone", encoding="utf8")
     dbfile = work / "pha-ngu.sqlite3"
     with closing(sqlite3.connect(dbfile)) as db, db:
         schema(db)
         db.execute("insert into settings values('cloud_api',?)", (json.dumps(
             dict(model=model, autonomous=True, format="agy", max_concurrent=2)),))
-    job = command("prepare-locked", source, previous)
+    job = command("prepare-locked", source)
     folder = work / job
     snapshot = read(folder / "job.json")
-    require(snapshot["stage"] == "Preview" and snapshot["episode_order"] == 2 and
+    require(snapshot["stage"] == "Preview" and snapshot.get("project_id") is None and
             snapshot["translation_settings"]["model"] == model, "Unexpected new job")
     snapshot["stage"] = "Translate"
     dump(folder / "job.json", snapshot)
     with closing(sqlite3.connect(dbfile)) as db, db:
         db.execute("update jobs set snapshot=? where id=?", (json.dumps(snapshot), job))
-        prior, = db.execute("select id from jobs where project_id=? and episode_order=1", (pid,)).fetchone()
-    if accumulation:
-        return work, pid, [work / prior, folder], env
     line = dict(start_ms=100, end_ms=1000, zh="你好", gender="male")
     dump(folder / "asr.json", [line])
     dump(folder / "subtitles.json", {"lines": [line]})
-    dump(folder / "shared-bible.json", {"summary": "Offline", "characters": [], "relationships": []})
-    (folder / "previous.tsv").write_text("TRUOC-1\t1\t80\t甲\t?\tChào.\n", encoding="utf8")
     frame = folder / "vision-frames" / vision_speakers.frame_name(line)
     frame.parent.mkdir()
-    frame.write_bytes(b"synthetic image placeholder")
+    from PIL import Image
+    Image.new("RGB", (160, 90)).save(frame, format="JPEG")
     manifest = folder / "qa-input.json"
-    dump(manifest, dict(project=pid, job=job, previous_job=prior, model=model, source=str(source),
+    dump(manifest, dict(job=job, model=model, source=str(source),
                         source_sha=sha(source), exe=sha(exe), cli=sha(fake), files=inventory(ROOT),
                         offline=True, payload=sha(ROOT / "qa/fake_autonomous_cli.py"),
-                        project_bible=sha(work / "projects" / pid / "bible.json"),
-                        context=sha(folder / "previous.tsv"), bible=sha(folder / "shared-bible.json"),
                         asr=sha(folder / "asr.json"), ocr=sha(folder / "subtitles.json"),
                         frames=[sha(frame)], count=1, rows=[[1, 100, 1000, "你好", "", "M"]]))
     env["DUB_QA_SHA256"] = sha(manifest)
@@ -98,7 +90,11 @@ def run(base, model):
         job = read(folder / "job.json")
         require(job["stage"] == "Voice" and job["status"] == "Paused", "Wrong stop stage")
         require(read(folder / "translation.json")[0]["vi"] == "Xin chào.", "Wrong fake result")
-        require(read(folder / "project-sync.json")["state"] == "synced", "Project sync failed")
+        evidence, = (folder / "autonomous").glob("grid4-*/usage.json")
+        require(read(evidence)["total_tokens"] == 30, "Wrong single-session usage")
+        require(not evidence.with_name("editor.json").exists(), "Unexpected editor receipt")
+        require(not (evidence.parent / "workspace/draft.tsv").exists(), "Unexpected draft")
+        require(not (folder / "project-sync.json").exists(), "Unexpected sync record")
         require(profile.end(time.perf_counter() - profile.begin, True) == "ok", "Translate failed")
         status = "ok"
     finally:
@@ -108,6 +104,6 @@ def run(base, model):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="gemini-helium-medium")
+    parser.add_argument("--model", default="gemini-helium-high")
     args = parser.parse_args()
     run(ROOT / "work" / f"offline-{time.time_ns()}", args.model)

@@ -9,3 +9,7 @@ Voice catalog (`assets/voices/catalog.json`) stores `id`, `name`, `gender` (`"ma
 - Job lưu `use_subtitles` (mặc định `false` cho job cũ). `subtitles.json` thuộc từng job. Một dòng dịch có thể ghi `subtitle_evidence` gồm loại nguồn, mốc, chữ trên hình và chữ trước sửa.
 
 - Job có trường `description` tùy chọn, tiếng Việt, tối đa 500 từ, được lưu cùng snapshot SQLite. Dữ liệu cũ thiếu trường này vẫn đọc được.
+
+## Video độc lập từ 27/12/2026
+
+Các trường project_id, episode_order và bảng projects cũ chỉ là dữ liệu lưu trữ. Job mới độc lập. Không chuyển job giữa nhóm khi mở app.

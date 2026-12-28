@@ -1329,3 +1329,31 @@ Ngày 26/12 Tuan chọn Helium High sau so sánh tuần tự bốn model trên 3
 ## Mặc định E 4×4 cho job mới
 
 Chọn cách đã thử trên 337 + 415 câu, tổng 473,51 giây cho hai phiên. Không áp đặt thêm lượt gọi, phân vai hay lập hồ sơ. Đánh đổi là thiếu bộ nhớ tên và xưng hô liên tập. Chưa đo lại phim khi tích hợp.
+
+## Cố định phụ đề Việt khi xuất phim
+
+Tuan yêu cầu bỏ công tắc sau khi cả ba bản Linh Hồ 827–1000 qua qa project-run đã trộn giọng nhưng không có chữ Việt. GUI truyền true còn hàm tạo job Project mặc định truyền false. Đặt điều kiện theo phạm vi phim ở tầng xử lý chung để cả job cũ có cờ false khi xuất lại cũng được ghi chữ. Không thay đổi phim đã công bố. Giữ dấu vết của bản trộn cũ để tránh ghi đè chữ hai lần khi phục hồi.
+
+Số đo xuất thêm phụ đề trên bản trộn có sẵn theo T131 trong work/qa-lh827-review/captions1–3/profiles. Export lần lượt 467,66 / 624,19 / 123,96 giây. Không có baseline đồng điều kiện. FFmpeg cảnh báo Late SEI, xác thực giải mã và số khung đạt. Còn nét ngang ngoài vùng OCR ở vài khung, cần kiểm tra riêng độ bao phủ hộp. Chưa thay đổi OCR. Chấm mù bản AGY gốc và trace trong work/qa-lh827-review/bao-cao.md, không dùng tỷ lệ sửa tay làm điểm dịch.
+
+## Video độc lập từ 27/12/2026
+
+Sau khi chuyển sang dịch và biên tập bằng bảng 4×4, không còn cần hồ sơ tích lũy. Tuan chọn bỏ cả màn hình Project thay cho giữ thư viện. Giữ nguyên hồ sơ trên đĩa và liên kết SQLite cũ để bảo toàn dữ liệu. Không chạy lại phim hay chấm lại.
+
+- Giữ E mặc định với Helium High, bảng ảnh 4×4, dịch và biên tập trong một phiên. Mỗi video tự xác định tên và xưng hô theo nguồn, không tự kế thừa cách dùng giữa các tập.
+- Giữ nguyên các bảng và liên kết cũ để người dùng không mất dữ liệu. Không tạo nhóm thay thế và không đồng bộ ngược khi tiếp tục job cũ.
+- Khóa 4×4 mới dựa trên nội dung và model. Trong cùng job có thể đọc kết quả v1 nếu khóa đầu vào khớp và kiểm tra toàn vẹn đạt. Chat dùng tệp riêng có hậu tố .chat-checkpoint để tránh trộn với phần dịch dở theo quy tắc cũ. Có thể cần chạy lại bước dịch đang dở, các bước đã hoàn tất vẫn giữ nguyên.
+
+## Biên tập độc lập bằng chữ trong E
+
+Thử nghiệm work/qa-lh827-p03-names ghi nhận một lỗi vừa thay vì năm trên 240 câu chung nhưng nhiều hơn sáu lỗi nhẹ, 202.475 token so với 144.908. Tuan chọn hai Helium High. Không chuyển tên hay ngữ cảnh tập trước vào video độc lập. Không chấm lại đối chứng. Đo lại dịch Phần 01 trong vùng riêng, dùng ảnh đã ghép.
+
+Phần 01 tốn 347.812 token, 746,77 giây AGY so với 187.064 token và 368,61 giây cũ. Chỉ số không cộng cache. Biên tập đổi 42/1.142 câu. Nháp đã xử lý đúng điểm đổi người nghe và chi mọc lại nên chưa tách được tác động riêng của subagent. Giữ lựa chọn của Tuan. invoke_subagent DONE xuất hiện trước lúc biên tập thật sự xong, vì vậy dùng tiến độ và phản hồi cuối phiên con, giữ token hai phiên riêng. Xem qa.md và work/qa-lh827-p01-high-high/bao-cao.md.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+Tuan chọn A + B + C và bỏ subagent. Theo điểm khóa trong work/qa-lh827-p01-abc-high/tong-hop-3-phan.md, trên 2.332 câu tính điểm, số câu đạt tăng từ 2.312 lên 2.319, lỗi nặng giảm từ 5 còn 1. Phần 02 câu 842 vẫn sai. Tổng token giảm từ 569.773 còn 567.281, tổng thời gian tăng từ 968,93 lên 1.057,13 giây. Mỗi phần chỉ có một lượt cho từng phương án. Giữ nguyên điểm và đầu ra.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+Tên E là ký hiệu thử nghiệm. Người dùng cần nhận ra thao tác và cách dịch đã lưu trước khi bắt đầu. Đổi nhãn thành Dịch và tự biên tập, đưa thông tin đang nằm trong tooltip ra ngoài. Bản 0.4.0 còn dùng Helium Medium. Tăng phiên bản phụ vì thay cả phương thức dịch và quản lý video.

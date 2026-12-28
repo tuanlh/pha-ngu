@@ -373,3 +373,23 @@ Mốc triển khai là `723c4c3`. Worktree còn thay đổi ngoài phạm vi GUI
 ## Mặc định E 4×4 cho job mới
 
 - [x] Kiểm job E mới qua CLI giả, ảnh ghép, biên tập, đầu ra, resume và tương thích đường cũ. [Bằng chứng](qa.md#mặc-định-e-44-cho-job-mới)
+
+## Cố định phụ đề Việt khi xuất phim
+
+- [x] Bỏ công tắc ghi phụ đề Việt, thống nhất GUI và CLI, kiểm thử xuất lại và chụp giao diện.
+
+## Video độc lập từ 27/12/2026
+
+- [x] Gỡ giao diện Project, xử lý Bible và lệnh liên quan. Kiểm tra chọn MP4, lịch sử, tiếp tục job, giữ dữ liệu cũ, ảnh GUI và rà độc lập.
+
+## Biên tập độc lập bằng chữ trong E
+
+- [x] Đổi mặc định E, kiểm phiên con, resume, giao diện, đo dịch lại Phần 01 và rà độc lập.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+- [x] Chuyển E sang một phiên A + B + C, bỏ biên tập viên riêng, kiểm prompt, resume, GUI và xác minh độc lập.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+- [ ] Đồng bộ màn hình chọn phim, cài đặt dịch, ảnh README và ghi chú 0.5.0. Kiểm build, gói cài đặt và rà độc lập.

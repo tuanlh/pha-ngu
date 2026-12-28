@@ -70,10 +70,9 @@ def negative_cases(folder, env):
         with patch.dict(os.environ, DUB_QA_MODEL="wrong-model"):
             reject("SQLite model")
         for key, value, expected in [
-                ("model", "other", "job model"), ("project", "other", "Project"),
-                ("source_sha", "bad", "source"), ("previous_job", "bad", "preceding"),
-                ("rows", [[2, 0, 1]], "timestamps"), ("context", "bad", "context"),
-                ("project_bible", "bad", "project_bible"), ("bible", "bad", "bible"),
+                ("model", "other", "job model"), ("job", "other", "SQLite job"),
+                ("source_sha", "bad", "source"),
+                ("rows", [[2, 0, 1]], "timestamps"),
                 ("payload", "bad", "payload"), ("offline", False, "receipt"),
                 ("frames", [], "frame"), ("exe", "wrong", "Rebuild")]:
             invalid = deepcopy(q)

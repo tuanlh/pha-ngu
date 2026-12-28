@@ -54,7 +54,7 @@ def history_from(start):
     The whole film up to 2 * HISTORY_STEP lines (every film of up to about three hours: nothing changes for
     them); after that the block starts at a multiple of the step, so it holds between one and two steps of lines,
     stays the same for a whole step of batches (the API's prefix cache keeps hitting) and the prompt, its cost and
-    its drift stop growing with a six-hour film. Names, titles and who calls whom live in the bible, not the history."""
+    its drift stop growing with a six-hour film."""
     step = history_step()
     return 0 if step == 0 or start < 2 * step else (start // step - 1) * step
 
@@ -101,7 +101,7 @@ def plan_segments(lines, batches):
 
     A part runs for about 30 minutes and ends at the first batch boundary past that (batches already end at scene
     gaps). A last part shorter than 30 minutes joins the part before it, so no part is a few minutes with no
-    context: every part runs 30 to 60 minutes. Parts are translated side by side with the one film bible, each
+    context: every part runs 30 to 60 minutes. Parts are translated side by side, each
     with its own history from its first line, instead of one stream whose history grows with the whole film."""
     length = segment_seconds()
     if not lines or not batches or length <= 0:

@@ -331,3 +331,19 @@ Lưu quy trình đã dùng trong qa/grid4_trial.py. Tạo thư mục mới ngoà
 ## Mặc định E 4×4 cho job mới
 
 Rust lưu cờ grid4_translation theo job, thiếu cờ dùng đường cũ. Python dùng chung bộ ghép và prompt QA. Đặt checkpoint riêng theo nguồn, ảnh, nhiệm vụ và model. Bỏ qua đồng bộ Bible.
+
+## Cố định phụ đề Việt khi xuất phim
+
+Thay quyết định tùy chọn T120/T126. GUI, CLI dùng cùng hàm tạo job. Phim đầy đủ dùng OCR định vị chữ và mã hóa phụ đề dù không ưu tiên OCR cho ASR. Preview giữ phạm vi cũ. Kiểm thử job Project, job độc lập, snapshot cũ và giao diện sẵn sàng.
+
+## Video độc lập từ 27/12/2026
+
+Dùng luồng tạo job theo tệp cho GUI và CLI. Lịch sử đọc toàn bộ job. Bỏ truy cập kho hồ sơ, ảnh chân dung, lệnh đồng bộ và các nhánh phụ thuộc. Khi phải dịch lại, E dùng hợp đồng 4×4. Giữ đầu ra đã qua bước dịch.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+Dùng prompt đã thử trên ba phần Linh Hồ, đối chiếu bằng SHA-256. E gọi AGY một lần, kiểm nguồn và bản cuối rồi lưu checkpoint riêng. Bỏ phụ thuộc nhật ký phiên con. Kiểm offline cả khi tắt Vision, model khác, xác nhận tay, STOP, cache và Chat. Giữ nguyên dữ liệu cũ.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+Worker gửi cấu hình cục bộ lúc mở app và sau khi lưu. Màn hình chọn dùng cấu hình đã lưu, hộp thoại dùng bản đang chỉnh. Kiểm giao diện hai chế độ bằng dữ liệu mẫu, đồng bộ ảnh, README, trang tải và CHANGELOG. Đóng gói theo release/README.md và kiểm tệp phát hành.

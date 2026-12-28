@@ -56,9 +56,6 @@ jobs:
           $fixture = Join-Path $env:RUNNER_TEMP 'agy-fixture'
           $env:DUB_WORK_DIR = Join-Path $fixture 'recovery-work'
           $null = New-Item -ItemType Directory -Path $env:DUB_WORK_DIR -Force
-          $project = & .\target\release\qa.exe project-create 'Phim mẫu · 示例影片'
-          if ($project -notmatch '^project_id=(proj-[0-9-]+)$') { throw 'Could not create the screenshot Project.' }
-          "AGY_DEMO_PROJECT=$($Matches[1])" >> $env:GITHUB_ENV
           & "$env:FFMPEG_DIR\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i 'color=c=navy:s=640x360:r=24' -f lavfi -i 'anullsrc=r=48000:cl=stereo' -t 2 -c:v libx264 -c:a aac (Join-Path $fixture 'phim-mau.mp4')
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate the silent screenshot clip.' }
           $mesa = Join-Path $env:RUNNER_TEMP 'mesa-fixture'
@@ -81,7 +78,7 @@ jobs:
           $fixture = Join-Path $env:RUNNER_TEMP 'agy-fixture'
           $env:DUB_ROOT = $env:GITHUB_WORKSPACE
           $env:GALLIUM_DRIVER = 'llvmpipe'
-          .\qa\screenshots.ps1 -Exe (Join-Path $fixture 'gui\pha-ngu.exe') -AgyDemo -AgyFixture $fixture -AgyRecoveryProject $env:AGY_DEMO_PROJECT `
+          .\qa\screenshots.ps1 -Exe (Join-Path $fixture 'gui\pha-ngu.exe') -AgyDemo -AgyFixture $fixture `
             -AgyRecoverySource (Join-Path $fixture 'phim-mau.mp4') -Out "$env:RUNNER_TEMP\agy-screenshots"
           Get-Content -LiteralPath (Join-Path $fixture 'gui-timing.json')
       - uses: actions/upload-artifact@v4

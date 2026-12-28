@@ -42,7 +42,7 @@ Kiểm tra độ chính xác phân biệt Nam/Nữ trên đoạn mẫu 180 giây
 ## Requirements
 
 - **FR-001** — Chỉ nhận MP4 tiếng Trung Quốc (loại bỏ hỗ trợ Nhật/Hàn), giữ nguyên nguồn và xử lý toàn bộ tệp người dùng chọn khi bấm bắt đầu. Chế độ cắt 180 giây chỉ dùng trong CLI QA hoặc checkpoint preview cũ.
-- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và các stage suy luận âm thanh (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, VieNeu). Film Bible, Vision, dịch và soát lỗi chạy qua Antigravity CLI. OCR chạy trên CPU.
+- **FR-002** — Stage chuẩn bị, tách 3-stem (M&E + Original Vocals), ASR + phân biệt giới tính Nam/Nữ, dịch Trung–Việt, tổng hợp giọng Nam/Nữ, trộn 3-stem & xuất có biên kiểm thử riêng. GPU dùng cho video và các stage suy luận âm thanh (BS-RoFormer, Qwen3-ASR và Qwen3-ForcedAligner, phân loại giới tính Wav2Vec2, VieNeu). Vision, dịch và soát lỗi chạy qua Antigravity CLI. OCR chạy trên CPU.
 - **FR-003** — Tự động phân biệt giọng Nam/Nữ cho từng câu thoại trên Stem 2 (`vocals.wav`). Vẫn ghi `gender` và `gender_confidence` cho từng câu, vì bản dịch dùng chúng để chọn cách xưng hô; nhưng giọng đọc là **một giọng duy nhất** cho mọi câu (`voice_id` trong manifest).
 - **FR-004** — Trộn âm theo **Non-destructive 3-Stem Architecture**: giọng Việt (Stem 3) cân về khoảng -18 LUFS từng câu; giọng gốc (Stem 2) và M&E (Stem 1, ba dải) hạ theo đường bao tất định để giọng Việt trội hơn nền tối thiểu khoảng 12 LU trong phần lớn đoạn thuyết minh; master khoảng -16 LUFS, true peak ≤ -1 dBTP sau AAC (chi tiết trong [mix.md](mix.md)). Giữ nguyên stream hình (`-c:v copy`), thời lượng và tốc độ khung hình.
 - **FR-005** — GUI Windows tiếng Việt với `Cài đặt nâng cao` cho phép chọn và nghe thử **một giọng đọc** (lưu SQLite), và nút **Đổi giọng đọc** để đọc lại một video đã xuất từ bước giọng đọc. (Tùy chọn `Dùng tên tệp video làm ngữ cảnh dịch` đã bỏ từ T094, 2026-12-14.)
@@ -66,7 +66,7 @@ Cài một lần qua mạng nếu cache thiếu (`backend/prepare_models.py`). T
 
 ## Hỗ trợ dịch bằng phụ đề
 
-- **FR-015 — Phụ đề Việt trên hình khi xuất MP4 (T120).** Người dùng có thể bật theo job trước khi bắt đầu. Dùng tọa độ và thời gian từ OCR để làm mờ vùng chữ Trung dính hình, đặt lời Việt đã dịch lên cùng vị trí bằng chữ trắng trên nền đen 60% độ đục. Xuất NVENC với bitrate gần luồng video nguồn. Giữ âm thanh đã trộn và video nguồn. Giao diện bật sẵn cho job mới và cho phép bỏ chọn trước khi bắt đầu.
+- **FR-015 — Phụ đề Việt trên hình khi xuất MP4 (T120).** Mọi lần xuất phim đầy đủ từ GUI và CLI đều ghi phụ đề Việt khi có lời dịch. Dùng tọa độ và thời gian từ OCR để làm mờ vùng chữ Trung dính hình, đặt lời Việt đã dịch lên cùng vị trí bằng chữ trắng trên nền đen 60% độ đục. Xuất NVENC với bitrate gần luồng video nguồn. Giữ âm thanh đã trộn và video nguồn. Không có công tắc xuất phụ đề. Tùy chọn đọc phụ đề Trung chỉ quyết định nguồn nhận dạng.
 
 - **FR-007** — Người dùng có thể bật phụ đề hỗ trợ dịch theo từng video. Ưu tiên track văn bản tiếng Trung, sau đó đọc chữ trên hình bằng OCR cục bộ. Phụ đề hỗ trợ chọn cách viết khi câu có mốc thời gian và nội dung trùng khớp với ASR. Khi phần lớn thẻ phụ đề rõ của video khớp lời nghe được (ít nhất 20 thẻ, 75 %), phụ đề được coi là kịch bản thoại: thẻ rõ được giữ cả khi ASR nghe sai, hoặc không nhận ra gì nhưng giải mã riêng đoạn âm thanh đó có tiếng nói. Thẻ không thay lời thoại khác đang nói cùng lúc, trừ trường hợp chỉ có một câu ngắn, dài tương đương, nằm trọn trong thời gian thẻ (coi là ASR nghe sai); thẻ im lặng (tiêu đề, bảng hệ thống), biển hiệu đứng lâu, thẻ chủ yếu là chữ số và tiếng ho/cười vẫn không được thêm. Giữ nguyên thoại gốc, người nói, số lượng, phủ định và đại từ. Job tiếp tục khi phụ đề thiếu hoặc không đọc được.
 - **SC-006** — So sánh hai đoạn 10 phút với cấu hình cũ và mới, ghi số chỗ hiệu chỉnh, ví dụ có lợi hoặc gây lỗi và chi phí OCR thực tế. Kiểm tra cả đường lui khi không có dữ liệu phụ đề.
@@ -116,7 +116,7 @@ Sau khi chọn tệp, người dùng có thể giữ chế độ dịch tự đ�
 
 ## Dịch bằng LLM cloud (2026-12-08)
 
-- **FR-012** — **Tệp → Cấu hình Antigravity (agy)…** dùng Antigravity CLI đã đăng nhập Google. Người dùng chọn từ danh sách `agy models` (mặc định `gemini-helium-medium`) và đặt từ 1 đến 4 luồng (mặc định 2). Trước khi lưu hoặc bắt đầu tác vụ cần dịch, ứng dụng kiểm tra CLI, phiên đăng nhập và model. Hộp khôi phục phân biệt lỗi CLI, phiên, hạn mức và model, rồi cho tiếp tục từ điểm lưu sau khi kiểm tra thành công.
+- **FR-012** — **Tệp → Cấu hình Antigravity (agy)…** dùng Antigravity CLI đã đăng nhập Google. Người dùng chọn từ danh sách `agy models` (mặc định `gemini-helium-high`). Chỉ Chat cho đặt từ 1 đến 4 luồng (mặc định 2). Trước khi lưu hoặc bắt đầu tác vụ cần dịch, ứng dụng kiểm tra CLI, phiên đăng nhập và model. Hộp khôi phục phân biệt lỗi CLI, phiên, hạn mức và model, rồi cho tiếp tục từ điểm lưu sau khi kiểm tra thành công.
 - **FR-013** — App chỉ lưu cấu hình vào SQLite (`settings.cloud_api`) sau khi API trả lời thử thành công, nạp lại ở lần mở sau, và kiểm tra lại API trước khi chạy stage dịch/mô tả; khi API không dùng được, job dừng trước stage đó với thông báo rõ ràng. Key không xuất hiện trong log, dòng lệnh hay Git.
 - **FR-014** — Dịch dùng ngữ cảnh dài: một request Hồ sơ phim cho cả transcript (tóm tắt, nhân vật, thuật ngữ, xưng hô, thể loại, sửa đồng âm), sau đó các lô khoảng 80 dòng cắt theo khoảng lặng cảnh (không cắt giữa một câu bị tách qua hai dòng phụ đề), mặc định bật suy luận mức low khi dịch và soát (`DUB_CLOUD_REASONING=none` để tắt; Hồ sơ phim, mô tả video và lệnh kiểm tra API không suy luận). Sau lần dịch đầu, mỗi lô có một lượt soát lại; bản sửa chỉ được nhận khi không thêm lỗi kiểm tra được và không mất tên, thuật ngữ. App tự ghép tên Hán-Việt và thuật ngữ profile; prompt mỗi lô chỉ chứa tên và thuật ngữ được nhắc tới trong lô. Kiểm tra tất định từng dòng (rỗng, chữ Hán, Pinyin, từ ngoại, rớt phủ định, số lượng, quá dài, lặp ý giữa hai dòng) và gửi lại các dòng lỗi. Checkpoint theo lô để tiếp tục khi lỗi mạng.
 
@@ -223,3 +223,15 @@ Bản thử độc lập cho từng đoạn đã khóa dùng gemini-helium-high,
 ## Mặc định E 4×4 cho job mới
 
 Ngày 26/12 Tuan chuyển phương án QA thành mặc định. Job E mới dùng Helium High nếu chưa chọn model riêng. Chỉ dịch và biên tập, giữ tên theo nguồn phim, không yêu cầu vai, không đọc hay cập nhật Bible. Giữ lựa chọn Chat, tắt Vision và job cũ. Quyết định này thay yêu cầu tích lũy Bible trong E mới.
+
+## Video độc lập từ 27/12/2026
+
+Tuan yêu cầu mở thẳng trang chọn MP4. Bỏ giao diện Project, hồ sơ phim, nhân vật, đồng bộ và mọi xử lý Bible. Mọi job cũ vẫn có trong lịch sử. Không xóa kho dữ liệu hoặc tạo nhóm cho video mới.
+
+## E tự biên tập A + B + C từ 28/12/2026
+
+Tuan chọn một phiên AGY dịch rồi tự biên tập, thay phương án hai agent ngày 27/12. Mặc định gemini-helium-high, tự chọn bảng ảnh 4×4 khi bật Vision. Kiểm ý thêm, phản biện cách hiểu và đọc trọn ý trước khi chia dòng. Giữ model đã chọn và chế độ Chat.
+
+## Giao diện dịch và phát hành 0.5.0 · 28/12/2026
+
+Màn hình chọn video cho biết cách dịch đã lưu và mở được cài đặt dịch. Hiển thị mô tả một phiên, Vision 4×4 và quyền AGY ngay trong cài đặt. Chỉ hiện số luồng và thể loại khi dùng Chat. Cập nhật README, ảnh và phát hành Windows.

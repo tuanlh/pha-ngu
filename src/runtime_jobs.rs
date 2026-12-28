@@ -15,49 +15,19 @@ impl Runtime {
         use_subtitles: bool,
         translation_profile: TranslationProfile,
     ) -> Result<Job> {
-        self.create_with_export_options(source, use_subtitles, translation_profile, false)
-    }
-
-    pub fn create_with_export_options(
-        &self,
-        source: &Path,
-        use_subtitles: bool,
-        translation_profile: TranslationProfile,
-        burn_subtitles: bool,
-    ) -> Result<Job> {
-        self.create_job(
-            source,
-            true,
-            use_subtitles,
-            translation_profile,
-            None,
-            None,
-            burn_subtitles,
-        )
+        self.create_job(source, true, use_subtitles, translation_profile)
     }
 
     pub fn create_preview(&self, source: &Path) -> Result<Job> {
-        self.create_job(
-            source,
-            false,
-            false,
-            TranslationProfile::Auto,
-            None,
-            None,
-            false,
-        )
+        self.create_job(source, false, false, TranslationProfile::Auto)
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(super) fn create_job(
         &self,
         source: &Path,
         full_source: bool,
         use_subtitles: bool,
         translation_profile: TranslationProfile,
-        project_id: Option<String>,
-        episode_order: Option<u32>,
-        burn_subtitles: bool,
     ) -> Result<Job> {
         ensure!(
             source
@@ -98,15 +68,14 @@ impl Runtime {
             voice,
             earlier_outputs: Vec::new(),
             use_subtitles,
-            burn_subtitles,
+            captioned_export: full_source,
             recover_mixed_export: false,
             translation_profile,
             grid4_translation: translation.autonomous,
             translation_settings: Some(translation),
             description: None,
-            project_id,
-            episode_order,
-            project_sync_pending: false,
+            project_id: None,
+            episode_order: None,
             status: Status::Ready,
             stage: Stage::Preview,
             progress: 0.0,
@@ -224,14 +193,14 @@ impl Runtime {
         let mixed = publication.mixed_recovery();
         if !mixed.is_file() {
             ensure!(
-                !job.burn_subtitles,
+                !job.captioned_export,
                 "Chỉ dùng bản trộn tạm chưa có phụ đề Việt"
             );
             publish::ensure_available(&mixed)?;
             fs::rename(&publication.draft, &mixed)
                 .context("Không bảo toàn được bản MP4 trộn âm tạm để phục hồi")?;
         }
-        job.burn_subtitles = true;
+        job.captioned_export = true;
         job.recover_mixed_export = true;
         self.save(&job)?;
         Ok(job)
@@ -257,7 +226,10 @@ impl Runtime {
         ensure!(job.status != Status::Complete, "Công việc đã hoàn tất");
         // Translation runs on the cloud model: check before hours of GPU work.
         if check_cloud && job.stage.index() <= Stage::Translate.index() {
-            self.ensure_translation_ready(job.translation_settings.as_ref(), &AtomicBool::new(false))?;
+            self.ensure_translation_ready(
+                job.translation_settings.as_ref(),
+                &AtomicBool::new(false),
+            )?;
         }
         if job.stage != Stage::Export {
             publish::ensure_available(&job.output)?;
@@ -431,6 +403,9 @@ impl Runtime {
         let dir = self.workspace(&job.id)?;
         for stage in Stage::ALL.into_iter().skip(job.stage.index()) {
             job.stage = stage;
+            if stage == Stage::Export {
+                job.captioned_export = job.writes_captions();
+            }
             let _gpu = if Self::gpu_pipeline() && stage_uses_gpu(stage) {
                 job.message = "Đang chờ GPU".into();
                 self.save(job)?;
@@ -510,14 +485,6 @@ impl Runtime {
                     started.elapsed().as_secs_f64()
                 ),
             )?;
-            if stage == Stage::Translate && job.project_id.is_some()
-                && job.translation_settings.as_ref().is_some_and(|s| s.autonomous)
-                && !self.settings.qa_locked && self.settings.qa_translation.is_none()
-                && !pause.load(std::sync::atomic::Ordering::Relaxed)
-                && let Err(error) = self.sync_episode(job)
-            {
-                self.health(Some(&job.id), &format!("Project Bible pending: {error:#}"))?;
-            }
             if self.settings.qa_through == Some(stage)
                 && let Some(next) = Stage::ALL.get(stage.index() + 1)
             {
@@ -531,15 +498,7 @@ impl Runtime {
         job.recover_mixed_export = false;
         job.status = Status::Complete;
         job.progress = 1.0;
-        job.project_sync_pending = false;
-        job.message = match self.sync_episode(job) {
-            Ok(()) => "Video thuyết minh đã sẵn sàng".into(),
-            Err(error) => {
-                let _ = self.health(Some(&job.id), &format!("Project Bible pending: {error:#}"));
-                job.project_sync_pending = true;
-                PENDING_SYNC_MESSAGE.into()
-            }
-        };
+        job.message = "Video thuyết minh đã sẵn sàng".into();
         job.checkpoint_at = clock().as_secs();
         timer.record(job);
         self.save(job)
